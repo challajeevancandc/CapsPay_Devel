@@ -17,11 +17,19 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
-          -- OR @Union_Contract_Id = 0 
           IF @P_Invoice_Group_Id IS NULL
               OR @P_Timecard_Header_Id IS NULL
               OR @P_Eor_Employee_Id IS NULL
             RETURN;
+
+          SELECT *
+          INTO   #tmp_gross_lines
+          FROM   Capspay.Vw_Gross_Lines tcg
+          WHERE  tcg.timecard_header_id = @P_Timecard_Header_Id
+                 AND tcg.is_deleted = 0
+
+          CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
+            ON #tmp_gross_lines(timecard_header_id)
 
           SELECT          Tcg.timecard_header_id AS timecardHeaderId,
                           CASE
@@ -59,15 +67,15 @@ AS
           --                                       AND Pb.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
           --                                               AND Tcd.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                           --AND tcd.timecard_day_id = tcg.timecard_day_id
-                                                           AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
-                                                           AND Tcg.is_taxable = 1
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  --AND tcd.timecard_day_id = tcg.timecard_day_id
+                                                  AND (@P_Union_Local_Id IS NULL
+                                                        OR (COALESCE(Tcg.union_local_id, tch.union_local_id) = @P_Union_Local_Id))
+                                                  AND Tcg.is_taxable = 1
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
-                                                               AND @P_Union_Contract_Id != 0
+                                                               AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = Emp.eor_employee_id
@@ -79,7 +87,7 @@ AS
           WHERE           Ig.is_deleted = 0
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND Tcg.timecard_header_id = @P_Timecard_Header_Id
-                          AND (@P_Union_Contract_Id = 0
+                          AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = Un_cont.union_contract_id)
                           AND ((Emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
@@ -157,10 +165,10 @@ AS
           --                                               AND Tcd.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                           AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  AND (@P_Union_Local_Id IS NULL
+                                                        OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
@@ -253,12 +261,12 @@ AS
                                                  AND Pb.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
           --                                               AND Tcd.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
           --AND Tcd.timecard_day_id = Tcg.timecard_day_id
           INNER JOIN      Capspay.Ax_Union_Local un ON isnull(Tcg.union_local_id, Tch.union_local_id) = Un.union_local_id
                                                        AND (@P_Union_Local_Id IS NULL
                                                              OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                       AND Tcg.g_mult = 100
+                                                       AND Tcg.multiplier = 100
                                                        AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
@@ -352,10 +360,10 @@ AS
                                                  AND Pb.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
           --                                               AND Tcd.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                           AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  AND (@P_Union_Local_Id IS NULL
+                                                        OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
@@ -370,7 +378,7 @@ AS
           WHERE           Ig.is_deleted = 0
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND Tcg.timecard_header_id = @P_Timecard_Header_Id
-                          AND (@P_Union_Contract_Id = 0
+                          AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = Un_cont.union_contract_id)
                           AND ((Emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
@@ -448,14 +456,14 @@ AS
                                                  AND Pb.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
           --                                               AND Tcd.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                           --AND Tcd.timecard_day_id = Tcg.timecard_day_id
-                                                           AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                           AND Tcg.scale = 1.00
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
+                                                  AND (@P_Union_Local_Id IS NULL
+                                                        OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                  AND Tcg.scale = 1.00
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
-                                                               AND isnull(tcg.Union_local_id, Tch.union_local_id) = Un_cont.union_local_id
+                                                               AND isnull(tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
                                                                AND @P_Union_Contract_Id = Un_cont.union_contract_id
                                                                AND Un_cont.is_deleted = 0
@@ -534,7 +542,7 @@ AS
                           END AS workPeriod,
                           'Pensionable Gross' AS wageType,
                           SUM(CASE
-                                WHEN Tcg.is_pensionable = 1 THEN
+                                WHEN Tcg.is_fringeable = 1 THEN
                                   Tcg.pay_amount
                                 ELSE
                                   0
@@ -552,10 +560,10 @@ AS
                                                  AND Tch.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
           --                                               AND Tcd.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                           AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  AND (@P_Union_Local_Id IS NULL
+                                                        OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract Un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
@@ -638,9 +646,9 @@ AS
                           --  SUM(tcg.hourly_scale_rate * tcg.pay_units * tcg.scale) AS payAmount
                           CASE
                             WHEN COALESCE(SUM(Tcg.hourly_scale_rate), 0.00) > 0 THEN
-                              SUM(CONVERT(DECIMAL(18, 2), ROUND(COALESCE(Tcg.hourly_scale_rate, 0.00) * Tcg.g_hours * Tcg.scale, 2)))
+                              SUM(CONVERT(DECIMAL(18, 2), ROUND(COALESCE(Tcg.hourly_scale_rate, 0.00) * Tcg.pay_units * Tcg.scale, 2)))
                             ELSE
-                              SUM(CONVERT(DECIMAL(18, 2), ROUND(COALESCE(Tcg.benefit_hourly_scale_rate, 0.00) * Tcg.g_hours * Tcg.scale, 2)))
+                              SUM(CONVERT(DECIMAL(18, 2), ROUND(COALESCE(Tcg.benefit_hourly_scale_rate, 0.00) * Tcg.pay_units * Tcg.scale, 2)))
                           END AS payAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
@@ -655,12 +663,12 @@ AS
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tch.timecard_header_id
-                                                           --AND Tcd.timecard_day_id = Tcg.timecard_day_id
-                                                           AND Tcg.is_feesable = 1
-                                                           AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tch.timecard_header_id
+                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
+                                                  AND Tcg.is_feesable = 1
+                                                  AND (@P_Union_Local_Id IS NULL
+                                                        OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
@@ -677,8 +685,8 @@ AS
                           AND Tcg.timecard_header_id = @P_Timecard_Header_Id
                           AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = Un_cont.union_contract_id)
-                          AND (Tcg.is_vacationable != 1
-                               AND Tcg.is_holidayable != 1)
+                          AND (Tcg.is_vacation != 1
+                               AND Tcg.is_holiday != 1)
                           AND ((Emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
                                 OR (Emp.pay_frequency = 'W'
@@ -755,12 +763,12 @@ AS
                                                  AND Pb.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
           --                                               AND Tcd.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                           --AND Tcd.timecard_day_id = Tcg.timecard_day_id
-                                                           AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                           AND (Tcg.is_vacationable = 1)
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
+                                                  AND (@P_Union_Local_Id IS NULL
+                                                        OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                  AND (Tcg.is_vacation = 1)
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
@@ -775,7 +783,7 @@ AS
           WHERE           Ig.is_deleted = 0
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND Tcg.timecard_header_id = @P_Timecard_Header_Id
-                          AND (@P_Union_Contract_Id = 0
+                          AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = Un_cont.union_contract_id)
                           AND ((Emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
@@ -853,12 +861,12 @@ AS
                                                  AND Tch.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
           --                                               AND Tcd.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                           --AND Tcd.timecard_day_id = Tcg.timecard_day_id
-                                                           AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                           AND (Tcg.is_holidayable = 1)
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
+                                                  AND (@P_Union_Local_Id IS NULL
+                                                        OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                  AND (Tcg.is_holiday = 1)
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
@@ -873,7 +881,7 @@ AS
           WHERE           Ig.is_deleted = 0
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND Tcg.timecard_header_id = @P_Timecard_Header_Id
-                          AND (@P_Union_Contract_Id = 0
+                          AND (@P_Union_Contract_Id IS NULL
                                 OR @P_Union_Contract_Id = Un_cont.union_contract_id)
                           AND ((Emp.pay_frequency = 'D'
                                 AND work_period_d = @P_Work_Period)
@@ -951,11 +959,11 @@ AS
                                                  AND Pb.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
           --                                               AND Tcd.is_deleted = 0
-          INNER JOIN      CapsPay.Vw_Gross_Lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                           --AND Tcd.timecard_day_id = Tcg.timecard_day_id
-                                                           AND (@P_Union_Local_Id IS NULL
-                                                                 OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
+                                                  AND (@P_Union_Local_Id IS NULL
+                                                        OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(Tcg.contract_id, Tch.contract_id) = Un_cont.contract_id
                                                                AND isnull(Tcg.union_local_id, Tch.union_local_id) = Un_cont.union_local_id
                                                                AND @P_Union_Contract_Id IS NOT NULL
