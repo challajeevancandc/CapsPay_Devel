@@ -218,6 +218,8 @@ public class CrewTimecardDayDto implements Serializable {
 	private BigDecimal totalGross =  BigDecimal.ZERO;
 	
 	private List<TimecardGrossDto> timecardGrossList;
+	
+	private int priorityDay;
 
 	public Long getTimecardDayId() {
 		return timecardDayId;
@@ -1641,5 +1643,13 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setMpRuleId(Integer mpRuleId) {
 		this.mpRuleId = mpRuleId;
+	}
+
+	public int getPriorityDay() {
+		return priorityDay;
+	}
+
+	public void setPriorityDay(int priorityDay) {
+		this.priorityDay = priorityDay;
 	}
 }
