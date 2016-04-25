@@ -6,6 +6,7 @@ import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
+import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 
@@ -32,4 +33,5 @@ public interface GtnCalculationDao {
 	List<GtnYtdTaxGrossDto> getEorEmployeeCurrentPeriodList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId,
 			String payDate, String payFrequency, Integer payPeriod);
 
+	List<GtnStateW4Dto> getStateW4Info(Integer eorEmployeeId, String stateCode, String payDate);
 }

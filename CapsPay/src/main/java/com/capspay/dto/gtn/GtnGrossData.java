@@ -3,7 +3,9 @@ package com.capspay.dto.gtn;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 
 import com.capspay.dto.system.NonSymmetryTaxDto;
@@ -229,11 +231,13 @@ public class GtnGrossData implements Serializable {
 	TreeMap<String, DeductionDto> preTaxDeductions;
 	TreeMap<String, DeductionDto> postTaxDeductions;
 
-	List<GtnGrossDataDetail> grossDetails = new ArrayList<GtnGrossDataDetail>();
+	List<GtnGrossDataDetail> locationGrossDetails = new ArrayList<GtnGrossDataDetail>();
 	
 	List<GtnStateGrossDataDetails> stateGrossDetails = new ArrayList<GtnStateGrossDataDetails>();
 	
 	List<GtnStateGrossDataDetails> stateSuppGrossDetails = new ArrayList<GtnStateGrossDataDetails>();
+	
+	Map<String, List<GtnStateW4Dto>> stateW4InfoList = new HashMap<String, List<GtnStateW4Dto>>();
 
 	// TreeMap<String, GarnishmentData> garnishments;
 
@@ -1569,12 +1573,12 @@ public class GtnGrossData implements Serializable {
 		this.postTaxDeductions = postTaxDeductions;
 	}
 
-	public List<GtnGrossDataDetail> getGrossDetails() {
-		return grossDetails;
+	public List<GtnGrossDataDetail> getLocationGrossDetails() {
+		return locationGrossDetails;
 	}
 
-	public void setGrossDetails(List<GtnGrossDataDetail> grossDetails) {
-		this.grossDetails = grossDetails;
+	public void setLocationGrossDetails(List<GtnGrossDataDetail> locationGrossDetails) {
+		this.locationGrossDetails = locationGrossDetails;
 	}
 
 	public TreeMap<String, NonSymmetryTaxDto> getNonSymmetryTaxes() {
@@ -1607,6 +1611,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setStateSuppGrossDetails(List<GtnStateGrossDataDetails> stateSuppGrossDetails) {
 		this.stateSuppGrossDetails = stateSuppGrossDetails;
+	}
+
+	public Map<String, List<GtnStateW4Dto>> getStateW4InfoList() {
+		return stateW4InfoList;
+	}
+
+	public void setStateW4InfoList(Map<String, List<GtnStateW4Dto>> stateW4InfoList) {
+		this.stateW4InfoList = stateW4InfoList;
 	}
 
 }

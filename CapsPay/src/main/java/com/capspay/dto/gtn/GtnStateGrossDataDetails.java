@@ -13,6 +13,8 @@ public class GtnStateGrossDataDetails implements Serializable {
 
 	private BigDecimal stateWages = BigDecimal.ZERO;
 
+	private BigDecimal stateHours = BigDecimal.ZERO;
+
 	private String stateCode;
 
 	public CalcMethod getStateCalculationMethod() {
@@ -29,6 +31,14 @@ public class GtnStateGrossDataDetails implements Serializable {
 
 	public void setStateWages(BigDecimal stateWages) {
 		this.stateWages = stateWages;
+	}
+
+	public BigDecimal getStateHours() {
+		return stateHours;
+	}
+
+	public void setStateHours(BigDecimal stateHours) {
+		this.stateHours = stateHours;
 	}
 
 	public String getStateCode() {

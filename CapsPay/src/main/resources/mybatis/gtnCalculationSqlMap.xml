@@ -84,5 +84,9 @@
 		EXEC CapsPay.usp_gtn_get_original_pay_date_for_adjustment_list #{invoiceGroupId};
 	</select>
 	
+	<select id="getStateW4Info" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnStateW4Dto">
+		EXEC usp_gtn_get_state_withholding_certificate_by_state_list #{eorEmployeeId}, #{stateCode}, #{payDate}
+	</select>
+	
 
 </mapper>

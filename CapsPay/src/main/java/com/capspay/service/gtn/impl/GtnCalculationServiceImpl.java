@@ -13,6 +13,7 @@ import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
+import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.service.gtn.GtnCalculationService;
@@ -191,6 +192,21 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 		
 	}
 	
+	@Override
+	public void loadStateW4Info(GtnGrossData gtnData, final String stateCode) {
+		if (stateHasSwt(stateCode)) {
+			List<GtnStateW4Dto> stateW4List = null;
+			
+			if (gtnData.getIsAdjustOrigFedStateW4() == 1) {
+				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), stateCode, gtnData.getOrigW4PayDate());
+			} else {
+				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), stateCode, gtnData.getPayDate());
+			}
+			
+			gtnData.getStateW4InfoList().put(stateCode, stateW4List);
+		}
+	}
+	
 	private void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
 		
 		if (ytdGross.getTaxType().substring(0, 2).equals(STR_ZERO)) {
@@ -339,6 +355,23 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 			
 			gtnData.getCurrentPayGrossList().add(grossYtdData);
 		}
+	}
+
+	// Check whther state has withholding
+	private boolean stateHasSwt(String stateCode) {
+		boolean rc = true;
+		if ((stateCode.equals("02")) // Alaska
+				|| (stateCode.equals("12")) // Florida
+				|| (stateCode.equals("32")) // Nevada
+				|| (stateCode.equals("33")) // New Hampshire
+				|| (stateCode.equals("46")) // South Dakota
+				|| (stateCode.equals("47")) // Tennessee
+				|| (stateCode.equals("48")) // Texas
+				|| (stateCode.equals("53")) // Washington
+				|| (stateCode.equals("56"))) { // Wyoming
+			rc = false;
+		}
+		return rc;
 	}
 }
 
