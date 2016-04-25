@@ -1,4 +1,6 @@
-ALTER VIEW [CapsPay].[vw_project] AS
+DROP VIEW [CapsPay].[vw_project]
+GO
+CREATE VIEW [CapsPay].[vw_project] AS
 SELECT
    proj.Proj_Name  AS  Proj_Name ,
    proj.Project_Id  AS  idProject ,
