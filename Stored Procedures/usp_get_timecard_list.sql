@@ -32,8 +32,8 @@ AS
                       tcg.union_local_id
                FROM   Capspay.Tc_Timecard_Header itch
                JOIN   Capspay.Tc_Timecard_Gross tcg ON itch.timecard_header_id = tcg.timecard_header_id
-                                                         AND itch.batch_id = @P_Batch_Id
-                                                         AND itch.is_deleted = 0
+                                                       AND itch.batch_id = @P_Batch_Id
+                                                       AND itch.is_deleted = 0
                WHERE  tcg.is_deleted = 0),
            Tc_unions(timecard_header_id, unions)
            AS (SELECT DISTINCT
@@ -53,12 +53,14 @@ AS
                              FROM       Capspay.Em_Occupation occ
                              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                     AND sched_occ.is_deleted = 0
-                             WHERE      occ.occupation_id = ISNULL(tcd.occupation_id,tch.occupation_id)
+                             WHERE      occ.occupation_id = isnull(tcd.occupation_id, tch.occupation_id)
                                         AND occ.is_deleted = 0
                              FOR Xml Path('')), 1, 1, '') AS occ_codes
-               FROM   CapsPay.Tc_Timecard_Header tch
-			JOIN Capspay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id AND tcd.Is_Deleted = 0
-			WHERE tch.Is_Deleted=0 AND tch.Batch_Id=@P_Batch_Id),
+               FROM   Capspay.Tc_Timecard_Header tch
+               JOIN   Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                     AND tcd.is_deleted = 0
+               WHERE  tch.is_deleted = 0
+                      AND tch.batch_id = @P_Batch_Id),
            Tc_occ_desc(timecard_header_id, occ_desc)
            AS (SELECT DISTINCT
                       tch.timecard_header_id,
@@ -67,12 +69,14 @@ AS
                              FROM       Capspay.Em_Occupation occ
                              INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                     AND sched_occ.is_deleted = 0
-                             WHERE      occ.occupation_id = ISNULL(tcd.occupation_id,tch.occupation_id)
+                             WHERE      occ.occupation_id = isnull(tcd.occupation_id, tch.occupation_id)
                                         AND occ.is_deleted = 0
                              FOR Xml Path('')), 1, 1, '') AS occ_desc
-               FROM   CapsPay.Tc_Timecard_Header tch
-			JOIN Capspay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id AND tcd.Is_Deleted = 0
-			WHERE tch.Is_Deleted=0 AND tch.Batch_Id=@P_Batch_Id),
+               FROM   Capspay.Tc_Timecard_Header tch
+               JOIN   Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                     AND tcd.is_deleted = 0
+               WHERE  tch.is_deleted = 0
+                      AND tch.batch_id = @P_Batch_Id),
            Tc_notes(timecard_header_id, nt_count)
            AS (SELECT parent_key AS Timecard_Header_Id,
                       COUNT(*) AS notes
@@ -97,8 +101,8 @@ AS
                       + isnull(tch.total_expenses, 0)
                       + isnull(tch.total_otherpay, 0) AS totalGross,
                       isnull(tch.estimated_gross, 0) AS estimatedGross,
-                      isnull(tc_to_ig.timecard_type, '') AS timecardType,
-                      isnull(tc_to_ig.prev_timecard_type, '') AS previousTimecardType,
+                      isnull(tc_type.timecard_type, '') AS timecardType,
+                      isnull(prev_tc_type.timecard_type, '') AS previousTimecardType,
                       tch.batch_id AS batchId,
                       tch.project_employee_id AS projectEmployeeId,
                       tch.occupation_id AS occupationId,
@@ -153,8 +157,13 @@ AS
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
                                                      AND emp.is_deleted = 0
                                                      AND emp.[status] = 'A'
-      LEFT OUTER JOIN Capspay.Vw_Tc_To_Ig_Mapping tc_to_ig ON tc_to_ig.timecard_header_id = tch.timecard_header_id
-      LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = tc_to_ig.invoice_group_id
+      LEFT OUTER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                AND inv.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Type prev_tc_type ON prev_tc_type.timecard_type_id = tch.timecard_type_id
+                                                               AND prev_tc_type.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
+                                                          AND tc_type.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = Inv.Invoice_group_id
                                                      AND ig.is_deleted = 0
       LEFT OUTER JOIN Tc_notes tc_n ON tc_n.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN Tc_unions tc_u ON tc_u.timecard_header_id = tch.timecard_header_id
