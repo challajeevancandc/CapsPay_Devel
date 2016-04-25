@@ -57,7 +57,7 @@
 	</select>
 	
 	
-	<select id="getEorFcrList" parameterType="java.lang.String" resultType="com.capspay.dto.gtn.FcrDataDto">
+	<select id="getEorFcrList" parameterType="java.lang.String" resultType="com.capspay.dto.setup.FutaCreditReductionDto">
 		<![CDATA[
 		SELECT  state_num AS state,
 		        rate AS rateFCR
