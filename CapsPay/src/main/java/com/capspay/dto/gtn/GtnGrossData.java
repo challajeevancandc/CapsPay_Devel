@@ -70,6 +70,7 @@ public class GtnGrossData implements Serializable {
 	private int isExemptLocal;
 	private int isSymmetryNra;
 
+	private String payType;
 	private String resLocationCode;
 	private String resMunicipalityCode;
 	private String resSchoolDistrictCode;
@@ -105,9 +106,16 @@ public class GtnGrossData implements Serializable {
 	private String startOfWeek;
 	private String workStartDate;
 	private String workEndDate;
+	private String taxType;
+	private String taxGeoCode;
 
 	private String wcCode;
-
+	private Integer updateUser;
+	
+	private BigDecimal taxPercentage = BigDecimal.ZERO;
+	private BigDecimal taxSubjectWages = BigDecimal.ZERO;
+	private BigDecimal taxGrossSubjectWages = BigDecimal.ZERO;
+	private BigDecimal taxAmount = BigDecimal.ZERO;
 	private BigDecimal fedWages = BigDecimal.ZERO;
 	private BigDecimal canadaFedWages = BigDecimal.ZERO;
 	private BigDecimal fedHours = BigDecimal.ZERO;
@@ -238,6 +246,8 @@ public class GtnGrossData implements Serializable {
 	List<GtnStateGrossDataDetails> stateSuppGrossDetails = new ArrayList<GtnStateGrossDataDetails>();
 	
 	Map<String, List<GtnStateW4Dto>> stateW4InfoList = new HashMap<String, List<GtnStateW4Dto>>();
+	
+	TreeMap<String, String> stateTranslations = new TreeMap<String, String>();
 
 	// TreeMap<String, GarnishmentData> garnishments;
 
@@ -589,6 +599,14 @@ public class GtnGrossData implements Serializable {
 		this.isSymmetryNra = isSymmetryNra;
 	}
 
+	public String getPayType() {
+		return payType;
+	}
+
+	public void setPayType(String payType) {
+		this.payType = payType;
+	}
+
 	public String getResLocationCode() {
 		return resLocationCode;
 	}
@@ -829,12 +847,68 @@ public class GtnGrossData implements Serializable {
 		this.workEndDate = workEndDate;
 	}
 
+	public String getTaxType() {
+		return taxType;
+	}
+
+	public void setTaxType(String taxType) {
+		this.taxType = taxType;
+	}
+
+	public String getTaxGeoCode() {
+		return taxGeoCode;
+	}
+
+	public void setTaxGeoCode(String taxGeoCode) {
+		this.taxGeoCode = taxGeoCode;
+	}
+
 	public String getWcCode() {
 		return wcCode;
 	}
 
 	public void setWcCode(String wcCode) {
 		this.wcCode = wcCode;
+	}
+
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public BigDecimal getTaxPercentage() {
+		return taxPercentage;
+	}
+
+	public void setTaxPercentage(BigDecimal taxPercentage) {
+		this.taxPercentage = taxPercentage;
+	}
+
+	public BigDecimal getTaxSubjectWages() {
+		return taxSubjectWages;
+	}
+
+	public void setTaxSubjectWages(BigDecimal taxSubjectWages) {
+		this.taxSubjectWages = taxSubjectWages;
+	}
+
+	public BigDecimal getTaxGrossSubjectWages() {
+		return taxGrossSubjectWages;
+	}
+
+	public void setTaxGrossSubjectWages(BigDecimal taxGrossSubjectWages) {
+		this.taxGrossSubjectWages = taxGrossSubjectWages;
+	}
+
+	public BigDecimal getTaxAmount() {
+		return taxAmount;
+	}
+
+	public void setTaxAmount(BigDecimal taxAmount) {
+		this.taxAmount = taxAmount;
 	}
 
 	public BigDecimal getFedWages() {
@@ -1619,6 +1693,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setStateW4InfoList(Map<String, List<GtnStateW4Dto>> stateW4InfoList) {
 		this.stateW4InfoList = stateW4InfoList;
+	}
+
+	public TreeMap<String, String> getStateTranslations() {
+		return stateTranslations;
+	}
+
+	public void setStateTranslations(TreeMap<String, String> stateTranslations) {
+		this.stateTranslations = stateTranslations;
 	}
 
 }

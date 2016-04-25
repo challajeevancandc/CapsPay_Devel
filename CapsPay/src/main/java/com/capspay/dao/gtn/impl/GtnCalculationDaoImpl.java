@@ -5,6 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
@@ -19,6 +23,7 @@ import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.model.eor.EorTax;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {
@@ -27,6 +32,9 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@PersistenceContext
+    private EntityManager entityManager;
 	
 	@Override
 	public GtnBatchInfoDto getBatchInfo(final Long batchId) {
@@ -44,12 +52,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public GtnAddressDto getEmployeeAddress(final Integer eorEmployeeId, final String effectiveDate) {
+	public List<GtnAddressDto> getEmployeeAddress(final Integer eorEmployeeId, final String effectiveDate) {
 		logger.info("GtnCalculationDaoImpl -> getEmployeeAddress");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("effectiveDate", effectiveDate);
 		params.put("eorEmployeeId", eorEmployeeId);
-		return sessionTemplate.selectOne("gtnCalculationSqlMap.getEmployeeAddress", params);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeAddress", params);
 	}
 	
 	@Override
@@ -139,10 +147,21 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getStateW4Info", params);
 	}
 	
+	@Override
+	public void updateEorEmployeePermanentAddress(EorEmployeePermanentAddressDto employeePermanentAddressDto) {
+		logger.info("GtnCalculationDaoImpl -> updateEorEmployeePermanentAddress");
+		sessionTemplate.update("gtnCalculationSqlMap.updateEorEmployeePermanentAddress", employeePermanentAddressDto);
+		
+	}
+	
+	@Override
+	public void saveOrUpdateEorTaxes(EorTax eorTax) {
+		logger.info("GtnCalculationDaoImpl -> saveOrUpdateEorTaxes");
+		entityManager.merge(eorTax);
+	}
+
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-
 
 }

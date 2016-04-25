@@ -276,8 +276,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 				// Permanent Address
 				if (eorEmployeeDataDto.getPermanentAddressIsLatest() == 1) {
+					
 					EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
+					
 					if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
+						
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
 						avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
