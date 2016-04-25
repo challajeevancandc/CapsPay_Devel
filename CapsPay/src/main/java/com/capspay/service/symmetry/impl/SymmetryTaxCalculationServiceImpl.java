@@ -1,10 +1,13 @@
 package com.capspay.service.symmetry.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.STE_ZERO_HOURS;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
+import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dto.gtn.GtnGrossData;
+import com.capspay.dto.gtn.GtnGrossDataDetail;
+import com.capspay.dto.gtn.GtnStateGrossDataDetails;
+import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.DateUtil;
 import com.symmetry.ste.CalcMethod;
@@ -22,6 +28,7 @@ import com.symmetry.ste.Rate;
 import com.symmetry.ste.STEException;
 import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
+import com.symmetry.ste.StateRounding;
 import com.symmetry.ste.WageType;
 
 @Service (value = "symmetryTaxCalculationService")
@@ -49,7 +56,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				convertedPayDate = DateUtil.parseDate(gtnData.getPayDate());
 			}
 			
-			period = Integer.parseInt((""+gtnData.getWorkPeriod()).substring(4, 6));
+			period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring(4, 6));
 		} catch (Exception e) {
 			// should not happen
 			e.printStackTrace();
@@ -61,7 +68,19 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		// Load federal wages
 		loadFederalWagesAndParms(ste, gtnData);
 		
-		// Load state and local wages
+		// Load state wages
+		loadStateWagesAndParms(ste, gtnData);
+		
+		// Set all applicable tax types from each location		
+		List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
+		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
+			ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
+		}
+		
+		// Finally add resident location to handle resident working in other states
+		ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
+		
+		// local wages, set other set State Miscellaneous Parameters, POP taxes if any
 		
 		// Load pre tax deductions
 		
@@ -74,7 +93,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		return "success";
 	}
 	
-	
+	// Load federal taxes 
 	private void loadFederalWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		ste.setWages(TAX_CODE_FEDERAL, 
 				WageType.REGULAR, 
@@ -119,6 +138,55 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					new Rate(gtnData.getFutaRate()), // FUTA Rate 
 					false);							 // Exempt										
 		}
+	}
+	
+	// Load state taxes and its miscellaneous parameter
+	private void loadStateWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
+		if (gtnData.getStateGrossDetails() != null && !gtnData.getStateGrossDetails().isEmpty()) {
+			for (GtnStateGrossDataDetails stateGross : gtnData.getStateGrossDetails()) {
+				// Sit Taxes for Regular pay
+				ste.setStateParameters(stateGross.getStateCode() + TAX_CODE_SIT, stateGross.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)), false, StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
+				ste.setCalculationMethod(stateGross.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+				ste.setWages(stateGross.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGross.getStateHours()), new Money(stateGross.getStateWages()), Money.zero(), Money.zero(), Money.zero());
+				
+				// Load state miscellaneous parameter
+				loadStateMiscellaneousParams(ste, gtnData, stateGross.getStateCode());
+				
+				// Load SUTA Taxes
+			}
+		}
+		
+		if (gtnData.getStateSuppGrossDetails() != null && !gtnData.getStateSuppGrossDetails().isEmpty()) {
+			for (GtnStateGrossDataDetails stateGross : gtnData.getStateSuppGrossDetails()) {
+				// Sit Taxes for Supplemental pay
+				ste.setStateParameters(stateGross.getStateCode() + TAX_CODE_SIT, stateGross.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)), false, StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
+				ste.setCalculationMethod(stateGross.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
+				ste.setWages(stateGross.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGross.getStateHours()), new Money(stateGross.getStateWages()), Money.zero(), Money.zero(), Money.zero());
+				
+				// Load state miscellaneous parameter
+				loadStateMiscellaneousParams(ste, gtnData, stateGross.getStateCode());
+				
+				// Load SUTA Taxes
+			}
+		}
+	}
+	
+	// Load miscellaneous parameters for the state
+	private void loadStateMiscellaneousParams(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) throws STEException {
+
+		List<GtnStateW4Dto> stateParmsList = gtnData.getStateW4InfoList().get(stateCode);
+		
+		if (stateParmsList != null && !stateParmsList.isEmpty()) {
+			for (GtnStateW4Dto stateParam : stateParmsList) {
+				logger.info("Loaded miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
+				ste.setStateMiscellaneousParameters(stateCode + "-000-0000", stateParam.getInternalParmName(), stateParam.getParmValue());
+			}
+		}
+		
+	}
+	
+	private void loadSutaTaxes(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) {
+		
 	}
 	
 	private int getAnnualPeriods(String payFrequency) {

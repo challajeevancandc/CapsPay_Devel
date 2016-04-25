@@ -16,6 +16,7 @@ import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
+import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 
@@ -128,9 +129,20 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeCurrentPeriodList", params);
 	}
 	
+	@Override
+	public List<GtnStateW4Dto> getStateW4Info(final Integer eorEmployeeId, final String stateCode, final String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getEorEmployeeCurrentPeriodList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("payDate", payDate);
+		params.put("stateCode", stateCode);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getStateW4Info", params);
+	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+
 
 }

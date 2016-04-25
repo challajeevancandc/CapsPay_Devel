@@ -147,7 +147,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 							
 							if (!savedWorkState.equals(grossRow.getWorkState()) && !gtnData.getResState().equals(grossRow.getWorkState())) {
 								//Load State W-4 Info, if required
-								// TODO: 
+								gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkState());
 	            				savedWorkState = grossRow.getWorkState();
 							}
 							
@@ -217,9 +217,9 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 	
 	private void addWages(GtnGrossData gtnData, TaxableGrossDto grossRow, int jeddId) {
 		
-		if (gtnData.getGrossDetails() != null && !gtnData.getGrossDetails().isEmpty()) {
+		if (gtnData.getLocationGrossDetails() != null && !gtnData.getLocationGrossDetails().isEmpty()) {
 			// Check for Same geocode
-			for (GtnGrossDataDetail grossDetail : gtnData.getGrossDetails()) {
+			for (GtnGrossDataDetail grossDetail : gtnData.getLocationGrossDetails()) {
 				
 				if (grossDetail.getLocationCode().equals(grossRow.getWorkGeoCode())) {
 					if (grossDetail.getCountry().equals(grossRow.getWorkCountry())) {
@@ -267,14 +267,14 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			grossDetail.setHours(grossRow.getSumActualWorkHours());
 			grossDetail.setIsSupplementalPay(grossRow.getIsSupplementalPay());
 			
-			 gtnData.getGrossDetails().add(grossDetail);
+			 gtnData.getLocationGrossDetails().add(grossDetail);
 			
 		}
 	}
 	
 	// Update total for fed and state from each location
 	private void updateFederalandStateWages(GtnGrossData gtnData) {
-		List<GtnGrossDataDetail> grossDetails = gtnData.getGrossDetails();
+		List<GtnGrossDataDetail> grossDetails = gtnData.getLocationGrossDetails();
 		if (grossDetails != null && !grossDetails.isEmpty()) {
 			for (GtnGrossDataDetail gtnGrossDataDetail : grossDetails) {
 				if (gtnGrossDataDetail.getIsSupplementalPay() == 0) {
@@ -301,6 +301,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		for (GtnStateGrossDataDetails stateGross : stateGrossDetails) {
 			if (stateGross.getStateCode().equals(grossDetail.getLocationCode().substring(0, 2))) {
 				stateGross.setStateWages(stateGross.getStateWages().add(grossDetail.getWages()));
+				stateGross.setStateHours(stateGross.getStateHours().add(grossDetail.getHours()));
 				return;
 			}
 		}
@@ -310,7 +311,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		stateGross.setStateCalculationMethod(CalcMethod.ANNUALIZED);
 		stateGross.setStateCode(grossDetail.getLocationCode().substring(0, 2));
 		stateGross.setStateWages(grossDetail.getWages());
-		
+		stateGross.setStateHours(grossDetail.getHours());
 		stateGrossDetails.add(stateGross);
 	}
 	
@@ -321,6 +322,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		for (GtnStateGrossDataDetails stateSuppGross : stateSuppGrossDetails) {
 			if (stateSuppGross.getStateCode().equals(grossDetail.getLocationCode().substring(0, 2))) {
 				stateSuppGross.setStateWages(stateSuppGross.getStateWages().add(grossDetail.getWages()));
+				stateSuppGross.setStateHours(stateSuppGross.getStateHours().add(grossDetail.getHours()));
 				return;
 			}
 		}
@@ -330,6 +332,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		
 		stateSuppGross.setStateCode(grossDetail.getLocationCode().substring(0, 2));
 		stateSuppGross.setStateWages(grossDetail.getWages());
+		stateSuppGross.setStateHours(grossDetail.getHours());
 		
 		if (!stateSuppGross.getStateCode().equals("13") // //Georgia  
 				&& !stateSuppGross.getStateCode().equals("54")  //West Virginia 
