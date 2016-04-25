@@ -27,11 +27,11 @@ AS
           SELECT     @V_Pay_Date = COALESCE(MAX(ps1.pay_date), @P_Pay_Date)
           FROM       Capspay.Ps_Pay_Sheet ps1
           INNER JOIN Capspay.Tc_Timecard_Header tch1 ON tch1.pay_sheet_id = ps1.pay_sheet_id
-          INNER JOIN(SELECT     MAX(tch.timecard_header_id_adjusted_from) AS Timecard_Header_Id_Adjusted_From
+          INNER JOIN(SELECT     MAX(tch.timecard_header_adjusted_from_id) AS Timecard_Header_Adjusted_From_Id
                      FROM       Capspay.Tc_Timecard_Header tch
                      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                            AND ps.is_deleted = 0
-                     WHERE      ps.invoice_group_id = @P_Invoice_Group_Id) cur ON cur.timecard_header_id_adjusted_from = tch1.timecard_header_id
+                     WHERE      ps.invoice_group_id = @P_Invoice_Group_Id) cur ON cur.timecard_header_adjusted_from_id = tch1.timecard_header_id
           WHERE      tch1.is_deleted = 0
                      AND ps1.is_deleted = 0
 
@@ -50,11 +50,7 @@ AS
                           SUM(tax.amount_calculated_on) AS calculatedOn,
                           SUM(tax.taxable_amount) AS taxable
           FROM            Capspay.Ps_Eor_Tax tax
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tax.pay_sheet_id = ps.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
-                                                     AND ps.pay_year = YEAR(@V_Pay_Date)
-                                                     AND ps.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tax.timecard_header_id = pc.Timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tax.timecard_header_id = tch.timecard_header_id
                                                             AND ((@P_Pay_Frequency = 'W'
                                                                   AND tch.work_period_w = @P_Pay_Period)
                                                                   OR (@P_Pay_Frequency = 'D'
@@ -71,6 +67,10 @@ AS
                                                                       AND tch.work_period_sa = @P_Pay_Period)
                                                                   OR (@P_Pay_Frequency = 'A'))
                                                             AND tch.is_deleted = 0
+          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+                                                     AND ps.pay_year = YEAR(@V_Pay_Date)
+                                                     AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.eor_id = @P_Eor_Id
                                                          AND ig.is_deleted = 0
