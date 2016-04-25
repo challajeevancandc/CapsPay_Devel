@@ -32,6 +32,8 @@ public class TimecardOccupationComboDto implements Serializable {
 	private BigDecimal guaranteeHours;
 	
 	private Integer guaranteeDays;
+	
+	private Integer isExemptIndicator;
 
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
@@ -137,7 +139,13 @@ public class TimecardOccupationComboDto implements Serializable {
 	public void setGuaranteeDays(Integer guaranteeDays) {
 		this.guaranteeDays = guaranteeDays;
 	}
-	
-	
-	
+
+	public Integer getIsExemptIndicator() {
+		return isExemptIndicator;
+	}
+
+	public void setIsExemptIndicator(Integer isExemptIndicator) {
+		this.isExemptIndicator = isExemptIndicator;
+	}
+
 }

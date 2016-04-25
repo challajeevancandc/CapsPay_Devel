@@ -420,8 +420,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			if ((crewTimecardDto.getEmployeeId() == null || crewTimecardDto.getEmployeeId() <= 0)) {
 				BeanUtils.copyProperties(clientEmployee, crewTimecardDto);
 				clientEmployee.setDeleted(0);
+				clientEmployee.setUpdateDatetime(new Date());
 				clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
-				clientEmployee.setClientEmployeeId(null);
+//				clientEmployee.setClientEmployeeId(null);
 				crewTimecardDto.setEmployeeId(clientEmployee.getClientEmployeeId());
 			}
 			

@@ -1459,7 +1459,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	loadHeaderDetail : function(crewTimecardData, request) {
 		var me = this;
 		try {
-//			Ext.MessageBox.hide();
+			Ext.MessageBox.hide();
 			//load timecard day data
 			if(request != 'Refresh') {
 				if(me.requestType == 'CopyTimesNewEmployee') {
@@ -3966,6 +3966,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var timecardHeaderDetail = me.lookupReference('timecardHeaderPanel');
 			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
+			crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
+			crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
+			crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
 			if(Helper.isInternalUser()) {
 				crewTimecardData.isDeductionCalculated = 1;
 			} else {
@@ -4946,15 +4949,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					Helper.showMessage('Error', 'You cannot specify both Premium Pay and Scale OT Rate, either uncheck the Premium OT option or clear the Scale OT Rate', null, Ext.MessageBox.ERROR);
 					return false;
 				}
+				/*if(me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "D") {
+					if(me.lookupReference('guaranteedHoursField').getValue() == null) {
+						Helper.showMessage('Error', 'Guaranteed Hours must be entered for a Day Rate Unit', null, Ext.MessageBox.ERROR);
+						return false;
+					}
+				}*/
 				if(me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "D") {
-					if((me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) == 0 || me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) > 24)) {
+					if((me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) <= 0 || me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) > 24)) {
 						Helper.showMessage('Error', 'Guaranteed Hours of 24 or less must be specified for a Day Rate Unit', null, Ext.MessageBox.ERROR);
 						return false;
 					}
 					
 				} else {
 					if(me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "W") {
-						if((me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) < 24)) {
+						if((me.getFloatValue(me.lookupReference('guaranteedHoursField').getValue()) < 24) && (me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 0)) {
 							Helper.showMessage('Error', 'Guaranteed Hours less than 24 are invalid for a Week Rate Unit', null, Ext.MessageBox.ERROR);
 							return false;
 						}

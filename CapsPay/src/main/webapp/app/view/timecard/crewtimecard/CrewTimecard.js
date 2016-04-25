@@ -160,7 +160,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													          {
 													        	 xtype : 'hiddenfield',
 													        	 name : 'timecardType'
-													         },												         
+													         },		
+													         {
+																xtype : 'hiddenfield',
+																name : 'eorEmployeeId',
+																reference : 'eorEmployeeIdField'
+															},
 															{
 																xtype : 'displayfield',
 																margin : '0 0 0 5',
