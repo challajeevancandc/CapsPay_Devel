@@ -1459,7 +1459,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	loadHeaderDetail : function(crewTimecardData, request) {
 		var me = this;
 		try {
-			Ext.MessageBox.hide();
+//			Ext.MessageBox.hide();
 			//load timecard day data
 			if(request != 'Refresh') {
 				if(me.requestType == 'CopyTimesNewEmployee') {
@@ -2666,6 +2666,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			me.lookupReference('estimatedGrossField').setValue(timecardHeaderRecord.get('estimatedGross') != null ? timecardHeaderRecord.get('estimatedGross') : '0.00');
 			me.lookupReference('employeeGrossField').setValue(timecardHeaderRecord.get('totalEmployeeGross') != null ? timecardHeaderRecord.get('totalEmployeeGross') : '0.00');
+			Ext.MessageBox.hide();
 		} catch (e) {
 			 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			 throw e;
@@ -3112,6 +3113,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.loadWorkZones(me.lookupReference('unionLocalCombo').getRawValue());
 			//load work status combo
 			me.loadWorkStatus(me.lookupReference('unionLocalCombo').getRawValue());
+			//load job title and hirelocation for saved timecard
+			if (me.crewTimecardData.unionId == record.get('unionId')) {
+				var jobTitleStore = me.getStore('jobTitleComboList');
+				var jobTitleExists = jobTitleStore.findRecord('occupationCode', me.crewTimecardData.occupationCode);
+				if(jobTitleExists == null) {
+					var jobTitleExists = jobTitleStore.findRecord('description', me.crewTimecardData.jobTitle);
+					if(jobTitleExists == null) {
+						me.lookupReference('jobTitleCombo').setValue(me.crewTimecardData.occupationCode);
+					}
+				}
+				me.lookupReference('hireLocationCombo').setValue(me.crewTimecardData.hireLocationId);
+			}
 		} catch (e) {
 			 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			 throw e;
@@ -4190,10 +4203,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			jsonData : crewTimecardData,
 			success : function(response) {
 				try {
-					//set compute flag to auto refresh timecard screen
-					Helper.setComputeFlag(true);
+					
 					//reseting the modified records on save
-//									Ext.MessageBox.hide();
 					var errorList = [];
 					me.errorList = null;
 					var responseObj = Ext.decode(response.responseText);
@@ -4209,12 +4220,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					
 					if(responseObj.isSucces == 1) {
-//						var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
-//						for(var i = 0 ;i < timecardDayList.getCount(); i++) {
-//							timecardDayList.getAt(i).commit();
-//						}
-//						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');estimatedGross
-						me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
+						//set compute flag to auto refresh timecard screen
+						Helper.setComputeFlag(true);
+						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+						/*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
 						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
 						me.lookupReference('estimatedGrossField').setValue(responseObj.estimatedGross);
 						me.getStore('timecardDayList').loadData(responseObj.timecardDayList);
@@ -4231,10 +4240,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								record.commit();
 							}
 						}
-						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-						var timecardViewController = timecardView.getController();
-						timecardViewController.onRefreshBtnClick();
-						Ext.MessageBox.hide();
+						Ext.MessageBox.hide();*/
+//						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+//						var timecardViewController = timecardView.getController();
+//						timecardViewController.onRefreshBtnClick();						
 					}
 					
 				} catch (ex) {

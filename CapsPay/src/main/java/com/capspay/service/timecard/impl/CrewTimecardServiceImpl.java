@@ -996,11 +996,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				}*/
 				
 				//check for client production job number
-				if(timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
+				/*if(timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
 					timecardDayDto.setClientProductionJobNumberId(crewTimecardDto.getClientProductionJobNumberId());
 				} else {
 					timecardDayDto.setClientProductionJobNumberId(0);
-				}
+				}*/
 				
 				//check for travel times button
 				if((timecardDayDto.getTravelToLeave() != null && timecardDayDto.getTravelToLeave().doubleValue() != 0)
@@ -1091,8 +1091,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					timecardDayDto.setIsWaiveMp1(0);
 					timecardDayDto.setIsWaiveMp2(0);
 				} else {
-					timecardDayDto.setIsWaiveMp1(1);
-					timecardDayDto.setIsWaiveMp2(1);
+					/*timecardDayDto.setIsWaiveMp1(1);
+					timecardDayDto.setIsWaiveMp2(1);*/
 					if((timecardDayDto.getIsWaiveMp1() != null && timecardDayDto.getIsWaiveMp1() == 1)
 							|| (timecardDayDto.getIsWaiveMp2() != null && timecardDayDto.getIsWaiveMp2() == 1)
 							) {
@@ -1326,11 +1326,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				}*/
 				
 				//check for client production job number
-				if(timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
+				/*if(timecardDayDto.getClientProductionJobNumberId() != crewTimecardDto.getClientProductionJobNumberId()) {
 					timecardDayDto.setClientProductionJobNumberId(crewTimecardDto.getClientProductionJobNumberId());
 				} else {
 					timecardDayDto.setClientProductionJobNumberId(0);
-				}
+				}*/
 				
 				if(crewTimecardDto.getTimecardHeaderId() == null && !crewTimecardDto.getClientType().equalsIgnoreCase("COMMERCIAL") && !crewTimecardDto.getClientType().equalsIgnoreCase("VENUE")) {
 					if(timecardDayDto.getWorkZone().compareTo(" ") <= 0 && crewTimecardDto.getDefaultWorkZone().compareTo(" ") > 0) {
