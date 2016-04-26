@@ -11,7 +11,7 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      SELECT     tch.timecard_header_id,
+      SELECT     tch.timecard_header_id AS idtimecard_header,
                  cl.Client_name,
                  cl.Am_customer_num,
                  concat(proj.Proj_name, (CASE
@@ -22,7 +22,7 @@ AS
                                       END), proj.Job_number) AS Proj_Name,
                  proj.Description,
                  proj.Am_job_num,
-                 pb.Batch_id,
+                 pb.Batch_id AS idbatch,
                  pb.Batch_type,
                  pb.Batch_description,
                  pb.Batch_status,
@@ -51,7 +51,7 @@ AS
                  occ.hourly_ot_rate,
                  COALESCE(tch.guarantee_hours, occ.guarantee_hours) AS guarantee_hours,
                  COALESCE(tch.guarantee_days, occ.guarantee_days) AS guarantee_days,
-                 tch.start_of_week,
+                 tch.start_of_week AS startOFWeek,
                  cont.[contract_name],
                  sched_occ.occ_code,
                  sched_occ.[description] AS occ_description,
