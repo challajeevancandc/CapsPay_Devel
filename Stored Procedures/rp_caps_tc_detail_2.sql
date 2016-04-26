@@ -1,80 +1,70 @@
-SET Ansi_nulls ON
+DROP PROCEDURE [CapsPay].[rp_caps_tc_detail_2]
+
 Go
 
-SET Quoted_identifier ON
-Go
-
-CREATE PROCEDURE [dbo].[rp_caps_tc_detail_2_crew] (@Detail_Header_Key INT)
+CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@Detail_Header_Key INT)
 AS
   BEGIN
-      /*
-      
-      declare @detail_header_key INT;
-      
-      SET @detail_header_key= 2241683;
-      
-      EXEC rp_caps_tc_detail_2_crew @detail_header_key;
-      
-      
-      */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       SELECT idtimecard_header,
              g_date,
              g_work_zone,
-             MAX(occ_desc) AS occ_desc,
+             occ_desc AS occ_desc,
              g_grid_index,
-             --  iter,
              SUM(isnull(g_gross, 0)) AS g_gross,
-             MAX(isnull(col100_hdr, 'ST')) AS col_hdr100,
+             isnull(col100_hdr, 'ST') AS col_hdr100,
              SUM(isnull(col100_units, 0)) AS col100_units,
              SUM(isnull(col100_gross, 0)) AS col100_gross,
-             MAX(isnull(col150g_hdr, '1.5G')) AS col_hdr150,
+             isnull(col150g_hdr, '1.5G') AS col_hdr150,
              SUM(isnull(col150_units, 0)) AS col150_units,
              SUM(isnull(col150_gross, 0)) AS col150_gross,
-             MAX(isnull(col150x_hdr, '1.5X')) AS col_hdr151,
+             isnull(col150x_hdr, '1.5X') AS col_hdr151,
              SUM(isnull(col151_units, 0)) AS col151_units,
              SUM(isnull(col151_gross, 0)) AS col151_gross,
-             MAX(isnull(col200_hdr, '2X')) AS col_hdr200,
+             isnull(col200_hdr, '2X') AS col_hdr200,
              SUM(isnull(col200_units, 0)) AS col200_units,
              SUM(isnull(col200_gross, 0)) AS col200_gross,
-             MAX(col1_hdr) AS col_hdr1,
+             col1_hdr AS col_hdr1,
              SUM(isnull(col1_units, 0)) AS col1_units,
              SUM(isnull(col1_gross, 0)) AS col1_gross,
-             MAX(col2_hdr) AS col_hdr2,
+             col2_hdr AS col_hdr2,
              SUM(isnull(col2_units, 0)) AS col2_units,
              SUM(isnull(col2_gross, 0)) AS col2_gross,
-             MAX(col3_hdr) AS col_hdr3,
+             col3_hdr AS col_hdr3,
              SUM(isnull(col3_units, 0)) AS col3_units,
              SUM(isnull(col3_gross, 0)) AS col3_gross,
-             MAX(g_fixed_hdr) AS g_fixed_hdr,
-             MAX(isnull(colmp_hdr, 'MPs')) AS col_hdrMP,
-             MAX(isnull(colmp_units, '')) AS colMP_units,
+             col4_hdr AS col_hdr4,
+             SUM(isnull(col4_units, 0)) AS col4_units,
+             SUM(isnull(col4_gross, 0)) AS col4_gross,
+             g_fixed_hdr AS g_fixed_hdr,
+             isnull(colmp_hdr, 'MPs') AS col_hdrMP,
+             isnull(colmp_units, '') AS colMP_units,
              SUM(isnull(colmp_gross, 0.00)) AS colMP_gross,
              CAST(SUM(isnull(mp1units, 0.00)) AS DECIMAL) AS MP1Units,
              CAST(SUM(isnull(mp2units, 0.00)) AS DECIMAL) AS MP2Units,
-             MAX(isnull(colrv_hdr, 'TURN-AROUND')) AS col_hdrRV,
+             isnull(colrv_hdr, 'TURN-AROUND') AS col_hdrRV,
              SUM(isnull(colrv_units, 0)) AS colRV_units,
              SUM(isnull(colrv_gross, 0)) AS colRV_gross,
-             MAX(isnull(coltr_hdr, 'Stunt Adjust.')) AS col_hdrSA,
+             isnull(coltr_hdr, 'Stunt Adjust.') AS col_hdrSA,
+             SUM(CASE
+                   WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
+                     isnull(actual_unpaid_travel_hours, 0)
+                   ELSE
+                     isnull(coltr_units, 0)
+                 END) AS colTR_units,
              CASE
-               WHEN MAX(isnull(actual_unpaid_travel_hours, 0)) > 0 THEN
-                 MAX(isnull(actual_unpaid_travel_hours, 0))
-               ELSE
-                 SUM(isnull(coltr_units, 0))
-             END AS colTR_units,
-             CASE
-               WHEN MAX(isnull(actual_unpaid_travel_hours, 0)) > 0 THEN
+               WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
                  'unpaid'
                ELSE
                  ''
              END AS colTR_unpaid_label,
              SUM(isnull(coltr_gross, 0)) AS colTR_gross,
-             MAX(isnull(colnp_hdr, 'OTHER')) AS col_hdrNP,
+             isnull(colnp_hdr, 'OTHER') AS col_hdrNP,
              SUM(isnull(colnp_units, 0)) AS colNP_units,
              SUM(isnull(colnp_gross, 0)) AS colNP_gross,
-             MAX(isnull(sag_stunt_adj, 0)) AS colSag_stunt_adj
+             isnull(sag_stunt_adj, 0) AS colSag_stunt_adj
       FROM   (SELECT idtimecard_header,
                      g_date,
                      g_mult,
@@ -114,6 +104,10 @@ AS
                        WHEN colnumber = 3 THEN
                          (g_mult_hdr)
                      END AS col3_hdr,
+                     CASE
+                       WHEN colnumber = 4 THEN
+                         (g_mult_hdr)
+                     END AS col4_hdr,
                      CASE
                        WHEN colnumber = 900 THEN
                          (g_fixed_hdr)
@@ -159,6 +153,10 @@ AS
                          (g_mult_units)
                      END AS col3_units,
                      CASE
+                       WHEN colnumber = 4 THEN
+                         (g_mult_units)
+                     END AS col4_units,
+                     CASE
                        WHEN colnumber = 900 THEN
                          (g_mp_units_str)
                      END AS colMP_units,
@@ -202,6 +200,10 @@ AS
                        WHEN colnumber = 3 THEN
                          (g_gross)
                      END AS col3_gross,
+                     CASE
+                       WHEN colnumber = 4 THEN
+                         (g_gross)
+                     END AS col4_gross,
                      CASE
                        WHEN colnumber = 900 THEN
                          (g_gross)
@@ -255,7 +257,7 @@ AS
                                ELSE
                                  colnumber
                              END AS colNumber
-                      FROM   (SELECT     MAX(days.idtimecard_header) AS idTimecard_header,
+                      FROM   (SELECT     MAX(days.timecard_header_id) AS idtimecard_header,
                                          day_date AS g_date,
                                          concat(g_work_zone, iif(cpl.zip <> ''
                                                                  AND g_work_zone <> '', '-', NULL), cpl.zip) AS g_work_zone,
@@ -263,7 +265,7 @@ AS
                                          --     days.iter,
                                          MAX(isnull(actual_unpaid_travel_hours, 0)) actual_unpaid_travel_hours,
                                          CASE
-                                           WHEN tcd.idoccupation = tch.idoccupation THEN
+                                           WHEN tcd.occupation_id = tch.occupation_id THEN
                                              ''
                                            ELSE
                                              isnull(sch.description, '')
@@ -280,7 +282,7 @@ AS
                                              'OTHER'
                                            WHEN (tcg.g_mult = 100
                                                  AND pay_type_code = 'OREG'
-                                                 AND contract_name IN ('817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS', '817 LOW COMMERCIAL TEAMSTERS')) THEN
+                                                 AND cont.contract_name IN ('817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS', '817 LOW COMMERCIAL TEAMSTERS')) THEN
                                              'Other'
                                            WHEN tcg.g_mult = 100 THEN
                                              'ST'
@@ -330,7 +332,7 @@ AS
                                              903
                                            WHEN (tcg.g_mult = 100
                                                  AND pay_type_code = 'OREG'
-                                                 AND contract_name IN ('817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS', '817 LOW COMMERCIAL TEAMSTERS')) THEN
+                                                 AND cont.contract_name IN ('817 AICP COMMERCIAL', '817 PSA COMMERCIAL TEAMSTERS', '817 LOW COMMERCIAL TEAMSTERS')) THEN
                                              903
                                            WHEN tcg.g_mult = 100 THEN
                                              100
@@ -345,45 +347,38 @@ AS
                                            WHEN tcg.g_mult > 200 THEN
                                              /* 2015-03-24 not sure how to handle this, sending constant of 2*/
                                              (SELECT COUNT(DISTINCT tcg2.g_mult)
-                                              FROM   tc_TimeCard_Gross tcg2
-                                              WHERE  tcg2.idtimecard_header = tch.idtimecard_header
-                                                     AND tcg2.deleted = 0
+                                              FROM   Tc_Timecard_Gross tcg2
+                                              WHERE  tcg2.timecard_header_id = tch.timecard_header_id
+                                                     AND tcg2.is_deleted = 0
                                                      AND tcg2.g_mult <= tcg.g_mult
                                                      AND tcg2.g_mult > 200)
-                                           --        WHEN tcg.g_Mult between 201 and 300 THEN 1
-                                           --        WHEN tcg.g_Mult between 301 and 400 THEN 2
-                                           --        WHEN tcg.g_Mult between 401 and 500 THEN 3
                                            ELSE
                                              903
-                                         --  	  (SELECT COUNT(DISTINCT tcg2.g_mult) FROM tc_timecard_gross tcg2
-                                         --  	  WHERE tcg2.g_Mult <= tcg.g_Mult AND tcg2.idTimecard_header = tcg.idTimecard_header)
                                          END AS colNumber,
                                          MAX(tcd.g_stunt_adjustment) AS sag_stunt_adj
-                              FROM       tc_TimeCard_Header tch
-                              LEFT JOIN  tc_TimeCard_Day tcd ON tch.idtimecard_header = tcd.idtimecard_header
-                                                                AND tcd.deleted = 0
-                              INNER JOIN Dbo.cl_Project_Location cpl ON cpl.idproject_location = COALESCE(tcd.idproject_location, tch.idproject_location)
-                                                                        AND cpl.deleted = 0
-                              --            AND tch.update_datetime = tcd.update_datetime
-                              --	    AND tcd.startOfWeek AND tcd.g_day_of_week != 0 AND tcd.g_work_day_num != 0
-                              LEFT JOIN  tc_TimeCard_Gross tcg ON tcd.idtimecard_day = tcg.idtimecard_day
-                                                                  AND tcg.deleted = 0
-                              LEFT JOIN  hg_Schedule_Occupation sch ON sch.idscheduleoccupation = tcd.idscheduleoccupation
-                                                                       AND sch.deleted = 0
-                              RIGHT JOIN (SELECT tch.idtimecard_header,
-                                                 DATEADD(Dd, (grid_row - 1), startofweek) AS Day_Date
-                                          FROM   tc_TimeCard_Header tch,
-                                                 tc_TimeCard_Day_Row grid
-                                          WHERE  tch.idtimecard_header = @Detail_Header_Key
-                                                 AND tch.deleted = 0) days ON days.idtimecard_header = tch.idtimecard_header
-                                                                              AND day_date = g_date
-                              --LEFT JOIN  Dbo.su_Location loc ON loc.idlocation = tcd.idlocation
-                              --                                  AND loc.deleted = 0
-                              WHERE      days.idtimecard_header = @Detail_Header_Key
+                              FROM       Capspay.Tc_Timecard_Header tch
+                              LEFT JOIN  Capspay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
+                                                                        AND tcd.is_deleted = 0
+                              INNER JOIN Capspay.Cl_Project_Location cpl ON cpl.project_location_id = COALESCE(tcd.project_location_id, tch.project_location_id)
+                                                                            AND cpl.is_deleted = 0
+                              LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
+                                                                          AND tcg.is_deleted = 0
+                              LEFT JOIN  Capspay.Hg_Schedule_Occupation sch ON sch.schedule_occupation_id = tcd.schedule_occupation_id
+                                                                               AND sch.is_deleted = 0
+                              INNER JOIN Capspay.Hg_Contract cont ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
+                                                                     AND cont.is_deleted = 0
+                              RIGHT JOIN (SELECT tch.timecard_header_id,
+                                                 DATEADD(Dd, (grid_row - 1), start_of_week) AS Day_Date
+                                          FROM   Capspay.Tc_Timecard_Header tch,
+                                                 Capspay.Tc_Timecard_Day_Row grid
+                                          WHERE  tch.timecard_header_id = @Detail_Header_Key
+                                                 AND tch.is_deleted = 0) days ON days.timecard_header_id = tch.timecard_header_id
+                                                                                 AND day_date = g_date
+                              WHERE      days.timecard_header_id = @Detail_Header_Key
                                          AND COALESCE(tcg.pay_type_code, '') NOT LIKE 'FR-%'
                                          AND COALESCE(tcg.pay_type_code, '') != 'PF'
                               GROUP      BY
-                               tch.idtimecard_header,
+                               tch.timecard_header_id,
                                day_date,
                                concat(g_work_zone, iif(cpl.zip <> ''
                                                        AND g_work_zone <> '', '-', NULL), cpl.zip),
@@ -421,15 +416,37 @@ AS
                                        ELSE
                                          concat(RTRIM(CAST(CAST(tcg.g_mult / 100.0 AS DECIMAL(5, 2)) AS CHAR(6))), 'X')
                                      END) AS CHAR(6)),
-                               tcd.idoccupation,
-                               tch.idoccupation,
+                               tcd.occupation_id,
+                               tch.occupation_id,
                                sch.description,
                                pay_type_code,
                                tcg.g_mult,
-                               contract_name) tcg) tcgSum) tcgRollup
+                               cont.contract_name) tcg) tcgSum) tcgRollup
       GROUP  BY
         idtimecard_header,
         g_date,
         g_work_zone,
-        tcgRollup.g_grid_index;
+        occ_desc,
+        g_grid_index,
+        isnull(col100_hdr, 'ST'),
+        isnull(col150g_hdr, '1.5G'),
+        isnull(col150x_hdr, '1.5X'),
+        isnull(col200_hdr, '2X'),
+        col1_hdr,
+        col2_hdr,
+        col3_hdr,
+        col4_hdr,
+        g_fixed_hdr,
+        isnull(colmp_hdr, 'MPs'),
+        isnull(colmp_units, ''),
+        isnull(colrv_hdr, 'TURN-AROUND'),
+        isnull(coltr_hdr, 'Stunt Adjust.'),
+        CASE
+          WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
+            'unpaid'
+          ELSE
+            ''
+        END,
+        isnull(colnp_hdr, 'OTHER'),
+        isnull(sag_stunt_adj, 0)
   END 
