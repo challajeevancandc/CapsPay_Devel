@@ -197,6 +197,9 @@ public class LoginServiceImpl implements LoginService {
 				// reset password using OTP
 				userData.setSalt(PasswordEncryptionService.getSalt());
 				userData.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, userData.getSalt()));
+				userData.setDeleted(0);
+				userData.setUpdateDatetime(new Date());
+				userData.setUpdateCount(0);
 				org.springframework.beans.BeanUtils.copyProperties(userData, user);
 				userDao.saveOrUpdateUser(user);
 				
