@@ -18,12 +18,12 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
-          SELECT          tax.tax_type_id AS idTaxType,
+          SELECT          tax.tax_type_id AS taxtypeId,
                           tax_type.tax_type AS taxType,
                           tax.is_employee_tax AS isEmployeeTax,
-                          tax.country,
-                          tax.[state],
-                          tax.geocode,
+                          tax.country AS country,
+                          tax.[state] AS state,
+                          tax.geocode AS geoCode,
                           SUM(tax.amount) AS amount,
                           SUM(tax.amount_calculated_on) AS calculatedOn,
                           SUM(tax.taxable_amount) AS taxable
