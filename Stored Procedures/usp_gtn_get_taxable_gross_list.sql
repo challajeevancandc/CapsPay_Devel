@@ -51,19 +51,19 @@ AS
           CREATE INDEX Ix_#tmp_gross_lines_project_employee_id
             ON #tmp_gross_lines(project_employee_id)
 
-          SELECT          Ig.client_id AS Idclient,
-                          Cl.is_no_bill_futa_cr AS Isnobillfutacr,
+          SELECT          Ig.client_id AS clientId,
+                          Cl.is_no_bill_futa_cr AS isNoBillFutaCr,
                           CASE
                             WHEN Eor.is_force_sui_on_res = 1 THEN
                               Eor.is_force_sui_on_res
                             ELSE
                               Cl.is_force_sui_on_res
-                          END AS Isforcesuionres,
-                          Emp.eor_employee_id AS Ideoremployee,
-                          Emp_m.ssn AS Ssn,
-                          Emp.eor_loan_out_corp_id AS Ideorloanoutcorp,
-                          COALESCE(Corp_fed.fed_id, '') AS Fedid,
-                          COALESCE(Emp_m.citizen_status, '') AS Citizenstatus,
+                          END AS isForceSuiOnRes,
+                          Emp.eor_employee_id AS eorEmployeeId,
+                          Emp_m.ssn AS ssn,
+                          Emp.eor_loan_out_corp_id AS eorLoanOutCorpId,
+                          COALESCE(Corp_fed.fed_id, '') AS fedId,
+                          COALESCE(Emp_m.citizen_status, '') AS citizenStatus,
                           CASE
                             WHEN COALESCE(Corp_st.status, '') = 'ACT'
                                  AND COALESCE(Corp_st.state, '') != 'GA'
@@ -71,35 +71,35 @@ AS
                               1
                             ELSE
                               0
-                          END AS Registeredcorp,
-                          Emp.is_pay_to_agent AS Ispaytoagent,
-                          Emp.agent_id AS Idagent,
-                          Emp_m.last_name AS Lastname,
-                          Emp_m.first_name AS Firstname,
-                          Emp_m.middle_initial AS Middleinitial,
-                          COALESCE(Emp.pay_frequency, 'W') AS Payfrequency,
-                          Emp_type.employee_type_id AS Idemployeetype,
-                          Emp_type.employee_type AS Employeetype,
-                          Tch.is_cfwt_exempt AS Iscfwtexempt,
-                          Emp_type.is_exempt_fwt AS Exemptfwt,
-                          Emp_type.is_exempt_swt AS Exemptswt,
-                          Emp_type.is_exempt_lwt AS Exemptlwt,
-                          Emp_type.is_exempt_fica AS Exemptfica,
-                          Emp_type.is_exempt_medi AS Exemptmedi,
-                          Emp_type.is_exempt_futa AS Exemptfuta,
-                          Emp_type.is_exempt_suta AS Exemptsuta,
-                          Emp_type.is_exempt_sdi AS Exemptsdi,
-                          Emp_type.is_symmetry_nra AS Symmetrynra,
-                          Ps.pay_sheet_id AS Idpaysheet,
-                          Ps.pay_year_month AS Payyearmonth,
-                          Ivs.invoice_sheet_id AS Idinvoicesheet,
-                          Pb.batch_id AS Idbatch,
-                          Tch.start_of_week AS Startofweek,
-                          Tch.timecard_header_id AS Idtimecardheader,
-                          Tcha.is_adjust_orig_geocode AS Isadjustoriggeocode,
-                          Tcha.is_adjust_orig_fed_state_w4 AS Isadjustorigfedstatew4,
-                          Tcg.work_start_date AS Workstartdate,
-                          Tcg.work_end_date AS Workenddate,
+                          END AS registeredCorp,
+                          Emp.is_pay_to_agent AS isPayToAgent,
+                          Emp.agent_id AS agentId,
+                          Emp_m.last_name AS lastName,
+                          Emp_m.first_name AS firstName,
+                          Emp_m.middle_initial AS middleInitial,
+                          COALESCE(Emp.pay_frequency, 'W') AS payFrequency,
+                          Emp_type.employee_type_id AS employeeTypeId,
+                          Emp_type.employee_type AS employeeType,
+                          Tch.is_cfwt_exempt AS isCfwExempt,
+                          Emp_type.is_exempt_fwt AS isExemptFwt,
+                          Emp_type.is_exempt_swt AS isExemptSwt,
+                          Emp_type.is_exempt_lwt AS isExemptLwt,
+                          Emp_type.is_exempt_fica AS isExemptFica,
+                          Emp_type.is_exempt_medi AS isExemptMedi,
+                          Emp_type.is_exempt_futa AS isExemptFuta,
+                          Emp_type.is_exempt_suta AS isExemptSuta,
+                          Emp_type.is_exempt_sdi AS isExemptSdi,
+                          Emp_type.is_symmetry_nra AS symmetryNra,
+                          Ps.pay_sheet_id AS paySheetId,
+                          Ps.pay_year_month AS payYearMonth,
+                          Ivs.invoice_sheet_id AS invoiceSheetId,
+                          Pb.batch_id AS batchId,
+                          Tch.start_of_week AS startOfWeek,
+                          Tch.timecard_header_id AS timecardHeaderId,
+                          Tcha.is_adjust_orig_geocode AS isAdjustOrigGeocode,
+                          Tcha.is_adjust_orig_fed_state_w4 AS isAdjustOrigFedStateW4,
+                          Tcg.work_start_date AS workStartDate,
+                          Tcg.work_end_date AS workEndDate,
                           CASE
                             WHEN Emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -120,8 +120,8 @@ AS
                             ELSE
                               work_period_w
                           END AS Workperiod,
-                          MONTH(Tch.start_of_week) AS Workmonth,
-                          DATEPART(Quarter, Tch.start_of_week) AS Workquarter,
+                          MONTH(Tch.start_of_week) AS workMonth,
+                          DATEPART(Quarter, Tch.start_of_week) AS workQuarter,
                           --CASE
                           --  WHEN Emp.pay_frequency = 'D' THEN
                           --    MAX(Ig.pay_period_d)
@@ -142,9 +142,9 @@ AS
                           --  ELSE
                           --    MAX(work_period_w)
                           --END AS Payperiod,
-                          MONTH(Ps.pay_date) AS Paymonth,
-                          DATEPART(Quarter, Ps.pay_date) AS Payquarter,
-                          Tcg.location_id AS Idlocation,
+                          MONTH(Ps.pay_date) AS payMonth,
+                          DATEPART(Quarter, Ps.pay_date) AS payQuarter,
+                          Tcg.location_id AS locationId,
                           CASE
                             WHEN COALESCE(Tcg.geocode, '') > ' ' THEN
                               Tcg.geocode
@@ -154,15 +154,15 @@ AS
                               Loc.geocode
                             ELSE
                               '99-999-999999'
-                          END AS Workgeocode,
-                          COALESCE(Proj_loc.municipality_code, Loc.municipality_code) AS Workmunicipalitycode,
-                          COALESCE(Proj_loc.school_district_code, Loc.school_district_code) AS Workschooldistrictcode,
-                          COALESCE(Proj_loc.transit_district_code, Loc.transit_district_code) AS Worktransitdistrictcode,
-                          COALESCE(Proj_loc.addr_line_1, Loc.addr_line_1, '') AS Workaddress1,
-                          COALESCE(Proj_loc.city, Loc.city, '') AS Workcity,
-                          COALESCE(Proj_loc.zip, Loc.zip, '') AS Workzip,
-                          COALESCE(St.state_code, 'XX') AS Workstate,
-                          COALESCE(Proj_loc.country, Loc.country, '') AS Workcountry,
+                          END AS workGeoCode,
+                          COALESCE(Proj_loc.municipality_code, Loc.municipality_code) AS workMunicipalityCode,
+                          COALESCE(Proj_loc.school_district_code, Loc.school_district_code) AS workSchoolDistrictCode,
+                          COALESCE(Proj_loc.transit_district_code, Loc.transit_district_code) AS workTransitDistrictCode,
+                          COALESCE(Proj_loc.addr_line_1, Loc.addr_line_1, '') AS workAddress1,
+                          COALESCE(Proj_loc.city, Loc.city, '') AS workCity,
+                          COALESCE(Proj_loc.zip, Loc.zip, '') AS workZip,
+                          COALESCE(St.state_code, 'XX') AS workState,
+                          COALESCE(Proj_loc.country, Loc.country, '') AS workCountry,
                           --  CASE WHEN COALESCE(st.state, 'XX') = 'OR' THEN fn_zip_to_transit_code(COALESCE(proj_loc.zip, loc.zip, '')) 
                           --       ELSE 0
                           --       END AS transitCode,
@@ -172,15 +172,15 @@ AS
                               0
                             ELSE
                               COALESCE(tcg.is_supplemental_pay, 0)
-                          END AS Issupplementalpay,
-                          Sched_occ.wcomp_type_code AS Wccode,
+                          END AS isSupplementalPay,
+                          Sched_occ.wcomp_type_code AS wcCode,
                           SUM(CASE
                                 WHEN Tcg.actual_work_hours > 0 THEN
                                   Tcg.actual_work_hours
                                 ELSE
                                   Tcg.pay_units
-                              END) AS Sumactualworkhours,
-                          SUM(tcg.pay_amount) AS Sumtaxableamount
+                              END) AS sumActualWorkHours,
+                          SUM(tcg.pay_amount) AS sumTaxableAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON Ig.client_id = Cl.client_id
                                                   AND ig.invoice_group_id = @P_Invoice_Group_Id

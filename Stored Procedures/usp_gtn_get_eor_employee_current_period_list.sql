@@ -40,12 +40,12 @@ AS
               OR YEAR(@V_Pay_Date) = YEAR(GETDATE())
             SET @V_Pay_Date = @P_Pay_Date
 
-          SELECT          tax.tax_type_id AS idTaxType,
+          SELECT          tax.tax_type_id AS taxTypeId,
                           tax_type.tax_type AS taxType,
-                          tax.is_employee_tax,
-                          tax.country,
-                          tax.[state],
-                          tax.geocode,
+                          tax.is_employee_tax AS isEmployeeTax,
+                          tax.country AS country,
+                          tax.[state] AS state,
+                          tax.geocode AS geocode,
                           SUM(tax.amount) AS amount,
                           SUM(tax.amount_calculated_on) AS calculatedOn,
                           SUM(tax.taxable_amount) AS taxable
