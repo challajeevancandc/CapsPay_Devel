@@ -89,6 +89,7 @@ CREATE TABLE dbo.[Tc_Timecard_Billing_Tax](
 	[Tk9_Val] [VARCHAR](15) SPARSE  NULL,
 	[Tk10_Val] [VARCHAR](15) SPARSE  NULL,
 	[Tk_Work_State] [VARCHAR](2) NULL,
+	Tax_Type VARCHAR(50),
 	[Is_Deleted] SMALLINT NULL,
 	[Update_Count] [INT] NULL,
 	[Created_On] [DATETIME] NULL,
@@ -125,6 +126,7 @@ CREATE TABLE dbo.[Tc_Timecard_Billing_Workers_Comp](
 	[Timecard_Billing_Workers_Comp_Id] [BIGINT] IDENTITY(1,1) PRIMARY KEY,
 	[Timecard_Header_Id] [BIGINT] NULL,
 	[Wc_Code_Id] [INT] SPARSE  NULL,
+	 Wc_State_Id INT SPARSE NULL,
 	[Schedule_Occupation_Id] [INT] NULL,
 	[Work_Date] [DATE] NULL,
 	[Work_State] [VARCHAR](2) NULL,
@@ -314,12 +316,12 @@ FROM dbo.Tc_Timecard_Billing WHERE Line_Type IN ('F','R')
 GO
 INSERT INTO dbo.[Tc_Timecard_Billing_Tax]
 SELECT  
-idTimecard_header,idTax_type,idScheduleOccupation,Work_Date,Work_State,Is_Flat,billed_on,Taxable,Tax_Rate,Calc_By,Amount,Description,Country,State,idclient_prod_job_num,Tk1_Val_Fringe,Tk1_Val,Tk2_Val,Tk3_Val,Tk4_Val,Tk5_Val,Tk6_Val,Tk7_Val,Tk8_Val,Tk9_Val,Tk10_Val,Tk_Work_State,Deleted,Update_Count,create_datetime,update_datetime,update_user,NULL AS temp_id
+idTimecard_header,idTax_type,idScheduleOccupation,Work_Date,Work_State,Is_Flat,billed_on,Taxable,Tax_Rate,Calc_By,Amount,Description,Country,State,idclient_prod_job_num,Tk1_Val_Fringe,Tk1_Val,Tk2_Val,Tk3_Val,Tk4_Val,Tk5_Val,Tk6_Val,Tk7_Val,Tk8_Val,Tk9_Val,Tk10_Val,Tk_Work_State,tax_type,Deleted,Update_Count,create_datetime,update_datetime,update_user,NULL AS temp_id
 FROM dbo.Tc_Timecard_Billing WHERE Line_Type='T'
 GO
 INSERT INTO dbo.[Tc_Timecard_Billing_Workers_Comp]
 SELECT  
-idTimecard_header,idWc_code,idScheduleOccupation,Work_Date,Work_State,Is_Flat,billed_on,Taxable,Tax_Rate,Calc_By,Amount,Description,Country,State,idclient_prod_job_num,Tk1_Val_Fringe,Tk1_Val,Tk2_Val,Tk3_Val,Tk4_Val,Tk5_Val,Tk6_Val,Tk7_Val,Tk8_Val,Tk9_Val,Tk10_Val,Tk_Work_State,Deleted,Update_Count,create_datetime,update_datetime,update_user,NULL AS temp_id
+idTimecard_header,idWc_code,NULL AS Wc_State_Id,idScheduleOccupation,Work_Date,Work_State,Is_Flat,billed_on,Taxable,Tax_Rate,Calc_By,Amount,Description,Country,State,idclient_prod_job_num,Tk1_Val_Fringe,Tk1_Val,Tk2_Val,Tk3_Val,Tk4_Val,Tk5_Val,Tk6_Val,Tk7_Val,Tk8_Val,Tk9_Val,Tk10_Val,Tk_Work_State,Deleted,Update_Count,create_datetime,update_datetime,update_user,NULL AS temp_id
 FROM dbo.Tc_Timecard_Billing WHERE Line_Type='W'
 GO
 INSERT INTO dbo.[Tc_Timecard_Billing_Deduction]

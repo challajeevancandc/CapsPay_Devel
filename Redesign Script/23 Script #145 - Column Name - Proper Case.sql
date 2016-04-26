@@ -7904,3 +7904,9 @@ sp_rename 'dbo.Tc_Timecard_Type.Updated_On','Updated_On','Column'
 GO
 sp_rename 'dbo.Tc_Timecard_Deduction.idbatch_deduction','Batch_Deduction_Id','Column'
 GO
+sp_rename 'dbo.Ps_Eor_Tax.state_w4_effective_date','State_W4_Effective_Date','Column'
+GO
+sp_rename 'dbo.Ps_Eor_Tax.Tax_Type','Tax_Type','Column'
+GO
+sp_rename 'dbo.Tc_Timecard_Billing_Tax.Tax_Type','Tax_Type','Column'
+GO
