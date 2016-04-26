@@ -5485,10 +5485,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							
 						} else {
 							isTimecardDayValid = false;
-							if(Helper.getClientType() == "COMMERCIAL") {
-								errorList.push("You must specify Guaranteed Daily Hours for Work Days without punch times "+ dayOfWeek + " " + gridDate);
+							if (me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) {
+								isTimecardDayValid = true;
 							} else {
-								errorList.push("You must enter in/out times for "+ dayOfWeek + " " + gridDate);
+								if ((Helper.getClientType() == "COMMERCIAL")) {
+									errorList.push("You must specify Guaranteed Daily Hours for Work Days without punch times "+ dayOfWeek + " " + gridDate);
+								} else {
+									errorList.push("You must enter in/out times for "+ dayOfWeek + " " + gridDate);
+								}
 							}
 						}
 					}
