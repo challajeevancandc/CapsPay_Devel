@@ -147,9 +147,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setMultiplier(100);
 			// Find hourly rate & worked hours
 			if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
-				if (guaranteeHours.compareTo(ZERO) == 0) {
-					guaranteeHours = new BigDecimal(8);
-				}
+				guaranteeHours = guaranteeHours.compareTo(ZERO) > 0 ? guaranteeHours : new BigDecimal(8);
 				workedHours = guaranteeHours;
 				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(workedHours, 6, RoundingMode.HALF_UP) : tch.getNegotiationRate().divide(workedHours, 6, RoundingMode.HALF_UP);
 				dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
@@ -157,9 +155,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
 			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
-				if (guaranteeHours.compareTo(ZERO) == 0) {
-					guaranteeHours = new BigDecimal(tch.getGuaranteeDays() * 8);
-				}
 				guaranteeHours = guaranteeHours.compareTo(ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
 				workedHours = guaranteeHours.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
 
