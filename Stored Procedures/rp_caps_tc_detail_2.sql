@@ -48,6 +48,7 @@ AS
              SUM(isnull(colrv_units, 0)) AS colRV_units,
              SUM(isnull(colrv_gross, 0)) AS colRV_gross,
              isnull(coltr_hdr, 'Stunt Adjust.') AS col_hdrSA,
+		   isnull(coltr_hdr, 'TRAVEL') AS col_hdrTR,
              SUM(CASE
                    WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
                      isnull(actual_unpaid_travel_hours, 0)
@@ -441,6 +442,7 @@ AS
         isnull(colmp_units, ''),
         isnull(colrv_hdr, 'TURN-AROUND'),
         isnull(coltr_hdr, 'Stunt Adjust.'),
+	   isnull(coltr_hdr, 'TRAVEL'),
         CASE
           WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
             'unpaid'
