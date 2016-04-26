@@ -258,4 +258,9 @@
 	     
      </update> 
      
+     <update id="updateTimecardHeaderTotals" parameterType="java.lang.Long">
+     
+     	EXEC Capspay.usp_htg_update_timecard_header_totals #{timecardHeaderId}
+     	
+     </update>
     </mapper>
