@@ -4,8 +4,10 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.STE_ZERO_HOURS;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
+import static com.capspay.utils.GtnConstants.DEFAULT_TAX_CODE;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetail;
+import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnStateGrossDataDetails;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
@@ -29,6 +32,8 @@ import com.symmetry.ste.STEException;
 import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
 import com.symmetry.ste.StateRounding;
+import com.symmetry.ste.SurchargeTaxType;
+import com.symmetry.ste.TaxItem;
 import com.symmetry.ste.WageType;
 
 @Service (value = "symmetryTaxCalculationService")
@@ -81,7 +86,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
 		
 		// local wages, set other set State Miscellaneous Parameters, POP taxes if any
-		
+		loadLocalTaxes(ste, gtnData);
 		// Load pre tax deductions
 		
 		// calculate taxes
@@ -143,30 +148,44 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	// Load state taxes and its miscellaneous parameter
 	private void loadStateWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		if (gtnData.getStateGrossDetails() != null && !gtnData.getStateGrossDetails().isEmpty()) {
-			for (GtnStateGrossDataDetails stateGross : gtnData.getStateGrossDetails()) {
+			for (GtnStateGrossDataDetails stateGrossDto : gtnData.getStateGrossDetails()) {
 				// Sit Taxes for Regular pay
-				ste.setStateParameters(stateGross.getStateCode() + TAX_CODE_SIT, stateGross.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)), false, StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
-				ste.setCalculationMethod(stateGross.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);
-				ste.setWages(stateGross.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGross.getStateHours()), new Money(stateGross.getStateWages()), Money.zero(), Money.zero(), Money.zero());
+				boolean nonResCertificate = false;
+				
+				ste.setStateParameters(stateGrossDto.getStateCode() + TAX_CODE_SIT,
+						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)), false,
+						StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), nonResCertificate);
+				
+				ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+				ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
 				
 				// Load state miscellaneous parameter
-				loadStateMiscellaneousParams(ste, gtnData, stateGross.getStateCode());
+				loadStateMiscellaneousParams(ste, gtnData, stateGrossDto.getStateCode());
 				
-				// Load SUTA Taxes
+				// Load SUTA wages for regular pay
+				loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
 			}
 		}
 		
 		if (gtnData.getStateSuppGrossDetails() != null && !gtnData.getStateSuppGrossDetails().isEmpty()) {
-			for (GtnStateGrossDataDetails stateGross : gtnData.getStateSuppGrossDetails()) {
+			for (GtnStateGrossDataDetails stateGrossDto : gtnData.getStateSuppGrossDetails()) {
 				// Sit Taxes for Supplemental pay
-				ste.setStateParameters(stateGross.getStateCode() + TAX_CODE_SIT, stateGross.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)), false, StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
-				ste.setCalculationMethod(stateGross.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
-				ste.setWages(stateGross.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGross.getStateHours()), new Money(stateGross.getStateWages()), Money.zero(), Money.zero(), Money.zero());
+				boolean nonResCertificate = false;
+				ste.setStateParameters(stateGrossDto.getStateCode() + TAX_CODE_SIT,
+						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)), false,
+						StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), nonResCertificate);
+				ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
+				ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
 				
 				// Load state miscellaneous parameter
-				loadStateMiscellaneousParams(ste, gtnData, stateGross.getStateCode());
+				loadStateMiscellaneousParams(ste, gtnData, stateGrossDto.getStateCode());
 				
-				// Load SUTA Taxes
+				if ("06".equals(stateGrossDto.getStateCode())) {
+					ste.setStateMiscellaneousParameters("06-000-0000", "SUPPLEMENTAL", "BONUS");
+				}
+				
+				// Load SUTA wages for supplemental pay
+				loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
 			}
 		}
 	}
@@ -179,14 +198,203 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			for (GtnStateW4Dto stateParam : stateParmsList) {
 				logger.info("Loaded miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
-				ste.setStateMiscellaneousParameters(stateCode + "-000-0000", stateParam.getInternalParmName(), stateParam.getParmValue());
+				ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
 			}
 		}
 		
 	}
 	
-	private void loadSutaTaxes(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) {
+	// Load SUTA Taxes
+	private void loadSutaTaxesWages(STEPayrollCalculator ste, GtnGrossData gtnData, GtnStateGrossDataDetails stateGrossDto, final boolean isSupplementalPay) throws STEException {
+		if (isSupplementalPay) {
+			ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
+		} else {
+			ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);	
+		}
 		
+		GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateGrossDto.getStateCode());
+		
+		BigDecimal ytdStateGross = BigDecimal.ZERO;
+		if (ytdStateGrossDto != null) {
+			ytdStateGross = ytdStateGrossDto.getCalculatedOn();
+		}
+		ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.SUTA_GROSS_WAGES, getHours(stateGrossDto.getStateHours()), getMoney(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), getMoney(ytdStateGross));
+
+		String sutaState = stateGrossDto.getStateCode();
+		if (gtnData.getIsForceSuiOnRes() == 0 && gtnData.getIsSuiResState() == 0 && gtnData.getIsSpecifySuiState() == 0) {
+			sutaState = gtnData.getResStateCode();
+		}
+		ste.setUnemployment(sutaState  + DEFAULT_TAX_CODE, new Rate(gtnData.getSutaRates().get(sutaState)), gtnData.getIsExemptSuta() == 1);
+	}
+	
+	// Load SUTA SurCharge.
+	private void loadSutaSurChargeTaxes(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) throws STEException {
+
+		if (stateCode.equals("01")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.ALABAMA_EMPLOYMENT_SECURITY_ASSESSMENT, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("04")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.ARIZONA_JOB_TRAINING_TAX, new Rate(0), false);	//Ticket #2583
+		}
+
+		if (stateCode.equals("06")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.CALIFORNIA_EMPLOYMENT_TRAINING_TAX, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("10")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.DELAWARE_TRAINING_TAX, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("11")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.DC_ADMINISTRATIVE_FUNDING_TAX, new Rate(0), false);	
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.DC_SOLVENCY_TAX, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("13")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.GEORGIA_ADMINISTRATIVE_ASSESSMENT_TAX, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("15")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.HAWAII_EMPLOYMENT_AND_TRAINING_TAX, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("16")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IDAHO_ADMINISTRATIVE_RESERVE, new Rate(0), false);	//Rate is EOR specific
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IDAHO_WORKFORCE_DEVELOPMENT, new Rate(0), false);	//Rate is EOR specific
+		}
+
+		if (stateCode.equals("18")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.INDIANA_SKILLS_TRAINING_ASSESSMENT, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("19")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IOWA_ADMINISTRATIVE_SURCHARGE, new Rate(0), false);	
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.IOWA_RESERVE_FUND, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("23")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MAINE_CSSF, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("25")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MASSACHUSETTS_WORKFORCE_TRAINING_FUND, new Rate(0), false);	
+			
+			GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode);
+			BigDecimal ytdStateGross = BigDecimal.ZERO;
+			if (ytdStateGrossDto != null) {
+				ytdStateGross = ytdStateGrossDto.getCalculatedOn();
+			}
+			ste.setMassachusettsEMAC(getMoney(ytdStateGross), new Rate(0.0036), null, false);					
+		}
+
+		if (stateCode.equals("27")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MINNESOTA_ADDITIONAL_ASSESSMENT, new Rate(0), false);	
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MINNESOTA_FEDERAL_LOAN_INTEREST_ASSESSMENT, new Rate(0), false);	
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MINNESOTA_WORKFORCE_ENHANCEMENT_FEE, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("28")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MISSISSIPPI_WORKFORCE_TRAINING_ENHANCEMENT, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("29")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MISSOURI_AUTOMATION_SURCHARGE, new Rate(0), false);	
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MISSOURI_SURCHARGE, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("30")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MONTANA_ADMINISTRATIVE_FUND_TAX, new Rate(0), false);	//Some Rates are EOR specific
+		}
+
+		if (stateCode.equals("32")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.NEVADA_CAREER_ENHANCEMENT_PROGRAM, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("33")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.NEW_HAMPSHIRE_ADMINISTRATIVE_CONTRIBUTION, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("34")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.NJ_HEALTH_CARE_SUBSIDY_FUND, new Rate(0), false);	
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.NJ_WORKFORCE_SWF, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("36")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.NEW_YORK_REEMPLOYMENT_FUND, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("44")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.RHODE_ISLAND_JOB_DEVELOPMENT_FUND, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("45")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_CAROLINA_SUI_ADMIN_CONTINGENCY_ASSESSMENT_TAX, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("46")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_DAKOTA_EMPLOYER_INVESTMENT_FEE_TAX, new Rate(0), false);	//Rate is EOR specific
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_DAKOTA_TRUST_FUND_FEE, new Rate(0), false);	//Rate is EOR specific
+		}
+
+		if (stateCode.equals("53")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.WASHINGTON_RATE_CLASS_1_THRU_19_EMPLOYMENT_ADMIN_FUND, new Rate(0), false);	
+		}
+
+		if (stateCode.equals("72")) {
+			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.PUERTO_RICO_SPECIAL_ASSESSMENT_TAX, new Rate(0), false);	
+		}
+	}
+	
+	
+	@SuppressWarnings({"unchecked" })
+	private void loadLocalTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
+		ArrayList<TaxItem> taxList = ste.getTaxList();
+		String miPredominantCity = "";
+		String localTaxCode = "";
+		String localCode = "";
+		String countyCode = "";
+		String featureCode = "";
+		String fullLocation = "";
+		String stateCode = "";
+		
+		for (TaxItem tax : taxList) {
+			stateCode = tax.getUniqueTaxID().substring(0, 2);
+			localTaxCode = tax.getUniqueTaxID().substring(2, tax.getUniqueTaxID().length());
+			localCode = localTaxCode.substring(0, 9);
+			countyCode = localCode.substring(1, 4);
+			featureCode = localCode.substring(5);
+			fullLocation = (stateCode + localCode).replace("-", "");
+			
+			
+			if (!tax.getUniqueTaxID().startsWith(TAX_CODE_FEDERAL) && !localTaxCode.startsWith(TAX_CODE_SIT)) {
+				
+				if (localTaxCode.startsWith("-000-0000-SDI")) {
+					// Employee Disability Insurance (SDI) - will follow SUTA State
+					
+				} else if (localTaxCode.startsWith("-000-0000-ER_SDI")) {
+					// Employer Disability Insurance (SDI) - will follow SUTA State
+					
+				} else if (localTaxCode.startsWith("-000-0000-FLI")) {
+					// Employee Family Leave Insurance (FLI) - will follow SUTA State
+				} else if (localTaxCode.startsWith("-000-0000-WC")) {
+					// Employee Workers Compensation (WC)
+				} else if (localTaxCode.startsWith("-000-0000-ER_EHT")) {		
+					// Employer Head Tax (EHT)
+				} else if (localTaxCode.startsWith("-000-0000-SUI")) { 	
+					// Employee SUI
+				} else if (localTaxCode.startsWith("-000-0000-ER_SUTA_SC")) {
+					//Employer SUI Surcharge - will follow SUTA State
+					loadSutaSurChargeTaxes(ste, gtnData, stateCode);
+				} else if (gtnData.getIsExemptSuta() == 0 
+						&& (localTaxCode.contains("ER_TRANS") || localTaxCode.contains("ER_EHT-") || localTaxCode.contains("ER_POP-"))) {
+					// Load Local Parameters
+					
+				}
+				
+			}
+			
+		}
 	}
 	
 	private int getAnnualPeriods(String payFrequency) {
