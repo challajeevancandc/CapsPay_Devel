@@ -1877,13 +1877,33 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours'));
 			me.lookupReference('guaranteedDaysField').setValue(timecardHeaderRecord.get('guaranteeDays'));
+			var noofdays = 0;
+			for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
+				if (crewTimecardData.timecardDayList[i].timecardDayId != 0) {
+					noofdays = noofdays + 1;
+				}
+			}
 			if(timecardHeaderRecord.get('timecardType') == "CREW2" && timecardHeaderRecord.get('rateUnit') == "W") {
-				me.lookupReference('allowPartialWorkWeekCheckBox').show();
-				me.lookupReference('allowPartialWorkWeekCheckBox').setValue(timecardHeaderRecord.get('isAllowPartialWorkWeek'));
+				if (timecardHeaderRecord.get('guaranteeDays') > noofdays) {
+					me.lookupReference('allowPartialWorkWeekCheckBox').show();
+					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(timecardHeaderRecord.get('isAllowPartialWorkWeek'));
+				} else {
+					me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+				}
+			} else if((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && timecardHeaderRecord.get('rateUnit') == "W") {
+				if (timecardHeaderRecord.get('guaranteeDays') > noofdays) {
+					me.lookupReference('allowPartialWorkWeekCheckBox').show();
+					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(true);
+//					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(timecardHeaderRecord.get('isAllowPartialWorkWeek'));
+				} else {
+					me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+				}
 			} else {
 				me.lookupReference('allowPartialWorkWeekCheckBox').hide();
 				me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
-			}
+			} 
 			if(timecardHeaderRecord.get('isScaleOT') == 1) {
 				if(timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
 					me.lookupReference('scaleOTRateField').show();

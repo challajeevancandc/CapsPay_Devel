@@ -711,7 +711,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										bind : {
 											store : '{timecardDayList}'
 										},
-										//height : 420,
+										height : 400,
 										selModel: 'cellmodel',
 									    plugins: {
 									        ptype: 'cellediting',
