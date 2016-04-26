@@ -2,13 +2,12 @@ DROP PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags]
 
 Go
 
-CREATE PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags] @P_Timecard_Header_Id BIGINT,@P_Batch_Id BIGINT=NULL
+CREATE PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags] @P_Timecard_Header_Id BIGINT,
+                                                                    @P_Batch_Id           BIGINT=NULL
 AS
   BEGIN
-      BEGIN TRY
-      
-	 --Update pay_type in tc gross table using gross mapping;
-
+      BEGIN Try
+          --Update pay_type in tc gross table using gross mapping;
           UPDATE Capspay.Tc_Timecard_Gross
           SET    Tc_timecard_gross.pay_type = Pay.sugm_pay_type
           FROM   (SELECT          Tcg.timecard_gross_id,
@@ -73,95 +72,114 @@ AS
                                                                                                    not_null_count
                                                                                                END DESC,
                                                                                                sort_order DESC
-                                                                                             Offset 0 ROWS FETCH Next 1 Rows Only
+                                                                                             Offset 0 Rows FETCH Next 1 Rows Only
                                                                                              )
-                  WHERE           (@P_Batch_Id IS NULL OR tch.Batch_Id=@P_Batch_Id) AND (@P_Timecard_Header_Id IS NULL OR Tch.timecard_header_id = @P_Timecard_Header_Id)
+                  WHERE           (@P_Batch_Id IS NULL
+                                    OR Tch.batch_id = @P_Batch_Id)
+                                  AND (@P_Timecard_Header_Id IS NULL
+                                        OR Tch.timecard_header_id = @P_Timecard_Header_Id)
                                   AND Tch.is_deleted = 0) Pay
           WHERE  Tc_Timecard_Gross.timecard_gross_id = Pay.timecard_gross_id
-                 AND (Tc_Timecard_Gross.pay_type <= ' ' OR Tc_Timecard_Gross.pay_type IS NULL)
+                 AND (Tc_Timecard_Gross.pay_type <= ' '
+                       OR Tc_Timecard_Gross.pay_type IS NULL)
                  AND Tc_Timecard_Gross.timecard_header_id = @P_Timecard_Header_Id
                  AND Tc_Timecard_Gross.is_deleted = 0
 
-	   --Update tc_gross pay_type flags;
-
+          --Update tc_gross pay_type flags;
           UPDATE Capspay.Tc_Timecard_Gross
-          SET    is_other_pay = pt.is_other_pay,
-                 is_vacationable = pt.is_vacation,
-                 is_taxable = pt.is_taxable,
-                 is_expense = pt.is_expense,
-                 is_multiple = pt.is_multiple,
-                 is_holidayable = pt.is_holiday,
-                 is_pensionable = pt.is_fringeable,
-                 is_compable = pt.is_compable,
-                 is_usage = pt.is_usage,
-                 is_misc = pt.is_misc,
-                 is_feesable = pt.is_feesable,
-                 is_commissionable = pt.is_commissionable,
-                 is_supplemental_pay = pt.is_supplemental_pay,
-                 exp_mask = pt.exp_mask,
-                 exp_mask_corp = pt.exp_mask_corp,
-                 rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp,
-				 pay_type_id = pt.pay_type_id
+          SET    is_other_pay = Pt.is_other_pay,
+                 is_vacationable = Pt.is_vacation,
+                 is_taxable = Pt.is_taxable,
+                 is_expense = Pt.is_expense,
+                 is_multiple = Pt.is_multiple,
+                 is_holidayable = Pt.is_holiday,
+                 is_pensionable = Pt.is_fringeable,
+                 is_compable = Pt.is_compable,
+                 is_usage = Pt.is_usage,
+                 is_misc = Pt.is_misc,
+                 is_feesable = Pt.is_feesable,
+                 is_commissionable = Pt.is_commissionable,
+                 is_supplemental_pay = Pt.is_supplemental_pay,
+                 exp_mask = Pt.exp_mask,
+                 exp_mask_corp = Pt.exp_mask_corp,
+                 rev_mask = Pt.rev_mask,
+                 rev_mask_corp = Pt.rev_mask_corp,
+                 pay_type_id = Pt.pay_type_id
           FROM   Capspay.Tc_Timecard_Gross tcg
-		       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted=0
-                 INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type = pt.pay_type
-                                                      AND pt.is_deleted = 0
-          WHERE  tcg.is_deleted = 0 AND (@P_Batch_Id IS NULL OR tch.Batch_Id=@P_Batch_Id) AND (@P_Timecard_Header_Id IS NULL OR Tcg.timecard_header_id = @P_Timecard_Header_Id)
+                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                              AND Tch.is_deleted = 0
+                 INNER JOIN Capspay.Pr_Pay_Type pt ON Tcg.pay_type = Pt.pay_type
+                                                      AND Pt.is_deleted = 0
+          WHERE  Tcg.is_deleted = 0
+                 AND (@P_Batch_Id IS NULL
+                       OR Tch.batch_id = @P_Batch_Id)
+                 AND (@P_Timecard_Header_Id IS NULL
+                       OR Tcg.timecard_header_id = @P_Timecard_Header_Id)
 
-	   --Update tc_expense pay_type flags;
-
+          --Update tc_expense pay_type flags;
           UPDATE Capspay.Tc_Expense
-          SET    is_vacation = pt.is_vacation,
-                 is_taxable = pt.is_taxable,
-                 is_expense = pt.is_expense,
-                 is_multiple = pt.is_multiple,
-                 is_holiday = pt.is_holiday,
-                 is_fringeable = pt.is_fringeable,
-                 is_compable = pt.is_compable,
-                 is_usage = pt.is_usage,
-                 is_misc = pt.is_misc,
-                 is_feesable = pt.is_feesable,
-                 is_commissionable = pt.is_commissionable,
-                 is_supplemental_pay = pt.is_supplemental_pay,
-                 exp_mask = pt.exp_mask,
-                 exp_mask_corp = pt.exp_mask_corp,
-                 rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp
+          SET    is_vacation = Pt.is_vacation,
+                 is_taxable = Pt.is_taxable,
+                 is_expense = Pt.is_expense,
+                 is_multiple = Pt.is_multiple,
+                 is_holiday = Pt.is_holiday,
+                 is_fringeable = Pt.is_fringeable,
+                 is_compable = Pt.is_compable,
+                 is_usage = Pt.is_usage,
+                 is_misc = Pt.is_misc,
+                 is_feesable = Pt.is_feesable,
+                 is_commissionable = Pt.is_commissionable,
+                 is_supplemental_pay = Pt.is_supplemental_pay,
+                 exp_mask = Pt.exp_mask,
+                 exp_mask_corp = Pt.exp_mask_corp,
+                 rev_mask = Pt.rev_mask,
+                 rev_mask_corp = Pt.rev_mask_corp
           FROM   Capspay.Tc_Expense tce
-			  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted=0
-                 INNER JOIN Capspay.As_Expense_Definition expense_def ON tce.expense_definition_id = expense_def.expense_definition_id
-                                                                         AND expense_def.is_deleted = 0
-                 INNER JOIN Capspay.Pr_Pay_Type pt ON expense_def.am_pay_code = pt.pay_type
-                                                      AND pt.is_deleted = 0
-          WHERE  tce.is_deleted = 0 AND (@P_Batch_Id IS NULL OR tch.Batch_Id=@P_Batch_Id) AND (@P_Timecard_Header_Id IS NULL OR Tce.timecard_header_id = @P_Timecard_Header_Id)
+                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tce.timecard_header_id
+                                                              AND Tch.is_deleted = 0
+                 INNER JOIN Capspay.As_Expense_Definition expense_def ON Tce.expense_definition_id = Expense_def.expense_definition_id
+                                                                         AND Expense_def.is_deleted = 0
+                 INNER JOIN Capspay.Pr_Pay_Type pt ON Expense_def.am_pay_code = Pt.pay_type
+                                                      AND Pt.is_deleted = 0
+          WHERE  Tce.is_deleted = 0
+                 AND (@P_Batch_Id IS NULL
+                       OR Tch.batch_id = @P_Batch_Id)
+                 AND (@P_Timecard_Header_Id IS NULL
+                       OR Tce.timecard_header_id = @P_Timecard_Header_Id)
 
-	   --Update tc_otherpay pay_type flags;
-
+          --Update tc_otherpay pay_type flags;
           UPDATE Capspay.Tc_Other_Pay
-          SET    is_vacation = pt.is_vacation,
-                 is_taxable = pt.is_taxable,
-                 is_expense = pt.is_expense,
-                 is_multiple = pt.is_multiple,
-                 is_holiday = pt.is_holiday,
-                 is_fringeable = pt.is_fringeable,
-                 is_compable = pt.is_compable,
-                 is_usage = pt.is_usage,
-                 is_misc = pt.is_misc,
-                 is_feesable = pt.is_feesable,
-                 is_commissionable = pt.is_commissionable,
-                 is_supplemental_pay = pt.is_supplemental_pay,
-                 exp_mask = pt.exp_mask,
-                 exp_mask_corp = pt.exp_mask_corp,
-                 rev_mask = pt.rev_mask,
-                 rev_mask_corp = pt.rev_mask_corp
+          SET    is_vacation = Pt.is_vacation,
+                 is_taxable = Pt.is_taxable,
+                 is_expense = Pt.is_expense,
+                 is_multiple = Pt.is_multiple,
+                 is_holiday = Pt.is_holiday,
+                 is_fringeable = Pt.is_fringeable,
+                 is_compable = Pt.is_compable,
+                 is_usage = Pt.is_usage,
+                 is_misc = Pt.is_misc,
+                 is_feesable = Pt.is_feesable,
+                 is_commissionable = Pt.is_commissionable,
+                 is_supplemental_pay = Pt.is_supplemental_pay,
+                 exp_mask = Pt.exp_mask,
+                 exp_mask_corp = Pt.exp_mask_corp,
+                 rev_mask = Pt.rev_mask,
+                 rev_mask_corp = Pt.rev_mask_corp
           FROM   Capspay.Tc_Other_Pay tco
-			  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tco.Timecard_Header_Id AND tch.Is_Deleted=0
-                 INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON tco.other_pay_definition_id = other_pay_def.other_pay_definition_id
-                                                                             AND other_pay_def.is_deleted = 0
-                 INNER JOIN Capspay.Pr_Pay_Type pt ON other_pay_def.am_pay_code = pt.pay_type
-                                                      AND pt.is_deleted = 0
-          WHERE  tco.is_deleted = 0 AND (@P_Batch_Id IS NULL OR tch.Batch_Id=@P_Batch_Id) AND (@P_Timecard_Header_Id IS NULL OR Tco.timecard_header_id = @P_Timecard_Header_Id)
+                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tco.timecard_header_id
+                                                              AND Tch.is_deleted = 0
+                 INNER JOIN Capspay.As_Other_Pay_Definition other_pay_def ON Tco.other_pay_definition_id = Other_pay_def.other_pay_definition_id
+                                                                             AND Other_pay_def.is_deleted = 0
+                 INNER JOIN Capspay.Pr_Pay_Type pt ON Other_pay_def.am_pay_code = Pt.pay_type
+                                                      AND Pt.is_deleted = 0
+          WHERE  Tco.is_deleted = 0
+                 AND (@P_Batch_Id IS NULL
+                       OR Tch.batch_id = @P_Batch_Id)
+                 AND (@P_Timecard_Header_Id IS NULL
+                       OR Tco.timecard_header_id = @P_Timecard_Header_Id);
+
+          EXEC Capspay.usp_htg_update_timecard_header_totals
+            @P_Timecard_Header_Id;
       END Try
 
       BEGIN Catch
