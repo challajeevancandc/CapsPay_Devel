@@ -398,8 +398,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					forceSelection : true,
 					reference : 'payCodeCombo1',
+					store : {
+						type: 'paycode'
+					},
 					bind : {
-						store : '{payCodeList}',
 						disabled : '{cbIsWork.checked}'
 					},
 					listConfig : {
@@ -414,8 +416,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					displayField : 'value',
 					queryMode : 'local',
 					reference : 'payRateSrcCombo1',
+					store : {
+						type: 'payrate'
+					},
 					bind : {
-						store : '{payRateSrcList}',
 						disabled : '{cbIsWork.checked}'
 					},
 					name : 'payRateSrc'
@@ -597,8 +601,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					forceSelection : true,
 					reference : 'payCodeCombo2',
+					store : {
+						type: 'paycode'
+					},
 					bind : {
-						store : '{payCodeList}',
 						disabled : '{cbIsWork.checked}'
 					},
 					listConfig : {
@@ -613,8 +619,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					displayField : 'value',
 					queryMode : 'local',
 					reference : 'payRateSrcCombo2',
+					store : {
+						type: 'payrate'
+					},
 					bind : {
-						store : '{payRateSrcList}',
 						disabled : '{cbIsWork.checked}'
 					},
 					name : 'payRateSrc'
@@ -797,8 +805,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					forceSelection : true,
 					reference : 'payCodeCombo3',
+					store : {
+						type: 'paycode'
+					},
 					bind : {
-						store : '{payCodeList}',
 						disabled : '{cbIsWork.checked}'
 					},
 					listConfig : {
@@ -813,8 +823,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					displayField : 'value',
 					queryMode : 'local',
 					reference : 'payRateSrcCombo3',
+					store : {
+						type: 'payrate'
+					},
 					bind : {
-						store : '{payRateSrcList}',
 						disabled : '{cbIsWork.checked}'
 					},
 					name : 'payRateSrc'
@@ -997,8 +1009,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					queryMode : 'local',
 					forceSelection : true,
 					reference : 'payCodeCombo4',
+					store : {
+						type: 'paycode'
+					},
 					bind : {
-						store : '{payCodeList}',
 						disabled : '{cbIsWork.checked}'
 					},
 					listConfig : {
@@ -1013,8 +1027,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					displayField : 'value',
 					queryMode : 'local',
 					reference : 'payRateSrcCombo4',
+					store : {
+						type: 'payrate'
+					},
 					bind : {
-						store : '{payRateSrcList}',
 						disabled : '{cbIsWork.checked}'
 					},
 					name : 'payRateSrc'
