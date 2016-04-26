@@ -83,9 +83,11 @@ public class GtnGrossData implements Serializable {
 	private String resCountry;
 	private String sutaStateCode;
 	private String sutaStateAbbrev;
+	
+	private int isNoBillFutaCr;
+	private int isForceSuiOnRes;
 	private int isSuiResState;
 	private int isSpecifySuiState;
-	private BigDecimal sutaStateRate = BigDecimal.ZERO;
 	private BigDecimal currentPeriodSUIWages = BigDecimal.ZERO;
 
 	private Long paySheetId = null;
@@ -231,7 +233,7 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal additionalSutaWages = BigDecimal.ZERO;
 	private BigDecimal FutaSubjectWages = BigDecimal.ZERO;
 
-	List<GtnGrossYtdData> ytdGrossList = new ArrayList<GtnGrossYtdData>();
+	Map<String, GtnGrossYtdData> ytdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
 	List<GtnGrossYtdData> qtdGrossList = new ArrayList<GtnGrossYtdData>();
 	List<GtnGrossYtdData> mtdGrossList = new ArrayList<GtnGrossYtdData>();
 	List<GtnGrossYtdData> currentPayGrossList = new ArrayList<GtnGrossYtdData>();
@@ -248,6 +250,8 @@ public class GtnGrossData implements Serializable {
 	Map<String, List<GtnStateW4Dto>> stateW4InfoList = new HashMap<String, List<GtnStateW4Dto>>();
 	
 	TreeMap<String, String> stateTranslations = new TreeMap<String, String>();
+	
+	Map<String, BigDecimal> sutaRates = new HashMap<String, BigDecimal>();
 
 	// TreeMap<String, GarnishmentData> garnishments;
 
@@ -717,14 +721,6 @@ public class GtnGrossData implements Serializable {
 
 	public void setIsSpecifySuiState(int isSpecifySuiState) {
 		this.isSpecifySuiState = isSpecifySuiState;
-	}
-
-	public BigDecimal getSutaStateRate() {
-		return sutaStateRate;
-	}
-
-	public void setSutaStateRate(BigDecimal sutaStateRate) {
-		this.sutaStateRate = sutaStateRate;
 	}
 
 	public BigDecimal getCurrentPeriodSUIWages() {
@@ -1607,14 +1603,6 @@ public class GtnGrossData implements Serializable {
 		FutaSubjectWages = futaSubjectWages;
 	}
 
-	public List<GtnGrossYtdData> getYtdGrossList() {
-		return ytdGrossList;
-	}
-
-	public void setYtdGrossList(List<GtnGrossYtdData> ytdGrossList) {
-		this.ytdGrossList = ytdGrossList;
-	}
-
 	public List<GtnGrossYtdData> getQtdGrossList() {
 		return qtdGrossList;
 	}
@@ -1701,6 +1689,38 @@ public class GtnGrossData implements Serializable {
 
 	public void setStateTranslations(TreeMap<String, String> stateTranslations) {
 		this.stateTranslations = stateTranslations;
+	}
+
+	public Map<String, GtnGrossYtdData> getYtdStateTaxGross() {
+		return ytdStateTaxGross;
+	}
+
+	public void setYtdStateTaxGross(Map<String, GtnGrossYtdData> ytdStateTaxGross) {
+		this.ytdStateTaxGross = ytdStateTaxGross;
+	}
+
+	public int getIsForceSuiOnRes() {
+		return isForceSuiOnRes;
+	}
+
+	public void setIsForceSuiOnRes(int isForceSuiOnRes) {
+		this.isForceSuiOnRes = isForceSuiOnRes;
+	}
+
+	public int getIsNoBillFutaCr() {
+		return isNoBillFutaCr;
+	}
+
+	public void setIsNoBillFutaCr(int isNoBillFutaCr) {
+		this.isNoBillFutaCr = isNoBillFutaCr;
+	}
+
+	public Map<String, BigDecimal> getSutaRates() {
+		return sutaRates;
+	}
+
+	public void setSutaRates(Map<String, BigDecimal> sutaRates) {
+		this.sutaRates = sutaRates;
 	}
 
 }

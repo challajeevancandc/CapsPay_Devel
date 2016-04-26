@@ -337,7 +337,7 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 				grossYtdData.setTaxableSupplemental(ytdGross.getTaxable());
 			}
 			
-			gtnData.getYtdGrossList().add(grossYtdData);
+			gtnData.getYtdStateTaxGross().put(ytdGross.getTaxType(), grossYtdData);
 		}
 	}
 	

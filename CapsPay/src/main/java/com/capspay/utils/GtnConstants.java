@@ -15,11 +15,13 @@ public class GtnConstants {
 	
 	public static final String TAX_CODE_SIT = "000-0000-SIT-000";
 	
+	
 	public static final String STR_MEDI = "MEDI-";
 	public static final String STR_FICA = "FICA-";
 	public static final String STR_ZERO = "00";
 	
 	public static final String DEFAULT_LOC_CODE = "99-999-999999";
+	public static final String DEFAULT_TAX_CODE = "-000-0000";
 	
 	public static final Money STE_ZERO_MONEY = Money.zero();
 	
@@ -33,4 +35,6 @@ public class GtnConstants {
 	public static final String PAY_FREQUENCY_QUERTERLY = "Q";
 	public static final String PAY_FREQUENCY_SEMI_ANNUALLY = "SA";
 	public static final String PAY_FREQUENCY_ANNUALLY = "A";
+	
+	
 }
