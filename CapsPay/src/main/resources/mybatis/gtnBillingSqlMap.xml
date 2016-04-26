@@ -36,8 +36,6 @@
    		EXEC CapsPay.usp_gtn_get_feesable_wcomp_list #{invoiceGroupId};
   	</select>
   	
-  	
-  	
   	<update id="deleteBillingfee" parameterType = "java.lang.Long">
   		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'F';
   	</update>

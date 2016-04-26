@@ -8,57 +8,31 @@ public class TaxableGrossDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private int isCalcFlatPercent;
-
 	private Integer eorId;
-
 	private Integer clientId;
-
 	private int isNoBillFutaCr;
-
 	private Long invoiceGroup;
-
 	private Long paySheetId;
-
 	private int payYearMonth;
-
 	private Long timecardHeaderId;
-
 	private Integer eorEmployeeId;
-
-	private Long BatchId;
-
+	private Long batchId;
 	private String ssn;
-
 	private String payFrequency;
-
 	private String employeeType;
-
 	private Integer employeeTypeId;
-
 	private String wcCode;
-
 	private int isCfwExempt;
-
 	private Integer eorLoanOutCorpId;
-
 	private String fedId;
-
 	private String citizenStatus;
-
 	private int isPayToAgent;
-
 	private Integer agentId;
-
 	private String lastName;
-
 	private String firstName;
-
 	private String middleInitial;
-
 	private String payDate;
-
 	private String originalPayDate;
-
 	private int payPeriod;
 
 	private int payMonth;
@@ -72,9 +46,9 @@ public class TaxableGrossDto implements Serializable {
 
 	private Integer locationId;
 	private String workGeoCode;
-	private String workMunicipalitycode;
-	private String workSchoolDistrictcode;
-	private String workTransitDistrictcode;
+	private String workMunicipalityCode;
+	private String workSchoolDistrictCode;
+	private String workTransitDistrictCode;
 	private String workAddress1;
 	private String workCity;
 	private String workState;
@@ -98,6 +72,7 @@ public class TaxableGrossDto implements Serializable {
 	private int registeredCorp;
 	private int isAdjustOrigGeocode;
 	private int isAdjustOrigFedStateW4;
+	private int invoiceSheetId;
 
 	public int getIsCalcFlatPercent() {
 		return isCalcFlatPercent;
@@ -172,11 +147,11 @@ public class TaxableGrossDto implements Serializable {
 	}
 
 	public Long getBatchId() {
-		return BatchId;
+		return batchId;
 	}
 
 	public void setBatchId(Long batchId) {
-		BatchId = batchId;
+		this.batchId = batchId;
 	}
 
 	public String getSsn() {
@@ -395,28 +370,28 @@ public class TaxableGrossDto implements Serializable {
 		this.workGeoCode = workGeoCode;
 	}
 
-	public String getWorkMunicipalitycode() {
-		return workMunicipalitycode;
+	public String getWorkMunicipalityCode() {
+		return workMunicipalityCode;
 	}
 
-	public void setWorkMunicipalitycode(String workMunicipalitycode) {
-		this.workMunicipalitycode = workMunicipalitycode;
+	public void setWorkMunicipalityCode(String workMunicipalityCode) {
+		this.workMunicipalityCode = workMunicipalityCode;
 	}
 
-	public String getWorkSchoolDistrictcode() {
-		return workSchoolDistrictcode;
+	public String getWorkSchoolDistrictCode() {
+		return workSchoolDistrictCode;
 	}
 
-	public void setWorkSchoolDistrictcode(String workSchoolDistrictcode) {
-		this.workSchoolDistrictcode = workSchoolDistrictcode;
+	public void setWorkSchoolDistrictCode(String workSchoolDistrictCode) {
+		this.workSchoolDistrictCode = workSchoolDistrictCode;
 	}
 
-	public String getWorkTransitDistrictcode() {
-		return workTransitDistrictcode;
+	public String getWorkTransitDistrictCode() {
+		return workTransitDistrictCode;
 	}
 
-	public void setWorkTransitDistrictcode(String workTransitDistrictcode) {
-		this.workTransitDistrictcode = workTransitDistrictcode;
+	public void setWorkTransitDistrictCode(String workTransitDistrictCode) {
+		this.workTransitDistrictCode = workTransitDistrictCode;
 	}
 
 	public String getWorkAddress1() {
@@ -585,6 +560,14 @@ public class TaxableGrossDto implements Serializable {
 
 	public void setIsAdjustOrigFedStateW4(int isAdjustOrigFedStateW4) {
 		this.isAdjustOrigFedStateW4 = isAdjustOrigFedStateW4;
+	}
+
+	public int getInvoiceSheetId() {
+		return invoiceSheetId;
+	}
+
+	public void setInvoiceSheetId(int invoiceSheetId) {
+		this.invoiceSheetId = invoiceSheetId;
 	}
 
 }

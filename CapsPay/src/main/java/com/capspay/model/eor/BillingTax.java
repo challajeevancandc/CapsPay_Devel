@@ -120,6 +120,9 @@ public class BillingTax implements Serializable {
 	
 	@Column(name = "Temp_Id")
 	private Integer tempId;
+	
+	@Column(name = "Tax_type")
+	private String taxType;
 
 
 	public Long getBillingTaxId() {
@@ -392,6 +395,14 @@ public class BillingTax implements Serializable {
 
 	public void setTempId(Integer tempId) {
 		this.tempId = tempId;
+	}
+
+	public String getTaxType() {
+		return taxType;
+	}
+
+	public void setTaxType(String taxType) {
+		this.taxType = taxType;
 	}
 
 }
