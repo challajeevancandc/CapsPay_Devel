@@ -41,6 +41,7 @@ AS
                         ELSE
                           pay_rate
                       END AS pay_rate,
+				  AICP_Code,
                       cost_code AS Cost_Code
       FROM            (SELECT     days.timecard_header_id,
                                   tcd.timecard_day_id,
@@ -71,6 +72,7 @@ AS
                                   tcd.sag_makeup_ward_from_out,
                                   tcd.travel_from_leave,
                                   tcd.travel_from_arrive,
+						    COALESCE(tcd.TK1_Val, '') AS AICP_Code,
                                   concat(COALESCE(tcd.tk1_val, ''), CASE
                                                                       WHEN (COALESCE(tcd.tk2_val, '') = '') THEN
                                                                         ''
