@@ -57,5 +57,7 @@ public interface HourTimecardDao {
 	
 	public void updatePayCodes(Long timecardHeaderId);
 
+	public void refreshTimecardHeader(TimecardHeader timecardHeader);
+
 }
  

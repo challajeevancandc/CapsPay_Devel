@@ -727,7 +727,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				timecardHeader.setTotalGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 				crewTimecardDto.setTotalEmployeeGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 				timecardDao.updatePayCodes(crewTimecardDto.getTimecardHeaderId());
-				
+				timecardDao.refreshTimecardHeader(timecardHeader);
 			}
 		}
 		

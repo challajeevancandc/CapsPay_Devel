@@ -58,21 +58,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 			expenseDto.setTotalExpenses(toalExpenses);
 		}
 		
-		BigDecimal totalGross = sessionTemplate.selectOne("expenseSqlMap.getTotalExpenses", expenseDto.getTimecardHeaderId());
-		
-		if(totalGross == null) {
-			expenseDto.setTotalGross(ApplicationConstants.ZERO);
-		} else {
-			expenseDto.setTotalGross(totalGross);
-		}
-		
-		BigDecimal gross = expenseDto.getTotalGross().add(expenseDto.getTotalExpenses()).setScale(2, RoundingMode.HALF_UP);
-		expenseDto.setTotalGross(gross);
-		//Update Total Expenses on TCH
-		Map<String, Object> params  = new HashMap<String, Object>();
-		params.put("totalExpenses", expenseDto.getTotalExpenses());
-		params.put("timecardHeaderId", expenseDto.getTimecardHeaderId());
-		sessionTemplate.update("expenseSqlMap.updateTotalExpensesInTimeCardHeaderByTimecardHeaderId", params);
+		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderTotals", expenseDto.getTimecardHeaderId());
 		return expenseDto;
 	}
 
