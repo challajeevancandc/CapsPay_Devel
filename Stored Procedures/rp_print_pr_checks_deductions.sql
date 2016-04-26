@@ -377,18 +377,20 @@ AS
       LEFT JOIN  Capspay.Pr_Vendor vendor ON eor_mtf.pr_vendor_id = Vendor.pr_vendor_id
       LEFT JOIN  Capspay.Pr_Vendor vendor2 ON eor_mtf.pr_vendor2_id = Vendor2.pr_vendor_id
       LEFT JOIN  (SELECT    ded.Pay_sheet_id,
-                            isnull(sheet.is_void_check, 0) AS Is_void_check,
+                            isnull(tcha.is_void_check, 0) AS Is_void_check,
                             ded.Eor_employee_minor_trust_fund_id,
                             SUM(ded.Amount) AS Trust_fund_amount
                   FROM      Capspay.Ps_Deduction ded
 			   LEFT OUTER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = ded.pay_sheet_void_id AND sheet.Is_Deleted=0
+			   LEFT OUTER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id AND tch.Is_Deleted=0
+			   LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Adjustment_Id=tch.Timecard_Header_Id AND tcha.Is_Deleted=0
                   WHERE     ded.Is_deleted = 0
                             AND (isnull(@P_Pay_Sheet_Id, '') = ''
                                   OR @P_Pay_Sheet_Id = ded.Pay_sheet_id)
                             AND ded.Eor_employee_minor_trust_fund_id <> 0
                   GROUP     BY
                    ded.Pay_sheet_id,
-                   isnull(Pc_Pay_Card.is_void_check, 0),
+                   isnull(tcha.is_void_check, 0),
                    ded.Eor_employee_minor_trust_fund_id) ded ON Ded.pay_sheet_id = sheet.pay_sheet_id
                                                                 AND Ded.eor_employee_minor_trust_fund_id = Ded_ytd.eor_employee_minor_trust_fund_id
       WHERE      (@P_Pay_Sheet_Id = sheet.pay_sheet_id)
