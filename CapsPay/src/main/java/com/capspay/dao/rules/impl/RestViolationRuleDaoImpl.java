@@ -6,7 +6,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -15,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.RestViolationRuleDao;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.RestViolationRuleDetailDto;
 import com.capspay.dto.rules.RestViolationRuleDto;
 import com.capspay.model.rules.RestViolationRule;
@@ -39,11 +39,10 @@ public class RestViolationRuleDaoImpl implements RestViolationRuleDao {
 	}
 
 	@Override
-	public List<Object> geRestViolationRuleEffectiveDateList(final Integer restViolationRuleId) {
+	public List<RulesEffectiveDateComboDto> geRestViolationRuleEffectiveDateList(final Integer restViolationRuleId) {
 		logger.info("RestViolationRuleDaoImpl -> geRestViolationRuleEffectiveDateList");
-		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_rest_violation_rule_detail WHERE is_deleted = 0 AND hg_rest_violation_rule_id = :restViolationRuleId ORDER BY effective_date DESC ");
-		resultQuery.setParameter("restViolationRuleId", restViolationRuleId);
-		return (List<Object>) resultQuery.getResultList();
+		
+		return sessionTemplate.selectList("restViolationRulesqlmap.geRestViolationRuleEffectiveDateList" , restViolationRuleId);
 	}
 
 	@Override
