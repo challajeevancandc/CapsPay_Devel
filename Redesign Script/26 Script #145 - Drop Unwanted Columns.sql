@@ -466,10 +466,10 @@ sp_rename 'dbo.Ps_Eor_Tax.idPay_Card_Void','Drop_Pay_Card_Void_Id','Column'
 GO
 sp_rename 'dbo.Ps_Eor_Tax.idpay_sheet','Drop_idpay_sheet','Column'
 GO
-sp_rename 'dbo.Ps_Eor_Tax.state_W4_effective_date','Drop_state_W4_effective_date','Column'
-GO
-sp_rename 'dbo.Ps_Eor_Tax.tax_type','Drop_tax_type','Column'
-GO
+--sp_rename 'dbo.Ps_Eor_Tax.state_W4_effective_date','Drop_state_W4_effective_date','Column'
+--GO
+--sp_rename 'dbo.Ps_Eor_Tax.tax_type','Drop_tax_type','Column'
+--GO
 sp_rename 'dbo.Ps_Pay_Sheet.status','Drop_status','Column'
 GO
 sp_rename 'dbo.Ps_Payment.check_prefix','Drop_check_prefix','Column'
@@ -607,4 +607,8 @@ GO
 Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_Sa','Drop_Pay_Period_Sa','Column'
 GO
 Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_A','Drop_Pay_Period_A','Column'
+GO
+sp_rename 'CapsPay.Cl_Client_Sui.Is_Include_Other_State_Sui_Wages_In_Ytd','Drop_Is_Include_Other_State_Sui_Wages_In_Ytd','Column'
+GO
+sp_rename 'CapsPay.Aa_Eor_Sui.Is_Include_Other_State_Sui_Wages_In_Ytd','Drop_Is_Include_Other_State_Sui_Wages_In_Ytd','Column'
 GO
