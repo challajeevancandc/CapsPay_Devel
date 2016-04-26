@@ -81,6 +81,12 @@ public class EorTax implements Serializable {
 	
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "State_W4_Effective_Date")
+	private Date stateW4EffectiveDate;
+	
+	@Column(name = "Tax_Type")
+	private String taxType;
 
 	public Long getEorTaxId() {
 		return eorTaxId;
@@ -248,6 +254,22 @@ public class EorTax implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Date getStateW4EffectiveDate() {
+		return stateW4EffectiveDate;
+	}
+
+	public void setStateW4EffectiveDate(Date stateW4EffectiveDate) {
+		this.stateW4EffectiveDate = stateW4EffectiveDate;
+	}
+
+	public String getTaxType() {
+		return taxType;
+	}
+
+	public void setTaxType(String taxType) {
+		this.taxType = taxType;
 	}
 
 }

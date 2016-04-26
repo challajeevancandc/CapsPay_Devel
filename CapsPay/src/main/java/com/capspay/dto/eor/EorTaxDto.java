@@ -54,6 +54,7 @@ public class EorTaxDto implements Serializable {
 	private Integer isOkToUpdate;
 	private Integer isAdjustmentBatch;
 	private Long paySheetId;
+	private Date stateW4EffectiveDate;
 
 	public Long getEorTaxId() {
 		return eorTaxId;
@@ -421,6 +422,14 @@ public class EorTaxDto implements Serializable {
 
 	public void setTaxRate(BigDecimal taxRate) {
 		this.taxRate = taxRate;
+	}
+
+	public Date getStateW4EffectiveDate() {
+		return stateW4EffectiveDate;
+	}
+
+	public void setStateW4EffectiveDate(Date stateW4EffectiveDate) {
+		this.stateW4EffectiveDate = stateW4EffectiveDate;
 	}
 
 }

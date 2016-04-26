@@ -21,6 +21,7 @@ import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.EorTax;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
 
@@ -50,7 +51,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		List<GtnFcrData> eorFcrList = gtnCalculationDao.getEorFcrList(payDate);
 		
 		// Load Non Symmetry tax
-		List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationDao.getNonSymmetryTaxList(invoiceGroupId, payDate, type);
+		//List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationDao.getNonSymmetryTaxList(invoiceGroupId, payDate, type);
 		// TODO: 
 		
 		// Calculate & Load MTF
@@ -126,7 +127,6 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 						prevPayPeriod = grossRow.getPayPeriod();
 						prevWorkPeriod = grossRow.getWorkPeriod();
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod()) {
-							//Long prevTimecardHeader = grossRow.getTimecardHeaderId();
 							gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
 							gtnData.setWcCode(grossRow.getWcCode());
 							
@@ -213,9 +213,9 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 								//For work outside the US, substitute US Resident address
 								grossRow.setWorkGeoCode(gtnData.getResLocationCode());
 								grossRow.setWorkState(gtnData.getResState());
-								grossRow.setWorkMunicipalitycode(gtnData.getResMunicipalityCode());
-								grossRow.setWorkSchoolDistrictcode(gtnData.getResSchoolDistrictCode());
-								grossRow.setWorkTransitDistrictcode(gtnData.getResTransitDistrictCode());
+								grossRow.setWorkMunicipalityCode(gtnData.getResMunicipalityCode());
+								grossRow.setWorkSchoolDistrictCode(gtnData.getResSchoolDistrictCode());
+								grossRow.setWorkTransitDistrictCode(gtnData.getResTransitDistrictCode());
 							}
 							
 							if (!grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE)
@@ -330,7 +330,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			taxData.setGeoCode(gtnData.getTaxGeoCode());
 			taxData.setUpdateUser(gtnData.getUpdateUser());
 			
-			if (gtnData.getTaxType().substring(3,11).equals("000-0000") || gtnData.getTaxAmount().compareTo(new BigDecimal("0.00")) != 0 || gtnData.getTaxGrossSubjectWages().compareTo(new BigDecimal("0.00")) != 0) {
+			if (gtnData.getTaxType().substring(3, 11).equals("000-0000") || gtnData.getTaxAmount().compareTo(new BigDecimal("0.00")) != 0 || gtnData.getTaxGrossSubjectWages().compareTo(new BigDecimal("0.00")) != 0) {
 				if (gtnData.getTaxType().contains("-SIT-") || stateHasSWT(gtnData.getTaxType().substring(0, 2))) {
 					gtnCalculationDao.saveOrUpdateEorTaxes(taxData);
 				}
@@ -401,8 +401,91 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 
 
 	private void calculateNonSymmetryTaxes(GtnGrossData gtnData) {
-		// TODO Auto-generated method stub
+		// Load Non Symmetry tax
+		List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationDao.getNonSymmetryTaxList(gtnData.getInvoiceGroupId(), gtnData.getPayDate(), GtnConstants.EOR);
 		
+		
+		if (eorNonSymmetryTaxList != null && !eorNonSymmetryTaxList.isEmpty()) {
+			for (GtnNonSymmetryTaxDataDto gtnNonSymmetryTaxData : eorNonSymmetryTaxList) {
+				
+				if (((gtnNonSymmetryTaxData.getEmployeeTypeId() == -1 && gtnNonSymmetryTaxData.getIsAllEmployeeTypesExceptCorp() == 1) || (gtnNonSymmetryTaxData.getEmployeeTypeId() == gtnData.getEmployeeTypeId()) 
+						|| (gtnNonSymmetryTaxData.getIsAllEmployeeTypesExceptCorp() == 0 && gtnNonSymmetryTaxData.getEmployeeTypeId().equals(GtnConstants.EMPLOYEE_CORP)))
+						&& (gtnNonSymmetryTaxData.getWcCode() == null || gtnNonSymmetryTaxData.getWcCode().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || gtnNonSymmetryTaxData.getWcCode().equalsIgnoreCase(gtnData.getWcCode()))
+						&& (gtnNonSymmetryTaxData.getExcludeWcCode() == null || gtnNonSymmetryTaxData.getExcludeWcCode().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || !gtnNonSymmetryTaxData.getExcludeWcCode().equalsIgnoreCase(gtnData.getWcCode()))) {
+					
+					//lookup wages for country / state / location
+					String geoCode = gtnNonSymmetryTaxData.getStateCode() + "-000-0000";
+					String state = gtnNonSymmetryTaxData.getStateCode();
+					String county = "000";
+					String feature = "0000";
+					String city = ApplicationConstants.EMPTY_STRING;
+					Integer locationId = -1;
+					String municipalityCode = "";
+					String schoolDistrictCode = "";
+					String transitCode = "";
+					String locLocalTaxCode = "";
+					
+					BigDecimal tax = BigDecimal.ZERO;
+					BigDecimal calcOn = BigDecimal.ZERO;
+					BigDecimal taxable = BigDecimal.ZERO;
+					BigDecimal hours = BigDecimal.ZERO;
+					BigDecimal calcPercent = BigDecimal.ZERO;
+					BigDecimal taxRate = gtnNonSymmetryTaxData.getTaxRate();
+					String calculateBy = "%";
+					
+					
+					if (!gtnNonSymmetryTaxData.getCountry().equals("US") && !gtnNonSymmetryTaxData.getCountry().equals("USA")) {
+						geoCode = "99-000-0000"; //All Foreign Country withholdings will be set-up with a code of 99-000-0000-XX where XX is the country code
+						
+					} else if (gtnNonSymmetryTaxData.getIsBasedOnLocation() == 1) {
+						
+						if (gtnNonSymmetryTaxData.getLocationLevel() == 0 || gtnNonSymmetryTaxData.getLocationLevel() == 1) {
+							//Location Name/GeoCode Level
+							if (gtnNonSymmetryTaxData.getLocationLevel() == 0) {
+								locationId = gtnNonSymmetryTaxData.getLocationId();
+							}
+							geoCode = gtnNonSymmetryTaxData.getGeocode();
+							county = gtnNonSymmetryTaxData.getGeocode().substring(3);
+							feature = county;
+							county = county.substring(0, county.indexOf(ApplicationConstants.HYPHEN));
+							feature = feature.substring(0, feature.indexOf(ApplicationConstants.HYPHEN) + 1);
+							
+						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 2) {
+							//Geocode Level 
+							city = gtnNonSymmetryTaxData.getCity();
+							county = gtnNonSymmetryTaxData.getGeocode().substring(3);
+							county = county.substring(0, county.indexOf(ApplicationConstants.HYPHEN));
+						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 3) {
+							county = gtnNonSymmetryTaxData.getGeocode().substring(3);
+							county = county.substring(0, county.indexOf(ApplicationConstants.HYPHEN));
+						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 4) {
+							municipalityCode = "";
+						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 5) {
+							schoolDistrictCode = "";
+						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 6) {
+							transitCode = "";
+						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 7) {
+							locLocalTaxCode = gtnNonSymmetryTaxData.getLocLocalTaxCode();
+						} 
+						
+						if (gtnNonSymmetryTaxData.getGeocode().length() >= 7) {
+							
+							String temp = gtnNonSymmetryTaxData.getGeocode().substring(3);
+        					int pos = temp.indexOf(ApplicationConstants.HYPHEN);
+        					if (pos > 0) {
+        						county = temp.substring(0, pos);
+        						if (pos + 1 < temp.length()) {
+        							feature = temp.substring(pos + 1);
+        						}
+        					}
+						}
+						geoCode = gtnNonSymmetryTaxData.getGeocode() + ApplicationConstants.HYPHEN + county + ApplicationConstants.HYPHEN + feature;
+					} else if (gtnNonSymmetryTaxData.getCountry().equals("US") || gtnNonSymmetryTaxData.getCountry().equals("USA")) {
+						// TODO 
+					}
+				}
+			}
+		}
 	}
 
 	private void addWages(GtnGrossData gtnData, TaxableGrossDto grossRow, int jeddId) {
@@ -414,12 +497,11 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				if (grossDetail.getLocationCode().equals(grossRow.getWorkGeoCode())) {
 					if (grossDetail.getCountry().equals(grossRow.getWorkCountry())) {
 						grossDetail.setJeddId(jeddId);
-						grossDetail.setMunicipalityCode(grossRow.getWorkMunicipalitycode());
-						grossDetail.setSchoolDistrictCode(grossRow.getWorkSchoolDistrictcode());
-						grossDetail.setTransitCode(grossRow.getWorkTransitDistrictcode());
+						grossDetail.setMunicipalityCode(grossRow.getWorkMunicipalityCode());
+						grossDetail.setSchoolDistrictCode(grossRow.getWorkSchoolDistrictCode());
+						grossDetail.setTransitCode(grossRow.getWorkTransitDistrictCode());
 						grossDetail.setCountry(grossRow.getWorkCountry());
 					}
-					
 					
 					if (grossDetail.getIsSupplementalPay() == grossRow.getIsSupplementalPay()) {
 						
@@ -443,9 +525,9 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			}
 			
 			grossDetail.setJeddId(jeddId);
-			grossDetail.setMunicipalityCode(grossRow.getWorkMunicipalitycode());
-			grossDetail.setSchoolDistrictCode(grossRow.getWorkSchoolDistrictcode());
-			grossDetail.setTransitCode(grossRow.getWorkTransitDistrictcode());
+			grossDetail.setMunicipalityCode(grossRow.getWorkMunicipalityCode());
+			grossDetail.setSchoolDistrictCode(grossRow.getWorkSchoolDistrictCode());
+			grossDetail.setTransitCode(grossRow.getWorkTransitDistrictCode());
 			
 			grossDetail.setCountry(grossRow.getWorkCountry());
 			grossDetail.setLocationId(grossRow.getLocationId());
@@ -506,6 +588,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 	}
 	
 	private void addWagesToStateSupplemental(GtnGrossData gtnData, GtnGrossDataDetail grossDetail) {
+		
 		List<GtnStateGrossDataDetails> stateSuppGrossDetails  = gtnData.getStateSuppGrossDetails();
 		
 		// Check for existing state

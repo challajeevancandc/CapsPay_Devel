@@ -41,6 +41,7 @@ public class BillingTaxDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String taxType;
 
 	public Long getTimecardBillingTaxId() {
 		return timecardBillingTaxId;
@@ -304,6 +305,14 @@ public class BillingTaxDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getTaxType() {
+		return taxType;
+	}
+
+	public void setTaxType(String taxType) {
+		this.taxType = taxType;
 	}
 
 }

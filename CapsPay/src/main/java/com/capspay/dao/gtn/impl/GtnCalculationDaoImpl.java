@@ -111,7 +111,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		if (type.equals("EOR")) {
 			nonSymmetryTaxList = sessionTemplate.selectList("gtnCalculationSqlMap.getEorNonSymmetryTaxList", params);
 		} else {
-			//nonSymmetryTaxList = sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryBillingTaxList", params);
+			nonSymmetryTaxList = sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryBillingTaxList", params);
 		}
 		return nonSymmetryTaxList;
 		
