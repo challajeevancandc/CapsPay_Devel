@@ -85,16 +85,8 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 	public List<RulesEffectiveDateComboDto> getRestViolationRuleEffectiveDateList(Integer restViolationRuleId) throws Exception {
 		logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleEffectiveDateList");
 		try {
-			List<RulesEffectiveDateComboDto> restViolationRulEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
-			List<Object> effectiveDateList = restViolationRuleDao.geRestViolationRuleEffectiveDateList(restViolationRuleId);
-			int count = 0;
-			for (Object object : effectiveDateList) {
-				RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
-				effectiveDate.setEffectiveDate(object.toString());
-				effectiveDate.setId(count++);
-				restViolationRulEffectiveDates.add(effectiveDate);
-			}
-			return restViolationRulEffectiveDates;
+			List<RulesEffectiveDateComboDto> effectiveDateList = restViolationRuleDao.geRestViolationRuleEffectiveDateList(restViolationRuleId);
+			return effectiveDateList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
