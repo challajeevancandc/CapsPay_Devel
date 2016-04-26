@@ -9,6 +9,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 	xtype : 'rules-consecdayrules',
 	title : 'OT Long Day Rules',
 	requires : [ 'Ext.container.Container',
+	        'CapsPay.store.PayCode',
+	 	    'CapsPay.store.PayRate',
 			'CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController',
 			'CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesModel',
 			'CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm',

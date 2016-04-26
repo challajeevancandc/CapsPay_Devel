@@ -9,6 +9,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 	xtype : 'rules-consecdaypayband',
 	title : 'Consecutive Day Pay Bands',
 	requires : [ 'Ext.container.Container',
+	        'CapsPay.store.PayCode',
+	        'CapsPay.store.PayRate',
 			'CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandController',
 			'CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandModel',
 			'CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
