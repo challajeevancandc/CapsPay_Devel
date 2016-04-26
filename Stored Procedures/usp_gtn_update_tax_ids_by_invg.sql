@@ -12,6 +12,31 @@ AS
       BEGIN Try
           -- 
           -- EOR Taxes
+          IF OBJECT_ID('tempdb..#tmp_Eor_Tax_Type') IS NOT NULL
+            DROP TABLE #tmp_eor_tax_type;
+
+          SELECT     tax.ps_eor_tax_id,
+                     tax_type.Tax_type_id
+          INTO       #tmp_eor_tax_type
+          FROM       Capspay.Ps_Eor_Tax tax
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
+                                                       AND tch.is_deleted = 0
+          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                AND ps.is_deleted = 0
+          INNER JOIN Capspay.Pr_Tax_Type tax_type ON tax_type.tax_type = tax.tax_type
+                                                     AND tax_type.is_deleted = 0
+          WHERE      tax.tax_type_id IS NULL
+                     AND ps.invoice_group_id = @P_Invoice_Group_Id
+                     AND tax.is_deleted = 0
+
+          CREATE INDEX Ix_#tmp_eor_tax_type
+            ON #tmp_eor_tax_type (ps_eor_tax_id)
+
+          UPDATE Capspay.Ps_Eor_Tax
+          SET    tax_type_id = zz.tax_type_id
+          FROM   Capspay.Ps_Eor_Tax tax
+                 JOIN #tmp_eor_tax_type zz ON zz.ps_eor_tax_id = tax.ps_eor_tax_id
+
           IF OBJECT_ID('tempdb..#tmp_Eor_Tax_Rate') IS NOT NULL
             DROP TABLE #tmp_eor_tax_rate;
 
@@ -77,6 +102,33 @@ AS
 
           -- 
           -- Billing Taxes
+          IF OBJECT_ID('tempdb..#tmp_billing_taxes') IS NOT NULL
+            DROP TABLE #tmp_billing_taxes;
+
+          SELECT     tax.timecard_billing_tax_id,
+                     tax_type.tax_type_id
+          INTO       #tmp_billing_taxes
+          FROM       Capspay.Pr_Invoice inv
+          INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
+                                            AND pb.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                       AND tch.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Billing_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
+                                                            AND tch.is_deleted = 0
+          INNER JOIN Capspay.Pr_Tax_Type tax_type ON tax_type.tax_type = tax.tax_type
+                                                     AND tax_type.is_deleted = 0
+          WHERE      tax.tax_type_id IS NULL
+                     AND inv.invoice_group_id = @P_Invoice_Group_Id
+                     AND tax.is_deleted = 0
+
+          CREATE INDEX Ix_#tmp_billing_taxes_
+            ON #tmp_billing_taxes (timecard_billing_tax_id)
+
+          UPDATE Capspay.Tc_Timecard_Billing_Tax
+          SET    tax_type_id = zz.tax_type_id
+          FROM   Capspay.Tc_Timecard_Billing tax
+                 JOIN #tmp_billing_taxes zz ON tax.timecard_billing_tax_id = zz.timecard_billing_tax_id
+
           IF OBJECT_ID('tempdb..#tmp_tc_billing_Tax_Rate') IS NOT NULL
             DROP TABLE #tmp_tc_billing_tax_rate;
 
