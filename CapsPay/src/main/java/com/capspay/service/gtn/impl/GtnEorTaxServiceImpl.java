@@ -82,6 +82,11 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
 				gtnData = new GtnGrossData();
 				
+				
+				// TODO:
+				
+				grossRow.setEorId(1);
+				
 				Integer previousEorEmployeeId = grossRow.getEorEmployeeId();
 				gtnData.setInvoiceGroupId(invoiceGroupId);
 				gtnData.setPayDate(payDate);
@@ -202,7 +207,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 							gtnData.setPayMonth(grossRow.getPayMonth());
 							gtnData.setPayQuarter(grossRow.getPayQuarter());
 							
-							gtnData.setWorkPeriod(gtnData.getWorkPeriod());
+							gtnData.setWorkPeriod(grossRow.getWorkPeriod());
 							gtnData.setWorkMonth(grossRow.getWorkMonth());
 							gtnData.setWorkQuarter(grossRow.getWorkQuarter());
 							
@@ -271,6 +276,8 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 						// START STE Process
 						
 						symmetryTaxCalculationService.calculateTaxes(gtnData, false);
+						
+						gtnData = null;
 					}
 				}
 			}
@@ -527,32 +534,33 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 					}
 				}
 			}
-			
-			// New GeoCode
-			GtnGrossDataDetail grossDetail = new GtnGrossDataDetail();
-			
-			if ("CA".equalsIgnoreCase(grossRow.getWorkCountry()) || "CAN".equalsIgnoreCase(grossRow.getWorkCountry())) {
-				gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
-			}
-			
-			grossDetail.setJeddId(jeddId);
-			grossDetail.setMunicipalityCode(grossRow.getWorkMunicipalityCode());
-			grossDetail.setSchoolDistrictCode(grossRow.getWorkSchoolDistrictCode());
-			grossDetail.setTransitCode(grossRow.getWorkTransitDistrictCode());
-			
-			grossDetail.setCountry(grossRow.getWorkCountry());
-			grossDetail.setLocationId(grossRow.getLocationId());
-			grossDetail.setLocationCode(grossRow.getWorkGeoCode());
-			grossDetail.setWorkCity(grossRow.getWorkCity());
-			grossDetail.setWorkState(grossRow.getWorkState());
-			
-			grossDetail.setWages(grossRow.getSumTaxableAmount());
-			grossDetail.setHours(grossRow.getSumActualWorkHours());
-			grossDetail.setIsSupplementalPay(grossRow.getIsSupplementalPay());
-			
-			gtnData.getLocationGrossDetails().add(grossDetail);
-			
 		}
+		
+		// New GeoCode
+		GtnGrossDataDetail grossDetail = new GtnGrossDataDetail();
+		
+		if ("CA".equalsIgnoreCase(grossRow.getWorkCountry()) || "CAN".equalsIgnoreCase(grossRow.getWorkCountry())) {
+			gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
+		}
+		
+		grossDetail.setJeddId(jeddId);
+		grossDetail.setMunicipalityCode(grossRow.getWorkMunicipalityCode());
+		grossDetail.setSchoolDistrictCode(grossRow.getWorkSchoolDistrictCode());
+		grossDetail.setTransitCode(grossRow.getWorkTransitDistrictCode());
+		
+		grossDetail.setCountry(grossRow.getWorkCountry());
+		grossDetail.setLocationId(grossRow.getLocationId());
+		grossDetail.setLocationCode(grossRow.getWorkGeoCode());
+		grossDetail.setWorkCity(grossRow.getWorkCity());
+		grossDetail.setWorkState(grossRow.getWorkState());
+		
+		grossDetail.setWages(grossRow.getSumTaxableAmount());
+		grossDetail.setHours(grossRow.getSumActualWorkHours());
+		grossDetail.setIsSupplementalPay(grossRow.getIsSupplementalPay());
+		
+		gtnData.getLocationGrossDetails().add(grossDetail);
+			
+
 	}
 	
 	// Update total for fed and state from each location

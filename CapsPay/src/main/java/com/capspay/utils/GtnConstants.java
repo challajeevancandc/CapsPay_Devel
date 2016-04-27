@@ -27,8 +27,6 @@ public class GtnConstants {
 	
 	public static final Money STE_ZERO_MONEY = Money.zero();
 	
-	public static final Hours STE_ZERO_HOURS = (Hours) Hours.zero();
-	
 	public static final String PAY_FREQUENCY_DAY = "D";
 	public static final String PAY_FREQUENCY_WEEKLY = "W";
 	public static final String PAY_FREQUENCY_BIWEEKLY = "BW";

@@ -90,9 +90,10 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 			gtnData.setOrigAddressPayDate(originalPayDate);
 		}
 		
+		gtnData.setResStateCode("99");
 		List<GtnAddressDto> addressList = gtnCalculationDao.getEmployeeAddress(eorEmployeeId, originalPayDate);
 		
-		if (addressList != null && addressList.isEmpty()) {
+		if (addressList != null && !addressList.isEmpty()) {
 			
 			for (GtnAddressDto addressDto : addressList) {
 				
@@ -100,14 +101,13 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 					
 					if (addressDto.getAddressType().equalsIgnoreCase("P")) {
 						gtnData.setResAddress1(addressDto.getAddress1());
-						gtnData.setResState(addressDto.getState());
 						gtnData.setResCity(addressDto.getCity());
 						gtnData.setResState(addressDto.getState());
 						gtnData.setResCountry(addressDto.getCountry());
 						gtnData.setResLocationCode(addressDto.getAddressGeocode());
 						gtnData.setResMunicipalityCode(addressDto.getAddressMunicipalitycode());
 						gtnData.setResSchoolDistrictCode(addressDto.getAddressSchoolDistrictcode());
-						gtnData.setResStateCode(addressDto.getAddressTransitDistrictcode());
+						gtnData.setResTransitDistrictCode(addressDto.getAddressTransitDistrictcode());
 						gtnData.setResZip(addressDto.getZip());
 						
 						if (addressDto.getCountry().equals("US")) {
