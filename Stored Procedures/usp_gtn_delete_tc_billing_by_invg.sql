@@ -51,33 +51,36 @@ AS
           EXEC sp_executesql
             @Sql
 
-          IF OBJECT_ID('tempdb..#tmp_timecard_billing') IS NOT NULL
-            DROP TABLE #tmp_timecard_billing;
+          IF (@P_Linetype IN ('F', 'R'))
+            BEGIN
+                IF OBJECT_ID('tempdb..#tmp_timecard_billing1') IS NOT NULL
+                  DROP TABLE #tmp_timecard_billing1;
 
-          SELECT     Pb.batch_id
-          INTO       #tmp_timecard_billing1
-          FROM       Capspay.Pr_Invoice inv
-          INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
-                                            AND Pb.is_deleted = 0
-                                            AND Inv.is_deleted = 0
-          WHERE      Inv.invoice_group_id = @P_Invoice_Group_Id
+                SELECT     Pb.batch_id
+                INTO       #tmp_timecard_billing1
+                FROM       Capspay.Pr_Invoice inv
+                INNER JOIN Capspay.Pa_Batch pb ON Pb.invoice_id = Inv.invoice_id
+                                                  AND Pb.is_deleted = 0
+                                                  AND Inv.is_deleted = 0
+                WHERE      Inv.invoice_group_id = @P_Invoice_Group_Id
 
-          UPDATE Capspay.Pa_Batch_Billing
-          SET    is_deleted = 1
-          FROM   Capspay.Pa_Batch_Billing t1,
-                 #tmp_timecard_billing1 x1
-          WHERE  T1.batch_id = X1.batch_id
+                UPDATE Capspay.Pa_Batch_Billing
+                SET    is_deleted = 1
+                FROM   Capspay.Pa_Batch_Billing t1,
+                       #tmp_timecard_billing1 x1
+                WHERE  T1.batch_id = X1.batch_id
 
-          IF OBJECT_ID('tempdb..#tmp_timecard_billing1') IS NOT NULL
-            DROP TABLE #tmp_timecard_billing1;
+                IF OBJECT_ID('tempdb..#tmp_timecard_billing1') IS NOT NULL
+                  DROP TABLE #tmp_timecard_billing1;
+            END
       END Try
 
       BEGIN Catch
           THROW;
       END Catch
 
-      IF OBJECT_ID('tempdb..#tmp_timecard_billing1') IS NOT NULL
-        DROP TABLE #tmp_timecard_billing1;
+      IF OBJECT_ID('tempdb..#tmp_timecard_billing') IS NOT NULL
+        DROP TABLE #tmp_timecard_billing;
   END
 
 Go 
