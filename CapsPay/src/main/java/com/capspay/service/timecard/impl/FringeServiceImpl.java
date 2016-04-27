@@ -558,7 +558,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    	
 	        if (result) {
 	        	
-	    		if (fringeDetails.getPayToEmployee().equals("1")) {
+	    		if (fringeDetails.getPayToEmployee() == 1) {
 	    			
 	    			//Also write to TC_Gross
 	    			result = saveGross(fringeDetails);
@@ -623,14 +623,23 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setMultiplier(100);
 		tcg.setHours(new BigDecimal("1.00"));
 		tcg.setGross(fringeDetails.getFringeAmount());
-
+		tcg.setHourlyScaleRate(fringeDetails.getHourlyScaleRate());
+		tcg.setBenefitHourlyScaleRate(BigDecimal.ZERO);
+		tcg.setSickTimeHours(BigDecimal.ZERO);
+		tcg.setBenefitHourlyScaleRate(BigDecimal.ZERO);
+		tcg.setScale(BigDecimal.ONE);
+		tcg.setIsHideRate(0);
 		tcg.setIsActualWork(0);
+		tcg.setActualWorkHours(BigDecimal.ZERO);
 		tcg.setMp1Units(0);
 		tcg.setMp2Units(0);
 		tcg.setIsForce(0);
 		tcg.setIsTaxable(1);
 		tcg.setIsBillable(1);
-
+		tcg.setIsMultiple(0);
+		tcg.setIsUsage(0);
+		tcg.setIsOverrideSickTimeHours(0);
+		tcg.setSortOrder(300);
 		if ((fringeDetails.getTimecardType().equalsIgnoreCase("VENUE"))  
 		  || (fringeDetails.getTimecardType().equalsIgnoreCase("HRC"))) { 
 			
