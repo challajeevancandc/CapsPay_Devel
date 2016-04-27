@@ -85,7 +85,7 @@ public class LoginController implements Serializable {
 	
 	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.GET)
 	public @ResponseBody
-	SystemSecurityQuestionDto getSecurityQuestionsForUser(final String userId) throws Exception {
+	List<SystemSecurityQuestionDto> getSecurityQuestionsForUser(final String userId) throws Exception {
 		logger.info("LoginController -> getSystemSecurityQuestionList");
 		return loginService.getSecurityQuestionsForUser(userId);
 	}

@@ -4,9 +4,7 @@ package com.capspay.service.login.impl;
 import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 import java.util.List;
-import java.util.Random;
 
-import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -158,23 +156,18 @@ public class LoginServiceImpl implements LoginService {
 	}
 	
 	@Override
-	public SystemSecurityQuestionDto getSecurityQuestionsForUser(final String userId) throws Exception {
+	public List<SystemSecurityQuestionDto> getSecurityQuestionsForUser(final String userId) throws Exception {
 	
 		logger.info("LoginServiceImpl -> getSecurityQuestionsForUser");
 		try {
 			// Get all 3 security questions set by user.
 			List<SystemSecurityQuestionDto> userSecurityQuestionList =  loginDao.getSecurityQuestionsForUser(userId);
-			
-			if (userSecurityQuestionList != null && !userSecurityQuestionList.isEmpty()) {
-				// if user has set the security questions, return one security questions randomly
-				Random ran = new Random();
-				return userSecurityQuestionList.get(ran.nextInt(3));
-			}
+			return userSecurityQuestionList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
-		return null;
+		
 	}
 	
 	@Override
