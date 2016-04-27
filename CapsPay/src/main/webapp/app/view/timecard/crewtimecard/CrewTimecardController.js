@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	isEditable : false,
 	errorList : null,
 	requestType : null,
+	deleteTimecardData : [],
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -1302,6 +1303,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	
 	loadTimecard : function(crewTimecardData, request) {
 		var me = this;
+		me.deleteTimecardData = [];
 		//enable fields and button
 		me.enableDisableFields(false);
 		//load header detail
@@ -4096,6 +4098,66 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					//timecardDay.clientProductionJobNumberId
 					timecardDayList.push(timecardDay);
 				}
+				
+				if (me.deleteTimecardData.length > 0) {
+					for (var i = 0; i < me.deleteTimecardData.length; i++) {
+						var deleteTimecardDay = me.deleteTimecardData[i];
+						delete deleteTimecardDay['id'];
+						//timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
+						deleteTimecardDay.isAdditionalSpot = (deleteTimecardDay.isAdditionalSpot ? 1 : 0); 
+						deleteTimecardDay.isApplyGracePeriod1 = (deleteTimecardDay.isApplyGracePeriod1 ? 1 : 0); 
+						deleteTimecardDay.isApplyGracePeriod2 = (deleteTimecardDay.isApplyGracePeriod2 ? 1 : 0); 
+						deleteTimecardDay.isApplyWrapPeriod = (deleteTimecardDay.isApplyWrapPeriod ? 1 : 0); 
+						deleteTimecardDay.isAutoApplyWrapGrace = (deleteTimecardDay.isAutoApplyWrapGrace ? 1 : 0); 
+						deleteTimecardDay.isDust = (deleteTimecardDay.isDust ? 1 : 0); 
+						deleteTimecardDay.isHalfDay = (deleteTimecardDay.isHalfDay ? 1 : 0); 
+						deleteTimecardDay.isHoliday = (deleteTimecardDay.isHoliday ? 1 : 0); 
+						deleteTimecardDay.isIdle = (deleteTimecardDay.isIdle ? 1 : 0); 
+						deleteTimecardDay.isMakeup = (deleteTimecardDay.isMakeup ? 1 : 0); 
+						deleteTimecardDay.isNdb = (deleteTimecardDay.isNdb ? 1 : 0); 
+						deleteTimecardDay.isProduction = (deleteTimecardDay.isProduction ? 1 : 0); 
+						deleteTimecardDay.isPhotoDouble = (deleteTimecardDay.isPhotoDouble ? 1 : 0); 
+						deleteTimecardDay.isSmoke = (deleteTimecardDay.isSmoke ? 1 : 0); 
+						deleteTimecardDay.isSnow = (deleteTimecardDay.isSnow ? 1 : 0); 
+						deleteTimecardDay.isTravel = (deleteTimecardDay.isTravel ? 1 : 0);
+						deleteTimecardDay.isVenueMealPaid = (deleteTimecardDay.isVenueMealPaid ? 1 : 0); 
+						//deleteTimecardDay.isWaive150 = (deleteTimecardDay.isWaive150 ? 1 : 0); 
+						deleteTimecardDay.isWaiveMp1 = (deleteTimecardDay.isWaiveMp1 ? 1 : 0); 
+						deleteTimecardDay.isWaiveMp2 = (deleteTimecardDay.isWaiveMp2 ? 1 : 0); 
+						/*deleteTimecardDay.isWaiveNp = (deleteTimecardDay.isWaiveNp ? 1 : 0); */
+						deleteTimecardDay.isWet = (deleteTimecardDay.isWet ? 1 : 0); 
+						deleteTimecardDay.isWig = (deleteTimecardDay.isWig ? 1 : 0); 
+						deleteTimecardDay.isWork = (deleteTimecardDay.isWork ? 1 : 0);
+						deleteTimecardDay.isWalkingMeal1 = (deleteTimecardDay.isWalkingMeal1 ? 1 : 0); 
+						deleteTimecardDay.isWalkingMeal2 = (deleteTimecardDay.isWalkingMeal2 ? 1 : 0);
+						var workStatusList = me.getStore('workStatusComboList');
+						var workStatusRecord = workStatusList.findRecord('workStatusDescription', deleteTimecardDay.workStatusDescription);
+						if(workStatusRecord != null) {
+							deleteTimecardDay.workStatus = workStatusRecord.get('workStatus');
+						} else {
+							deleteTimecardDay.workStatus = "";
+						}
+						
+						//locationState
+						var workLocationList = me.getStore('workLocationComboList');
+						var workLocationRecord = workLocationList.findRecord('locationId', deleteTimecardDay.locationId);
+						if(workLocationRecord != null) {
+							deleteTimecardDay.workState =  workLocationRecord.get('locationState');
+							deleteTimecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
+							deleteTimecardDay.geocode = workLocationRecord.get('geocode');
+						} else {
+							deleteTimecardDay.workState = "";
+							deleteTimecardDay.projectLocationId = "";
+							deleteTimecardDay.geocode = '';
+						}
+						deleteTimecardDay.unionLocalId = crewTimecardData.unionLocalId;
+						deleteTimecardDay.unionId = crewTimecardData.unionId;
+						deleteTimecardDay.timecardHeaderId = crewTimecardData.timecardHeaderId;
+						//deleteTimecardDay.clientProductionJobNumberId
+						timecardDayList.push(deleteTimecardDay);
+					}
+				}
+				
 				crewTimecardData.timecardDayList = timecardDayList;
 				var change = false;
 				for(var i =0 ; i < timecardDayList.length; i++) {
@@ -4712,15 +4774,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var record = store.getAt(rowIndex);
 		var gridDate = record.get('gridDate');
 		var timecardId = record.get('timecardDayId');
+		
 		if (timecardId != 0) {
 			record.set('deleted', 1);
-		} else {
-			var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
-			Ext.apply(record.data, timecardDay.data);
-			record.set('gridDate', gridDate);
-			record.set('gridDayNumber', 0);
-			record.commit();
-		}
+			var timecardDay1 = Ext.create('CapsPay.model.timecard.TimecardDay');
+			Ext.apply(timecardDay1.data, record.data);
+			me.deleteTimecardData.push(timecardDay1.data);
+		} 
+		var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+		Ext.apply(record.data, timecardDay.data);
+		record.set('gridDate', gridDate);
+		record.set('gridDayNumber', 0);
+		record.commit();		
 	},
 	copyEntries : function(rowIndex) {
 		var me = this;

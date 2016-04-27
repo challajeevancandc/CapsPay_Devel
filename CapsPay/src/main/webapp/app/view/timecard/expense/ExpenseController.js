@@ -103,7 +103,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 	},
 	
-	onExpenseRateEnter : function(field, e) {
+	/*onExpenseRateEnter : function(field, e) {
 		var me = this;
 		 if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
 			 me.computeTotal();
@@ -121,8 +121,16 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			var expenseTaxable = expenseQuantity*expenseRate*100.000;
 			me.lookupReference('expenseTaxableField').setValue(expenseTaxable/100);
 		}
-	},
+	},*/
 	
+	onCalculateAmount : function() {
+		var me = this;
+    	var txtQuantity = me.lookupReference('expenseQuantityField').getValue();
+    	var txtRate = me.lookupReference('expenseRateField').getValue();
+    	var total = txtQuantity * txtRate;
+    	me.lookupReference('expenseTaxableField').setValue(total);
+    },
+    
 	getContractExpenseScaleRate : function() {
 		var me = this;
 		var params = {
@@ -223,10 +231,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			rate = rate / 100; 
 			me.lookupReference('expenseRateField').setValue(rate);
 		}
-		if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) {
+		/*if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0) {
 			//if entered qty and rate, not total, calc total
 			me.computeTotal();
-		}
+		}*/
 		if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) <= 0 ) {
 			Helper.showMessage("Error", "Quantity is required", me.getView(), Ext.MessageBox.ERROR);
 			me.lookupReference('expenseQuantityField').focus();
