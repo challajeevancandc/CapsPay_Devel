@@ -77,6 +77,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		// Load state wages
 		loadStateWagesAndParms(ste, gtnData);
 		
+		/*ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT,
+				true, false,
+				StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
+		
+		ste.setCalculationMethod(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+		ste.setWages(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, WageType.REGULAR, new Hours(0.00), new Money(0.00), Money.zero(), Money.zero(), Money.zero());*/
+		
 		// Set all applicable tax types from each location		
 		List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {

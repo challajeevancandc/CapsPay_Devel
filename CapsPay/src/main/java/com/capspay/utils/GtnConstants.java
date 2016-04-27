@@ -1,10 +1,12 @@
 package com.capspay.utils;
 
-import com.symmetry.ste.Hours;
+import java.math.BigDecimal;
+
 import com.symmetry.ste.Money;
 
 public class GtnConstants {
 
+	public static final BigDecimal FUTA_RATE = new BigDecimal("0.006");
 	public static final String TAX_CODE_FEDERAL = "00-000-0000";
 	public static final String TAX_CODE_MEDICARE = "00-000-0000-MEDI-000";
 	public static final String TAX_CODE_MEDICARE2 = "00-000-0000-MEDI2-000";

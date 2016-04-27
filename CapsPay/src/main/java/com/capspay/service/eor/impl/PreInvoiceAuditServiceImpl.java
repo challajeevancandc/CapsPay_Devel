@@ -207,7 +207,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		gtnDeductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 		
 		// Calculate new deductions
-		gtnDeductionService.calculateGtnDeductions(invoiceGroupId, payDate);
+		//gtnDeductionService.calculateGtnDeductions(invoiceGroupId, payDate);
 		
 		// Delete Fees
 		gtnBillingService.deleteBillingfee(invoiceGroupId);
