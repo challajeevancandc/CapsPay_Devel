@@ -744,7 +744,77 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 								gtnData.setCalculatedBy(calculateBy);
 							}
 						} else {
+							boolean taxFound = false;
 							
+							if (gtnNonSymmetryTaxData.getReplaceTaxType() != null 
+									&& gtnData.getTaxType().equals(gtnNonSymmetryTaxData.getReplaceTaxType()) 
+									&& gtnNonSymmetryTaxData.getIsReplaceOtherLocalTax() == 0
+									&& (gtnData.getPayType().equals(GtnConstants.PAY_TYPE_SUP) ||gtnNonSymmetryTaxData.getState().equalsIgnoreCase(GtnConstants.STATE_PR)) 
+									) {
+								if (gtnData.getSutaStateCode().compareTo(GtnConstants.STR_ZERO) > 0 && gtnData.getSutaStateCode().equals(state)
+										&& (gtnNonSymmetryTaxData.getTaxType().contains("-SDI-")
+						                 		|| gtnNonSymmetryTaxData.getTaxType().equals("32-000-0000-ER_POP-003")
+						                 		|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_CAT-")
+						              			|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_SDI-")
+						              			|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_TDI-")
+						              			|| gtnNonSymmetryTaxData.getTaxType().contains("-FLI-")
+						              			|| gtnNonSymmetryTaxData.getTaxType().contains("-SUI-")
+						            			|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA-")
+						            			|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA_SC"))) {
+									
+									gtnData.setTaxGrossWages(taxable);
+									gtnData.setTaxGrossSubjectWages(taxable);
+									gtnData.setTaxSubjectWages(calculatedOn);
+								}
+								gtnData.setTaxType(gtnNonSymmetryTaxData.getTaxType());
+								gtnData.setTaxAmount(tax);
+								
+								if (tax.compareTo(BigDecimal.ZERO) > 0) {
+									//Only set if Taxes not being zeroed out
+	    							taxFound = true;
+								}
+							} else if (gtnNonSymmetryTaxData.getIsReplaceOtherLocalTax() == 1) {
+								String nsStr = "X";
+								String taxStr = "Y";
+								int pos = -1;
+								
+								if (!gtnNonSymmetryTaxData.getTaxType().substring(0, 2).equals(GtnConstants.STR_ZERO) 
+										&& gtnNonSymmetryTaxData.getTaxType().substring(0, 2).equals(gtnData.getTaxType().substring(0, 2))
+										&& !gtnData.getTaxType().substring(3, 11).equals("000-0000")
+										&& gtnData.getTaxType().contains("-EIT-")
+										&& ((gtnNonSymmetryTaxData.getTaxType().contains("-ER_") && gtnData.getTaxType().contains("-ER_"))
+												|| (!gtnNonSymmetryTaxData.getTaxType().contains("-ER_") && !gtnData.getTaxType().contains("-ER_")))) {
+									if (gtnNonSymmetryTaxData.getCalculatedOn().equals("RL") || gtnNonSymmetryTaxData.getCalculatedOn().equals("NL")) {
+										taxStr = "X";
+									} else if (gtnNonSymmetryTaxData.getCalculatedOn().equals("RC") || gtnNonSymmetryTaxData.getCalculatedOn().equals("NC")) {
+										if (gtnData.getTaxDescription().contains(gtnNonSymmetryTaxData.getCity())) {
+											 nsStr = "MATCH";
+	    	    							  taxStr = "MATCH";
+										}
+									} else if (gtnNonSymmetryTaxData.getCalculatedOn().equals("RO") || gtnNonSymmetryTaxData.getCalculatedOn().equals("NO")) {
+										
+										String resStr = gtnData.getResLocationCode().substring(3);
+		    							  pos = resStr.indexOf("-");
+		    							  if (pos > 0) {
+		    								  resStr = resStr.substring(0, pos);					//Res County Code
+		    							  }
+		    							  nsStr = gtnNonSymmetryTaxData.getTaxType().substring(3);
+		    							  pos = nsStr.indexOf("-");
+		    							  if (pos > 0) {
+		    								  nsStr = nsStr.substring(0, pos);						//Non Symmetry Tax County Code
+		    							  }
+		    							  taxStr = gtnData.getTaxType().substring(3);
+		    							  pos = taxStr.indexOf("-");
+		    							  if (pos > 0) {
+		    								  taxStr = taxStr.substring(0, pos);					//Calculated Tax County Code
+		    							  }
+		    							  if ((gtnNonSymmetryTaxData.getCalculatedOn().equals("RO") && !nsStr.equals(resStr)) 
+		    									  || (gtnNonSymmetryTaxData.getCalculatedOn().equals("NO") && nsStr.equals(resStr))) {
+		    								  nsStr = "X";
+		    							  }
+									}
+								}
+							}
 						}
 						
 					}
