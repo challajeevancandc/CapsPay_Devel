@@ -159,18 +159,67 @@ Ext.define('CapsPay.view.login.LoginController', {
 		}
     },
     onChangePasswordButtonClick : function(){
-    	/*Ext.Msg.alert('Change Password button click');*/
-    	var formPanel = this.lookupReference('loginform');
-    	 var user = formPanel.down('textfield[name=userId]').getValue();
-         var pass = formPanel.down('textfield[name=password]').getValue();
-        if (formPanel.getForm().isValid()) {
-	    	this.getView().destroy();
-			// Add the Change Password
-			Ext.widget('change-password');
-			Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
-			Ext.ComponentQuery.query('#displayPassword')[0].setValue(Ext.util.Format.ellipsis(pass, 25, false));
-			Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setValue(Ext.util.Format.ellipsis(false, 25, false));
-        }
+        var formPanel = this.lookupReference('loginform');
+        var user = formPanel.down('textfield[name=userId]').getValue();
+        var pass = formPanel.down('textfield[name=password]').getValue();
+    	
+    	if (formPanel.isValid()) {
+    		var me=this;
+    	    Ext.Ajax.request({
+    	        url: 'loginController/login',
+    	        jsonData: formPanel.getValues(),
+	    	    method: 'POST',
+	    	    success : function(conn, response, options, eOpts) {
+					var result = Ext.JSON.decode(conn.responseText, true); // #1
+					if (!result) { 
+						result = {};
+						result.loginSuccess = false;
+						result.errorMessage = conn.responseText;
+					}
+
+					if (result.passwordChange == true || result.loginSuccess) {
+						me.getView().destroy();
+						
+						// Add the Change Password
+						Ext.widget('change-password');
+						Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
+						Ext.ComponentQuery.query('#displayPassword')[0].setValue(Ext.util.Format.ellipsis(pass, 25, false));
+						if (result.lastPasswordUpdatedDate == null) {
+							Ext.ComponentQuery.query('#isChangePasswordItemId')[0].setDisabled(Ext.util.Format.ellipsis(true, 25, false));
+						}
+						if (result.securityQuestionId1 == null || result.securityQuestionId1 == 0) {
+							Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setDisabled(Ext.util.Format.ellipsis(true, 25, false));
+						} else {
+							Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setValue(Ext.util.Format.ellipsis(false, 25, false));
+						}
+					} else if (result.loginSuccess == false) {
+						Ext.Msg.show({
+							title : 'Error',
+							msg : result.errorMessage,
+							icon : Ext.Msg.ERROR,
+							buttons : Ext.Msg.OK
+						});
+					} else if (result.systemDown == true) {
+						Ext.Msg.show({
+							title : 'Error',
+							msg : result.systemMessage,
+							icon : Ext.Msg.ERROR,
+							buttons : Ext.Msg.OK
+						});
+					}
+				},
+				failure : function(conn, response, options, eOpts) {
+					
+					Ext.Msg.show({
+						title : 'Error',
+						msg: 'Invalid username or password',
+						icon : Ext.Msg.ERROR,
+						buttons : Ext.Msg.OK
+					});
+				}
+	    	    });
+    	    
+    	}
     },
     
     onForgetPasswordClick : function() {
