@@ -10,6 +10,7 @@ import java.util.TreeMap;
 
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.dto.timecard.DeductionDto;
+import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.WageType;
 
@@ -25,7 +26,7 @@ public class GtnGrossData implements Serializable {
 
 	private Integer unionContractId;
 
-	private BigDecimal futaRate = BigDecimal.ZERO;
+	private BigDecimal futaRate = GtnConstants.FUTA_RATE;
 	private BigDecimal futaCreditReductionRate = BigDecimal.ZERO;
 
 	// Employee Federal Withholding Certificate Info
