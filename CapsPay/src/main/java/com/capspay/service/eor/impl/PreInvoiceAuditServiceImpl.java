@@ -25,6 +25,7 @@ import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnBillingService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnDeductionService;
+import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.gtn.WorkersCompensationBillingService;
 import com.capspay.utils.DateUtil;
 
@@ -42,6 +43,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	GtnEorTaxService eorTaxService;
 	
 	@Autowired
 	GtnDeductionService gtnDeductionService;
@@ -213,6 +217,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		gtnBillingService.deleteBillingFeesForWcomp(invoiceGroupId);
 		
 		// Process GTN service
+		
+		eorTaxService.processEmployees(invoiceGroupId, payDate);
 		
 		// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
 		

@@ -1,10 +1,10 @@
 package com.capspay.service.symmetry.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.GtnConstants.DEFAULT_TAX_CODE;
 import static com.capspay.utils.GtnConstants.STE_ZERO_HOURS;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
-import static com.capspay.utils.GtnConstants.DEFAULT_TAX_CODE;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -28,6 +28,7 @@ import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.Hours;
 import com.symmetry.ste.Money;
 import com.symmetry.ste.Rate;
+import com.symmetry.ste.SDITaxType;
 import com.symmetry.ste.STEException;
 import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
@@ -206,13 +207,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	
 	// Load SUTA Taxes
 	private void loadSutaTaxesWages(STEPayrollCalculator ste, GtnGrossData gtnData, GtnStateGrossDataDetails stateGrossDto, final boolean isSupplementalPay) throws STEException {
+		
 		if (isSupplementalPay) {
 			ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 		} else {
 			ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);	
 		}
 		
-		GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateGrossDto.getStateCode());
+		GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateGrossDto.getStateCode() + "-000-0000-ER_SUTA-000");
 		
 		BigDecimal ytdStateGross = BigDecimal.ZERO;
 		if (ytdStateGrossDto != null) {
@@ -228,7 +230,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	}
 	
 	// Load SUTA SurCharge.
-	private void loadSutaSurChargeTaxes(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) throws STEException {
+	private void loadSutaSurChargeTaxes(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode, final String localTaxCode) throws STEException {
 
 		if (stateCode.equals("01")) {
 			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.ALABAMA_EMPLOYMENT_SECURITY_ASSESSMENT, new Rate(0), false);	
@@ -280,7 +282,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (stateCode.equals("25")) {
 			ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.MASSACHUSETTS_WORKFORCE_TRAINING_FUND, new Rate(0), false);	
 			
-			GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode);
+			GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + localTaxCode);
 			BigDecimal ytdStateGross = BigDecimal.ZERO;
 			if (ytdStateGrossDto != null) {
 				ytdStateGross = ytdStateGrossDto.getCalculatedOn();
@@ -371,23 +373,88 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				if (localTaxCode.startsWith("-000-0000-SDI")) {
 					// Employee Disability Insurance (SDI) - will follow SUTA State
+					GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + localTaxCode);
+					BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
+					if (ytdStateGrossDto != null) {
+						ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
+					}
+					
+					ste.setFLI(stateCode + DEFAULT_TAX_CODE, 
+							getMoney(ytdStateTaxAmount), 
+							null, 
+							null, 
+							gtnData.getIsExemptSdi() == 1);	
 					
 				} else if (localTaxCode.startsWith("-000-0000-ER_SDI")) {
 					// Employer Disability Insurance (SDI) - will follow SUTA State
+					GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + localTaxCode);
+					BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
+					if (ytdStateGrossDto != null) {
+						ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
+					}
+					
+					if (stateCode.equals("34")) {
+						ste.setSDIEmployerExt(stateCode + DEFAULT_TAX_CODE, 
+								SDITaxType.NEW_JERSEY_SDI,
+								new Rate(0.005),	
+								Money.zero(), getMoney(ytdStateTaxAmount),
+								gtnData.getIsExemptSdi() == 1);	
+					} else if (stateCode.equals("72")) {
+						ste.setSDIEmployerExt(stateCode + DEFAULT_TAX_CODE, 
+								SDITaxType.PUERTO_RICO_SDI,
+								new Rate(0.00),	
+								Money.zero(), getMoney(ytdStateTaxAmount),
+								gtnData.getIsExemptSdi() == 1);	
+					}
 					
 				} else if (localTaxCode.startsWith("-000-0000-FLI")) {
 					// Employee Family Leave Insurance (FLI) - will follow SUTA State
+					
+					GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + localTaxCode);
+					BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
+					if (ytdStateGrossDto != null) {
+						ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
+					}
+					
+					ste.setFLI(stateCode + DEFAULT_TAX_CODE, 
+							getMoney(ytdStateTaxAmount), 
+							null, 
+							null, 
+							gtnData.getIsExemptSdi() == 1);	
+					
 				} else if (localTaxCode.startsWith("-000-0000-WC")) {
 					// Employee Workers Compensation (WC)
+					
+					ste.setWorkersComp(stateCode + DEFAULT_TAX_CODE, 
+							Money.zero(), 
+							Money.zero(), 
+							Money.zero(), 
+							Money.zero(), 
+							false);	
+					
 				} else if (localTaxCode.startsWith("-000-0000-ER_EHT")) {		
 					// Employer Head Tax (EHT)
+					ste.setWorkersComp(stateCode + DEFAULT_TAX_CODE, 
+							Money.zero(), 
+							Money.zero(), 
+							Money.zero(), 
+							Money.zero(), 
+							false);		
 				} else if (localTaxCode.startsWith("-000-0000-SUI")) { 	
 					// Employee SUI
+					GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + localTaxCode);
+					BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
+					if (ytdStateGrossDto != null) {
+						ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
+					}
+					ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);
+					
 				} else if (localTaxCode.startsWith("-000-0000-ER_SUTA_SC")) {
 					//Employer SUI Surcharge - will follow SUTA State
-					loadSutaSurChargeTaxes(ste, gtnData, stateCode);
-				} else if (gtnData.getIsExemptSuta() == 0 
-						&& (localTaxCode.contains("ER_TRANS") || localTaxCode.contains("ER_EHT-") || localTaxCode.contains("ER_POP-"))) {
+					loadSutaSurChargeTaxes(ste, gtnData, stateCode, localTaxCode);
+				} else if (gtnData.getIsExemptSuta() == 0
+						&& (!localCode.startsWith(DEFAULT_TAX_CODE) || localTaxCode.contains("ER_TRANS")
+								|| localTaxCode.contains("ER_EHT-") || localTaxCode.contains("ER_POP-"))) {
 					// Load Local Parameters
 					
 				}

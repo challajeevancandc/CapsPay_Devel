@@ -234,8 +234,8 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal FutaSubjectWages = BigDecimal.ZERO;
 
 	Map<String, GtnGrossYtdData> ytdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
-	List<GtnGrossYtdData> qtdGrossList = new ArrayList<GtnGrossYtdData>();
-	List<GtnGrossYtdData> mtdGrossList = new ArrayList<GtnGrossYtdData>();
+	Map<String, GtnGrossYtdData> qtdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
+	Map<String, GtnGrossYtdData> mtdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
 	List<GtnGrossYtdData> currentPayGrossList = new ArrayList<GtnGrossYtdData>();
 
 	TreeMap<String, DeductionDto> preTaxDeductions;
@@ -1603,20 +1603,20 @@ public class GtnGrossData implements Serializable {
 		FutaSubjectWages = futaSubjectWages;
 	}
 
-	public List<GtnGrossYtdData> getQtdGrossList() {
-		return qtdGrossList;
+	public Map<String, GtnGrossYtdData> getQtdStateTaxGross() {
+		return qtdStateTaxGross;
 	}
 
-	public void setQtdGrossList(List<GtnGrossYtdData> qtdGrossList) {
-		this.qtdGrossList = qtdGrossList;
+	public void setQtdStateTaxGross(Map<String, GtnGrossYtdData> qtdStateTaxGross) {
+		this.qtdStateTaxGross = qtdStateTaxGross;
 	}
 
-	public List<GtnGrossYtdData> getMtdGrossList() {
-		return mtdGrossList;
+	public Map<String, GtnGrossYtdData> getMtdStateTaxGross() {
+		return mtdStateTaxGross;
 	}
 
-	public void setMtdGrossList(List<GtnGrossYtdData> mtdGrossList) {
-		this.mtdGrossList = mtdGrossList;
+	public void setMtdStateTaxGross(Map<String, GtnGrossYtdData> mtdStateTaxGross) {
+		this.mtdStateTaxGross = mtdStateTaxGross;
 	}
 
 	public TreeMap<String, DeductionDto> getPreTaxDeductions() {
