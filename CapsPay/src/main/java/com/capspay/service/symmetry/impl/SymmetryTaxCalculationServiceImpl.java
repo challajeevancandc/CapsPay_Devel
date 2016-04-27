@@ -2,7 +2,6 @@ package com.capspay.service.symmetry.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.DEFAULT_TAX_CODE;
-import static com.capspay.utils.GtnConstants.STE_ZERO_HOURS;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
@@ -34,6 +33,7 @@ import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
 import com.symmetry.ste.StateRounding;
 import com.symmetry.ste.SurchargeTaxType;
+import com.symmetry.ste.TaxCalculation;
 import com.symmetry.ste.TaxItem;
 import com.symmetry.ste.WageType;
 
@@ -95,6 +95,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		// retrieve taxes
 		
+		ArrayList<TaxCalculation> calculatedTaxList = ste.getTaxCalcList();
+		for (TaxCalculation tax : calculatedTaxList) {
+			System.out.println(tax.getUniqueTaxID() + " -- " +  tax.getDescription() + "  -- " + tax.getGrossWages() + "-- "  + tax.getTaxAmt());
+		}
+		
 		
 		return "success";
 	}
@@ -114,7 +119,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		} else {
 			ste.setWages(TAX_CODE_FEDERAL, 
 					WageType.SUPPLEMENTAL, 
-					STE_ZERO_HOURS,  // hours 
+					new Hours(0.00),  // hours 
 					getMoney(gtnData.getFedSupplementalWages()),  // wages
 					Money.zero(), 					  // MTD
 					Money.zero(), 					  // QTD
@@ -134,7 +139,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		if (gtnData.getIsExemptFuta() == 0) {
 			ste.setWages(TAX_CODE_FEDERAL, WageType.FUTA_GROSS_WAGES, 
-					STE_ZERO_HOURS, 
+					new Hours(0.00), 
 					getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())),
 					Money.zero(),																	//MTD
 					Money.zero(),																	//QTD
