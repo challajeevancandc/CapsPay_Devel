@@ -32,6 +32,7 @@ public class GtnGrossData implements Serializable {
 	// Employee Federal Withholding Certificate Info
 	private Integer eorEmployeeW4FedId = null;
 	private int isExemptW4Fwt;
+	private boolean exemptW4Cfwt;
 	private int isCfwExempt;
 	private int isExemptW4FwtExpired;
 	private String exemptW4FwtExpiry;
@@ -114,6 +115,13 @@ public class GtnGrossData implements Serializable {
 
 	private String wcCode;
 	private Integer updateUser;
+	private Integer locationId;
+	private String stateUnregisteredCorp;
+	private String country;
+	private boolean billing;
+	private int isCombineTaxesForEmployee;
+	private String taxDescription;
+	private String calculatedBy;
 	
 	private BigDecimal taxPercentage = BigDecimal.ZERO;
 	private BigDecimal taxSubjectWages = BigDecimal.ZERO;
@@ -124,6 +132,7 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal fedHours = BigDecimal.ZERO;
 	private BigDecimal fedSupplementalWages = BigDecimal.ZERO;
 	private WageType fedWageType = WageType.REGULAR; // Could be Supplemental
+	private BigDecimal taxGrossWages = BigDecimal.ZERO;
 
 	private BigDecimal ytdFitTaxes = BigDecimal.ZERO;
 	private BigDecimal ytdFitWages = BigDecimal.ZERO;
@@ -233,6 +242,8 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal additionalFuta = BigDecimal.ZERO;
 	private BigDecimal additionalSutaWages = BigDecimal.ZERO;
 	private BigDecimal FutaSubjectWages = BigDecimal.ZERO;
+	private BigDecimal wages = BigDecimal.ZERO;
+	private BigDecimal hours = BigDecimal.ZERO;
 
 	Map<String, GtnGrossYtdData> ytdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
 	Map<String, GtnGrossYtdData> qtdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
@@ -330,6 +341,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setIsExemptW4Fwt(int isExemptW4Fwt) {
 		this.isExemptW4Fwt = isExemptW4Fwt;
+	}
+
+	public boolean isExemptW4Cfwt() {
+		return exemptW4Cfwt;
+	}
+
+	public void setExemptW4Cfwt(boolean exemptW4Cfwt) {
+		this.exemptW4Cfwt = exemptW4Cfwt;
 	}
 
 	public int getIsCfwExempt() {
@@ -876,6 +895,46 @@ public class GtnGrossData implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Integer getLocationId() {
+		return locationId;
+	}
+
+	public void setLocationId(Integer locationId) {
+		this.locationId = locationId;
+	}
+
+	public String getStateUnregisteredCorp() {
+		return stateUnregisteredCorp;
+	}
+
+	public void setStateUnregisteredCorp(String stateUnregisteredCorp) {
+		this.stateUnregisteredCorp = stateUnregisteredCorp;
+	}
+
+	public String getCountry() {
+		return country;
+	}
+
+	public void setCountry(String country) {
+		this.country = country;
+	}
+
+	public boolean isBilling() {
+		return billing;
+	}
+
+	public void setBilling(boolean billing) {
+		this.billing = billing;
+	}
+
+	public int getIsCombineTaxesForEmployee() {
+		return isCombineTaxesForEmployee;
+	}
+
+	public void setIsCombineTaxesForEmployee(int isCombineTaxesForEmployee) {
+		this.isCombineTaxesForEmployee = isCombineTaxesForEmployee;
+	}
+
 	public BigDecimal getTaxPercentage() {
 		return taxPercentage;
 	}
@@ -946,6 +1005,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setFedWageType(WageType fedWageType) {
 		this.fedWageType = fedWageType;
+	}
+
+	public BigDecimal getTaxGrossWages() {
+		return taxGrossWages;
+	}
+
+	public void setTaxGrossWages(BigDecimal taxGrossWages) {
+		this.taxGrossWages = taxGrossWages;
 	}
 
 	public BigDecimal getYtdFitTaxes() {
@@ -1604,6 +1671,22 @@ public class GtnGrossData implements Serializable {
 		FutaSubjectWages = futaSubjectWages;
 	}
 
+	public BigDecimal getWages() {
+		return wages;
+	}
+
+	public void setWages(BigDecimal wages) {
+		this.wages = wages;
+	}
+
+	public BigDecimal getHours() {
+		return hours;
+	}
+
+	public void setHours(BigDecimal hours) {
+		this.hours = hours;
+	}
+
 	public Map<String, GtnGrossYtdData> getQtdStateTaxGross() {
 		return qtdStateTaxGross;
 	}
@@ -1722,6 +1805,22 @@ public class GtnGrossData implements Serializable {
 
 	public void setSutaRates(Map<String, BigDecimal> sutaRates) {
 		this.sutaRates = sutaRates;
+	}
+
+	public String getTaxDescription() {
+		return taxDescription;
+	}
+
+	public void setTaxDescription(String taxDescription) {
+		this.taxDescription = taxDescription;
+	}
+
+	public String getCalculatedBy() {
+		return calculatedBy;
+	}
+
+	public void setCalculatedBy(String calculatedBy) {
+		this.calculatedBy = calculatedBy;
 	}
 
 }

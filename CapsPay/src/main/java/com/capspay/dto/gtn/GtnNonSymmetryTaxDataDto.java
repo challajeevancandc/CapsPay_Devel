@@ -48,7 +48,11 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 	private String geocode;
 	private String city;
 	private String zip;
+	
 	private String locLocalTaxCode;
+	private String sutaStateCode;
+	private int isEorTax;
+	private int isBillingTax;
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;
@@ -384,6 +388,30 @@ public class GtnNonSymmetryTaxDataDto implements Serializable {
 
 	public void setLocLocalTaxCode(String locLocalTaxCode) {
 		this.locLocalTaxCode = locLocalTaxCode;
+	}
+
+	public String getSutaStateCode() {
+		return sutaStateCode;
+	}
+
+	public void setSutaStateCode(String sutaStateCode) {
+		this.sutaStateCode = sutaStateCode;
+	}
+
+	public int getIsEorTax() {
+		return isEorTax;
+	}
+
+	public void setIsEorTax(int isEorTax) {
+		this.isEorTax = isEorTax;
+	}
+
+	public int getIsBillingTax() {
+		return isBillingTax;
+	}
+
+	public void setIsBillingTax(int isBillingTax) {
+		this.isBillingTax = isBillingTax;
 	}
 
 }

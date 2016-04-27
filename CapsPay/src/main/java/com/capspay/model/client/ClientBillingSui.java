@@ -52,8 +52,8 @@ public class ClientBillingSui implements Serializable {
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
-	@Column(name = "Is_Include_Other_State_Sui_Wages_In_Ytd")
-	private Integer isIncludeOtherStateSuiWagesInYtd;
+	/*@Column(name = "Is_Include_Other_State_Sui_Wages_In_Ytd")
+	private Integer isIncludeOtherStateSuiWagesInYtd;*/
 	
 	@Column(name = "Import_Datetime")
 	private Date importDateTime;
@@ -129,13 +129,13 @@ public class ClientBillingSui implements Serializable {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Integer getIsIncludeOtherStateSuiWagesInYtd() {
+	/*public Integer getIsIncludeOtherStateSuiWagesInYtd() {
 		return isIncludeOtherStateSuiWagesInYtd;
 	}
 
 	public void setIsIncludeOtherStateSuiWagesInYtd(Integer isIncludeOtherStateSuiWagesInYtd) {
 		this.isIncludeOtherStateSuiWagesInYtd = isIncludeOtherStateSuiWagesInYtd;
-	}
+	}*/
 
 	public Date getImportDateTime() {
 		return importDateTime;

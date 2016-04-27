@@ -20,7 +20,7 @@ public class ApplicationConstants {
 	public static final String COPY = "-Copy";
 	public static final String EFFECTIVE_DATE = "2008-01-01";
 	
-	public static final String STR_CAMMA = ",";
+	public static final String STR_COMMA = ",";
 	public static final String STR_PERIOD = ".";
 	public static final String STR_COMMA_SPACE = ", ";
 	public static final String EMPTY_STRING = "";

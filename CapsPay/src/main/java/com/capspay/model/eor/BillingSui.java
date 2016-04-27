@@ -42,8 +42,8 @@ public class BillingSui implements Serializable {
 	@Column(name = "Rate")
 	private Double rate;
 
-	@Column(name = "Is_Include_Other_State_Sui_Wages_In_Ytd")
-	private Integer includeOtherStateSuiWagesInYtd;
+	/*@Column(name = "Is_Include_Other_State_Sui_Wages_In_Ytd")
+	private Integer includeOtherStateSuiWagesInYtd;*/
 
 	@Column(name = "Effective_Date")
 	private String effectiveDate;
@@ -117,13 +117,13 @@ public class BillingSui implements Serializable {
 		this.rate = rate;
 	}
 
-	public Integer getIncludeOtherStateSuiWagesInYtd() {
+	/*public Integer getIncludeOtherStateSuiWagesInYtd() {
 		return includeOtherStateSuiWagesInYtd;
 	}
 
 	public void setIncludeOtherStateSuiWagesInYtd(Integer includeOtherStateSuiWagesInYtd) {
 		this.includeOtherStateSuiWagesInYtd = includeOtherStateSuiWagesInYtd;
-	}
+	}*/
 
 	public String getEffectiveDate() {
 		return effectiveDate;

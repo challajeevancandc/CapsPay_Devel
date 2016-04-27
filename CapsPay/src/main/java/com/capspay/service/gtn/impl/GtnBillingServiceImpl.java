@@ -844,6 +844,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				}
 			}
 		}
+		logger.info("======================================================");
+		logger.info("GTN Fringes Billing Fees End ");
+		logger.info("======================================================");
 	}
 
 	@Override
