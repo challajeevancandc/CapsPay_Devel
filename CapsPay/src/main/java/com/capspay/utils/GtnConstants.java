@@ -56,4 +56,6 @@ public class GtnConstants {
 	public static final String RESIDENT_COUNTY = "RO";
 	public static final String PAY_RATE_PERCENT = "P";
 	public static final String PAY_RATE_FLAT = "F";
+	public static final String PAY_TYPE_SUP = "SUPPLEMENTAL";
+	public static final String STATE_PR =  "PR";
 }
