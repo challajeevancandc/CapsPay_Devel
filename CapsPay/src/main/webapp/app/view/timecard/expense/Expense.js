@@ -274,7 +274,10 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				maxLength : 13,
 				maxValue : 9999999,
 				reference : 'expenseQuantityField',
-				name : 'expenseQuantity'
+				name : 'expenseQuantity',
+				listeners : {
+					blur : 'onCalculateAmount'
+				}
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Rate',
@@ -289,8 +292,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				reference : 'expenseRateField',
 				value : '0.00',
 				listeners : {
-					blur : 'computeTotal',
-					specialkey : 'onExpenseRateEnter'
+					blur : 'onCalculateAmount'
 				}
 			} ,{
 				xtype : 'customnumberfield',
