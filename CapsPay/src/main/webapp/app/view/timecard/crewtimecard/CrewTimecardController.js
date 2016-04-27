@@ -1528,6 +1528,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				
 				
 			} else {
+				me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 				var timecardDayStore = me.getStore('timecardDayList');
 				for(var i = 0; i < timecardDayStore.getCount(); i++) {
 					var record = me.getStore('timecardDayList').getAt(i);
