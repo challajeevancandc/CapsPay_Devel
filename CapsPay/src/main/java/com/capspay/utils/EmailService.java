@@ -22,11 +22,11 @@ public class EmailService {
 		try {
 			SimpleMailMessage smm = new SimpleMailMessage();
 			
-			smm.setTo(toAddresses.split(ApplicationConstants.STR_CAMMA));
+			smm.setTo(toAddresses.split(ApplicationConstants.STR_COMMA));
 			smm.setFrom(ApplicationConstants.FROM_ADDRESS);
 			
 			if (ccAddresses != null && !ccAddresses.isEmpty()) {
-				smm.setCc(ccAddresses.split(ApplicationConstants.STR_CAMMA));
+				smm.setCc(ccAddresses.split(ApplicationConstants.STR_COMMA));
 			}
 			
 			smm.setSubject(subject);

@@ -201,28 +201,32 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		postGtnDto.setUpdateUser(updateUser);
 		postGtnDto.setFinalized(false);
 		postGtnDto.setProcedureReturnCode(0);
-		//postGtnDto = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(postGtnDto); <--------------------------  uncomment and test - it is required
+		
+		boolean isRecalcBilling = false;
+		postGtnDto = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(postGtnDto); 
 				
 		// Delete existing Deductions
 		gtnDeductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 		
 		// Calculate new deductions
-		//gtnDeductionService.calculateGtnDeductions(invoiceGroupId, payDate);
+		gtnDeductionService.calculateGtnDeductions(invoiceGroupId, payDate);  
 		
 		// Delete Fees
 		gtnBillingService.deleteBillingfee(invoiceGroupId);
 		gtnBillingService.deleteBillingFeesForFringes(invoiceGroupId);
-//						this.gtnBillingService.deleteBatchLevelfee(invoiceGroupId);
-		gtnBillingService.deleteBillingFeesForTaxes(invoiceGroupId);
-		gtnBillingService.deleteBillingFeesForWcomp(invoiceGroupId);
+		
+		if (!isRecalcBilling) {
+			gtnBillingService.deleteBillingFeesForTaxes(invoiceGroupId);
+			gtnBillingService.deleteBillingFeesForWcomp(invoiceGroupId);
+		}
 		
 		// Process GTN service
 		
-		eorTaxService.processEmployees(invoiceGroupId, payDate);
+		//eorTaxService.processEmployees(invoiceGroupId, payDate);  <---------------- uncomment and test - it is required
 		
 		// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
 		
-		//workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser); <-------------------------- uncomment and test - it is required
+		//workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser); <------------------ uncomment and test - it is required
 		gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
@@ -258,7 +262,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			invoiceGroup.setInvoiceOfficeId(batchInfo.getInvoiceOfficeId());
 			invoiceGroup.setWcGroupId(batchInfo.getWcGroupId());
 			invoiceGroup.setDueDate(batchInfo.getDueDate());
-			
 			
 			
 			invoiceGroup.setPayDate(payDate);
