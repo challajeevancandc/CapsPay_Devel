@@ -9,6 +9,8 @@ import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.gtn.GtnFcrData;
@@ -21,16 +23,23 @@ import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.EorTax;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
+import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
 
+@Transactional
+@Service
 public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 
 	private static final Logger logger = LoggerFactory.getLogger(GtnEorTaxServiceImpl.class);
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	SymmetryTaxCalculationService symmetryTaxCalculationService;
+	
 	
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
@@ -260,6 +269,8 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 						// update state and federal wages
 						updateFederalandStateWages(gtnData);
 						// START STE Process
+						
+						symmetryTaxCalculationService.calculateTaxes(gtnData, false);
 					}
 				}
 			}
@@ -539,7 +550,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			grossDetail.setHours(grossRow.getSumActualWorkHours());
 			grossDetail.setIsSupplementalPay(grossRow.getIsSupplementalPay());
 			
-			 gtnData.getLocationGrossDetails().add(grossDetail);
+			gtnData.getLocationGrossDetails().add(grossDetail);
 			
 		}
 	}
@@ -616,5 +627,12 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		}
 		
 		stateSuppGrossDetails.add(stateSuppGross);
+	}
+
+
+
+
+	public void setSymmetryTaxCalculationService(SymmetryTaxCalculationService symmetryTaxCalculationService) {
+		this.symmetryTaxCalculationService = symmetryTaxCalculationService;
 	}
 }

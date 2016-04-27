@@ -348,7 +348,8 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 			grossQtdData.setCalculatedOn(qtdGross.getCalculatedOn());
 			grossQtdData.setTaxes(qtdGross.getAmount());
 			grossQtdData.setTaxCode(qtdGross.getTaxType());
-			gtnData.getQtdGrossList().add(grossQtdData);
+			
+			gtnData.getQtdStateTaxGross().put(qtdGross.getTaxType(), grossQtdData);
 		}
 	}
 	
@@ -359,7 +360,7 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 			grossMtdData.setCalculatedOn(mtdGross.getCalculatedOn());
 			grossMtdData.setTaxes(mtdGross.getAmount());
 			grossMtdData.setTaxCode(mtdGross.getTaxType());
-			gtnData.getMtdGrossList().add(grossMtdData);
+			gtnData.getMtdStateTaxGross().put(mtdGross.getTaxType(), grossMtdData);
 		}
 	}
 	
