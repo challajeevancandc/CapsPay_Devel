@@ -21,8 +21,8 @@ AS
       BEGIN Try
           SET @P_Proc_Return_Code = 1
 
-		IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-		DROP TABLE #tmp_gross_lines
+          IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+            DROP TABLE #tmp_gross_lines
 
           SELECT          gross_lines.client_id,
                           gross_lines.am_customer_num,
@@ -115,7 +115,7 @@ AS
                           gross_lines.is_hide_rate,
                           gross_lines.is_override_sick_time_hours,
                           gross_lines.sick_time_hours,
-					 tcg.work_status,
+                          tcg.work_status,
                           tcg.work_zone,
                           tcg.is_on_prod,
                           tcg.work_day_num
@@ -131,20 +131,21 @@ AS
           -- Update denormalized columns on Pay Sheets
           --
           -- Check for execute invoice    
-      -- Check whether all employees has gross amount or not
-      SELECT     TOP(1) @V_TC_Count1 = COUNT(sheet.pay_sheet_id)
-      FROM       CapsPay.Pr_Invoice_Group ig
-      INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.invoice_group_id = ig.invoice_group_id
-                                       AND sheet.is_deleted = 0
-      INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = sheet.pay_sheet_id
-                                           AND tch.is_deleted = 0
-      INNER JOIN #tmp_gross_lines pcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                          AND tcg.is_deleted = 0
-      WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
-      GROUP      BY
-        sheet.pay_sheet_id
-      HAVING
-        SUM(tcg.pay_amount) >= 1
+          -- Check whether all employees has gross amount or not
+          SELECT     TOP(1) @V_Tc_Count1 = COUNT(sheet.pay_sheet_id)
+          FROM       Capspay.Pr_Invoice_Group ig
+          INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.invoice_group_id = ig.invoice_group_id
+                                                   AND sheet.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = sheet.pay_sheet_id
+                                                       AND tch.is_deleted = 0
+          INNER JOIN #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                             AND tcg.is_deleted = 0
+          WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
+          GROUP      BY
+            sheet.pay_sheet_id
+          HAVING
+            SUM(tcg.pay_amount) >= 1
+
           -- Check whether any employees paid using non executive occupation or job title 
           SELECT     TOP(1) @V_Executive_Count = COUNT(sheet.pay_sheet_id)
           FROM       Capspay.Pr_Invoice_Group ig
@@ -166,8 +167,9 @@ AS
             SET @V_Executive_Count = 0
 
           -- all employees in the invoice has executive occupations and all are paying more than 10000, then mark invoice group as EXECUTIVE invoice.
-          IF @V_Executive_Count = 0 AND @V_TC_Count1>=1
-            SET @V_Is_Executive = 1 
+          IF @V_Executive_Count = 0
+             AND @V_Tc_Count1 >= 1
+            SET @V_Is_Executive = 1
 
           UPDATE Capspay.Pr_Invoice_Group
           SET    is_executive_pay = @V_Is_Executive
@@ -175,7 +177,6 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_invg_paysheets_adjust_1') IS NOT NULL
             DROP TABLE #tmp_invg_paysheets_adjust_1 -- Ticket --2997 & 3117
-
           SELECT     DISTINCT
                      ps.pay_sheet_id,
                      CASE
@@ -1794,7 +1795,7 @@ AS
                               ' (' + COALESCE(wccode.wc_code, 'null')
                               + ') in State ',
                               COALESCE(st.state_code, 'null'), ' on ',
-                                                                   COALESCE(tcg.work_start_date, pb.work_start_date, 'null'))
+                                                              COALESCE(tcg.work_start_date, pb.work_start_date, 'null'))
                             WHEN wcg.wc_group_id IS NOT NULL
                                  AND wcg.is_active = 0 THEN
                               concat(' - WC Group ', wcg.wc_group, ' is not Active for ', COALESCE(occ.wcomp_type_code, 'null'), ' (', COALESCE(wccode.wc_code, 'null'), ') in State ',
@@ -1914,9 +1915,9 @@ AS
           --
           CREATE TABLE #tbl_cc
             (
-               id           INT IDENTITY PRIMARY KEY,
+               id            INT IDENTITY PRIMARY KEY,
                cost_group_id INT,
-               tk1_val      VARCHAR(20),
+               tk1_val       VARCHAR(20),
                eor_id        INT
             )
 
@@ -1968,7 +1969,8 @@ AS
                                                   --AND cl.is_use_show_maint = 0 -- Temp. code to exclude Kodak 
                                                   AND cl.is_deleted = 0
                                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
-	     LEFT OUTER JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted=0
+          LEFT OUTER JOIN Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
+                                                            AND cl_type.is_deleted = 0
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -2015,42 +2017,43 @@ AS
                        created_by,
                        invoice_group_id,
                        severity)
-          SELECT     NULL AS Invoice_id,
-                     NULL AS Invoice_sheet_id,
-                     'GTN' AS Message_type,
-                     concat('Batch ', pb.batch_id, ' has a Fee with an invalid cost code value ', bb.tk1_val) AS [Message],
-                     0 AS Deleted,
-                     GETDATE() AS Created_on,
-                     @P_User_Id AS Created_by,
-                     @P_Invoice_Group_Id,
-                     'E' AS Severity
-          FROM       Capspay.Pr_Invoice_Group ig
-          INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
-                                             AND cl.cost_group_id IS NOT NULL
-                                             --AND cl.is_use_show_maint = 0 -- Temp. code to exclude Kodak 
-                                             AND cl.is_deleted = 0
-                                             AND ig.invoice_group_id = @P_Invoice_Group_Id
-		LEFT OUTER JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl.Is_Deleted=0
-          INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                               AND inv.is_deleted = 0
-          INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
-                                            AND pb.is_deleted = 0
-          INNER JOIN Capspay.Pa_Batch_Fee bb ON pb.batch_id = bb.batch_id
-                                                AND bb.is_deleted = 0
-          INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
-                                                AND proj.is_deleted = 0
-          INNER JOIN Capspay.Su_Tracking_Key_Set tkset ON COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id, 'None') = tkset.tracking_key_set_id
-                                                          AND tkset.is_deleted = 0
-          LEFT JOIN  #tbl_cc cc ON cc.cost_group_id = COALESCE(proj.cost_group_id, cl.cost_group_id)
-                                   AND (cc.tk1_val = bb.tk1_val
-                                         OR (bb.tk1_val <= ' '
-                                             AND tkset.is_tk1_req = 0)
-                                         OR (cl_type.client_type = 'COMMERCIAL'
-                                             AND RIGHT('0000000000' + cc.tk1_val, 10) = RIGHT('0000000000' + bb.tk1_val, 10)))
-                                   AND cc.eor_id = cl.eor_id
-          WHERE      ig.is_deleted = 0
-                     AND cc.tk1_val IS NULL
-          GROUP      BY
+          SELECT          NULL AS Invoice_id,
+                          NULL AS Invoice_sheet_id,
+                          'GTN' AS Message_type,
+                          concat('Batch ', pb.batch_id, ' has a Fee with an invalid cost code value ', bb.tk1_val) AS [Message],
+                          0 AS Deleted,
+                          GETDATE() AS Created_on,
+                          @P_User_Id AS Created_by,
+                          @P_Invoice_Group_Id,
+                          'E' AS Severity
+          FROM            Capspay.Pr_Invoice_Group ig
+          INNER JOIN      Capspay.Cl_Client cl ON ig.client_id = cl.client_id
+                                                  AND cl.cost_group_id IS NOT NULL
+                                                  --AND cl.is_use_show_maint = 0 -- Temp. code to exclude Kodak 
+                                                  AND cl.is_deleted = 0
+                                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
+          LEFT OUTER JOIN Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
+                                                            AND cl.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                                    AND inv.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
+                                                 AND pb.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch_Fee bb ON pb.batch_id = bb.batch_id
+                                                     AND bb.is_deleted = 0
+          INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                     AND proj.is_deleted = 0
+          INNER JOIN      Capspay.Su_Tracking_Key_Set tkset ON COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id, 'None') = tkset.tracking_key_set_id
+                                                               AND tkset.is_deleted = 0
+          LEFT JOIN       #tbl_cc cc ON cc.cost_group_id = COALESCE(proj.cost_group_id, cl.cost_group_id)
+                                        AND (cc.tk1_val = bb.tk1_val
+                                              OR (bb.tk1_val <= ' '
+                                                  AND tkset.is_tk1_req = 0)
+                                              OR (cl_type.client_type = 'COMMERCIAL'
+                                                  AND RIGHT('0000000000' + cc.tk1_val, 10) = RIGHT('0000000000' + bb.tk1_val, 10)))
+                                        AND cc.eor_id = cl.eor_id
+          WHERE           ig.is_deleted = 0
+                          AND cc.tk1_val IS NULL
+          GROUP           BY
             bb.batch_id,
             bb.tk1_val,
             ig.invoice_group_id,
@@ -2073,7 +2076,7 @@ AS
                           emp.eor_employee_id,
                           'GTN',
                           'E',
-                          concat(' has an invalid Non-Resident Certificate for State "', st.State_Code, '" , remove and re-run')
+                          concat(' has an invalid Non-Resident Certificate for State "', st.state_code, '" , remove and re-run')
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
@@ -2104,14 +2107,14 @@ AS
                                                                    AND paddr.addr_type = 'P'
                                                                    AND paddr.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_W4_State w4 ON emp.eor_employee_id = w4.eor_employee_id
-                                                                 AND w4.Internal_Param_Name = 'NONRESCERTIFICATE'
+                                                                 AND w4.internal_param_name = 'NONRESCERTIFICATE'
                                                                  AND w4.value = 'TRUE'
-                                                                 AND w4.state = st.State_Code
+                                                                 AND w4.state = st.state_code
                                                                  AND w4.is_deleted = 0
           INNER JOIN      Symmetrytaxes..State_Parms sym ON sym.internalparmname = 'NONRESCERTIFICATE'
-                                                            AND sym.stateabbrev = st.State_Code
-          LEFT OUTER JOIN Capspay.Pr_Tax_States_Non_Res_Cert nonres ON nonres.work_state = st.State_Code
-                                                                       AND (nonres.res_state = paddr.State
+                                                            AND sym.stateabbrev = st.state_code
+          LEFT OUTER JOIN Capspay.Pr_Tax_States_Non_Res_Cert nonres ON nonres.work_state = st.state_code
+                                                                       AND (nonres.res_state = paddr.state
                                                                              OR nonres.res_state = '*')
                                                                        AND nonres.is_deleted = 0
           INNER JOIN      Capspay.Aa_Employee_Type etype ON emp.employee_type_id = etype.employee_type_id
@@ -2132,7 +2135,7 @@ AS
                           AND w4.eor_employee_w4_state_id = (SELECT TOP(1) eor_employee_w4_state_id
                                                              FROM   Capspay.Eo_Eor_Employee_W4_State t3
                                                              WHERE  t3.eor_employee_id = emp.eor_employee_id
-                                                                    AND t3.Internal_Param_Name = 'NONRESCERTIFICATE'
+                                                                    AND t3.internal_param_name = 'NONRESCERTIFICATE'
                                                                     AND t3.is_deleted = 0
                                                                     AND CONVERT(DATE, t3.effective_date) <= ig.pay_date
                                                              ORDER  BY
@@ -2191,7 +2194,7 @@ AS
                                                            AND fed.is_fwt_exempt = 0
                                                            AND fed.is_deleted = 0
           INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4 ON emp.eor_employee_id = w4.eor_employee_id
-                                                            AND w4.Internal_Param_Name = 'EXEMPT'
+                                                            AND w4.internal_param_name = 'EXEMPT'
                                                             AND w4.value = 'TRUE'
                                                             AND w4.state = 'IL'
                                                             AND w4.is_deleted = 0
@@ -2210,7 +2213,7 @@ AS
                      AND w4.eor_employee_w4_state_id = (SELECT TOP(1) eor_employee_w4_state_id
                                                         FROM   Capspay.Eo_Eor_Employee_W4_State t3
                                                         WHERE  t3.eor_employee_id = emp.eor_employee_id
-                                                               AND t3.Internal_Param_Name = 'EXEMPT'
+                                                               AND t3.internal_param_name = 'EXEMPT'
                                                                AND t3.is_deleted = 0
                                                                AND CAST(t3.effective_date AS DATE) <= ig.pay_date
                                                         ORDER  BY
@@ -2333,73 +2336,75 @@ AS
                        process_type,
                        severity,
                        err_message)
-          SELECT     ig.invoice_group_id,
-                     0,
-                     tch.timecard_header_id,
-                     emp.eor_employee_id,
-                     'GTN',
-                     'E',
-                     ' Scale Rate has changed since last Compute, re-compute Batch or individual TC/HRCs'
-          FROM       Capspay.Pr_Invoice_Group ig
-          INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
-                                             AND cl.is_deleted = 0
-	     Left OUTER JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted=0
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
-                                                AND ps.is_deleted = 0
-          INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                               AND inv.is_deleted = 0
-          INNER JOIN Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
-                                                     AND ps.eor_employee_id = ivs.eor_employee_id
-                                                     AND ivs.is_deleted = 0
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND tch.is_deleted = 0
-                                                       AND tch.timecard_header_adjusted_from_id IS NULL
-		LEFT OUTER JOIN CapsPay.Tc_Timecard_Type tc_type ON tc_type.Timecard_Type_Id=tch.Timecard_Type_Id AND tc_type.Is_Deleted=0
-          INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-                                            AND pb.is_deleted = 0
-          INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                             AND tcg.is_deleted = 0
-          INNER JOIN Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
-                                                           AND occ.is_deleted = 0
-          INNER JOIN Capspay.Hg_Scale_Rate scaler ON occ.schedule_occupation_id = scaler.schedule_occupation_id
-                                                     AND scaler.is_deleted = 0
-          INNER JOIN Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
-                                                             AND proj_emp.is_deleted = 0
-          INNER JOIN Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
-                                                   AND cl_emp.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
-                                                    AND ig.eor_id = emp.eor_id
-                                                    AND emp.is_deleted = 0
-          WHERE      ig.is_deleted = 0
-                     AND ig.invoice_group_id = @P_Invoice_Group_Id
-                     AND tc_type.timecard_type != '1DSAG'
-                     AND tc_type.timecard_type != 'HRC'
-                     AND scaler.scale_rate_id = (SELECT TOP(1) t2.scale_rate_id
-                                                 FROM   Capspay.Hg_Scale_Rate t2
-                                                 WHERE  t2.schedule_occupation_id = scaler.schedule_occupation_id
-                                                        AND t2.is_deleted = 0
-                                                        AND t2.effective_date <= tcg.work_start_date
-                                                 ORDER  BY
-                                                  t2.effective_date DESC,
-                                                  t2.Updated_On DESC,
-                                                  t2.scale_rate_id DESC)
-                     AND ((tcg.work_zone = 'DISTANT'
-                           AND tcg.hourly_scale_rate != scaler.distant_hourly_scale_rate
-                           AND tcg.hourly_scale_rate != 0
-                           AND scaler.distant_hourly_scale_rate != 0)
-                           OR (tcg.work_zone = 'DISTANT'
-                               AND cl_type.client_type = 'COMMERCIAL'
-                               AND scaler.distant_hourly_scale_rate = 0
-                               AND tcg.hourly_scale_rate != scaler.hourly_scale_rate
-                               AND tcg.hourly_scale_rate != 0
-                               AND scaler.hourly_scale_rate != 0)
-                           OR (tcg.work_zone != 'DISTANT'
-                               AND tcg.hourly_scale_rate != scaler.hourly_scale_rate
-                               AND tcg.hourly_scale_rate != 0)
-                           OR (tcg.benefit_hourly_scale_rate != scaler.benefit_hourly_scale_rate
-                               AND scaler.benefit_hourly_scale_rate != 0
-                               AND tcg.benefit_hourly_scale_rate != tcg.hourly_scale_rate))
-          GROUP      BY
+          SELECT          ig.invoice_group_id,
+                          0,
+                          tch.timecard_header_id,
+                          emp.eor_employee_id,
+                          'GTN',
+                          'E',
+                          ' Scale Rate has changed since last Compute, re-compute Batch or individual TC/HRCs'
+          FROM            Capspay.Pr_Invoice_Group ig
+          INNER JOIN      Capspay.Cl_Client cl ON ig.client_id = cl.client_id
+                                                  AND cl.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
+                                                            AND cl_type.is_deleted = 0
+          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                                     AND ps.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                                    AND inv.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
+                                                          AND ps.eor_employee_id = ivs.eor_employee_id
+                                                          AND ivs.is_deleted = 0
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                            AND tch.is_deleted = 0
+                                                            AND tch.timecard_header_adjusted_from_id IS NULL
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
+                                                              AND tc_type.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                 AND pb.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                  AND tcg.is_deleted = 0
+          INNER JOIN      Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
+                                                                AND occ.is_deleted = 0
+          INNER JOIN      Capspay.Hg_Scale_Rate scaler ON occ.schedule_occupation_id = scaler.schedule_occupation_id
+                                                          AND scaler.is_deleted = 0
+          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
+                                                                  AND proj_emp.is_deleted = 0
+          INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
+                                                        AND cl_emp.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
+                                                         AND ig.eor_id = emp.eor_id
+                                                         AND emp.is_deleted = 0
+          WHERE           ig.is_deleted = 0
+                          AND ig.invoice_group_id = @P_Invoice_Group_Id
+                          AND tc_type.timecard_type != '1DSAG'
+                          AND tc_type.timecard_type != 'HRC'
+                          AND scaler.scale_rate_id = (SELECT TOP(1) t2.scale_rate_id
+                                                      FROM   Capspay.Hg_Scale_Rate t2
+                                                      WHERE  t2.schedule_occupation_id = scaler.schedule_occupation_id
+                                                             AND t2.is_deleted = 0
+                                                             AND t2.effective_date <= tcg.work_start_date
+                                                      ORDER  BY
+                                                       t2.effective_date DESC,
+                                                       t2.updated_on DESC,
+                                                       t2.scale_rate_id DESC)
+                          AND ((tcg.work_zone = 'DISTANT'
+                                AND tcg.hourly_scale_rate != scaler.distant_hourly_scale_rate
+                                AND tcg.hourly_scale_rate != 0
+                                AND scaler.distant_hourly_scale_rate != 0)
+                                OR (tcg.work_zone = 'DISTANT'
+                                    AND cl_type.client_type = 'COMMERCIAL'
+                                    AND scaler.distant_hourly_scale_rate = 0
+                                    AND tcg.hourly_scale_rate != scaler.hourly_scale_rate
+                                    AND tcg.hourly_scale_rate != 0
+                                    AND scaler.hourly_scale_rate != 0)
+                                OR (tcg.work_zone != 'DISTANT'
+                                    AND tcg.hourly_scale_rate != scaler.hourly_scale_rate
+                                    AND tcg.hourly_scale_rate != 0)
+                                OR (tcg.benefit_hourly_scale_rate != scaler.benefit_hourly_scale_rate
+                                    AND scaler.benefit_hourly_scale_rate != 0
+                                    AND tcg.benefit_hourly_scale_rate != tcg.hourly_scale_rate))
+          GROUP           BY
             emp.eor_employee_id,
             ig.invoice_group_id,
             tch.timecard_header_id
@@ -2448,10 +2453,11 @@ AS
           INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
                                                     AND ig.eor_id = emp.eor_id
                                                     AND emp.is_deleted = 0
-		INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
-                                                    AND (emp_m.citizen_status = 'N'
-                                                          OR emp_m.citizen_status = 'A') -- Non Citizen or NRAs 
-											   AND emp_m.Is_Deleted=0
+          INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                             AND emp_m.is_deleted = 0
+                                                             AND (emp_m.citizen_status = 'N'
+                                                                   OR emp_m.citizen_status = 'A') -- Non Citizen or NRAs 
+                                                             AND emp_m.is_deleted = 0
           INNER JOIN Capspay.Eo_Eor_Employee_Address paddr ON paddr.eor_employee_id = emp.eor_employee_id
                                                               AND paddr.addr_type = 'P'
                                                               AND paddr.country = 'CA'
@@ -2660,9 +2666,10 @@ AS
           INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
                                                     AND ig.eor_id = emp.eor_id
                                                     AND emp.is_deleted = 0
-		INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
-                                                    AND (emp_m.citizen_status = 'N'
-                                                          OR emp_m.citizen_status = 'A') -- Non Citizen or NRAs
+          INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                             AND emp_m.is_deleted = 0
+                                                             AND (emp_m.citizen_status = 'N'
+                                                                   OR emp_m.citizen_status = 'A') -- Non Citizen or NRAs
           WHERE      ig.is_deleted = 0
                      AND ig.invoice_group_id = @P_Invoice_Group_Id
           GROUP      BY
@@ -2724,21 +2731,20 @@ AS
                                                                       AND COALESCE(gar2.effective_date, '2000-01-01') <= ig.pay_date
                                                                       AND COALESCE(gar2.expiry_date, '2099-01-01') >= ig.pay_date
                                                                       AND gar2.pay_cycle = emp.pay_frequency
-                                                                      AND gar.Garnishment_Type_Id = gar2.Garnishment_Type_Id
+                                                                      AND gar.garnishment_type_id = gar2.garnishment_type_id
                                                                       AND COALESCE(gar.state, '') = COALESCE(gar2.state, '')
                                                                       AND COALESCE(gar.identifier, '') = COALESCE(gar2.identifier, '')
                                                                       AND COALESCE(gar.order_identifier, '') = COALESCE(gar2.order_identifier, '')
                                                                       AND COALESCE(gar.case_identifier, '') = COALESCE(gar2.case_identifier, '')
                                                                       --  AND gar2.is_active = 1							-- Uncomment if Garnishment must be active
                                                                       AND gar2.is_deleted = 0
-	     --LEFT OUTER JOIN CapsPay.Pr_Garnishment_Type garn_type ON garn_type.Garnishment_Type_Id = gar.Garnishment_Type_Id AND garn_type.Is_Deleted=0
-
+          --LEFT OUTER JOIN CapsPay.Pr_Garnishment_Type garn_type ON garn_type.Garnishment_Type_Id = gar.Garnishment_Type_Id AND garn_type.Is_Deleted=0
           WHERE           ig.is_deleted = 0
                           AND ig.invoice_group_id = @P_Invoice_Group_Id
                           AND gar2.eor_employee_garnishment_id IS NULL
           GROUP           BY
             gar.eor_employee_id,
-            gar.Garnishment_Type_Id,
+            gar.garnishment_type_id,
             COALESCE(gar.state, ''),
             COALESCE(gar.identifier, ''),
             COALESCE(gar.order_identifier, ''),
@@ -2846,7 +2852,8 @@ AS
                                                       AND invs.is_deleted = 0
           INNER JOIN Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = t1.eor_employee_id
                                                    AND eo.is_deleted = 0
-	     INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
+          INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = eo.eor_employee_master_id
+                                                             AND emp_m.is_deleted = 0
 
           SELECT @V_Bad_Rows = COUNT(invoice_group_id)
           FROM   #tmp_invalid_timecards
