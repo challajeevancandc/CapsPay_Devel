@@ -306,6 +306,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				value : '0.00',
 				maxLength : 14,
 				reference : 'expenseTaxableField',
+				readOnly : true,
 				name : 'expenseTaxable'
 			}
 			 ]
