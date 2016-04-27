@@ -3,7 +3,7 @@ DROP PROCEDURE [CapsPay].[usp_gtn_get_taxable_gross_list]
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_taxable_gross_list] @P_Invoice_Group_Id BIGINT,
-                                                            @P_Rstype           CHAR(10)
+                                                            @P_Rs_Type           CHAR(10)
 AS
   BEGIN
       SET Nocount ON;
@@ -11,7 +11,7 @@ AS
 
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
-              OR @P_Rstype IS NULL
+              OR @P_Rs_Type IS NULL
             RETURN;
 
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
@@ -59,11 +59,11 @@ AS
                             ELSE
                               Cl.is_force_sui_on_res
                           END AS isForceSuiOnRes,
-                          Emp.eor_employee_id AS eorEmployeeId,
-                          Emp_m.ssn AS ssn,
-                          Emp.eor_loan_out_corp_id AS eorLoanOutCorpId,
+                          emp.eor_employee_id AS eorEmployeeId,
+                          emp_m.ssn AS ssn,
+                          emp.eor_loan_out_corp_id AS eorLoanOutCorpId,
                           COALESCE(Corp_fed.fed_id, '') AS fedId,
-                          COALESCE(Emp_m.citizen_status, '') AS citizenStatus,
+                          COALESCE(emp_m.citizen_status, '') AS citizenStatus,
                           CASE
                             WHEN COALESCE(Corp_st.status, '') = 'ACT'
                                  AND COALESCE(Corp_st.state, '') != 'GA'
@@ -72,82 +72,62 @@ AS
                             ELSE
                               0
                           END AS registeredCorp,
-                          Emp.is_pay_to_agent AS isPayToAgent,
-                          Emp.agent_id AS agentId,
-                          Emp_m.last_name AS lastName,
-                          Emp_m.first_name AS firstName,
-                          Emp_m.middle_initial AS middleInitial,
-                          COALESCE(Emp.pay_frequency, 'W') AS payFrequency,
-                          Emp_type.employee_type_id AS employeeTypeId,
-                          Emp_type.employee_type AS employeeType,
-                          Tch.is_cfwt_exempt AS isCfwExempt,
-                          Emp_type.is_exempt_fwt AS isExemptFwt,
-                          Emp_type.is_exempt_swt AS isExemptSwt,
-                          Emp_type.is_exempt_lwt AS isExemptLwt,
-                          Emp_type.is_exempt_fica AS isExemptFica,
-                          Emp_type.is_exempt_medi AS isExemptMedi,
-                          Emp_type.is_exempt_futa AS isExemptFuta,
-                          Emp_type.is_exempt_suta AS isExemptSuta,
-                          Emp_type.is_exempt_sdi AS isExemptSdi,
-                          Emp_type.is_symmetry_nra AS symmetryNra,
-                          Ps.pay_sheet_id AS paySheetId,
-                          Ps.pay_year_month AS payYearMonth,
-                          Ivs.invoice_sheet_id AS invoiceSheetId,
-                          Pb.batch_id AS batchId,
-                          Tch.start_of_week AS startOfWeek,
-                          Tch.timecard_header_id AS timecardHeaderId,
-                          Tcha.is_adjust_orig_geocode AS isAdjustOrigGeocode,
-                          Tcha.is_adjust_orig_fed_state_w4 AS isAdjustOrigFedStateW4,
-                          Tcg.work_start_date AS workStartDate,
-                          Tcg.work_end_date AS workEndDate,
+                          emp.is_pay_to_agent AS isPayToAgent,
+                          emp.agent_id AS agentId,
+                          emp_m.last_name AS lastName,
+                          emp_m.first_name AS firstName,
+                          emp_m.middle_initial AS middleInitial,
+                          COALESCE(emp.pay_frequency, 'W') AS payFrequency,
+                          emp_type.employee_type_id AS employeeTypeId,
+                          emp_type.employee_type AS employeeType,
+                          tch.is_cfwt_exempt AS isCfwExempt,
+                          emp_type.is_exempt_fwt AS isExemptFwt,
+                          emp_type.is_exempt_swt AS isExemptSwt,
+                          emp_type.is_exempt_lwt AS isExemptLwt,
+                          emp_type.is_exempt_fica AS isExemptFica,
+                          emp_type.is_exempt_medi AS isExemptMedi,
+                          emp_type.is_exempt_futa AS isExemptFuta,
+                          emp_type.is_exempt_suta AS isExemptSuta,
+                          emp_type.is_exempt_sdi AS isExemptSdi,
+                          emp_type.is_symmetry_nra AS symmetryNra,
+                          ps.pay_sheet_id AS paySheetId,
+                          ps.pay_year_month AS payYearMonth,
+                          ivs.invoice_sheet_id AS invoiceSheetId,
+                          pb.batch_id AS batchId,
+                          tch.start_of_week AS startOfWeek,
+                          tch.timecard_header_id AS timecardHeaderId,
+                          tcha.is_adjust_orig_geocode AS isAdjustOrigGeocode,
+                          tcha.is_adjust_orig_fed_state_w4 AS isAdjustOrigFedStateW4,
+                          tcg.work_start_date AS workStartDate,
+                          tcg.work_end_date AS workEndDate,
                           CASE
-                            WHEN Emp.pay_frequency = 'D' THEN
+                            WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
-                            WHEN Emp.pay_frequency = 'W' THEN
+                            WHEN emp.pay_frequency = 'W' THEN
                               work_period_w
-                            WHEN Emp.pay_frequency = 'BW' THEN
+                            WHEN emp.pay_frequency = 'BW' THEN
                               work_period_bw
-                            WHEN Emp.pay_frequency = 'SM' THEN
+                            WHEN emp.pay_frequency = 'SM' THEN
                               work_period_sm
-                            WHEN Emp.pay_frequency = 'M' THEN
+                            WHEN emp.pay_frequency = 'M' THEN
                               work_period_m
-                            WHEN Emp.pay_frequency = 'Q' THEN
+                            WHEN emp.pay_frequency = 'Q' THEN
                               work_period_q
-                            WHEN Emp.pay_frequency = 'SA' THEN
+                            WHEN emp.pay_frequency = 'SA' THEN
                               work_period_sa
-                            WHEN Emp.pay_frequency = 'A' THEN
+                            WHEN emp.pay_frequency = 'A' THEN
                               work_period_a
                             ELSE
                               work_period_w
                           END AS Workperiod,
-                          MONTH(Tch.start_of_week) AS workMonth,
-                          DATEPART(Quarter, Tch.start_of_week) AS workQuarter,
-                          --CASE
-                          --  WHEN Emp.pay_frequency = 'D' THEN
-                          --    MAX(Ig.pay_period_d)
-                          --  WHEN Emp.pay_frequency = 'W' THEN
-                          --    MAX(Ig.pay_period_w)
-                          --  WHEN Emp.pay_frequency = 'BW' THEN
-                          --    MAX(Ig.pay_period_bw)
-                          --  WHEN Emp.pay_frequency = 'SM' THEN
-                          --    MAX(Ig.pay_period_sm)
-                          --  WHEN Emp.pay_frequency = 'M' THEN
-                          --    MAX(Ig.pay_period_m)
-                          --  WHEN Emp.pay_frequency = 'Q' THEN
-                          --    MAX(Ig.pay_period_q)
-                          --  WHEN Emp.pay_frequency = 'SA' THEN
-                          --    MAX(Ig.pay_period_sa)
-                          --  WHEN Emp.pay_frequency = 'A' THEN
-                          --    1
-                          --  ELSE
-                          --    MAX(work_period_w)
-                          --END AS Payperiod,
-                          MONTH(Ps.pay_date) AS payMonth,
-                          DATEPART(Quarter, Ps.pay_date) AS payQuarter,
-                          Tcg.location_id AS locationId,
+                          MONTH(tch.start_of_week) AS workMonth,
+                          DATEPART(Quarter, tch.start_of_week) AS workQuarter,
+                          MONTH(ps.pay_date) AS payMonth,
+                          DATEPART(Quarter, ps.pay_date) AS payQuarter,
+                          tcg.location_id AS locationId,
                           CASE
-                            WHEN COALESCE(Tcg.geocode, '') > ' ' THEN
-                              Tcg.geocode
+                            WHEN COALESCE(tcg.geocode, '') > ' ' THEN
+                              tcg.geocode
                             WHEN COALESCE(Proj_loc.geocode, '') > ' ' THEN
                               Proj_loc.geocode
                             WHEN COALESCE(Loc.geocode, '') > ' ' THEN
@@ -163,10 +143,6 @@ AS
                           COALESCE(Proj_loc.zip, Loc.zip, '') AS workZip,
                           COALESCE(St.state_code, 'XX') AS workState,
                           COALESCE(Proj_loc.country, Loc.country, '') AS workCountry,
-                          --  CASE WHEN COALESCE(st.state, 'XX') = 'OR' THEN fn_zip_to_transit_code(COALESCE(proj_loc.zip, loc.zip, '')) 
-                          --       ELSE 0
-                          --       END AS transitCode,
-                          --  COALESCE(is_supplemental_pay, 0) AS isSupplementalPay,   
                           CASE
                             WHEN COALESCE(St.state_code, 'XX') = 'PR' THEN
                               0
@@ -175,10 +151,10 @@ AS
                           END AS isSupplementalPay,
                           Sched_occ.wcomp_type_code AS wcCode,
                           SUM(CASE
-                                WHEN Tcg.actual_work_hours > 0 THEN
-                                  Tcg.actual_work_hours
+                                WHEN tcg.actual_work_hours > 0 THEN
+                                  tcg.actual_work_hours
                                 ELSE
-                                  Tcg.pay_units
+                                  tcg.pay_units
                               END) AS sumActualWorkHours,
                           SUM(tcg.pay_amount) AS sumTaxableAmount
           FROM            Capspay.Pr_Invoice_Group ig
@@ -187,30 +163,29 @@ AS
                                                   AND Cl.is_deleted = 0
           INNER JOIN      Capspay.Aa_Eor eor ON Cl.eor_id = Eor.eor_id
                                                 AND Eor.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = Ps.invoice_group_id
-                                                     AND Ps.is_deleted = 0
+          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON Ig.invoice_group_id = ps.invoice_group_id
+                                                     AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                                     AND Inv.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON Inv.invoice_id = Ivs.invoice_id
-                                                          AND Ps.eor_employee_id = Ivs.eor_employee_id
-                                                          AND Ivs.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
-                                                            AND Tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tch.timecard_header_id = Tcha.timecard_header_adjustment_id
-                                                                        AND isnull(Tcha.is_negative_adjustment, 0) = 0
-                                                                        AND (isnull(Tch.timecard_header_adjusted_from_id, 0) = 0
-                                                                              OR (Tcha.is_adjust_billing = 1
-                                                                                  AND @P_Rstype = 'BILL')
-                                                                              OR (Tcha.is_adjust_eor = 1
-                                                                                  AND @P_Rstype = 'EOR'))
-                                                                        AND Tcha.is_deleted = 0
-          INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
-                                                 AND Inv.invoice_id = Pb.invoice_id
-                                                 AND Pb.is_deleted = 0
-          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                  AND Tch.batch_id = Pb.batch_id
-          INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Tcg.schedule_occupation_id = Sched_occ.schedule_occupation_id
-          -- AND sched_occ.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON Inv.invoice_id = ivs.invoice_id
+                                                          AND ps.eor_employee_id = ivs.eor_employee_id
+                                                          AND ivs.is_deleted = 0
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                            AND tch.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
+                                                                              OR (tcha.is_adjust_billing = 1
+                                                                                  AND @P_Rs_Type = 'BILL')
+                                                                              OR (tcha.is_adjust_eor = 1
+                                                                                  AND @P_Rs_Type = 'EOR'))
+                                                                        AND tcha.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                 AND Inv.invoice_id = pb.invoice_id
+                                                 AND pb.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                  AND tch.batch_id = pb.batch_id
+          INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = Sched_occ.schedule_occupation_id
           INNER JOIN      Capspay.Su_Location loc ON tcg.location_id = Loc.location_id
                                                      AND Loc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON tcg.project_location_id = Proj_loc.project_location_id
@@ -219,24 +194,24 @@ AS
                                                                   AND Proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Em_Employee cl_emp ON Proj_emp.employee_id = Cl_emp.employee_id
                                                         AND Cl_emp.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON Emp.eor_employee_id = Cl_emp.eor_employee_id
-                                                         AND Ig.eor_id = Emp.eor_id
-                                                         AND Emp.is_deleted = 0
-          INNER JOIN      Capspay.Aa_Employee_Type emp_type ON Emp.employee_type_id = Emp_type.employee_type_id
-                                                               AND Emp_type.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Pr_Tax_States st ON (COALESCE(Tch.resident_geocode, '') > ''
-                                                       AND SUBSTRING(Tch.resident_geocode, 1, 2) = St.state_num)
-          LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp corp_fed ON Emp.eor_loan_out_corp_id = Corp_fed.eor_loan_out_corp_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = Cl_emp.eor_employee_id
+                                                         AND Ig.eor_id = emp.eor_id
+                                                         AND emp.is_deleted = 0
+          INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
+                                                               AND emp_type.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Pr_Tax_States st ON (COALESCE(tch.resident_geocode, '') > ''
+                                                       AND SUBSTRING(tch.resident_geocode, 1, 2) = St.state_num)
+          LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp corp_fed ON emp.eor_loan_out_corp_id = Corp_fed.eor_loan_out_corp_id
                                                                    AND Corp_fed.is_deleted = 0
-                                                                   AND Emp_type.employee_type = 'CORP'
+                                                                   AND emp_type.employee_type = 'CORP'
           LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp_State corp_st ON Corp_fed.eor_loan_out_corp_id = Corp_st.eor_loan_out_corp_id
                                                                         AND St.[state_code] = Corp_st.[state]
                                                                         AND Corp_st.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON Emp_m.eor_employee_master_id = Emp.eor_employee_master_id
-                                                                  AND Emp_m.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                                  AND emp_m.is_deleted = 0
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
-                          AND (COALESCE(Emp_m.citizen_status, '') != 'N'
+                          AND (COALESCE(emp_m.citizen_status, '') != 'N'
                                 OR COALESCE(Proj_loc.country, Loc.country) = 'US') -- Exclude any wages outside USA for Foreigners 
           GROUP           BY
             Ig.client_id,
@@ -247,11 +222,11 @@ AS
               ELSE
                 Cl.is_force_sui_on_res
             END,
-            Emp.eor_employee_id,
-            Emp_m.ssn,
-            Emp.eor_loan_out_corp_id,
+            emp.eor_employee_id,
+            emp_m.ssn,
+            emp.eor_loan_out_corp_id,
             COALESCE(Corp_fed.fed_id, ''),
-            COALESCE(Emp_m.citizen_status, ''),
+            COALESCE(emp_m.citizen_status, ''),
             CASE
               WHEN COALESCE(Corp_st.status, '') = 'ACT'
                    AND COALESCE(Corp_st.state, '') != 'GA'
@@ -260,82 +235,62 @@ AS
               ELSE
                 0
             END,
-            Emp.is_pay_to_agent,
-            Emp.agent_id,
-            Emp_m.last_name,
-            Emp_m.first_name,
-            Emp_m.middle_initial,
-            COALESCE(Emp.pay_frequency, 'W'),
-            Emp_type.employee_type_id,
-            Emp_type.employee_type,
-            Tch.is_cfwt_exempt,
-            Emp_type.is_exempt_fwt,
-            Emp_type.is_exempt_swt,
-            Emp_type.is_exempt_lwt,
-            Emp_type.is_exempt_fica,
-            Emp_type.is_exempt_medi,
-            Emp_type.is_exempt_futa,
-            Emp_type.is_exempt_suta,
-            Emp_type.is_exempt_sdi,
-            Emp_type.is_symmetry_nra,
-            Ps.pay_sheet_id,
-            Ps.pay_year_month,
-            Ivs.invoice_sheet_id,
-            Pb.batch_id,
-            Tch.start_of_week,
-            Tch.timecard_header_id,
-            Tcha.is_adjust_orig_geocode,
-            Tcha.is_adjust_orig_fed_state_w4,
-            Tcg.work_start_date,
-            Tcg.work_end_date,
+            emp.is_pay_to_agent,
+            emp.agent_id,
+            emp_m.last_name,
+            emp_m.first_name,
+            emp_m.middle_initial,
+            COALESCE(emp.pay_frequency, 'W'),
+            emp_type.employee_type_id,
+            emp_type.employee_type,
+            tch.is_cfwt_exempt,
+            emp_type.is_exempt_fwt,
+            emp_type.is_exempt_swt,
+            emp_type.is_exempt_lwt,
+            emp_type.is_exempt_fica,
+            emp_type.is_exempt_medi,
+            emp_type.is_exempt_futa,
+            emp_type.is_exempt_suta,
+            emp_type.is_exempt_sdi,
+            emp_type.is_symmetry_nra,
+            ps.pay_sheet_id,
+            ps.pay_year_month,
+            ivs.invoice_sheet_id,
+            pb.batch_id,
+            tch.start_of_week,
+            tch.timecard_header_id,
+            tcha.is_adjust_orig_geocode,
+            tcha.is_adjust_orig_fed_state_w4,
+            tcg.work_start_date,
+            tcg.work_end_date,
             CASE
-              WHEN Emp.pay_frequency = 'D' THEN
+              WHEN emp.pay_frequency = 'D' THEN
                 work_period_d
-              WHEN Emp.pay_frequency = 'W' THEN
+              WHEN emp.pay_frequency = 'W' THEN
                 work_period_w
-              WHEN Emp.pay_frequency = 'BW' THEN
+              WHEN emp.pay_frequency = 'BW' THEN
                 work_period_bw
-              WHEN Emp.pay_frequency = 'SM' THEN
+              WHEN emp.pay_frequency = 'SM' THEN
                 work_period_sm
-              WHEN Emp.pay_frequency = 'M' THEN
+              WHEN emp.pay_frequency = 'M' THEN
                 work_period_m
-              WHEN Emp.pay_frequency = 'Q' THEN
+              WHEN emp.pay_frequency = 'Q' THEN
                 work_period_q
-              WHEN Emp.pay_frequency = 'SA' THEN
+              WHEN emp.pay_frequency = 'SA' THEN
                 work_period_sa
-              WHEN Emp.pay_frequency = 'A' THEN
+              WHEN emp.pay_frequency = 'A' THEN
                 work_period_a
               ELSE
                 work_period_w
             END,
-            MONTH(Tch.start_of_week),
-            DATEPART(Quarter, Tch.start_of_week),
-            --CASE
-            --  WHEN Emp.pay_frequency = 'D' THEN
-            --    Ig.pay_period_d
-            --  WHEN Emp.pay_frequency = 'W' THEN
-            --    Ig.pay_period_w
-            --  WHEN Emp.pay_frequency = 'BW' THEN
-            --    Ig.pay_period_bw
-            --  WHEN Emp.pay_frequency = 'SM' THEN
-            --    Ig.pay_period_sm
-            --  WHEN Emp.pay_frequency = 'M' THEN
-            --    Ig.pay_period_m
-            --  WHEN Emp.pay_frequency = 'Q' THEN
-            --    Ig.pay_period_q
-            --  WHEN Emp.pay_frequency = 'SA' THEN
-            --    Ig.pay_period_sa
-            --  WHEN Emp.pay_frequency = 'A' THEN
-            --    1
-            --  ELSE
-            --    work_period_w
-            --END,
-            MONTH(Ps.pay_date),
-            DATEPART(Quarter, Ps.pay_date),
-            Tcg.location_id,
+            MONTH(tch.start_of_week),
+            DATEPART(Quarter, tch.start_of_week),
+            MONTH(ps.pay_date),
+            DATEPART(Quarter, ps.pay_date),
+            tcg.location_id,
             CASE
-              WHEN COALESCE(Tcg.geocode, '') > ' ' THEN
-                Tcg.geocode
+              WHEN COALESCE(tcg.geocode, '') > ' ' THEN
+                tcg.geocode
               WHEN COALESCE(Proj_loc.geocode, '') > ' ' THEN
                 Proj_loc.geocode
               WHEN COALESCE(Loc.geocode, '') > ' ' THEN
@@ -360,20 +315,19 @@ AS
             Sched_occ.wcomp_type_code
           ORDER           BY
             Ig.client_id,
-            Emp.eor_employee_id,
-            Emp_m.ssn,
+            emp.eor_employee_id,
+            emp_m.ssn,
             payfrequency,
-            Emp_type.employee_type,
-            Ps.pay_sheet_id,
-            Ivs.invoice_sheet_id,
-            Pb.batch_id,
-            Tch.start_of_week,
+            emp_type.employee_type,
+            ps.pay_sheet_id,
+            ivs.invoice_sheet_id,
+            pb.batch_id,
+            tch.start_of_week,
             workperiod,
-            Tch.timecard_header_id,
-            Tcg.work_start_date,
-            Tcg.work_end_date,
+            tch.timecard_header_id,
+            tcg.work_start_date,
+            tcg.work_end_date,
             workgeocode,
-            -- is_supplemental_pay
             issupplementalpay
       END Try
 

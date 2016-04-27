@@ -1,19 +1,12 @@
 DROP PROCEDURE [CapsPay].[usp_gtn_get_feesable_gross_non_flat_list]
-GO
 
-SET ANSI_NULLS ON
-GO
-
-SET QUOTED_IDENTIFIER ON
-GO
-/*
- EXEC CapsPay.usp_gtn_get_feesable_gross_non_flat_list 217090
-*/
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_gross_non_flat_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
-  SET NOCOUNT ON;
+      SET Nocount ON;
+
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
@@ -33,7 +26,7 @@ AS
              tk5_val,
              actual_work_hours,
              pay_units AS g_hours,
-		   pay_amount,
+             pay_amount,
              is_deleted,
              invoice_group_id,
              location_id,
@@ -55,7 +48,7 @@ AS
            is_paperless  SMALLINT
         )
 
-      BEGIN TRY
+      BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
@@ -248,8 +241,6 @@ AS
                                                                                AND cl_fee.fee_type_id = pb_fee.fee_type_id
                                                                                AND pb_fee.is_flat_fee_for_batch = 0
                                                                                AND pb_fee.is_deleted = 0
-                  ----  
-                  ----
                   INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (Nolock) ON cl_fee.fee_type_id = fee_type.fee_type_id
                                                                                 AND ((fee_type.is_calc_on_gross_taxable = 1
                                                                                       AND tcg.timecard_expense_id IS NULL
@@ -276,8 +267,6 @@ AS
                                                                                AND wc_fee.fee_type_id = cl_fee.fee_type_id
                                                                                AND wc_fee.fee_type_id = fee_type.fee_type_id
                                                                                AND wc_fee.is_deleted = 0
-                  ----
-                  ----
                   LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (Nolock) ON cl_fee.fee_type_id = fee_loc.fee_type_id
                                                                                      AND fee_loc.client_id = cl.client_id
                                                                                      AND fee_loc.location_id = tcg.location_id
@@ -292,7 +281,6 @@ AS
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
-                                  --  AND COALESCE(wc_fee.fee_type_id, 0) > 0
                                   AND ((wc_fee.work_comp_type IS NOT NULL
                                         AND fee_type.is_exclude_wcomp = 0) ---- Ticket --2347 - Add Exclude WC Type
                                         OR (wc_fee.work_comp_type IS NULL
@@ -319,7 +307,7 @@ AS
                     emp_m.ssn,
                     emp_m.last_name,
                     emp_m.first_name,
-                    emp_type.Employee_Type,
+                    emp_type.employee_type,
                     emp.pay_frequency,
                     pb.batch_id,
                     pb.work_start_date,
@@ -657,7 +645,7 @@ AS
                     emp_m.ssn,
                     emp_m.last_name,
                     emp_m.first_name,
-                    emp_type.Employee_Type,
+                    emp_type.employee_type,
                     emp.pay_frequency,
                     pb.batch_id,
                     pb.work_start_date,
@@ -907,8 +895,6 @@ AS
                                                                                      AND emp_type.is_deleted = 0
                   INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (Nolock) ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
                                                                                             AND sched_occ.is_deleted = 0
-                  ----  
-                  ----
                   INNER JOIN      Capspay.Cf_Fee_Type fee_type WITH (Nolock) ON pb_fee.fee_type_id = fee_type.fee_type_id
                                                                                 AND ((fee_type.is_calc_on_gross_taxable = 1
                                                                                       AND tcg.timecard_expense_id IS NULL
@@ -935,8 +921,6 @@ AS
                                                                                AND wc_fee.fee_type_id = pb_fee.fee_type_id
                                                                                AND wc_fee.fee_type_id = fee_type.fee_type_id
                                                                                AND wc_fee.is_deleted = 0
-                  ----
-                  ----
                   LEFT OUTER JOIN Capspay.Cl_Client_Fee_Loc fee_loc WITH (Nolock) ON pb_fee.fee_type_id = fee_loc.fee_type_id
                                                                                      AND fee_loc.client_id = cl.client_id
                                                                                      AND fee_loc.location_id = tcg.location_id
@@ -951,7 +935,6 @@ AS
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
-                                  --  AND COALESCE(wc_fee.fee_type_id, 0) > 0
                                   AND ((wc_fee.work_comp_type IS NOT NULL
                                         AND fee_type.is_exclude_wcomp = 0) ---- Ticket --2347 - Add Exclude WC Type
                                         OR (wc_fee.work_comp_type IS NULL
@@ -977,7 +960,7 @@ AS
                     emp_m.ssn,
                     emp_m.last_name,
                     emp_m.first_name,
-                    emp_type.Employee_Type,
+                    emp_type.employee_type,
                     emp.pay_frequency,
                     pb.batch_id,
                     pb.work_start_date,
@@ -1276,7 +1259,7 @@ AS
                     emp_m.ssn,
                     emp_m.last_name,
                     emp_m.first_name,
-                    emp_type.Employee_Type,
+                    emp_type.employee_type,
                     emp.pay_frequency,
                     pb.batch_id,
                     pb.work_start_date,
@@ -1355,8 +1338,8 @@ AS
           UPDATE #tpaperlessemp
           SET    is_paperless = result.is_paperless
           FROM   #tpaperlessemp emp
-                 INNER JOIN (SELECT     papemp.Eoremployeeid,
-                                        MIN(IIF(payment.is_paperless_check_stub = 1, 1, 0)) AS is_paperless
+                 INNER JOIN (SELECT     papemp.eoremployeeid,
+                                        MIN(iif(payment.is_paperless_check_stub = 1, 1, 0)) AS is_paperless
                              FROM       #tpaperlessemp papemp
                              INNER JOIN Capspay.Eo_Eor_Employee emp ON papemp.eoremployeeid = emp.eor_employee_id
                              INNER JOIN Capspay.Eo_Eor_Employee_Payment payment ON papemp.eoremployeeid = payment.eor_employee_id
@@ -1374,34 +1357,31 @@ AS
           SELECT *
           FROM   #tresult
           ORDER  BY
-            feeTypeId,
-            eorEmployeeId,
+            feetypeid,
+            eoremployeeid,
             ssn,
-            payFrequency,
-            employeeType,
-            lastName,
-            firstName,
-            batchId,
-            startOfWeek,
-            timecardHeaderId,
-            workStartDate,
-            payRate,
+            payfrequency,
+            employeetype,
+            lastname,
+            firstname,
+            batchid,
+            startofweek,
+            timecardheaderid,
+            workstartdate,
+            payrate,
             multiplier,
-            contractUnionScheduleOccupationId,
-            tk1Value,
-            tk2Value,
-            tk3Value,
-            tk4Value,
-            tk5Value,
-            accountId;
-      END TRY
+            contractunionscheduleoccupationid,
+            tk1value,
+            tk2value,
+            tk3value,
+            tk4value,
+            tk5value,
+            accountid;
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
-  END 
+      END Catch
+  END
 
-
-GO
-
-
+Go 
