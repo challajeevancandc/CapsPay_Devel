@@ -1894,15 +1894,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.lookupReference('allowPartialWorkWeekCheckBox').hide();
 					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
 				}
-			} else if((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && timecardHeaderRecord.get('rateUnit') == "W") {
-				if (timecardHeaderRecord.get('guaranteeDays') > noofdays) {
-					me.lookupReference('allowPartialWorkWeekCheckBox').show();
-					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(true);
-//					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(timecardHeaderRecord.get('isAllowPartialWorkWeek'));
+			} else if(me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
+				if((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && timecardHeaderRecord.get('rateUnit') == "W") {
+					if (timecardHeaderRecord.get('guaranteeDays') > noofdays) {
+						me.lookupReference('allowPartialWorkWeekCheckBox').show();
+						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(true);
+//						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(timecardHeaderRecord.get('isAllowPartialWorkWeek'));
+					} else {
+						me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+						me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+					}
 				} else {
 					me.lookupReference('allowPartialWorkWeekCheckBox').hide();
 					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
-				}
+				} 
 			} else {
 				me.lookupReference('allowPartialWorkWeekCheckBox').hide();
 				me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
@@ -4798,12 +4803,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		 var store = me.lookupReference('crewTimecardGrid').getStore();
 		 var record = store.getAt(rowIndex);
 		 var gridDate = record.get('gridDate');
+		 var gridIndex = record.get('gridIndex');
 		 var dayId = record.get('id');
 		 var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
 		 Ext.apply(timecardDay.data, copyRow.data);
 		 Ext.apply(record.data, timecardDay.data);
 		 record.data.timecardDayId = 0;
 		 record.data.gridDate = gridDate;
+		 record.data.gridIndex = gridIndex;
 		 record.commit();
 //		 record.set('gridDate', gridDate);
 		 //record.set('id', dayId);
