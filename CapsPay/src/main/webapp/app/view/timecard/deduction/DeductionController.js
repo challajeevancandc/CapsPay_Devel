@@ -183,6 +183,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		formFieldValues.calculatedOn = me.lookupReference('calculatedOnCombo').getValue();
 		formFieldValues.calculateBy = me.lookupReference('calculateByCombo').getValue();
 		formFieldValues.deductionTypeId = me.lookupReference('deductionTypeCombo').getValue();
+		formFieldValues.deductionType = me.lookupReference('dspDescription').getValue();
 		
 		if(formFieldValues.calculatedOn == "F" || formFieldValues. isZeroNetCheck == 1) {
 			formFieldValues.calculateBy = "F";
@@ -207,52 +208,52 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		if (me.lookupReference('billableDeduction').getValue() == 'Yes') {
 			var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
 			if ((trackingKeyRecord.tk1Req == '1') && (me.lookupReference('tk1Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk1Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk1Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk1Name').focus();
 				return false;
 			}
 			if ((trackingKeyRecord.tk2Req == '1') && (me.lookupReference('tk2Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk2Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk2Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk2Name').focus();
 				return false;
 			}
 			if ((trackingKeyRecord.tk3Req == '1') && (me.lookupReference('tk3Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk3Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk3Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk3Name').focus();
 				return false;
 			}
 			if ((trackingKeyRecord.tk4Req == '1') && (me.lookupReference('tk4Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk4Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk4Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk4Name').focus();
 				return false;
 			}
 			if ((trackingKeyRecord.tk5Req == '1') && (me.lookupReference('tk5Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk5Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk5Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk5Name').focus();
 				return false;
 			}
 			if ((trackingKeyRecord.tk6Req == '1') && (me.lookupReference('tk6Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk6Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk6Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk6Name').focus();
 				return false;
 			}
 			if ((trackingKeyRecord.tk7Req == '1') && (me.lookupReference('tk7Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk7Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk7Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk7Name').focus();
 				return false;
 			}
 			if ((trackingKeyRecord.tk8Req == '1') && (me.lookupReference('tk8Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk8Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk8Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk8Name').focus();
 				return false;
 			}
 			if ((trackingKeyRecord.tk9Req == '1') && (me.lookupReference('tk9Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk9Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk9Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk9Name').focus();
 				return false;
 			}
 			if ((trackingKeyRecord.tk10Req == '1') && (me.lookupReference('tk10Name').getValue() == '')) {
-				Helper.showMessage('Error', me.lookupReference('tk10Name').getFieldLabel() + " tracking key is required.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', me.lookupReference('tk10Name').getFieldLabel() + " tracking key is required.", me.getView(), Ext.MessageBox.INFO);
 				me.lookupReference('tk10Name').focus();
 				return false;
 			}
