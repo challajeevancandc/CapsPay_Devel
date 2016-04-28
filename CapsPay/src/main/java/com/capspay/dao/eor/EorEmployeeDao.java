@@ -13,6 +13,7 @@ import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
+import com.capspay.dto.eor.EorEmployeeI9Dto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
@@ -134,4 +135,6 @@ public interface EorEmployeeDao {
 	List<EorEmployeeCorporationDto> checkEorEmployeeCorpFEIN(String fein);
 	
 	List<EorEmployeeI9DocumentCombo> getDocumentsList(String listType);
+	
+	EorEmployeeI9Dto getI9DocumentsLIst(Integer eorEmployeeId);
 }

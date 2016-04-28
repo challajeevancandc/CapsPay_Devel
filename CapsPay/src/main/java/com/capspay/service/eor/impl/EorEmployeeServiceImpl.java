@@ -27,6 +27,7 @@ import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
+import com.capspay.dto.eor.EorEmployeeI9Dto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
@@ -903,6 +904,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
+	public EorEmployeeI9Dto getEmployeeI9List(Integer eorEmployeeId) throws Exception {
+		EorEmployeeI9Dto eorEmployeeI9Dto = new EorEmployeeI9Dto();
+		eorEmployeeI9Dto = eorEmployeeDao.getI9DocumentsLIst(eorEmployeeId);	
+		return eorEmployeeI9Dto;
+		
+	}
 	public void setEorEmployeeDao(EorEmployeeDao eorEmployeeDao) {
 		this.eorEmployeeDao = eorEmployeeDao;
 	}

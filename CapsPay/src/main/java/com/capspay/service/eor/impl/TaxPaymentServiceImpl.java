@@ -39,7 +39,7 @@ public class TaxPaymentServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		TaxPayment taxPayment = new TaxPayment();
 		//Concurrency Control
-		if (taxPaymentDto.getTaxPaymentId() != null || taxPaymentDto.getTaxPaymentId() > 0) {
+		if (taxPaymentDto.getTaxPaymentId() != null && taxPaymentDto.getTaxPaymentId() > 0) {
 			taxPayment = getEntityById(TaxPayment.class, taxPaymentDto.getTaxPaymentId());
 			checkConcurrencyControl(taxPayment.getUpdateCount(), taxPaymentDto.getUpdateCount());
 		}

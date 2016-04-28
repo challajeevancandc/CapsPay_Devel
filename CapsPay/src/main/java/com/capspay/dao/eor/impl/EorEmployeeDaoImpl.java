@@ -26,6 +26,7 @@ import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
+import com.capspay.dto.eor.EorEmployeeI9Dto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
@@ -475,6 +476,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCorpByTIN", fein);
     }
 
+    public EorEmployeeI9Dto getI9DocumentsLIst(Integer eorEmployeeId) {
+    logger.info("EorEmployeeDaoImpl -> getI9DocumentsLIst");
+    EorEmployeeI9Dto eorEmployeeI9Dto = new EorEmployeeI9Dto();
+    eorEmployeeI9Dto = sessionTemplate.selectOne("eorEmployeeSqlMap.getI9DocumentsLIst", eorEmployeeId);	
+    return eorEmployeeI9Dto;
+    }
     public void setEntityManager(EntityManager entityManager) {
 	this.entityManager = entityManager;
     }

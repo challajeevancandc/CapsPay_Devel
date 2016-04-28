@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 	            'CapsPay.model.client.ClientTKCombo',
 	            'CapsPay.model.eor.EorEmployeeDirectDeposit',
 	            'CapsPay.model.eor.GarnishmentType',
+	            'CapsPay.model.eor.EorEmployeeI9',
 	            'CapsPay.model.eor.EorEmployeeGarnishment',
 	            'CapsPay.model.eor.EorEmployeeMinorTrustFund',
 	            'CapsPay.model.eor.MinorTrustFund',
@@ -393,6 +394,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'eorEmployeeController/getEorEmployeeDeductionByEorEmployeeId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		
+		eorEmployeeI9ListTab : {
+			model : 'CapsPay.model.eor.EorEmployeeI9',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEmployeeI9List',
 				reader : {
 					type : 'json',
 					rootProperty : ''

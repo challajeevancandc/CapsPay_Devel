@@ -26,6 +26,7 @@ public class EorEmployeeI9Dto implements Serializable {
 	private Date updateDatetime;	
 	private Date createDatetime;	
 	private Integer updateUser;
+	private String userId;
 	
 	public Long getEorEmployeeI9Id() {
 		return eorEmployeeI9Id;
@@ -140,6 +141,12 @@ public class EorEmployeeI9Dto implements Serializable {
 	}
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}	
 
 }
