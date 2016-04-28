@@ -8,6 +8,7 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -86,6 +87,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
 			ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
+		}
+		
+		ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
+		System.out.println("Number in tax list: " + l.size());
+		
+		Iterator<TaxItem> iter = l.iterator();
+		
+		while(iter.hasNext())
+		{
+			TaxItem tx = (TaxItem) iter.next();
+			System.out.println(tx.getUniqueTaxID());
 		}
 		
 		// Finally add resident location to handle resident working in other states
@@ -183,16 +195,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					isWorkInResidentialState = stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2));
 				}
 				
-				ste.setStateParameters(stateGrossDto.getStateCode() + TAX_CODE_SIT,
+				ste.setStateParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()), // is Exempt
 						StateRounding.DEFAULTROUNDING, // Rounding option
 						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),  // Additional State Withholding 
-						Money.zero(),  // YTD
+						getYtdStateTaxable(gtnData, stateGrossDto.getStateCode() + TAX_CODE_SIT),  // YTD
 						Money.zero(),  // Most Recent Withholding
 						hasStateNonResCertificate(gtnData, gtnData.getResLocationCode().substring(0, 2))); //Has Non Res Certificate
 				
-				ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
 				
 				// Load state miscellaneous parameter
@@ -203,7 +215,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 			
 			if (!isWorkInResidentialState) {
-				ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, 
+				ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + DEFAULT_TAX_CODE, 
 						true,  // is Resident
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, gtnData.getResLocationCode().substring(0, 2)),  // is Exempt
 						StateRounding.DEFAULTROUNDING,  // Rounding option
@@ -212,7 +224,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(), // Most Recent Withholding
 						hasStateNonResCertificate(gtnData, gtnData.getResLocationCode().substring(0, 2))); //Has Non Res Certificate
 				
-				ste.setCalculationMethod(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+				ste.setCalculationMethod(gtnData.getResLocationCode().substring(0, 2) + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, WageType.REGULAR, new Hours(0.00), new Money(0.00), Money.zero(), Money.zero(), Money.zero());
 				
 				loadStateMiscellaneousParams(ste, gtnData, gtnData.getResLocationCode().substring(0, 2));
@@ -231,16 +243,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					isWorkInResidentialState = stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2));
 				}
 				
-				ste.setStateParameters(stateGrossDto.getStateCode() + TAX_CODE_SIT,
+				ste.setStateParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()), // is Exempt
 						StateRounding.DEFAULTROUNDING, // Rounding option
 						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),  // Additional State Withholding 
-						Money.zero(),  // YTD
+						getYtdStateTaxable(gtnData, stateGrossDto.getStateCode() + TAX_CODE_SIT),  // YTD
 						Money.zero(),  // Most Recent Withholding
 						hasStateNonResCertificate(gtnData, gtnData.getResLocationCode().substring(0, 2))); //Has Non Res Certificate
 				
-				ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
+				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 				
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.SUPPLEMENTAL, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
 				
@@ -281,7 +293,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			for (GtnStateW4Dto stateParam : stateParmsList) {
 				logger.info("Loaded miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
-				ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
+				try {
+					ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
+				} catch (Exception e) {
+					// No need to report. as it is vary rare case 
+				}
 			}
 		}
 		
@@ -291,9 +307,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private void loadSutaTaxesWages(STEPayrollCalculator ste, GtnGrossData gtnData, GtnStateGrossDataDetails stateGrossDto, final boolean isSupplementalPay) throws STEException {
 		
 		if (isSupplementalPay) {
-			ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
+			ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 		} else {
-			ste.setCalculationMethod(stateGrossDto.getStateCode() + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);	
+			ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);	
 		}
 		
 		GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateGrossDto.getStateCode() + "-000-0000-ER_SUTA-000");
@@ -302,7 +318,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (ytdStateGrossDto != null) {
 			ytdStateGross = ytdStateGrossDto.getCalculatedOn();
 		}
-		ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.SUTA_GROSS_WAGES, getHours(stateGrossDto.getStateHours()), getMoney(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), getMoney(ytdStateGross));
+		ste.setWages(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(stateGrossDto.getStateHours()), getMoney(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), getMoney(ytdStateGross));
 
 		String sutaState = stateGrossDto.getStateCode();
 		if (gtnData.getIsForceSuiOnRes() == 0 && gtnData.getIsSuiResState() == 0 && gtnData.getIsSpecifySuiState() == 0) {
@@ -461,8 +477,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
 					}
 					
-					ste.setFLI(stateCode + DEFAULT_TAX_CODE, 
+					ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
 							getMoney(ytdStateTaxAmount), 
+							new Money(0.00),
 							null, 
 							null, 
 							gtnData.getIsExemptSdi() == 1);	
@@ -605,7 +622,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		return Money.zero();
 	}
 	
-	private Money getYtdTaxable(GtnGrossData gtnData, final String locationCode) {
+	private Money getYtdStateTaxable(GtnGrossData gtnData, final String locationCode) {
 		GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(locationCode);
 		if (ytdStateGrossDto != null) {
 			BigDecimal ytdStateGross = ytdStateGrossDto.getTaxable();
