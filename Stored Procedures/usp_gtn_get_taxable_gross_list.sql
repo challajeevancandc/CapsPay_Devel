@@ -199,8 +199,8 @@ AS
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Pr_Tax_States st ON (COALESCE(tch.resident_geocode, '') > ''
-                                                       AND SUBSTRING(tch.resident_geocode, 1, 2) = St.state_num)
+          LEFT OUTER JOIN Capspay.Pr_Tax_States st ON (COALESCE(tcg.geocode, '') > ''
+                                                       AND SUBSTRING(tcg.geocode, 1, 2) = St.state_num)
           LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp corp_fed ON emp.eor_loan_out_corp_id = Corp_fed.eor_loan_out_corp_id
                                                                    AND Corp_fed.is_deleted = 0
                                                                    AND emp_type.employee_type = 'CORP'
