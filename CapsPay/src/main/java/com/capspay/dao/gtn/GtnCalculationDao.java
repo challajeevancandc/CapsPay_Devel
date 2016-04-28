@@ -6,6 +6,7 @@ import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnFcrData;
+import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
@@ -39,4 +40,6 @@ public interface GtnCalculationDao {
 	void updateEorEmployeePermanentAddress(EorEmployeePermanentAddressDto employeePermanentAddressDto);
 	
 	void saveOrUpdateEorTaxes(EorTax eorTax);
+	
+	List<GtnFederalWhCertificateDto> getFedW4Info(Integer eorEmployeeId, String effectiveDate, String effectiveAddressDate);
 }

@@ -22,6 +22,8 @@ public interface GtnCalculationService {
 
 	void loadEorEmployeeCurrentPeriodList(GtnGrossData gtnData);
 
-	void loadStateW4Info(GtnGrossData gtnData, String stateCode);
+	void loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling);
+
+	void loadStateW4Info(GtnGrossData gtnData, String stateCode, String state);
 
 }

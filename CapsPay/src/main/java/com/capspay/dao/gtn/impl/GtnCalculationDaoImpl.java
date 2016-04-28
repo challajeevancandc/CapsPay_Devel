@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.GtnFcrData;
+import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
@@ -148,6 +149,17 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	public List<GtnFederalWhCertificateDto> getFedW4Info(final Integer eorEmployeeId, final String effectiveDate, final String effectiveAddressDate) {
+		logger.info("GtnCalculationDaoImpl -> getFedW4Info");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("effectiveDate", effectiveDate);
+		params.put("effectiveAddressDate", effectiveAddressDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getFedW4Info", params);
+	}
+
+	
+	@Override
 	public void updateEorEmployeePermanentAddress(EorEmployeePermanentAddressDto employeePermanentAddressDto) {
 		logger.info("GtnCalculationDaoImpl -> updateEorEmployeePermanentAddress");
 		sessionTemplate.update("gtnCalculationSqlMap.updateEorEmployeePermanentAddress", employeePermanentAddressDto);
@@ -163,5 +175,4 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
 }

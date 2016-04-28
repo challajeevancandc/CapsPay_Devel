@@ -222,7 +222,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		// Process GTN service
 		
-		//eorTaxService.processEmployees(invoiceGroupId, payDate);  <---------------- uncomment and test - it is required
+		eorTaxService.processEmployees(invoiceGroupId, payDate);  
 		
 		// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
 		

@@ -12,9 +12,11 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +29,7 @@ import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnStateW4Dto;
@@ -91,109 +94,119 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 		}
 		
 		gtnData.setResStateCode("99");
+		gtnData.setResState("XX");
+		gtnData.setResLocationCode("99-999-999999"); 
+		gtnData.setEorEmployeeAddressMailingId(null);
+		gtnData.setEorEmployeeAddressResidentId(null);
+		
 		List<GtnAddressDto> addressList = gtnCalculationDao.getEmployeeAddress(eorEmployeeId, originalPayDate);
 		
+		boolean permanentAddressFound = false;
+		boolean mailingAddressFound = false;
+		GtnAddressDto addressDto = null;
 		if (addressList != null && !addressList.isEmpty()) {
 			
-			for (GtnAddressDto addressDto : addressList) {
-				
-				if (addressDto != null) {
+			for (int i = 0; i < addressList.size(); i++) {
+				addressDto = addressList.get(i);
+				if (addressDto.getAddressType().equalsIgnoreCase("P") && !permanentAddressFound) {
+					gtnData.setResAddress1(addressDto.getAddress1());
+					gtnData.setResCity(addressDto.getCity());
+					gtnData.setResState(addressDto.getState());
+					gtnData.setResCountry(addressDto.getCountry());
+					gtnData.setResLocationCode(addressDto.getAddressGeocode());
+					gtnData.setResMunicipalityCode(addressDto.getAddressMunicipalitycode());
+					gtnData.setResSchoolDistrictCode(addressDto.getAddressSchoolDistrictcode());
+					gtnData.setResTransitDistrictCode(addressDto.getAddressTransitDistrictcode());
+					gtnData.setResZip(addressDto.getZip());
 					
-					if (addressDto.getAddressType().equalsIgnoreCase("P")) {
-						gtnData.setResAddress1(addressDto.getAddress1());
-						gtnData.setResCity(addressDto.getCity());
-						gtnData.setResState(addressDto.getState());
-						gtnData.setResCountry(addressDto.getCountry());
-						gtnData.setResLocationCode(addressDto.getAddressGeocode());
-						gtnData.setResMunicipalityCode(addressDto.getAddressMunicipalitycode());
-						gtnData.setResSchoolDistrictCode(addressDto.getAddressSchoolDistrictcode());
-						gtnData.setResTransitDistrictCode(addressDto.getAddressTransitDistrictcode());
-						gtnData.setResZip(addressDto.getZip());
+					permanentAddressFound = true;
+					
+					if (addressDto.getCountry().equals("US")) {
+						//checkEmployeeAddressSpecialSTECodes
+						boolean employeeAddressUpdateRequired = false;
 						
-						if (addressDto.getCountry().equals("US")) {
-							//checkEmployeeAddressSpecialSTECodes
-							boolean employeeAddressUpdateRequired = false;
+						if (gtnData.getResLocationCode() != null && !gtnData.getResLocationCode().equals(ApplicationConstants.EMPTY_SPACE) && !gtnData.getResLocationCode().equals(DEFAULT_LOC_CODE)) {
 							
-							if (gtnData.getResLocationCode() != null && !gtnData.getResLocationCode().equals(ApplicationConstants.EMPTY_SPACE) && !gtnData.getResLocationCode().equals(DEFAULT_LOC_CODE)) {
+							if (gtnData.getResLocationCode().substring(0,2).equals("39") && gtnData.getResSchoolDistrictCode() == null) { // <-- Ohio
+								employeeAddressUpdateRequired = true;
 								
-								if (gtnData.getResLocationCode().substring(0,2).equals("39") && gtnData.getResSchoolDistrictCode() == null) { // <-- Ohio
-									employeeAddressUpdateRequired = true;
-									
-								} else if (gtnData.getResLocationCode().substring(0,2).equals("41") && gtnData.getResTransitDistrictCode() == null) { // <-- Oregon
-									employeeAddressUpdateRequired = true;
-									
-								} else if (gtnData.getResLocationCode().substring(0,2).equals("42") && (gtnData.getResSchoolDistrictCode() == null || gtnData.getResMunicipalityCode() == null)) { // <-- Pennsylvania
-									employeeAddressUpdateRequired = true;
-									
-								} else {
-									employeeAddressUpdateRequired = false;
-								}
+							} else if (gtnData.getResLocationCode().substring(0,2).equals("41") && gtnData.getResTransitDistrictCode() == null) { // <-- Oregon
+								employeeAddressUpdateRequired = true;
+								
+							} else if (gtnData.getResLocationCode().substring(0,2).equals("42") && (gtnData.getResSchoolDistrictCode() == null || gtnData.getResMunicipalityCode() == null)) { // <-- Pennsylvania
+								employeeAddressUpdateRequired = true;
+								
+							} else {
+								employeeAddressUpdateRequired = false;
 							}
+						}
+						
+						if (employeeAddressUpdateRequired) {
+							// TODO :  verify Code
+							AddressVerificationData avd = new AddressVerificationData();
 							
-							if (employeeAddressUpdateRequired) {
-								// TODO :  verify Code
-								AddressVerificationData avd = new AddressVerificationData();
+							EorEmployeePermanentAddressDto employeePermanentAddressDto = new EorEmployeePermanentAddressDto();
+							AddressVerificationData address = new AddressVerificationData();
+							avd.setOriginalAddress1(gtnData.getResAddress1());
+							avd.setOriginalCity(gtnData.getResCity());
+							avd.setOriginalState(gtnData.getResState());
+							avd.setOriginalZip(gtnData.getResZip());
+							avd.setCountry("US");
+							
+							address = addressVerificationService.geoCodeAddress(avd);
+							
+							if (avd.getAddressPrecision() > 5) {
 								
-								EorEmployeePermanentAddressDto employeePermanentAddressDto = new EorEmployeePermanentAddressDto();
-								AddressVerificationData address = new AddressVerificationData();
-								avd.setOriginalAddress1(gtnData.getResAddress1());
-								avd.setOriginalCity(gtnData.getResCity());
-								avd.setOriginalState(gtnData.getResState());
-								avd.setOriginalZip(gtnData.getResZip());
-								avd.setCountry("US");
+								gtnData.setResLocationCode(employeePermanentAddressDto.getpAddressGeocode());
 								
-								address = addressVerificationService.geoCodeAddress(avd);
+								employeePermanentAddressDto.setpAddressLine1(address.getOriginalAddress1());
+								employeePermanentAddressDto.setpCity(address.getOriginalCity());
+								employeePermanentAddressDto.setpState(address.getOriginalState());
+								employeePermanentAddressDto.setpZip(address.getOriginalZip());
+								employeePermanentAddressDto.setpAddressGeocode(address.getAddressGeocode());
+								employeePermanentAddressDto.setpMunicipalityCode(address.getMunicipalityCode());
+								employeePermanentAddressDto.setpSchoolDistrictCode(address.getSchoolDistrictCode());
+								employeePermanentAddressDto.setpTransitDistrictCode(address.getTransitDistrictCode());
+								employeePermanentAddressDto.setpUpdateUser(gtnData.getUpdateUser());
 								
-								if (avd.getAddressPrecision() > 5) {
-									
-									gtnData.setResLocationCode(employeePermanentAddressDto.getpAddressGeocode());
-									
-									employeePermanentAddressDto.setpAddressLine1(address.getOriginalAddress1());
-									employeePermanentAddressDto.setpCity(address.getOriginalCity());
-									employeePermanentAddressDto.setpState(address.getOriginalState());
-									employeePermanentAddressDto.setpZip(address.getOriginalZip());
-									employeePermanentAddressDto.setpAddressGeocode(address.getAddressGeocode());
-									employeePermanentAddressDto.setpMunicipalityCode(address.getMunicipalityCode());
-									employeePermanentAddressDto.setpSchoolDistrictCode(address.getSchoolDistrictCode());
-									employeePermanentAddressDto.setpTransitDistrictCode(address.getTransitDistrictCode());
-									employeePermanentAddressDto.setpUpdateUser(gtnData.getUpdateUser());
-									
-									gtnCalculationDao.updateEorEmployeePermanentAddress(employeePermanentAddressDto);
-								}
+								gtnCalculationDao.updateEorEmployeePermanentAddress(employeePermanentAddressDto);
 							}
-							//END - checkEmployeeAddressSpecialSTECodes
-							
-						} else if (gtnData.getResLocationCode() != null && gtnData.getResLocationCode().length() > 2) {
+						}
+						
+						//END - checkEmployeeAddressSpecialSTECodes
+						
+						if (gtnData.getResLocationCode() != null && gtnData.getResLocationCode().length() > 2) {
 							gtnData.setResStateCode(addressDto.getAddressGeocode().substring(0,2));
 						} else {
 							gtnData.setResStateCode(ApplicationConstants.EMPTY_STRING);
 						}
-					} else if (addressDto.getAddressType().equalsIgnoreCase("M")) {
-						gtnData.setEorEmployeeAddressMailingId(addressDto.getEorEmployeeAddressId());
-					}
-					
-					if (gtnData.getResStateCode().equals(ApplicationConstants.EMPTY_SPACE) || gtnData.getResState().equals("XX")) {
-						
-						invoiceMessage.setInvoiceGroupId(gtnData.getInvoiceGroupId());
-						invoiceMessage.setSeverity(ApplicationConstants.ERROR);
-						invoiceMessage.setDeleted(0);
-						
-						if (!addressDto.getCountry().equals("US") && !gtnData.getEmployeeType().equalsIgnoreCase("CORP")) {
-							invoiceMessage.setMessageType("GTN-EORTAX");
-							invoiceMessage.setCreatedUser(gtnData.getUpdateUser());
-							invoiceMessage.setCreatedDatetime(new Date());
-							invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Non Corp Employees must have a valid US Address ");
-							invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-						} 
-						
-						if (gtnData.getResLocationCode().equals(DEFAULT_LOC_CODE)) {
-							invoiceMessage.setMessageType("GTN-EORTAX");
-							invoiceMessage.setCreatedUser(gtnData.getUpdateUser());
-							invoiceMessage.setCreatedDatetime(new Date());
-							invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Resident Location ");
-							invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-						}
-					}
+					} 
+				} else if (addressDto.getAddressType().equalsIgnoreCase("M") && !mailingAddressFound) {
+					mailingAddressFound = true;
+					gtnData.setEorEmployeeAddressMailingId(addressDto.getEorEmployeeAddressId());
+				}
+			}
+			
+			if (gtnData.getResStateCode().equals(ApplicationConstants.EMPTY_SPACE) || gtnData.getResState().equals("XX")) {
+				
+				invoiceMessage.setInvoiceGroupId(gtnData.getInvoiceGroupId());
+				invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+				invoiceMessage.setDeleted(0);
+				
+				if (addressDto != null && !addressDto.getCountry().equals("US") && !gtnData.getEmployeeType().equalsIgnoreCase("CORP")) {
+					invoiceMessage.setMessageType("GTN-EORTAX");
+					invoiceMessage.setCreatedUser(gtnData.getUpdateUser());
+					invoiceMessage.setCreatedDatetime(new Date());
+					invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Non Corp Employees must have a valid US Address ");
+					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+				} 
+				
+				if (gtnData.getResLocationCode().equals(DEFAULT_LOC_CODE)) {
+					invoiceMessage.setMessageType("GTN-EORTAX");
+					invoiceMessage.setCreatedUser(gtnData.getUpdateUser());
+					invoiceMessage.setCreatedDatetime(new Date());
+					invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Resident Location ");
+					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 				}
 			}
 		} else {
@@ -255,17 +268,50 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 	}
 	
 	@Override
-	public void loadStateW4Info(GtnGrossData gtnData, final String stateCode) {
+	public void loadStateW4Info(GtnGrossData gtnData, final String stateCode, final String state) {
 		if (stateHasSwt(stateCode)) {
 			List<GtnStateW4Dto> stateW4List = null;
 			
 			if (gtnData.getIsAdjustOrigFedStateW4() == 1) {
-				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), stateCode, gtnData.getOrigW4PayDate());
+				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getOrigW4PayDate());
 			} else {
-				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), stateCode, gtnData.getPayDate());
+				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getPayDate());
+			}
+			
+			for (GtnStateW4Dto gtnStateW4Dto : stateW4List) {
+				if (("EXEMPT".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName())
+						|| "NONRESCERTIFICATE".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName()))
+						&& "TRUE".equalsIgnoreCase(gtnStateW4Dto.getParmValue())) {
+					if ("NONRESCERTIFICATE".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName())
+							&& "TRUE".equalsIgnoreCase(gtnStateW4Dto.getParmValue())) {
+						gtnData.getStateNonResCertificate().put(gtnStateW4Dto.getStateNum(), true);
+					}
+					gtnData.getExemptW4Swt().put(gtnStateW4Dto.getStateNum(), true);
+				} else if ("LOCALEX".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName())
+						&& "TRUE".equalsIgnoreCase(gtnStateW4Dto.getParmValue())) {
+					gtnData.getExemptW4Local().put(gtnStateW4Dto.getStateNum(), true);
+				} else if ("LOCALEXER".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName())
+						&& "TRUE".equalsIgnoreCase(gtnStateW4Dto.getParmValue())) {
+					gtnData.getExemptW4LocalEr().put(gtnStateW4Dto.getStateNum(), true);
+				} else if ("ADDITIONALWITHHOLDING".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName())
+						&&  BigDecimal.ZERO.compareTo(getBigDecimalValue(gtnStateW4Dto.getParmValue())) != 0) {
+					gtnData.getAdditionalSwtWh().put(gtnStateW4Dto.getStateNum(), new BigDecimal(gtnStateW4Dto.getParmValue()));
+				}
 			}
 			
 			gtnData.getStateW4InfoList().put(stateCode, stateW4List);
+		}
+	}
+	
+	@Override
+	public void loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) {
+		List<GtnFederalWhCertificateDto> certificateList = null;
+		
+		if (gtnData.getIsAdjustOrigFedStateW4() == 1) {
+			// certificateList = gtnCalculationDao.getFedW4Info(gtnData.getEorEmployeeId(), gtnData.geteff, gtnData.getOrigW4PayDate());
+		} else {
+			String effectiveAddressDate = StringUtils.isNotBlank(gtnData.getOrigAddressPayDate()) ? gtnData.getOrigAddressPayDate() : gtnData.getPayDate();
+			certificateList = gtnCalculationDao.getFedW4Info(gtnData.getEorEmployeeId(), gtnData.getPayDate(), effectiveAddressDate);
 		}
 	}
 	
@@ -435,6 +481,17 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 			rc = false;
 		}
 		return rc;
+	}
+	
+	private BigDecimal getBigDecimalValue(String value) {
+		BigDecimal bdValue = BigDecimal.ZERO;
+		
+		try {
+			bdValue = new BigDecimal(value);
+		} catch (Exception e) {
+			// dont do anthing. it may never happen
+		}
+		return bdValue;	
 	}
 }
 
