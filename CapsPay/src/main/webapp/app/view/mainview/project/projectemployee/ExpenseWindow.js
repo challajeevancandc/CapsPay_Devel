@@ -201,6 +201,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				margin : '0 0 0 10',
 				width : '15%',
 				maxWidth : 100,
+				readOnly : true,
 				reference : 'txtAmount',
 				name : 'expenseTaxable'
 			} ]
