@@ -1139,6 +1139,13 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 	},
 	
+	onEnterKeyPressed : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			me.onLookupEmployeeBtnClick();
+		}
+	},
+	
     onLookupEmployeeBtnClick : function(btn){
 		//To Open the Employee search window
 		var me = this ;
@@ -1168,6 +1175,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					me.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
 					me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
 					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+					me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
 					lookupEmployeeSearchWindow.destroy();
 				}
 			}
