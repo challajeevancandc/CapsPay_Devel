@@ -85,7 +85,7 @@ public class GtnGrossData implements Serializable {
 	private String resCountry;
 	private String sutaStateCode;
 	private String sutaStateAbbrev;
-	
+	private String supplementalRateStateCode;
 	private int isNoBillFutaCr;
 	private int isForceSuiOnRes;
 	private int isSuiResState;
@@ -96,6 +96,11 @@ public class GtnGrossData implements Serializable {
 	private int payYearMonth;
 	private int isAdjustOrigGeocode;
 	private int isAdjustOrigFedStateW4;
+	private String workCity;
+	private String locationCode;
+	private BigDecimal ytdTaxableSupplemental;
+	private boolean supplemental;
+	private BigDecimal supplementalRate;
 
 	private Long timecardHeaderId;
 
@@ -122,6 +127,12 @@ public class GtnGrossData implements Serializable {
 	private int isCombineTaxesForEmployee;
 	private String taxDescription;
 	private String calculatedBy;
+	private String mtdTaxCode;
+	private String qtdTaxCode;
+	private String ytdTaxCode;
+	private BigDecimal mtdCalculatedOn;
+	private BigDecimal qtdCalculatedOn;
+	private BigDecimal ytdCalculatedOn;
 	
 	private BigDecimal taxPercentage = BigDecimal.ZERO;
 	private BigDecimal taxSubjectWages = BigDecimal.ZERO;
@@ -1871,6 +1882,102 @@ public class GtnGrossData implements Serializable {
 
 	public void setStateNonResCertificate(Map<String, Boolean> stateNonResCertificate) {
 		this.stateNonResCertificate = stateNonResCertificate;
+	}
+
+	public String getWorkCity() {
+		return workCity;
+	}
+
+	public void setWorkCity(String workCity) {
+		this.workCity = workCity;
+	}
+
+	public String getLocationCode() {
+		return locationCode;
+	}
+
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
+	}
+
+	public BigDecimal getMtdCalculatedOn() {
+		return mtdCalculatedOn;
+	}
+
+	public void setMtdCalculatedOn(BigDecimal mtdCalculatedOn) {
+		this.mtdCalculatedOn = mtdCalculatedOn;
+	}
+
+	public String getMtdTaxCode() {
+		return mtdTaxCode;
+	}
+
+	public void setMtdTaxCode(String mtdTaxCode) {
+		this.mtdTaxCode = mtdTaxCode;
+	}
+
+	public String getQtdTaxCode() {
+		return qtdTaxCode;
+	}
+
+	public void setQtdTaxCode(String qtdTaxCode) {
+		this.qtdTaxCode = qtdTaxCode;
+	}
+
+	public String getYtdTaxCode() {
+		return ytdTaxCode;
+	}
+
+	public void setYtdTaxCode(String ytdTaxCode) {
+		this.ytdTaxCode = ytdTaxCode;
+	}
+
+	public BigDecimal getQtdCalculatedOn() {
+		return qtdCalculatedOn;
+	}
+
+	public void setQtdCalculatedOn(BigDecimal qtdCalculatedOn) {
+		this.qtdCalculatedOn = qtdCalculatedOn;
+	}
+
+	public BigDecimal getYtdCalculatedOn() {
+		return ytdCalculatedOn;
+	}
+
+	public void setYtdCalculatedOn(BigDecimal ytdCalculatedOn) {
+		this.ytdCalculatedOn = ytdCalculatedOn;
+	}
+
+	public BigDecimal getYtdTaxableSupplemental() {
+		return ytdTaxableSupplemental;
+	}
+
+	public void setYtdTaxableSupplemental(BigDecimal ytdTaxableSupplemental) {
+		this.ytdTaxableSupplemental = ytdTaxableSupplemental;
+	}
+
+	public boolean isSupplemental() {
+		return supplemental;
+	}
+
+	public void setSupplemental(boolean supplemental) {
+		this.supplemental = supplemental;
+	}
+
+	public String getSupplementalRateStateCode() {
+		return supplementalRateStateCode;
+	}
+
+	public void setSupplementalRateStateCode(String supplementalRateStateCode) {
+		this.supplementalRateStateCode = supplementalRateStateCode;
+	}
+
+	public BigDecimal getSupplementalRate() {
+		return supplementalRate;
+	}
+
+	public void setSupplementalRate(BigDecimal supplementalRate) {
+		this.supplementalRate = supplementalRate;
 	}
 
 }
