@@ -15,7 +15,7 @@ public class GtnConstants {
 	public static final String TAX_CODE_FUTA_SUPP = "00-000-0000-ER_FUTA-SUP";
 	public static final String TAX_CODE_FICA = "00-000-0000-FICA-000";
 	
-	public static final String TAX_CODE_SIT = "000-0000-SIT-000";
+	public static final String TAX_CODE_SIT = "-000-0000-SIT-000";
 	public static final String CORP_EMPLOYEE = "CORP";
 	public static final String EOR = "EOR";
 	public static final String TAX_SIT_CORP_END = "SIT-CORP";
