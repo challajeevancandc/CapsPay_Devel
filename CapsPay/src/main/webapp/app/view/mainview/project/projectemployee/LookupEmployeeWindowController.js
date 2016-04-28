@@ -49,6 +49,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
 						me.parentViewController.lookupReference('txtLastName').setValue(selectedRecord.get('lastName'));
 						me.parentViewController.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
 						me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+						me.parentViewController.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
 						me.getView().destroy();
 					}
 				}
