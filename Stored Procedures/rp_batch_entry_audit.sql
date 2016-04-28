@@ -374,6 +374,356 @@ AS
                                                  AND Pp.payment_type = 'D'
                                                  AND Pp.is_deleted = 0;
 
+      SELECT gl.*
+      INTO   #tmp_gross_lines
+      FROM   (SELECT          
+                              tch.timecard_header_id,
+                              tcd.timecard_day_id,
+                              tcg.timecard_gross_id,
+                              NULL AS Timecard_Expense_Id,
+                              NULL AS Timecard_Other_Pay_Id,
+                              isnull(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id,
+                              tch.eor_employee_id,
+                              un_cont.contract_id,
+                              un_cont.union_local_id,
+                              un.union_id,
+                              tch.hire_location_id,
+                              isnull(tcg.voucher_number, tch.voucher_number) AS Voucher_Number,
+                              loc.location_id,
+                              proj_loc.project_location_id,
+                              COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_Prod_Job_Num_Id,
+                              occ.occupation_id,
+                              sched_occ.schedule_occupation_id,
+                              --tcg.work_status,
+                              sched_occ.occ_code,
+                              sched_occ.[description] AS occ_desc,
+                              COALESCE(tcg.pay_rate, tcd.pay_rate, tch.pay_rate) AS pay_rate,
+                              COALESCE(tcg.hourly_pay_rate, tcd.hourly_pay_rate, tch.hourly_pay_rate) AS Hourly_Pay_Rate,
+                              COALESCE(tcg.hourly_ot_rate, tcd.hourly_ot_rate, tch.hourly_ot_rate) AS Hourly_Ot_Rate,
+                              --tcd.g_guarantee_hours,
+                              isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
+                              isnull(tcg.work_end_date, tcd.g_date) AS Work_End_Date,
+                              --tcd.g_grid_index,
+                              tch.rate_units,
+                              --ISNULL(tcg.work_day_num, tcd.g_work_day_num) AS Work_Day_Num,
+                              tcg.work_state,
+                              tcg.tk1_val,
+                              tcg.tk2_val,
+                              tcg.tk3_val,
+                              tcg.tk4_val,
+                              tcg.tk5_val,
+                              tcg.tk6_val,
+                              tcg.tk7_val,
+                              tcg.tk8_val,
+                              tcg.tk9_val,
+                              tcg.tk10_val,
+                              tcg.pay_type_code AS Pay_Type_Code,
+                              tcg.pay_type,
+                              tcg.g_calc_pay_rate AS calc_rate,
+                              tcg.g_mult AS multiplier,
+                              tcg.g_hours AS pay_units,
+                              tcg.g_gross AS pay_amount,
+                              tcg.actual_work_hours,
+                              tcg.g_pension_hours AS pension_hours,
+                              tcg.hourly_scale_rate,
+                              tcg.benefit_hourly_scale_rate,
+                              tcg.sort_order,
+                              tcg.pay_type_id,
+                              tcg.is_multiple,
+                              tcg.is_usage,
+                              tcg.is_other_pay,
+                              tcg.scale,
+                              tcg.is_vacationable AS is_vacation,
+                              tcg.is_holidayable AS is_holiday,
+                              tcg.is_misc,
+                              tcg.is_expense,
+                              tcg.is_taxable,
+                              tcg.is_compable,
+                              tcg.is_pensionable AS is_fringeable,
+                              tcg.is_commissionable,
+                              tcg.is_feesable,
+                              tcg.rev_mask,
+                              tcg.exp_mask,
+                              --tcg.work_zone,
+                              --tcg.is_on_prod,
+                              tcg.job_gl,
+                              tcg.proj_gl,
+                              tcg.work_div,
+                              tcg.work_dept,
+                              tcg.rev_mask_corp,
+                              tcg.exp_mask_corp,
+                              tcg.is_supplemental_pay,
+                              tcg.geocode,
+                              tcg.is_override_pay_amount,
+                              tcg.is_deleted,
+                              tcg.update_count,
+                              tcg.updated_on,
+                              tcg.updated_by,
+                              tcg.is_hide_rate,
+                              tcg.is_override_sick_time_hours,
+                              tcg.sick_time_hours
+              FROM            Capspay.Tc_Timecard_Header tch
+              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                             AND tcd.is_deleted = 0
+              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                               AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                               AND tcg.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+                                                                          AND sched_occ.is_deleted = 0
+              INNER JOIN      (SELECT MAX(occupation_id) AS occupation_id,
+                                      schedule_occupation_id,
+                                      project_employee_id
+                               FROM   Capspay.Em_Occupation
+                               WHERE  is_deleted = 0
+                               GROUP  BY
+                                schedule_occupation_id,
+                                project_employee_id) AS occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id
+                                                               AND occ.project_employee_id = isnull(tcg.project_employee_id, tch.project_employee_id)
+              INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                           AND sched.is_deleted = 0
+              INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id)
+              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
+                                                         AND loc.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                                   AND un_cont.is_deleted = 0
+              INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+                                                           AND un.is_deleted = 0
+              INNER JOIN      #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
+              WHERE           tch.is_deleted = 0
+              --Expenses
+              UNION ALL
+              SELECT          
+                              tch.timecard_header_id,
+                              NULL AS timecard_day_id,
+                              NULL AS timecard_gross_id,
+                              tce.timecard_expense_id AS Timecard_Expense_Id,
+                              NULL AS Timecard_Other_Pay_Id,
+                              tch.project_employee_id AS Project_Employee_Id,
+                              tch.eor_employee_id,
+                              un_cont.contract_id,
+                              un_cont.union_local_id,
+                              un.union_id,
+                              tch.hire_location_id,
+                              tch.voucher_number AS Voucher_Number,
+                              loc.location_id,
+                              proj_loc.project_location_id,
+                              COALESCE(tce.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_Prod_Job_Num_Id,
+                              occ.occupation_id,
+                              sched_occ.schedule_occupation_id,
+                              --NULL AS work_status,
+                              sched_occ.occ_code,
+                              sched_occ.[description] AS occ_desc,
+                              tce.expense_rate AS pay_rate,
+                              tch.hourly_pay_rate AS Hourly_Pay_Rate,
+                              tch.hourly_ot_rate AS Hourly_Ot_Rate,
+                              --0 AS g_guarantee_hours,
+                              tce.expense_date AS Work_Start_Date,
+                              tce.expense_date AS Work_End_Date,
+                              --99 AS g_grid_index,
+                              tch.rate_units,
+                              --99 AS Work_Day_Num,
+                              loc.loc_state AS work_state,
+                              tce.tk1_val,
+                              tce.tk2_val,
+                              tce.tk3_val,
+                              tce.tk4_val,
+                              tce.tk5_val,
+                              tce.tk6_val,
+                              tce.tk7_val,
+                              tce.tk8_val,
+                              tce.tk9_val,
+                              tce.tk10_val,
+                              exp_def.expense_code AS Pay_Type_Code,
+                              exp_def.am_pay_code AS Pay_type,
+                              tce.expense_rate AS calc_rate,
+                              100 AS multiplier,
+                              tce.expense_quantity AS pay_units,
+                              tce.expense_amount AS pay_amount,
+                              0 AS actual_work_hours,
+                              iif(tce.is_fringeable = 1, iif(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0) AS pension_hours,
+                              0 AS hourly_scale_rate,
+                              0 AS benefit_hourly_scale_rate,
+                              tce.sort_order AS sort_order,
+                              tce.expense_definition_id,
+                              tce.is_multiple AS is_multiple,
+                              tce.is_usage AS is_usage,
+                              0 AS is_other_pay,
+                              scale AS scale,
+                              tce.is_vacation AS is_vacation,
+                              tce.is_holiday AS is_holiday,
+                              tce.is_misc AS is_misc,
+                              tce.is_expense AS is_expense,
+                              tce.is_taxable,
+                              tce.is_compable AS is_compable,
+                              tce.is_fringeable AS is_fringeable,
+                              tce.is_commissionable AS is_commissionable,
+                              tce.is_feesable AS is_feesable,
+                              tce.rev_mask AS rev_mask,
+                              tce.exp_mask AS exp_mask,
+                              --NULL AS work_zone,
+                              --0 AS is_on_prod,
+                              NULL AS job_gl,
+                              NULL AS proj_gl,
+                              NULL AS work_div,
+                              NULL AS work_dept,
+                              rev_mask_corp AS rev_mask_corp,
+                              exp_mask_corp AS exp_mask_corp,
+                              is_supplemental_pay AS is_supplemental_pay,
+                              loc.geocode,
+                              0 AS is_override_pay_amount,
+                              tce.is_deleted,
+                              tce.update_count,
+                              tce.updated_on,
+                              tce.updated_by,
+                              0 AS is_hide_rate,
+                              0 AS is_override_sick_time_hours,
+                              0 AS sick_time_hours
+              FROM            Capspay.Tc_Timecard_Header tch
+              INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                                                        AND tce.is_deleted = 0
+              INNER JOIN      (SELECT MAX(occupation_id) AS occupation_id,
+                                      schedule_occupation_id,
+                                      project_employee_id
+                               FROM   Capspay.Em_Occupation
+                               WHERE  is_deleted = 0
+                               GROUP  BY
+                                schedule_occupation_id,
+                                project_employee_id) AS occ ON occ.occupation_id = tch.occupation_id
+              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+                                                                          AND sched_occ.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                           AND sched.is_deleted = 0
+              INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
+              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
+                                                         AND loc.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                                   AND un_cont.is_deleted = 0
+              INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+                                                           AND un.is_deleted = 0
+              INNER JOIN      Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
+                                                                       AND exp_def.is_deleted = 0
+              INNER JOIN      #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
+              WHERE           tch.is_deleted = 0
+                              AND isnull(tch.timecard_type_id, 0) != 5
+              --Other Pay
+              UNION ALL
+              SELECT          
+                              tch.timecard_header_id,
+                              NULL AS timecard_day_id,
+                              NULL AS timecard_gross_id,
+                              NULL AS Timecard_Expense_Id,
+                              tco.timecard_other_pay_id AS Timecard_Other_Pay_Id,
+                              tch.project_employee_id AS Project_Employee_Id,
+                              tch.eor_employee_id,
+                              un_cont.contract_id,
+                              un_cont.union_local_id,
+                              un.union_id,
+                              tch.hire_location_id,
+                              tch.voucher_number AS Voucher_Number,
+                              loc.location_id,
+                              proj_loc.project_location_id,
+                              tch.client_prod_job_num_id AS Client_Prod_Job_Num_Id,
+                              occ.occupation_id,
+                              sched_occ.schedule_occupation_id,
+                              --NULL AS work_status,
+                              sched_occ.occ_code,
+                              sched_occ.[description] AS occ_desc,
+                              tco.other_pay_rate AS pay_rate,
+                              tch.hourly_pay_rate AS Hourly_Pay_Rate,
+                              tch.hourly_ot_rate AS Hourly_Ot_Rate,
+                              --0 AS g_guarantee_hours,
+                              tco.other_pay_date AS Work_Start_Date,
+                              tco.other_pay_date AS Work_End_Date,
+                              --NULL AS g_grid_index,
+                              tch.rate_units,
+                              --NULL AS Work_Day_Num,
+                              loc.loc_state AS work_state,
+                              tco.tk1_val,
+                              tco.tk2_val,
+                              tco.tk3_val,
+                              tco.tk4_val,
+                              tco.tk5_val,
+                              tco.tk6_val,
+                              tco.tk7_val,
+                              tco.tk8_val,
+                              tco.tk9_val,
+                              tco.tk10_val,
+                              other_pay_def.other_pay_code AS Pay_Type_Code,
+                              other_pay_def.am_pay_code AS Pay_type,
+                              tco.other_pay_rate AS calc_rate,
+                              100 AS multiplier,
+                              tco.other_pay_quantity AS pay_units,
+                              tco.other_pay_total_gross AS pay_amount,
+                              0 AS actual_work_hours,
+                              iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS pension_hours,
+                              0 AS hourly_scale_rate,
+                              0 AS benefit_hourly_scale_rate,
+                              sort_order AS sort_order,
+                              tco.other_pay_definition_id,
+                              is_multiple AS is_multiple,
+                              is_usage AS is_usage,
+                              1 AS is_other_pay,
+                              scale AS scale,
+                              is_vacation is_vacation,
+                              is_holiday is_holiday,
+                              is_misc AS is_misc,
+                              is_expense AS is_expense,
+                              is_taxable AS is_taxable,
+                              is_compable AS is_compable,
+                              is_fringeable is_fringeable,
+                              is_commissionable AS is_commissionable,
+                              is_feesable AS is_feesable,
+                              rev_mask AS rev_mask,
+                              exp_mask AS exp_mask,
+                              --NULL AS work_zone,
+                              --1 AS is_on_prod,
+                              NULL AS job_gl,
+                              NULL AS proj_gl,
+                              NULL AS work_div,
+                              NULL AS work_dept,
+                              rev_mask_corp AS rev_mask_corp,
+                              exp_mask_corp AS exp_mask_corp,
+                              tco.is_supplemental_pay AS is_supplemental_pay,
+                              loc.geocode,
+                              0 AS is_override_pay_amount,
+                              tco.is_deleted,
+                              tco.update_count,
+                              tco.updated_on,
+                              tco.updated_by,
+                              0 AS is_hide_rate,
+                              0 AS is_override_sick_time_hours,
+                              0 AS sick_time_hours
+              FROM            Capspay.Tc_Timecard_Header tch
+              INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                                                          AND tco.is_deleted = 0
+              INNER JOIN      (SELECT MAX(occupation_id) AS occupation_id,
+                                      schedule_occupation_id,
+                                      project_employee_id
+                               FROM   Capspay.Em_Occupation
+                               WHERE  is_deleted = 0
+                               GROUP  BY
+                                schedule_occupation_id,
+                                project_employee_id) AS occ ON occ.occupation_id = tch.occupation_id
+              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+                                                                          AND sched_occ.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                           AND sched.is_deleted = 0
+              INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id
+              INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
+                                                         AND loc.is_deleted = 0
+              INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                                   AND un_cont.is_deleted = 0
+              INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+                                                           AND un.is_deleted = 0
+              INNER JOIN      Capspay.As_Other_Pay_Definition other_pay_def ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
+                                                                               AND other_pay_def.is_deleted = 0
+              INNER JOIN      #beakeys ON #beakeys.timecard_header_id = tch.timecard_header_id
+              WHERE           tch.is_deleted = 0
+                              AND isnull(tch.timecard_type_id, 0) != 5) gl
+
+      CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
+        ON #tmp_gross_lines(timecard_header_id)
+
       SELECT #beakeys.timecard_header_id,
              loc.loc_code AS expense_location
       INTO   #tch_expense_locations
@@ -406,8 +756,8 @@ AS
                       COALESCE(Sched_occ.[description], '') AS Occ_description,
                       isnull(Cpjn.prod_job_num, '') AS Prod_job_num,
                       isnull(Cpjn.[description], '') AS Prod_job_desc,
-                      Tcd.work_start_date AS Work_start_date,
-                      Tcd.work_end_date AS Work_end_date,
+                      Tcg.work_start_date AS Work_start_date,
+                      Tcg.work_end_date AS Work_end_date,
                       REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
                                                                            WHEN isnull(Tks.tk1_name, '') = '' THEN
                                                                              ''
@@ -475,38 +825,33 @@ AS
                       iif(@P_Report_Id IN (2, 3)
                           AND #beakeys.timecard_type = 'HRC', concat(pt.pay_type, ' - ', pt.[description]), concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])) AS payment_type,
                       SUM(iif(@P_Report_Id IN (2, 3)
-                              AND pt.is_show_hours = 1, 0, isnull(Tcg.g_hours, 0))) AS pay_units,
-                      Tcg.g_calc_pay_rate,
-                      SUM(isnull(Tcg.g_gross, 0)) AS Pay_amount,
+                              AND pt.is_show_hours = 1, 0, isnull(Tcg.pay_units, 0))) AS pay_units,
+                      Tcg.calc_rate,
+                      SUM(isnull(Tcg.pay_amount, 0)) AS Pay_amount,
                       SUM(CASE
                             WHEN is_suppress_pension = 1 THEN
                               0
                             ELSE
-                              isnull(Tcg.g_pension_hours, 0)
+                              isnull(Tcg.pension_hours, 0)
                           END) AS Pension_hours,
                       iif(@P_Report_Id IN (2, 3)
-                          AND #beakeys.timecard_type = 'HRC', 'H', Tch.rate_units) AS rate_units,
+                          AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units) AS rate_units,
                       tcg.is_hide_rate,
-                      SUM(iif(Pt.is_vacation = 1, isnull(Tcg.g_gross, 0), 0)) AS Vac_hol_paid,
+                      SUM(iif(Pt.is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid,
                       isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
                       0 AS Is_billable_deduction,
                       SUM(iif(@P_Report_Id IN (2, 3)
-                              AND pt.is_show_hours = 1, isnull(tcg.g_hours, 0), 0)) AS hour_units,
+                              AND pt.is_show_hours = 1, isnull(tcg.pay_units, 0), 0)) AS hour_units,
                       #beakeys.timecard_type
       FROM            #beakeys
-      INNER JOIN      Capspay.Tc_Timecard_Header Tch ON Tch.timecard_header_id = #beakeys.timecard_header_id
-                                                        AND Tch.is_deleted = 0
-      INNER JOIN      Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-                                                     AND Tcd.is_deleted = 0
-      INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                       AND Tcg.timecard_day_id = Tcd.timecard_day_id
-                                                       AND Tcg.is_deleted = 0
+      INNER JOIN      #tmp_gross_lines Tcg ON #beakeys.timecard_header_id = Tcg.timecard_header_id
+                                              AND Tcg.is_deleted = 0
       INNER JOIN      Capspay.Pr_Pay_Type Pt ON Tcg.pay_type_id = Pt.pay_type_id
                                                 AND Pt.is_deleted = 0
-      LEFT JOIN       Capspay.Su_Location Loc ON isnull(Tcd.location_id, Tch.location_id) = Loc.location_id
-      LEFT JOIN       Capspay.Ax_Union_Local Un ON isnull(Tcd.union_local_id, Tch.union_local_id) = Un.union_local_id
+      LEFT JOIN       Capspay.Su_Location Loc ON tcg.location_id = Loc.location_id
+      LEFT JOIN       Capspay.Ax_Union_Local Un ON tcg.union_local_id = Un.union_local_id
       LEFT JOIN       Capspay.Hg_Schedule_Occupation Sched_occ ON Tcg.schedule_occupation_id = Sched_occ.schedule_occupation_id
-      LEFT JOIN       Capspay.Hg_Contract Cont ON isnull(Tcd.contract_id, Tch.contract_id) = Cont.contract_id
+      LEFT JOIN       Capspay.Hg_Contract Cont ON tcg.contract_id = Cont.contract_id
       LEFT JOIN       Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
       LEFT JOIN       Capspay.Su_Tracking_Key_Set Tks ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id
       LEFT JOIN       (SELECT     #beakeys.timecard_header_id,
@@ -522,7 +867,7 @@ AS
                                   AND Fl.is_pay_to_employee = 0
                        GROUP      BY
                         #beakeys.timecard_header_id) Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
-      LEFT JOIN       Capspay.Cl_Client_Prod_Job_Num Cpjn ON isnull(tcd.client_prod_job_num_id, Tch.client_prod_job_num_id) = Cpjn.client_prod_job_num_id
+      LEFT JOIN       Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                              AND Cpjn.is_deleted = 0
       LEFT OUTER JOIN #tch_expense_locations tch_exp_loc ON tch_exp_loc.timecard_header_id = #beakeys.timecard_header_id
       WHERE           (@P_Cpjn_From IS NULL
@@ -547,8 +892,8 @@ AS
         COALESCE(Sched_occ.[description], ''),
         isnull(Cpjn.prod_job_num, ''),
         isnull(Cpjn.[description], ''),
-        Tcd.work_start_date,
-        Tcd.work_end_date,
+        Tcg.work_start_date,
+        Tcg.work_end_date,
         REPLACE((concat('<SPAN STYLE="white-space: pre">', CASE
                                                              WHEN isnull(Tks.tk1_name, '') = '' THEN
                                                                ''
@@ -615,9 +960,9 @@ AS
         isnull(Tcg.tk1_val, ''),
         iif(@P_Report_Id IN (2, 3)
             AND #beakeys.timecard_type = 'HRC', concat(pt.pay_type, ' - ', pt.[description]), concat(COALESCE(tcg.pay_type_code, pt.pay_type), ' - ', pt.[description])),
-        Tcg.g_calc_pay_rate,
+        Tcg.calc_rate,
         iif(@P_Report_Id IN (2, 3)
-            AND #beakeys.timecard_type = 'HRC', 'H', Tch.rate_units),
+            AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units),
         tcg.is_hide_rate,
         isnull(Hol.holiday_accrued, 0)
 
@@ -1099,11 +1444,8 @@ AS
                  #beakeys.pay_sheet_id,
                  #beakeys.as_of_date
       FROM       #beakeys
-      INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = #beakeys.timecard_header_id
-                                                AND tcd.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Gross tcg ON #beakeys.timecard_header_id = tcg.timecard_header_id
-                                                  AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                  AND tcg.is_deleted = 0
+      INNER JOIN #tmp_gross_lines tcg ON #beakeys.timecard_header_id = tcg.timecard_header_id
+                                         AND tcg.is_deleted = 0
       WHERE      #beakeys.is_corp = 0
 
       IF OBJECT_ID('tempdb..#tmp_ig_employee_state_w4') IS NOT NULL
@@ -1604,7 +1946,7 @@ AS
                  #beatx.pay_amount AS pay_amount,
                  #beatx.pension_hours AS pension_hours,
                  #beatx.rate_units AS rate_units,
-			  #beatx.is_hide_rate,
+                 #beatx.is_hide_rate,
                  #beatx.vac_hol_paid AS vac_hol_paid,
                  #beatx.holiday_accrued AS holiday_accrued,
                  #beatx.is_billable_deduction AS is_billable_deduction,
