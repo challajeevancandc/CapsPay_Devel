@@ -10,8 +10,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 	 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData' ],
 	xtype : 'eoremployee-i9',
 	// added property to get the grid object and form dynamically
-	gridReference : 'eoremployeei9Grid',
-	formReference : 'eoremployeei9Form',
+//	gridReference : 'eoremployeei9Grid',
+//	formReference : 'eoremployeei9Form',
 	bodyPadding : '10 10 20 10',
 	autoScroll : true,
 	// End
@@ -216,7 +216,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					items : [ {
 						xtype : 'displayfield',
 						fieldLabel : 'Updated Userid',
-						name : 'updateUser'
+						name : 'userId'
 					}, {
 						xtype : 'tbspacer',
 						width : 90

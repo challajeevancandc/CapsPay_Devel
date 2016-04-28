@@ -379,6 +379,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
 						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
 					}
+					me.loadEorEmployeeI9(eorEmployeeDataRecord.get('eorEmployeeId'));
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
@@ -400,6 +401,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	loadEorEmployeeDeductionTabList : function() {
 		var me = this;
 		var eorEmployeeDeductionStore = me.getStore('eorEmployeeDeductionListTab');
+		if (me.lookupReference('eorEmployeeId').getValue()) {
+			eorEmployeeDeductionStore.getProxy().setExtraParams({
+				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
+			});
+			eorEmployeeDeductionStore.load();
+		}
+	},
+	
+	loadEorEmployeeI9TabList : function() {
+		var me = this;
+		var eorEmployeeDeductionStore = me.getStore('eorEmployeeI9ListTab');
 		if (me.lookupReference('eorEmployeeId').getValue()) {
 			eorEmployeeDeductionStore.getProxy().setExtraParams({
 				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
@@ -2629,6 +2641,44 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.currentForm.loadRecord(selectedRecord);
 			me.lookupReference('deleteEorEmployeeMinorTrustFundNote').setDisabled(false);
 		}
+	},
+	loadEorEmployeeI9 : function(eorEmployeeId) {
+		var me = this;
+		var paramsObject = {
+			eorEmployeeId : eorEmployeeId
+		};
+		me.eorEmployeeI9AjaxRequest('eorEmployeeController/getEmployeeI9List', paramsObject);
+	},
+	
+	eorEmployeeI9AjaxRequest : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 120000, //120 seconds
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+					result.updateDatetime = Ext.util.Format.date(new Date(result.updateDatetime), Helper.getDefaultDateTimeFormat());
+					var eorEmployeeI9Record = Ext.create('CapsPay.model.eor.EorEmployeeI9',{});
+					Ext.apply(eorEmployeeI9Record.data, result);
+					me.lookupReference('eorEmployeeI9Form').loadRecord(eorEmployeeI9Record);
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	
 	loadEorEmployeeCorporation : function(eorEmployeeCorporationId) {

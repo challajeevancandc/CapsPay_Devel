@@ -25,6 +25,7 @@ import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
+import com.capspay.dto.eor.EorEmployeeI9Dto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
@@ -351,6 +352,18 @@ public class EorEmployeeController extends ErrorHandlingController {
 	try {
 	    EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(fein);
 	    return corporationDto;
+	} catch (Exception e) {
+	    throw e;
+	}
+    }
+    
+    @RequestMapping(value = "/eorEmployeeController/getEmployeeI9List", method = RequestMethod.GET)
+    @ResponseBody
+    public EorEmployeeI9Dto getEmployeeI9List(Integer eorEmployeeId) throws Exception {
+	logger.info("EorEmployeeController -> getEmployeeI9List");
+	try {
+		EorEmployeeI9Dto eorEmployeeI9Dto = eorEmployeeService.getEmployeeI9List(eorEmployeeId);
+	    return eorEmployeeI9Dto;
 	} catch (Exception e) {
 	    throw e;
 	}

@@ -3,6 +3,10 @@ Ext.define('CapsPay.model.eor.EorEmployeeI9', {
 	idProperty : 'eorEmployeeI9Id',
 	fields : [
 			{
+				name : 'eorEmployeeI9Id',
+				type  : 'int'
+			},
+			{
 				name : 'eorEmployeeId',
 				type  : 'int'
 			},
