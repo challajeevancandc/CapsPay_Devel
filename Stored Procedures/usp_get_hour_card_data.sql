@@ -70,7 +70,7 @@ AS
                       tcg.updated_on AS updateDatetime,
                       tcg.updated_by AS updateUser,
                       pt.is_supplemental_pay AS isSupplementalPay,
-                      tch.resident_geocode AS residentGeoCode,
+                      tcg.geocode AS residentGeoCode,
                       tcg.is_override_pay_amount AS isPayAmountOverride,
                       tcg.pay_type AS payType,
                       pt.[description] AS payTypeDescription,
