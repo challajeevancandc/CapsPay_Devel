@@ -54,10 +54,10 @@ AS
                           AND Tch.Timecard_header_id IS NOT NULL, Tch.Rate_units, iif(Proj_emp.Project_id = @P_Project_Id
                                                                                       AND Tch.Timecard_header_id IS NULL, Occ.Rate_units, '')) AS Rateunit,
                       iif(Proj_emp.Project_id = @P_Project_Id
-                          AND Tch.Timecard_header_id IS NOT NULL, Sched_occ.Occ_code, iif(Proj_emp.Project_id = @P_Project_Id
+                          AND Tch.Timecard_header_id IS NOT NULL, tc_sched_occ.Occ_code, iif(Proj_emp.Project_id = @P_Project_Id
                                                                                           AND Tch.Timecard_header_id IS NULL, Sched_occ.Occ_code, '')) AS Occupationcode,
                       iif(Proj_emp.Project_id = @P_Project_Id
-                          AND Tch.Timecard_header_id IS NOT NULL, Sched_occ.[description], iif(Proj_emp.Project_id = @P_Project_Id
+                          AND Tch.Timecard_header_id IS NOT NULL, tc_sched_occ.[description], iif(Proj_emp.Project_id = @P_Project_Id
                                                                                                AND Tch.Timecard_header_id IS NULL, Sched_occ.[description], '')) AS Jobtitle,
                       iif(Proj_emp.Project_id = @P_Project_Id
                           AND Tch.Timecard_header_id IS NOT NULL, Tch.Hourly_ot_rate, iif(Proj_emp.Project_id = @P_Project_Id
@@ -100,7 +100,7 @@ AS
                                                                  AND Sched.Is_deleted = 0
       LEFT OUTER JOIN Capspay.Pa_batch pb  ON Pb.Project_id = Proj_emp.Project_id
                                                            AND Pb.Is_deleted = 0
-      LEFT OUTER JOIN Capspay.Em_occupation occ  ON Occ.Project_employee_id = Proj_emp.Project_employee_id
+	 LEFT OUTER JOIN Capspay.Em_occupation occ  ON Occ.Project_employee_id = Proj_emp.Project_employee_id
                                                                  AND Occ.Is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_timecard_header Tch  ON Tch.Is_deleted = 0
                                                                       AND Occ.Occupation_id = Tch.Occupation_id
@@ -108,6 +108,10 @@ AS
                                                                       AND Proj_emp.Project_employee_id = Tch.Project_employee_id
       LEFT OUTER JOIN Capspay.Hg_schedule_occupation sched_occ  ON Sched_occ.Schedule_occupation_id = Occ.Schedule_occupation_id
                                                                                 AND Sched_occ.Is_deleted = 0
+      LEFT OUTER JOIN Capspay.Em_occupation tc_occ  ON tc_occ.Occupation_Id = tch.Occupation_Id
+                                                                 AND tc_occ.Is_deleted = 0
+      LEFT OUTER JOIN Capspay.Hg_schedule_occupation tc_sched_occ  ON tc_sched_occ.Schedule_occupation_id = tc_Occ.Schedule_occupation_id
+                                                                                AND tc_Sched_occ.Is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_eor_employee_master emp_m ON Emp_m.Eor_employee_master_id = Emp.Eor_employee_master_id AND Emp_m.Is_deleted=0
       LEFT JOIN       Capspay.Eo_eor_employee_address emp_addr WITH ( Nolock ) ON Emp_addr.Eor_employee_id = Emp.Eor_employee_id
                                                                                   AND Emp_addr.Addr_type = 'P'
