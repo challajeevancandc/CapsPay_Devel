@@ -12,7 +12,7 @@
 				t1.year AS year,
 				t1.effective_date AS effectiveDate,
 				t1.updated_on AS updateDatetime,
-				t1.is_include_other_state_sui_wages_in_ytd AS includeOtherStateSuiWagesInYtd,
+<!-- 				t1.is_include_other_state_sui_wages_in_ytd AS includeOtherStateSuiWagesInYtd, -->
 				t1.import_datetime AS importDateTime,
 				t1.import_file_name AS importFileName,
 				t1.is_deleted AS deleted,
