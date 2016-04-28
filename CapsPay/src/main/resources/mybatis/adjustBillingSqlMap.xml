@@ -15,43 +15,45 @@
 	
 		SELECT  ps.eor_employee_id AS eorEmployeeId,
 		        CONCAT(SUBSTRING(ps.ssn, 1, 3), '-', SUBSTRING(ps.ssn, 4, 2), '-',
-		               SUBSTRING(ps.ssn, 6, 4),'  ', ps.last_name, ', ', ps.first_name) AS employeeDescription
-		FROM    Capspay.vw_timecard_billing tcb
-		        LEFT JOIN Capspay.sys_security_user usr ON usr.security_user_id = tcb.updated_by
-		        INNER JOIN Capspay.tc_timecard_header tch ON tch.timecard_header_id = tcb.timecard_header_id
+		               SUBSTRING(ps.ssn, 6, 4), '  ', ps.last_name, ', ',
+		               ps.first_name) AS employeeDescription
+		FROM    Capspay.Vw_Timecard_Billing tcb
+		        LEFT JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = tcb.updated_by
+		        INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb.timecard_header_id
 		                                                     AND tch.is_deleted = 0
-		        INNER JOIN Capspay.ps_pay_sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+		        INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
 		                                              AND ps.is_deleted = 0
-		        INNER JOIN Capspay.pa_batch pb ON pb.batch_id = tch.batch_id
-		        INNER JOIN Capspay.cl_project proj ON proj.project_id = pb.project_id
-		        LEFT JOIN Capspay.cf_fee_type fee_type ON fee_type.fee_type_id = tcb.line_type_id
+		        INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+		        INNER JOIN Capspay.Cl_Project proj ON proj.project_id = pb.project_id
+		        LEFT JOIN Capspay.Cf_Fee_Type fee_type ON fee_type.fee_type_id = tcb.fee_type_id
 		                                                  AND tcb.line_type = 'F'
-		        LEFT JOIN Capspay.hg_schedule_occupation sched_occ ON sched_occ.schedule_occupation_id = tcb.schedule_occupation_id
+		        LEFT JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = tcb.schedule_occupation_id
 		                                                              AND sched_occ.is_deleted = 0
-		        LEFT JOIN Capspay.pr_tax_type tax_type ON tax_type.tax_type_id = tcb.line_type_id
+		        LEFT JOIN Capspay.Pr_Tax_Type tax_type ON tax_type.tax_type_id = tcb.tax_type_id
 		                                                  AND tcb.line_type = 'T'
 		                                                  AND tax_type.is_deleted = 0
-		        LEFT JOIN Capspay.cl_client_prod_job_num cpjn ON cpjn.client_prod_job_num_id = tcb.client_prod_job_num_id
-		        LEFT JOIN Capspay.fr_fringe_line frl ON frl.fr_fringe_line_id = tcb.line_type_id
+		        LEFT JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = tcb.client_prod_job_num_id
+		        LEFT JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcb.fr_fringe_line_id
 		                                                AND tcb.line_type = 'R'
 		                                                AND frl.is_deleted = 0
-		        LEFT JOIN Capspay.fr_fringe_type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
+		        LEFT JOIN Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
 		                                                AND frt.is_deleted = 0
-		        LEFT JOIN Capspay.cf_wc_code wc ON wc.wc_code_id = tcb.line_type_id
+		        LEFT JOIN Capspay.Cf_Wc_Code wc ON wc.wc_code_id = tcb.wc_code_id
 		                                           AND tcb.line_type = 'W'
 		                                           AND wc.is_deleted = 0
-		        LEFT JOIN Capspay.pr_deduction_type ded_type ON ded_type.deduction_type_id = tcb.line_type_id
+		        LEFT JOIN Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tcb.deduction_type_id
 		                                                        AND tcb.line_type = 'D'
 		                                                        AND ded_type.is_deleted = 0
 		WHERE   tcb.is_deleted = 0
-		        AND ps.invoice_group_id = #{invoiceGroupId} <!-- 69357 -->
+		        AND ps.invoice_group_id = #{invoiceGroupId}
 		GROUP BY ps.eor_employee_id,
 		        ps.last_name,
 		        ps.first_name,
 		        ps.ssn
 		ORDER BY ps.last_name,
 		        ps.first_name,
-		        ps.ssn;	
+		        ps.ssn; 
+
 	
 	</select>
 	
