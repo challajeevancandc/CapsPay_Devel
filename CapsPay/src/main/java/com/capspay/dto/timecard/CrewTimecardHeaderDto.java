@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.capspay.dto.common.ErrorMessageDto;
+
 public class CrewTimecardHeaderDto implements Serializable {
 
 	private static final long serialVersionUID = 7059048172801624909L;
@@ -425,6 +427,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private List<CrewTimecardDayDto> timecardDayList;
 
+	private List<ErrorMessageDto> errorMessageList;
+	
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -2053,6 +2057,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setGeocode(String geocode) {
 		this.geocode = geocode;
+	}
+
+	public List<ErrorMessageDto> getErrorMessageList() {
+		return errorMessageList;
+	}
+
+	public void setErrorMessageList(List<ErrorMessageDto> errorMessageList) {
+		this.errorMessageList = errorMessageList;
 	}
 
 }

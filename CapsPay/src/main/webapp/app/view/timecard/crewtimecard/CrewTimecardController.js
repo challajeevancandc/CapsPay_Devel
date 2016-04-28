@@ -4289,7 +4289,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		Helper.showProgressWin('Computing...','Please wait...');
 		Ext.Ajax.request({
 			url : url,
-			timeout: 120000, //120 seconds
+			timeout: 460000, //120 seconds
 			method : 'POST',
 			jsonData : crewTimecardData,
 			success : function(response) {
@@ -4299,9 +4299,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var errorList = [];
 					me.errorList = null;
 					var responseObj = Ext.decode(response.responseText);
-					if(responseObj.errorMessage != "" && responseObj.errorMessage != null) {
+					if(responseObj.errorMessageList != "" && responseObj.errorMessageList != null) {
 						Ext.MessageBox.hide();
-						errorList.push(responseObj.errorMessage);
+						for (var i = 0; i < responseObj.errorMessageList.length; i++) {
+							errorList.push(responseObj.errorMessageList[i].errorMessage);
+						}
 						me.errorList = errorList;
 						me.showErrors(errorList);
 //						Helper.showMessage('Error', responseObj.errorMessage, null, Ext.MessageBox.ERROR);
