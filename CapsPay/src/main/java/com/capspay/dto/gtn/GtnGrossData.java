@@ -264,6 +264,16 @@ public class GtnGrossData implements Serializable {
 	TreeMap<String, String> stateTranslations = new TreeMap<String, String>();
 	
 	Map<String, BigDecimal> sutaRates = new HashMap<String, BigDecimal>();
+	
+	Map<String, Boolean> exemptW4Swt = new HashMap<String, Boolean>();
+	
+	Map<String, Boolean> exemptW4Local = new HashMap<String, Boolean>();
+	
+	Map<String, Boolean> exemptW4LocalEr = new HashMap<String, Boolean>();
+	
+	Map<String, BigDecimal> additionalSwtWh = new HashMap<String, BigDecimal>();
+	
+	Map<String, Boolean> stateNonResCertificate = new HashMap<String, Boolean>();
 
 	// TreeMap<String, GarnishmentData> garnishments;
 
@@ -1821,6 +1831,46 @@ public class GtnGrossData implements Serializable {
 
 	public void setCalculatedBy(String calculatedBy) {
 		this.calculatedBy = calculatedBy;
+	}
+
+	public Map<String, Boolean> getExemptW4Swt() {
+		return exemptW4Swt;
+	}
+
+	public void setExemptW4Swt(Map<String, Boolean> exemptW4Swt) {
+		this.exemptW4Swt = exemptW4Swt;
+	}
+
+	public Map<String, Boolean> getExemptW4Local() {
+		return exemptW4Local;
+	}
+
+	public void setExemptW4Local(Map<String, Boolean> exemptW4Local) {
+		this.exemptW4Local = exemptW4Local;
+	}
+
+	public Map<String, Boolean> getExemptW4LocalEr() {
+		return exemptW4LocalEr;
+	}
+
+	public void setExemptW4LocalEr(Map<String, Boolean> exemptW4LocalEr) {
+		this.exemptW4LocalEr = exemptW4LocalEr;
+	}
+
+	public Map<String, BigDecimal> getAdditionalSwtWh() {
+		return additionalSwtWh;
+	}
+
+	public void setAdditionalSwtWh(Map<String, BigDecimal> additionalSwtWh) {
+		this.additionalSwtWh = additionalSwtWh;
+	}
+
+	public Map<String, Boolean> getStateNonResCertificate() {
+		return stateNonResCertificate;
+	}
+
+	public void setStateNonResCertificate(Map<String, Boolean> stateNonResCertificate) {
+		this.stateNonResCertificate = stateNonResCertificate;
 	}
 
 }

@@ -107,5 +107,9 @@
 		EXEC CapsPay.usp_gtn_get_state_withholding_certificate_by_state_list #{eorEmployeeId}, #{stateCode}, #{payDate}
 	</select>
 	
+	<select id="getFedW4Info" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnFederalWhCertificateDto">
+		EXEC CapsPay.usp_gtn_get_federal_withholding_certificate_list #{eorEmployeeId}, #{effectiveDate}, #{effectiveAddressDate}
+	</select>
+	
 
 </mapper>

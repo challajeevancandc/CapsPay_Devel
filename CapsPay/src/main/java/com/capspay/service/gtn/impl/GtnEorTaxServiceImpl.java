@@ -22,7 +22,6 @@ import com.capspay.dto.gtn.GtnStateGrossDataDetails;
 import com.capspay.dto.gtn.StateTranslationData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.EorTax;
-import com.capspay.model.system.NonSymmetryTax;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
@@ -90,7 +89,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				
 				grossRow.setEorId(1);
 				
-				Integer previousEorEmployeeId = grossRow.getEorEmployeeId();
+				int previousEorEmployeeId = grossRow.getEorEmployeeId();
 				gtnData.setInvoiceGroupId(invoiceGroupId);
 				gtnData.setPayDate(payDate);
 				
@@ -135,6 +134,8 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				
 				// Load Employee Address
 				gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
+				
+				gtnCalculationService.loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());
 				
 				if ("CORP".equalsIgnoreCase(gtnData.getEmployeeType())) {
 					
@@ -204,7 +205,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 						prevWorkPeriod = grossRow.getWorkPeriod();
 						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
-								&& prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+								&& prevWorkPeriod == grossRow.getWorkPeriod()) {
 							
 							gtnData.setPayPeriod(grossRow.getPayPeriod());
 							gtnData.setPayMonth(grossRow.getPayMonth());
@@ -216,7 +217,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 							
 							if (!savedWorkState.equals(grossRow.getWorkState()) && !gtnData.getResState().equals(grossRow.getWorkState())) {
 								//Load State W-4 Info, if required
-								gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkState());
+								gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkGeoCode().substring(0, 2), grossRow.getWorkState());
 	            				savedWorkState = grossRow.getWorkState();
 							}
 							
