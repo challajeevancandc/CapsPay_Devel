@@ -12,7 +12,36 @@ AS
               OR @P_User_Id IS NULL
             RETURN;
 
-          IF OBJECT_ID('tempdpb..#tmp_batch_pcg_deletes') IS NOT NULL
+          IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+            DROP TABLE #tmp_gross_lines
+
+          IF OBJECT_ID('tempdb..#tmp_batch_pcg_deletes') IS NOT NULL
+            DROP TABLE #tmp_batch_pcg_deletes
+
+          IF OBJECT_ID('tempdb..#tmp_batch_pcg_inserts') IS NOT NULL
+            DROP TABLE #tmp_batch_pcg_inserts
+
+          IF OBJECT_ID('tempdb..#tmp_timecard_gross_remap') IS NOT NULL
+            DROP TABLE #tmp_timecard_gross_remap
+
+          SELECT *
+          INTO   #tmp_gross_lines
+          FROM   Capspay.Vw_Gross_Lines gl
+          WHERE  (@P_Batch_Id IS NULL
+                   OR gl.batch_id = @P_Batch_Id)
+                 AND (@P_Timecard_Header_Id IS NULL
+                       OR gl.timecard_header_id = @P_Timecard_Header_Id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
+            ON #tmp_gross_lines(timecard_header_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_timecard_day_id
+            ON #tmp_gross_lines(timecard_day_id)
+
+          CREATE INDEX Ix_#tmp_gross_lines_pay_type_code
+            ON #tmp_gross_lines(pay_type_code)
+
+          IF OBJECT_ID('tempdb..#tmp_batch_pcg_deletes') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_deletes;
 
           SELECT          tcg.timecard_gross_id,
@@ -20,9 +49,9 @@ AS
                           Tcg.pay_type_code
           INTO            #tmp_batch_pcg_deletes
           FROM            Capspay.Tc_Timecard_Header tch
-          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                           AND SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
-                                                           AND Tcg.is_deleted = 0
+          INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                  AND SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
+                                                  AND Tcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                         AND Tcha.is_deleted = 0
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
@@ -31,32 +60,27 @@ AS
                           AND (@P_Timecard_Header_Id IS NULL
                                 OR Tch.timecard_header_id = @P_Timecard_Header_Id)
                           AND (@P_Timecard_Header_Id IS NOT NULL
-                                OR Tch.timecard_type_id != 5) --'HRC'
-          --UPDATE Capspay.Tc_Timecard_Gross
-          --SET    is_deleted = 1
-          --FROM   Capspay.Tc_Timecard_Gross tcg
-          --       INNER JOIN #tmp_batch_pcg_deletes zz ON tcg.Timecard_gross_id = Zz.timecard_gross_id
-          --WHERE  tcg.Is_deleted = 0
+                                OR isnull(Tch.timecard_type_id, 0) != 5) --'HRC'
           IF OBJECT_ID('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_inserts;
 
-          WITH Tc_gross(timecard_day_id, pay_type_code, g_mult, timecard_gross_id, g_hours, g_calc_pay_rate, g_gross, actual_work)
+          WITH Tc_gross(timecard_day_id, pay_type_code, multiplier, timecard_gross_id, pay_units, calc_rate, pay_amount, actual_work)
                AS (SELECT          DISTINCT
                                    Tcg.timecard_day_id,
                                    Tcg.pay_type_code,
-                                   Tcg.g_mult,
+                                   Tcg.multiplier,
                                    Tcg.timecard_gross_id AS Timecard_gross_id,
-                                   Tcg.g_hours AS G_hours,
-                                   Tcg.g_calc_pay_rate AS G_calc_pay_rate,
-                                   Tcg.g_gross AS G_gross,
+                                   Tcg.pay_units AS pay_units,
+                                   Tcg.calc_rate AS calc_rate,
+                                   Tcg.pay_amount AS pay_amount,
                                    0 AS Actual_work
                    FROM            Capspay.Tc_Timecard_Header Tch
                    INNER JOIN      Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                                   AND Tcd.is_deleted = 0
-                   INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                                    AND Tcd.timecard_day_id = Tcg.timecard_day_id
-                                                                    AND SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
-                                                                    AND Tcg.is_deleted = 0
+                   INNER JOIN      #tmp_gross_lines Tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                           AND Tcd.timecard_day_id = Tcg.timecard_day_id
+                                                           AND SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
+                                                           AND Tcg.is_deleted = 0
                    LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                                  AND isnull(Tcha.is_negative_adjustment, 0) = 0
                    WHERE           Tch.is_deleted = 0
@@ -67,20 +91,20 @@ AS
                Tcg_tot(timecard_header_id, timecard_day_id, tot_taxable, work_start_date, work_end_date, scheduleoccupation_id)
                AS (SELECT     tch.timecard_header_id,
                               Tcg.timecard_day_id AS Timecard_day_id,
-                              SUM(tcg.g_gross) AS Tot_taxable,
+                              SUM(tcg.pay_amount) AS Tot_taxable,
                               Tcg.work_start_date,
                               Tcg.work_end_date AS Work_end_date,
                               Tcg.schedule_occupation_id AS Scheduleoccupation_id
                    FROM       Capspay.Tc_Timecard_Header tch
-                   INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                               AND Tcg.is_deleted = 0
+                   INNER JOIN #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                      AND Tcg.is_deleted = 0
                    WHERE      (@P_Batch_Id IS NULL
                                 OR Tch.batch_id = @P_Batch_Id)
                               AND (@P_Timecard_Header_Id IS NULL
                                     OR @P_Timecard_Header_Id = Tch.timecard_header_id)
                               AND LEFT(COALESCE(Tcg.pay_type_code, ''), 3) != 'FR-'
                               AND Tcg.is_deleted = 0
-                              AND Tcg.is_pensionable = 1
+                              AND Tcg.is_fringeable = 1
                    GROUP      BY
                     tch.timecard_header_id,
                     Tcg.timecard_day_id,
@@ -112,11 +136,11 @@ AS
                               Tcg.tk9_val,
                               Tcg.tk10_val,
                               COALESCE(Tcg.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
-                              SUM(Tcg.g_gross) AS Pay_amount,
+                              SUM(Tcg.pay_amount) AS Pay_amount,
                               SUM(Tot.tot_taxable) AS Tot_taxable,
                               Tcg.hourly_pay_rate AS Hourly_pay_rate,
-                              ROUND(SUM(Tcg.g_gross) / SUM(Tot.tot_taxable), 8) AS [percent],
-                              ROUND(SUM(Tcg.g_pension_hours) * SUM(Tcg.g_gross) / SUM(Tot.tot_taxable), 2) AS Pension_hours,
+                              ROUND(SUM(Tcg.pay_amount) / SUM(Tot.tot_taxable), 8) AS [percent],
+                              ROUND(SUM(Tcg.pension_hours) * SUM(Tcg.pay_amount) / SUM(Tot.tot_taxable), 2) AS Pension_hours,
                               Proj.client_id AS Client_id,
                               row_number()
                                 OVER (
@@ -127,12 +151,12 @@ AS
                    INNER JOIN Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_day_id = Tot.timecard_day_id
                                                              AND Tcd.is_deleted = 0
                                                              AND Tch.timecard_header_id = Tcd.timecard_header_id
-                   INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tot.timecard_header_id = Tcg.timecard_header_id
-                                                               AND Tot.timecard_day_id = Tcg.timecard_day_id
-                                                               AND Tcg.is_deleted = 0
+                   INNER JOIN #tmp_gross_lines tcg ON Tot.timecard_header_id = Tcg.timecard_header_id
+                                                      AND Tot.timecard_day_id = Tcg.timecard_day_id
+                                                      AND Tcg.is_deleted = 0
                    INNER JOIN Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
                    INNER JOIN Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
-                   WHERE      Tcg.is_pensionable = 1
+                   WHERE      Tcg.is_fringeable = 1
                               AND LEFT(COALESCE(Tcg.pay_type_code, ''), 3) != 'FR-'
                               AND Tcg.is_deleted = 0
                    GROUP      BY
@@ -376,26 +400,26 @@ AS
               Pt_mapping.pay_type_code
           END AS Am_pay_code,
           ROUND(CASE
-                  WHEN Tcg.g_hours != 0
+                  WHEN Tcg.pay_units != 0
                        AND Tcg.pay_type_code NOT LIKE 'FR-%' THEN
-                    Tcg.g_calc_pay_rate
+                    Tcg.calc_rate
                   ELSE
-                    COALESCE(Tcg.g_gross, 0.00)
+                    COALESCE(Tcg.pay_amount, 0.00)
                 END * Rate.[percent], 2) AS X_calc_pay_rate,
-          Tcg.g_mult,
+          Tcg.multiplier,
           SUM(CASE
-                WHEN Tcg.g_hours != 0
+                WHEN Tcg.pay_units != 0
                      AND Tcg.pay_type_code NOT LIKE 'FR-%' THEN
-                  Tcg.g_hours
+                  Tcg.pay_units
                 WHEN COALESCE(Tcg.timecard_gross_id, 0) = 0 THEN
                   0
                 ELSE
                   1
               END) AS Pay_units,
-          ROUND(SUM(isnull(Tcg.g_gross, 0) * Rate.[percent]), 2) AS G_gross,
+          ROUND(SUM(isnull(Tcg.pay_amount, 0) * Rate.[percent]), 2) AS pay_amount,
           SUM(CASE
                 WHEN Tcg.actual_work = 1 THEN
-                  isnull(Tcg.g_hours, 0)
+                  isnull(Tcg.pay_units, 0)
                 ELSE
                   0
               END) AS Actual_work_hours,
@@ -403,8 +427,8 @@ AS
           COALESCE(Pt_mapping.sort_order, 10) AS Sortorder,
           Pt.pay_type_id,
           CASE
-            WHEN Tcg.g_mult BETWEEN 100 AND 8000 THEN
-              ROUND(Tcg.g_mult / 100, 4)
+            WHEN Tcg.multiplier BETWEEN 100 AND 8000 THEN
+              ROUND(Tcg.multiplier / 100, 4)
             ELSE
               Pt.scale
           END AS Scale,
@@ -454,10 +478,10 @@ AS
                                                        OR Tch.batch_id = @P_Batch_Id)
                                                  AND (@P_Timecard_Header_Id IS NULL
                                                        OR Tch.timecard_header_id = @P_Timecard_Header_Id)
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
-                                                                        AND (@P_Timecard_Header_Id IS NULL
-                                                                              OR Tch.timecard_type_id != 5)
+                                                                        AND (@P_Timecard_Header_Id IS NOT NULL
+                                                                              OR isnull(Tch.timecard_type_id, 0) != 5)
           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tch.timecard_header_id = Tcd.timecard_header_id
                                                          AND Tcd.is_deleted = 0
           INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = isnull(tcd.occupation_id, Tch.occupation_id)
@@ -497,7 +521,7 @@ AS
           LEFT OUTER JOIN Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
           LEFT OUTER JOIN Capspay.Su_Paytype_Mapping pt_mapping ON Pt_mapping.gross_mapping_id = (SELECT TOP 1 gross_mapping_id
                                                                                                   FROM   Capspay.Su_Paytype_Mapping gm
-                                                                                                  WHERE  Gm.g_mult = Tcg.g_mult
+                                                                                                  WHERE  Gm.g_mult = Tcg.multiplier
                                                                                                          AND Gm.is_deleted = 0
                                                                                                          AND (Gm.htg_pay_code = '*'
                                                                                                                OR Gm.htg_pay_code = Tcg.pay_type_code)
@@ -760,18 +784,18 @@ AS
                 Pt_mapping.pay_type_code
             END,
             ROUND(CASE
-                    WHEN Tcg.g_hours != 0
+                    WHEN Tcg.pay_units != 0
                          AND Tcg.pay_type_code NOT LIKE 'FR-%' THEN
-                      Tcg.g_calc_pay_rate
+                      Tcg.calc_rate
                     ELSE
-                      COALESCE(Tcg.g_gross, 0.00)
+                      COALESCE(Tcg.pay_amount, 0.00)
                   END * Rate.[percent], 2),
-            Tcg.g_mult,
+            Tcg.multiplier,
             COALESCE(Pt_mapping.sort_order, 10),
             Pt.pay_type_id,
             CASE
-              WHEN Tcg.g_mult BETWEEN 100 AND 8000 THEN
-                ROUND(Tcg.g_mult / 100, 4)
+              WHEN Tcg.multiplier BETWEEN 100 AND 8000 THEN
+                ROUND(Tcg.multiplier / 100, 4)
               ELSE
                 Pt.scale
             END,
@@ -988,18 +1012,18 @@ AS
                  pay_type_code = t1.pay_type_code,
                  pay_type = T2.pay_type,
                  g_calc_pay_rate = x_calc_pay_rate,
-                 g_mult = t1.g_mult,
-                 pay_units = t1.pay_units,
-                 g_gross = t1.g_gross,
+                 g_mult = t1.multiplier,
+                 g_hours = t1.pay_units,
+                 g_gross = t1.pay_amount,
                  actual_work_hours = t1.actual_work_hours,
-                 pension_hours = t1.pension_hours,
+                 g_pension_hours = t1.pension_hours,
                  is_compable = T2.is_compable,
-                 is_holiday = t2.is_holiday,
-                 is_vacation = t2.is_vacation,
+                 is_holidayable = t2.is_holiday,
+                 is_vacationable = t2.is_vacation,
                  is_taxable = T2.is_taxable,
-                 pension_hours = t1.pension_hours,
-                 scheduleoccupation_id = t1.scheduleoccupation_id,
-                 T1.update_count = t1.update_count + 1,
+                 --pension_hours = t1.pension_hours,
+                 schedule_occupation_id = t1.scheduleoccupation_id,
+                 update_count = t1.update_count + 1,
                  updated_on = GETDATE(),
                  updated_by = @P_User_Id,
                  hourly_scale_rate = t1.hourly_scale_rate,
@@ -1007,18 +1031,18 @@ AS
                  pay_type_id = T2.pay_type_id,
                  scale = t1.scale,
                  work_state = t1.work_state,
-                 actual_work_hours = t1.actual_work_hours,
-                 sort_order = t1.sort_order,
-                 is_multiple = t1.is_multiple,
-                 is_usage = t1.is_usage,
+                 --actual_work_hours = t1.actual_work_hours,
+                 sort_order = t1.sortorder,
+                 --is_multiple = t1.is_multiple,
+                 --is_usage = t1.is_usage,
                  exp_mask = T2.exp_mask,
-                 exp_mask_corp = t1.exp_mask_corp,
-                 is_commissionable = t1.is_commissionable,
-                 is_expense = t1.is_expense,
-                 is_feesable = t1.is_feesable,
-                 is_misc = t1.is_misc,
-                 is_other_pay = t1.is_other_pay,
-                 is_supplemental_pay = t1.is_supplemental_pay,
+                 --exp_mask_corp = t1.exp_mask_corp,
+                 --is_commissionable = t1.is_commissionable,
+                 --is_expense = t1.is_expense,
+                 --is_feesable = t1.is_feesable,
+                 --is_misc = t1.is_misc,
+                 --is_other_pay = t1.is_other_pay,
+                 --is_supplemental_pay = t1.is_supplemental_pay,
                  rev_mask = T2.rev_mask,
                  client_prod_job_num_id = t1.client_prod_job_num_id,
                  voucher_number = t1.voucher_number,
@@ -1050,15 +1074,18 @@ AS
 
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
-      IF OBJECT_ID('tempdpb..#tmp_batch_pcg_deletes') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+        DROP TABLE #tmp_gross_lines
+
+      IF OBJECT_ID('tempdb..#tmp_batch_pcg_deletes') IS NOT NULL
         DROP TABLE #tmp_batch_pcg_deletes
 
-      IF OBJECT_ID('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_batch_pcg_inserts') IS NOT NULL
         DROP TABLE #tmp_batch_pcg_inserts
 
-      IF OBJECT_ID('tempdpb..#tmp_timecard_gross_remap') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_timecard_gross_remap') IS NOT NULL
         DROP TABLE #tmp_timecard_gross_remap
   ----------------------------------------------------------------------------------------------------
   END
 
-Go
+Go 
