@@ -117,8 +117,13 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							dataIndex : 'workZone'
 						}, {
 							text : 'Prod',
+							hidden : true,
 							minWidth : 50,
 							dataIndex : 'prod'
+						},{
+							text : 'Prod',
+							minWidth : 50,
+							dataIndex : 'description'
 						}, {
 							text : 'ExpenseDefinitionId',
 							minWidth : 120,

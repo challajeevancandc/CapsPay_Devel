@@ -56,7 +56,7 @@ public class ClientExpenseCostCode implements Serializable {
 	private String workZone;
 
 	@Column(name = "Is_Prod")
-	private String prod;
+	private Integer prod;
 
 	@Column(name = "Budget_Type_Id")
 	private Integer budgetTypeId;
@@ -190,11 +190,11 @@ public class ClientExpenseCostCode implements Serializable {
 		this.workZone = workZone;
 	}
 
-	public String getProd() {
+	public Integer getProd() {
 		return prod;
 	}
 
-	public void setProd(String prod) {
+	public void setProd(Integer prod) {
 		this.prod = prod;
 	}
 

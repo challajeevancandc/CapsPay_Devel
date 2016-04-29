@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				},
 				maxWidth : 250,
 				valueField : 'prod',
-				displayField : 'prod',
+				displayField : 'description',
 				queryMode : 'local',
 				name : 'prod'
 			}, {
