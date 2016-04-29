@@ -144,6 +144,7 @@ AS
                       pb.batch_type AS batchType,
                       ig.is_checks_printed AS isChecksPrinted,
                       pb.batch_status AS batchStatus,
+				  ig.invoice_group_id AS invoiceGroupId,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
@@ -234,6 +235,7 @@ AS
              '' AS batchType,
              0 AS isChecksPrinted,
              '' AS batchStatus,
+		    '' AS invoiceGroupId,
              '02-Totals' AS detail_type
       FROM   #tc_list
 
