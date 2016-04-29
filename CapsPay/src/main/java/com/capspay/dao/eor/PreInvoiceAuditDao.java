@@ -42,5 +42,5 @@ public interface PreInvoiceAuditDao {
 	
 	PostGtnDto runPreGtnByInvoiceGroupId(PostGtnDto postGtnDto);
 	
-
+	void createPaySheetsByInvoiceGroup(Long invoiceGroupId, Integer updateUser, String payDate);
 }

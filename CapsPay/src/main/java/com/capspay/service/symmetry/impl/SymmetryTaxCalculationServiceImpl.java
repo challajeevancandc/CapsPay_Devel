@@ -556,6 +556,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								|| localTaxCode.contains("ER_EHT-") || localTaxCode.contains("ER_POP-"))) {
 					// Load Local Parameters
 					
+					if (localTaxCode.contains("ER_EHT-")) {
+						
+					} else if (localTaxCode.contains("ER_POP-")) {
+						
+					} else if (localTaxCode.contains("CITY")) {
+						// City Taxes
+					} else if (localTaxCode.contains("CNTY")) {
+						// County Taxes
+					}
 				}
 				
 			}

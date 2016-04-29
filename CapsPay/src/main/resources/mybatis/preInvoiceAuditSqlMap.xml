@@ -61,20 +61,23 @@
 		 
 	</select>
 	
-	<select id ="getAuditRowByFuzzyName" parameterType = "java.lang.String" resultType = "java.lang.Integer">
-	   SELECT   Report_Audit_Id AS reportAuditId
-	   FROM     CapsPay.Rp_report_audit WITH ( NOLOCK )
-	   WHERE    Report_Name_Id LIKE #{value}
-	            AND Remove_datetime IS NULL
-	   ORDER BY Report_complete_datetime DESC
-	            OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
-		 
+	<select id="getAuditRowByFuzzyName" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT 
+			Report_Audit_Id AS reportAuditId
+		FROM CapsPay.Rp_report_audit WITH ( NOLOCK )
+		WHERE Report_Name_Id LIKE #{value}
+			AND Remove_datetime IS NULL
+		ORDER BY Report_complete_datetime DESC
+		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
+			 
 	</select>
-	
-    <select id ="setInvoiceStatus" parameterType = "java.util.Map" resultType = "java.lang.Integer">
-		UPDATE  CapsPay.Pr_Invoice_Group
-		SET     Status = #{status}
-		WHERE   Invoice_Group_Id = #{invoiceGroupId};
+
+	<select id="setInvoiceStatus" parameterType="java.util.Map"
+		resultType="java.lang.Integer">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Status = #{status}
+		WHERE
+		Invoice_Group_Id = #{invoiceGroupId};
 		 
 	</select>
 	
@@ -91,8 +94,11 @@
 	</select>
 	
 	<select id="runPreGtnByInvoiceGroupId" parameterType="com.capspay.dto.gtn.PostGtnDto" resultType="com.capspay.dto.gtn.PostGtnDto">
-	
-              EXEC capspay.usp_pre_gtn_by_invg #{invoiceGroupId, mode=INOUT}, #{isFinalized, mode=INOUT}, #{updateUser, mode=INOUT}, #{procedureReturnCode, mode=INOUT};
+        EXEC capspay.usp_pre_gtn_by_invg #{invoiceGroupId, mode=INOUT}, #{isFinalized, mode=INOUT}, #{updateUser, mode=INOUT}, #{procedureReturnCode, mode=INOUT};
 	</select>
+	
+	<update id="createPaySheetsByInvoiceGroup" parameterType="java.util.Map">
+		EXEC CapsPay.usp_gtn_insert_pay_sheet  #{invoiceGroupId}, #{payDate}, #{updateUser}
+	</update>
 	
 </mapper>
