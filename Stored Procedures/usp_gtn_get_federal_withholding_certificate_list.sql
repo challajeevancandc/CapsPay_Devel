@@ -19,7 +19,7 @@ AS
           SET @P_Effective_Date = @P_Effective_Date + ' 23:59:59'
           SET @P_Address_Effective_Date = @P_Address_Effective_Date + ' 23:59:59'
 
-          SELECT          emp_w4_fed.eor_employee_w4_fed_id AS ideorEmployeeW4Fed,
+          SELECT          emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeW4FedId,
                           CASE
                             WHEN emp_w4_fed.is_fwt_exempt = 1
                                  AND COALESCE(emp_w4_fed.exempt_expiry, '2100-01-01') < (@P_Effective_Date + ' 23:59:59') THEN
@@ -33,7 +33,7 @@ AS
                               0
                             ELSE
                               emp_w4_fed.num_allowances
-                          END AS numAllowances,
+                          END AS numOfAllowances,
                           emp_w4_fed.additional_wh AS additionalWh,
                           CASE
                             WHEN emp_w4_fed.is_fwt_exempt = 1
@@ -54,7 +54,7 @@ AS
                           emp_w4_fed.is_specify_sui_state AS isSpecifySuiState,
                           COALESCE(res_tax_states.state_num, '00') AS resState,
                           COALESCE(tax_states.state_num, COALESCE(res_tax_states.state_num, '00')) AS suiState,
-                          emp_w4_fed.effective_date
+                          emp_w4_fed.effective_date AS effectiveDate
           FROM            Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed
           LEFT OUTER JOIN Capspay.Pr_Tax_States tax_states ON emp_w4_fed.sui_state = tax_states.state_code
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_perm_addr ON emp_perm_addr.eor_employee_id = @P_Eor_Employee_Id
