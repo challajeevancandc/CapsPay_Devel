@@ -62,7 +62,7 @@ Ext.define('CapsPay.model.client.ClientExpenseCostCode', {
 			},
 			{
 				name : 'prod',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'expenseDefinitionId',

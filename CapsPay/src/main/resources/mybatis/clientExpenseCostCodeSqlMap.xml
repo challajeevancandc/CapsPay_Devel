@@ -55,6 +55,7 @@
             t1.client_id AS clientId,
             t1.work_zone AS workZone,
             t1.is_prod AS prod,
+			IIF(t1.is_prod=1,'On',IIF(t1.is_prod=0,'Off',IIF(t1.is_prod=2,'',''))) AS description, 
             bt.budget_type AS budget,
             bt.budget_type_id AS budgetTypeId,
             COALESCE(t1.union_contract_id, '') AS contractUnionId,

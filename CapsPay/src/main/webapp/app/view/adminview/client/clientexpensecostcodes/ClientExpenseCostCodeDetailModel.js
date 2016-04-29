@@ -115,11 +115,13 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							}
 						},
 						prodComboList : {
-							fields:[{name : 'prod'}],
+							fields:['prod', 'description'],
 							autoLoad : false,
 							data : [
-							        {prod : 'On'},
-							        {prod : 'Off'}
+							        {"prod" : "1", "description" : "On"},
+							        {"prod" : "2", "description" : " "},
+							        {"prod" : "0", "description" : "Off"},
+							      
 							        ]
 							
 						},

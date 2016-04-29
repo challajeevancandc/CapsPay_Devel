@@ -22,7 +22,8 @@ public class ClientExpenseCostCodeDto implements Serializable {
 	private Integer hireLocationId;
 	private String contractType;
 	private String workZone;
-	private String prod;
+	private Integer prod;
+	private String description;
 	private String budget;
 	private String tk1Value;
 	private String tk2Value;
@@ -134,11 +135,11 @@ public class ClientExpenseCostCodeDto implements Serializable {
 		this.workZone = workZone;
 	}
 
-	public String getProd() {
+	public Integer getProd() {
 		return prod;
 	}
 
-	public void setProd(String prod) {
+	public void setProd(Integer prod) {
 		this.prod = prod;
 	}
 
@@ -308,6 +309,14 @@ public class ClientExpenseCostCodeDto implements Serializable {
 
 	public void setBudgetTypeId(Integer budgetTypeId) {
 		this.budgetTypeId = budgetTypeId;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
 	}
 
 }
