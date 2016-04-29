@@ -8,47 +8,32 @@ public class GtnFederalWhCertificateDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private Long eorEmployeeId;
-
 	private String effectiveDate;
-
 	private String effectiveAddressDate;
 
 	// Federal
 
-	private String filingStatus;
-
+	private int filingStatus;
 	private int numOfAllowances;
-
 	private BigDecimal addditionalWh = BigDecimal.ZERO;
-
 	private Long eorEmployeeW4FedId;
-
 	private int isExempt;
-
+	private int isFwtExempt;
+	private int isFwtExemptExpired;
 	private int isGwtExemptExpired;
-
-	private String exemptExpiry;
-
+	private int exemptExpiry;
 	private int isSuiResState;
-
 	private int isSpecifySuiState;
-
 	private String resState;
-
 	private String suiState;
 
 	// State
 
 	private String searchStates;
-
 	private String stateW4EffectiveDate;
-
 	private String stateNum;
-
 	private String state;
-
 	private String internalParamName;
-
 	private String paramValue;
 
 	public Long getEorEmployeeId() {
@@ -75,11 +60,11 @@ public class GtnFederalWhCertificateDto implements Serializable {
 		this.effectiveAddressDate = effectiveAddressDate;
 	}
 
-	public String getFilingStatus() {
+	public int getFilingStatus() {
 		return filingStatus;
 	}
 
-	public void setFilingStatus(String filingStatus) {
+	public void setFilingStatus(int filingStatus) {
 		this.filingStatus = filingStatus;
 	}
 
@@ -115,6 +100,22 @@ public class GtnFederalWhCertificateDto implements Serializable {
 		this.isExempt = isExempt;
 	}
 
+	public int getIsFwtExempt() {
+		return isFwtExempt;
+	}
+
+	public void setIsFwtExempt(int isFwtExempt) {
+		this.isFwtExempt = isFwtExempt;
+	}
+
+	public int getIsFwtExemptExpired() {
+		return isFwtExemptExpired;
+	}
+
+	public void setIsFwtExemptExpired(int isFwtExemptExpired) {
+		this.isFwtExemptExpired = isFwtExemptExpired;
+	}
+
 	public int getIsGwtExemptExpired() {
 		return isGwtExemptExpired;
 	}
@@ -123,11 +124,11 @@ public class GtnFederalWhCertificateDto implements Serializable {
 		this.isGwtExemptExpired = isGwtExemptExpired;
 	}
 
-	public String getExemptExpiry() {
+	public int getExemptExpiry() {
 		return exemptExpiry;
 	}
 
-	public void setExemptExpiry(String exemptExpiry) {
+	public void setExemptExpiry(int exemptExpiry) {
 		this.exemptExpiry = exemptExpiry;
 	}
 

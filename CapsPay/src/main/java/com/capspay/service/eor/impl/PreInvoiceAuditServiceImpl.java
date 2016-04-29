@@ -256,6 +256,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		
+		logger.info("-------------------------------------------------------");
+		logger.info("---------------GTN is Completed------------------------");
+		logger.info("-------------------------------------------------------");
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)

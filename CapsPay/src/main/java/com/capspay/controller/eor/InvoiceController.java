@@ -54,7 +54,7 @@ public class InvoiceController extends ErrorHandlingController {
 	public @ResponseBody
 	List<PreInvoiceAuditDto> regenarateReport(@RequestBody List<PreInvoiceAuditDto> invioceDataDtoList) throws Exception {
 //	Integer regenarateReport(Long invoiceGroupId, Integer reportGroupId, Integer userId) throws Exception {
-		logger.info("InvoiceController -> unFinalizeInvoice");
+		logger.info("InvoiceController -> regenarateReport");
 		return null;
 		//return invoiceService.updateInvoiceGroupOnHold(invoiceGroupId, reportGroupId, userId);
 	}

@@ -135,7 +135,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				// Load Employee Address
 				gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
 				
-				gtnCalculationService.loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());
+				gtnCalculationService.loadEmployeeInfo(gtnData, false);
 				
 				if ("CORP".equalsIgnoreCase(gtnData.getEmployeeType())) {
 					
@@ -559,7 +559,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 					if (gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_US) || gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_USA)) {
 
 						if (state.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || state.equals(GtnConstants.STR_ZERO) || 
-								(gtnNonSymmetryTaxData.getSutaStateCode().compareTo(GtnConstants.STR_ZERO) > 0 && gtnNonSymmetryTaxData.getSutaStateCode().equals(state) && 
+								(gtnData.getSutaStateCode().compareTo(GtnConstants.STR_ZERO) > 0 && gtnData.getSutaStateCode().equals(state) && 
 										((gtnNonSymmetryTaxData.getTaxType().contains("-SDI-") && !isEESDISet) || (gtnNonSymmetryTaxData.getTaxType().contains("32-000-0000-ER_POP-003") && !isERNVMBTSet) || 
 												(gtnNonSymmetryTaxData.getTaxType().contains("-ER_CAT-") && !isERCATSet) || (gtnNonSymmetryTaxData.getTaxType().contains("-ER_SDI-") && !isERSDISet) ||
 												(gtnNonSymmetryTaxData.getTaxType().contains("-ER_TDI-") && !isERSDISet) || (gtnNonSymmetryTaxData.getTaxType().contains("-FLI-") && !isEEFLISet) ||

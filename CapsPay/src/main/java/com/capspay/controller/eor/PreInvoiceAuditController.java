@@ -70,7 +70,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
 		
 		preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
-		//invoiceGroupDto.setInvoiceGroupStatus("PROCESSED");
+		invoiceGroupDto.setInvoiceGroupStatus("PROCESSED");
 		return invoiceGroupDto;
 	}
 	
