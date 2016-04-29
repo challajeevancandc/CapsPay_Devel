@@ -40,6 +40,8 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.GtnConstants;
+import com.symmetry.ste.FederalFilingStatus;
 
 @Transactional(readOnly = true)
 @Service
@@ -298,21 +300,69 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 					gtnData.getAdditionalSwtWh().put(gtnStateW4Dto.getStateNum(), new BigDecimal(gtnStateW4Dto.getParmValue()));
 				}
 			}
-			
 			gtnData.getStateW4InfoList().put(stateCode, stateW4List);
 		}
 	}
 	
 	@Override
 	public void loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) {
-		List<GtnFederalWhCertificateDto> certificateList = null;
 		
+		InvoiceMessage invoiceMessage = new InvoiceMessage();
+		List<GtnFederalWhCertificateDto> certificateList = null;
 		if (gtnData.getIsAdjustOrigFedStateW4() == 1) {
-			// certificateList = gtnCalculationDao.getFedW4Info(gtnData.getEorEmployeeId(), gtnData.geteff, gtnData.getOrigW4PayDate());
+			
+			if (gtnData.getOrigW4PayDate().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
+				String originalPayDate = gtnCalculationDao.getOriginalPayDate(gtnData.getInvoiceGroupId());
+				gtnData.setEffectiveDate(originalPayDate);
+			}
+		} 
+		String effectiveAddressDate = StringUtils.isNotBlank(gtnData.getOrigAddressPayDate()) ? gtnData.getOrigAddressPayDate() : gtnData.getPayDate();
+		certificateList = gtnCalculationDao.getFedW4Info(gtnData.getEorEmployeeId(), gtnData.getPayDate(), effectiveAddressDate);
+		
+		if (certificateList != null && !certificateList.isEmpty()) {
+			
+			for (GtnFederalWhCertificateDto federalWhCertificateDto : certificateList) {
+				
+				gtnData.setEorEmployeeW4FedId(federalWhCertificateDto.getEorEmployeeW4FedId());
+				gtnData.setIsExemptFwt(federalWhCertificateDto.getIsFwtExempt());
+				gtnData.setIsExemptW4FwtExpired(federalWhCertificateDto.getIsFwtExemptExpired());
+				
+				if (gtnData.getExemptW4FwtExpiry() == 1 && !isBilling) {
+					invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+					invoiceMessage.setInvoiceGroupId(gtnData.getInvoiceGroupId());
+					invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
+					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+				} else {
+					gtnData.setExemptW4FwtExpiry(federalWhCertificateDto.getExemptExpiry());
+					gtnData.setIsRoundFwt(0);
+					gtnData.setFilingStatus(gtnData.getIsSymmetryNra() == 1 ? FederalFilingStatus.NONRESIDENT_ALIEN : FederalFilingStatus.matchEnumVal(federalWhCertificateDto.getFilingStatus()));
+				}
+				
+				gtnData.setNumberExemptions(federalWhCertificateDto.getNumOfAllowances());
+				gtnData.setAdditionalWh(federalWhCertificateDto.getAddditionalWh());
+				gtnData.setSutaStateCode(GtnConstants.STR_ZERO);
+				gtnData.setIsSuiResState(federalWhCertificateDto.getIsSuiResState());
+				gtnData.setIsSpecifySuiState(federalWhCertificateDto.getIsSpecifySuiState());
+				
+				if (gtnData.getIsSpecifySuiState() == 1) {
+					gtnData.setSutaStateCode(federalWhCertificateDto.getResState()); //Overriding with Resident State
+				} else if (gtnData.getIsForceSuiOnRes() == 1 || gtnData.getIsSuiResState() == 1) {
+					gtnData.setSutaStateCode(federalWhCertificateDto.getResState());
+				}
+			}
 		} else {
-			String effectiveAddressDate = StringUtils.isNotBlank(gtnData.getOrigAddressPayDate()) ? gtnData.getOrigAddressPayDate() : gtnData.getPayDate();
-			certificateList = gtnCalculationDao.getFedW4Info(gtnData.getEorEmployeeId(), gtnData.getPayDate(), effectiveAddressDate);
+			gtnData.setEorEmployeeW4FedId(-1L);
+			gtnData.setIsExemptFwt(0);
+			gtnData.setIsExemptW4FwtExpired(0);
+			gtnData.setIsRoundFwt(0);
+			gtnData.setFilingStatus(FederalFilingStatus.SINGLE);					
+			gtnData.setNumberExemptions(0);
+			gtnData.setAdditionalWh(BigDecimal.ZERO);
+			gtnData.setSutaStateCode("00");						 
+			gtnData.setIsSuiResState(0);
+			gtnData.setIsSpecifySuiState(0);
 		}
+		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());
 	}
 	
 	private void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {

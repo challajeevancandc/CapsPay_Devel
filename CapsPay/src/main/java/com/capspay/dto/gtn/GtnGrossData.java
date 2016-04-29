@@ -11,6 +11,7 @@ import java.util.TreeMap;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.utils.GtnConstants;
+import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.WageType;
 
@@ -20,26 +21,28 @@ public class GtnGrossData implements Serializable {
 
 	private Long invoiceGroupId;
 	private String payDate;
+	private String effectiveDate;
 
 	private String origAddressPayDate;
 	private String origW4PayDate;
 
 	private Integer unionContractId;
-
+	private CalcMethod federalCalcMethod = CalcMethod.ANNUALIZED;
 	private BigDecimal futaRate = GtnConstants.FUTA_RATE;
 	private BigDecimal futaCreditReductionRate = BigDecimal.ZERO;
 
 	// Employee Federal Withholding Certificate Info
-	private Integer eorEmployeeW4FedId = null;
+	private Long eorEmployeeW4FedId = null;
 	private int isExemptW4Fwt;
 	private boolean exemptW4Cfwt;
 	private int isCfwExempt;
 	private int isExemptW4FwtExpired;
-	private String exemptW4FwtExpiry;
+	private int exemptW4FwtExpiry;
 	private FederalFilingStatus filingStatus = FederalFilingStatus.MARRIED;
 	private int numberExemptions = 2;
 	private int isRoundFwt;
 	private BigDecimal additionalWh = BigDecimal.ZERO;
+	
 
 	// Employee Information
 	private int eorId;
@@ -308,6 +311,14 @@ public class GtnGrossData implements Serializable {
 		this.payDate = payDate;
 	}
 
+	public String getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(String effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
 	public String getOrigAddressPayDate() {
 		return origAddressPayDate;
 	}
@@ -332,6 +343,14 @@ public class GtnGrossData implements Serializable {
 		this.unionContractId = unionContractId;
 	}
 
+	public CalcMethod getFederalCalcMethod() {
+		return federalCalcMethod;
+	}
+
+	public void setFederalCalcMethod(CalcMethod federalCalcMethod) {
+		this.federalCalcMethod = federalCalcMethod;
+	}
+
 	public BigDecimal getFutaRate() {
 		return futaRate;
 	}
@@ -348,11 +367,11 @@ public class GtnGrossData implements Serializable {
 		this.futaCreditReductionRate = futaCreditReductionRate;
 	}
 
-	public Integer getEorEmployeeW4FedId() {
+	public Long getEorEmployeeW4FedId() {
 		return eorEmployeeW4FedId;
 	}
 
-	public void setEorEmployeeW4FedId(Integer eorEmployeeW4FedId) {
+	public void setEorEmployeeW4FedId(Long eorEmployeeW4FedId) {
 		this.eorEmployeeW4FedId = eorEmployeeW4FedId;
 	}
 
@@ -388,11 +407,11 @@ public class GtnGrossData implements Serializable {
 		this.isExemptW4FwtExpired = isExemptW4FwtExpired;
 	}
 
-	public String getExemptW4FwtExpiry() {
+	public int getExemptW4FwtExpiry() {
 		return exemptW4FwtExpiry;
 	}
 
-	public void setExemptW4FwtExpiry(String exemptW4FwtExpiry) {
+	public void setExemptW4FwtExpiry(int exemptW4FwtExpiry) {
 		this.exemptW4FwtExpiry = exemptW4FwtExpiry;
 	}
 
@@ -748,6 +767,30 @@ public class GtnGrossData implements Serializable {
 		this.sutaStateAbbrev = sutaStateAbbrev;
 	}
 
+	public String getSupplementalRateStateCode() {
+		return supplementalRateStateCode;
+	}
+
+	public void setSupplementalRateStateCode(String supplementalRateStateCode) {
+		this.supplementalRateStateCode = supplementalRateStateCode;
+	}
+
+	public int getIsNoBillFutaCr() {
+		return isNoBillFutaCr;
+	}
+
+	public void setIsNoBillFutaCr(int isNoBillFutaCr) {
+		this.isNoBillFutaCr = isNoBillFutaCr;
+	}
+
+	public int getIsForceSuiOnRes() {
+		return isForceSuiOnRes;
+	}
+
+	public void setIsForceSuiOnRes(int isForceSuiOnRes) {
+		this.isForceSuiOnRes = isForceSuiOnRes;
+	}
+
 	public int getIsSuiResState() {
 		return isSuiResState;
 	}
@@ -802,6 +845,46 @@ public class GtnGrossData implements Serializable {
 
 	public void setIsAdjustOrigFedStateW4(int isAdjustOrigFedStateW4) {
 		this.isAdjustOrigFedStateW4 = isAdjustOrigFedStateW4;
+	}
+
+	public String getWorkCity() {
+		return workCity;
+	}
+
+	public void setWorkCity(String workCity) {
+		this.workCity = workCity;
+	}
+
+	public String getLocationCode() {
+		return locationCode;
+	}
+
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
+	}
+
+	public BigDecimal getYtdTaxableSupplemental() {
+		return ytdTaxableSupplemental;
+	}
+
+	public void setYtdTaxableSupplemental(BigDecimal ytdTaxableSupplemental) {
+		this.ytdTaxableSupplemental = ytdTaxableSupplemental;
+	}
+
+	public boolean isSupplemental() {
+		return supplemental;
+	}
+
+	public void setSupplemental(boolean supplemental) {
+		this.supplemental = supplemental;
+	}
+
+	public BigDecimal getSupplementalRate() {
+		return supplementalRate;
+	}
+
+	public void setSupplementalRate(BigDecimal supplementalRate) {
+		this.supplementalRate = supplementalRate;
 	}
 
 	public Long getTimecardHeaderId() {
@@ -954,6 +1037,70 @@ public class GtnGrossData implements Serializable {
 
 	public void setIsCombineTaxesForEmployee(int isCombineTaxesForEmployee) {
 		this.isCombineTaxesForEmployee = isCombineTaxesForEmployee;
+	}
+
+	public String getTaxDescription() {
+		return taxDescription;
+	}
+
+	public void setTaxDescription(String taxDescription) {
+		this.taxDescription = taxDescription;
+	}
+
+	public String getCalculatedBy() {
+		return calculatedBy;
+	}
+
+	public void setCalculatedBy(String calculatedBy) {
+		this.calculatedBy = calculatedBy;
+	}
+
+	public String getMtdTaxCode() {
+		return mtdTaxCode;
+	}
+
+	public void setMtdTaxCode(String mtdTaxCode) {
+		this.mtdTaxCode = mtdTaxCode;
+	}
+
+	public String getQtdTaxCode() {
+		return qtdTaxCode;
+	}
+
+	public void setQtdTaxCode(String qtdTaxCode) {
+		this.qtdTaxCode = qtdTaxCode;
+	}
+
+	public String getYtdTaxCode() {
+		return ytdTaxCode;
+	}
+
+	public void setYtdTaxCode(String ytdTaxCode) {
+		this.ytdTaxCode = ytdTaxCode;
+	}
+
+	public BigDecimal getMtdCalculatedOn() {
+		return mtdCalculatedOn;
+	}
+
+	public void setMtdCalculatedOn(BigDecimal mtdCalculatedOn) {
+		this.mtdCalculatedOn = mtdCalculatedOn;
+	}
+
+	public BigDecimal getQtdCalculatedOn() {
+		return qtdCalculatedOn;
+	}
+
+	public void setQtdCalculatedOn(BigDecimal qtdCalculatedOn) {
+		this.qtdCalculatedOn = qtdCalculatedOn;
+	}
+
+	public BigDecimal getYtdCalculatedOn() {
+		return ytdCalculatedOn;
+	}
+
+	public void setYtdCalculatedOn(BigDecimal ytdCalculatedOn) {
+		this.ytdCalculatedOn = ytdCalculatedOn;
 	}
 
 	public BigDecimal getTaxPercentage() {
@@ -1708,6 +1855,14 @@ public class GtnGrossData implements Serializable {
 		this.hours = hours;
 	}
 
+	public Map<String, GtnGrossYtdData> getYtdStateTaxGross() {
+		return ytdStateTaxGross;
+	}
+
+	public void setYtdStateTaxGross(Map<String, GtnGrossYtdData> ytdStateTaxGross) {
+		this.ytdStateTaxGross = ytdStateTaxGross;
+	}
+
 	public Map<String, GtnGrossYtdData> getQtdStateTaxGross() {
 		return qtdStateTaxGross;
 	}
@@ -1722,6 +1877,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setMtdStateTaxGross(Map<String, GtnGrossYtdData> mtdStateTaxGross) {
 		this.mtdStateTaxGross = mtdStateTaxGross;
+	}
+
+	public List<GtnGrossYtdData> getCurrentPayGrossList() {
+		return currentPayGrossList;
+	}
+
+	public void setCurrentPayGrossList(List<GtnGrossYtdData> currentPayGrossList) {
+		this.currentPayGrossList = currentPayGrossList;
 	}
 
 	public TreeMap<String, DeductionDto> getPreTaxDeductions() {
@@ -1744,31 +1907,17 @@ public class GtnGrossData implements Serializable {
 		return locationGrossDetails;
 	}
 
-	public void setLocationGrossDetails(List<GtnGrossDataDetail> locationGrossDetails) {
+	public void setLocationGrossDetails(
+			List<GtnGrossDataDetail> locationGrossDetails) {
 		this.locationGrossDetails = locationGrossDetails;
-	}
-
-	public TreeMap<String, NonSymmetryTaxDto> getNonSymmetryTaxes() {
-		return nonSymmetryTaxes;
-	}
-
-	public void setNonSymmetryTaxes(TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes) {
-		this.nonSymmetryTaxes = nonSymmetryTaxes;
-	}
-
-	public List<GtnGrossYtdData> getCurrentPayGrossList() {
-		return currentPayGrossList;
-	}
-
-	public void setCurrentPayGrossList(List<GtnGrossYtdData> currentPayGrossList) {
-		this.currentPayGrossList = currentPayGrossList;
 	}
 
 	public List<GtnStateGrossDataDetails> getStateGrossDetails() {
 		return stateGrossDetails;
 	}
 
-	public void setStateGrossDetails(List<GtnStateGrossDataDetails> stateGrossDetails) {
+	public void setStateGrossDetails(
+			List<GtnStateGrossDataDetails> stateGrossDetails) {
 		this.stateGrossDetails = stateGrossDetails;
 	}
 
@@ -1776,7 +1925,8 @@ public class GtnGrossData implements Serializable {
 		return stateSuppGrossDetails;
 	}
 
-	public void setStateSuppGrossDetails(List<GtnStateGrossDataDetails> stateSuppGrossDetails) {
+	public void setStateSuppGrossDetails(
+			List<GtnStateGrossDataDetails> stateSuppGrossDetails) {
 		this.stateSuppGrossDetails = stateSuppGrossDetails;
 	}
 
@@ -1796,52 +1946,12 @@ public class GtnGrossData implements Serializable {
 		this.stateTranslations = stateTranslations;
 	}
 
-	public Map<String, GtnGrossYtdData> getYtdStateTaxGross() {
-		return ytdStateTaxGross;
-	}
-
-	public void setYtdStateTaxGross(Map<String, GtnGrossYtdData> ytdStateTaxGross) {
-		this.ytdStateTaxGross = ytdStateTaxGross;
-	}
-
-	public int getIsForceSuiOnRes() {
-		return isForceSuiOnRes;
-	}
-
-	public void setIsForceSuiOnRes(int isForceSuiOnRes) {
-		this.isForceSuiOnRes = isForceSuiOnRes;
-	}
-
-	public int getIsNoBillFutaCr() {
-		return isNoBillFutaCr;
-	}
-
-	public void setIsNoBillFutaCr(int isNoBillFutaCr) {
-		this.isNoBillFutaCr = isNoBillFutaCr;
-	}
-
 	public Map<String, BigDecimal> getSutaRates() {
 		return sutaRates;
 	}
 
 	public void setSutaRates(Map<String, BigDecimal> sutaRates) {
 		this.sutaRates = sutaRates;
-	}
-
-	public String getTaxDescription() {
-		return taxDescription;
-	}
-
-	public void setTaxDescription(String taxDescription) {
-		this.taxDescription = taxDescription;
-	}
-
-	public String getCalculatedBy() {
-		return calculatedBy;
-	}
-
-	public void setCalculatedBy(String calculatedBy) {
-		this.calculatedBy = calculatedBy;
 	}
 
 	public Map<String, Boolean> getExemptW4Swt() {
@@ -1884,100 +1994,13 @@ public class GtnGrossData implements Serializable {
 		this.stateNonResCertificate = stateNonResCertificate;
 	}
 
-	public String getWorkCity() {
-		return workCity;
+	public TreeMap<String, NonSymmetryTaxDto> getNonSymmetryTaxes() {
+		return nonSymmetryTaxes;
 	}
 
-	public void setWorkCity(String workCity) {
-		this.workCity = workCity;
+	public void setNonSymmetryTaxes(TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes) {
+		this.nonSymmetryTaxes = nonSymmetryTaxes;
 	}
 
-	public String getLocationCode() {
-		return locationCode;
-	}
-
-	public void setLocationCode(String locationCode) {
-		this.locationCode = locationCode;
-	}
-
-	public BigDecimal getMtdCalculatedOn() {
-		return mtdCalculatedOn;
-	}
-
-	public void setMtdCalculatedOn(BigDecimal mtdCalculatedOn) {
-		this.mtdCalculatedOn = mtdCalculatedOn;
-	}
-
-	public String getMtdTaxCode() {
-		return mtdTaxCode;
-	}
-
-	public void setMtdTaxCode(String mtdTaxCode) {
-		this.mtdTaxCode = mtdTaxCode;
-	}
-
-	public String getQtdTaxCode() {
-		return qtdTaxCode;
-	}
-
-	public void setQtdTaxCode(String qtdTaxCode) {
-		this.qtdTaxCode = qtdTaxCode;
-	}
-
-	public String getYtdTaxCode() {
-		return ytdTaxCode;
-	}
-
-	public void setYtdTaxCode(String ytdTaxCode) {
-		this.ytdTaxCode = ytdTaxCode;
-	}
-
-	public BigDecimal getQtdCalculatedOn() {
-		return qtdCalculatedOn;
-	}
-
-	public void setQtdCalculatedOn(BigDecimal qtdCalculatedOn) {
-		this.qtdCalculatedOn = qtdCalculatedOn;
-	}
-
-	public BigDecimal getYtdCalculatedOn() {
-		return ytdCalculatedOn;
-	}
-
-	public void setYtdCalculatedOn(BigDecimal ytdCalculatedOn) {
-		this.ytdCalculatedOn = ytdCalculatedOn;
-	}
-
-	public BigDecimal getYtdTaxableSupplemental() {
-		return ytdTaxableSupplemental;
-	}
-
-	public void setYtdTaxableSupplemental(BigDecimal ytdTaxableSupplemental) {
-		this.ytdTaxableSupplemental = ytdTaxableSupplemental;
-	}
-
-	public boolean isSupplemental() {
-		return supplemental;
-	}
-
-	public void setSupplemental(boolean supplemental) {
-		this.supplemental = supplemental;
-	}
-
-	public String getSupplementalRateStateCode() {
-		return supplementalRateStateCode;
-	}
-
-	public void setSupplementalRateStateCode(String supplementalRateStateCode) {
-		this.supplementalRateStateCode = supplementalRateStateCode;
-	}
-
-	public BigDecimal getSupplementalRate() {
-		return supplementalRate;
-	}
-
-	public void setSupplementalRate(BigDecimal supplementalRate) {
-		this.supplementalRate = supplementalRate;
-	}
-
+	
 }
