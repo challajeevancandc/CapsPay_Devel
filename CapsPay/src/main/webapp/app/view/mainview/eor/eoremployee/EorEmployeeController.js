@@ -252,6 +252,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	onReloadEmployeeBtnClick : function() {
 		var me = this;
 		me.loadEorEmployeeData();
+		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
 	},
 	
 	onEorEmployeeDeleteBtnClick : function() {
@@ -577,7 +578,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				try {
 					if (response.responseText != '') {
 						var result = Ext.decode(response.responseText);
-						if (result.message != null || result.message != '') {
+						if (result.message != null) {
 							Ext.Msg.show({
 								title : 'Info',
 								msg : result.message,
