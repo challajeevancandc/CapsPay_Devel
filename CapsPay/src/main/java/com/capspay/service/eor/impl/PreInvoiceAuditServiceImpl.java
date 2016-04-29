@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.PreInvoiceAuditDao;
@@ -140,7 +141,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		Long invoiceGroupId = batchInfo.getInvoiceGroupId();
 				
 		final String payDate = DateUtil.getCurrentDate();
+		createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
+		
 		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate);
+		
+		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Processed");
 	}
 	
 	@Override
@@ -156,13 +161,25 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			batchIdList.add(Long.parseLong(strBatchId));
 		}
 		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
-		GtnBatchInfoDto batchInfo = null;
+		GtnBatchInfoDto batchInfo = createInvoiceGroupForConsolidatedBatches(batchIdList, invoiceDate, isOneInvoicePerBatch, updateUser);
+		
+		createPaySheetsByInvoiceGroup(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate);
+				
+		runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate);
+
+		updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, "Processed");
+	}
+	
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public GtnBatchInfoDto createInvoiceGroupForConsolidatedBatches(List<Long> batchIdList, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
 		Long invoiceGroupId = null;
+		GtnBatchInfoDto batchInfo = null;
 		for (Long batchId : batchIdList) {
 			if (invoiceGroupId == null || invoiceGroupId == 0) {
 				batchInfo = gtnCalculationService.getBatchInfo(batchId);	
 				batchInfo = createInvoiceGroup(batchId, updateUser, invoiceDate);
 				invoiceGroupId = batchInfo.getInvoiceGroupId();
+				batchInfo.setInvoiceGroupId(invoiceGroupId);
 			} else {
 				// Reload batch and update batch information
 				Batch pb = getEntityById(Batch.class, batchId);
@@ -181,16 +198,23 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				batchDao.saveOrUpdateBatch(pb);
 			}
 		}
-		
-		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, invoiceDate);
+		return batchInfo;
 	}
+	
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void createPaySheetsByInvoiceGroup(Long invoiceGroupId, Integer updateUser, String payDate) {
+		preInvoiceAuditDao.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
+	}
+	
 	
 	@Override
 	public void performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
 		if (StringUtils.isNotBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
 		}
+		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running");
 		runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate);
+		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Processed");
 	}
 	
 	private void runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
@@ -234,8 +258,19 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 	
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String payDate, String status) throws Exception {
+		InvoiceGroup ig = getEntityById(InvoiceGroup.class, invoiceGroupId);
+		ig.setUpdateCount(ig.getUpdateCount() + 1);
+		ig.setUpdatedBy(updateUser);
+		ig.setStatus(status);
+		ig.setPayDate(payDate);
+		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
+	}
+	
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception {
 		
 		// Read batch information 

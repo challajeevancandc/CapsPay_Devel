@@ -156,6 +156,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	public InvoiceGroup saveOrUpdateInvoiceGroup(InvoiceGroup invoiceGroup) {
 		logger.info("PreInvoiceAuditDaoImpl -> saveOrUpdateInvoiceGroup");
 		invoiceGroup = entityManager.merge(invoiceGroup);
+		entityManager.flush();
 		return invoiceGroup;
 	}
 	
@@ -163,6 +164,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	public Invoice saveOrUpdateInvoice(Invoice invoice) {
 		logger.info("PreInvoiceAuditDaoImpl -> saveOrUpdateInvoice");
 		invoice = entityManager.merge(invoice);
+		entityManager.flush();
 		return invoice;
 	}
 	
@@ -195,6 +197,19 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+
+
+	@Override
+	public void createPaySheetsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) {
+		logger.info("PreInvoiceAuditDaoImpl -> createPaySheetsByInvoiceGroup");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("updateUser", updateUser);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		
+		sessionTemplate.update("preInvoiceAuditSqlMap.createPaySheetsByInvoiceGroup", params);
 	}
 
 }
