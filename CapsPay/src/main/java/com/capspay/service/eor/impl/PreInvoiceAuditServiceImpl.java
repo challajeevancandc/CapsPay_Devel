@@ -324,6 +324,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			pb.setUpdateCount(pb.getUpdateCount() + 1);
 			pb.setUpdateUser(updateUser);
 			pb.setUpdateDatetime(DateUtil.getFullDate());
+			pb.setBatchStatus("Invoiced");
 			
 			batchDao.saveOrUpdateBatch(pb);
 		}
