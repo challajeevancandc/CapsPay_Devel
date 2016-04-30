@@ -607,7 +607,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						ste.setCityParameters(fullLocation, false, true, 0, new Money(0.0));
 					} else if (localTaxCode.contains("CNTY")) {
 						// County Taxes
-						
+						ste.setCountyParameters(fullLocation, 
+								false, 			// Is Exempt
+								stateCode.equals(gtnData.getResStateCode()));	// Is Resident
+					} else {
+						if (fullLocation.substring(0, 2).equals("21")) {
+							
+						}
 					}
 				}
 				
