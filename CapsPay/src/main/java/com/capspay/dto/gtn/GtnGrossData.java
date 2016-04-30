@@ -93,6 +93,8 @@ public class GtnGrossData implements Serializable {
 	private int isForceSuiOnRes;
 	private int isSuiResState;
 	private int isSpecifySuiState;
+	private int isNoWorkInResidentLocality = 1;
+	private int isNoWorkInResidentState = 1;
 	private BigDecimal currentPeriodSUIWages = BigDecimal.ZERO;
 
 	private Long paySheetId = null;
@@ -2000,6 +2002,22 @@ public class GtnGrossData implements Serializable {
 
 	public void setNonSymmetryTaxes(TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes) {
 		this.nonSymmetryTaxes = nonSymmetryTaxes;
+	}
+
+	public int getIsNoWorkInResidentLocality() {
+		return isNoWorkInResidentLocality;
+	}
+
+	public void setIsNoWorkInResidentLocality(int isNoWorkInResidentLocality) {
+		this.isNoWorkInResidentLocality = isNoWorkInResidentLocality;
+	}
+
+	public int getIsNoWorkInResidentState() {
+		return isNoWorkInResidentState;
+	}
+
+	public void setIsNoWorkInResidentState(int isNoWorkInResidentState) {
+		this.isNoWorkInResidentState = isNoWorkInResidentState;
 	}
 
 	

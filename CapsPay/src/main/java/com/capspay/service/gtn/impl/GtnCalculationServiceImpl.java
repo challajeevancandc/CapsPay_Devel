@@ -332,11 +332,15 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 					invoiceMessage.setInvoiceGroupId(gtnData.getInvoiceGroupId());
 					invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
 					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-				} else {
-					gtnData.setExemptW4FwtExpiry(federalWhCertificateDto.getExemptExpiry());
-					gtnData.setIsRoundFwt(0);
-					gtnData.setFilingStatus(gtnData.getIsSymmetryNra() == 1 ? FederalFilingStatus.NONRESIDENT_ALIEN : FederalFilingStatus.matchEnumVal(federalWhCertificateDto.getFilingStatus()));
-				}
+					// TODO: GTn error message;
+					return;
+				} 
+				
+				gtnData.setExemptW4FwtExpiry(federalWhCertificateDto.getExemptExpiry());
+				gtnData.setIsRoundFwt(0);
+				
+				gtnData.setFilingStatus(gtnData.getIsSymmetryNra() == 1 ? FederalFilingStatus.NONRESIDENT_ALIEN : FederalFilingStatus.matchEnumVal(federalWhCertificateDto.getFilingStatus()));
+			
 				
 				gtnData.setNumberExemptions(federalWhCertificateDto.getNumOfAllowances());
 				gtnData.setAdditionalWh(federalWhCertificateDto.getAddditionalWh());
@@ -345,13 +349,16 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 				gtnData.setIsSpecifySuiState(federalWhCertificateDto.getIsSpecifySuiState());
 				
 				if (gtnData.getIsSpecifySuiState() == 1) {
-					gtnData.setSutaStateCode(federalWhCertificateDto.getResState()); //Overriding with Resident State
+					//Override with Specified State
+					gtnData.setSutaStateCode(federalWhCertificateDto.getSuiState()); 
 				} else if (gtnData.getIsForceSuiOnRes() == 1 || gtnData.getIsSuiResState() == 1) {
+					//Overriding with Resident State
 					gtnData.setSutaStateCode(federalWhCertificateDto.getResState());
 				}
 			}
 		} else {
-			gtnData.setEorEmployeeW4FedId(-1L);
+			// No Federal W-4, set defaults
+			gtnData.setEorEmployeeW4FedId(null);
 			gtnData.setIsExemptFwt(0);
 			gtnData.setIsExemptW4FwtExpired(0);
 			gtnData.setIsRoundFwt(0);
@@ -362,6 +369,7 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 			gtnData.setIsSuiResState(0);
 			gtnData.setIsSpecifySuiState(0);
 		}
+		
 		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());
 	}
 	
