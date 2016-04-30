@@ -156,7 +156,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 							}
 							
 							updateFederalandStateWages(gtnData);
-							calculateNonSymmetryTaxes(gtnData);
+							//calculateNonSymmetryTaxes(gtnData);
 							saveOrUpdateTaxes(gtnData);
 							
 //							pcd.clearMTDTaxes();
@@ -621,7 +621,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 								}
 							} else if (city.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
 								// FindWages
-								if (gtnData.getLocationCode().substring(0, 2).compareTo(state) == 0 && (gtnData.getLocationCode().substring(3, 6).compareTo(county) == 0 || county.compareTo(GtnConstants.STR_3_ZERO) == 0) 
+								if (gtnData.getLocationCode() != null && gtnData.getLocationCode().substring(0, 2).compareTo(state) == 0 && (gtnData.getLocationCode().substring(3, 6).compareTo(county) == 0 || county.compareTo(GtnConstants.STR_3_ZERO) == 0) 
 										&& (gtnData.getLocationCode().substring(7).compareTo(feature) == 0 || feature.compareTo(GtnConstants.STR_3_ZERO) == 0
 										|| feature.compareTo(GtnConstants.STR_3_ZERO) == 0 
 										|| feature.compareTo(GtnConstants.STR_4_ZERO) == 0
