@@ -36,7 +36,7 @@ Alter table CapsPay.Aa_Employee_Type WITH NOCHECK Add Constraint DF_Aa_Employee_
 Alter table CapsPay.Aa_Eor WITH NOCHECK Add Constraint DF_Aa_Eor_Is_Force_Sui_On_Res DEFAULT(((0))) FOR Is_Force_Sui_On_Res
 Alter table CapsPay.Aa_Eor_Sui WITH NOCHECK Add Constraint DF_Aa_Eor_Sui_Effective_Date DEFAULT(('2001-01-01')) FOR Effective_Date
 Alter table CapsPay.Aa_Eor_Sui WITH NOCHECK Add Constraint DF_Aa_Eor_Sui_Is_Deleted DEFAULT(((0))) FOR Is_Deleted
-Alter table CapsPay.Aa_Eor_Sui WITH NOCHECK Add Constraint DF_Aa_Eor_Sui_Is_Include_Other_State_Sui_Wages_In_Ytd DEFAULT(((0))) FOR Is_Include_Other_State_Sui_Wages_In_Ytd
+--Alter table CapsPay.Aa_Eor_Sui WITH NOCHECK Add Constraint DF_Aa_Eor_Sui_Is_Include_Other_State_Sui_Wages_In_Ytd DEFAULT(((0))) FOR Is_Include_Other_State_Sui_Wages_In_Ytd
 Alter table CapsPay.Aa_Eor_Sui WITH NOCHECK Add Constraint DF_Aa_Eor_Sui_Update_Count DEFAULT(((0))) FOR Update_Count
 Alter table CapsPay.Aa_Signatory WITH NOCHECK Add Constraint DF_Aa_Signatory_Is_Deleted DEFAULT(((0))) FOR Is_Deleted
 Alter table CapsPay.Aa_Signatory WITH NOCHECK Add Constraint DF_Aa_Signatory_Update_Count DEFAULT(((0))) FOR Update_Count
@@ -147,7 +147,7 @@ Alter table CapsPay.Cl_Client_Salesperson WITH NOCHECK Add Constraint DF_Cl_Clie
 Alter table CapsPay.Cl_Client_Salesperson WITH NOCHECK Add Constraint DF_Cl_Client_Salesperson_Updated_By DEFAULT(((0))) FOR Updated_By
 Alter table CapsPay.Cl_Client_Sui WITH NOCHECK Add Constraint DF_Cl_Client_Sui_Effective_Date DEFAULT(('2001-01-01')) FOR Effective_Date
 Alter table CapsPay.Cl_Client_Sui WITH NOCHECK Add Constraint DF_Cl_Client_Sui_Is_Deleted DEFAULT(((0))) FOR Is_Deleted
-Alter table CapsPay.Cl_Client_Sui WITH NOCHECK Add Constraint DF_Cl_Client_Sui_Is_Include_Other_State_Sui_Wages_In_Ytd DEFAULT(((0))) FOR Is_Include_Other_State_Sui_Wages_In_Ytd
+--Alter table CapsPay.Cl_Client_Sui WITH NOCHECK Add Constraint DF_Cl_Client_Sui_Is_Include_Other_State_Sui_Wages_In_Ytd DEFAULT(((0))) FOR Is_Include_Other_State_Sui_Wages_In_Ytd
 Alter table CapsPay.Cl_Client_Sui WITH NOCHECK Add Constraint DF_Cl_Client_Sui_Update_Count DEFAULT(((0))) FOR Update_Count
 Alter table CapsPay.Cl_Project WITH NOCHECK Add Constraint DF_Cl_Project_Is_Cfwt_Exempt DEFAULT(((0))) FOR Is_Cfwt_Exempt
 Alter table CapsPay.Cl_Project WITH NOCHECK Add Constraint DF_Cl_Project_Is_Email_Reports_To_Client DEFAULT(((0))) FOR Is_Email_Reports_To_Client
