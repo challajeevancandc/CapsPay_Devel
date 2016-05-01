@@ -61,6 +61,7 @@ AS
                                 OR Tch.timecard_header_id = @P_Timecard_Header_Id)
                           AND (@P_Timecard_Header_Id IS NOT NULL
                                 OR isnull(Tch.timecard_type_id, 0) != 5) --'HRC'
+
           IF OBJECT_ID('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_inserts;
 
@@ -1066,6 +1067,9 @@ AS
                                                        AND tcg.is_deleted = 0
                  LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                                      AND T2.is_deleted = 0
+
+          EXEC Capspay.[usp_htg_update_gross_line_pay_type_flags]
+            @P_Timecard_Header_Id
       END Try
 
       BEGIN Catch
@@ -1088,4 +1092,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+Go
