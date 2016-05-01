@@ -94,6 +94,7 @@ SET NOCOUNT ON
       END
 END
 
+
 SELECT *
 INTO   Capspay.Cf_Wc_Code_Bkp
 FROM   Capspay.Cf_Wc_Code
@@ -139,7 +140,7 @@ SELECT c.wc_code_id ,
           c.updated_by ,
           NULL AS sub_wc_code ,
           c.wc_code AS orig_wc_code
-FROM CapsPay.Cf_Wc_Code1 c
+FROM CapsPay.Cf_Wc_Code c
 LEFT OUTER JOIN #tmp_cf_wc_code t ON t.wc_code_id = c.Wc_Code_Id
 WHERE t.wc_code_id IS null
 
@@ -177,18 +178,26 @@ SET new_wc_code_id=c.Wc_Code_Id
 FROM #tmp_cf_wc_code_final t
 JOIN CapsPay.Cf_Wc_Code c ON t.wc_code=c.Wc_Code
 
+SELECT ws.Wc_State_Id,ws.Wc_Code_Id,fin.new_wc_code_id AS wc_code_new_id
+INTO #tmp_wc_state_wc_code_id
+FROM CapsPay.Cf_Wc_State ws
+LEFT JOIN #tmp_cf_wc_code_final fin ON fin.wc_code_id = ws.Wc_Code_Id
+
+
 UPDATE Capspay.Cf_Wc_State
 SET    wc_code_id =NULL
 
-SELECT Wc_State_Id,Wc_Code_Id
-INTO #tmp_wc_state_id
-FROM CapsPay.Cf_Wc_State
 
 UPDATE Capspay.Cf_Wc_State
-SET    wc_code_id = wc.new_wc_code_id
-FROM   #tmp_cf_wc_code_final wc
-INNER JOIN #tmp_wc_state_id ws ON ws.Wc_Code_Id = wc.wc_code_id
-INNER JOIN CapsPay.Cf_Wc_State st ON st.Wc_State_Id=ws.Wc_State_Id
+SET    wc_code_id = wsfin.wc_code_new_id
+FROM   Capspay.Cf_Wc_State ws
+JOIN #tmp_wc_state_wc_code_id wsfin ON wsfin.Wc_State_Id = ws.Wc_State_Id
+
+--UPDATE Capspay.Cf_Wc_State
+--SET    wc_code_id = wc.new_wc_code_id
+--FROM   #tmp_cf_wc_code_final wc
+--INNER JOIN #tmp_wc_state_id ws ON ws.Wc_Code_Id = wc.wc_code_id
+--INNER JOIN CapsPay.Cf_Wc_State st ON st.Wc_State_Id=ws.Wc_State_Id
 
 
 Alter table CapsPay.Cf_Wc_State WITH NOCHECK ADD Constraint FK_Cf_Wc_State_Wc_Code_Id_Cf_Wc_Code FOREIGN KEY (Wc_Code_Id) REFERENCES CapsPay.Cf_Wc_Code(Wc_Code_Id)
