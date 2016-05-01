@@ -52,17 +52,32 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	
     onClientEmpBtnClick : function(btn){
     	var me = this;
-    	var txtLastName = me.lookupReference('txtLastName');
+    	var txtLastName = me.lookupReference('txtLastName').getValue();
+    	var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
     	// get tabPanel object
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-    	if (txtLastName.getValue()) {
+    	if (txtLastName) {
 			// get the tabitem and remove it from tabpanel after eor change
 			var clientEmployeeTab = Ext.ComponentQuery.query('client-clientemployee',tabPanel)[0];
 			if (clientEmployeeTab != undefined) {
 				tabPanel.remove(clientEmployeeTab);
 			}
     		//Write code here for Client Emp
-        	Helper.showScreen("Client Employees","Client Employees", "table-icon",'client-clientemployee',me, txtLastName.getValue());
+        	Helper.showScreen("Client Employees","Client Employees", "table-icon",'client-clientemployee',me, txtLastName);
+        	var employeeInquiryView = Ext.ComponentQuery.query('project-projectemployee')[0];
+        	
+			var employeeInquiryViewController = employeeInquiryView.getController();
+			employeeInquiryViewController.lookupReference('txtLastName').setValue(txtLastName);
+			var clientEmployeeListStore = employeeInquiryViewController.getStore('clientEmployeeList');
+			// load cost group combo based on eor selection header combo
+/*			if (clientCmb.getValue()) {
+				clientEmployeeListStore.getProxy().setExtraParams({
+					'clientId' : clientCmb.getValue(),
+					'lastName' : txtLastName
+				});
+				employeeInquiryViewController.clientEmployeeListStore.load();
+			}*/
+			
     	}
 	},
     

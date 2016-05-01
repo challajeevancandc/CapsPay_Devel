@@ -156,6 +156,15 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 		return sessionTemplate.selectOne("projectEmployeeSqlMap.checkOccupationInUse", params);
 	}
 	
+	public String checkExpenseExists(Integer projectEmployeeId, Integer expenseDefinitionId, Integer projectEmployeeExpenseId) {
+		logger.info("ProjectEmployeeDaoImpl -> checkExpenseExists");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("expenseDefinitionId", expenseDefinitionId);
+		params.put("projectEmployeeExpenseId", projectEmployeeExpenseId);
+		return sessionTemplate.selectOne("projectEmployeeSqlMap.checkForDuplicateExpense", params);
+	}
+	
 	
 	
 	public void setEntityManager(EntityManager entityManager) {

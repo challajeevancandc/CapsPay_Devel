@@ -118,6 +118,12 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			} else {
 				projectEmployeeExpense.setUpdateCount(projectEmployeeExpenseDto.getUpdateCount() + 1);
 			}
+			String duplicateExpenseId = projectEmployeeDao.checkExpenseExists(projectEmployeeExpenseDto.getProjectEmployeeId(), projectEmployeeExpenseDto.getExpenseDefinitionId(), projectEmployeeExpenseDto.getProjectEmployeeExpenseId());
+			if(duplicateExpenseId.length() > 0) {
+			projectEmployeeExpenseDto.setUpdateCount(-2);
+			projectEmployeeExpenseDto.setMessage("Cannot save expense - expense name has been used on another row");
+			return projectEmployeeExpenseDto;
+			}
 			projectEmployeeExpense.setUpdateDatetime(new Date());
 			projectEmployeeExpense = this.projectEmployeeDao.saveOrUpdateProjectEmployeeExpense(projectEmployeeExpense);
 			BeanUtils.copyProperties(projectEmployeeExpense, projectEmployeeExpenseDto);
