@@ -123,10 +123,10 @@ AS
                                                  AND emp.eor_id = cl.eor_id
   LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                           AND emp_m.is_deleted = 0
-  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
+  INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
+                                               AND occ.is_deleted = 0
+  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                               AND sched_occ.is_deleted = 0
-  INNER JOIN      Capspay.Em_Occupation occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id
-                                               AND occ.project_employee_id = isnull(tcg.project_employee_id, tch.project_employee_id)
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
   INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id)
