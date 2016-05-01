@@ -179,6 +179,10 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				}
 			});
 			fringeColumns = [ {
+				xtype : 'rownumberer',
+				width : 40,
+				resizable : true
+			}, {
 				text : 'Timecard Fring Id',
 				dataIndex : 'timecardFringeId',
 				hidden : true,
@@ -252,6 +256,10 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 			} ];
 		} else {
 			fringeColumns = [ {
+				xtype : 'rownumberer',
+				width : 40,
+				resizable : true
+			}, {
 				text : 'Timecard Fring Id',
 				dataIndex : 'timecardFringeId',
 				hidden : true,
