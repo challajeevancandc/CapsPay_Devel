@@ -1232,7 +1232,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		return rc;
 	}
 
-	private void addWages(GtnGrossData gtnData, TaxableGrossDto grossRow, int jeddId) {
+	public void addWages(GtnGrossData gtnData, TaxableGrossDto grossRow, int jeddId) {
 		
 		if (gtnData.getLocationGrossDetails() != null && !gtnData.getLocationGrossDetails().isEmpty()) {
 			// Check for Same geocode

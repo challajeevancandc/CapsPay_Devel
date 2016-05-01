@@ -42,4 +42,15 @@ public interface GtnCalculationDao {
 	void saveOrUpdateEorTaxes(EorTax eorTax);
 	
 	List<GtnFederalWhCertificateDto> getFedW4Info(Integer eorEmployeeId, String effectiveDate, String effectiveAddressDate);
+	
+	Integer getInvoicesInInvoiceGroup(Long invoiceGroupId);
+	
+	List<GtnYtdTaxGrossDto> getEorEmployeeBillingYtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
+	
+	List<GtnYtdTaxGrossDto> getEorEmployeeBillingQtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
+	
+	List<GtnYtdTaxGrossDto> getEorEmployeeBillingMtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
+	
+	List<GtnYtdTaxGrossDto> getBillingEmployeeCurrentPeriodList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate, String payFrequency, Integer payPeriod);
+	
 }

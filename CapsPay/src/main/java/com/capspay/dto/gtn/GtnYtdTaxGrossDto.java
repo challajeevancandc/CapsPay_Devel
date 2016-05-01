@@ -8,25 +8,15 @@ public class GtnYtdTaxGrossDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private Integer taxTypeId;
-
 	private String taxType;
-
 	private int isEmployeeTax;
-
 	private int isSupplemental;
-
 	private String country;
-
 	private String state;
-
 	private String geocode;
-
 	private BigDecimal amount = BigDecimal.ZERO;
-
 	private BigDecimal calculatedOn = BigDecimal.ZERO;
-
 	private BigDecimal taxable = BigDecimal.ZERO;
-	
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;

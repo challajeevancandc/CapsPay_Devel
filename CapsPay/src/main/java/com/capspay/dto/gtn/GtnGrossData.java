@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import com.capspay.dto.eor.BillingTaxDto;
-import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.utils.GtnConstants;
@@ -138,6 +136,7 @@ public class GtnGrossData implements Serializable {
 	private String qtdTaxCode;
 	private String ytdTaxCode;
 	private BigDecimal mtdCalculatedOn;
+	private int numberOfInvoicesInInvoiceGroup;
 	
 	private BigDecimal qtdCalculatedOn;
 	private BigDecimal ytdCalculatedOn;
@@ -1100,6 +1099,15 @@ public class GtnGrossData implements Serializable {
 
 	public void setMtdCalculatedOn(BigDecimal mtdCalculatedOn) {
 		this.mtdCalculatedOn = mtdCalculatedOn;
+	}
+
+	public int getNumberOfInvoicesInInvoiceGroup() {
+		return numberOfInvoicesInInvoiceGroup;
+	}
+
+	public void setNumberOfInvoicesInInvoiceGroup(
+			int numberOfInvoicesInInvoiceGroup) {
+		this.numberOfInvoicesInInvoiceGroup = numberOfInvoicesInInvoiceGroup;
 	}
 
 	public BigDecimal getQtdCalculatedOn() {

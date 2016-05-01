@@ -163,7 +163,6 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void updateEorEmployeePermanentAddress(EorEmployeePermanentAddressDto employeePermanentAddressDto) {
 		logger.info("GtnCalculationDaoImpl -> updateEorEmployeePermanentAddress");
 		sessionTemplate.update("gtnCalculationSqlMap.updateEorEmployeePermanentAddress", employeePermanentAddressDto);
-		
 	}
 	
 	@Override
@@ -174,7 +173,62 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		entityManager.clear();
 	}
 
+	@Override
+	public Integer getInvoicesInInvoiceGroup(Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getInvoicesInInvoiceGroup");
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getInvoicesInInvoiceGroup", invoiceGroupId);
+	}
+	
+	@Override
+	public List<GtnYtdTaxGrossDto> getEorEmployeeBillingYtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getEorEmployeeBillingYtdList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingYtdList", params);
+	}
+	
+	@Override
+	public List<GtnYtdTaxGrossDto> getEorEmployeeBillingQtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getEorEmployeeBillingQtdList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingQtdList", params);
+	}
+
+	@Override
+	public List<GtnYtdTaxGrossDto> getEorEmployeeBillingMtdList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getEorEmployeeBillingMtdList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingMtdList", params);
+	}
+	
+	@Override
+	public List<GtnYtdTaxGrossDto> getBillingEmployeeCurrentPeriodList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate, String payFrequency, Integer payPeriod) {
+		logger.info("GtnCalculationDaoImpl -> getBillingEmployeeCurrentPeriodList");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		params.put("payFrequency", payFrequency);
+		params.put("payPeriod", payPeriod);
+		
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingEmployeeCurrentPeriodList", params);
+	}
+
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
 }
