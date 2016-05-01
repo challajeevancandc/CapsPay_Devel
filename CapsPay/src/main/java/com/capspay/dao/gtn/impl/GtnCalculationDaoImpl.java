@@ -22,6 +22,7 @@ import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
+import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.EorTax;
@@ -227,6 +228,31 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingEmployeeCurrentPeriodList", params);
 	}
 
+	@Override
+	public List<GtnSutaRateDto> getBillingStateUnemploymentList(Integer eorId,Integer clientId, Long invoiceGroupId, String effectiveDate) {
+		logger.info("GtnCalculationDaoImpl -> getBillingStateUnemploymentList");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("clientId", clientId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("effectiveDate", effectiveDate);
+		
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingStateUnemploymentList", params);
+	}
+
+	@Override
+	public List<GtnSutaRateDto> getEorStateUnemploymentList(Integer eorId, Long invoiceGroupId, String effectiveDate) {
+		logger.info("GtnCalculationDaoImpl -> getEorStateUnemploymentList");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("effectiveDate", effectiveDate);
+		
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorStateUnemploymentList", params);
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
