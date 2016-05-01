@@ -169,7 +169,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 								if(timecard.getTimecardTypeId() == 5){
 									//Write "Pay To Employee" Fringe Rows to Pay Card Gross using tc_employee_fringe_to_pc_pay_card_gross_insert
 						
-									//fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
+									fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
 									fringeDao.refreshTimecardHeader(timecard);
 
 								}
@@ -640,6 +640,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setIsUsage(0);
 		tcg.setIsOverrideSickTimeHours(0);
 		tcg.setSortOrder(300);
+		tcg.setWorkStartDate(fringeDetails.getWorkStartDate());
+		tcg.setWorkEndDate(fringeDetails.getWorkEndDate());
+		tcg.setWorkState(fringeDetails.getWorkState());
+		tcg.setProjectEmployeeId(fringeDetails.getProjectEmployeeId());
+		
 		if ((fringeDetails.getTimecardType().equalsIgnoreCase("VENUE"))  
 		  || (fringeDetails.getTimecardType().equalsIgnoreCase("HRC"))) { 
 			
@@ -817,6 +822,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setIsAllowPartialWorkWeek(fringeDetails.getIsAllowPartialWorkWeek());
 		previousFringeDetails.setPreviousTimecardType(fringeDetails.getPreviousTimecardType());
 		previousFringeDetails.setWorkStartDate(fringeDetails.getWorkStartDate());
+		previousFringeDetails.setWorkEndDate(fringeDetails.getWorkEndDate());
+		previousFringeDetails.setWorkState(fringeDetails.getWorkState());
 		previousFringeDetails.setDateWorkStartDate(fringeDetails.getDateWorkStartDate());
 		previousFringeDetails.setShortWorkStartDate(fringeDetails.getShortWorkStartDate());
 		previousFringeDetails.setGuaranteeDays(fringeDetails.getGuaranteeDays());
@@ -876,16 +883,16 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setIncludeNP(fringeDetails.getIncludeNP());
 		previousFringeDetails.setNpAmount(fringeDetails.getNpAmount());
 
-		if (((!fringeDetails.getPayTypeCode().startsWith("FR-"))
-		  || (previousFringeDetails.getHourlyPayRate().compareTo(new BigDecimal("0.00")) == 0)) 
+		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
+		  || (previousFringeDetails.getHourlyPayRate() == null) || (previousFringeDetails.getHourlyPayRate() != null  && previousFringeDetails.getHourlyPayRate().compareTo(new BigDecimal("0.00")) == 0)) 
 		&& (fringeDetails.getFringeableAmount().compareTo(new BigDecimal("0.00")) > 0)) {		
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
 			previousFringeDetails.setHourlyPayRate(fringeDetails.getHourlyPayRate());
 
 		}
 
-		if (((!fringeDetails.getPayTypeCode().startsWith("FR-"))
-		  || (previousFringeDetails.getHourlyOTRate()).compareTo(new BigDecimal("0.00")) == 0) 
+		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
+		  || (previousFringeDetails.getHourlyOTRate() == null) || (previousFringeDetails.getHourlyOTRate() != null && previousFringeDetails.getHourlyOTRate().compareTo(new BigDecimal("0.00")) == 0)) 
 		&& (fringeDetails.getFringeableAmount().compareTo(new BigDecimal("0.00")) > 0)) {		
 
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
@@ -893,8 +900,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		}
 
-		if (((!fringeDetails.getPayTypeCode().startsWith("FR-"))
-		  || (previousFringeDetails.getHourlyScaleRate().compareTo(new BigDecimal("0.00")) == 0))) { 
+		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
+		  || (previousFringeDetails.getHourlyScaleRate() == null) || (previousFringeDetails.getHourlyScaleRate() != null && previousFringeDetails.getHourlyScaleRate().compareTo(new BigDecimal("0.00")) == 0))) { 
 		//&& (fringeDetails.getFringeableAmountBD().compareTo(new BigDecimal("0.00")) > 0)) {						//Ticket #1943
 
 			//Don't save Fringe Hourly rate unless previously saved amount is zero

@@ -18,6 +18,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private Integer scheduleOccupationId;
 	private String budgetType;
 	private String workZone;
+	private String workState;
 	private Integer isOnProd;
 	private String workStatus;
 	private String workStatusDescription;
@@ -194,6 +195,12 @@ public class FringeRuleDetailDto implements Serializable {
 	}
 	public void setWorkZone(String workZone) {
 		this.workZone = workZone;
+	}
+	public String getWorkState() {
+		return workState;
+	}
+	public void setWorkState(String workState) {
+		this.workState = workState;
 	}
 	public Integer getIsOnProd() {
 		return isOnProd;

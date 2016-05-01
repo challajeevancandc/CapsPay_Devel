@@ -189,14 +189,26 @@ public class FringeDaoImpl implements FringeDao {
 	
 	public OneDayPayAssignmentDto fetchOneDayPayAssignmentData(OneDayPayAssignmentDto oneDayPayAssignmentDto) {
 		logger.info("FringeDaoImpl -> fetchOneDayPayAssignmentData");
-		//Map<String, Object> params = new HashMap<String, Object>();
-
-		oneDayPayAssignmentDto = sessionTemplate.selectOne("fringeSqlMap.getBatchOneDayPayAssignmentList", oneDayPayAssignmentDto);
+		OneDayPayAssignmentDto result;
+		result = sessionTemplate.selectOne("fringeSqlMap.getBatchOneDayPayAssignmentList", oneDayPayAssignmentDto);
 		
-		if (oneDayPayAssignmentDto == null) {
+		if (result == null) {
 			
-			oneDayPayAssignmentDto = sessionTemplate.selectOne("fringeSqlMap.getOneDayPayAssignmentList", oneDayPayAssignmentDto);
+			result = sessionTemplate.selectOne("fringeSqlMap.getOneDayPayAssignmentList", oneDayPayAssignmentDto);
 		}
+		if(result != null){
+			oneDayPayAssignmentDto.setTk1Value(result.getTk1Value());
+			oneDayPayAssignmentDto.setTk2Value(result.getTk2Value());
+			oneDayPayAssignmentDto.setTk3Value(result.getTk3Value());
+			oneDayPayAssignmentDto.setTk4Value(result.getTk4Value());
+			oneDayPayAssignmentDto.setTk5Value(result.getTk5Value());
+			oneDayPayAssignmentDto.setTk6Value(result.getTk6Value());
+			oneDayPayAssignmentDto.setTk7Value(result.getTk7Value());
+			oneDayPayAssignmentDto.setTk8Value(result.getTk8Value());
+			oneDayPayAssignmentDto.setTk9Value(result.getTk9Value());
+			oneDayPayAssignmentDto.setTk10Value(result.getTk10Value());
+		}
+		
 		return oneDayPayAssignmentDto;
 	}
 	
