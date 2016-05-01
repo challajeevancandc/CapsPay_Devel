@@ -34,26 +34,26 @@
 	</select>
 	
 	<select id="getTaxableGrossList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.TaxableGrossDto">
-		EXEC CapsPay.usp_gtn_get_taxable_gross_list #{invoiceGroupId}, #{type}
+		EXEC CapsPay.usp_gtn_get_taxable_gross_list #{invoiceGroupId}, #{type};
 	</select>
 	
 	<select id="getEmployeeAddress" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnAddressDto">
-		EXEC CapsPay.usp_gtn_get_employee_address_list #{eorEmployeeId}, #{effectiveDate}
+		EXEC CapsPay.usp_gtn_get_employee_address_list #{eorEmployeeId}, #{effectiveDate};
 	</select>
 	
 	<select id="getEorEmployeeYtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
-		EXEC CapsPay.usp_gtn_get_eor_employee_ytd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}
+		EXEC CapsPay.usp_gtn_get_eor_employee_ytd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
 	</select>
 	
 	<select id="getEorEmployeeQtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
-		EXEC CapsPay.usp_gtn_get_eor_employee_qtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}
+		EXEC CapsPay.usp_gtn_get_eor_employee_qtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
 	</select>
 	<select id="getEorEmployeeMtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
-		EXEC CapsPay.usp_gtn_get_eor_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}
+		EXEC CapsPay.usp_gtn_get_eor_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
 	</select>
 	
 	<select id="getEorEmployeeCurrentPeriodList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
-		EXEC CapsPay.usp_gtn_get_eor_employee_current_period_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}, #{payFrequency}, #{payPeriod}
+		EXEC CapsPay.usp_gtn_get_eor_employee_current_period_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}, #{payFrequency}, #{payPeriod};
 	</select>
 	
 	
@@ -87,7 +87,7 @@
 		        update_count = update_count + 1,
 		        updated_on = GETDATE(),
 		        updated_by = #{pUpdateUser}
-		WHERE   eor_employee_address_id = #{pEorEmployeeAddressId}	
+		WHERE   eor_employee_address_id = #{pEorEmployeeAddressId};	
 	
 	</update>
 	
@@ -104,12 +104,34 @@
 	</select>
 	
 	<select id="getStateW4Info" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnStateW4Dto">
-		EXEC CapsPay.usp_gtn_get_state_withholding_certificate_by_state_list #{eorEmployeeId}, #{stateCode}, #{payDate}
+		EXEC CapsPay.usp_gtn_get_state_withholding_certificate_by_state_list #{eorEmployeeId}, #{stateCode}, #{payDate};
 	</select>
 	
 	<select id="getFedW4Info" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnFederalWhCertificateDto">
-		EXEC CapsPay.usp_gtn_get_federal_withholding_certificate_list #{eorEmployeeId}, #{effectiveDate}, #{effectiveAddressDate}
+		EXEC CapsPay.usp_gtn_get_federal_withholding_certificate_list #{eorEmployeeId}, #{effectiveDate}, #{effectiveAddressDate};
 	</select>
 	
+	<select id="getInvoicesInInvoiceGroup" resultType="java.lang.Integer" parameterType="java.lang.Long">
+		SELECT  COUNT(*) AS invoicesInInvoiceGroup
+		FROM    Capspay.Pr_Invoice
+		WHERE   invoice_group_id = #{invoiceGroupId}
+		        AND is_deleted = 0;
+	</select>
+	
+	<select id="getEorEmployeeBillingYtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_billing_employee_ytd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
+	</select>
+	
+	<select id="getEorEmployeeBillingQtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_billing_employee_qtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
+	</select>
+	
+	<select id="getEorEmployeeBillingMtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_billing_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
+	</select>
+	
+	<select id="getBillingEmployeeCurrentPeriodList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_billing_employee_current_period_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate}, #{payFrequency}, #{payPeriod};
+	</select>
 
 </mapper>

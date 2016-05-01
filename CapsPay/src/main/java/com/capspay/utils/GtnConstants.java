@@ -31,6 +31,8 @@ public class GtnConstants {
 	
 	public static final String DEFAULT_LOC_CODE = "99-999-999999";
 	public static final String DEFAULT_TAX_CODE = "-000-0000";
+	public static final String DEFAULT_STATE_CODE = "XX";
+	
 	
 	public static final Money STE_ZERO_MONEY = Money.zero();
 	

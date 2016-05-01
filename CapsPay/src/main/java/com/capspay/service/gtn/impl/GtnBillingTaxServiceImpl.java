@@ -1,13 +1,235 @@
 package com.capspay.service.gtn.impl;
 
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dto.gtn.GtnGrossData;
+import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnBillingTaxService;
+import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.service.gtn.GtnEorTaxService;
+import com.capspay.service.symmetry.SymmetryTaxCalculationService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.GtnConstants;
 
 public class GtnBillingTaxServiceImpl implements GtnBillingTaxService {
+	
+private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServiceImpl.class);
+	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	SymmetryTaxCalculationService symmetryTaxCalculationService;
+	
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
+	
+	@Autowired
+	GtnEorTaxService gtnEorTaxService;
+	
+	@Autowired
+	InvoiceMessageDao invoiceMessageDao;
 
 	@Override
-	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser)
-			throws Exception {
+	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
+		logger.info("GtnBillingTaxServiceImpl -> processEmployees");
 		
+		String type = "BILL";
+		int prevPayPeriod = 0;
+		int prevWorkPeriod = 0;
+		Long prevTimecardHeaderId = 0L;
+		
+		InvoiceMessage invoiceMessage = new InvoiceMessage();
+		invoiceMessage.setMessageType("GTN-BILLTX");
+		invoiceMessage.setCreatedUser(updateUser);
+		invoiceMessage.setCreatedDatetime(new Date());
+		invoiceMessage.setDeleted(0);
+		
+		
+		// Load Non Symmetry tax
+		
+		// Load Taxable gross list
+		List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
+		
+		Integer numberOfInvoicesInInvoiceGroup = gtnCalculationDao.getInvoicesInInvoiceGroup(invoiceGroupId);
+		
+		if (grossList != null && !grossList.isEmpty()) {
+			
+			Iterator<TaxableGrossDto> listIteror = grossList.iterator();
+			
+			TaxableGrossDto grossRow = listIteror.next();
+			
+			GtnGrossData gtnData = null;
+			while (grossRow != null) {
+				
+				logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
+				gtnData = new GtnGrossData();
+				grossRow.setEorId(eorId);
+				gtnData.setNumberOfInvoicesInInvoiceGroup(numberOfInvoicesInInvoiceGroup);
+				int previousEorEmployeeId = grossRow.getEorEmployeeId();
+				gtnData.setInvoiceGroupId(invoiceGroupId);
+				gtnData.setPayDate(payDate);
+				
+				gtnData.setEorId(grossRow.getEorId());
+				gtnData.setUpdateUser(updateUser);
+				gtnData.setEorEmployeeId(grossRow.getEorEmployeeId());
+				gtnData.setSsn(grossRow.getSsn());
+				gtnData.setEmployeeType(grossRow.getEmployeeType());
+				gtnData.setEmployeeTypeId(grossRow.getEmployeeTypeId());
+				gtnData.setIsCfwExempt(grossRow.getIsCfwExempt());
+				gtnData.setIsExemptFwt(grossRow.getIsExemptFwt());
+				gtnData.setIsExemptFica(grossRow.getIsExemptFica());
+				gtnData.setIsExemptFicaEmployer(grossRow.getIsExemptFica());
+				gtnData.setIsExemptMedi(grossRow.getIsExemptMedi());
+				gtnData.setIsExemptFuta(grossRow.getIsExemptFuta());
+				gtnData.setIsExemptSwt(grossRow.getIsExemptSwt());
+				gtnData.setIsExemptSuta(grossRow.getIsExemptSuta());
+				
+				// Federal exempts
+				gtnData.setIsExemptSdi(grossRow.getIsExemptSdi());
+				gtnData.setIsExemptLwt(grossRow.getIsExemptLwt());
+				gtnData.setIsSymmetryNra(grossRow.getSymmetryNra());
+				gtnData.setEorLoanOutCorpId(grossRow.getEorLoanOutCorpId());
+				gtnData.setFedId(grossRow.getFedId());
+				gtnData.setCitizenStatus(grossRow.getCitizenStatus());
+				gtnData.setIsPayToAgent(grossRow.getIsPayToAgent());
+				gtnData.setAgentId(grossRow.getAgentId());
+				gtnData.setPayFrequncey(grossRow.getPayFrequency());
+				gtnData.setLastName(grossRow.getLastName());
+				gtnData.setFirstName(grossRow.getFirstName());
+				gtnData.setMiddleInitial(grossRow.getMiddleInitial());
+				gtnData.setPaySheetId(grossRow.getPaySheetId());
+				gtnData.setPayYearMonth(grossRow.getPayYearMonth());
+				gtnData.setIsAdjustOrigGeocode(grossRow.getIsAdjustOrigGeocode());
+				gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
+				
+				// Load Employee Address
+				gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
+				
+				if ("CORP".equalsIgnoreCase(gtnData.getEmployeeType())) {
+					
+					gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
+					
+					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
+						prevPayPeriod = grossRow.getPayPeriod();
+						prevWorkPeriod = grossRow.getWorkPeriod();
+						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+							gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
+							gtnData.setWcCode(grossRow.getWcCode());
+						}
+					}
+				} else {
+					
+					gtnCalculationService.loadEmployeeInfo(gtnData, true);
+					
+					// Load SUI, Federal, State, and Local (if any) Withholding info
+					String savedWorkState = ApplicationConstants.EMPTY_STRING;
+					
+					gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
+					gtnData.setStartOfWeek(grossRow.getStartOfWeek());
+					gtnData.setWorkStartDate(grossRow.getWorkStartDate());
+					gtnData.setWorkEndDate(grossRow.getWorkEndDate());
+					
+					// Load YTD for employee
+					gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData);
+					
+					// Load QTD for employee
+					gtnCalculationService.loadEorEmployeeBillingQtdGross(gtnData); 
+					
+					// load MTD for employee
+					gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData);
+					
+					//Load EOR Employee MTDs - need for Denver taxes
+					gtnCalculationService.loadEorEmployeeMtdGross(gtnData);
+					
+					gtnData.setAdditionalFuta(BigDecimal.ZERO);
+					gtnData.setFutaSubjectWages(BigDecimal.ZERO);
+					gtnData.setAdditionalSutaWages(BigDecimal.ZERO);
+					
+					boolean isAlreadyTaken = false;
+				
+					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
+						prevPayPeriod = grossRow.getPayPeriod();
+						prevWorkPeriod = grossRow.getWorkPeriod();
+						prevTimecardHeaderId = grossRow.getTimecardHeaderId();
+						
+						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
+								&& prevWorkPeriod == grossRow.getWorkPeriod() 
+								&& (prevTimecardHeaderId == grossRow.getTimecardHeaderId() || numberOfInvoicesInInvoiceGroup <= 1) 
+								&& prevPayPeriod == grossRow.getPayPeriod()) {
+							
+							gtnData.setPayPeriod(grossRow.getPayPeriod());
+							gtnData.setPayMonth(grossRow.getPayMonth());
+							gtnData.setPayQuarter(grossRow.getPayQuarter());
+							
+							gtnData.setWorkPeriod(grossRow.getWorkPeriod());
+							gtnData.setWorkMonth(grossRow.getWorkMonth());
+							gtnData.setWorkQuarter(grossRow.getWorkQuarter());
+							
+							if (!savedWorkState.equals(grossRow.getWorkState()) && !gtnData.getResState().equals(grossRow.getWorkState())) {
+								//Load State W-4 Info, if required
+								gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkGeoCode().substring(0, 2), grossRow.getWorkState());
+	            				savedWorkState = grossRow.getWorkState();
+							}
+							
+							gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
+							gtnData.setWcCode(grossRow.getWcCode());
+							
+							// Load current period for employee
+							gtnCalculationService.loadBillingEmployeeCurrentPeriodList(gtnData);
+						
+							if (!grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_USA) && !grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_US)) {
+								//For work outside the US, substitute US Resident address
+								grossRow.setWorkGeoCode(gtnData.getResLocationCode());
+								grossRow.setWorkState(gtnData.getResState());
+							}
+							
+							if (!grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE)
+									&& !grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)
+									&& !gtnData.getResLocationCode().equals(GtnConstants.DEFAULT_LOC_CODE)
+									&& !gtnData.getResState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
+								int jeddId = 0;
+								
+								gtnEorTaxService.addWages(gtnData, grossRow, jeddId);
+		            			
+		            			// TODO:
+			            		/*if (!setSutaRate(pcd, sqlRow.getWorkGeoCode().substring(0, 2))) {
+		            				rc = false;	
+		            			}*/
+		            			
+							} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
+								invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+								invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
+								invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+							}
+							if (listIteror.hasNext()) {
+								grossRow = listIteror.next();
+							} else {
+								grossRow = null;
+							}
+						} 
+						// Change in Period or Employee or EOD
+						// Clear employee level fields
+						// update state and federal wages
+//						updateFederalandStateWages(gtnData);
+						// START STE Process
+						gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
+						// Insert into PS_EOR_TAX
+//						saveEorTax(gtnData);
+						gtnData = null;
+					}
+				}
+			}
+		}
 	}
-
 }
