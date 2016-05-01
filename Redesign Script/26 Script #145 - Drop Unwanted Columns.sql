@@ -608,7 +608,7 @@ Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_Sa','Drop_Pay_Period_Sa','Column'
 GO
 Sp_rename 'dbo.Pr_Invoice_Group.Pay_Period_A','Drop_Pay_Period_A','Column'
 GO
-sp_rename 'CapsPay.Cl_Client_Sui.Is_Include_Other_State_Sui_Wages_In_Ytd','Drop_Is_Include_Other_State_Sui_Wages_In_Ytd','Column'
+sp_rename 'dbo.Cl_Client_Sui.Is_Include_Other_State_Sui_Wages_In_Ytd','Drop_Is_Include_Other_State_Sui_Wages_In_Ytd','Column'
 GO
-sp_rename 'CapsPay.Aa_Eor_Sui.Is_Include_Other_State_Sui_Wages_In_Ytd','Drop_Is_Include_Other_State_Sui_Wages_In_Ytd','Column'
+sp_rename 'dbo.Aa_Eor_Sui.Is_Include_Other_State_Sui_Wages_In_Ytd','Drop_Is_Include_Other_State_Sui_Wages_In_Ytd','Column'
 GO
