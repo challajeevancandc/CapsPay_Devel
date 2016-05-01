@@ -35,7 +35,7 @@ AS
                 SET @V_Eff_Date = @P_Eff_Date;
 
             SELECT  tax_states.State_Num AS stateNum,
-                    tax_states.state_code AS state,
+                    tax_states.state_code AS stateCode,
                     eor_sui.rate rate
                      --eor_sui.Is_Include_Other_State_Sui_Wages_In_Ytd AS includeOtherStateSuiWagesInYtd
             FROM    Capspay.Aa_Eor_Sui eor_sui
