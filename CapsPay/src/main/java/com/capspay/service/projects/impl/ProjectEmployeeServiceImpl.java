@@ -11,15 +11,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeExpense;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
+import com.capspay.model.setup.ContractUnion;
+import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectEmployeeService;
@@ -42,6 +48,12 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	@Autowired
 	ClientEmployeeService clientEmployeeService;
 
+	@Autowired
+	BatchDao batchDao;
+	
+	@Autowired
+	TimecardDao timecardDao;
+	
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("ProjectEmployeeServiceImpl -> getProjectEmployeeList");
@@ -325,12 +337,58 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				// To do batch status
 			}
+			createTimeCardHeader(projectEmployeeDto);
 			return projectEmployeeDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
+
+	private void createTimeCardHeader(ProjectEmployeeDto projectEmployeeDto) {
+		Long batchId = batchDao.getOpenBatchForProjectId(projectEmployeeDto.getProjectId());
+		try {
+			if (batchId != null) {
+				Batch batch = getEntityById(Batch.class, batchId);
+				TimecardHeader timecardHeader = new TimecardHeader();
+				timecardHeader.setBatchId(batchId);
+				timecardHeader.setCreatedBy(projectEmployeeDto.getUpdateUser());
+				ClientEmployee clientEmployee = getEntityById(ClientEmployee.class, projectEmployeeDto.getClientEmployeeId());
+				timecardHeader.setEorEmployeeId(clientEmployee.getEorEmployeeId());
+				timecardHeader.setHireLocationId(projectEmployeeDto.getHireLocationId());
+				timecardHeader.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
+				timecardHeader.setTimecardTypeId(3); // Hardcoded to Crew time card
+				timecardHeader.setLocationId(batch.getLocationId());
+				timecardHeader.setProjectLocationId(batch.getProjectLocationId());
+				timecardHeader.setClientProductionJobNumberId(batch.getClientProductionJobNumberId());
+				timecardHeader.setIsCfwtExempt(batch.getIsCfwtExempt());
+				timecardHeader.setIsPayPremiumOT(projectEmployeeDto.getIsPayPremiumOT());
+				timecardHeader.setStartOfWeek(batch.getWorkStartDate());
+				timecardHeader.setContractId(projectEmployeeDto.getContractId());
+				if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
+					ProjectEmployeeOccupationDto occupationDto = projectEmployeeDto.getProjectEmployeeOccupationDtoList().get(0);
+					ContractUnion contractUnion = getEntityById(ContractUnion.class, projectEmployeeDto.getContractUnionId());
+					timecardHeader.setGuaranteeDays(occupationDto.getGuaranteeDays());
+					timecardHeader.setGuaranteeHours(occupationDto.getGuaranteeHours());
+					timecardHeader.setHourlyPayRate(occupationDto.getHourlyPayRate());
+					timecardHeader.setHourlyOTRate(occupationDto.getHourlyOTRate());
+					timecardHeader.setOccupationId(occupationDto.getOccupationId());
+					timecardHeader.setOtPremiumBasedOn(occupationDto.getPayPremiumOTBasedOn());
+					timecardHeader.setUnionLocalId(contractUnion.getUnionLocalId());
+				}
+				timecardHeader.setUpdateDatetime(new Date());
+				timecardHeader.setUpdateUser(projectEmployeeDto.getUpdateUser());
+				timecardHeader.setUpdateCount(0);
+				timecardHeader.setDeleted(0);
+				timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			}
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+
+	
 
 	public void setProjectEmployeeDao(ProjectEmployeeDao projectEmployeeDao) {
 		this.projectEmployeeDao = projectEmployeeDao;
