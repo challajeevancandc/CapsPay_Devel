@@ -44,8 +44,7 @@ import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
 
 @Transactional(readOnly = true)
-@Service
-public class GtnCalculationServiceImpl implements GtnCalculationService {
+@Service class GtnCalculationServiceImpl implements GtnCalculationService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(GtnCalculationServiceImpl.class);
 	
@@ -520,7 +519,7 @@ public class GtnCalculationServiceImpl implements GtnCalculationService {
 				grossYtdData.setTaxableSupplemental(ytdGross.getTaxable());
 			}
 			
-			gtnData.getCurrentPayGrossList().add(grossYtdData);
+			gtnData.getCurrentPayGrossList().put(ytdGross.getTaxType(), grossYtdData);
 		}
 	}
 
