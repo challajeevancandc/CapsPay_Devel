@@ -7,6 +7,7 @@ CREATE PROCEDURE [CapsPay].[usp_htg_tc_employee_fringe_to_tc_gross_insert] @P_Ba
                                                                            @P_User_Id            INT
 AS
   BEGIN
+  SET NOCOUNT ON;
       BEGIN Try
           IF @P_Batch_Id IS NULL
               OR @P_User_Id IS NULL
