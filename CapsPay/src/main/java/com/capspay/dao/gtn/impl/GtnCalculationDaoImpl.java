@@ -16,10 +16,10 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
-import com.capspay.dto.gtn.GtnFcrData;
-import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnFcrData;
+import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
@@ -170,6 +170,8 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void saveOrUpdateEorTaxes(EorTax eorTax) {
 		logger.info("GtnCalculationDaoImpl -> saveOrUpdateEorTaxes");
 		entityManager.merge(eorTax);
+		entityManager.flush();
+		entityManager.clear();
 	}
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {

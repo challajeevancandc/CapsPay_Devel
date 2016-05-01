@@ -10,12 +10,15 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
+import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnGrossYtdData;
@@ -24,6 +27,7 @@ import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.DateUtil;
 import com.symmetry.ste.CalcMethod;
+import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.Hours;
 import com.symmetry.ste.Money;
@@ -43,11 +47,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 	private static final Logger logger = LoggerFactory.getLogger(SymmetryTaxCalculationServiceImpl.class);
 	
+	boolean futaTaxes = false;
+	boolean stateWithFutaCreditReduction = false;
+	
+	
 	@Autowired
 	STEObjectPool steObjectPool;
 	
 	@Override
-	public String calculateTaxes(GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
+	public List<GtnCalculatedTaxData> calculateTaxes(GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
 		
 		STEPayrollCalculator ste = steObjectPool.checkOut();
 		
@@ -171,13 +179,91 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		// retrieve taxes
 		
-		ArrayList<TaxCalculation> calculatedTaxList = ste.getTaxCalcList();
-		for (TaxCalculation tax : calculatedTaxList) {
-			System.out.println(tax.getUniqueTaxID() + " -- " +  tax.getDescription() + "  -- " + tax.getGrossWages() + "-- "  + tax.getTaxAmt());
+		List<GtnCalculatedTaxData> calcualtedTaxes = retrieveTaxes(ste, gtnData);
+		
+		// Check for eor suta state logic
+		
+		// Check FUTA wages
+		
+		
+		return calcualtedTaxes;
+	}
+	
+	private List<GtnCalculatedTaxData> retrieveTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
+		
+		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
+		
+		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
+		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
+			for (TaxCalculation taxCalculation : symmetryTaxList) {
+			
+				int pos = -1;
+				String taxId = taxCalculation.getUniqueTaxID();
+				pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
+
+				if (pos <= 0) {
+					pos = taxCalculation.getUniqueTaxID().indexOf("-Non");
+					if (pos <= 0) {
+						pos = taxCalculation.getUniqueTaxID().indexOf("-N/A");
+					}
+				}
+
+				if (pos > 0) {
+					taxId = taxId.substring(0, pos);
+				}
+			
+				if (taxCalculation.getLocationCode().length() > 11) {
+
+					int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
+					
+					if (pos2 > 0) {
+						taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 7 + pos2));
+					}
+					else if (taxCalculation.getLocationCode().length() > 19) {
+						taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 19));
+					}
+				}
+				String payType = "";
+				String calcBy = "%";
+				BigDecimal percent = BigDecimal.ZERO;
+				
+				if (taxId.equals("00-000-0000-ER_FUTA-000")) {
+					//FUTA Tax found that's not totally exceeded Wage Base 
+					futaTaxes = true;
+					gtnData.setFutaSubjectWages(gtnData.getFutaSubjectWages().add(taxCalculation.getSubjectWages().toBigDecimal()));
+				} else if (taxId.endsWith("-000-0000-ER_SUTA-000") && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && getFcrRate(gtnData, taxId.substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
+					stateWithFutaCreditReduction = true;	
+				} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) && taxCalculation.getPaytype().toString().equals("SUPPLEMENTAL")) {
+					payType = "SUPPLEMENTAL";
+					//saveSupplementalRate(ste, gtnData, taxId);
+				}
+				
+				if (taxId.contains("ER_EHT")) { 
+					calcBy = "F";
+				} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
+					calcBy = "H";
+				}
+				
+				GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
+				
+				taxData.setTaxId(taxId);
+				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
+				taxData.setTaxGrossWages(taxCalculation.getGrossWages().toBigDecimal());
+				taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
+				taxData.setTaxSubjectWages(taxCalculation.getSubjectWages().toBigDecimal());
+				taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
+				taxData.setTaxDescription(taxCalculation.getDescription());
+				taxData.setTaxPayType(payType);
+				taxData.setTaxPercentage(percent);
+				taxData.setCalcBy(calcBy);
+				taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
+
+				logger.info("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
+				calculatedTaxes.add(taxData);
+			}
 		}
 		
-		
-		return "success";
+		return calculatedTaxes;
 	}
 	
 	// Load federal taxes 
@@ -368,7 +454,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (gtnData.getIsForceSuiOnRes() == 0 && gtnData.getIsSuiResState() == 0 && gtnData.getIsSpecifySuiState() == 0) {
 			sutaState = gtnData.getResStateCode();
 		}
-		ste.setUnemployment(sutaState  + DEFAULT_TAX_CODE, new Rate(gtnData.getSutaRates().get(sutaState)), gtnData.getIsExemptSuta() == 1);
+		ste.setUnemployment(sutaState  + DEFAULT_TAX_CODE, new Rate(getSutaRate(gtnData, sutaState)), gtnData.getIsExemptSuta() == 1);
 	}
 	
 	// Load SUTA SurCharge.
@@ -484,6 +570,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		String stateCode = "";
 		int pos = 0;
 		
+		boolean isResident = false;
+		
 		for (TaxItem tax : taxList) {
 			
 			stateCode = tax.getUniqueTaxID().substring(0, 2);
@@ -508,6 +596,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			countyCode = localCode.substring(1, 4);
 			featureCode = localCode.substring(5);
 			fullLocation = findFullLocationByTaxLocation(gtnData, stateCode, countyCode, featureCode);
+			isResident = stateCode.equals(gtnData.getResStateCode());
 			
 			if (!tax.getUniqueTaxID().startsWith(TAX_CODE_FEDERAL) && !localTaxCode.startsWith(TAX_CODE_SIT)) {
 				
@@ -604,7 +693,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 					} else if (localTaxCode.contains("CITY")) {
 						// City Taxes
-						ste.setCityParameters(fullLocation, false, true, 0, new Money(0.0));
+						ste.setCityParameters(fullLocation, false, isResident, 0, new Money(0.0));
 					} else if (localTaxCode.contains("CNTY")) {
 						// County Taxes
 						ste.setCountyParameters(fullLocation, 
@@ -612,7 +701,45 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								stateCode.equals(gtnData.getResStateCode()));	// Is Resident
 					} else {
 						if (fullLocation.substring(0, 2).equals("21")) {
+							Map<String, GtnGrossYtdData> currentPayGrossList = gtnData.getCurrentPayGrossList();
+							BigDecimal currentTaxes = BigDecimal.ZERO;
+							if (currentPayGrossList != null && currentPayGrossList.containsKey(stateCode + localTaxCode)) {
+								currentTaxes  = currentPayGrossList.get(stateCode + localTaxCode).getTaxes();
+							}
+							ste.setCityParameters(fullLocation, false, isResident, 0, new Money(currentTaxes));
 							
+							Map<String, GtnGrossYtdData> ytdTaxesMap  = gtnData.getYtdStateTaxGross(); 
+							
+							BigDecimal ytdTaxAmount = BigDecimal.ZERO;
+							
+							if (ytdTaxesMap != null && ytdTaxesMap.containsKey(stateCode + localTaxCode)) {
+								ytdTaxAmount = ytdTaxesMap.get(stateCode + localTaxCode).getTaxable();
+							}
+							
+							ste.setKYCountyParameters(fullLocation, CountyTax.KY_MENTAL_HEALTH, 
+									false, 			//Is Exempt
+									isResident, 	//Is Resident
+									new Money(ytdTaxAmount));	
+							
+							ste.setKYCountyParameters(fullLocation, CountyTax.KY_OLF, 
+									false, 			//Is Exempt
+									isResident, 	//Is Resident
+									new Money(ytdTaxAmount));	
+							
+							ste.setKYCountyParameters(fullLocation, CountyTax.KY_OLTS, 
+									false, 			//Is Exempt
+									isResident, 	//Is Resident
+									new Money(ytdTaxAmount));	
+							
+							ste.setKYCountyParameters(fullLocation, CountyTax.KY_SENIOR_CITIZEN, 
+									false, 			//Is Exempt
+									isResident, 	//Is Resident
+									new Money(ytdTaxAmount));	
+							
+							ste.setKYCountyParameters(fullLocation, CountyTax.KY_TRANSIT, 
+									false, 			//Is Exempt
+									isResident, 	//Is Resident
+									new Money(ytdTaxAmount));	
 						}
 					}
 				}
@@ -761,5 +888,23 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 		}
 		return state + county + feature;
+	}
+	
+	private BigDecimal getSutaRate(GtnGrossData gtnData, String sutaState) {
+		if (gtnData.getSutaRates().containsKey(sutaState)) {
+			return gtnData.getSutaRates().get(sutaState);
+		}
+		return BigDecimal.ZERO;
+	}
+	
+	private BigDecimal getFcrRate(GtnGrossData gtnData, String state) {
+		List<GtnFcrData> fcrList =  gtnData.getFcrList();
+		
+		for (GtnFcrData gtnFcrData : fcrList) {
+			if (gtnFcrData.getState().equals(state)) {
+				return gtnFcrData.getRateFCR();
+			}
+		}
+		return BigDecimal.ZERO;
 	}
 }

@@ -1,31 +1,30 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.TreeMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateGrossDataDetails;
-import com.capspay.dto.gtn.StateTranslationData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.EorTax;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
 
@@ -50,7 +49,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 	boolean[] isERSUISCSet = new boolean[100];
 	
 	@Override
-	public void processEmployees(Long invoiceGroupId, String payDate) throws Exception {
+	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
 		
 		String type = "EOR";
 		
@@ -84,16 +83,14 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
 				gtnData = new GtnGrossData();
 				
-				
-				// TODO:
-				
-				grossRow.setEorId(1);
+				grossRow.setEorId(eorId);
 				
 				int previousEorEmployeeId = grossRow.getEorEmployeeId();
 				gtnData.setInvoiceGroupId(invoiceGroupId);
 				gtnData.setPayDate(payDate);
 				
 				gtnData.setEorId(grossRow.getEorId());
+				gtnData.setUpdateUser(updateUser);
 				gtnData.setEorEmployeeId(grossRow.getEorEmployeeId());
 				gtnData.setSsn(grossRow.getSsn());
 				gtnData.setEmployeeType(grossRow.getEmployeeType());
@@ -157,7 +154,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 							
 							updateFederalandStateWages(gtnData);
 							//calculateNonSymmetryTaxes(gtnData);
-							saveOrUpdateTaxes(gtnData);
+							//saveOrUpdateTaxes(gtnData);
 							
 //							pcd.clearMTDTaxes();
 							
@@ -279,8 +276,19 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 						updateFederalandStateWages(gtnData);
 						// START STE Process
 						
-						symmetryTaxCalculationService.calculateTaxes(gtnData, false);
+						gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
 						
+						// Calculate Medicare 2 taxes.
+						
+						// Calculate Non Symmetry Taxes
+						
+						
+						// locate symmetry calculated FWT and give credit for calculated non Symmetry tax
+						
+						// Calculate Canada TAXES    	
+						
+						// Insert into PS_EOR_TAX
+						saveEorTax(gtnData);
 						gtnData = null;
 					}
 				}
@@ -290,9 +298,60 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 	}
 	
 	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void saveEorTax(GtnGrossData gtnData) {
+		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
+		
+		if (eorTaxList != null && !eorTaxList.isEmpty()) {
+			for (GtnCalculatedTaxData eorTax : eorTaxList) {
+				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
+					EorTax tax = new EorTax();
+					
+					tax.setTimecardHeaderId(eorTax.getTimecardHeaderId());
+					tax.setAmount(eorTax.getTaxAmount());
+					tax.setTaxableAmount(eorTax.getTaxGrossWages());
+					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
+					
+					if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
+						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
+					} else {
+						tax.setTaxType(eorTax.getTaxId());
+					}
+					
+					tax.setGeoCode(eorTax.getTaxGeoCode());
+					
+					tax.setIsEmployeeTax(eorTax.getTaxId().contains("-ER_") ? 1 : 0);
+					tax.setIsSupplementalPay(((eorTax.getTaxId().contains("-FIT-") || eorTax.getTaxId().contains("-SIT-")) && "SUPPLEMENTAL".equals(eorTax.getTaxPayType())) ? 1 : 0);
+					
+					if (!eorTax.getTaxId().startsWith("99-000-0000-")) {
+						tax.setCountry("US");
+					} else {
+						//Picks up Country Code from Tax Id
+						tax.setCountry(eorTax.getTaxId().substring(12, 14));
+					}
+					
+					tax.setUpdateCount(0);
+					tax.setDeleted(0);
+					tax.setUpdateUser(gtnData.getUpdateUser());
+					tax.setUpdateDatetime(DateUtil.getFullDate());
+					tax.setCreateDatetime(DateUtil.getFullDate());
+					
+					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
+						tax.setTaxRate(eorTax.getTaxPercentage());
+					} else {
+						// Find Tax Rate
+					}
+					
+					tax.setState(getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
+					
+					gtnCalculationDao.saveOrUpdateEorTaxes(tax);
+				}
+			}
+		}
+	}
 	
 	
-	private void saveOrUpdateTaxes(GtnGrossData gtnData) {
+	/*private void saveOrUpdateTaxes(GtnGrossData gtnData) {
 		EorTax taxData = new EorTax();
 		
 		TreeMap<String, String> stateTranslations = new TreeMap<String, String>();
@@ -358,7 +417,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				}
 			}
 		}
-	}
+	}*/
 
 	private BigDecimal getTaxRateIfAny(GtnGrossData gtnData) {
 		
@@ -410,7 +469,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 	}
 
 
-	private BigDecimal stateNonResWageReporting(String resStateCode, BigDecimal taxGrossSubjectWages, GtnGrossData gtnData) {
+	/*private BigDecimal stateNonResWageReporting(String resStateCode, BigDecimal taxGrossSubjectWages, GtnGrossData gtnData) {
 		
 		BigDecimal taxedNonResGross = new BigDecimal(taxGrossSubjectWages.toString());
 		BigDecimal taxedResGross = BigDecimal.ZERO;
@@ -450,7 +509,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			taxedNonResGross = BigDecimal.ZERO;
 		}
 		return taxedNonResGross;
-	}
+	}*/
 
 	private boolean isWithholdOnOutOfStateWages(String stateCode) {
 		boolean rc = true;
@@ -465,7 +524,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		return rc;
 	}
 	
-	private void calculateNonSymmetryTaxes(GtnGrossData gtnData) {
+	private void calculateNonSymmetryTaxes(GtnGrossData gtnData) {/*
 		
 		boolean isEESDISet = false;
 		boolean isERSDISet = false;
@@ -974,9 +1033,9 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 				}
 			}
 		}
-	}
+	*/}
 
-	private void addTaxes(GtnGrossData gtnData, String taxType, String geoCode, BigDecimal taxable, BigDecimal calculatedOn, BigDecimal tax, String taxDescription, BigDecimal calcPercent, String calculateBy) {
+/*	private void addTaxes(GtnGrossData gtnData, String taxType, String geoCode, BigDecimal taxable, BigDecimal calculatedOn, BigDecimal tax, String taxDescription, BigDecimal calcPercent, String calculateBy) {
 		
 		if (taxType.equals(gtnData.getTaxType()) && gtnData.getTaxGeoCode().equals(geoCode) && gtnData.getPayType().equals(ApplicationConstants.EMPTY_STRING)) {
 			gtnData.setTaxGrossWages(gtnData.getTaxGrossWages().add(taxable));
@@ -985,7 +1044,7 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			gtnData.setTaxAmount(gtnData.getTaxAmount().add(tax));
 			gtnData.setTaxPercentage(calcPercent);
 		}
-	}
+	}*/
 
 	private BigDecimal getCalculatedOnAmount(GtnGrossData gtnData, GtnNonSymmetryTaxDataDto gtnNonSymmetryTaxData, BigDecimal calcOn) {
 		logger.info("GtnEorTaxServiceImpl -> getCalculatedOnAmount");
@@ -1301,6 +1360,22 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			stateSuppGross.setStateCalculationMethod(CalcMethod.CURRENTAGGREGATION);
 		}
 		stateSuppGrossDetails.add(stateSuppGross);
+	}
+	
+	private String getStateByCode(String stateCode) {
+		switch (stateCode) {
+			case "01":
+				return "AL";
+			case "02":
+				return "AK";
+			case "03":
+				return "AZ";
+				
+			case "42":
+				return "PA";
+			default:
+				return null;
+		}
 	}
 
 	public void setSymmetryTaxCalculationService(SymmetryTaxCalculationService symmetryTaxCalculationService) {

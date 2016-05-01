@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import com.capspay.dto.eor.BillingTaxDto;
+import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.utils.GtnConstants;
@@ -136,13 +138,10 @@ public class GtnGrossData implements Serializable {
 	private String qtdTaxCode;
 	private String ytdTaxCode;
 	private BigDecimal mtdCalculatedOn;
+	
 	private BigDecimal qtdCalculatedOn;
 	private BigDecimal ytdCalculatedOn;
 	
-	private BigDecimal taxPercentage = BigDecimal.ZERO;
-	private BigDecimal taxSubjectWages = BigDecimal.ZERO;
-	private BigDecimal taxGrossSubjectWages = BigDecimal.ZERO;
-	private BigDecimal taxAmount = BigDecimal.ZERO;
 	private BigDecimal fedWages = BigDecimal.ZERO;
 	private BigDecimal canadaFedWages = BigDecimal.ZERO;
 	private BigDecimal fedHours = BigDecimal.ZERO;
@@ -255,47 +254,53 @@ public class GtnGrossData implements Serializable {
 	private BigDecimal cpErFutaWages = BigDecimal.ZERO;
 	private BigDecimal cpErFutaCalculatedOn = BigDecimal.ZERO;
 
-	private BigDecimal additionalFuta = BigDecimal.ZERO;
-	private BigDecimal additionalSutaWages = BigDecimal.ZERO;
-	private BigDecimal FutaSubjectWages = BigDecimal.ZERO;
 	private BigDecimal wages = BigDecimal.ZERO;
 	private BigDecimal hours = BigDecimal.ZERO;
 
-	Map<String, GtnGrossYtdData> ytdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
-	Map<String, GtnGrossYtdData> qtdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
-	Map<String, GtnGrossYtdData> mtdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
-	List<GtnGrossYtdData> currentPayGrossList = new ArrayList<GtnGrossYtdData>();
+	private Map<String, GtnGrossYtdData> ytdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
+	private Map<String, GtnGrossYtdData> qtdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
+	private Map<String, GtnGrossYtdData> mtdStateTaxGross = new HashMap<String, GtnGrossYtdData>();
+	private Map<String, GtnGrossYtdData> currentPayGrossList = new HashMap<String, GtnGrossYtdData>();
 
-	TreeMap<String, DeductionDto> preTaxDeductions;
-	TreeMap<String, DeductionDto> postTaxDeductions;
+	private TreeMap<String, DeductionDto> preTaxDeductions;
+	private TreeMap<String, DeductionDto> postTaxDeductions;
 
-	List<GtnGrossDataDetail> locationGrossDetails = new ArrayList<GtnGrossDataDetail>();
+	private List<GtnGrossDataDetail> locationGrossDetails = new ArrayList<GtnGrossDataDetail>();
 	
-	List<GtnStateGrossDataDetails> stateGrossDetails = new ArrayList<GtnStateGrossDataDetails>();
+	private List<GtnStateGrossDataDetails> stateGrossDetails = new ArrayList<GtnStateGrossDataDetails>();
 	
-	List<GtnStateGrossDataDetails> stateSuppGrossDetails = new ArrayList<GtnStateGrossDataDetails>();
+	private List<GtnStateGrossDataDetails> stateSuppGrossDetails = new ArrayList<GtnStateGrossDataDetails>();
 	
-	Map<String, List<GtnStateW4Dto>> stateW4InfoList = new HashMap<String, List<GtnStateW4Dto>>();
+	private Map<String, List<GtnStateW4Dto>> stateW4InfoList = new HashMap<String, List<GtnStateW4Dto>>();
 	
-	TreeMap<String, String> stateTranslations = new TreeMap<String, String>();
+	private TreeMap<String, String> stateTranslations = new TreeMap<String, String>();
 	
-	Map<String, BigDecimal> sutaRates = new HashMap<String, BigDecimal>();
+	private Map<String, BigDecimal> sutaRates = new HashMap<String, BigDecimal>();
 	
-	Map<String, Boolean> exemptW4Swt = new HashMap<String, Boolean>();
+	private Map<String, Boolean> exemptW4Swt = new HashMap<String, Boolean>();
 	
-	Map<String, Boolean> exemptW4Local = new HashMap<String, Boolean>();
+	private Map<String, Boolean> exemptW4Local = new HashMap<String, Boolean>();
 	
-	Map<String, Boolean> exemptW4LocalEr = new HashMap<String, Boolean>();
+	private Map<String, Boolean> exemptW4LocalEr = new HashMap<String, Boolean>();
 	
-	Map<String, BigDecimal> additionalSwtWh = new HashMap<String, BigDecimal>();
+	private Map<String, BigDecimal> additionalSwtWh = new HashMap<String, BigDecimal>();
 	
-	Map<String, Boolean> stateNonResCertificate = new HashMap<String, Boolean>();
+	private Map<String, Boolean> stateNonResCertificate = new HashMap<String, Boolean>();
+	
+	List<GtnFcrData> fcrList = new ArrayList<GtnFcrData>();
 
 	// TreeMap<String, GarnishmentData> garnishments;
 
 	// TreeMap<String, MinorTrustFundData> minorTrustFunds;
 
-	TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes;
+	private TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes;
+	
+	// For calculated 
+	private List<GtnCalculatedTaxData> calculatedTaxList = new ArrayList<GtnCalculatedTaxData>();
+	private BigDecimal futaSubjectWages = BigDecimal.ZERO;  
+	private BigDecimal additionalFuta = BigDecimal.ZERO;
+	private BigDecimal additionalSutaWages = BigDecimal.ZERO;
+	private int isBilling;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -411,6 +416,14 @@ public class GtnGrossData implements Serializable {
 
 	public int getExemptW4FwtExpiry() {
 		return exemptW4FwtExpiry;
+	}
+
+	public List<GtnCalculatedTaxData> getCalculatedTaxList() {
+		return calculatedTaxList;
+	}
+
+	public void setCalculatedTaxList(List<GtnCalculatedTaxData> calculatedTaxList) {
+		this.calculatedTaxList = calculatedTaxList;
 	}
 
 	public void setExemptW4FwtExpiry(int exemptW4FwtExpiry) {
@@ -1103,38 +1116,6 @@ public class GtnGrossData implements Serializable {
 
 	public void setYtdCalculatedOn(BigDecimal ytdCalculatedOn) {
 		this.ytdCalculatedOn = ytdCalculatedOn;
-	}
-
-	public BigDecimal getTaxPercentage() {
-		return taxPercentage;
-	}
-
-	public void setTaxPercentage(BigDecimal taxPercentage) {
-		this.taxPercentage = taxPercentage;
-	}
-
-	public BigDecimal getTaxSubjectWages() {
-		return taxSubjectWages;
-	}
-
-	public void setTaxSubjectWages(BigDecimal taxSubjectWages) {
-		this.taxSubjectWages = taxSubjectWages;
-	}
-
-	public BigDecimal getTaxGrossSubjectWages() {
-		return taxGrossSubjectWages;
-	}
-
-	public void setTaxGrossSubjectWages(BigDecimal taxGrossSubjectWages) {
-		this.taxGrossSubjectWages = taxGrossSubjectWages;
-	}
-
-	public BigDecimal getTaxAmount() {
-		return taxAmount;
-	}
-
-	public void setTaxAmount(BigDecimal taxAmount) {
-		this.taxAmount = taxAmount;
 	}
 
 	public BigDecimal getFedWages() {
@@ -1833,14 +1814,6 @@ public class GtnGrossData implements Serializable {
 		this.additionalSutaWages = additionalSutaWages;
 	}
 
-	public BigDecimal getFutaSubjectWages() {
-		return FutaSubjectWages;
-	}
-
-	public void setFutaSubjectWages(BigDecimal futaSubjectWages) {
-		FutaSubjectWages = futaSubjectWages;
-	}
-
 	public BigDecimal getWages() {
 		return wages;
 	}
@@ -1881,11 +1854,11 @@ public class GtnGrossData implements Serializable {
 		this.mtdStateTaxGross = mtdStateTaxGross;
 	}
 
-	public List<GtnGrossYtdData> getCurrentPayGrossList() {
+	public Map<String, GtnGrossYtdData> getCurrentPayGrossList() {
 		return currentPayGrossList;
 	}
 
-	public void setCurrentPayGrossList(List<GtnGrossYtdData> currentPayGrossList) {
+	public void setCurrentPayGrossList(Map<String, GtnGrossYtdData> currentPayGrossList) {
 		this.currentPayGrossList = currentPayGrossList;
 	}
 
@@ -2020,5 +1993,27 @@ public class GtnGrossData implements Serializable {
 		this.isNoWorkInResidentState = isNoWorkInResidentState;
 	}
 
-	
+	public BigDecimal getFutaSubjectWages() {
+		return futaSubjectWages;
+	}
+
+	public void setFutaSubjectWages(BigDecimal futaSubjectWages) {
+		this.futaSubjectWages = futaSubjectWages;
+	}
+
+	public int getIsBilling() {
+		return isBilling;
+	}
+
+	public void setIsBilling(int isBilling) {
+		this.isBilling = isBilling;
+	}
+
+	public List<GtnFcrData> getFcrList() {
+		return fcrList;
+	}
+
+	public void setFcrList(List<GtnFcrData> fcrList) {
+		this.fcrList = fcrList;
+	}
 }
