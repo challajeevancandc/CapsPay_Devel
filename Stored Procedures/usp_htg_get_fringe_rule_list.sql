@@ -1,5 +1,12 @@
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 DROP PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list]
 GO
+
 CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
                                                         @p_Pass             INT, --1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
                                                         @p_Accrual          INT
@@ -157,7 +164,8 @@ SELECT          tcg.timecard_gross_id,
                 tcg.is_holidayable,
                 tcg.is_vacationable,
                 sched_occ.[Description] AS jobTitle,
-                pt.Scale scaleMultiplier
+                pt.Scale scaleMultiplier,
+				tcg.work_state AS workState
 INTO            #tmp_tcg_cards
 FROM            CapsPay.Tc_Timecard_Gross tcg
 INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Day_Id=tcg.timecard_day_id AND tcd.Is_Deleted = 0
@@ -240,6 +248,7 @@ COALESCE(tcg.timecard_day_id, 999999999)
                      tcg.project_special_rule AS projectSpecialRule,
                      tcg.budget_type AS budgetType,
                      tcg.g_work_zone AS workZone,
+					 tcg.workState AS workState,
                      tcg.G_is_on_prod AS isOnProd,
                      tcg.work_status AS workStatus,
                      tcg.work_status_desc AS workStatusDescription,
@@ -265,7 +274,7 @@ COALESCE(tcg.timecard_day_id, 999999999)
                      tcg.shortWorkStartDate AS shortWorkStartDate,
                      tcg.schedule_occupation_id AS scheduleOccupationId,
                      tcg.pay_type_code AS payTypeCode,
-                     (SELECT     Top 1 frd.amount
+                     (SELECT     TOP 1 frd.amount
                       FROM       #tmp_tcg_cards itcg
                       INNER JOIN CapsPay.Fr_Fringe_Rule_Assignment fra ON itcg.Contract_id = fra.Contract_id
                                                                   AND (fra.Union_Contract_Id = itcg.Union_Contract_Id
@@ -297,7 +306,7 @@ COALESCE(tcg.timecard_day_id, 999999999)
 															  
                       WHERE      fl.pay_type_code = itcg.pay_Type_Code
                                  AND tcg.timecard_gross_id = itcg.timecard_gross_id
-								 Order By frd.[expiry_date]  Desc) AS payTypeFringeAmount,
+								 ORDER BY frd.[expiry_date]  DESC) AS payTypeFringeAmount,
                      tcg.g_mult AS multiplier,
                      tcg.rateUnits AS rateUnits,
                      tcg.Pay_Rate AS payRate,
@@ -483,4 +492,7 @@ COALESCE(tcg.timecard_day_id, 999999999)
 THROW;
       END CATCH
   END 
+
 GO
+
+
