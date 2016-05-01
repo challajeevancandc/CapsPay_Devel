@@ -105,22 +105,8 @@ AS
       LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = isnull(proj_loc.location_id, tcd.location_id)
                                                  AND loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
-      LEFT OUTER JOIN (SELECT          TOP 1 occ.schedule_occupation_id,
-                                             occ.project_employee_id,
-                                             occ.occupation_id
-                       FROM            Capspay.Tc_Timecard_Header tch
-                       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                                      AND tcd.is_deleted = 0
-                       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
-                                                                        AND tcg.timecard_header_id = tch.timecard_header_id
-                                                                        AND tcg.is_deleted = 0
-                       LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
-                       LEFT OUTER JOIN Capspay.Em_Occupation occ ON occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
-                                                                    AND occ.project_employee_id = tcg.project_employee_id
-                                                                    AND occ.is_deleted = 0
-                       WHERE           tch.timecard_header_id = @P_Timecard_Header_Id
-                                       AND tch.is_deleted = 0) occ ON occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
-                                                                      AND occ.project_employee_id = tcg.project_employee_id
+      LEFT OUTER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = COALESCE(tcg.occupation_id, tcd.occupation_id, tch.occupation_id)
+                                                   AND occ.is_deleted = 0
       LEFT OUTER JOIN Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
                                                 AND pt.is_deleted = 0
       LEFT OUTER JOIN Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
@@ -140,5 +126,5 @@ AS
                       AND tch.is_deleted = 0
       ORDER           BY
         workstartdate,
-        payType
+        paytype
   END 
