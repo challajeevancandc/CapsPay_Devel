@@ -919,8 +919,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											{
 											text : 'Work Start Date',
 											dataIndex : 'workStartDate',
-											width : 125
-//											renderer : function(value, cellMetadata, record) {
+											width : 125,
+											renderer : function(value, cellMetadata, record) {
 //																/*if(value==null) return null;
 //																value = Ext.util.Format.date(value + ' ', 'D m/d/Y');
 //																var val;
@@ -933,9 +933,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 //																else
 //																	val = value.toString();
 //																return val;*/
-//												if(value != null)
-//												return Ext.util.Format.date(value + ' ', 'D m/d/Y');
-//											}
+												if(value != null)
+												return Ext.util.Format.date(value + ' ', 'D m/d/Y');
+											}
 										},
 										{
 											text : 'Work End Date',

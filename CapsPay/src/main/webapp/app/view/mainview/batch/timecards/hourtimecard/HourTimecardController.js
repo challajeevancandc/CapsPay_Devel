@@ -1234,8 +1234,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('recalculateFringeButton').enable();
 						}
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
-						Ext.MessageBox.hide(); 
+//						Ext.MessageBox.hide(); 
 						if (hourcardDetail.fringeStatus == 'fringeError') {
+							Ext.MessageBox.hide(); 
 							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
 							var fringeErrorViewController = fringeErrorWindow.getController();
 							
