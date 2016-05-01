@@ -32,6 +32,7 @@ public class ProjectEmployeeExpenseDto implements Serializable {
 
     private String expenseCode;
     private String expenseName;
+    private String message;
     
     public Integer getProjectEmployeeExpenseId() {
 	return projectEmployeeExpenseId;
@@ -216,5 +217,13 @@ public class ProjectEmployeeExpenseDto implements Serializable {
     public void setUserId(String userId) {
         this.userId = userId;
     }
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
 
 }

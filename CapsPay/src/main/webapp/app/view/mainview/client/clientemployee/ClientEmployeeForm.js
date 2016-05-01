@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeForm',
 				maxWidth : 500,
 				width : '100%',
 //				allowBlank : false,
+				reference : 'txtLastName',
 				name : 'lastName',
 				maxLength : 30
 			}, {

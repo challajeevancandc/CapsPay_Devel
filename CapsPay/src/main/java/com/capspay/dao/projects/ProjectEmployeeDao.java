@@ -34,4 +34,6 @@ public interface ProjectEmployeeDao {
     Integer CheckIsExistingOccupation(Integer projectEmployeeId, Integer contractUnionScheduleOccupationId, Integer occupationId);
     
     String checkOccupationInUse(Integer projectEmployeeId, Integer occupationId);
+    
+    String checkExpenseExists(Integer projectEmployeeId, Integer expenseDefinitionId, Integer projectEmployeeExpenseId);
 }

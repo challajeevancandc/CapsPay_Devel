@@ -102,4 +102,17 @@
 		        AND t5.Occupation_Id = #{occupationId}
 		        AND t1.Is_Deleted = 0;
     </select>
+    
+    <select id="checkForDuplicateExpense" parameterType="java.util.Map" resultType="java.lang.String">
+      SELECT
+           max(t1.idProject_employee_expense) as idProjectEmployeeExpense
+      FROM 
+          em_project_employee_expense t1
+      WHERE
+          t1.Deleted = 0
+          AND t1.idProject_employee = #idProjectEmployee:integer#
+          AND t1.IDEXPENSE_DEFINITION = #idexpenseDefinition:integer#
+          AND t1.idProject_employee_expense != #idProjectEmployeeExpense:integer#;
+
+    </select>
 </mapper>
