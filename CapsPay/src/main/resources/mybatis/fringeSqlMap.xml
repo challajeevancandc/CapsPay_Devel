@@ -293,7 +293,7 @@
 		        AND tch.timecard_header_id = #{timecardHeaderId}
 	</select>
 	
-	<select id="getBatchOneDayPayAssignmentList" parameterType="com.capspay.dto.timecard.OneDayPayAssignmentDto">
+	<select id="getBatchOneDayPayAssignmentList" parameterType="com.capspay.dto.timecard.OneDayPayAssignmentDto" resultType="com.capspay.dto.timecard.OneDayPayAssignmentDto">
 	
 		SELECT  tk1_val AS Tk1value,
 		        tk2_val AS Tk2value,
@@ -363,7 +363,7 @@
 		                                                );
 	</select>
 	
-	<select id="getOneDayPayAssignmentList" parameterType="com.capspay.dto.timecard.OneDayPayAssignmentDto">
+	<select id="getOneDayPayAssignmentList" parameterType="com.capspay.dto.timecard.OneDayPayAssignmentDto" resultType="com.capspay.dto.timecard.OneDayPayAssignmentDto">
 		SELECT  tk1_val AS tk1Value,
 		        tk2_val AS tk2Value,
 		        tk3_val AS tk3Value,
@@ -411,14 +411,14 @@
 		                                                          OR icl_cstcd_map.G_mult = #{multiplier}
 		                                                        )
 		                                                    AND ( icl_cstcd_map.Day_number IS NULL
-		                                                          OR icl_cstcd_map.Day_number = #{dayNumber
+		                                                          OR icl_cstcd_map.Day_number = #{dayNumber}
 		                                                        )
 		                                                    AND ( icl_cstcd_map.Day_of_week IS NULL
 		                                                          OR icl_cstcd_map.Day_of_week = 0
 		                                                        )
 		                                                    AND icl_cstcd_map.Is_deleted = 0
 		                                                    AND ( icl_cstcd_map.Contract_id IS NULL
-		                                                          OR icl_cstcd_map.Contract_id = #{contractId
+		                                                          OR icl_cstcd_map.Contract_id = #{contractId}
 		                                                        )
 		                                                    AND ( icl_cstcd_map.Union_contract_id IS NULL
 		                                                          OR icl_cstcd_map.Union_contract_id = #{unionContractId}
