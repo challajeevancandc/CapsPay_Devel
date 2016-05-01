@@ -596,10 +596,12 @@ AS
                                  END
                              END
                          END
-                 AND (isnull(@P_Invoice_Group_Id_From, '') = ''
-                       OR @P_Invoice_Group_Id_From <= ig.invoice_group_id)
-                 AND (isnull(@P_Invoice_Group_Id_To, '') = ''
-                       OR @P_Invoice_Group_Id_To >= ig.invoice_group_id)
+					AND (@P_Invoice_Group_Id_From IS NULL OR
+                         ig.Invoice_Group_Id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To)
+                 --AND (isnull(@P_Invoice_Group_Id_From, '') = ''
+                 --      OR @P_Invoice_Group_Id_From <= ig.invoice_group_id)
+                 --AND (isnull(@P_Invoice_Group_Id_To, '') = ''
+                 --      OR @P_Invoice_Group_Id_To >= ig.invoice_group_id)
                  AND (isnull(@P_Batch_Id_From, '') = ''
                        OR @P_Batch_Id_From <= pb.batch_id)
                  AND (isnull(@P_Batch_Id_To, '') = ''
@@ -878,27 +880,17 @@ AS
                              tcg.pay_type_id,
                              tcg.is_expense,
                              tcg.is_taxable
-             FROM            Capspay.Tc_Timecard_Header tch
-             INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+             FROM            #tmp_filter_pr_invoice_group filt_ig
+		   INNER JOIN  CapsPay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.Invoice_Group_Id AND ig.Is_Deleted=0
+		   INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
+		   INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+		   INNER JOIN 		   Capspay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted=0
+             --INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = tch.pay_sheet_id
+		   INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tcd.is_deleted = 0
              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                               AND tcg.timecard_day_id = tcd.timecard_day_id
                                                               AND tcg.is_deleted = 0
-             INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                    AND pb.is_deleted = 0
-             INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
-                                                        AND proj.is_deleted = 0
-             INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
-                                                     AND cl.is_deleted = 0
-             LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                       AND inv.is_deleted = 0
-             LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
-                                                            AND ig.is_deleted = 0
-             LEFT JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
-                                                            AND emp.is_deleted = 0
-                                                            AND emp.eor_id = cl.eor_id
-             LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                                     AND emp_m.is_deleted = 0
              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcg.schedule_occupation_id, tcd.schedule_occupation_id)
                                                                          AND sched_occ.is_deleted = 0
              INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
@@ -910,8 +902,8 @@ AS
                                                                   AND un_cont.is_deleted = 0
              INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
                                                           AND un.is_deleted = 0
-             INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = tch.pay_sheet_id
-             WHERE           tch.is_deleted = 0
+             --INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = tch.pay_sheet_id
+             --WHERE           ig.is_deleted = 0
              --Expenses
              UNION ALL
              SELECT          tch.timecard_header_id,
@@ -928,32 +920,15 @@ AS
                              tce.expense_definition_id,
                              tce.is_expense AS is_expense,
                              tce.is_taxable
-             FROM            Capspay.Tc_Timecard_Header tch
-             INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+             FROM            #tmp_filter_pr_invoice_group filt_ig
+		   INNER JOIN  CapsPay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.Invoice_Group_Id AND ig.Is_Deleted=0
+		   INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
+		   INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+		   INNER JOIN 		   Capspay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted=0
+             --INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = tch.pay_sheet_id
+		   INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                        AND tce.is_deleted = 0
-             INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                    AND pb.is_deleted = 0
-             INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
-                                                        AND proj.is_deleted = 0
-             INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
-                                                     AND cl.is_deleted = 0
-             LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                       AND inv.is_deleted = 0
-             LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
-                                                            AND ig.is_deleted = 0
-             LEFT JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
-                                                            AND emp.is_deleted = 0
-                                                            AND emp.eor_id = cl.eor_id
-             LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                                     AND emp_m.is_deleted = 0
-             INNER JOIN      (SELECT MAX(occupation_id) AS occupation_id,
-                                     schedule_occupation_id,
-                                     project_employee_id
-                              FROM   Capspay.Em_Occupation
-                              WHERE  is_deleted = 0
-                              GROUP  BY
-                               schedule_occupation_id,
-                               project_employee_id) AS occ ON occ.occupation_id = tch.occupation_id
+		   INNER JOIN capspay.em_occupation occ ON occ.occupation_id = tch.occupation_id
              INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                          AND sched_occ.is_deleted = 0
              INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
@@ -965,7 +940,7 @@ AS
                                                                   AND un_cont.is_deleted = 0
              INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
                                                           AND un.is_deleted = 0
-             INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = tch.pay_sheet_id
+             --INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = tch.pay_sheet_id
              WHERE           tch.is_deleted = 0
                              AND isnull(tch.timecard_type_id, 0) != 5
               --Other Pay
@@ -984,32 +959,23 @@ AS
                               tco.other_pay_definition_id,
                               is_expense AS is_expense,
                               is_taxable AS is_taxable
-              FROM            Capspay.Tc_Timecard_Header tch
-              INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+             FROM            #tmp_filter_pr_invoice_group filt_ig
+		   INNER JOIN  CapsPay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.Invoice_Group_Id AND ig.Is_Deleted=0
+		   INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
+		   INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+		   INNER JOIN 		   Capspay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted=0
+             --INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = tch.pay_sheet_id
+		    INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                           AND tco.is_deleted = 0
-              INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                                     AND pb.is_deleted = 0
-              INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
-                                                         AND proj.is_deleted = 0
-              INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
-                                                      AND cl.is_deleted = 0
-              LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
-                                                        AND inv.is_deleted = 0
-              LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
-                                                             AND ig.is_deleted = 0
-              LEFT JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
-                                                             AND emp.is_deleted = 0
-                                                             AND emp.eor_id = cl.eor_id
-              LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                                      AND emp_m.is_deleted = 0
-              INNER JOIN      (SELECT MAX(occupation_id) AS occupation_id,
-                                      schedule_occupation_id,
-                                      project_employee_id
-                               FROM   Capspay.Em_Occupation
-                               WHERE  is_deleted = 0
-                               GROUP  BY
-                                schedule_occupation_id,
-                                project_employee_id) AS occ ON occ.occupation_id = tch.occupation_id
+              --INNER JOIN      (SELECT MAX(occupation_id) AS occupation_id,
+              --                        schedule_occupation_id,
+              --                        project_employee_id
+              --                 FROM   Capspay.Em_Occupation
+              --                 WHERE  is_deleted = 0
+              --                 GROUP  BY
+              --                  schedule_occupation_id,
+                                --project_employee_id) AS 
+						  INNER JOIN capspay.em_occupation occ ON occ.occupation_id = tch.occupation_id
               INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                           AND sched_occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
@@ -1021,7 +987,6 @@ AS
                                                                    AND un_cont.is_deleted = 0
               INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
                                                            AND un.is_deleted = 0
-              INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = tch.pay_sheet_id
               WHERE           tch.is_deleted = 0
                               AND isnull(tch.timecard_type_id, 0) != 5) AS gl
 
