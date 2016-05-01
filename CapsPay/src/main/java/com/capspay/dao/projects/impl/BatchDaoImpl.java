@@ -174,4 +174,10 @@ public class BatchDaoImpl implements BatchDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public Long getOpenBatchForProjectId(Integer projectId) {
+		Long batchId = sessionTemplate.selectOne("batchSqlMap.getOpenBatchForProjectId", projectId);
+		return batchId;
+	}
+
 }

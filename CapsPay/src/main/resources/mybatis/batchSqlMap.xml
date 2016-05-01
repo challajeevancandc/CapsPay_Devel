@@ -72,5 +72,12 @@
     <insert id="newBatchProc"  parameterType="java.util.Map">
     	exec capspay.usp_insert_fee_batch #{batchId}, #{updateUser};
     </insert>
+    
+    <select id="getOpenBatchForProjectId" parameterType="java.lang.Integer" resultType="java.lang.Long">
+    	SELECT MAX(batch.batch_id)
+  		FROM   Capspay.Pa_Batch batch
+  		WHERE  batch.is_deleted = 0
+        AND batch.project_id = #{projectId};
+    </select>
 </mapper>
 
