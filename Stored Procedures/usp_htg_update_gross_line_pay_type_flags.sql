@@ -6,6 +6,7 @@ CREATE PROCEDURE Capspay.[usp_htg_update_gross_line_pay_type_flags] @P_Timecard_
                                                                     @P_Batch_Id           BIGINT=NULL
 AS
   BEGIN
+  SET NOCOUNT ON;
       BEGIN Try
           --Update pay_type in tc gross table using gross mapping;
           UPDATE Capspay.Tc_Timecard_Gross
