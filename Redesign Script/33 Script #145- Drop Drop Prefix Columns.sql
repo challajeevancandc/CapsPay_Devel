@@ -414,10 +414,10 @@ Alter table CapsPay.Ps_Eor_Tax DROP Column Drop_ideor_employee_deduction
 GO
 Alter table CapsPay.Ps_Eor_Tax DROP Column Drop_idpay_sheet
 GO
-Alter table CapsPay.Ps_Eor_Tax DROP Column Drop_state_W4_effective_date
-GO
-Alter table CapsPay.Ps_Eor_Tax DROP Column Drop_tax_type
-GO
+--Alter table CapsPay.Ps_Eor_Tax DROP Column Drop_state_W4_effective_date
+--GO
+--Alter table CapsPay.Ps_Eor_Tax DROP Column Drop_tax_type
+--GO
 Alter table CapsPay.Tc_Timecard_Punch DROP Column Drop_idProject
 GO
 Alter table CapsPay.Tc_Timecard_Punch DROP Column Drop_idTimecard_day
