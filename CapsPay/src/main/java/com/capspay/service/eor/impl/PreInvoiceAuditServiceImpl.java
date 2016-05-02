@@ -24,6 +24,7 @@ import com.capspay.model.projects.Batch;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnBillingService;
+import com.capspay.service.gtn.GtnBillingTaxService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnDeductionService;
 import com.capspay.service.gtn.GtnEorTaxService;
@@ -53,6 +54,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	GtnBillingService gtnBillingService;
+	
+	@Autowired
+	GtnBillingTaxService billingTaxService;
 	
 	@Autowired
 	WorkersCompensationBillingService workersCompensationBillingService;
@@ -246,11 +250,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		// Process GTN service
 		
-		eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);  
+		eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser); 
+		
+		billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
+		
 		
 		// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
 		
-		//workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser); <------------------ uncomment and test - it is required
+//		workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser); 
 		gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);

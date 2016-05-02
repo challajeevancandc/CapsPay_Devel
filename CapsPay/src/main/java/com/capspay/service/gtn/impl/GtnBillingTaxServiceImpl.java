@@ -60,7 +60,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		invoiceMessage.setCreatedDatetime(new Date());
 		invoiceMessage.setDeleted(0);
 		
-		
 		// Load Non Symmetry tax
 		
 		// Load Taxable gross list
@@ -121,16 +120,52 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				// Load Employee Address
 				gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
 				
-				if ("CORP".equalsIgnoreCase(gtnData.getEmployeeType())) {
+				if (GtnConstants.CORP_EMPLOYEE.equalsIgnoreCase(gtnData.getEmployeeType())) { // CORP
 					
 					gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
 					
 					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 						prevPayPeriod = grossRow.getPayPeriod();
 						prevWorkPeriod = grossRow.getWorkPeriod();
-						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod()) {
-							gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
+						prevTimecardHeaderId = grossRow.getTimecardHeaderId();
+						
+						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod() && (prevTimecardHeaderId == grossRow.getTimecardHeaderId() || numberOfInvoicesInInvoiceGroup <= 1)) {
+							
 							gtnData.setWcCode(grossRow.getWcCode());
+							
+							if (!grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_USA) && !grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_US)) {
+								
+								grossRow.setWorkGeoCode(gtnData.getResLocationCode());
+								grossRow.setWorkState(gtnData.getResState());
+								grossRow.setWorkSchoolDistrictCode(gtnData.getResSchoolDistrictCode());
+								grossRow.setWorkTransitDistrictCode(gtnData.getResTransitDistrictCode());
+								grossRow.setWorkMunicipalityCode(gtnData.getResMunicipalityCode());
+							}
+							if (!grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE)
+									&& !grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)
+									&& !gtnData.getResLocationCode().equals(GtnConstants.DEFAULT_LOC_CODE)
+									&& !gtnData.getResState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
+								int jeddId = 0;
+								gtnEorTaxService.addWages(gtnData, grossRow, jeddId);
+							} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
+								invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+								invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
+								invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+							}
+							
+							if (listIteror.hasNext()) {
+								grossRow = listIteror.next();
+							} else {
+								grossRow = null;
+							}
+							
+							// TODO: CalculateNonsymmetry Taxes
+							
+							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
+							// Insert into PS_EOR_TAX
+							saveBillingTax(gtnData);
+							
+							gtnData = null;
 						}
 					}
 				} else {
@@ -259,7 +294,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					}
 					
 					if (!eorTax.getTaxId().startsWith("99-000-0000-")) {
-						tax.setCountry("US");
+						tax.setCountry(GtnConstants.CNTRY_US);
 					} else {
 						//Picks up Country Code from Tax Id
 						tax.setCountry(eorTax.getTaxId().substring(12, 14));
@@ -274,7 +309,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
 						tax.setTaxRate(eorTax.getTaxPercentage());
 					} else {
-						// Find Tax Rate
+						tax.setTaxRate(getTaxRateIfAny(eorTax, eorTax.getTaxId(), tax.getTaxType().substring(0, 2)));
 					}
 					
 					//tax.setState(getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
@@ -283,5 +318,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				}
 			}
 		}
+	}
+
+	private BigDecimal getTaxRateIfAny(GtnCalculatedTaxData eorTax, String taxId, String workStateId) {
+		logger.info("GtnBillingServiceImpl -> getTaxRateIfAny");
+		
+		return null;
 	}
 }
