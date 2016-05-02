@@ -135,11 +135,11 @@
 	</select>
 	
 	<select id="getEorStateUnemploymentList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnSutaRateDto">
-    EXEC usp_gtn_get_eor_sui_rate_list #{eorId}, #{invoiceGroupId}, #{effectiveDate};
-  </select>
+   		EXEC usp_gtn_get_eor_sui_rate_list #{eorId}, #{invoiceGroupId}, #{effectiveDate};
+  	</select>
 
-  <select id="getBillingStateUnemploymentList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnSutaRateDto">
-    EXEC usp_gtn_get_billing_sui_rate_list #{eorId}, #{clientId}, #{invoiceGroupId}, #{effectiveDate};
-  </select>
+	<select id="getBillingStateUnemploymentList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnSutaRateDto">
+   		EXEC usp_gtn_get_billing_sui_rate_list #{eorId}, #{clientId}, #{invoiceGroupId}, #{effectiveDate};
+  	</select>
 
 </mapper>
