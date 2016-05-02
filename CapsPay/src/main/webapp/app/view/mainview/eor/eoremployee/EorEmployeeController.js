@@ -173,6 +173,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	},
 	
 	getEorEmployeeList : function(params) {
+		try {
 		var me = this;
 		if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
 			me.lookupReference('eorEmployeeDataForm').reset();
@@ -180,6 +181,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 		var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
 		var eorEmployeeSearchViewController = eorEmployeeSearchWindow.getController();
+		eorEmployeeSearchViewController.parentViewController = me;
 		Helper.showProgressWin('Loading...','Please wait...');
 		var employeeSearchCombo = me.lookupReference('empSearchCombo');
 		var searchType = employeeSearchCombo.getValue();
@@ -224,7 +226,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 						// close the window
-						eorEmployeeSearchWindow.destroy();
 						me.loadEorEmployeeData(selectedRecord);
 						me.loadEorEmployeeDataNoteTabList(selectedRecord);
 						me.loadEorEmployeeClientTabList(selectedRecord);
@@ -245,8 +246,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			
 		});
 		me.lookupReference('empSearchCombo').setValue('SSN');
-    	// pass parent controller to pop up window
-		eorEmployeeSearchViewController.parentViewController = me;
+		} catch (e) {
+			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
+		}
+		
 	},
 	
 	onReloadEmployeeBtnClick : function() {
@@ -365,6 +369,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			params : paramsObject,
 			success : function(response) {
 				try {
+					var employeeSearchView = Ext.ComponentQuery.query('eorEmployeeSearchWindow')[0];
+					if (employeeSearchView != undefined) {
+						employeeSearchView.destroy();
+					}
 					var result = Ext.decode(response.responseText);
 					if (result[0].termDate != null) {
 						result[0].termDate = result[0].termDate.substring(0, 10);
@@ -421,7 +429,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 	},
 	
-	loadEorEmployeeClientTabList : function(selectedRecord) {
+	loadEorEmployeeClientTabList : function(selectedRecord, window) {
 		var me = this;
 		var eorEmployeeClientStore = me.getStore('eorEmployeeClientListTab');
 		eorEmployeeClientStore.getProxy().setExtraParams({
