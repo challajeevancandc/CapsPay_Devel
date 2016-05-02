@@ -576,7 +576,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 	},
 	isFEINExistAjaxRequest : function(serviceUrl, paramsObject) {
-//		var me = this;
+		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
 			timeout: 120000, //120 seconds
@@ -593,6 +593,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 								icon : Ext.Msg.INFO,
 								buttons : Ext.Msg.OK
 							});
+						} else {
+							result.updateDatetime = Ext.util.Format.date(new Date(result.updateDatetime), Helper.getDefaultDateTimeFormat());
+							var eorEmployeeCorpRecord = Ext.create('CapsPay.model.eor.EorEmployeeCorporation',{});
+							Ext.apply(eorEmployeeCorpRecord.data, result);
+							me.lookupReference('eorEmployeeCorporationForm').loadRecord(eorEmployeeCorpRecord);	
+						
+							for(var i =0 ; i < eorEmployeeCorpRecord.data.eorEmployeeCorporationStateDtoList.length ; i++) {
+								var corpState = eorEmployeeCorpRecord.data.eorEmployeeCorporationStateDtoList[i];
+				            	me.lookupReference('eorEmployeeCorporationStateId'+i).setValue(corpState.eorEmployeeCorporationStateId);
+				            	me.lookupReference('corpStateUpdateCount'+i).setValue(corpState.updateCount);
+				            	me.lookupReference('corpStateCombo'+i).setValue(corpState.state);
+				            	me.lookupReference('corpStateRegistrationTxt'+i).setValue(corpState.stateRegistrationId);
+				            	me.lookupReference('corpStatusCombo'+i).setValue(corpState.status);
+				            }
 						}
 					}
 				} catch (ex) {
