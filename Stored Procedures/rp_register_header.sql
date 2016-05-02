@@ -70,6 +70,17 @@ AS
                                                                 AND tcg.is_deleted = 0
                     WHERE      tch.is_deleted = 0
                                AND isnull(tcg.work_start_date, tcd.g_date) BETWEEN @P_Work_Date_From AND @P_Work_Date_To
+				UNION ALL
+				SELECT     tch.pay_sheet_id,
+                               tch.timecard_header_id,
+                               isnull(tcg.union_local_id, tch.union_local_id) AS union_local_id,
+                               tcg.work_start_date AS Work_Start_Date,
+                               tcg.work_end_date AS Work_End_Date
+                    FROM       Capspay.Tc_Timecard_Header tch
+                    INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                AND tcg.is_deleted = 0
+                    WHERE      tch.is_deleted = 0 AND tcg.Timecard_Day_Id IS null
+                               AND tcg.work_start_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To
                     UNION ALL
                     SELECT     tch.pay_sheet_id,
                                tch.timecard_header_id,
@@ -182,6 +193,17 @@ AS
                                                                 AND tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     WHERE      tch.is_deleted = 0
+				UNION ALL
+				SELECT     tch.pay_sheet_id,
+                               tch.timecard_header_id,
+                               isnull(tcg.union_local_id, tch.union_local_id) AS union_local_id,
+                               tcg.work_start_date AS Work_Start_Date,
+                               tcg.work_end_date AS Work_End_Date
+                    FROM       Capspay.Tc_Timecard_Header tch
+                    INNER JOIN #tmp_keys tk ON tk.pay_sheet_id = tch.pay_sheet_id
+                    INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                AND tcg.is_deleted = 0
+                    WHERE      tch.is_deleted = 0 AND tcg.Timecard_Day_Id IS NULL
                     UNION ALL
                     SELECT     tch.pay_sheet_id,
                                tch.timecard_header_id,
