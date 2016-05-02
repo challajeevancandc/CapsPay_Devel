@@ -27,6 +27,7 @@ import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
+import com.capspay.utils.GtnConstants;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {
@@ -111,7 +112,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		
-		if (type.equals("EOR")) {
+		if (type.equals(GtnConstants.EOR)) {
 			nonSymmetryTaxList = sessionTemplate.selectList("gtnCalculationSqlMap.getEorNonSymmetryTaxList", params);
 		} else {
 			nonSymmetryTaxList = sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryBillingTaxList", params);
@@ -225,7 +226,6 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("payDate", payDate);
 		params.put("payFrequency", payFrequency);
 		params.put("payPeriod", payPeriod);
-		
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingEmployeeCurrentPeriodList", params);
 	}
 
@@ -238,7 +238,6 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("clientId", clientId);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("effectiveDate", effectiveDate);
-		
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingStateUnemploymentList", params);
 	}
 
@@ -250,7 +249,6 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("eorId", eorId);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("effectiveDate", effectiveDate);
-		
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorStateUnemploymentList", params);
 	}
 	
@@ -260,6 +258,16 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		entityManager.merge(billingTax);
 		entityManager.flush();
 		entityManager.clear();
+	}
+	
+	@Override
+	public List<GtnFcrData> getBillingFcrList(Long invoiceGroupId, String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getEorStateUnemploymentList");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingFcrList", params);
 	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {

@@ -87,7 +87,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			// Non Flat List
 			feesableGrossNonFlatList = this.gtnBillingDao.getFeesableGrossNonFlatList(invoiceGroupId);
 			
-			Integer i = 0 ;
+			int i = 0 ;
 			if (feesableGrossNonFlatList != null && !feesableGrossNonFlatList.isEmpty()) {
 				
 				while (i < feesableGrossNonFlatList.size()) {
@@ -564,7 +564,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		logger.info("GTN Fringes Billing Fees Started ");
 		logger.info("======================================================");
 		
-		Integer clientPayrollWeeks = 0;
+		int clientPayrollWeeks = 0;
 		BigDecimal clientTotalGross = new BigDecimal("0.00");
 		List<GtnTimecardBillingDto> feesableFringeList = new ArrayList<GtnTimecardBillingDto>();
 		BillingFee billingFee = new BillingFee();
@@ -573,7 +573,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 		feesableFringeList = this.gtnBillingDao.getFeesableFringeList(invoiceGroupId);
 		
-		Integer i = 0 ;
+		int i = 0 ;
 		
 		if (feesableFringeList != null && !feesableFringeList.isEmpty()) {
 			while (i < feesableFringeList.size()) {
@@ -853,7 +853,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	public void processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("GtnBillingServiceImpl -> processFeeOnTaxes");
 		
-		Integer clientPayrollWeeks = 0;
+		int clientPayrollWeeks = 0;
 		BigDecimal clientTotalGross = new BigDecimal("0.00");
 		List<GtnTimecardBillingDto> feesableTaxList = new ArrayList<GtnTimecardBillingDto>();
 		BillingFee billingFee = new BillingFee();

@@ -8,25 +8,15 @@ public class GtnCalculatedTaxData implements Serializable {
 	private static final long serialVersionUID = -1111208994601646498L;
 
 	private Long timecardHeaderId;
-
 	private String taxId;
-
 	private String taxGeoCode;
-
 	private BigDecimal taxGrossWages = BigDecimal.ZERO;
-
 	private BigDecimal taxGrossSubjectWages = BigDecimal.ZERO;
-
 	private BigDecimal taxSubjectWages = BigDecimal.ZERO;
-
 	private BigDecimal taxAmount = BigDecimal.ZERO;
-
 	private String taxDescription;
-
 	private String taxPayType;
-
 	private BigDecimal taxPercentage = BigDecimal.ZERO;
-
 	private String calcBy;
 
 	public Long getTimecardHeaderId() {

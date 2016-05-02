@@ -1,6 +1,8 @@
 package com.capspay.service.gtn;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnGrossData;
@@ -33,4 +35,9 @@ public interface GtnCalculationService {
 	void loadEorEmployeeBillingMtdGross(GtnGrossData gtnData);
 
 	void loadBillingEmployeeCurrentPeriodList(GtnGrossData gtnData);
+	
+	Map<String, BigDecimal> getEorStateUnemploymentRates(Integer eorId, Long invoiceGroupId, String effectiveDate);
+	
+	Map<String, BigDecimal> getBillingStateUnemploymentRates(Integer eorId,Integer clientId, Long invoiceGroupId, String effectiveDate);
+	
 }

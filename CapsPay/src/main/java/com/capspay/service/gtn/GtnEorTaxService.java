@@ -10,4 +10,6 @@ public interface GtnEorTaxService {
 	void processEmployees(Integer eorId,Long invoiceGroupId, String payDate, Integer updateUser) throws ParseException, Exception;
 
 	void addWages(GtnGrossData gtnData, TaxableGrossDto grossRow, int jeddId);
+
+	void updateFederalandStateWages(GtnGrossData gtnData);
 }
