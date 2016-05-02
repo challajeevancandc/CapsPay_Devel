@@ -23,7 +23,7 @@ public interface SubmitReportService {
 
 	File displayReport(int auditReportId, int userId, HttpServletResponse response);
 
-	PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit);
+	PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated);
 	
 	Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId);
 }

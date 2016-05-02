@@ -1044,7 +1044,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit) {
+	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) {
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		InvoiceGroupDto invoiceGroup = invoiceDao.getInvoiceGroupById(invoiceGroupId);
 		String invoiceGroupStatus = invoiceGroup.getStatus();
@@ -1178,7 +1178,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									// fileName =
 									// buildCrystalPDF(report,params,null,null);
 									// }
-									fileName = buildJasperPDF(invoiceGroupReport, parameters, null);
+									fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated);
 
 									finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									reportOrder++;
@@ -1206,7 +1206,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										// reports, setting the cpjn param for
 										// each.
 										if (!report.isCheck() && report.isRunByCPJN()) {
-											fileName = buildJasperPDF(report, cpjnParams, cpjn);
+											fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated);
 
 											finalReports.put(reportOrder + fileName, _report);
 											reportOrder++;
@@ -1282,7 +1282,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 								if (report.isCheck()) {
 
-									fileName = buildJasperPDF(report, parameters, null);
+									fileName = buildJasperPDF(report, parameters, null, isAutomated);
 									finalReports.put(reportOrder + fileName, _report);
 									reportOrder++;
 
@@ -1394,7 +1394,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return preInvoiceAudit;
 	}
 
-	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum) throws FileNotFoundException, JRException, NamingException, SQLException {
+	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated) throws FileNotFoundException, JRException, NamingException, SQLException {
 		String fileName = report.getFileName(); // file system name xxxx.yyy
 		String uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
 		parameters.put("uniqFilename", uniqFilename);
@@ -1464,7 +1464,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			jasperEvents.add(fillReport);
 
 			Context context = new InitialContext();
-			DataSource dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayReport");
+			DataSource dataSource = null;
+			if (isAutomated) {
+				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayAdmin");
+			} else {
+				dataSource = (DataSource) context.lookup("java:comp/env/jdbc/capspayReport");
+			}
 			con = dataSource.getConnection();
 
 			String printFile = uniqFilename + ".jprint";
