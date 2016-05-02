@@ -170,6 +170,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 							});
 			employeeWorkedByStateListStore.load(function(records, operation, success) {
 				if(success) {
+					var employeeSearchView = Ext.ComponentQuery.query('eorEmployeeSearchWindow')[0];
+					if (employeeSearchView != undefined) {
+						employeeSearchView.destroy();
+					}
+					Ext.MessageBox.hide();
 					var result = Ext.decode(operation._response.responseText);
 					me.lookupReference('dspTotalUnits').setValue(result.totalsData.payUnits);
 					me.lookupReference('dspGross').setValue(result.totalsData.grossAmount);
@@ -340,7 +345,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		eorEmployeeWorkedSearchStore.load(function(records,operation,success) {
 			if (success) {
 				var selectedRecord = eorEmployeeWorkedSearchStore.getAt(0);
-				Ext.MessageBox.hide();
 				if (eorEmployeeWorkedSearchStore.getCount() == 0) {
 					eorEmployeeWorkedSearchWindow.destroy();
 //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
@@ -372,7 +376,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 						// close the window
-						eorEmployeeWorkedSearchWindow.destroy();
+//						eorEmployeeWorkedSearchWindow.destroy();
 						me.getEmployeeWorkedByStateList();
 					}
 				} else {

@@ -101,6 +101,11 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 			params : paramsObject,
 			success : function(response) {
 				try {
+					var employeeSearchView = Ext.ComponentQuery.query('eorEmployeeSearchWindow')[0];
+					if (employeeSearchView != undefined) {
+						employeeSearchView.destroy();
+					}
+					Ext.MessageBox.hide();
 					var result = me.employeePayrollHistoryResult = Ext.decode(response.responseText);
 					me.getStore('taxDeductionList').loadData(result.payrollHistoryDeductions);
 					me.getStore('localTaxList').loadData(result.payrollHistoryLocal);
@@ -302,7 +307,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		eorEmployeeSearchStore.load(function(records,operation,success) {
 			if (success) {
 				var selectedRecord = eorEmployeeSearchStore.getAt(0);
-				Ext.MessageBox.hide();
 				if (eorEmployeeSearchStore.getCount() == 0) {
 					payrollEmployeeSearchWindow.destroy();
 //									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
@@ -332,7 +336,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 						// close the window
-						payrollEmployeeSearchWindow.destroy();
+//						payrollEmployeeSearchWindow.destroy();
 						me.getPayrollHistory();
 					}
 				} else {
