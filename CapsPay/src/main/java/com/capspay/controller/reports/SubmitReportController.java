@@ -163,7 +163,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		preInvoiceAuditTemp.setIsCheckReissue(0);
 		preInvoiceAuditTemp.setIsCheckReIssue(0);*/
 		
-		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit);
+		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
 		return preInvoiceAudit;
 	}
 	
