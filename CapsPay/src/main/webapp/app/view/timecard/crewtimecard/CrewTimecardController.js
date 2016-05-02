@@ -4644,6 +4644,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	onDuplicateEmployeeAndTimesToFollowingWeekBtnClick : function (btn) {
 		var me = this;
 		me.timecardHeaderId = null;
+		me.lookupReference('timecardHeaderId').setValue(null);
 		me.requestType = "CopyTimesSameEmployee";
 		// Increment Start Date by 1 Week
 		me.lookupReference('startofWeekField').getRawValue();
