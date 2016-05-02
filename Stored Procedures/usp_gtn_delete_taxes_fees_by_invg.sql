@@ -23,7 +23,8 @@ AS
                                                     AND tch.is_deleted = 0
       WHERE      tcb.is_deleted = 0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
-                 AND tcb.line_type IN ('T', 'F')
+                 AND tcb.line_type IN ('T', 'F');
+	 CREATE INDEX IX_#tmp_timecard_billing_timecard_billing_id ON #tmp_timecard_billing(Timecard_Billing_Id,Line_Type);
 
       IF OBJECT_ID('tempdb..#tmp_timecard_eor_tax') IS NOT NULL
         DROP TABLE #tmp_timecard_eor_tax;
@@ -39,6 +40,8 @@ AS
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
+
+     CREATE INDEX IX_#tmp_timecard_eor_tax_ps_eor_tax_id ON #tmp_timecard_billing(ps_eor_tax_id);
 
       --Drop the billing taxes and fees
       UPDATE Capspay.Tc_Timecard_Billing_Fee
