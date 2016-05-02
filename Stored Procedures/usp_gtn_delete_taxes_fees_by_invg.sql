@@ -1,0 +1,63 @@
+DROP PROCEDURE [CapsPay].[usp_gtn_delete_taxes_fees_by_invg]
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_gtn_delete_taxes_fees_by_invg] @P_Invoice_Group_Id BIGINT,
+                                                       @P_User_Id          INT
+AS
+  BEGIN
+      SET Nocount ON;
+
+      IF OBJECT_ID('tempdb..#tmp_timecard_billing') IS NOT NULL
+        DROP TABLE #tmp_timecard_billing;
+
+      --Retrieving the billing taxes and fees list
+      SELECT     tcb.timecard_billing_id,
+                 tch.timecard_header_id,
+                 tcb.line_type
+      INTO       #tmp_timecard_billing
+      FROM       Capspay.Ps_Pay_Sheet sheet
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
+                                                   AND sheet.is_deleted = 0
+      INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.timecard_header_id
+                                                    AND tch.is_deleted = 0
+      WHERE      tcb.is_deleted = 0
+                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
+                 AND tcb.line_type IN ('T', 'F')
+
+      IF OBJECT_ID('tempdb..#tmp_timecard_eor_tax') IS NOT NULL
+        DROP TABLE #tmp_timecard_eor_tax;
+
+      --Retrieving the eor taxes list
+      SELECT     tax.ps_eor_tax_id,
+                 tch.timecard_header_id
+      INTO       #tmp_timecard_eor_tax
+      FROM       Capspay.Ps_Pay_Sheet sheet
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
+      INNER JOIN Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
+      WHERE      tax.is_deleted = 0
+                 AND tch.is_deleted = 0
+                 AND sheet.is_deleted = 0
+                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
+
+      --Drop the billing taxes and fees
+      UPDATE Capspay.Tc_Timecard_Billing_Fee
+      SET    is_deleted = 1
+      FROM   Capspay.Tc_Timecard_Billing_Deduction tcb
+             INNER JOIN #tmp_timecard_billing t ON t.timecard_billing_id = tcb.timecard_billing_deduction_id
+      WHERE  t.line_type = 'F'
+
+      UPDATE Capspay.Tc_Timecard_Billing_Tax
+      SET    is_deleted = 1
+      FROM   Capspay.Tc_Timecard_Billing_Tax tcb
+             INNER JOIN #tmp_timecard_billing t ON t.timecard_billing_id = tcb.timecard_billing_tax_id
+      WHERE  t.line_type = 'T'
+
+      --Drop eor taxes
+      UPDATE Capspay.Ps_Eor_Tax
+      SET    is_deleted = 1
+      FROM   Capspay.Ps_Eor_Tax tax
+             INNER JOIN #tmp_timecard_eor_tax t ON t.ps_eor_tax_id = tax.ps_eor_tax_id
+  END
+
+Go 
