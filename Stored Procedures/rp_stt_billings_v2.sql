@@ -1,16 +1,10 @@
---IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.ROUTINES WHERE ROUTINE_SCHEMA = 'CapsPay' AND ROUTINE_NAME = 'rp_stt_billings_v2')
---	DROP PROCEDURE [CapsPay].[rp_stt_earnings_v2];
-
--- SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE column_name like '%client_prod_job_num_id%' order by table_name;
-
-
 SET Ansi_nulls ON
 Go
 
 SET Quoted_identifier OFF
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_stt_billings_v2] @P_eor                    VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_stt_billings_v2] @P_eor                    VARCHAR(50),
                                            @P_invoice_group_from     VARCHAR(50),
                                            @P_invoice_group_to       VARCHAR(50),
                                            @P_invoice_from           VARCHAR(50),
