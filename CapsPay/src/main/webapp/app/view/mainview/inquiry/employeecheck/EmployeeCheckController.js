@@ -240,6 +240,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			
 			employeeCheckListStore.load(function(records, operation, success) {
 				if(success) {
+					var employeeSearchView = Ext.ComponentQuery.query('eorEmployeeSearchWindow')[0];
+					if (employeeSearchView != undefined) {
+						employeeSearchView.destroy();
+					}
+					Ext.MessageBox.hide();
 					var result = Ext.decode(operation._response.responseText);
 					me.lookupReference('paidAmmount').setValue(result.totalsData.paid);
 					if (currentForm.checkNumber != '') {
@@ -415,7 +420,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		eorEmployeeCheckSearchStore.load(function(records,operation,success) {
 			if (success) {
 				var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
-				Ext.MessageBox.hide();
 				if (eorEmployeeCheckSearchStore.getCount() == 0) {
 					eorEmployeeCheckSearchWindow.destroy();
 //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
@@ -447,7 +451,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 						// close the window
-						eorEmployeeCheckSearchWindow.destroy();
+//						eorEmployeeCheckSearchWindow.destroy();
 						me.getEmployeeCheckList();
 					}
 				} else {

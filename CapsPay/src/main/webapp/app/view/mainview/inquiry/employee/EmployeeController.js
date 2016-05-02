@@ -315,6 +315,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			});
 			employeeInquiryListStore.load(function(records, operation, success) {
 				if(success) {
+					var employeeSearchView = Ext.ComponentQuery.query('eorEmployeeSearchWindow')[0];
+					if (employeeSearchView != undefined) {
+						employeeSearchView.destroy();
+					}
+					Ext.MessageBox.hide();
 					var result = Ext.decode(operation._response.responseText);
 					me.lookupReference('totalUnits').setValue(result.totalsData.payUnits);
 					me.lookupReference('totalPensionUnits').setValue(result.totalsData.pensionHours);
@@ -521,7 +526,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		eorEmployeeSearchStore.getProxy().setExtraParams(params);
 		eorEmployeeSearchStore.load(function(records,operation,success) {
 			if (success) {
-				Ext.MessageBox.hide();
+				
 				var selectedRecord = eorEmployeeSearchStore.getAt(0);
 				if (eorEmployeeSearchStore.getCount() == 0) {
 					eorEmployeeSearchWindow.destroy();
@@ -552,7 +557,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
 						// close the window
-						eorEmployeeSearchWindow.destroy();
+//						eorEmployeeSearchWindow.destroy();
 						me.getEmployeeDetails();
 						me.getClientList(selectedRecord.get('eorEmployeeId'));
 						me.getPerformanceTypeComboList();
