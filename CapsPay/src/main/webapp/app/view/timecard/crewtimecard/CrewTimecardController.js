@@ -1356,7 +1356,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 		for (var i = 0; i < timecardDayListStore.getCount(); i++) {
 			var record = timecardDayListStore.getAt(i);
-			record.set("isHalfday", 0);
+			record.set("isHalfDay", 0);
 			record.set("workStatus", "");
 			record.set("workStatusDescription", "");
 			record.set("isProduction", 0);
@@ -1401,7 +1401,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			record.set("isDust", false);
 			record.set("isSnow", false);
 			record.set("isWig", false);
-			record.set("isMakeUp", false);
+			record.set("isMakeup", false);
 			record.set("bump", "");
 			record.set("allowance", "");
 			record.set("sagStuntAdjustment", "");
@@ -4367,6 +4367,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var expenseViewController = expenseView.getController();
 			expenseViewController.crewTimecardController = me;
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+//			expenseViewController.employeeGross = me.crewTimecardData.totalEmployeeGross
 			expenseViewController.batchStatus = me.crewTimecardData.batchStatus;
 			var expDate = me.getLastWorkedDate();
 			if (expDate == null || expDate == '') {
@@ -4617,6 +4618,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	onDuplicateEmployeeToFollowingWeekBtnClick : function (btn) {
 		var me = this;
 		me.timecardHeaderId = null;
+		me.lookupReference('timecardHeaderId').setValue(null);
 		me.requestType = "NewTimesSameEmployee";
 		// Increment Start Date by 1 Week
 		me.lookupReference('startofWeekField').getRawValue();
