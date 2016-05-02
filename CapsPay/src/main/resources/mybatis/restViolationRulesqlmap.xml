@@ -23,9 +23,9 @@
 
     </select>
     
-    <select id="geRestViolationRuleEffectiveDateList" parameterType="java.lang.Integer" resultType ="com.capspay.dto.rules.RestViolationRuleDto">
+    <select id="geRestViolationRuleEffectiveDateList" parameterType="java.lang.Integer" resultType ="com.capspay.dto.combo.RulesEffectiveDateComboDto">
     
-		SELECT  effective_date
+		SELECT  effective_date AS effectiveDate
 		FROM    capspay.hg_rest_violation_rule_detail
 		WHERE   is_deleted = 0
 		        AND hg_rest_violation_rule_id = #{restViolationRuleId}

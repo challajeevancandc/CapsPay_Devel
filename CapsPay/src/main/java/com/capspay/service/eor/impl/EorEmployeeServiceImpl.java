@@ -895,8 +895,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 
 			EorEmployeeCorporationDto corp = corporationDtoList.get(0);
-			corporationDto.setCorpName(corp.getCorpName());
 
+			BeanUtils.copyProperties(corp, corporationDto);
+			List<EorEmployeeCorporationStateDto> states = eorEmployeeDao.getEorEmployeeCorporationStateListById(corporationDto.getEorEmployeeCorporationId());
+			corporationDto.setEorEmployeeCorporationStateDtoList(states);
 			return corporationDto;
 		} catch (Exception e) {
 			e.printStackTrace();
