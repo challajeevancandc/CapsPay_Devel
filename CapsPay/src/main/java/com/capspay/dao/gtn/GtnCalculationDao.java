@@ -12,6 +12,7 @@ import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 
 public interface GtnCalculationDao {
@@ -58,8 +59,6 @@ public interface GtnCalculationDao {
 	
 	List<GtnSutaRateDto> getEorStateUnemploymentList(Integer eorId, Long invoiceGroupId, String effectiveDate);
 	
-	
-	
-	
+	void saveOrUpdateBillingTaxes(BillingTax billingTax);
 	
 }

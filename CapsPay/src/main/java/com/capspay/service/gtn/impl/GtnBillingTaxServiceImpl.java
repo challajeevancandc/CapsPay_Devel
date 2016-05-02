@@ -8,17 +8,22 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.model.eor.BillingTax;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnBillingTaxService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 
 public class GtnBillingTaxServiceImpl implements GtnBillingTaxService {
@@ -225,9 +230,56 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						// START STE Process
 						gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
 						// Insert into PS_EOR_TAX
-//						saveEorTax(gtnData);
+						saveBillingTax(gtnData);
 						gtnData = null;
 					}
+				}
+			}
+		}
+	}
+	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void saveBillingTax(GtnGrossData gtnData) {
+		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
+		
+		if (eorTaxList != null && !eorTaxList.isEmpty()) {
+			for (GtnCalculatedTaxData eorTax : eorTaxList) {
+				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
+					BillingTax tax = new BillingTax();
+					
+					tax.setTimecardHeaderId(eorTax.getTimecardHeaderId());
+					tax.setAmount(eorTax.getTaxAmount());
+					tax.setTaxableAmount(eorTax.getTaxGrossWages());
+					tax.setAmountBilledOn(eorTax.getTaxSubjectWages());
+					
+					if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
+						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
+					} else {
+						tax.setTaxType(eorTax.getTaxId());
+					}
+					
+					if (!eorTax.getTaxId().startsWith("99-000-0000-")) {
+						tax.setCountry("US");
+					} else {
+						//Picks up Country Code from Tax Id
+						tax.setCountry(eorTax.getTaxId().substring(12, 14));
+					}
+					
+					tax.setUpdateCount(0);
+					tax.setDeleted(0);
+					tax.setUpdateUser(gtnData.getUpdateUser());
+					tax.setUpdateDatetime(DateUtil.getFullDate());
+					tax.setCreateDatetime(DateUtil.getFullDate());
+					
+					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
+						tax.setTaxRate(eorTax.getTaxPercentage());
+					} else {
+						// Find Tax Rate
+					}
+					
+					//tax.setState(getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
+					
+					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
 				}
 			}
 		}
