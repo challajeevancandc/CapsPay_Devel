@@ -129,19 +129,19 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					
 					if (gtnTimecardBillingDto.getEorEmployeeId() == previousEorEmployeeId) {
 						
-						if (previousFeeTypeId != gtnTimecardBillingListDto.getFeeTypeId()) {
+						if (previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
 							
 							logger.info("===================================================");
 							logger.info("Gross Fees - Fee Type ID: " + gtnTimecardBillingListDto.getFeeTypeId());
 							logger.info("===================================================");
-       		            	
+       		            	isFirstRowForEmployee = false;
 							gtnTimecardBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
 							gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
 							gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
 						}
 						
-						/*gtnTimecardBillingDto.setFeesable(new BigDecimal("0"));
-						gtnTimecardBillingDto.setCalculatedOn(new BigDecimal("0"));*/
+						gtnTimecardBillingDto.setFeesable(new BigDecimal("0"));
+						gtnTimecardBillingDto.setCalculatedOn(new BigDecimal("0"));
 						
 						//if the fee needs the total client gross, fetch it.
 						if ((clientTotalGross.compareTo(new BigDecimal("0.00")) == 0) && gtnTimecardBillingListDto.getNotBeforeClientTotalGross().compareTo(new BigDecimal("0.00")) > 0) {
