@@ -56,7 +56,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	GtnBillingService gtnBillingService;
 	
 	@Autowired
-	GtnBillingTaxService billingTaxService;
+	GtnBillingTaxService gtnBillingTaxService;
 	
 	@Autowired
 	WorkersCompensationBillingService workersCompensationBillingService;
@@ -252,7 +252,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser); 
 		
-		billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
+		gtnBillingTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
 		
 		
 		// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/

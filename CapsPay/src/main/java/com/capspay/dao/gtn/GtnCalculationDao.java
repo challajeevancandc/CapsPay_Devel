@@ -60,5 +60,7 @@ public interface GtnCalculationDao {
 	List<GtnSutaRateDto> getEorStateUnemploymentList(Integer eorId, Long invoiceGroupId, String effectiveDate);
 	
 	void saveOrUpdateBillingTaxes(BillingTax billingTax);
+
+	List<GtnFcrData> getBillingFcrList(Long invoiceGroupId, String payDate);
 	
 }

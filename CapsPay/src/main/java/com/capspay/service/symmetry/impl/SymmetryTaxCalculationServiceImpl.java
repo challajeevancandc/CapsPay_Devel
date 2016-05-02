@@ -890,14 +890,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		return state + county + feature;
 	}
 	
-	private BigDecimal getSutaRate(GtnGrossData gtnData, String sutaState) {
+	public BigDecimal getSutaRate(GtnGrossData gtnData, String sutaState) {
 		if (gtnData.getSutaRates().containsKey(sutaState)) {
 			return gtnData.getSutaRates().get(sutaState);
 		}
 		return BigDecimal.ZERO;
 	}
 	
-	private BigDecimal getFcrRate(GtnGrossData gtnData, String state) {
+	public BigDecimal getFcrRate(GtnGrossData gtnData, String state) {
 		List<GtnFcrData> fcrList =  gtnData.getFcrList();
 		
 		for (GtnFcrData gtnFcrData : fcrList) {
@@ -907,4 +907,5 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}
 		return BigDecimal.ZERO;
 	}
+
 }

@@ -14,7 +14,9 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -33,6 +35,7 @@ import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnStateW4Dto;
+import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.gtn.InvoiceMessage;
@@ -265,7 +268,6 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 		}
-		
 	}
 	
 	@Override
@@ -601,14 +603,37 @@ import com.symmetry.ste.FederalFilingStatus;
 						&& !currentPeriodGross.getTaxType().contains(TAX_CODE_SIT))) {
 					
 					addCurrentPeriodGrossForEmployee(gtnData, currentPeriodGross);
-					
 				}
 			}
 		}
+	}
+
+	@Override
+	public Map<String, BigDecimal> getEorStateUnemploymentRates(Integer eorId, Long invoiceGroupId, String effectiveDate) {
+		logger.info("GtnCalculationServiceImpl -> getEorStateUnemploymentRates");
 		
-	
+		List<GtnSutaRateDto> eorSutaRateList = gtnCalculationDao.getEorStateUnemploymentList(eorId, invoiceGroupId, effectiveDate);
+		Map<String, BigDecimal> eorSutaRates = new HashMap<String, BigDecimal>();
+		if (eorSutaRateList != null && !eorSutaRateList.isEmpty()) {
+			for (GtnSutaRateDto eorSutaRateDto : eorSutaRateList) {
+				eorSutaRates.put(eorSutaRateDto.getStateCode(), eorSutaRateDto.getRate());
+			}
+		}
+		return eorSutaRates;
+	}
+
+	@Override
+	public Map<String, BigDecimal> getBillingStateUnemploymentRates(Integer eorId, Integer clientId, Long invoiceGroupId, String effectiveDate) {
+		logger.info("GtnCalculationServiceImpl -> getBillingStateUnemploymentRates");
 		
-		
+		List<GtnSutaRateDto> billingSutaRateList = gtnCalculationDao.getBillingStateUnemploymentList(eorId, clientId, invoiceGroupId, effectiveDate);
+		Map<String, BigDecimal> billingSutaRates = new HashMap<String, BigDecimal>();
+		if (billingSutaRateList != null && billingSutaRateList.isEmpty()) {
+			for (GtnSutaRateDto billingSutaRate : billingSutaRateList) {
+				billingSutaRates.put(billingSutaRate.getStateCode(), billingSutaRate.getRate());
+			}
+		}
+		return billingSutaRates;
 	}
 }
 
