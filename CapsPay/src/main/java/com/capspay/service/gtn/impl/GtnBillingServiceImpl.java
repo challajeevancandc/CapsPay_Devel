@@ -619,17 +619,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnBillingFringeDto.setFeesable(gtnBillingFringeListDto.getSumFeesableAmount().multiply(gtnBillingFringeListDto.getFeeRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
 							gtnBillingFringeDto.setCalculatedOn(gtnBillingFringeListDto.getSumFeesableAmount());
 						} else if (gtnBillingFringeListDto.getRateType().equalsIgnoreCase("FLAT AMOUNT")) {
-							if (isFirstRowForEmployee || previousFeeTypeId != gtnBillingFringeListDto.getFeeTypeId()) {
+							if (isFirstRowForEmployee || !previousFeeTypeId.equals(gtnBillingFringeListDto.getFeeTypeId())) {
 								gtnBillingFringeDto.setFeesable(gtnBillingFringeListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 								gtnBillingFringeDto.setCalculatedOn(new BigDecimal("0.00"));
 							}
 						} else if (gtnBillingFringeListDto.getRateType().equalsIgnoreCase("PER PAID DAY")) {
-							if (gtnBillingFringeListDto.getWorkStartDate() != previousWorkStartDate || gtnBillingFringeListDto.getFeeTypeId() != previousFeeTypeId) {
+							if (gtnBillingFringeListDto.getWorkStartDate() != previousWorkStartDate || !gtnBillingFringeListDto.getFeeTypeId().equals(previousFeeTypeId)) {
 								gtnBillingFringeDto.setFeesable(gtnBillingFringeListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 								gtnBillingFringeDto.setCalculatedOn(gtnBillingFringeListDto.getSumFeesableAmount());
 							}
 						} else if (gtnBillingFringeListDto.getRateType().equalsIgnoreCase("PER PAYCHECK")) {
-							if ((gtnBillingFringeListDto.getInvoiceSheetId() != previousInvoiceSheetId) || gtnBillingFringeListDto.getFeeTypeId() != previousFeeTypeId) {
+							if ((gtnBillingFringeListDto.getInvoiceSheetId() != previousInvoiceSheetId) || !gtnBillingFringeListDto.getFeeTypeId().equals(previousFeeTypeId)) {
 								gtnBillingFringeDto.setFeesable(gtnBillingFringeListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
 								gtnBillingFringeDto.setCalculatedOn(gtnBillingFringeListDto.getSumFeesableAmount());
 							}
