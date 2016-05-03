@@ -158,11 +158,9 @@ AS
                                                      AND Ps.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND Tcha.is_deleted = 0
-          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-          --                                               AND Tcd.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
@@ -259,10 +257,7 @@ AS
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
-          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-          --                                               AND Tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-          --AND Tcd.timecard_day_id = Tcg.timecard_day_id
           INNER JOIN      Capspay.Ax_Union_Local un ON isnull(Tcg.union_local_id, Tch.union_local_id) = Un.union_local_id
                                                        AND (@P_Union_Local_Id IS NULL
                                                              OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
@@ -358,8 +353,6 @@ AS
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
-          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-          --                                               AND Tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                   AND (@P_Union_Local_Id IS NULL
                                                         OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
@@ -449,15 +442,12 @@ AS
                                                      AND Ps.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
-          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-          --                                               AND Tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                   AND (@P_Union_Local_Id IS NULL
                                                         OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                   AND Tcg.scale = 1.00
@@ -553,13 +543,11 @@ AS
                                                      AND Ps.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Tch.is_deleted = 0
-          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-          --                                               AND Tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                   AND (@P_Union_Local_Id IS NULL
                                                         OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
@@ -656,15 +644,12 @@ AS
                                                      AND Ps.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-          --                                               AND Tcd.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tch.timecard_header_id
-                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                   AND Tcg.is_feesable = 1
                                                   AND (@P_Union_Local_Id IS NULL
                                                         OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
@@ -756,15 +741,12 @@ AS
                                                      AND Ps.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
-          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-          --                                               AND Tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                   AND (@P_Union_Local_Id IS NULL
                                                         OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                   AND (Tcg.is_vacation = 1)
@@ -854,15 +836,12 @@ AS
                                                      AND Ps.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Tch.is_deleted = 0
-          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-          --                                               AND Tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                   AND (@P_Union_Local_Id IS NULL
                                                         OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                   AND (Tcg.is_holiday = 1)
@@ -952,15 +931,12 @@ AS
                                                      AND Ps.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
-          --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
-          --                                               AND Tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
-                                                  --AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                   AND (@P_Union_Local_Id IS NULL
                                                         OR (COALESCE(Tcg.union_local_id, Tch.union_local_id) = @P_Union_Local_Id))
                                                   AND Tcg.is_deleted = 0
