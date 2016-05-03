@@ -51,6 +51,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 					if (records.length > 0) {
 						//load change of day rule detail
 						me.fetchChangeOfDayDetail(selectedRecord.get('changeOfDayRuleId'), null);
+					} else {
+						Ext.MessageBox.hide();
 					}
 				}
 			});

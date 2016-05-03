@@ -120,10 +120,8 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							data : [
 							        {"prod" : "1", "description" : "On"},
 							        {"prod" : "2", "description" : " "},
-							        {"prod" : "0", "description" : "Off"},
-							      
+							        {"prod" : "0", "description" : "Off"}							      
 							        ]
-							
 						},
 						expenseComboList : {
 							model : 'CapsPay.model.system.ExpenseDefinition',
