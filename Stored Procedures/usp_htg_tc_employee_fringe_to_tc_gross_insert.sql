@@ -1070,7 +1070,8 @@ AS
                                                      AND T2.is_deleted = 0
 
           EXEC Capspay.[usp_htg_update_gross_line_pay_type_flags]
-            @P_Timecard_Header_Id
+            @P_Timecard_Header_Id,
+		  @P_Batch_Id
       END Try
 
       BEGIN Catch
