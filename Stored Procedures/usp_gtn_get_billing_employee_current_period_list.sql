@@ -3,7 +3,7 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_current_period_list]
     @P_Eor_Id TINYINT,
     @P_Invoice_Group_Id BIGINT,
-    @P_Batch_Id BIGINT,
+    -- @P_Batch_Id BIGINT,
     @P_Eor_Employee_Id INT,
     @p_Pay_Date DATE,
     @P_Pay_Frequency VARCHAR(2),
@@ -18,9 +18,7 @@ AS
 
         BEGIN TRY
             IF @P_Eor_Id IS NULL
-                OR ( @P_Invoice_Group_Id IS NULL
-                     AND @P_Batch_Id IS NULL
-                   )
+                OR @P_Invoice_Group_Id IS NULL -- AND @P_Batch_Id IS NULL )
                 OR @P_Eor_Employee_Id IS NULL
                 OR @p_Pay_Date IS NULL
                 OR @P_Pay_Frequency IS NULL

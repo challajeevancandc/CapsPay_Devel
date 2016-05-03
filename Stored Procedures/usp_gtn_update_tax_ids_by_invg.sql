@@ -126,7 +126,7 @@ AS
 
           UPDATE Capspay.Tc_Timecard_Billing_Tax
           SET    tax_type_id = zz.tax_type_id
-          FROM   Capspay.Tc_Timecard_Billing tax
+          FROM   Capspay.Tc_Timecard_Billing_Tax tax
                  JOIN #tmp_billing_taxes zz ON tax.timecard_billing_tax_id = zz.timecard_billing_tax_id
 
           IF OBJECT_ID('tempdb..#tmp_tc_billing_Tax_Rate') IS NOT NULL
