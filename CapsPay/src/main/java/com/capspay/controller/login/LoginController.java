@@ -18,29 +18,16 @@ import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.ResetPasswordStrDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
-import com.capspay.service.gtn.GtnBillingService;
-import com.capspay.service.gtn.GtnEorTaxService;
-import com.capspay.service.gtn.WorkersCompensationBillingService;
 import com.capspay.service.login.LoginService;
 
 @RestController
 public class LoginController implements Serializable {
-	
 	private static final long serialVersionUID = -8733116295783141191L;
 
 	private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
 	
 	@Autowired
 	LoginService loginService;
-	
-	@Autowired
-	GtnBillingService gtnBillingService;
-	
-	@Autowired
-	WorkersCompensationBillingService workersCompensationBillingService;
-	
-	@Autowired
-	GtnEorTaxService gtnEorTaxService;
 	
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -108,20 +95,5 @@ public class LoginController implements Serializable {
 	public boolean forgetPassword(@RequestBody ForgotPasswordDto forgotPasswordDto) throws Exception {
 	    logger.info("LoginController -> forgetPassword");
 		return loginService.forgotPassword(forgotPasswordDto);
-	}
-	
-	@RequestMapping(value = "/loginController/processFeeOnGross", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public void processFeeOnGross() throws Exception {
-	    logger.info("LoginController -> processFeeOnGross");
-	    Long invoiceGroupId = 239580L; 
-	    Integer eorId = 1;
-	    String payDate = "2016-05-02";
-	    Integer updateUser = 6737;
-//	    Integer clientId =  8162;
-//	    gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
-	    gtnEorTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
-//	    workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
-//	    workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
 	}
 }
