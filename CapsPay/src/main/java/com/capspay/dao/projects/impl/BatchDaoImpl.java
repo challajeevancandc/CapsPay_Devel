@@ -103,7 +103,9 @@ public class BatchDaoImpl implements BatchDao {
 	@Override
 	public Batch saveOrUpdateBatch(Batch batch) {
 		logger.info("BatchDaoImpl -> saveOrUpdateBatch");
-		return entityManager.merge(batch);
+		batch =  entityManager.merge(batch);
+		entityManager.flush();
+		return batch;
 	}
 
 	@Override

@@ -40,7 +40,11 @@ public interface PreInvoiceAuditDao {
 	
 	void updateTimecardGrossDefaults(Long batchId);
 	
-	PostGtnDto runPreGtnByInvoiceGroupId(PostGtnDto postGtnDto);
-	
 	void createPaySheetsByInvoiceGroup(Long invoiceGroupId, Integer updateUser, String payDate);
+
+	int runPreGtnByInvoiceGroupId(Long invoiceGroupId, Integer updateUser, int isFinalized);
+
+	PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto);
+
+	void updateTaxIdsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
 }

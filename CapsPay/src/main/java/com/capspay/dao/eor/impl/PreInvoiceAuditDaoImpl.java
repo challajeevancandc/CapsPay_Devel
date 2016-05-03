@@ -185,21 +185,26 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 	
 	@Override
-	public PostGtnDto runPreGtnByInvoiceGroupId(PostGtnDto postGtnDto) {
+	public int runPreGtnByInvoiceGroupId(final Long invoiceGroupId, final Integer updateUser, int isFinalized) {
+		int returnCode;
 		try {
-			postGtnDto = sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPreGtnByInvoiceGroupId");
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("invoiceGroupId", invoiceGroupId);
+			params.put("updateUser", updateUser);
+			params.put("isFinalized", isFinalized);
+			params.put("returnCode", null);
+			
+			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPreGtnByInvoiceGroupId", params);
+			
+			returnCode = Integer.parseInt(params.get("returnCode").toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
+			returnCode = -1;
 		}
-		return postGtnDto;
+		return returnCode;
 	}
 	
-	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
-		this.sessionTemplate = sessionTemplate;
-	}
-
-
 
 	@Override
 	public void createPaySheetsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) {
@@ -210,6 +215,47 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		params.put("payDate", payDate);
 		
 		sessionTemplate.update("preInvoiceAuditSqlMap.createPaySheetsByInvoiceGroup", params);
+	}
+	
+	@Override
+	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto) {
+		logger.info("PreInvoiceAuditDaoImpl -> runPostGtnByInvoiceGroupId");
+		try {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("invoiceGroupId", postGtnDto.getInvoiceGroupId());
+			params.put("updateUser", postGtnDto.getUpdateUser());
+			params.put("isFinalized", postGtnDto.getIsFinalized());
+			params.put("returnCode", null);
+			params.put("errorMessage", "");
+
+			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPostGtnByInvoiceGroupId", params);
+
+			postGtnDto.setProcedureReturnCode(Integer.parseInt(params.get("returnCode").toString()));
+			if (params.get("errorMessage") != null) {
+				postGtnDto.setErrorMessage(params.get("errorMessage").toString());	
+			} else {
+				postGtnDto.setErrorMessage("");
+			}
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+		}
+		return postGtnDto;
+	}
+	
+	@Override
+	public void updateTaxIdsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser) {
+		logger.info("PreInvoiceAuditDaoImpl -> updateTaxIdsByInvoiceGroup");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("updateUser", updateUser);
+		params.put("invoiceGroupId", invoiceGroupId);
+		
+		sessionTemplate.update("preInvoiceAuditSqlMap.updateTaxIdsByInvoiceGroup", params);
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

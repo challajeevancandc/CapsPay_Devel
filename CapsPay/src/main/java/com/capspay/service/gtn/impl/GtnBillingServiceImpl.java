@@ -1618,4 +1618,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		return this.gtnBillingDao.deleteBillingFeesForWcomp(invoiceGroupId);
 	}
 
+
+	@Override
+	public Integer deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception {
+		logger.info("GtnBillingServiceImpl -> deleteFeesTaxesByInvg");
+		return this.gtnBillingDao.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
+	}
+
 }

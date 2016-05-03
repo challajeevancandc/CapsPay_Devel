@@ -56,4 +56,8 @@
   		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'W';
   	</update>
   	
+  	<update id="deleteFeesTaxesByInvg" parameterType = "java.util.Map">
+  		EXEC CapsPay.usp_gtn_delete_taxes_fees_by_invg #{invoiceGroupId}, #{updateUser};
+  	</update>
+  	
 </mapper>

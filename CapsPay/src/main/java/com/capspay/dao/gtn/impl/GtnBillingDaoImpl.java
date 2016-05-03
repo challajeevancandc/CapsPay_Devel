@@ -127,6 +127,15 @@ public class GtnBillingDaoImpl implements GtnBillingDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public Integer deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception {
+		logger.info("GtnBillingDaoImpl -> deleteFeesTaxesByInvg");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("gtnBillingSqlMap.deleteFeesTaxesByInvg", params);
+	}
+
 	/*@Override
 	public Integer getWcCodeId() {
 		logger.info("GtnBillingDaoImpl -> getClientTotalGross");

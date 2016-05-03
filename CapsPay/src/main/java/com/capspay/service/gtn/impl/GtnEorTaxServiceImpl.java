@@ -337,7 +337,8 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
 						tax.setTaxRate(eorTax.getTaxPercentage());
 					} else {
-						tax.setTaxRate(getTaxRateIfAny(gtnData));
+						// TODO:
+						tax.setTaxRate(eorTax.getTaxPercentage());
 					}
 					
 					tax.setState(getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
