@@ -67,12 +67,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 			invoiceMessage.setCreatedDatetime(new Date());
 			invoiceMessage.setDeleted(0);
 			
-			// TODO:Load Non Symmetry taxes
-			
 			Integer numberOfInvoicesInInvoiceGroup = gtnCalculationDao.getInvoicesInInvoiceGroup(invoiceGroupId);
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
-			
 			
 			if (grossList != null && !grossList.isEmpty()) {
 				
@@ -167,17 +164,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 									grossRow = null;
 								}
 								
-								// TODO: CalculateNonsymmetry Taxes
-								
+								// CalculateNonsymmetry Taxes
+								gtnEorTaxService.calculateNonSymmetryTaxes(gtnData);
 								gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
 								
 								// Insert into Tc_Timecard_Billing_Tax
 								saveBillingTax(gtnData);
 								
-//							gtnData = null;
+								gtnData = null;
 								
 								//Change of Work/Pay Period
-								if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
+								/*if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
 									
 									if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
 //									clearMtdTaxes();
@@ -191,7 +188,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 //									updateQtdTaxes();
 									}
 //								updateYtdTaxes();
-								}
+								}*/
 							}
 						}
 					} else {
@@ -305,13 +302,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							
 							// Insert into Tc_Timecard_Billing_Tax
 							saveBillingTax(gtnData);
-							gtnData = null;
+//							gtnData = null;
 							
 							//Change of Work/Pay Period
 							if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
 								
 								if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
-//								clearMtdTaxes();
+									gtnData = null;
+									//clearMtdTaxes();
 								} else {
 //								updateMtdTaxes();
 								}

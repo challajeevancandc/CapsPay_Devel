@@ -28,7 +28,7 @@ public class DeductionDto implements Serializable {
 	private Integer isBillableDeduction;
 	private Integer isNotTaken;
 	private Integer isZeroNet;
-	private Integer preTax;
+//	private Integer preTax;
 	private Integer priority;
 	private String bankAccount;
 	private String bankRoute;
@@ -275,13 +275,13 @@ public class DeductionDto implements Serializable {
 		this.isZeroNet = isZeroNet;
 	}
 
-	public Integer getPreTax() {
+	/*public Integer getPreTax() {
 		return preTax;
 	}
 
 	public void setPreTax(Integer preTax) {
 		this.preTax = preTax;
-	}
+	}*/
 
 	public Integer getPriority() {
 		return priority;

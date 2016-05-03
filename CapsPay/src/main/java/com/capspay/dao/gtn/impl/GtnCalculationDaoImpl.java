@@ -21,6 +21,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
+import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
@@ -270,8 +271,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingFcrList", params);
 	}
 	
+	@Override
+	public List<GtnOhioJeddDto> getJeddInfo() {
+		logger.info("GtnCalculationDaoImpl -> getJeddInfo");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getJeddInfo");
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
 }

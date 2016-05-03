@@ -143,5 +143,9 @@
   	<select id="getBillingFcrList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnFcrData">
    		EXEC CapsPay.usp_gtn_get_billing_fcr_state_rates #{invoiceGroupId}, #{payDate};
   	</select>
+  	
+  	<select id="getJeddInfo" resultType="com.capspay.dto.gtn.GtnOhioJeddDto">
+   		EXEC CapsPay.usp_gtn_get_ohio_jedd_list;
+  	</select>
 
 </mapper>

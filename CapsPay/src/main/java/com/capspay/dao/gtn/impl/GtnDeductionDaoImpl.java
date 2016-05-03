@@ -55,7 +55,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("eorEmployeeId", eorEmployeeId);
-		params.put("contractUnionId", contractUnionId);
+		params.put("contractUnionId", contractUnionId == null || contractUnionId == 0 ? null : contractUnionId);
 		params.put("employeeTypeId", employeeTypeId);
 		params.put("unionLocalId", unionLocalId);
 		params.put("workPeriod", workPeriod);

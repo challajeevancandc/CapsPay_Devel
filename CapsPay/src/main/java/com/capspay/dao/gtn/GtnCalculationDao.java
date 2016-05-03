@@ -8,6 +8,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
+import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
@@ -62,5 +63,7 @@ public interface GtnCalculationDao {
 	void saveOrUpdateBillingTaxes(BillingTax billingTax);
 
 	List<GtnFcrData> getBillingFcrList(Long invoiceGroupId, String payDate);
+	
+	List<GtnOhioJeddDto> getJeddInfo();
 	
 }

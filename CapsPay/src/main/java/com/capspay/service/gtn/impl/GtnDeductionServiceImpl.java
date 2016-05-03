@@ -437,7 +437,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		int j = 1;
 		DeductionDto deduction;
 		
-		if (deductionDto.getPreTax() == 1) {
+		if (deductionDto.getIsPreTax() == 1) {
 			deduction = pcd.preTaxDeductions.get("" + deductionDto.getEorEmployeeId() + "-" + j);
 		} else {
 			deduction = pcd.postTaxDeductions.get("" + deductionDto.getEorEmployeeId() + "-" + j);
@@ -454,7 +454,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 			}
 			j++;
 
-			if (deductionDto.getPreTax() == 1) {
+			if (deductionDto.getIsPreTax() == 1) {
 				deduction = pcd.preTaxDeductions.get("" + deductionDto.getEorEmployeeId() + "-" + j);
 			} else {
 				deduction = pcd.postTaxDeductions.get("" + deductionDto.getEorEmployeeId() + "-" + j);
