@@ -6,7 +6,6 @@ import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.model.eor.BillingFee;
-import com.capspay.model.eor.BillingFringe;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.BillingWorkersComp;
 
@@ -19,8 +18,6 @@ public interface AdjustBillingDao {
 	public BillingDeduction saveOrUpdateBillingDeduction(BillingDeduction billingDeduction);
 	
 	public BillingFee saveOrUpdateBillingFee(BillingFee billingFee);
-	
-//	public BillingFringe saveOrUpdateBillingFringe(BillingFringe billingFringe);
 	
 	public BillingWorkersComp saveOrUpdateBillingWorkersComp(BillingWorkersComp billingWorkersComp);
 	

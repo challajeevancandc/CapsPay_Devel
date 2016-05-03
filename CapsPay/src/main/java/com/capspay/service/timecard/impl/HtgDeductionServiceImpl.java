@@ -449,6 +449,8 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		billingDeduction.setUpdateCount(0);
 		billingDeduction.setUpdateDatetime(new Date());
 		billingDeduction.setCreateDatetime(new Date());
+		billingDeduction.setIsFlat(0);
+		billingDeduction.setCountry("US");
 		if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
 			billingDeduction.setCalculateBy("%");
 		} else if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
@@ -457,7 +459,6 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			billingDeduction.setCalculateBy("?");
 		}
 		this.adjustBillingDao.saveOrUpdateBillingDeduction(billingDeduction);
-		
 	}
 	
 	@Override
