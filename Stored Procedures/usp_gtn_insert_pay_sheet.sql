@@ -125,6 +125,27 @@ AS
       GROUP      BY
         inv.invoice_id,
         COALESCE(tch.eor_employee_id, em.eor_employee_id)
+	
+	-- Update TC_HEADER TABLE 
+	
+	UPDATE CapsPay.Tc_Timecard_Header
+	   SET Pay_Sheet_Id = sheet.Pay_Sheet_Id
+	FROM CapsPay.Pr_Invoice_Group ig 
+	INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Invoice_Group_Id = ig.Invoice_Group_Id
+	INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+	INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
+	INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+	INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Project_Employee_Id = tch.Project_Employee_Id
+	INNER JOIN CapsPay.Em_Employee em ON em.Employee_Id = epe.Employee_Id
+	WHERE ig.Is_Deleted = 0 
+	  AND sheet.Is_Deleted = 0 
+	  AND inv.Is_Deleted = 0
+	  AND pb.Is_Deleted = 0
+	  AND tch.Is_Deleted = 0
+	  AND epe.Is_Deleted = 0
+	  AND em.Is_Deleted = 0
+	  AND ig.Invoice_Group_Id = @P_Invoice_Group_Id		
+	  
   END
 
 Go 
