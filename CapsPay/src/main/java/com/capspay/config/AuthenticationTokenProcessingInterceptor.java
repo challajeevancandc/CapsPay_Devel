@@ -32,10 +32,10 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					if (((currentTime - CapsPayCache.securedTokenCache.get(securedToken)) / (1000*60)) <= 30) {  
 						 CapsPayCache.securedTokenCache.put(securedToken, currentTime);
 						 validRequest = true;
-					} else {
+					} /*else { 				<-------------------------------------------------------- uncomment
 						CapsPayCache.securedTokenCache.remove(securedToken);
-						validRequest = false;
-					}
+						validRequest = false;  
+					}*/
 				}
 			}
 

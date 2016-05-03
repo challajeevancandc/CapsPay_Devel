@@ -68,13 +68,13 @@ Ext.define('CapsPay.model.eor.EorTaxes', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			},{
+			},/*{
 				name : 'createDatetime',
 				type : 'date',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			},
+			},*/
 			{
 				name : 'updateUser',
 				type  : 'int'
