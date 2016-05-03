@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	timecardHeaderId : null,
 	defaultExpenseDate : null,
 	batchStatus : null,
+	employeeGross : null,
 	
 	onExpenseViewRender : function() {
 		var me = this;
@@ -214,15 +215,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		//me.getExpenseList(me.timecardHeaderId);
 	},
 	
-	calculateTimecardGross : function(formFieldValues) {
-		var me = this;
-		var crewTimecardView = Ext.ComponentQuery.query('crewtimecard')[0];
-		var crewTimecardViewController = crewTimecardView.getController();
-		var employeeGross = crewTimecardViewController.lookupReference('employeeGrossField').getValue();
-		employeeGross = formFieldValues.expenseTaxable + employeeGross;
-		crewTimecardViewController.lookupReference('employeeGrossField').setValue(employeeGross);
-	},
-	
 	isValidContent : function() {
 		var me = this;
 		if(parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0 && parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) <= 0	) {
@@ -411,6 +403,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 								me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
 								me.resetToDefaults();
 								me.lookupReference('deleteButton').disable();
+//								me.calculateTimecardGross(record);
 							}
 							else{
 								//Hide the progress bar upon success of operation
@@ -418,6 +411,40 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							}
 						}
 					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
+	calculateTimecardGross : function(record) {
+		var me = this;
+		var paramsObject = {
+				timecardHeaderId : record.timecardHeaderId
+		};
+		Ext.Ajax.request({
+			url : 'expenseController/getTotalGross',
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+					Ext.MessageBox.hide();
+					var crewTimecardView = Ext.ComponentQuery.query('crewtimecard')[0];
+					var crewTimecardViewController = crewTimecardView.getController();
+					crewTimecardViewController.lookupReference('employeeGrossField').setValue(result);
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

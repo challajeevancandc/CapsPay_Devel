@@ -4298,6 +4298,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					//reseting the modified records on save
 					var errorList = [];
 					me.errorList = null;
+					me.requestType = null;
 					var responseObj = Ext.decode(response.responseText);
 					if(responseObj.errorMessageList != "" && responseObj.errorMessageList != null) {
 						Ext.MessageBox.hide();
