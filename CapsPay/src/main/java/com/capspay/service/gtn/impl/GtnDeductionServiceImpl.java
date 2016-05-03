@@ -396,7 +396,6 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 											}
 										}
 									}
-
 								}
 							}
 						} 

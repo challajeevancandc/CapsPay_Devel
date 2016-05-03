@@ -19,7 +19,6 @@ import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.BillingDto;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.model.eor.BillingFee;
-import com.capspay.model.eor.BillingFringe;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.BillingWorkersComp;
 
