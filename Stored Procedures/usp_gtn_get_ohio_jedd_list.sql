@@ -7,8 +7,8 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
-          SELECT concat(loccodestate, '-', loccodecounty, '-', loccodefeatureid) AS geoCode_Ohio_JEDD,
-                 SUBSTRING(utaxid, 18, LEN(utaxid) - 17) AS Ohio_JEDD_Id
+          SELECT concat(loccodestate, '-', loccodecounty, '-', loccodefeatureid) AS geoCodeOhioJedd,
+                 SUBSTRING(utaxid, 18, LEN(utaxid) - 17) AS ohioJeddId
           FROM   Symmetrytaxes.Dbo.Tax_Info WITH (Nolock)
           WHERE  utaxid LIKE '%JEDD%'
       END Try

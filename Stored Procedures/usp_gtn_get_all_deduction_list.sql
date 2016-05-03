@@ -314,7 +314,7 @@ AS
                           END AS payPeriod,
                           MONTH(pb.pay_date) AS payMonth,
                           DATEPART(Quarter, pb.pay_date) AS payQuarter,
-                          COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
+                          COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
                           COALESCE(ded_type.[description], '') AS description,
                           COALESCE(emp_ded.calc_by, '') AS calculateBy,
                           COALESCE(emp_ded.calc_on, '') AS calcOn,
@@ -424,7 +424,8 @@ AS
                           emp_ded.tk9_val AS tk9Value,
                           emp_ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
-                          ded_type.deduction_type AS strdeductionType
+                          ded_type.deduction_type AS strdeductionType,
+					 emp_type.employee_type_id AS employeeTypeId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -564,7 +565,7 @@ AS
                           END AS payPeriod,
                           MONTH(pb.pay_date) AS payMonth,
                           DATEPART(Quarter, pb.pay_date) AS payQuarter,
-                          COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
+                          COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
                           COALESCE(ded_type.[description], '') AS description,
                           COALESCE(un_ded.calc_by, '') AS calculateBy,
                           COALESCE(un_ded.calc_on, '') AS calcOn,
@@ -662,7 +663,8 @@ AS
                           NULL AS tk9Value,
                           NULL AS  tk10Value,
                           ded_class.[description] AS deductionClass,
-                          ded_type.deduction_type AS strdeductionType
+                          ded_type.deduction_type AS strdeductionType,
+					 emp_type.employee_type_id AS employeeTypeId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -798,7 +800,7 @@ AS
                           END AS payPeriod,
                           MONTH(pb.pay_date) AS payMonth,
                           DATEPART(Quarter, pb.pay_date) AS payQuarter,
-                          COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
+                          COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
                           COALESCE(ded_type.[description], '') AS description,
                           COALESCE(pb_ded.calc_by, '') AS calculateBy,
                           COALESCE(ded_type.calc_on, '') AS calcOn,
@@ -845,7 +847,8 @@ AS
                           pb_ded.tk9_val AS tk9Value,
                           pb_ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
-                          ded_type.deduction_type AS strdeductionType
+                          ded_type.deduction_type AS strdeductionType,
+					 emp_type.employee_type_id AS employeeTypeId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -969,7 +972,7 @@ AS
                           END AS payPeriod,
                           MONTH(pb.pay_date) AS payMonth,
                           DATEPART(Quarter, pb.pay_date) AS payQuarter,
-                          COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
+                          COALESCE(ded_type.deduction_type_id, -2) AS deductionTypeId,
                           COALESCE(ded_type.[description], '') AS description,
                           COALESCE(one_Ded.calc_by, '') AS calculateBy,
                           CASE
@@ -1252,7 +1255,8 @@ AS
                           one_Ded.tk9_val AS tk9Value,
                           one_Ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
-                          ded_type.deduction_type AS strdeductionType
+                          ded_type.deduction_type AS strdeductionType,
+					 emp_type.employee_type_id AS employeeTypeId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
