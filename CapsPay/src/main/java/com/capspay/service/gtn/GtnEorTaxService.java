@@ -12,4 +12,6 @@ public interface GtnEorTaxService {
 	void addWages(GtnGrossData gtnData, TaxableGrossDto grossRow, int jeddId);
 
 	void updateFederalandStateWages(GtnGrossData gtnData);
+	
+	void calculateNonSymmetryTaxes(GtnGrossData gtnData);
 }

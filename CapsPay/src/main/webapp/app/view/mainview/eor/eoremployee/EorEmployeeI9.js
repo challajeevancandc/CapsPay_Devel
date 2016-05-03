@@ -55,8 +55,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					anchor : '40%',
 					maxWidth:300,
 					margin : '5 0 0 0',
+					listeners : {
+						select : 'onComboASelect'
+					},
 					listConfig : {
-						minWidth : 400
+						minWidth : 600
 					},
 					bind : {
 					store : '{eorEmployeeADocumentsList}'
@@ -68,7 +71,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					fieldLabel : 'Issuing Authority',
 					margin : '5 0 0 0',
 					anchor : '40%',
-					maxWidth:300,
+					maxWidth : 300,
 					name : 'issuingAuthorityA'
 				},
 				{
@@ -121,8 +124,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					anchor : '40%',
 					maxWidth:300,
 					margin : '5 0 0 0',
+					listeners : {
+						select : 'onComboBSelect'
+					},
 					listConfig : {
-						minWidth : 400
+						minWidth : 600
 					},
 					bind : {
 						store : '{eorEmployeeBDocumentsList}'
@@ -176,8 +182,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					anchor : '40%',
 					maxWidth:300,
 					margin : '5 0 0 0',
+					listeners : {
+						select : 'onComboCSelect'
+					},
 					listConfig : {
-						minWidth : 400
+						minWidth : 600
 					},
 					bind : {
 						store : '{eorEmployeeCDocumentsList}'

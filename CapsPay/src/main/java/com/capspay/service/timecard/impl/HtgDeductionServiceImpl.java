@@ -443,7 +443,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		
 		BeanUtils.copyProperties(deductionDto, billingDeduction);
 		billingDeduction.setContractUnionScheduleOccupationId(null);
-		billingDeduction.setAmount(deductionDto.getCalculatedDeductionAmount().multiply(new BigDecimal("-1")));
+		billingDeduction.setAmount(deductionDto.getCalculatedDeductionAmount().multiply(new BigDecimal("-1"))); // check it may be Amount
 		billingDeduction.setAmountBilledOn(deductionDto.getCalculatedDeductionAmount().multiply(new BigDecimal("-1")));
 		billingDeduction.setDeleted(0);
 		billingDeduction.setUpdateCount(0);
