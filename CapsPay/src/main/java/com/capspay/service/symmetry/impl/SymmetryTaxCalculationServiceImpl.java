@@ -189,6 +189,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		return calcualtedTaxes;
 	}
 	
+	@SuppressWarnings("unchecked")
 	private List<GtnCalculatedTaxData> retrieveTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();

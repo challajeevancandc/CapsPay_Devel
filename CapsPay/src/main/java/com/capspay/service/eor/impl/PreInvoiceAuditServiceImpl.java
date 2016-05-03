@@ -147,7 +147,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		final String payDate = DateUtil.getCurrentDate();
 		createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 		
-		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate);
+		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0);
 		
 		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Processed");
 	}
@@ -169,7 +169,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		createPaySheetsByInvoiceGroup(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate);
 				
-		runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate);
+		runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0);
 
 		updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, "Processed");
 	}
@@ -217,56 +217,80 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			payDate = DateUtil.getCurrentDate();
 		}
 		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running");
-		runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate);
+		runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
 		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Processed");
 	}
 	
-	private void runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
-		
-		// Run  Pre GTN validation
-		PostGtnDto postGtnDto = new PostGtnDto(); 
-		postGtnDto.setInvoiceGroupId(invoiceGroupId);
-		postGtnDto.setUpdateUser(updateUser);
-		postGtnDto.setFinalized(false);
-		postGtnDto.setProcedureReturnCode(0);
-		
-		boolean isRecalcBilling = false;
-		postGtnDto = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(postGtnDto); 
-				
-		// Delete existing Deductions
-		gtnDeductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
-		
-		// Calculate new deductions
-		gtnDeductionService.calculateGtnDeductions(invoiceGroupId, payDate);  
-		
-		// Delete Fees
-		gtnBillingService.deleteBillingfee(invoiceGroupId);
-		gtnBillingService.deleteBillingFeesForFringes(invoiceGroupId);
-		
-		if (!isRecalcBilling) {
-			gtnBillingService.deleteBillingFeesForTaxes(invoiceGroupId);
-			gtnBillingService.deleteBillingFeesForWcomp(invoiceGroupId);
+	private void runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception {
+		try {
+
+			logger.info("Starting GTN process for invoice group " + invoiceGroupId);
+			// Run  Pre GTN validation
+			
+			logger.info("pre-gtn stored procedure is started for invoice group " + invoiceGroupId);
+			/*int returnCode = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized);
+			
+			if (returnCode < 0 ) {
+				throw new Exception("PRE GTN Error");
+			}*/
+			logger.info("pre-gtn stored procedure is completed for invoice group " + invoiceGroupId);
+			
+			// Delete existing Deductions
+			gtnDeductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
+			
+			// Calculate new deductions
+			gtnDeductionService.calculateGtnDeductions(invoiceGroupId, payDate);  
+			
+			// Delete Fees, EOR/Billing Taxes, Workers Comp 
+			gtnBillingService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
+			
+			// Process GTN service
+			
+			eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser); 
+			
+			gtnBillingTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
+			
+			
+			// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
+			
+	//		workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser); 
+			gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+			gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
+			gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
+			gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+			gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
+			
+			
+			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
+			updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser);
+			
+			// RUN PRORATION BILLING / SPLIT GTN BILLING
+			// TODO: 
+			
+			// Run  POST GTN validation
+			PostGtnDto postGtnDto = new PostGtnDto();
+			postGtnDto.setInvoiceGroupId(invoiceGroupId);
+			postGtnDto.setIsFinalized(isFinalized);
+			postGtnDto.setUpdateUser(updateUser);
+			postGtnDto.setProcedureReturnCode(0);
+			postGtnDto.setErrorMessage("");
+			postGtnDto = preInvoiceAuditDao.runPostGtnByInvoiceGroupId(postGtnDto);
+			
+			if (postGtnDto.getProcedureReturnCode() < 0 ) {
+				throw new Exception("POST GTN Error: " + postGtnDto.getErrorMessage());
+			}
+			
+			logger.info("-------------------------------------------------------");
+			logger.info("Completed GTN process for invoice group " + invoiceGroupId);
+			logger.info("-------------------------------------------------------");
+			
+			// TODO: Generate reports
+		} catch (Exception e) {
+			e.printStackTrace();
+			updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Errored");
+			throw e;
 		}
 		
-		// Process GTN service
-		
-		eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser); 
-		
-		gtnBillingTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
-		
-		
-		// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
-		
-//		workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser); 
-		gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
-		gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
-		gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
-		gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
-		gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
-		
-		logger.info("-------------------------------------------------------");
-		logger.info("---------------GTN is Completed------------------------");
-		logger.info("-------------------------------------------------------");
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
@@ -277,6 +301,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		ig.setStatus(status);
 		ig.setPayDate(payDate);
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
+	}
+	
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updateTaxIdsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) {
+		preInvoiceAuditDao.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser);
 	}
 	
 	
@@ -296,8 +325,26 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Old batch has already invoice Id and invoice group associated.
 			// Reuse them
 			invoiceGroupId = batchInfo.getInvoiceGroupId();
-			//payDate = batchInfo.getPayDate();
 			
+			InvoiceGroup invoiceGroup = getEntityById(InvoiceGroup.class, invoiceGroupId);
+			invoiceGroup.setIsDeleted(0);
+			invoiceGroup.setPayDate(payDate);
+			invoiceGroup.setStatus("Running");
+			invoiceGroup.setFinalizedDate(null);
+			invoiceGroup.setBankId(null);
+			invoiceGroup.setBankDdId(null);
+			invoiceGroup.setIsOnHold(1);
+			invoiceGroup.setCreatedOn(DateUtil.getFullDate());
+			invoiceGroup.setUpdatedOn(DateUtil.getFullDate());
+			invoiceGroup.setUpdatedBy(updateUser);
+			preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
+			
+			Invoice inv = getEntityById(Invoice.class, batchInfo.getInvoiceId());
+			inv.setInvoiceGroupId(invoiceGroupId);
+			inv.setCreatedOn(DateUtil.getFullDate());
+			inv.setUpdatedOn(DateUtil.getFullDate());
+			inv.setUpdatedBy(updateUser);
+			inv = preInvoiceAuditDao.saveOrUpdateInvoice(inv);
 		} else {
 			// create a fresh invoice, invoice group
 			InvoiceGroup invoiceGroup = new InvoiceGroup();

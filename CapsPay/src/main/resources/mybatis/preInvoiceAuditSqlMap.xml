@@ -93,12 +93,19 @@
 		SELECT NEXT VALUE FOR capspay.seq_pai_Invoice_number AS sequenceNumber
 	</select>
 	
-	<select id="runPreGtnByInvoiceGroupId" parameterType="com.capspay.dto.gtn.PostGtnDto" resultType="com.capspay.dto.gtn.PostGtnDto">
-        EXEC capspay.usp_pre_gtn_by_invg #{invoiceGroupId, mode=INOUT}, #{isFinalized, mode=INOUT}, #{updateUser, mode=INOUT}, #{procedureReturnCode, mode=INOUT};
+	<select id="runPreGtnByInvoiceGroupId" parameterType="java.util.HashMap" statementType="CALLABLE">
+        EXEC capspay.usp_pre_gtn_by_invg #{invoiceGroupId}, #{isFinalized}, #{updateUser}, #{returnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer};
 	</select>
 	
 	<update id="createPaySheetsByInvoiceGroup" parameterType="java.util.Map">
 		EXEC CapsPay.usp_gtn_insert_pay_sheet  #{invoiceGroupId}, #{payDate}, #{updateUser}
 	</update>
 	
+	<select id="runPostGtnByInvoiceGroupId" parameterType="java.util.HashMap" statementType="CALLABLE">
+		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId}, #{isFinalized}, #{updateUser}, #{returnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer}, #{errorMessage, mode=INOUT, jdbcType=VARCHAR, javaType=java.lang.String};
+	</select>
+	
+	<update id="updateTaxIdsByInvoiceGroup" parameterType = "java.util.Map">
+		EXEC CapsPay.usp_gtn_update_tax_ids_by_invg #{invoiceGroupId}, #{updateUser}
+	</update>
 </mapper>

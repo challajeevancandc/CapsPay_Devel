@@ -39,4 +39,6 @@ public interface GtnBillingDao {
 	
 	public Integer deleteBillingFeesForWcomp(Long invoiceGroupId);
 	
+	public Integer deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception;
+	
 }

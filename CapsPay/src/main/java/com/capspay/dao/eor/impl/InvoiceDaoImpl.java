@@ -185,13 +185,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	@Override
 	public InvoiceGroup updateInvoiceGroup(InvoiceGroup invoiceGroup) throws Exception {
 		logger.info("InvoiceDaoImpl -> updateInvoiceGroup");
-		try {
-			invoiceGroup = entityManager.merge(invoiceGroup);
-		} catch (Exception e) {
-			e.printStackTrace();
-			logger.error(e.getLocalizedMessage());
-			throw e;
-		}
+		invoiceGroup = entityManager.merge(invoiceGroup);
 		return invoiceGroup;
 	}
 
@@ -200,15 +194,10 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		logger.info("InvoiceDaoImpl -> updateInvoiceGroupPayDate");
 		int updated = 0;
 		Map<String, Object> params = new HashMap<String, Object>();
-		try {
-			params.put("invoiceGroupId", invoiceGroupId);
-			params.put("updateUser", userId);
-			params.put("payDate", payDate);
-			updated = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupPayDateForCheckPrint", params);
-		} catch (Exception e) {
-			e.printStackTrace();
-			logger.error(e.getLocalizedMessage());
-		}
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", userId);
+		params.put("payDate", payDate);
+		updated = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupPayDateForCheckPrint", params);
 		return updated;
 	}
 
@@ -216,7 +205,17 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto) {
 		logger.info("InvoiceDaoImpl -> runPostGtnByInvoiceGroupId");
 		try {
-			postGtnDto = sessionTemplate.selectOne("invoiceSqlMap.runPostGtnByInvoiceGroupId", postGtnDto);
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("invoiceGroupId", postGtnDto.getInvoiceGroupId());
+			params.put("updateUser", postGtnDto.getUpdateUser());
+			params.put("isFinalized", postGtnDto.getIsFinalized());
+			params.put("returnCode", null);
+			params.put("errorMessage", null);
+			
+			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPostGtnByInvoiceGroupId", params);
+			
+			postGtnDto.setProcedureReturnCode(Integer.parseInt(params.get("returnCode").toString()));
+			postGtnDto.setErrorMessage(params.get("errorMessage").toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());

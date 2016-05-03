@@ -4,14 +4,11 @@ import java.io.Serializable;
 
 public class PostGtnDto implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -6531051887306913648L;
 
 	private long invoiceGroupId;
 
-	private boolean isFinalized;
+	private int isFinalized;
 
 	private long updateUser;
 
@@ -27,11 +24,11 @@ public class PostGtnDto implements Serializable {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
-	public boolean isFinalized() {
+	public int getIsFinalized() {
 		return isFinalized;
 	}
 
-	public void setFinalized(boolean isFinalized) {
+	public void setIsFinalized(int isFinalized) {
 		this.isFinalized = isFinalized;
 	}
 

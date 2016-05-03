@@ -22,4 +22,8 @@ public interface GtnBillingService {
 	public Integer deleteBillingFeesForTaxes(Long invoiceGroupId) throws Exception;
 	
 	public Integer deleteBillingFeesForWcomp(Long invoiceGroupId) throws Exception;
+	
+	public Integer deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception;
 }
+
+

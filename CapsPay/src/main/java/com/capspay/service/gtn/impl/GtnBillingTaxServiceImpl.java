@@ -27,7 +27,6 @@ import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
-import com.symmetry.ste.STEPayrollCalculator;
 
 @Transactional
 @Service(value = "gtnBillingTaxService")
@@ -55,7 +54,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		try {
 			logger.info("GtnBillingTaxServiceImpl -> processEmployees");
 			
-			STEPayrollCalculator STE = null;
 			String type = "BILL";
 			int prevPayPeriod = 0;
 			int prevWorkPeriod = 0;
@@ -286,8 +284,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							} 
 							// Change in Period or Employee or EOD
 							// Clear employee level fields
-							STE.clearPayrollCalculations();
-							
 							// TODO : Period
 							String workEndDate = gtnData.getWorkEndDate();
 							if (gtnData.getOrigW4PayDate() != null && !gtnData.getOrigW4PayDate().isEmpty() ) {

@@ -427,15 +427,17 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	private BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) {
 		PostGtnDto postGtnDto = new PostGtnDto();
 		postGtnDto.setInvoiceGroupId(checkNumberDto.getInvoiceGroupId());
-		postGtnDto.setFinalized(true);
+		postGtnDto.setIsFinalized(1);
 		postGtnDto.setUpdateUser(checkNumberDto.getLockUser());
 		postGtnDto.setProcedureReturnCode(0);
 		postGtnDto.setErrorMessage("");
 		postGtnDto = invoiceDao.runPostGtnByInvoiceGroupId(postGtnDto);
-		/*if (postGtnDto.getProcedureReturnCode() <= 0) {
+		
+		if (postGtnDto.getProcedureReturnCode() <= 0) {
 			checkNumberDto.setErrorMessage("Post-GTN error : " + postGtnDto.getErrorMessage());
 			return checkNumberDto;
-		}*/
+		}
+		
 		int checkNumbersAssigned = checkPrintDao.testCheckNumbersAssigned(checkNumberDto);
 		if (checkNumbersAssigned > 0) {
 			return checkNumberDto;
