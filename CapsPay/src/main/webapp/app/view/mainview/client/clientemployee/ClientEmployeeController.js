@@ -75,6 +75,20 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 	// EOR - Employee Button 
 	onEOREmpBtnClick : function(btn) {
 		var me = this;
-		Helper.showScreen("EOR Employee ","EOR Employee ", "table-icon",'eor-eoremployee', me); 
+		var ssn = me.lookupReference('txtSsn').getValue();
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+    	if (ssn) {
+			// get the tabitem and remove it from tabpanel after eor change
+			var employeeTab = Ext.ComponentQuery.query('eor-eoremployee',tabPanel)[0];
+			if (employeeTab != undefined) {
+				tabPanel.remove(employeeTab);
+			}
+    		//To opens Eor Employee screen
+        	Helper.showScreen("EOR Employee","EOR Employee", "table-icon",'eor-eoremployee',me, ssn);
+        	var employeeInquiryView = Ext.ComponentQuery.query('eor-eoremployee')[0];
+			var employeeInquiryViewController = employeeInquiryView.getController();
+			employeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+			employeeInquiryViewController.loadEorEmployeeList();
+    	}
 	}
 });
