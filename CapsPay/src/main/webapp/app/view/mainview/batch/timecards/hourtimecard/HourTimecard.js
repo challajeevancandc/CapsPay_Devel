@@ -122,6 +122,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													defaults : {
 														labelAlign : 'top',
 														labelStyle : 'font-weight : bold;',
+														fieldCls : 'displayfield-hourcard',
 														labelSeparator : ""
 													},
 													items : [
@@ -517,6 +518,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														}, {
 															xtype : 'button',
 															iconCls : 'magnifier-icon',
+															height : 20,
 															tooltip : 'Find PayType',
 															listeners : {
 																click : 'onFindPayTypeBtnClick'
@@ -582,6 +584,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														margin : '0 0 0 10',
 														width : 300,
 														submitValue : false,
+														fieldCls : 'displayfield-hourcard',
 														reference : 'payTypeDescription',
 														name : 'payTypeDescription'
 													}
