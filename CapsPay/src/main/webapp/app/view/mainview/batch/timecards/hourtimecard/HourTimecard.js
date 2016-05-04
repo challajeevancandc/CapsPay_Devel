@@ -518,8 +518,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														}, {
 															xtype : 'button',
 															iconCls : 'magnifier-icon',
-															height : 20,
 															tooltip : 'Find PayType',
+															width : 25,
+															height : 25,
 															listeners : {
 																click : 'onFindPayTypeBtnClick'
 															}
