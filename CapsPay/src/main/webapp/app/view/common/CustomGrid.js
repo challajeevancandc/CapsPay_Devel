@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	minChars : 2,
 	searchTbPos : 'top',
 	searchTextDisplay : 'Search...', // to display empty text in search field
-	enableGridFilter : true, // config parameter to enable the grid level
+	enableGridFilter : false, // config parameter to enable the grid level
 	isAllowGridClearFilter : true,
 	// filtering -> true- enable false-disable
 	titleText : '',
@@ -244,11 +244,23 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 				}));
 			
 		}
-		
+		if (me.enableGridFilter) {
+			// Add column level filter plugin in grid columns
+			
+			var multisearch = {
+	                ptype: 'saki-gms',
+	                iconColumn: false,
+	                clearItemIconCls: 'icon-settings',
+	                pluginId: 'gms',
+	                height: 30,
+	                filterOnEnter: false
+	            }; 
+			me.plugins.push(multisearch);
+		}
 		me.callParent();
 		
 		// Apply grid column level filtering
-		if (me.enableGridFilter) {
+		/*if (me.enableGridFilter) {
 			// Add column level filter plugin in grid columns
 			me.plugins.push(Ext.create('Ext.grid.filters.Filters'));
 			if (me.columns.length >= 0) {
@@ -266,7 +278,10 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					}
 				}
 			}
-		}
+		}*/
+		
+		// End filetering
+//		me.plugins=plugins;
 		// End filetering
 	},
 	

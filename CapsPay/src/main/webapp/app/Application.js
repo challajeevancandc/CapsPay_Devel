@@ -77,6 +77,7 @@ Ext.define('CapsPay.Application', {
 				'CapsPay.util.Validation',
 				'Ext.grid.filters.Filters',
 				'CapsPay.util.Permission',
+				'CapsPay.util.grid.MultiSearch',
 				//'CapsPay.util.Overrides',
 				/*Common views*/
               'CapsPay.view.common.CustomNumberField',
