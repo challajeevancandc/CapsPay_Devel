@@ -284,7 +284,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
 			
-	//		workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser); 
+			workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser); 
 			gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 			gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
 			gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
