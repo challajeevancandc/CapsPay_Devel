@@ -1,7 +1,9 @@
 package com.capspay.service.eor.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -228,12 +230,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Run  Pre GTN validation
 			
 			logger.info("pre-gtn stored procedure is started for invoice group " + invoiceGroupId);
-			/*int returnCode = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized);
+			int returnCode = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized);
 			
 			if (returnCode < 0 ) {
 				throw new Exception("PRE GTN Error");
-			}*/
+			}
 			logger.info("pre-gtn stored procedure is completed for invoice group " + invoiceGroupId);
+			
 			
 			// Delete existing Deductions
 			gtnDeductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
@@ -264,11 +267,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser);
 			
+			PostGtnDto postGtnDto = new PostGtnDto();
+			/*postGtnDto.setInvoiceGroupId(invoiceGroupId);
+			postGtnDto.setUpdateUser(updateUser);
+			postGtnDto.setProcedureReturnCode(0);
+			postGtnDto.setErrorMessage("");
+			
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
-			// TODO: 
+			postGtnDto = preInvoiceAuditDao.runSplitBillingByInvGroup(postGtnDto);
+			
+			if (postGtnDto.getProcedureReturnCode() < 0 ) {
+				throw new Exception("Proration billing Error: " + postGtnDto.getErrorMessage());
+			}*/
 			
 			// Run  POST GTN validation
-			PostGtnDto postGtnDto = new PostGtnDto();
+			postGtnDto = new PostGtnDto();
 			postGtnDto.setInvoiceGroupId(invoiceGroupId);
 			postGtnDto.setIsFinalized(isFinalized);
 			postGtnDto.setUpdateUser(updateUser);

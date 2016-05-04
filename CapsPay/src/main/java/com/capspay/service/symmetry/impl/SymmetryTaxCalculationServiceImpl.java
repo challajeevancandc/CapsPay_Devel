@@ -172,6 +172,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 		// local wages, set other set State Miscellaneous Parameters, POP taxes if any
 		loadLocalTaxes(ste, gtnData);
+		
 		// Load pre tax deductions
 		
 		// calculate taxes
@@ -195,9 +196,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 		
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
+
+		
+		
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
-			
+				boolean isValidTax = true;
 				int pos = -1;
 				String taxId = taxCalculation.getUniqueTaxID();
 				pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
@@ -213,6 +217,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					taxId = taxId.substring(0, pos);
 				}
 			
+				System.out.println(taxId);
+				
 				if (taxCalculation.getLocationCode().length() > 11) {
 
 					int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
@@ -227,6 +233,18 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				String payType = "";
 				String calcBy = "%";
 				BigDecimal percent = BigDecimal.ZERO;
+				
+				// Check whether caps allows this tax or not
+				
+				if (!taxId.contains("MEDI2")) {
+					isValidTax = gtnData.getApplicableTaxList().containsKey(taxId);
+				}
+				
+				
+				if (!isValidTax) {
+					continue;
+				}
+				
 				
 				if (taxId.equals("00-000-0000-ER_FUTA-000")) {
 					//FUTA Tax found that's not totally exceeded Wage Base 
@@ -302,7 +320,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		if (gtnData.getIsExemptFuta() == 0) {
 			ste.setWages(TAX_CODE_FEDERAL, WageType.FUTA_GROSS_WAGES, 
-					new Hours(0.00), 
+					new Hours(gtnData.getFedHours()), 
 					getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())),
 					Money.zero(),																	//MTD
 					Money.zero(),																	//QTD
@@ -452,7 +470,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		ste.setWages(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(stateGrossDto.getStateHours()), getMoney(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), getMoney(ytdStateGross));
 
 		String sutaState = stateGrossDto.getStateCode();
-		if (gtnData.getIsForceSuiOnRes() == 0 && gtnData.getIsSuiResState() == 0 && gtnData.getIsSpecifySuiState() == 0) {
+		if (gtnData.getIsForceSuiOnRes() == 1 && gtnData.getIsSuiResState() == 1 && gtnData.getIsSpecifySuiState() == 1) {
 			sutaState = gtnData.getResStateCode();
 		}
 		ste.setUnemployment(sutaState  + DEFAULT_TAX_CODE, new Rate(getSutaRate(gtnData, sutaState)), gtnData.getIsExemptSuta() == 1);

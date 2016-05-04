@@ -148,4 +148,20 @@
    		EXEC CapsPay.usp_gtn_get_ohio_jedd_list;
   	</select>
 
+	<select id="getEorTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
+		SELECT tax_type AS taxType,
+		       description AS description
+		FROM   Capspay.Pr_tax_type
+		WHERE  is_deleted = 0
+		       AND is_exclude_eor = 0 
+	</select>
+	
+	<select id="getBillingTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
+		SELECT tax_type AS taxType,
+		       description AS description
+		FROM   Capspay.Pr_tax_type
+		WHERE  is_deleted = 0
+		       AND is_exclude_billing = 0
+		       AND is_employer = 1
+	</select>
 </mapper>

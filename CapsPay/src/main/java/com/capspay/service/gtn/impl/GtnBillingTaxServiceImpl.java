@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -77,11 +78,20 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				
 				TaxableGrossDto grossRow = listIteror.next();
 				
+				// Load EOR Tax list
+				Map<String, String> billingTaxList = gtnCalculationService.getBillingTaxes();
+				
+				//Set State Unemployment info
+				Map<String, BigDecimal> billingSutaRates = gtnCalculationService.getBillingStateUnemploymentRates(eorId, grossRow.getClientId(), invoiceGroupId, payDate);
+				
 				GtnGrossData gtnData = null;
 				while (grossRow != null) {
 					
 					logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
+					
+					gtnData.setApplicableTaxList(billingTaxList);
+					gtnData.setSutaRates(billingSutaRates);
 					
 					gtnData.setFcrList(billingFcrList);
 					gtnData.setNumberOfInvoicesInInvoiceGroup(numberOfInvoicesInInvoiceGroup);
@@ -265,8 +275,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 									int jeddId = 0;
 									
 									gtnEorTaxService.addWages(gtnData, grossRow, jeddId);
-									// SUTA info
-									gtnData.setSutaRates(gtnCalculationService.getBillingStateUnemploymentRates(eorId, grossRow.getClientId(), invoiceGroupId, gtnData.getEffectiveDate()));
 			            			
 								} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
 									invoiceMessage.setSeverity(ApplicationConstants.ERROR);
@@ -366,7 +374,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
 						tax.setTaxRate(eorTax.getTaxPercentage());
 					} else {
-						tax.setTaxRate(getTaxRateIfAny(eorTax, eorTax.getTaxId(), tax.getTaxType().substring(0, 2)));
+						tax.setTaxRate(getTaxRateIfAny(gtnData, eorTax.getTaxId(), eorTax.getTaxPayType()));
 					}
 					//tax.setState(getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
@@ -375,9 +383,29 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		}
 	}
 
-	private BigDecimal getTaxRateIfAny(GtnCalculatedTaxData eorTax, String taxId, String workStateId) {
-		logger.info("GtnBillingServiceImpl -> getTaxRateIfAny");
+	private BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {
 		
-		return null;
+		BigDecimal taxRate = null;
+		
+		if (taxId.endsWith("-000-0000-ER_FUTA-000")) {
+			taxRate = gtnData.getFutaRate().multiply(new BigDecimal("100"));
+		} else if (taxId.endsWith("-000-0000-ER_FUTA-SUP")) {
+			taxRate = symmetryTaxCalculationService.getFcrRate(gtnData, gtnData.getTaxType().substring(0, 2)).multiply(new BigDecimal("100"));
+		} else if (taxId.endsWith("-000-0000-ER_SUTA-000")) {
+			taxRate = symmetryTaxCalculationService.getSutaRate(gtnData, gtnData.getTaxType().substring(0, 2));
+		} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) &&  payType.equals("SUPPLEMENTAL")) {
+
+			// TODO: Get SUPPLEMENTAL rate
+			/*BigDecimal rate = BigDecimal.ZERO;
+			
+			if (gtnData.getSupplementalRateStateCode().equals(taxId.substring(0, 2))) {
+				rate = gtnData.getSupplementalRate();
+			}
+			
+			if (rate.compareTo(BigDecimal.ZERO) >= 0) {
+				taxRate = rate.multiply(new BigDecimal("100"));
+			}*/
+		}
+		return taxRate;
 	}
 }

@@ -1,6 +1,7 @@
 package com.capspay.service.gtn;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -39,5 +40,9 @@ public interface GtnCalculationService {
 	Map<String, BigDecimal> getEorStateUnemploymentRates(Integer eorId, Long invoiceGroupId, String effectiveDate);
 	
 	Map<String, BigDecimal> getBillingStateUnemploymentRates(Integer eorId,Integer clientId, Long invoiceGroupId, String effectiveDate);
+
+	Map<String, String> getBillingTaxes();
+
+	Map<String, String> getEorTaxes();
 	
 }
