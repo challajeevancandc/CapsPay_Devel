@@ -3,11 +3,11 @@ DROP PROCEDURE [CapsPay].[usp_gtn_update_timecards_by_invoice_group]
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_update_timecards_by_invoice_group] @P_Invoice_Group_Id BIGINT,
-                                                                      @P_User_Id          INT
+                                                                       @P_User_Id          INT
 AS
   BEGIN
       SET Nocount ON;
-      --SET TRANSACTION Isolation Level READ Uncommitted;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @V_Due_Date DATE
 
@@ -20,12 +20,12 @@ AS
           --
           SET @V_Due_Date = format(GETDATE(), 'yyyy-MM-dd')
 
-          SELECT     @V_Due_Date = MAX(pb.Due_date)
+          SELECT     @V_Due_Date = MAX(pb.due_date)
           FROM       Capspay.Pr_Invoice inv
-          INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.Invoice_id
-                                             AND inv.is_deleted = 0
-                                             AND pb.Is_deleted = 0
-                                             AND inv.invoice_group_id = @P_Invoice_Group_Id
+          INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
+                                            AND inv.is_deleted = 0
+                                            AND pb.is_deleted = 0
+                                            AND inv.invoice_group_id = @P_Invoice_Group_Id
 
           UPDATE Capspay.Pr_Invoice_Group
           SET    due_date = COALESCE(@V_Due_Date, format(GETDATE(), 'yyyy-MM-dd'))
@@ -33,7 +33,7 @@ AS
 
           --
           UPDATE Capspay.Tc_Timecard_Header
-          SET    resident_geocode = addr.Addr_Geocode,
+          SET    resident_geocode = addr.addr_geocode,
                  updated_on = GETDATE(),
                  update_count = tch.update_count + 1,
                  updated_by = @P_User_Id
@@ -47,7 +47,7 @@ AS
                  AND proj_emp.employee_id = cl_emp.employee_id
                  AND cl_emp.eor_employee_id = addr.eor_employee_id
                  AND ps.eor_employee_id = cl_emp.eor_employee_id
-                 AND addr.Addr_Type = 'P'
+                 AND addr.addr_type = 'P'
                  AND addr.is_deleted = 0
                  AND tch.resident_geocode IS NULL
                  AND tch.pay_sheet_id = ps.pay_sheet_id
@@ -112,8 +112,8 @@ AS
             DROP TABLE #tmp_tc_timecard_header_ids;
 
           SELECT DISTINCT
-                 tch.Timecard_Header_Id,
-                 ps.Pay_Sheet_Id
+                 tch.timecard_header_id,
+                 ps.pay_sheet_id
           INTO   #tmp_tc_timecard_header_ids
           FROM   Capspay.Pr_Invoice_Group ig,
                  Capspay.Ps_Pay_Sheet ps,
@@ -140,7 +140,7 @@ AS
                  AND tch.timecard_header_id = tcg.timecard_header_id
                  AND tcg.is_deleted = 0
                  AND ig.invoice_group_id = @P_Invoice_Group_Id
-                 AND COALESCE(tch.pay_sheet_id, 0) != ps.Pay_Sheet_Id
+                 AND COALESCE(tch.pay_sheet_id, 0) != ps.pay_sheet_id
 
           UPDATE Capspay.Tc_Timecard_Header
           SET    pay_sheet_id = zz.pay_sheet_id
@@ -148,69 +148,25 @@ AS
                  #tmp_tc_timecard_header_ids zz
           WHERE  tch.timecard_header_id = zz.timecard_header_id
 
-          --UPDATE Capspay.Tc_Timecard_Gross
-          --SET    pay_sheet_id = zz.pay_sheet_id
-          --FROM   Tc_Timecard_Gross tcg,
-          --       #tmp_tc_timecard_header_ids zz
-          --WHERE  tcg.timecard_header_id = zz.timecard_header_id
-          --       AND tcg.is_deleted = 0
-
-          IF OBJECT_ID('tempdb..#tmp_tc_timecard_header_ids') IS NOT NULL
-            DROP TABLE #tmp_tc_timecard_header_ids;
-
-          IF OBJECT_ID('tempdb..#zz_pay_card_employees') IS NOT NULL
-            DROP TABLE #zz_pay_card_employees;
-
-          --SELECT DISTINCT
-          --       tcg.timecard_header_id,
-          --       cl_emp.eor_employee_id AS eor_employee_id
-          --INTO   #zz_pay_card_employees
-          --FROM   CapsPay.Pr_Invoice inv
-          --       INNER JOIN CapsPay.Pa_Batch pb ON inv.Invoice_Id = pb.Invoice_Id
-          --                                  AND inv.Is_Deleted = 0
-          --                                  AND pb.Is_Deleted = 0
-          --                                  AND inv.Invoice_Group_Id = @P_Invoice_Group_Id
-          --       INNER JOIN CapsPay.Tc_Timecard_Header tch ON pb.Batch_Id = tch.Batch_Id
-          --                                    AND tch.Is_Deleted = 0
-          --       INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-          --                                           AND tcg.Is_Deleted = 0
-          --       INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = tcg.Project_Employee_Id
-          --                                            AND proj_emp.Is_Deleted = 0
-          --       INNER JOIN CapsPay.Em_Employee cl_emp ON proj_emp.Employee_Id = cl_emp.Employee_Id
-          --                                    AND cl_emp.Is_Deleted = 0
-          --                                    AND cl_emp.eor_employee_id IS NOT NULL
-          --WHERE  COALESCE(tcg.eor_employee_id, 0) != COALESCE(tch.eor_employee_id, cl_emp.eor_employee_id)
-          ----
-          --UPDATE pc_pay_card_gross
-          --SET    eor_employee_id = zz.eor_employee_id
-          --FROM   pc_pay_card_gross pcg,
-          --       #zz_pay_card_employees zz
-          --WHERE  tcg.idPay_card = zz.idPay_card
-          --       AND COALESCE(tcg.eor_employee_id, 0) != zz.eor_employee_id
-          --       AND tcg.Is_Deleted = 0
-          --     
-          IF OBJECT_ID('tempdb..#zz_pay_card_employees') IS NOT NULL
-            DROP TABLE #zz_pay_card_employees;
-
           IF OBJECT_ID('tempdb..#zz_pay_card_gl') IS NOT NULL
             DROP TABLE #zz_pay_card_gl;
 
           SELECT          ps.invoice_group_id,
                           tcg.timecard_gross_id,
-                          tch.Timecard_Header_Id,
+                          tch.timecard_header_id,
                           ps.pay_sheet_id,
                           et.employee_type,
-                          IIF(et.Employee_Type_Id=2,1,0) AS is_corp,
+                          iif(et.employee_type_id = 2, 1, 0) AS is_corp,
                           tcg.rev_mask AS pcg_rev_mask,
                           tcg.exp_mask AS pcg_exp_mask,
                           CASE
-                            WHEN et.Employee_Type_Id<>2 THEN
+                            WHEN et.employee_type_id <> 2 THEN
                               pt.rev_mask
                             ELSE
                               pt.rev_mask_corp
                           END AS pt_rev_mask,
                           CASE
-                            WHEN et.Employee_Type_Id<>2 THEN
+                            WHEN et.employee_type_id <> 2 THEN
                               pt.exp_mask
                             ELSE
                               pt.exp_mask_corp
@@ -221,9 +177,9 @@ AS
                                                             AND ps.invoice_group_id = @P_Invoice_Group_Id
                                                             AND ps.is_deleted = 0
                                                             AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.Timecard_Header_Id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
-                                                                        AND ISNULL(tcha.is_negative_adjustment,0) = 0
+                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_check_reissue = 0
           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
@@ -231,13 +187,13 @@ AS
           INNER JOIN      Capspay.Aa_Employee_Type et ON eo.employee_type_id = et.employee_type_id
           INNER JOIN      Capspay.Pr_Pay_Type pt ON pt.pay_type_id = tcg.pay_type_id
           WHERE           COALESCE(tcg.rev_mask, '') != CASE
-                                                          WHEN et.Employee_Type_Id<>2 THEN
+                                                          WHEN et.employee_type_id <> 2 THEN
                                                             pt.rev_mask
                                                           ELSE
                                                             pt.rev_mask_corp
                                                         END
                            OR COALESCE(tcg.exp_mask, '') != CASE
-                                                              WHEN et.Employee_Type_Id<>2 THEN
+                                                              WHEN et.employee_type_id <> 2 THEN
                                                                 pt.exp_mask
                                                               ELSE
                                                                 pt.exp_mask_corp
@@ -247,9 +203,9 @@ AS
           UPDATE Capspay.Tc_Timecard_Gross
           SET    rev_mask = zz.pt_rev_mask,
                  exp_mask = zz.pt_exp_mask
-          FROM   Capspay.Tc_Timecard_Gross pcg,
+          FROM   Capspay.Tc_Timecard_Gross tcg,
                  #zz_pay_card_gl zz
-          WHERE  tcg.Timecard_gross_id = zz.timecard_gross_id
+          WHERE  tcg.timecard_gross_id = zz.timecard_gross_id
 
           --UPDATE pc_pay_card
           --SET    is_corp = zz.is_corp
@@ -264,9 +220,6 @@ AS
           THROW;
       END Catch
 
-      --     
-      --	
-      --	
       IF OBJECT_ID('tempdb..#tmp_tc_timecard_header_ids') IS NOT NULL
         DROP TABLE #tmp_tc_timecard_header_ids;
 
@@ -277,4 +230,4 @@ AS
         DROP TABLE #zz_pay_card_gl;
   END
 
-Go
+Go 
