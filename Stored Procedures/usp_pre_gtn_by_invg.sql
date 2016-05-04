@@ -161,7 +161,7 @@ AS
                                           tce.is_fringeable AS is_fringeable,
                                           loc.geocode,
                                           ps.pay_sheet_id,
-                                          tce.expense_definition_id
+                                          tce.Pay_Type_Id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                                     AND tce.is_deleted = 0
@@ -213,7 +213,7 @@ AS
                                            is_fringeable is_fringeable,
                                            loc.geocode,
                                            ps.pay_sheet_id,
-                                           tco.other_pay_definition_id
+                                           tco.Pay_Type_Id
                            FROM            Capspay.Tc_Timecard_Header tch
                            INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                                        AND tco.is_deleted = 0
@@ -3049,7 +3049,7 @@ AS
                                                      AND bat.is_deleted = 0
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = bat.batch_id
                                                                AND tch.is_deleted = 0
-                  INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  Left JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                            AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                            AND tcha.is_deleted = 0
                   INNER JOIN Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
@@ -3083,7 +3083,7 @@ AS
                                                      AND bat.is_deleted = 0
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = bat.batch_id
                                                                AND tch.is_deleted = 0
-                  INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  Left JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                            AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                            AND tcha.is_deleted = 0
                   INNER JOIN Capspay.Tc_Timecard_Deduction ded2 ON tch.timecard_header_id = ded2.timecard_header_id -- AND ded2.is_deleted = 0

@@ -22,14 +22,14 @@ AS
           SELECT          emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeW4FedId,
                           CASE
                             WHEN emp_w4_fed.is_fwt_exempt = 1
-                                 AND COALESCE(emp_w4_fed.exempt_expiry, '2100-01-01') < (@P_Effective_Date + ' 23:59:59') THEN
+                                 AND COALESCE(emp_w4_fed.exempt_expiry, '2100-01-01') < @P_Effective_Date THEN
                               1
                             ELSE
                               emp_w4_fed.filing_status
                           END AS filingStatus,
                           CASE
                             WHEN emp_w4_fed.is_fwt_exempt = 1
-                                 AND COALESCE(emp_w4_fed.exempt_expiry, '2100-01-01') < (@P_Effective_Date + ' 23:59:59') THEN
+                                 AND COALESCE(emp_w4_fed.exempt_expiry, '2100-01-01') < @P_Effective_Date THEN
                               0
                             ELSE
                               emp_w4_fed.num_allowances
@@ -44,7 +44,7 @@ AS
                           END AS isFwtExempt,
                           CASE
                             WHEN emp_w4_fed.is_fwt_exempt = 1
-                                 AND COALESCE(emp_w4_fed.exempt_expiry, '2100-01-01') < (@P_Effective_Date + ' 23:59:59') THEN
+                                 AND COALESCE(emp_w4_fed.exempt_expiry, '2100-01-01') < @P_Effective_Date THEN
                               1
                             ELSE
                               0
