@@ -155,10 +155,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
 		
-		if (invoiceGroupId > 0) {
-			// Update PayCards By InvoiceGroupId
-			updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);
-		}
+		updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus());
 		
 		return result;
 	}
@@ -193,6 +190,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setPayDate(invoiceDate);
 		
 		result.setStatus(runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0));
+		
+		updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, result.getStatus());
 		
 		return result;
 	}
@@ -248,6 +247,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setPayDate(payDate);
 		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running");
 		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
+		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus());
 		return result;
 	}
 	
@@ -325,12 +325,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			logger.info("Completed GTN process for invoice group " + invoiceGroupId);
 			logger.info("-------------------------------------------------------");
 			
+			// Update timecards By InvoiceGroupId
+			updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);
+						
 			// TODO: Generate reports
-			updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Processed");
+			
 			return "Processed";
 		} catch (Exception e) {
 			e.printStackTrace();
-			updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Errored");
+			
 		}
 		return "Errored";
 	}

@@ -167,7 +167,12 @@ public class GtnServiceHelper {
 				return "AK";
 			case "03":
 				return "AZ";
-				
+			case "04":
+				return "AZ";
+			case "05":
+				return "AZ";
+			case "06":
+				return "CA";
 			case "42":
 				return "PA";
 			default:
