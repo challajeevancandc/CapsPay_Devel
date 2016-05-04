@@ -23,11 +23,11 @@ public interface PreInvoiceAuditService {
 
 	void updateTimecardGrossDefaults(Long batchId) throws Exception;
 
-	void performGtnProcess(Long batchId, Integer updatedUser) throws Exception;
+	PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updatedUser) throws Exception;
 
-	void performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception;
+	PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception;
 
-	void performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch,
+	PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch,
 			Integer updateUser) throws Exception;
 
 	GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception;

@@ -22,7 +22,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String batchList;
 	private String invoiceGroupStatus;
 	private Date dueDate;
-	private Date payDate;
+	private String payDate;
 	private int numberOfInvoices;
 	private int numberOfTimecards;
 	private int notes;
@@ -147,11 +147,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.dueDate = dueDate;
 	}
 
-	public Date getPayDate() {
+	public String getPayDate() {
 		return payDate;
 	}
 
-	public void setPayDate(Date payDate) {
+	public void setPayDate(String payDate) {
 		this.payDate = payDate;
 	}
 
