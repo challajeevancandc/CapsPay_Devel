@@ -121,6 +121,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("HourTimecardServiceImpl -> saveOrUpdateHourTimecard");
 		
 //		HourTimecardDto hourTimecardParamDto = new HourTimecardDto();
+		Integer timecardTypeId = hourTimecardDto.getTimecardTypeId();
 		TimecardHeader timecardHeader = new TimecardHeader();
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 		TimecardDayDto timecardDayDto = new TimecardDayDto();
@@ -509,6 +510,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							this.hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 						}
 					}
+				}
+				if (timecardTypeId != 5) {
+					this.hourTimecardDao.deleteOverridenExpenseOtherPay(hourTimecardDto.getTimecardHeaderId());
 				}
 				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
 				if (timecardHeaderDto != null) {

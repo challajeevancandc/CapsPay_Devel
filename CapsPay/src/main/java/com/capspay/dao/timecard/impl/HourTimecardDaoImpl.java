@@ -200,4 +200,11 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	@Override
+	public void deleteOverridenExpenseOtherPay(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> overrideTimecard");
+		this.sessionTemplate.update("hourTimecardSqlMap.deleteOverridenExpenseOtherPayByTimecardHeaderId", timecardHeaderId);
+		
+	}
 }
