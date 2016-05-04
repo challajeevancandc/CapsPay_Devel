@@ -580,4 +580,16 @@
      	EXEC CapsPay.usp_htg_update_gross_line_pay_type_flags #{timecardHeaderId}, null;
      </update>
     
+    <update id="deleteOverridenExpenseOtherPayByTimecardHeaderId" parameterType="java.lang.Long">
+    	UPDATE Capspay.Tc_Expense
+    	SET    is_deleted = 91
+    	WHERE  timecard_header_id = #{timecardHeaderId}
+    		   AND is_deleted = 0;
+    		  
+    	UPDATE Capspay.Tc_Other_Pay
+    	SET    is_deleted = 91
+    	WHERE  timecard_header_id = #{timecardHeaderId}
+    		   AND is_deleted = 0;
+    </update>
+    
     </mapper>
