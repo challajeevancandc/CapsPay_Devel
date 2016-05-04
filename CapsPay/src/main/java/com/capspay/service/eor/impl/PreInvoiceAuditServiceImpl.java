@@ -50,13 +50,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	GtnEorTaxService eorTaxService;
 	
 	@Autowired
-	GtnDeductionService gtnDeductionService;
+	GtnDeductionService deductionService;
 	
 	@Autowired
 	GtnBillingService gtnBillingService;
 	
 	@Autowired
-	GtnBillingTaxService gtnBillingTaxService;
+	GtnBillingTaxService billingTaxService;
 	
 	@Autowired
 	WorkersCompensationBillingService workersCompensationBillingService;
@@ -253,10 +253,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
 		try {
-
+			
+			// Delete old invoice messages
+			deleteInvoiceMessage(invoiceGroupId);
+			
 			logger.info("Starting GTN process for invoice group " + invoiceGroupId);
 			// Run  Pre GTN validation
-			
 			logger.info("pre-gtn stored procedure is started for invoice group " + invoiceGroupId);
 			int returnCode = preInvoiceAuditDao.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized);
 			
@@ -267,10 +269,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			
 			// Delete existing Deductions
-			gtnDeductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
+			deductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 			
 			// Calculate new deductions
-			gtnDeductionService.calculateGtnDeductions(invoiceGroupId, payDate);  
+			deductionService.calculateGtnDeductions(invoiceGroupId, payDate);  
 			
 			// Delete Fees, EOR/Billing Taxes, Workers Comp 
 			gtnBillingService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
@@ -279,7 +281,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser); 
 			
-			gtnBillingTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
+			billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
 			
 			
 			// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
@@ -336,6 +338,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 		}
 		return "Errored";
+	}
+	
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	public void deleteInvoiceMessage(Long invoiceGroupId) {
+		preInvoiceAuditDao.deleteInvoiceMessage(invoiceGroupId);
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)

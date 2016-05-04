@@ -116,4 +116,10 @@
 	<update id="updateTimecardsWithPaySheetByInvoiceGroup" parameterType = "java.util.Map">
 		EXEC CapsPay.usp_gtn_update_timecards_by_invoice_group #{invoiceGroupId}, #{updateUser}
 	</update>
+	
+	<delete id="deleteInvoiceMessage" parameterType = "java.lang.Long">
+		UPDATE CapsPay.Pr_Invoice_Messages
+		SET Is_Deleted = 1
+		WHERE Invoice_Group_Id = #{invoiceGroupId}
+	</delete>
 </mapper>

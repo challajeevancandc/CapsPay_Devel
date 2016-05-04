@@ -48,6 +48,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	InvoiceMessageDao invoiceMessageDao;
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
 		try {
 			logger.info("GtnBillingTaxServiceImpl -> processEmployees");

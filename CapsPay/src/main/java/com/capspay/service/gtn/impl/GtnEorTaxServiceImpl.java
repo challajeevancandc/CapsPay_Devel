@@ -50,6 +50,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
 		
 		String type = "EOR";

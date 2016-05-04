@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.WorkersCompensationBillingDao;
@@ -18,6 +19,7 @@ import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.model.eor.BillingWorkersComp;
 import com.capspay.model.eor.EorTax;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.WorkersCompensationBillingService;
 import com.capspay.utils.ApplicationConstants;
 
@@ -29,7 +31,11 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 
 	@Autowired
 	private WorkersCompensationBillingDao workersCompensationBillingDao;
+	
+	@Autowired
+	private GtnCalculationService gtnCalculationService;
 
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Long invoiceGroupId, String payDate, Integer eorId, Integer updateUser) {
 		logger.info("WorkersCompensationBillingServiceImpl -> getCompableGrossList");
 		Boolean result = true;
@@ -37,7 +43,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 		BigDecimal employeeCalculatedOn = new BigDecimal("0.00");
 		BillingDto billingDto = new BillingDto();
 		EorTaxDto eorTaxDto = new EorTaxDto();
-		compableGrossList = workersCompensationBillingDao.getCompableGrossList(invoiceGroupId);
+		compableGrossList = gtnCalculationService.getCompableGrossList(invoiceGroupId);
 		Integer currentEmployeeId = 0;
 		int currentWorkWeek = 0;
 		String currentWorkState = ApplicationConstants.EMPTY_STRING;
@@ -123,6 +129,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						billingDto.setDescription("Workers Comp");
 						billingDto.setWorkDate(compableGrossDto.getWorkStartDate());
 						billingDto.setState(compableGrossDto.getState());
+						billingDto.setWorkState(compableGrossDto.getState());
 						billingDto.setClientProductionJobNumberId(compableGrossDto.getClientProductionJobNumberId());
 						billingDto.setTk1Value(compableGrossDto.getTk1Value());
 						billingDto.setTk2Value(compableGrossDto.getTk2Value());
@@ -143,6 +150,8 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						billingDto.setUpdateDatetime(new Date());
 						BillingWorkersComp billingWorkersComp = new BillingWorkersComp();
 						BeanUtils.copyProperties(billingDto, billingWorkersComp);
+						
+						
 						workersCompensationBillingDao.saveBillingWorkersCompensation(billingWorkersComp);
 					} else {
 						eorTaxDto.setPaySheetId(compableGrossDto.getPaySheetId());

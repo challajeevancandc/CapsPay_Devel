@@ -55,19 +55,25 @@ public class AdjustBillingDaoImpl implements AdjustBillingDao {
 	@Override
 	public BillingTax saveOrUpdateBillingTax(BillingTax billingTax) {
 		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingTax");
-		return entityManager.merge(billingTax);
+		billingTax = entityManager.merge(billingTax);
+		 entityManager.flush();
+		 return billingTax;
 	}
 	
 	@Override
 	public BillingDeduction saveOrUpdateBillingDeduction(BillingDeduction billingDeduction) {
 		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingDeduction");
-		return entityManager.merge(billingDeduction);
+		billingDeduction = entityManager.merge(billingDeduction);
+		entityManager.flush();
+		return billingDeduction;
 	}
 
 	@Override
 	public BillingFee saveOrUpdateBillingFee(BillingFee billingFee) {
 		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingFee");
-		return entityManager.merge(billingFee);
+		billingFee =  entityManager.merge(billingFee);
+		entityManager.flush();
+		return billingFee;
 	}
 
 	/*@Override
@@ -79,7 +85,9 @@ public class AdjustBillingDaoImpl implements AdjustBillingDao {
 	@Override
 	public BillingWorkersComp saveOrUpdateBillingWorkersComp(BillingWorkersComp billingWorkersComp) {
 		logger.info("AdjustBillingDaoImpl -> saveOrUpdateBillingWorkersComp");
-		return entityManager.merge(billingWorkersComp);
+		billingWorkersComp = entityManager.merge(billingWorkersComp);
+		entityManager.flush();
+		return billingWorkersComp;
 	}
 	
 	@Override

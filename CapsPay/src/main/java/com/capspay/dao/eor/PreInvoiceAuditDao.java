@@ -51,4 +51,6 @@ public interface PreInvoiceAuditDao {
 	void updateTaxIdsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
 	
 	void updateTimecardsWithPaySheetByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
+
+	void deleteInvoiceMessage(Long invoiceGroupId);
 }

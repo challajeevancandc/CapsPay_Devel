@@ -205,6 +205,13 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		return returnCode;
 	}
 	
+	@Override
+	public void deleteInvoiceMessage(final Long invoiceGroupId) {
+		logger.info("PreInvoiceAuditDaoImpl -> deleteInvoiceMessage");
+		sessionTemplate.delete("preInvoiceAuditSqlMap.deleteInvoiceMessage", invoiceGroupId);
+	}
+	
+	
 
 	@Override
 	public void createPaySheetsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) {
