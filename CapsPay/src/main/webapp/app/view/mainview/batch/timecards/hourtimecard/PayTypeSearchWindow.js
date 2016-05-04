@@ -54,7 +54,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 					margin : '0 0 0 10',
 					reference : 'payTypeTextField',
 					width : '100%',
-					maxWidth : 100
+					maxWidth : 100,
+					listeners : {
+						specialkey : 'onEnterKeyPressed'
+					}
 				}, {
 					xtype : 'button',
 					text : 'Submit',

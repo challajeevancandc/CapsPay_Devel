@@ -729,6 +729,8 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 																{
 																	xtype : 'button',
 																	iconCls : 'magnifier-icon',
+																	width : 25,
+																	height : 25,
 																	tooltip : 'Find Vendor',
 																	listeners : {
 																		click : 'onFindVendorBtnClick'

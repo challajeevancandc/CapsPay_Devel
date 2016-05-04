@@ -38,11 +38,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var record = me.lookupReference('hourcardGrid').getStore();
 		for (var i = 0; i < record.getCount(); i++) {
-			if(record.getData().items[i].get('isFringeable') && me.isEnableFringes){
+			if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && me.isEnableFringes){
+				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField-Disabled');
+			} else if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && !me.isEnableFringes){
+				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField-Disabled');
+			} /*else {
+				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField');
+			}*/
+			
+			
+			/*if(record.getData().items[i].get('isFringeable') && me.isEnableFringes){
 				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField-Disabled');
 			} else if(!record.getData().items[i].get('isFringeable') && !me.isEnableFringes){
 				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField');
-			}
+			}*/
 		}
 	},
 	

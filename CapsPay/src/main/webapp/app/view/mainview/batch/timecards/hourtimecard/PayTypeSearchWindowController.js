@@ -13,6 +13,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 		var me = this;
 		me.lookupReference('payTypeTextField').clearValue();
 	},
+	
+	onEnterKeyPressed : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			me.onSubmitBtnClick();
+		}
+	},
+	
 	onSubmitBtnClick : function() {
 		var me = this;
 		var payTypeSearchStore = me.getStore('payTypeSearchList');

@@ -391,12 +391,75 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 								
 								var batchRecord = me.lookupReference('timecardGrid').getSelection()[0];
-								me.runConsolidateProcess(batchRecord, false);
-								me.setButtonsDisabled();
+//								me.runConsolidateProcess(batchRecord, false);
+								var textTitle = me.lookupReference('titleInfo').html;
+								me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
+								var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
+								var paramsObject = {
+										batchId : batchId,
+										updateUser : Helper.getLoginUserId()
+								};
+								me.preInvoiceAjaxRequest(paramsObject, "preInvoiceAuditController/performPreInvoice");
+//								Helper.preInvoiceAjaxRequest(me, 'preInvoiceAuditController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
+								
+								/*me.getTimecardList();
+								me.setButtonsDisabled();*/
 							}
 						}
 						
 					},
+					
+					preInvoiceAjaxRequest : function(paramsObject, serviceUrl) {
+						var me = this;
+						Ext.Ajax.request({
+							url : serviceUrl,
+							timeout: 120000, //120 seconds
+							method : 'POST',
+							params : paramsObject,
+							//jsonData : formValues,
+							success : function(response) {
+								try {
+									var result = Ext.decode(response.responseText);
+									var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
+									if (preInvoiceView != undefined) {
+										var preInvoiceViewController = preInvoiceView.getController();
+										preInvoiceViewController.onRefreshBtnClick();
+									}
+									var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
+									var msg = "Batch(es) " + batchId +" are now Invoice Group " + result.invoiceGroupId;
+									Ext.Msg.show({
+										title : 'Info',
+										msg : msg,
+										buttons : Ext.Msg.OK,
+										icon : null,
+										fn : function(btn) {
+											if (btn === 'ok') {
+												me.getTimecardList();
+												Ext.MessageBox.hide();
+												me.setButtonsDisabled();
+												
+											} else {
+												return;
+											}
+										}
+									});
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
+					},
+					
 					onApproveBatchBtnClick : function(btn) {
 						var me = this;
 						if(me.checkBatchSelectedOrNot()) {

@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 										me.getStore('preInvoiceOfficeComboList').insert(0, { 'officeId' : 0, 'processCenterName' : '* - ALL OFFICES' });
 										// set Default value for office combo
 										me.lookupReference('cmbPreInvoiceOffice').setValue(1);
+										me.fetchPreInvoiceGroupList();
 									}
 								});
 						// disable the buttons
