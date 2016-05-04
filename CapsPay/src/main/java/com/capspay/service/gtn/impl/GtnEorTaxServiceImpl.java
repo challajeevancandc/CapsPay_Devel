@@ -173,9 +173,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							
 							calculateNonSymmetryTaxes(gtnData);
 							
-							if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
+							/*if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
 								gtnData = null;
-							}
+							}*/
 							
 							// Insert into PS_EOR_TAX
 							saveEorTax(gtnData);
