@@ -129,7 +129,7 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id)
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id) AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
                                              AND loc.is_deleted = 0
   INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
@@ -262,7 +262,7 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                              AND loc.is_deleted = 0
   INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
@@ -336,7 +336,7 @@ AS
                   0 AS hourly_scale_rate,
                   0 AS benefit_hourly_scale_rate,
                   tce.sort_order AS sort_order,
-                  tce.expense_definition_id,
+                  tce.pay_type_id,
                   tce.is_multiple AS is_multiple,
                   tce.is_usage AS is_usage,
                   0 AS is_other_pay,
@@ -395,7 +395,7 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id) AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                              AND loc.is_deleted = 0
   INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
@@ -471,7 +471,7 @@ AS
                   0 AS hourly_scale_rate,
                   0 AS benefit_hourly_scale_rate,
                   sort_order AS sort_order,
-                  tco.other_pay_definition_id,
+                  tco.pay_type_id,
                   is_multiple AS is_multiple,
                   is_usage AS is_usage,
                   1 AS is_other_pay,
@@ -530,7 +530,7 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                              AND loc.is_deleted = 0
   INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
