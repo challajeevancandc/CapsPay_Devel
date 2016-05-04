@@ -38,41 +38,39 @@
     </select>
     
     <select id="getOtRuleHeaderDetails" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.OtRuleHeaderDetailDto">
-		SELECT 
-			ot_rule_detail_id AS otRuleDetailId,
-			t1.ot_rule_header_id AS otRuleHeaderId,
-			t1.day_code AS dayCode,
-			t1.r1_100x AS r1100x,
-			t1.r2_150x AS r2150x,
-			t1.r3_200x AS r3200x,
-			t1.r4_mult AS r4Multiplier,
-			t1.r4_hours AS r4Hours,
-			t1.r5_mult AS r5Multiplier,
-			t1.r5_hours AS r5Hours,
-			t1.r6_mult AS r6Multiplier,
-			t1.r6_hours AS r6Hours, 
-			t1.r7_mult AS r7Multiplier,
-			t1.r7_hours AS r7Hours,
-			t1.r8_mult AS r8Multiplier,
-			t1.r8_hours AS r8Hours,
-			t1.gold_time_after AS goldTimeAfter,
-			COALESCE(t1.Is_Gold_Time_Meal_Ded, 0) AS goldTimeMealDeductionIndicator,
-			COALESCE(t1.is_gold_time_round_1st_hour, 0) AS isGoldTimeRound1stHour,			
-			COALESCE(t1.is_apply_ot_ceiling, 0) AS isApplyOtCeiling,
-			COALESCE(t1.midnight_change_in, 0) AS isMidNightChangeIn,
-			COALESCE(t1.midnight_change_out, 0) AS isMidNightChangeOut,
-			COALESCE(t1.past_midnight_percent, 0) AS pastMidNightPercent,
-			COALESCE(t1.travel_min_mult, 0) AS travelMinMultiplier,
-			COALESCE(t1.travel_max_mult, 0) AS travelMaxMultiplier,
-			COALESCE(t1.is_travel_in_min_call, 0) AS travelMinCall,
-			COALESCE(t1.ot_premium, 0) AS otPremium,
-			COALESCE(t1.travel_outside_mc_counts_to_gold, 0) AS travelOutsideMcCountsToGold,
-			COALESCE(t1.short_week_proration_percent, 0) AS shortWorkProrationPercent,			
-			t1.is_multi_gold_time_rule AS hasMultiGoldTimeRule
-		FROM   capspay.hg_ot_rule_detail t1
-		WHERE  t1.is_deleted = 0
-		       AND t1.ot_rule_header_id = #{otRuleHeaderId}
-		ORDER BY t1.day_code
+    
+	    SELECT ot_rule_detail_id AS otRuleDetailId,
+	       otrd.ot_rule_header_id AS otRuleHeaderId,
+	       otrd.day_code AS dayCode,
+	       otrd.gold_time_after AS goldTimeAfter,
+	       COALESCE(otrd.is_gold_time_round_1st_hour, 0) AS isGoldTimeRound1stHour,
+	       COALESCE(otrd.is_apply_ot_ceiling, 0) AS isApplyOtCeiling,
+	       COALESCE(otrd.travel_min_mult, 0) AS travelMinMultiplier,
+	       COALESCE(otrd.travel_max_mult, 0) AS travelMaxMultiplier,
+	       COALESCE(otrd.is_travel_in_min_call, 0) AS travelMinCall,
+	       COALESCE(otrd.ot_premium, 0) AS otPremium,
+	       COALESCE(otrd.is_travel_outside_mc_counts_to_gold, 0) AS isTravelOutsideMcCountsToGold,
+	       COALESCE(otrd.short_week_proration_percent, 0) AS shortWorkProrationPercent,
+	       otrd.is_multi_gold_time_rule AS isMultiGoldTimeRule
+		FROM   Capspay.Hg_Ot_Rule_Detail otrd
+		WHERE  otrd.is_deleted = 0
+		       AND otrd.ot_rule_header_id =  #{otRuleHeaderId}
+		ORDER  BY
+		  otrd.day_code 
     </select>
+    
+    <select id="getOtDetailMultipliers" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.OtRuleMultiplierDetailDto">
+		SELECT ot_mult_det.Ot_Rule_Multiplier_Detail_Id AS ruleMultiplierDetailId,
+			ot_mult.rule_sort_index AS ruleSortIndex,
+			ot_mult_det.rule_multiplier AS ruleMultiplier,
+			ot_mult_det.rule_hours AS ruleHours
+		FROM   CapsPay.hg_ot_rule_multiplier_detail ot_mult_det
+		JOIN   CapsPay.hg_ot_rule_multiplier ot_mult ON ot_mult.ot_rule_multiplier_id = ot_mult_det.ot_rule_multiplier_id
+		JOIN   CapsPay.hg_ot_rule_detail ot_detail ON ot_detail.ot_rule_detail_id = ot_mult_det.ot_rule_detail_id
+		WHERE  ot_detail.Is_Deleted = 0
+		 	  AND ot_detail.ot_rule_detail_id = #{otRuleDetailId}
+		ORDER BY ot_mult.rule_sort_index		 	  
+		 	 
+	</select>
 </mapper>
 

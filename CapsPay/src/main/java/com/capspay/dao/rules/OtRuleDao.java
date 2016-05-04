@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.rules.OtRuleHeaderDetailDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.model.rules.OtRule;
 import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.rules.OtRuleHeaderDetail;
@@ -17,4 +18,5 @@ public interface OtRuleDao {
 	OtRule saveOrUpdateOtRule(OtRule otRule);
 	OtRuleHeader saveOrUpdateOtRuleHeader(OtRuleHeader otRuleHeader);
 	OtRuleHeaderDetail saveOrUpdateOtRuleHeaderDetail(OtRuleHeaderDetail otRuleHeaderDetail);
+	List<OtRuleMultiplierDetailDto> getOtDetailMultipliers(Integer otRuleDetailId);
 }
