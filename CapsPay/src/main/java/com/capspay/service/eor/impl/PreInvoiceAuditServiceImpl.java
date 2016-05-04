@@ -357,6 +357,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			inv.setCreatedOn(DateUtil.getFullDate());
 			inv.setUpdatedOn(DateUtil.getFullDate());
 			inv.setUpdatedBy(updateUser);
+			inv.setIsDeleted(0);
 			inv = preInvoiceAuditDao.saveOrUpdateInvoice(inv);
 		} else {
 			// create a fresh invoice, invoice group
@@ -386,19 +387,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Create Invoice
 			
 			Invoice inv = createInvoice(batchInfo.getEorId(), invoiceGroup.getInvoiceGroupId(), updateUser);
-
-			// Reload batch and update batch information
+			batchInfo.setInvoiceId(inv.getInvoiceId());
+			
+		}
+		
+		// Reload batch and update batch information
 			Batch pb = getEntityById(Batch.class, batchId);
 			
-			batchInfo.setInvoiceId(inv.getInvoiceId());
-			pb.setInvoiceId(inv.getInvoiceId());
+			
+			pb.setInvoiceId(batchInfo.getInvoiceId());
 			pb.setUpdateCount(pb.getUpdateCount() + 1);
 			pb.setUpdateUser(updateUser);
 			pb.setUpdateDatetime(DateUtil.getFullDate());
 			pb.setBatchStatus("Invoiced");
 			
 			batchDao.saveOrUpdateBatch(pb);
-		}
 		
 		batchInfo.setInvoiceGroupId(invoiceGroupId);
 		return batchInfo;
