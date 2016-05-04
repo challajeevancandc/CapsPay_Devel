@@ -82,7 +82,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				Map<String, BigDecimal> billingSutaRates = gtnCalculationService.getBillingStateUnemploymentRates(eorId, grossRow.getClientId(), invoiceGroupId, payDate);
 				
 				// Load EOR non symmetry taxes
-				List<GtnNonSymmetryTaxDataDto> billingNonSymmetryTaxList = gtnCalculationDao.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.BILLING);
+				List<GtnNonSymmetryTaxDataDto> billingNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.BILLING);
 				
 				GtnGrossData gtnData = null;
 				while (grossRow != null) {

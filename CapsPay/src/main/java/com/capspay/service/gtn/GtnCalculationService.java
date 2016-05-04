@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnGrossData;
+import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 
 public interface GtnCalculationService {
@@ -44,5 +45,7 @@ public interface GtnCalculationService {
 	Map<String, String> getBillingTaxes();
 
 	Map<String, String> getEorTaxes();
+
+	List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type);
 	
 }

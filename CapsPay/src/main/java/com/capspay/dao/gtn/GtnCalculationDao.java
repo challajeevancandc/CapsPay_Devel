@@ -33,8 +33,6 @@ public interface GtnCalculationDao {
 	
 	List<GtnFcrData> getEorFcrList(String payDate);
 	
-	List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type);
-	
 	String getOriginalPayDate(Long invoiceGroupId);
 
 	List<GtnYtdTaxGrossDto> getEorEmployeeCurrentPeriodList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate, String payFrequency, Integer payPeriod);
@@ -70,5 +68,9 @@ public interface GtnCalculationDao {
 	List<GtnTaxTypeDto> getBillingTaxList();
 
 	List<GtnTaxTypeDto> getEorTaxList();
+
+	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate);
+
+	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate);
 	
 }
