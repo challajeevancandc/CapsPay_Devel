@@ -40,6 +40,7 @@ AS
                                                                    FROM   Capspay.Eo_Eor_Employee_W4_State w4_state2
                                                                    WHERE  w4_state2.eor_employee_id = eor_emp.eor_employee_id
                                                                           AND w4_state2.[state] = @P_State
+														    AND w4_state2.Eor_Employee_Id=@P_Eor_Employee_Id
                                                                           AND w4_state2.internal_param_name = w4_state.internal_param_name
                                                                           AND CAST(w4_state2.effective_date AS DATE) <= @P_Effective_Date
                                                                           AND w4_state2.is_deleted = 0
