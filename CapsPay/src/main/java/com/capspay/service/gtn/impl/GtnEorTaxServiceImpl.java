@@ -343,7 +343,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					
 					tax.setGeoCode(eorTax.getTaxGeoCode());
 					
-					tax.setIsEmployeeTax(eorTax.getTaxId().contains("-ER_") ? 1 : 0);
+					tax.setIsEmployeeTax(eorTax.getTaxId().contains("-ER_") ? 0 : 1);
 					tax.setIsSupplementalPay(((eorTax.getTaxId().contains("-FIT-") || eorTax.getTaxId().contains("-SIT-")) && "SUPPLEMENTAL".equals(eorTax.getTaxPayType())) ? 1 : 0);
 					
 					if (!eorTax.getTaxId().startsWith("99-000-0000-")) {
