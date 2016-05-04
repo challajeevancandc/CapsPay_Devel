@@ -42,6 +42,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 
 	@Override
 	public void calculateGtnDeductions(Long invoiceGroupId, String payDate) {
+		
 		logger.info("GtnDeductionServiceImpl -> calculateGtnDeductions");
 
 		DeductionDto deductionDto = new DeductionDto();

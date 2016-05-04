@@ -46,7 +46,6 @@ import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
-import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 import com.symmetry.ste.FederalFilingStatus;
 
 @Transactional(readOnly = true)
@@ -336,11 +335,10 @@ import com.symmetry.ste.FederalFilingStatus;
 					invoiceMessage.setInvoiceGroupId(gtnData.getInvoiceGroupId());
 					invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
 					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
-					// TODO: GTn error message;
 					return;
 				} 
 				
-				gtnData.setExemptW4FwtExpiry(federalWhCertificateDto.getExemptExpiry());
+				//gtnData.setExemptW4FwtExpiry(federalWhCertificateDto.getExemptExpiry());
 				gtnData.setIsRoundFwt(0);
 				
 				gtnData.setFilingStatus(gtnData.getIsSymmetryNra() == 1 ? FederalFilingStatus.NONRESIDENT_ALIEN : FederalFilingStatus.matchEnumVal(federalWhCertificateDto.getFilingStatus()));

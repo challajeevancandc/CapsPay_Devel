@@ -135,6 +135,9 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	
 	@Override
 	public void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) {
-		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("gtnDeductionSqlMap.deleteTimecardDeductionsByInvoiceGroup", params);
 	}
 }

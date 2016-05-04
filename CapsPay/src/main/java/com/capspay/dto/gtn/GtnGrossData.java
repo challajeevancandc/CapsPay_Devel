@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.dto.timecard.DeductionDto;
+import com.capspay.dto.timecard.HtgDeductionDto;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.FederalFilingStatus;
@@ -296,12 +296,15 @@ public class GtnGrossData implements Serializable {
 	
 	// For calculated 
 	private List<GtnCalculatedTaxData> calculatedTaxList = new ArrayList<GtnCalculatedTaxData>();
+	
 	private BigDecimal futaSubjectWages = BigDecimal.ZERO;  
 	private BigDecimal additionalFuta = BigDecimal.ZERO;
 	private BigDecimal additionalSutaWages = BigDecimal.ZERO;
 	private int isBilling;
 
 	private Map<String, String> applicableTaxList = new HashMap<String, String>();
+	
+	private Map<Long, List<HtgDeductionDto>> deductionList =  new HashMap<Long, List<HtgDeductionDto>>();
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -2033,5 +2036,13 @@ public class GtnGrossData implements Serializable {
 
 	public void setApplicableTaxList(Map<String, String> applicableTaxList) {
 		this.applicableTaxList = applicableTaxList;
+	}
+
+	public Map<Long, List<HtgDeductionDto>> getDeductionList() {
+		return deductionList;
+	}
+
+	public void setDeductionList(Map<Long, List<HtgDeductionDto>> deductionList) {
+		this.deductionList = deductionList;
 	}
 }

@@ -292,6 +292,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							// Clear employee level fields
 							// TODO : Period
 							String workEndDate = gtnData.getWorkEndDate();
+							
 							if (gtnData.getOrigW4PayDate() != null && !gtnData.getOrigW4PayDate().isEmpty() ) {
 								workEndDate = gtnData.getOrigW4PayDate();
 							} else if (gtnData.getOrigAddressPayDate() != null && !gtnData.getOrigAddressPayDate().isEmpty()) {

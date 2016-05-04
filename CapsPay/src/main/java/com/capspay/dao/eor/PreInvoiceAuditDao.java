@@ -47,7 +47,8 @@ public interface PreInvoiceAuditDao {
 	PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto);
 	
 	PostGtnDto runSplitBillingByInvGroup(PostGtnDto postGtnDto);
-	
 
 	void updateTaxIdsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
+	
+	void updateTimecardsWithPaySheetByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
 }

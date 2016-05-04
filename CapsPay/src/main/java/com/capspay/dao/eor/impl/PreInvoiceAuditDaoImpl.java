@@ -280,9 +280,20 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		}
 		return postGtnDto;
 	}
+	
+	@Override
+	public void updateTimecardsWithPaySheetByInvoiceGroup(Long invoiceGroupId, Integer updateUser) {
+		logger.info("PreInvoiceAuditDaoImpl -> updateTimecardsWithPaySheetByInvoiceGroup");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		
+		sessionTemplate.update("preInvoiceAuditSqlMap.updateTimecardsWithPaySheetByInvoiceGroup", params);
+	}
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	
 
 }

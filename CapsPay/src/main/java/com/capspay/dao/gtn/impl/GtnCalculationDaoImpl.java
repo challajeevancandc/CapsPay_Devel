@@ -147,7 +147,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public List<GtnStateW4Dto> getStateW4Info(final Integer eorEmployeeId, final String stateCode, final String payDate) {
-		logger.info("GtnCalculationDaoImpl -> getEorEmployeeCurrentPeriodList");
+		logger.info("GtnCalculationDaoImpl -> getStateW4Info");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("payDate", payDate);
