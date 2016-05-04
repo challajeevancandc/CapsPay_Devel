@@ -37,7 +37,7 @@ public class GtnGrossData implements Serializable {
 	private boolean exemptW4Cfwt;
 	private int isCfwExempt;
 	private int isExemptW4FwtExpired;
-	private int exemptW4FwtExpiry;
+	private String exemptW4FwtExpiry;
 	private FederalFilingStatus filingStatus = FederalFilingStatus.MARRIED;
 	private int numberExemptions = 2;
 	private int isRoundFwt;
@@ -415,7 +415,7 @@ public class GtnGrossData implements Serializable {
 		this.isExemptW4FwtExpired = isExemptW4FwtExpired;
 	}
 
-	public int getExemptW4FwtExpiry() {
+	public String getExemptW4FwtExpiry() {
 		return exemptW4FwtExpiry;
 	}
 
@@ -427,7 +427,7 @@ public class GtnGrossData implements Serializable {
 		this.calculatedTaxList = calculatedTaxList;
 	}
 
-	public void setExemptW4FwtExpiry(int exemptW4FwtExpiry) {
+	public void setExemptW4FwtExpiry(String exemptW4FwtExpiry) {
 		this.exemptW4FwtExpiry = exemptW4FwtExpiry;
 	}
 

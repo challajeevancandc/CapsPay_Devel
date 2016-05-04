@@ -21,7 +21,7 @@ public class GtnFederalWhCertificateDto implements Serializable {
 	private int isFwtExempt;
 	private int isFwtExemptExpired;
 	private int isGwtExemptExpired;
-	private int exemptExpiry;
+	private String exemptExpiry;
 	private int isSuiResState;
 	private int isSpecifySuiState;
 	private String resState;
@@ -124,11 +124,11 @@ public class GtnFederalWhCertificateDto implements Serializable {
 		this.isGwtExemptExpired = isGwtExemptExpired;
 	}
 
-	public int getExemptExpiry() {
+	public String getExemptExpiry() {
 		return exemptExpiry;
 	}
 
-	public void setExemptExpiry(int exemptExpiry) {
+	public void setExemptExpiry(String exemptExpiry) {
 		this.exemptExpiry = exemptExpiry;
 	}
 

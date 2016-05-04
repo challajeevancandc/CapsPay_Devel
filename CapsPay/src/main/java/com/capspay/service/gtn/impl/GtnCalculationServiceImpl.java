@@ -331,7 +331,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				gtnData.setIsExemptFwt(federalWhCertificateDto.getIsFwtExempt());
 				gtnData.setIsExemptW4FwtExpired(federalWhCertificateDto.getIsFwtExemptExpired());
 				
-				if (gtnData.getExemptW4FwtExpiry() == 1 && !isBilling) {
+				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
 					invoiceMessage.setSeverity(ApplicationConstants.ERROR);
 					invoiceMessage.setInvoiceGroupId(gtnData.getInvoiceGroupId());
 					invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
