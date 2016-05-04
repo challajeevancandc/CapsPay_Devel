@@ -18,12 +18,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
-import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnStateGrossDataDetails;
 import com.capspay.dto.gtn.GtnStateW4Dto;
+import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.DateUtil;
 import com.symmetry.ste.CalcMethod;
@@ -250,7 +250,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					//FUTA Tax found that's not totally exceeded Wage Base 
 					futaTaxes = true;
 					gtnData.setFutaSubjectWages(gtnData.getFutaSubjectWages().add(taxCalculation.getSubjectWages().toBigDecimal()));
-				} else if (taxId.endsWith("-000-0000-ER_SUTA-000") && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && getFcrRate(gtnData, taxId.substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
+				} else if (taxId.endsWith("-000-0000-ER_SUTA-000") && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && GtnServiceHelper.getFcrRate(gtnData, taxId.substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
 					stateWithFutaCreditReduction = true;	
 				} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) && taxCalculation.getPaytype().toString().equals("SUPPLEMENTAL")) {
 					payType = "SUPPLEMENTAL";
@@ -473,7 +473,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (gtnData.getIsForceSuiOnRes() == 1 && gtnData.getIsSuiResState() == 1 && gtnData.getIsSpecifySuiState() == 1) {
 			sutaState = gtnData.getResStateCode();
 		}
-		ste.setUnemployment(sutaState  + DEFAULT_TAX_CODE, new Rate(getSutaRate(gtnData, sutaState)), gtnData.getIsExemptSuta() == 1);
+		ste.setUnemployment(sutaState  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, sutaState)), gtnData.getIsExemptSuta() == 1);
 	}
 	
 	// Load SUTA SurCharge.
@@ -908,23 +908,4 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}
 		return state + county + feature;
 	}
-	
-	public BigDecimal getSutaRate(GtnGrossData gtnData, String sutaState) {
-		if (gtnData.getSutaRates().containsKey(sutaState)) {
-			return gtnData.getSutaRates().get(sutaState);
-		}
-		return BigDecimal.ZERO;
-	}
-	
-	public BigDecimal getFcrRate(GtnGrossData gtnData, String state) {
-		List<GtnFcrData> fcrList =  gtnData.getFcrList();
-		
-		for (GtnFcrData gtnFcrData : fcrList) {
-			if (gtnFcrData.getState().equals(state)) {
-				return gtnFcrData.getRateFCR();
-			}
-		}
-		return BigDecimal.ZERO;
-	}
-
 }

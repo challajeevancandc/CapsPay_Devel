@@ -20,6 +20,7 @@ public class GtnConstants {
 	public static final String TAX_CODE_SIT = "-000-0000-SIT-000";
 	public static final String CORP_EMPLOYEE = "CORP";
 	public static final String EOR = "EOR";
+	public static final String BILLING = "BILLING";
 	public static final String TAX_SIT_CORP_END = "SIT-CORP";
 	
 	
