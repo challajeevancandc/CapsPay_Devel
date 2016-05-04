@@ -106,21 +106,23 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type) {
+	public List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate) {
 		logger.info("GtnCalculationDaoImpl -> getNonSymmetryTaxList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
 		
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorNonSymmetryTaxList", params);
+	}
+	
+	@Override
+	public List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate) {
 		List<GtnNonSymmetryTaxDataDto> nonSymmetryTaxList = new ArrayList<GtnNonSymmetryTaxDataDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		
-		if (type.equals(GtnConstants.EOR)) {
-			nonSymmetryTaxList = sessionTemplate.selectList("gtnCalculationSqlMap.getEorNonSymmetryTaxList", params);
-		} else {
-			nonSymmetryTaxList = sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryBillingTaxList", params);
-		}
-		return nonSymmetryTaxList;
-		
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryBillingTaxList", params);
 	}
 	
 	@Override

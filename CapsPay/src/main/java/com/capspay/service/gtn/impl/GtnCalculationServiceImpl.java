@@ -34,6 +34,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
+import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
@@ -45,6 +46,7 @@ import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
+import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 import com.symmetry.ste.FederalFilingStatus;
 
 @Transactional(readOnly = true)
@@ -639,6 +641,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public Map<String, String> getBillingTaxes() {
+		logger.info("GtnCalculationServiceImpl -> getBillingTaxes");
 		Map<String, String> billingTaxes = new HashMap<String, String>();
 		
 		List<GtnTaxTypeDto> taxList = gtnCalculationDao.getBillingTaxList();
@@ -652,6 +655,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public Map<String, String> getEorTaxes() {
+		logger.info("GtnCalculationServiceImpl -> getEorTaxes");
 		Map<String, String> eorTaxes = new HashMap<String, String>();
 		List<GtnTaxTypeDto> taxList = gtnCalculationDao.getEorTaxList();
 		
@@ -659,6 +663,15 @@ import com.symmetry.ste.FederalFilingStatus;
 			eorTaxes.put(tax.getTaxType(), tax.getDescription());
 		}
 		return eorTaxes;
+	}
+	
+	@Override
+	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type) {
+		logger.info("GtnCalculationServiceImpl -> getNonSymmetryTaxList");
+		if (GtnConstants.EOR.equals(type)) {
+			return gtnCalculationDao.getEorNonSymmetryTaxList(invoiceGroupId, payDate);
+		} 
+		return gtnCalculationDao.getBillingNonSymmetryTaxList(invoiceGroupId, payDate);
 	}
 }
 
