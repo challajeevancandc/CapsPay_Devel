@@ -10,7 +10,8 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.adminview.setup.salesperson.SalespersonModel',
 			'CapsPay.view.adminview.setup.salesperson.SalespersonController',
-			'CapsPay.view.adminview.setup.salesperson.SalespersonForm' ],
+			'CapsPay.view.adminview.setup.salesperson.SalespersonForm',
+			'CapsPay.util.grid.MultiSearch'],
 	controller : 'setup-salesperson-viewctrl',
 	viewModel : {
 		type : 'setup-salesperson-viewmodel'
@@ -26,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.Salesperson',
@@ -33,14 +35,50 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
 //		titleText : 'Salesperson',
 		//gridSearchEnabled : false,
 		columns : [ 
-		        {xtype: 'rownumberer',width:40},
-				{text:'Idsalesperson',dataIndex:'salespersonId',hidden:true},
-				{text:'UpdateDateTime',dataIndex:'updateDatetime',hidden:true},
-				{text:'Update User',dataIndex:'updateUser',hidden:true},
-				{text:'UpdateCount',dataIndex:'updateCount',hidden:true},
-				{text:'Salesperson Code',dataIndex:'salespersonCode',width:200},
-				{text:'Name',dataIndex:'name',flex:1},
-				{text:'Is Active',dataIndex:'isActive'}
+		        {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
+			text : 'Idsalesperson',
+			dataIndex : 'salespersonId',
+			hidden : true
+		}, {
+			text : 'UpdateDateTime',
+			dataIndex : 'updateDatetime',
+			hidden : true
+		}, {
+			text : 'Update User',
+			dataIndex : 'updateUser',
+			hidden : true
+		}, {
+			text : 'UpdateCount',
+			dataIndex : 'updateCount',
+			hidden : true
+		}, {
+			text : 'Salesperson Code',
+			dataIndex : 'salespersonCode',
+			width : 200,
+			filterField:{
+				xtype:'textfield'
+			}
+		}, {
+			text : 'Name',
+			dataIndex : 'name',
+			flex : 1,
+			filterField:{
+				xtype:'textfield'
+			}
+		}, {
+			text : 'Is Active',
+			dataIndex : 'isActive',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
+		}
 		],
 		region : 'center',
 		bind : {

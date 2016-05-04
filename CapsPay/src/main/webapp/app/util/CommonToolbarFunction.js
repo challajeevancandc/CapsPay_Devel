@@ -167,7 +167,8 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		currentGrid.getStore().removeAll();
 		// To remove the all filters from grid columns
 		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
-			currentGrid.clearFilters(true);
+//			currentGrid.clearFilters(true);
+			currentGrid.getStore().clearFilter()
 			//enable refresh button
 			if(refreshBtn != undefined) {
 				refreshBtn.enable();
@@ -175,7 +176,8 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			//Hide the progress bar upon success of operation
 			//Ext.MessageBox.hide();
 		} else {
-			currentGrid.clearFilters(true);
+//			currentGrid.clearFilters(true);
+			currentGrid.getStore().clearFilter()
 			//reload the store of grid
 			currentGrid.getStore().load(function() {
 				//Hide the progress bar upon success of operation
@@ -372,6 +374,10 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	onClearFilterBtnClick : function(btn) {
 		//Get current grid Object
 		var currentGrid = this.lookupReference(this.getView().gridReference);
+		// To remove the all filters
+		currentGrid.getStore().clearFilter();
+
+		/*var currentGrid = this.lookupReference(this.getView().gridReference);
 		var len = currentGrid.getVisibleColumns().length;
 		var columns = currentGrid.getVisibleColumns();
 		// To remove the text from filter
@@ -408,6 +414,6 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			}
 		}
 		// To remove the all filters
-		currentGrid.clearFilters(true);
+		currentGrid.clearFilters(true);*/
 	}
 });

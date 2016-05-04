@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CostGroup',
@@ -47,17 +48,26 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 			text : 'Cost Group',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'costGroup'
+			dataIndex : 'costGroup',
+			filterField:{
+				xtype:'textfield'
+			}
 		}, {
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField:{
+				xtype:'textfield'
+			}
 		}, {
 			text : 'Acct Type',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'accountType'
+			dataIndex : 'accountType',
+			filterField:{
+				xtype:'textfield'
+			}
 		}, {
 			text : 'Update User',
 			minWidth : 130,
