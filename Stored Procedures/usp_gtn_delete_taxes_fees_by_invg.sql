@@ -41,7 +41,7 @@ AS
                  AND sheet.is_deleted = 0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
-     CREATE INDEX IX_#tmp_timecard_eor_tax_ps_eor_tax_id ON #tmp_timecard_billing(ps_eor_tax_id);
+     CREATE INDEX IX_#tmp_timecard_eor_tax_ps_eor_tax_id ON #tmp_timecard_eor_tax(ps_eor_tax_id);
 
       --Drop the billing taxes and fees
       UPDATE Capspay.Tc_Timecard_Billing_Fee
