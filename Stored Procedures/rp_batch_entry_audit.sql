@@ -1638,7 +1638,7 @@ SELECT     tch.timecard_header_id,
                         WHERE     Proj.client_id = Cli1.client_id
                         ORDER     BY
                          concat(',', COALESCE(Inv_cli1.am_customer_num, Cli1.am_customer_num))
-                        FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_customer_num,
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_customer_num,
                  REPLACE(STUFF((SELECT DISTINCT
                                        concat(',', proj_cont_type.contract_type)
                                 FROM   Capspay.Cl_Project proj1
@@ -1647,7 +1647,7 @@ SELECT     tch.timecard_header_id,
                                 WHERE  Pb.project_id = Proj1.project_id
                                 ORDER  BY
                                  concat(',', proj_cont_type.contract_type)
-                                FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS client_type,
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS client_type,
                  CASE
                    WHEN @P_Aggregate_By = 'CPJN' THEN
                      REPLACE((STUFF((SELECT     DISTINCT
@@ -1659,7 +1659,7 @@ SELECT     tch.timecard_header_id,
                                      WHERE      Keys1.client_prod_job_num_id = Keys.client_prod_job_num_id
                                      ORDER      BY
                                       concat(',', Proj1.proj_name)
-                                     FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                                     FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
                    ELSE
                      REPLACE((STUFF((SELECT DISTINCT
                                             concat(',', Proj1.proj_name)
@@ -1667,7 +1667,7 @@ SELECT     tch.timecard_header_id,
                                      WHERE  Pb.project_id = Proj1.project_id
                                      ORDER  BY
                                       concat(',', Proj1.proj_name)
-                                     FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
+                                     FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')), '&amp;', '&')
                  END AS Proj_name,
                  STUFF((SELECT DISTINCT
                                concat(',', Proj1.job_number)
@@ -1675,21 +1675,21 @@ SELECT     tch.timecard_header_id,
                         WHERE  Pb.project_id = Proj1.project_id
                         ORDER  BY
                          concat(',', Proj1.job_number)
-                        FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Job_number,
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Job_number,
                  REPLACE(STUFF((SELECT DISTINCT
                                        concat(',', Proj1.[description])
                                 FROM   Capspay.Cl_Project proj1
                                 WHERE  Pb.project_id = Proj1.project_id
                                 ORDER  BY
                                  concat(',', Proj1.[description])
-                                FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS Description,
+                                FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, ''), '&amp;', '&') AS Description,
                  STUFF((SELECT DISTINCT
                                concat(',', Proj1.am_job_num)
                         FROM   Capspay.Cl_Project proj1
                         WHERE  Pb.project_id = Proj1.project_id
                         ORDER  BY
                          concat(',', Proj1.am_job_num)
-                        FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_job_num,
+                        FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS Am_job_num,
                  CASE
                    WHEN @P_Aggregate_By = 'Timecard'
                          OR @P_Aggregate_By = 'Batch'
@@ -1701,7 +1701,7 @@ SELECT     tch.timecard_header_id,
                                    AND Batch1.is_deleted = 0
                             ORDER  BY
                              concat(',', Batch1.batch_id)
-                            FOR Xml Path( '' ), Type).Value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')
+                            FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '')
                    ELSE
                      ''
                  END AS Batches,
