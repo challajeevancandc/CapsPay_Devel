@@ -24,6 +24,7 @@ import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
+import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.BillingTax;
@@ -275,6 +276,18 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public List<GtnOhioJeddDto> getJeddInfo() {
 		logger.info("GtnCalculationDaoImpl -> getJeddInfo");
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getJeddInfo");
+	}
+	
+	@Override
+	public List<GtnTaxTypeDto> getBillingTaxList() {
+		logger.info("GtnCalculationDaoImpl -> getBillingTaxList");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getBillingTaxList");
+	}
+	
+	@Override
+	public List<GtnTaxTypeDto> getEorTaxList() {
+		logger.info("GtnCalculationDaoImpl -> getEorTaxList");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorTaxList");
 	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {

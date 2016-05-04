@@ -36,6 +36,7 @@ import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
+import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.gtn.InvoiceMessage;
@@ -616,7 +617,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		Map<String, BigDecimal> eorSutaRates = new HashMap<String, BigDecimal>();
 		if (eorSutaRateList != null && !eorSutaRateList.isEmpty()) {
 			for (GtnSutaRateDto eorSutaRateDto : eorSutaRateList) {
-				eorSutaRates.put(eorSutaRateDto.getStateCode(), eorSutaRateDto.getRate());
+				eorSutaRates.put(eorSutaRateDto.getStateNum(), eorSutaRateDto.getRate());
 			}
 		}
 		return eorSutaRates;
@@ -628,12 +629,36 @@ import com.symmetry.ste.FederalFilingStatus;
 		
 		List<GtnSutaRateDto> billingSutaRateList = gtnCalculationDao.getBillingStateUnemploymentList(eorId, clientId, invoiceGroupId, effectiveDate);
 		Map<String, BigDecimal> billingSutaRates = new HashMap<String, BigDecimal>();
-		if (billingSutaRateList != null && billingSutaRateList.isEmpty()) {
+		if (billingSutaRateList != null && !billingSutaRateList.isEmpty()) {
 			for (GtnSutaRateDto billingSutaRate : billingSutaRateList) {
-				billingSutaRates.put(billingSutaRate.getStateCode(), billingSutaRate.getRate());
+				billingSutaRates.put(billingSutaRate.getStateNum(), billingSutaRate.getRate());
 			}
 		}
 		return billingSutaRates;
+	}
+	
+	@Override
+	public Map<String, String> getBillingTaxes() {
+		Map<String, String> billingTaxes = new HashMap<String, String>();
+		
+		List<GtnTaxTypeDto> taxList = gtnCalculationDao.getBillingTaxList();
+		
+		for (GtnTaxTypeDto tax : taxList) {
+			billingTaxes.put(tax.getTaxType(), tax.getDescription());
+		}
+		
+		return billingTaxes;
+	}
+	
+	@Override
+	public Map<String, String> getEorTaxes() {
+		Map<String, String> eorTaxes = new HashMap<String, String>();
+		List<GtnTaxTypeDto> taxList = gtnCalculationDao.getEorTaxList();
+		
+		for (GtnTaxTypeDto tax : taxList) {
+			eorTaxes.put(tax.getTaxType(), tax.getDescription());
+		}
+		return eorTaxes;
 	}
 }
 

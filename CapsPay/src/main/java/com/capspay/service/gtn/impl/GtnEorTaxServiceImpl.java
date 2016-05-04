@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,10 +88,18 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 			
 			GtnGrossData gtnData = null;
 			
+			// Load EOR Tax list
+			Map<String, String> eorTaxList = gtnCalculationService.getEorTaxes();
+			
+			//Set State Unemployment info
+			Map<String, BigDecimal> eorSutaRates = gtnCalculationService.getEorStateUnemploymentRates(eorId, invoiceGroupId, payDate);
+			
 			while (grossRow != null) {
 				
 				logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
 				gtnData = new GtnGrossData();
+			
+				gtnData.setApplicableTaxList(eorTaxList);
 				
 				grossRow.setEorId(eorId);
 				gtnData.setFcrList(eorFcrList);
@@ -202,6 +211,8 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 					gtnData.setFutaSubjectWages(BigDecimal.ZERO);
 					gtnData.setAdditionalSutaWages(BigDecimal.ZERO);
 					
+					gtnData.setSutaRates(eorSutaRates);
+					
 					boolean isAlreadyTaken = false;
 				
 					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
@@ -252,9 +263,6 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 		            			
 		            			//Load Gross for Employee
 		            			addWages(gtnData, grossRow, jeddId);
-		            			
-		            			//Set State Unemployment info
-		            			gtnData.setSutaRates(gtnCalculationService.getEorStateUnemploymentRates(eorId, invoiceGroupId, gtnData.getEffectiveDate()));
 		            			
 		            			
 							} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
@@ -348,11 +356,18 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 						tax.setCountry(eorTax.getTaxId().substring(12, 14));
 					}
 					
+					
+					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
+						tax.setTaxRate(eorTax.getTaxPercentage());
+					} else {
+						tax.setTaxRate(getTaxRateIfAny(gtnData, eorTax.getTaxId(), eorTax.getTaxPayType()));
+					}
 					tax.setUpdateCount(0);
 					tax.setDeleted(0);
 					tax.setUpdateUser(gtnData.getUpdateUser());
 					tax.setUpdateDatetime(DateUtil.getFullDate());
 					tax.setCreateDatetime(DateUtil.getFullDate());
+					tax.setIsPending(0);
 					
 					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
 						tax.setTaxRate(eorTax.getTaxPercentage());
@@ -370,32 +385,28 @@ public class GtnEorTaxServiceImpl implements GtnEorTaxService {
 	}
 	
 
-	private BigDecimal getTaxRateIfAny(GtnGrossData gtnData) {
+	private BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {
 		
-		BigDecimal taxRate = BigDecimal.ZERO;
+		BigDecimal taxRate = null;
 		
-		if (gtnData.getTaxType().endsWith("-000-0000-ER_FUTA-000")) {
-			
+		if (taxId.endsWith("-000-0000-ER_FUTA-000")) {
 			taxRate = gtnData.getFutaRate().multiply(new BigDecimal("100"));
-			
-		} else if (gtnData.getTaxType().endsWith("-000-0000-ER_FUTA-SUP")) {
-			
+		} else if (taxId.endsWith("-000-0000-ER_FUTA-SUP")) {
 			taxRate = symmetryTaxCalculationService.getFcrRate(gtnData, gtnData.getTaxType().substring(0, 2)).multiply(new BigDecimal("100"));
-			
-		} else if (gtnData.getTaxType().endsWith("-000-0000-ER_SUTA-000")) {
-			
+		} else if (taxId.endsWith("-000-0000-ER_SUTA-000")) {
 			taxRate = symmetryTaxCalculationService.getSutaRate(gtnData, gtnData.getTaxType().substring(0, 2));
-		} else if ((gtnData.getTaxType().endsWith("-000-0000-FIT-000") || gtnData.getTaxType().endsWith("-000-0000-SIT-000")) &&  gtnData.getPayType().equals("SUPPLEMENTAL")) {
+		} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) &&  payType.equals("SUPPLEMENTAL")) {
+
+			// TODO: Get SUPPLEMENTAL rate
+			/*BigDecimal rate = BigDecimal.ZERO;
 			
-			BigDecimal rate = new BigDecimal("-1.00");
-			
-			if (gtnData.getSupplementalRateStateCode().equals(gtnData.getTaxType().substring(0, 2))) {
+			if (gtnData.getSupplementalRateStateCode().equals(taxId.substring(0, 2))) {
 				rate = gtnData.getSupplementalRate();
 			}
 			
 			if (rate.compareTo(BigDecimal.ZERO) >= 0) {
 				taxRate = rate.multiply(new BigDecimal("100"));
-			}
+			}*/
 		}
 		return taxRate;
 	}

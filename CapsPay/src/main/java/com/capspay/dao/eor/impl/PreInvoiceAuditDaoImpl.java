@@ -253,6 +253,33 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		
 		sessionTemplate.update("preInvoiceAuditSqlMap.updateTaxIdsByInvoiceGroup", params);
 	}
+	
+	@Override
+	public PostGtnDto runSplitBillingByInvGroup(PostGtnDto postGtnDto) {
+		logger.info("PreInvoiceAuditDaoImpl -> runSplitBillingByInvGroup");
+		try {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("invoiceGroupId", postGtnDto.getInvoiceGroupId());
+			params.put("updateUser", postGtnDto.getUpdateUser());
+			params.put("isRecalcBilling", 0);
+			params.put("returnCode", null);
+			params.put("errorMessage", "");
+
+			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runSplitBillingByInvGroup", params);
+
+			postGtnDto.setProcedureReturnCode(Integer.parseInt(params.get("returnCode").toString()));
+			if (params.get("errorMessage") != null) {
+				postGtnDto.setErrorMessage(params.get("errorMessage").toString());	
+			} else {
+				postGtnDto.setErrorMessage("");
+			}
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+		}
+		return postGtnDto;
+	}
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
