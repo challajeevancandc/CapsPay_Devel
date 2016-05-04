@@ -1891,9 +1891,8 @@ AS
             ig.invoice_group_id,
             tch.timecard_header_id
 
-          --
+         
           -- Check Workers Comp for each Employee's WC Code / State 
-          --
           INSERT INTO #tmp_invalid_timecards
                       (invoice_group_id,
                        batch_id,
@@ -2006,7 +2005,7 @@ AS
           LEFT OUTER JOIN Capspay.Ax_Work_Comp_Mapping wcmap ON st.state_code = wcmap.state
                                                                 AND wcdef.ax_work_comp_def_id = wcmap.ax_work_comp_def_id
                                                                 AND wcmap.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cf_Wc_Code wccode ON wcmap.am_wcomp_code = wccode.wc_code
+          LEFT OUTER JOIN Capspay.Cf_Wc_Code wccode ON wcmap.Wc_Code_Id = wccode.Wc_Code_Id
                                                        AND wccode.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cf_Wc_Group wcg ON COALESCE(proj.wc_group_id, cl.wc_group_id) = wcg.wc_group_id
                                                      AND (etype.employee_type != 'CORP'
@@ -2030,7 +2029,7 @@ AS
                                     AND paddr.country != 'US'
                                     AND COALESCE(w4fed.is_specify_sui_state, 0) = 0
                                     AND st.state_code IS NULL))
-
+							 
           -- Check Cost Code values 
           CREATE TABLE #tbl_cc
             (

@@ -1,6 +1,6 @@
 DROP PROCEDURE [CapsPay].[usp_gtn_delete_1_time_deductions]
 GO
-CREATE PROCEDURE [CapsPay].[usp_gtn_delete_1_time_deductions] @p_Invoice_Group_Id VARCHAR(255),
+CREATE PROCEDURE [CapsPay].[usp_gtn_delete_1_time_deductions] @p_Invoice_Group_Id BIGINT,
                                                              @p_User_id          INT
 AS
   BEGIN
