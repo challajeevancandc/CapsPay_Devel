@@ -379,7 +379,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				// Insert Billable Deductions
 				if (deductionDto.getIsBillableDeduction() == 1 && deductionDto.getIsNotTaken() == 0 && deductionDto.getIsZeroNet() == 0) {
 					
-					this.saveBillableDeductions(deductionDto);
+					this.saveBillableDeductions(timecardDeduction);
 				}
 			}
 			
@@ -428,7 +428,8 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				// Insert Billable Deductions
 				if (deductionDto.getIsBillableDeduction() == 1 && deductionDto.getIsNotTaken() == 0 && deductionDto.getIsZeroNet() == 0) {
 					
-					this.saveBillableDeductions(deductionDto);
+					
+					this.saveBillableDeductions(timecardDeduction);
 				}
 			}
 			
@@ -437,23 +438,23 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		}
 	}
 
-	private void saveBillableDeductions(DeductionDto deductionDto) {
+	private void saveBillableDeductions(TimecardDeduction timecardDeduction) {
 		
 		BillingDeduction billingDeduction = new BillingDeduction();
 		
-		BeanUtils.copyProperties(deductionDto, billingDeduction);
+		BeanUtils.copyProperties(timecardDeduction, billingDeduction);
 		billingDeduction.setContractUnionScheduleOccupationId(null);
-		billingDeduction.setAmount(deductionDto.getCalculatedDeductionAmount().multiply(new BigDecimal("-1"))); // check it may be Amount
-		billingDeduction.setAmountBilledOn(deductionDto.getCalculatedDeductionAmount().multiply(new BigDecimal("-1")));
+		billingDeduction.setAmount(timecardDeduction.getAmount().multiply(new BigDecimal("-1"))); // check it may be Amount
+		billingDeduction.setAmountBilledOn(timecardDeduction.getAmountCalculatedOn().multiply(new BigDecimal("-1")));
 		billingDeduction.setDeleted(0);
 		billingDeduction.setUpdateCount(0);
 		billingDeduction.setUpdateDatetime(new Date());
 		billingDeduction.setCreateDatetime(new Date());
 		billingDeduction.setIsFlat(0);
 		billingDeduction.setCountry("US");
-		if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
+		if (timecardDeduction.getCalculateBy().equalsIgnoreCase("P")) {
 			billingDeduction.setCalculateBy("%");
-		} else if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
+		} else if (timecardDeduction.getCalculateBy().equalsIgnoreCase("F")) {
 			billingDeduction.setCalculateBy("FLAT");
 		} else {
 			billingDeduction.setCalculateBy("?");

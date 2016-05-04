@@ -230,8 +230,7 @@ public class DeductionDto implements Serializable {
 		return calculatedDeductionAmount;
 	}
 
-	public void setCalculatedDeductionAmount(
-			BigDecimal calculatedDeductionAmount) {
+	public void setCalculatedDeductionAmount(BigDecimal calculatedDeductionAmount) {
 		this.calculatedDeductionAmount = calculatedDeductionAmount;
 	}
 

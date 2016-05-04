@@ -143,7 +143,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		batchInfo = createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
 		Long invoiceGroupId = batchInfo.getInvoiceGroupId();
-				
+		
 		final String payDate = DateUtil.getCurrentDate();
 		createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 		
@@ -154,7 +154,19 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setPayDate(payDate);
 		
 		result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
+		
+		if (invoiceGroupId > 0) {
+			// Update PayCards By InvoiceGroupId
+			updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);
+		}
+		
 		return result;
+	}
+	
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	void updateTimecardsWithPaySheetId(Long invoiceGroupId, Integer updateUser) {
+		// Update PayCards By InvoiceGroupId
+		preInvoiceAuditDao.updateTimecardsWithPaySheetByInvoiceGroup(invoiceGroupId, updateUser);
 	}
 	
 	@Override

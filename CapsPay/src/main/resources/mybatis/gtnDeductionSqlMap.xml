@@ -17,23 +17,27 @@
 	</select>
 	
 	<select id="getSumOfDeductionForCurrentPeriod" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
-	 		 EXEC CapsPay.usp_gtn_get_sum_deduction_current_period_list #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{workPeriod}, #{payDate}
+	 	EXEC CapsPay.usp_gtn_get_sum_deduction_current_period_list #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{workPeriod}, #{payDate}
 	</select>
 	
 	<select id="getSumOfDeductionMTD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
-	 		 EXEC CapsPay.usp_gtn_get_sum_deduction_mtd_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{payDate}
+	 	EXEC CapsPay.usp_gtn_get_sum_deduction_mtd_list #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{payDate}
 	</select>
 	
 	<select id="getSumOf401KDeductionYTD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
-	 		 EXEC CapsPay.usp_gtn_get_sum_401k_deduction_ytd_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{symmetryTaxId}, #{payDate}, #{deductionTypeId}
+	 	EXEC CapsPay.usp_gtn_get_sum_401k_deduction_ytd_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{symmetryTaxId}, #{payDate}, #{deductionTypeId}
 	</select>
 	
 	<select id="getSumOfDeductionYTD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
-	 		 EXEC CapsPay.usp_gtn_get_sum_deduction_ytd_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{payDate}, #{deductionTypeId}
+	 	EXEC CapsPay.usp_gtn_get_sum_deduction_ytd_list #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{payDate}, #{deductionTypeId}
 	</select>
 	
 	<select id="getSumOfDeductionLTD" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
-	 		 EXEC CapsPay.usp_gtn_get_sum_deduction_ltd_list #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{payDate}
+	 	EXEC CapsPay.usp_gtn_get_sum_deduction_ltd_list #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{payDate}
 	</select>
+	
+	<update id="deleteTimecardDeductionsByInvoiceGroup" parameterType="java.util.Map">
+		EXEC CapsPay.usp_gtn_delete_1_time_deductions #{invoiceGroupId}, #{updateUser};
+	</update>
   
 </mapper>
