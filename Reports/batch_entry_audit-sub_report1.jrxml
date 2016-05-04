@@ -79,7 +79,7 @@
 		<defaultValueExpression><![CDATA[new Long(8)]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_transaction_audit_fees(
+		<![CDATA[EXEC capspay.rp_transaction_audit_fees
 $P{pClient_from},
 $P{pClient_to},
 $P{pProject_from},
@@ -99,7 +99,7 @@ $P{pInvoiceDate_to},
 $P{pAggregateBy},
 $P{peor},
 $P{pUserId}
-);]]>
+;]]>
 	</queryString>
 	<field name="category" class="java.lang.String"/>
 	<field name="category_order" class="java.lang.Integer"/>
