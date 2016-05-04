@@ -510,7 +510,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 					}
 				}
-				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId());
+				timecardHeaderDto = this.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
 				if (timecardHeaderDto != null) {
 					BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 				}
@@ -524,13 +524,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public TimecardHeaderDto getHourTimecardHeaderDetail(Long timecardHeaderId) throws Exception {
+	public TimecardHeaderDto getHourTimecardHeaderDetail(Long timecardHeaderId, boolean isOverride) throws Exception {
 		logger.info("HourTimecardServiceImpl -> getHourTimecardHeaderDetail");
 		try {
 			TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 			timecardHeaderDto = this.hourTimecardDao.getTimecardHeaderDetail(timecardHeaderId);
 			List<HourTimecardGrossDto> grossList = new ArrayList<HourTimecardGrossDto>();
-			grossList = hourTimecardDao.getHourTimecardHeaderDetail(timecardHeaderId);
+			if (isOverride) {
+				grossList = hourTimecardDao.getHourTimecardHeaderOverrideDetail(timecardHeaderId);
+			} else {
+				grossList = hourTimecardDao.getHourTimecardHeaderDetail(timecardHeaderId);
+			}
 			
 			if (timecardHeaderDto != null && grossList != null) {
 				timecardHeaderDto.setHourTimecardGrossList(grossList);

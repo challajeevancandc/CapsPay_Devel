@@ -43,7 +43,26 @@ public class HourTimecardController extends ErrorHandlingController {
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
-			timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(timecardHeaderId);
+			timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(timecardHeaderId, false);
+			if (timecardHeaderDto != null) {
+				// Re-Calculate Deductions  
+				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
+				this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			}
+			return timecardHeaderDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderOverrideDetail", method = RequestMethod.GET)
+	public @ResponseBody
+	TimecardHeaderDto getHourTimecardHeaderOverrideDetail(@RequestParam Long timecardHeaderId) throws Exception {
+		logger.info("HourTimecardController -> getHourTimecardHeaderOverrideDetail");
+		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		try {
+			timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(timecardHeaderId, true);
 			if (timecardHeaderDto != null) {
 				// Re-Calculate Deductions  
 				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);

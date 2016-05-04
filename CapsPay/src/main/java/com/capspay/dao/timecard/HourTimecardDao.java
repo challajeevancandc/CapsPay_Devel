@@ -42,6 +42,8 @@ public interface HourTimecardDao {
 	public TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross);
 	
 	public List<HourTimecardGrossDto> getHourTimecardHeaderDetail(Long timecardHeaderId);
+	
+	public List<HourTimecardGrossDto> getHourTimecardHeaderOverrideDetail(Long timecardHeaderId);
 
 	public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee);
 	

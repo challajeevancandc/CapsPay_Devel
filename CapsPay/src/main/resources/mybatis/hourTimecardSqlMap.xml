@@ -464,6 +464,10 @@
 			EXEC CapsPay.usp_get_hour_card_data #{timecardHeaderId}
      </select>
      
+     <select id="getHourTimecardHeaderOverrideDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.HourTimecardGrossDto">
+			EXEC CapsPay.usp_get_override_to_hour_card_data #{timecardHeaderId}
+     </select>     
+     
      <select id="getExistingTimecardDetails" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardDayDto">
      
 			SELECT  TOP 1 
