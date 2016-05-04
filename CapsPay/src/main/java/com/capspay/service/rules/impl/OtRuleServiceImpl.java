@@ -20,6 +20,7 @@ import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.OtRuleDto;
 import com.capspay.dto.rules.OtRuleHeaderDetailDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.model.rules.OtRule;
 import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.rules.OtRuleHeaderDetail;
@@ -125,6 +126,14 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (otRuleHeaderDto != null) {
 				List<OtRuleHeaderDetailDto> otRuleHeaderDetailDtoList = new ArrayList<OtRuleHeaderDetailDto>();
 				otRuleHeaderDetailDtoList = this.otRuleDao.getOtHeaderDetails(otRuleHeaderDto.getOtRuleHeaderId());
+				
+				if (otRuleHeaderDetailDtoList != null && !otRuleHeaderDetailDtoList.isEmpty()) {
+					for (OtRuleHeaderDetailDto otRuleHeaderDetailDto : otRuleHeaderDetailDtoList) {
+						List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList = otRuleDao.getOtDetailMultipliers(otRuleHeaderDetailDto.getOtRuleDetailId());
+						otRuleHeaderDetailDto.setOtRuleMultiplierDetailList(otRuleMultiplierDetailList);
+					}
+					
+				}
 				otRuleHeaderDto.setOtRuleHeaderDetailDtoList(otRuleHeaderDetailDtoList);
 			}
 			return otRuleHeaderDto;

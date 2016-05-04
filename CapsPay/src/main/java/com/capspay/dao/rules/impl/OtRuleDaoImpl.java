@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.rules.OtRuleDao;
 import com.capspay.dto.rules.OtRuleHeaderDetailDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.model.rules.OtRule;
 import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.rules.OtRuleHeaderDetail;
@@ -65,6 +66,12 @@ public class OtRuleDaoImpl implements OtRuleDao {
 	public List<OtRuleHeaderDetailDto> getOtHeaderDetails(final Integer otRuleHeaderId) {
 		logger.info("OTRulesDaoImpl -> getOtHeaderDetailsList");
 		return sessionTemplate.selectList("otRuleHeaderDetailSqlMap.getOtRuleHeaderDetails", otRuleHeaderId);
+	}
+	
+	@Override
+	public List<OtRuleMultiplierDetailDto> getOtDetailMultipliers(final Integer otRuleDetailId) {
+		logger.info("OTRulesDaoImpl -> getOtDetailMultipliers");
+		return sessionTemplate.selectList("otRuleHeaderDetailSqlMap.getOtDetailMultipliers", otRuleDetailId);
 	}
 
 	@Override
