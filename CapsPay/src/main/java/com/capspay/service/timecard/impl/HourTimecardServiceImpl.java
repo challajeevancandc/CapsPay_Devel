@@ -121,7 +121,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("HourTimecardServiceImpl -> saveOrUpdateHourTimecard");
 		
 //		HourTimecardDto hourTimecardParamDto = new HourTimecardDto();
-		Integer timecardTypeId = hourTimecardDto.getTimecardTypeId();
+		if (hourTimecardDto.getTimecardTypeId() == null) {
+			hourTimecardDto.setTimecardTypeId(5); // Hour card
+		}
+		int timecardTypeId = hourTimecardDto.getTimecardTypeId();
 		TimecardHeader timecardHeader = new TimecardHeader();
 		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 		TimecardDayDto timecardDayDto = new TimecardDayDto();
