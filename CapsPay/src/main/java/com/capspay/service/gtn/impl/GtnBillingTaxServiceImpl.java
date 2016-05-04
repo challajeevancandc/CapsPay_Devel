@@ -18,12 +18,12 @@ import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
+import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnBillingTaxService;
 import com.capspay.service.gtn.GtnCalculationService;
-import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
@@ -31,7 +31,7 @@ import com.capspay.utils.GtnConstants;
 
 @Transactional
 @Service(value = "gtnBillingTaxService")
-public class GtnBillingTaxServiceImpl implements GtnBillingTaxService {
+public class GtnBillingTaxServiceImpl extends GtnServiceHelper implements GtnBillingTaxService {
 	
 private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServiceImpl.class);
 	
@@ -43,9 +43,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
-	
-	@Autowired
-	GtnEorTaxService gtnEorTaxService;
 	
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
@@ -84,6 +81,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				//Set State Unemployment info
 				Map<String, BigDecimal> billingSutaRates = gtnCalculationService.getBillingStateUnemploymentRates(eorId, grossRow.getClientId(), invoiceGroupId, payDate);
 				
+				// Load EOR non symmetry taxes
+				List<GtnNonSymmetryTaxDataDto> billingNonSymmetryTaxList = gtnCalculationDao.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.BILLING);
+				
 				GtnGrossData gtnData = null;
 				while (grossRow != null) {
 					
@@ -92,6 +92,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					
 					gtnData.setApplicableTaxList(billingTaxList);
 					gtnData.setSutaRates(billingSutaRates);
+					gtnData.setNonSymmetryTaxes(billingNonSymmetryTaxList);
 					
 					gtnData.setFcrList(billingFcrList);
 					gtnData.setNumberOfInvoicesInInvoiceGroup(numberOfInvoicesInInvoiceGroup);
@@ -161,7 +162,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 										&& !gtnData.getResLocationCode().equals(GtnConstants.DEFAULT_LOC_CODE) && !gtnData.getResState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
 									int jeddId = 0;
 									//Load Gross for Employee
-									gtnEorTaxService.addWages(gtnData, grossRow, jeddId);
+									addWages(gtnData, grossRow, jeddId);
 								} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
 									invoiceMessage.setSeverity(ApplicationConstants.ERROR);
 									invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
@@ -175,8 +176,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								}
 								
 								// CalculateNonsymmetry Taxes
-								gtnEorTaxService.calculateNonSymmetryTaxes(gtnData);
-								gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
+								calculateNonSymmetryTaxes(gtnData);
+								// gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
 								
 								// Insert into Tc_Timecard_Billing_Tax
 								saveBillingTax(gtnData);
@@ -274,7 +275,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 										&& !gtnData.getResState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
 									int jeddId = 0;
 									
-									gtnEorTaxService.addWages(gtnData, grossRow, jeddId);
+									addWages(gtnData, grossRow, jeddId);
 			            			
 								} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
 									invoiceMessage.setSeverity(ApplicationConstants.ERROR);
@@ -302,7 +303,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 //						STE.setPayrollRunParameters(workEndDate, null, period);
 							
 							// update state and federal wages
-							gtnEorTaxService.updateFederalandStateWages(gtnData);
+							updateFederalandStateWages(gtnData);
 							
 							isAlreadyTaken = true;
 							// START STE Process
@@ -390,9 +391,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		if (taxId.endsWith("-000-0000-ER_FUTA-000")) {
 			taxRate = gtnData.getFutaRate().multiply(new BigDecimal("100"));
 		} else if (taxId.endsWith("-000-0000-ER_FUTA-SUP")) {
-			taxRate = symmetryTaxCalculationService.getFcrRate(gtnData, gtnData.getTaxType().substring(0, 2)).multiply(new BigDecimal("100"));
+			taxRate = getFcrRate(gtnData, gtnData.getTaxType().substring(0, 2)).multiply(new BigDecimal("100"));
 		} else if (taxId.endsWith("-000-0000-ER_SUTA-000")) {
-			taxRate = symmetryTaxCalculationService.getSutaRate(gtnData, gtnData.getTaxType().substring(0, 2));
+			taxRate = getSutaRate(gtnData, gtnData.getTaxType().substring(0, 2));
 		} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) &&  payType.equals("SUPPLEMENTAL")) {
 
 			// TODO: Get SUPPLEMENTAL rate

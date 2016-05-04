@@ -292,7 +292,7 @@ public class GtnGrossData implements Serializable {
 
 	// TreeMap<String, MinorTrustFundData> minorTrustFunds;
 
-	private TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes;
+	private List<GtnNonSymmetryTaxDataDto> nonSymmetryTaxes;
 	
 	// For calculated 
 	private List<GtnCalculatedTaxData> calculatedTaxList = new ArrayList<GtnCalculatedTaxData>();
@@ -1979,11 +1979,11 @@ public class GtnGrossData implements Serializable {
 		this.stateNonResCertificate = stateNonResCertificate;
 	}
 
-	public TreeMap<String, NonSymmetryTaxDto> getNonSymmetryTaxes() {
+	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxes() {
 		return nonSymmetryTaxes;
 	}
 
-	public void setNonSymmetryTaxes(TreeMap<String, NonSymmetryTaxDto> nonSymmetryTaxes) {
+	public void setNonSymmetryTaxes(List<GtnNonSymmetryTaxDataDto> nonSymmetryTaxes) {
 		this.nonSymmetryTaxes = nonSymmetryTaxes;
 	}
 
