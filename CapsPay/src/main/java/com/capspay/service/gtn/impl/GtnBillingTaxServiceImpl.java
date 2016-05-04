@@ -345,26 +345,26 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
 		
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
-			for (GtnCalculatedTaxData eorTax : eorTaxList) {
-				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
+			for (GtnCalculatedTaxData billingTax : eorTaxList) {
+				if (billingTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || billingTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
 					BillingTax tax = new BillingTax();
 					
-					tax.setTimecardHeaderId(eorTax.getTimecardHeaderId());
-					tax.setAmount(eorTax.getTaxAmount());
-					tax.setTaxableAmount(eorTax.getTaxGrossWages());
-					tax.setAmountBilledOn(eorTax.getTaxSubjectWages());
+					tax.setTimecardHeaderId(billingTax.getTimecardHeaderId());
+					tax.setAmount(billingTax.getTaxAmount());
+					tax.setTaxableAmount(billingTax.getTaxGrossWages());
+					tax.setAmountBilledOn(billingTax.getTaxSubjectWages());
 					
-					if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
+					if (billingTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
 						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
 					} else {
-						tax.setTaxType(eorTax.getTaxId());
+						tax.setTaxType(billingTax.getTaxId());
 					}
 					
-					if (!eorTax.getTaxId().startsWith("99-000-0000-")) {
+					if (!billingTax.getTaxId().startsWith("99-000-0000-")) {
 						tax.setCountry(GtnConstants.CNTRY_US);
 					} else {
 						//Picks up Country Code from Tax Id
-						tax.setCountry(eorTax.getTaxId().substring(12, 14));
+						tax.setCountry(billingTax.getTaxId().substring(12, 14));
 					}
 					
 					tax.setUpdateCount(0);
@@ -373,12 +373,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					tax.setUpdateDatetime(DateUtil.getFullDate());
 					tax.setCreateDatetime(DateUtil.getFullDate());
 					
-					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
-						tax.setTaxRate(eorTax.getTaxPercentage());
+					if (billingTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
+						tax.setTaxRate(billingTax.getTaxPercentage());
 					} else {
-						tax.setTaxRate(getTaxRateIfAny(gtnData, eorTax.getTaxId(), eorTax.getTaxPayType()));
+						tax.setTaxRate(getTaxRateIfAny(gtnData, billingTax.getTaxId(), billingTax.getTaxPayType()));
 					}
-					//tax.setState(getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
+					
+					tax.setState(getStateByCode(billingTax.getTaxGeoCode().substring(0, 2)));
+					
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
 				}
 			}
