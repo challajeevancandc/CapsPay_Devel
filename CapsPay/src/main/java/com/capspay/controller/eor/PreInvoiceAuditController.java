@@ -69,8 +69,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
 		
-		preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
-		invoiceGroupDto.setInvoiceGroupStatus("PROCESSED");
+		invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 		return invoiceGroupDto;
 	}
 	
@@ -79,16 +78,14 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	@ResponseBody
 	public PreInvoiceAuditDto performPreInvoice(Long batchId, Integer updateUser) throws Exception {
 		preInvoiceAuditService.updateTimecardGrossDefaults(batchId); 
-		preInvoiceAuditService.performGtnProcess(batchId, updateUser);
-		return null;
+		return preInvoiceAuditService.performGtnProcess(batchId, updateUser);
 	}
 	
 	@RequestMapping(value = "/preInvoiceAuditController/performConsolidateGtnProcess", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
+	PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
 		logger.info("PreInvoiceAuditController -> performConsolidateGtnProcess");
-		preInvoiceAuditService.performConsolidateGtnProcess(batchIds, invoiceDate, isOneInvoicePerBatch, updateUser);
-		return batchIds;
+		return preInvoiceAuditService.performConsolidateGtnProcess(batchIds, invoiceDate, isOneInvoicePerBatch, updateUser);
 	}
 	
 

@@ -1,9 +1,7 @@
 package com.capspay.service.eor.impl;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -139,7 +137,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	
 	@Override
-	public void performGtnProcess(Long batchId, Integer updateUser) throws Exception {
+	public PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updateUser) throws Exception {
 		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
 		GtnBatchInfoDto batchInfo = gtnCalculationService.getBatchInfo(batchId);
 		
@@ -149,13 +147,18 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		final String payDate = DateUtil.getCurrentDate();
 		createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 		
-		runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0);
+		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
+		result.setInvoiceGroupId(invoiceGroupId);
+		result.setClientId(batchInfo.getClientId());
+		result.setEorId(batchInfo.getEorId());
+		result.setPayDate(payDate);
 		
-		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Processed");
+		result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
+		return result;
 	}
 	
 	@Override
-	public void performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
+	public PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
 		List<Long> batchIdList = new ArrayList<Long>();
 		
 		if (StringUtils.isBlank(invoiceDate)) {
@@ -171,9 +174,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		createPaySheetsByInvoiceGroup(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate);
 				
-		runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0);
-
-		updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, "Processed");
+		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
+		result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());
+		result.setClientId(batchInfo.getClientId());
+		result.setEorId(batchInfo.getEorId());
+		result.setPayDate(invoiceDate);
+		
+		result.setStatus(runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0));
+		
+		return result;
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
@@ -214,16 +223,23 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	
 	@Override
-	public void performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
+	public PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
 		if (StringUtils.isNotBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
 		}
+		
+		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
+		
+		result.setInvoiceGroupId(invoiceGroupId);
+		result.setClientId(clientId);
+		result.setEorId(eorId);
+		result.setPayDate(payDate);
 		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running");
-		runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
-		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Processed");
+		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
+		return result;
 	}
 	
-	private void runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception {
+	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
 		try {
 
 			logger.info("Starting GTN process for invoice group " + invoiceGroupId);
@@ -298,12 +314,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			logger.info("-------------------------------------------------------");
 			
 			// TODO: Generate reports
+			updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Processed");
+			return "Processed";
 		} catch (Exception e) {
 			e.printStackTrace();
 			updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Errored");
-			throw e;
 		}
-		
+		return "Errored";
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
