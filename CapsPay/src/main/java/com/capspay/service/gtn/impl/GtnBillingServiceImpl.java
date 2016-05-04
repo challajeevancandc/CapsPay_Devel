@@ -13,6 +13,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.AdjustBillingDao;
@@ -71,6 +72,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	
 	InvoiceMessage invoiceMessage = new InvoiceMessage();
 	
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("GtnBillingServiceImpl -> processFeeOnGross");
 		try {
@@ -558,6 +560,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	//==========================================================================================
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("GtnBillingServiceImpl -> processFeeOnFringes");
 		logger.info("======================================================");
@@ -850,6 +853,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("GtnBillingServiceImpl -> processFeeOnTaxes");
 		
@@ -1139,6 +1143,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("GtnBillingServiceImpl -> processBatchLevelFee");
 		
@@ -1279,6 +1284,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("GtnBillingServiceImpl -> processFeesOnWComp");
 		
@@ -1620,6 +1626,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public Integer deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception {
 		logger.info("GtnBillingServiceImpl -> deleteFeesTaxesByInvg");
 		return this.gtnBillingDao.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);

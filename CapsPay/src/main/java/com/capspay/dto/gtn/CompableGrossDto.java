@@ -190,8 +190,7 @@ public class CompableGrossDto implements Serializable {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(
-			Integer clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 

@@ -31,13 +31,6 @@ public class WorkersCompensationBillingDaoImpl implements WorkersCompensationBil
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 	
-	public List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId) {
-		logger.info("WorkersCompensationBillingDaoImpl -> getCompableGrossList");
-		List<CompableGrossDto> compableGrossList = new ArrayList<CompableGrossDto>();
-		compableGrossList = sessionTemplate.selectList("wcMappingSqlMap.getCompableGrossList", invoiceGroupId);
-		return compableGrossList;
-	}
-	
 	public List<GtnBillingFeeDto> getBillingWorkersCompensationYTDList(Long invoiceGroupId, Integer eorEmployeeId, Integer eorId, Integer payYear, String payDate) {
 		logger.info("WorkersCompensationBillingDaoImpl -> getBillingWorkersCompensationYTDList");
 		List<GtnBillingFeeDto> workCompensationList = new ArrayList<GtnBillingFeeDto>();
@@ -54,6 +47,7 @@ public class WorkersCompensationBillingDaoImpl implements WorkersCompensationBil
 	public Boolean saveBillingWorkersCompensation(BillingWorkersComp billingWorkersComp) {
 		Boolean result = true;
 		entityManager.merge(billingWorkersComp);
+		entityManager.flush();
 		return result;
 	}
 	public Boolean saveEorTax(EorTax eorTax) {

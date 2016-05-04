@@ -86,7 +86,9 @@ public class GtnBillingDaoImpl implements GtnBillingDao {
 
 	@Override
 	public BatchBillingFee saveOrUpdateBatchLevelBillingFee(BatchBillingFee batchBilling) {
-		return entityManager.merge(batchBilling);
+		batchBilling =  entityManager.merge(batchBilling);
+		entityManager.flush();
+		return batchBilling;
 	}
 
 	@Override

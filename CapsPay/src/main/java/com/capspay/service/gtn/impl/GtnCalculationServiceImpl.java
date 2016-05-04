@@ -29,6 +29,7 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
+import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
@@ -671,5 +672,12 @@ import com.symmetry.ste.FederalFilingStatus;
 		} 
 		return gtnCalculationDao.getBillingNonSymmetryTaxList(invoiceGroupId, payDate);
 	}
+	
+	@Override
+	public List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId) {
+		logger.info("GtnCalculationServiceImpl -> getCompableGrossList");
+		return gtnCalculationDao.getCompableGrossList(invoiceGroupId);
+	}
+	
 }
 

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
+import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnFcrData;
@@ -290,6 +291,14 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public List<GtnTaxTypeDto> getEorTaxList() {
 		logger.info("GtnCalculationDaoImpl -> getEorTaxList");
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorTaxList");
+	}
+	
+	@Override
+	public List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId) {
+		logger.info("WorkersCompensationBillingDaoImpl -> getCompableGrossList");
+		List<CompableGrossDto> compableGrossList = new ArrayList<CompableGrossDto>();
+		compableGrossList = sessionTemplate.selectList("wcMappingSqlMap.getCompableGrossList", invoiceGroupId);
+		return compableGrossList;
 	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {

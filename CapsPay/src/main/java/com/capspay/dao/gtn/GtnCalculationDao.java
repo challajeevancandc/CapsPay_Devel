@@ -3,6 +3,7 @@ package com.capspay.dao.gtn;
 import java.util.List;
 
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
+import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnFcrData;
@@ -72,5 +73,7 @@ public interface GtnCalculationDao {
 	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate);
 
 	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate);
+
+	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
 	
 }
