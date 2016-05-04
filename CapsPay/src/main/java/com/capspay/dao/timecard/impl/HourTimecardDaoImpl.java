@@ -102,6 +102,12 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		logger.info("HourTimecardDaoImpl -> getHourTimecardHeaderDetail");
 		return sessionTemplate.selectList("hourTimecardSqlMap.getHourTimecardHeaderDetail", timecardHeaderId);
 	}
+	
+	@Override
+	public List<HourTimecardGrossDto> getHourTimecardHeaderOverrideDetail(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> getHourTimecardHeaderOverrideDetail");
+		return sessionTemplate.selectList("hourTimecardSqlMap.getHourTimecardHeaderOverrideDetail", timecardHeaderId);
+	}
 
 	@Override
 	public ProjectEmployee saveOrUpdateProjectEmployee(ProjectEmployee projectEmployee) {
