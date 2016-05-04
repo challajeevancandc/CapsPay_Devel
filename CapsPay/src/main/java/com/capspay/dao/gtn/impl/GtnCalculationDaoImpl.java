@@ -30,7 +30,6 @@ import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
-import com.capspay.utils.GtnConstants;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {

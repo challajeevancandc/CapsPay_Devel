@@ -15,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.WorkersCompensationBillingDao;
-import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnBillingFeeDto;
 import com.capspay.model.eor.BillingWorkersComp;
 import com.capspay.model.eor.EorTax;
