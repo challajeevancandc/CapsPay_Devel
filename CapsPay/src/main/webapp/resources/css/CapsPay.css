@@ -667,12 +667,12 @@ input[role=combobox] + div.saki-gms-clear {
   right: 0; }
 
 /* line 99, ../../sass/src/grid/MultiSearch.scss */
-.saki-gms-hasvalue:hover .saki-gms-clear {
+/* .saki-gms-hasvalue:hover .saki-gms-clear {
   visibility: visible;
   -webkit-transition: all 150ms linear;
   -moz-transition: all 150ms linear;
   -o-transition: all 150ms linear;
-  opacity: 1; }
+  opacity: 1; } */
 
 /* line 107, ../../sass/src/grid/MultiSearch.scss */
 .saki-gms-filtered {

@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.security.User',
@@ -83,61 +84,85 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 		{
 			text : 'User Id',
 			minWidth : 100,
-			dataIndex : 'userId'
+			dataIndex : 'userId',
+			filterField:{
+				xtype:'textfield'
+			}
 		}, {
 			text : 'Last Name',
 			minWidth : 150,
-			dataIndex : 'lastName'
+			dataIndex : 'lastName',
+			filterField:{
+				xtype:'textfield'
+			}
 		},
 		 {
 			text : 'First Name',
 			minWidth : 150,
-			dataIndex : 'firstName'
+			dataIndex : 'firstName',
+			filterField:{
+				xtype:'textfield'
+			}
 		},
 		{
 			text : 'Email',
 			minWidth : 150,
-			dataIndex : 'email'
+			dataIndex : 'email',
+			filterField:{
+				xtype:'textfield'
+			}
 		}, {
 			text : 'Client',
 			minWidth : 150,
 			flex:1,
-			dataIndex : 'clientName'
+			dataIndex : 'clientName',
+			filterField:{
+				xtype:'textfield'
+			}
 		},
 		 {
 			text : 'Project',
 			minWidth : 150,
 			flex:1,
-			dataIndex : 'projectName'
+			dataIndex : 'projectName',
+			filterField:{
+				xtype:'textfield'
+			}
 		},
 		{
 			text : 'OfficeId',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'officeId'
+			dataIndex : 'officeId',
+			filterField:true
 		}, {
 			text : 'ClientId',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'clientId'
+			dataIndex : 'clientId',
+			filterField:true
 		},
 		 {
 			text : 'Is Active',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'isActive'
+			dataIndex : 'isActive',
+			filterField:true
 		},
 		 {
 			text : 'Is Client Coordinator',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'isClientCoordinator'
+			dataIndex : 'isClientCoordinator',
+			filterField:true,
+			filterField:true
 		},
 		 {
 			text : 'Enforce Password',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'isEnforcePasswordExpiry'
+			dataIndex : 'isEnforcePasswordExpiry',
+			filterField:true
 		},
 		{
 			text : 'Update Count',
