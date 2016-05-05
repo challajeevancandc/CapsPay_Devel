@@ -6,6 +6,7 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_wcomp_list] @P_Invoice_Group_Id
 AS
   BEGIN
       SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
@@ -94,8 +95,8 @@ AS
                           SUM(iif(Cl_fee.is_default = 1, Fee_type.not_before_client_total_gross, Cl_fee.not_before_client_total_gross)) AS notBeforeClientTotalGross,
                           SUM(iif(Cl_fee.is_default = 1, Fee_type.not_before_client_payroll_weeks, Cl_fee.not_before_client_payroll_weeks)) AS notBeforeClientPayrollWeeks,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
-                                  AND COALESCE(Pb_fee.min_invoice_amt, -1) >= 0, Pb_fee.min_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.min_invoice_amt, Cl_fee.min_invoice_amt))) AS minimumInvoiceAmount
-                          ,
+                                  AND COALESCE(Pb_fee.min_invoice_amt, -1) >= 0, Pb_fee.min_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.min_invoice_amt, Cl_fee.min_invoice_amt))) AS
+                          minimumInvoiceAmount,
                           SUM(iif(COALESCE(Pb_fee.is_default, -1) = 0
                                   AND COALESCE(Pb_fee.cap_total_invoice_amt, -1) >= 0, Pb_fee.cap_total_invoice_amt, iif(Cl_fee.is_default = 1, Fee_type.cap_total_invoice_amt,
                           Cl_fee.cap_total_invoice_amt))) AS
