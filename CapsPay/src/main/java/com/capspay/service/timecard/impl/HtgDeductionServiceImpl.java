@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.AdjustBillingDao;
@@ -44,6 +45,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 	BigDecimal decimalValue = new BigDecimal(0.00);
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void calculateHtgDeductions(HourTimecardDto hourTimecardDto) {
 		logger.info("HtgDeductionServiceImpl -> calculateHtgDeductions");
 		
@@ -333,6 +335,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public GtnDeductionDto saveOrUpdateTimecardDeductions(PaycardDataDto paycardDataDto, DeductionDto deductionDto) {
 		logger.info("HtgDeductionServiceImpl -> saveOrUpdateTimecardDeductions");
 		

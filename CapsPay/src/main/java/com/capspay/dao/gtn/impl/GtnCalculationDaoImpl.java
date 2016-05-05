@@ -175,9 +175,8 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	@Override
 	public void saveOrUpdateEorTaxes(EorTax eorTax) {
 		logger.info("GtnCalculationDaoImpl -> saveOrUpdateEorTaxes");
-		entityManager.merge(eorTax);
+		entityManager.persist(eorTax);
 		entityManager.flush();
-		entityManager.clear();
 	}
 
 	@Override
@@ -259,9 +258,8 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	@Override
 	public void saveOrUpdateBillingTaxes(BillingTax billingTax) {
 		logger.info("GtnCalculationDaoImpl -> saveOrUpdateBillingTaxes");
-		entityManager.merge(billingTax);
+		entityManager.persist(billingTax);
 		entityManager.flush();
-		entityManager.clear();
 	}
 	
 	@Override

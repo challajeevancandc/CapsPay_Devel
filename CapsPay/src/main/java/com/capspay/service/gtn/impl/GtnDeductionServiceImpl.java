@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnDeductionDao;
@@ -44,6 +45,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 	InvoiceMessageDao invoiceMessageDao;
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate) {
 		
 		logger.info("GtnDeductionServiceImpl -> calculateGtnDeductions");
@@ -59,9 +61,6 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		List<GtnDeductionDto> gtnSavedDeduction = new ArrayList<GtnDeductionDto>();
 		 
 		GtnDeductionDto gtnDeduction = new GtnDeductionDto();
-
-		// Delete BillingDeduction
-		this.gtnDeductionDao.deleteBillingFeesForBillableDeduction(invoiceGroupId);
 
 		List<HtgDeductionDto> gtnDeductionList = this.gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate);
 

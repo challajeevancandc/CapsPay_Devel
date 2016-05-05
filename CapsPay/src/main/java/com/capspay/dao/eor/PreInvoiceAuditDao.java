@@ -50,7 +50,7 @@ public interface PreInvoiceAuditDao {
 
 	void updateTaxIdsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
 	
-	void updateTimecardsWithPaySheetByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
+	void updateTimecardsWithPaySheetByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception;
 
 	void deleteInvoiceMessage(Long invoiceGroupId);
 }

@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
@@ -43,10 +42,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
 	
-	@Autowired
-	InvoiceMessageDao invoiceMessageDao;
-	
-	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
@@ -57,7 +52,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		int firstWorkPeriod = 0;
 		
 		// Load FCR
-		List<GtnFcrData> eorFcrList = gtnCalculationDao.getEorFcrList(payDate);
+		List<GtnFcrData> eorFcrList = gtnCalculationService.getEorFcrList(payDate);
 		
 		// Calculate & Load MTF
 		
@@ -300,7 +295,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	private int getJeddInfo(String workGeoCode) {
 		
 		int jeddId = 0;
-		List<GtnOhioJeddDto> jeddInfoList = gtnCalculationDao.getJeddInfo();
+		List<GtnOhioJeddDto> jeddInfoList = gtnCalculationService.getJeddInfo();
 		if (jeddInfoList != null && !jeddInfoList.isEmpty()) {
 			for (GtnOhioJeddDto ohioJeddDto : jeddInfoList) {
 				if (ohioJeddDto.getGeoCodeOhioJedd().equals(workGeoCode)) {
