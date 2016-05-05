@@ -1,5 +1,6 @@
 package com.capspay.service.timecard;
 
+import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.PaycardDataDto;
@@ -10,6 +11,6 @@ public interface HtgDeductionService {
 	
 	void calculateDeductions(DeductionDto deductionDto, PaycardDataDto paycardDataDto);
 	
-	void saveOrUpdateTimecardDeductions(PaycardDataDto paycardDataDto, DeductionDto deductionDto);
+	GtnDeductionDto saveOrUpdateTimecardDeductions(PaycardDataDto paycardDataDto, DeductionDto deductionDto);
 	
 }

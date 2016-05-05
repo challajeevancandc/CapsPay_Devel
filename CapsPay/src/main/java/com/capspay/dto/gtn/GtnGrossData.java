@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import com.capspay.dto.timecard.DeductionDto;
-import com.capspay.dto.timecard.HtgDeductionDto;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.FederalFilingStatus;
@@ -304,7 +303,7 @@ public class GtnGrossData implements Serializable {
 
 	private Map<String, String> applicableTaxList = new HashMap<String, String>();
 	
-	private Map<Long, List<HtgDeductionDto>> deductionList =  new HashMap<Long, List<HtgDeductionDto>>();
+	private Map<Integer, List<GtnDeductionDto>> deductionList =  new HashMap<Integer, List<GtnDeductionDto>>();
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -2038,11 +2037,11 @@ public class GtnGrossData implements Serializable {
 		this.applicableTaxList = applicableTaxList;
 	}
 
-	public Map<Long, List<HtgDeductionDto>> getDeductionList() {
+	public Map<Integer, List<GtnDeductionDto>> getDeductionList() {
 		return deductionList;
 	}
 
-	public void setDeductionList(Map<Long, List<HtgDeductionDto>> deductionList) {
+	public void setDeductionList(Map<Integer, List<GtnDeductionDto>> deductionList) {
 		this.deductionList = deductionList;
 	}
 }

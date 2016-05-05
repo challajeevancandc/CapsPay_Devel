@@ -2,7 +2,9 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 
 import org.slf4j.Logger;
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnDeductionDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
@@ -41,7 +44,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 	InvoiceMessageDao invoiceMessageDao;
 
 	@Override
-	public void calculateGtnDeductions(Long invoiceGroupId, String payDate) {
+	public Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate) {
 		
 		logger.info("GtnDeductionServiceImpl -> calculateGtnDeductions");
 
@@ -51,6 +54,11 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		paycardDataDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
 		paycardDataDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
+		
+		Map<Integer, List<GtnDeductionDto>> gtnDeductions = new HashMap<Integer, List<GtnDeductionDto>>();
+		List<GtnDeductionDto> gtnSavedDeduction = new ArrayList<GtnDeductionDto>();
+		 
+		GtnDeductionDto gtnDeduction = new GtnDeductionDto();
 
 		// Delete BillingDeduction
 		this.gtnDeductionDao.deleteBillingFeesForBillableDeduction(invoiceGroupId);
@@ -264,7 +272,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 										deductionDto.setCalculatedDeductionAmount(new BigDecimal("0.00"));
 									} else {
 										// get MTD sum deduction amount
-										htgCurrentPeriodDeductionDto = this.gtnDeductionDao.getSumOfDeductionMTD(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(),deductionDto.getContractUnionDeductionId(),deductionDto.getPayDate());
+										htgCurrentPeriodDeductionDto = this.gtnDeductionDao.getSumOfDeductionMtd(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(),deductionDto.getContractUnionDeductionId(),deductionDto.getPayDate());
 
 										if (htgCurrentPeriodDeductionDto != null) {
 											periodDeduction = periodDeduction.add(htgCurrentPeriodDeductionDto.getDeductionAmount());
@@ -317,9 +325,9 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 									} else {
 										if ((deductionDto.getDeductionType() != null) && ((deductionDto.getDeductionType().equals(BenefitType._401K)) || (deductionDto.getDeductionType().equals(BenefitType._Roth401K)))) {
 											// For 401 k
-											htgCurrentPeriodDeductionDto = this.gtnDeductionDao.getSumOf401KDeductionYTD( deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getSymmetryTaxId(), deductionDto.getPayDate(), deductionDto.getDeductionTypeId());
+											htgCurrentPeriodDeductionDto = this.gtnDeductionDao.getSumOf401KDeductionYtd( deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getSymmetryTaxId(), deductionDto.getPayDate(), deductionDto.getDeductionTypeId());
 										} else {
-											htgCurrentPeriodDeductionDto = this.gtnDeductionDao.getSumOfDeductionYTD( deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(), deductionDto.getPayDate(), deductionDto.getDeductionTypeId());
+											htgCurrentPeriodDeductionDto = this.gtnDeductionDao.getSumOfDeductionYtd( deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(), deductionDto.getPayDate(), deductionDto.getDeductionTypeId(), deductionDto.getContractUnionDeductionId());
 										}
 										if (htgCurrentPeriodDeductionDto != null) {
 											periodDeduction = periodDeduction.add(htgCurrentPeriodDeductionDto.getDeductionAmount());
@@ -365,7 +373,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 									if (periodDeduction.compareTo(deductionDto.getCapLifetimeAmount()) >= 0) {
 										deductionDto.setCalculatedDeductionAmount(new BigDecimal("0.00"));
 									} else {
-										htgCurrentPeriodDeductionDto = this.gtnDeductionDao.getSumOfDeductionYTD(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(), deductionDto.getPayDate(), deductionDto.getDeductionTypeId());
+										htgCurrentPeriodDeductionDto = this.gtnDeductionDao.getSumOfDeductionYtd(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(), deductionDto.getPayDate(), deductionDto.getDeductionTypeId(), deductionDto.getContractUnionDeductionId());
 										if (htgCurrentPeriodDeductionDto != null) {
 											periodDeduction = periodDeduction.add(htgCurrentPeriodDeductionDto.getDeductionAmount());
 
@@ -419,11 +427,13 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 				}
 				if (previousEorEmployeeId > 0 || gtnDeductionDto.getEorEmployeeId() != previousEorEmployeeId) {
 					paycardDataDto.setGTN(true);
-					this.htgDeductionService.saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
-				}
+					gtnDeduction = this.htgDeductionService.saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
+				} 
+				gtnSavedDeduction.add(gtnDeduction);
+				gtnDeductions.put(gtnDeductionDto.getEorEmployeeId(), gtnSavedDeduction);
 			}
-
 		}
+		return gtnDeductions;
 	}
 	
 	@Override

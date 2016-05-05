@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -17,6 +18,7 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -275,6 +277,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Delete old invoice messages
 			deleteInvoiceMessage(invoiceGroupId);
 			
+			// Update timecards By InvoiceGroupId
+			updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);
+			
 			logger.info("Starting GTN process for invoice group " + invoiceGroupId);
 			// Run  Pre GTN validation
 			logger.info("pre-gtn stored procedure is started for invoice group " + invoiceGroupId);
@@ -290,7 +295,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			deductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 			
 			// Calculate new deductions
-			deductionService.calculateGtnDeductions(invoiceGroupId, payDate);  
+			deductionService.calculateGtnDeductions(invoiceGroupId, payDate);  // returns Map<Integer, List<GtnDeductionDto>>
 			
 			// Delete Fees, EOR/Billing Taxes, Workers Comp 
 			gtnBillingService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
@@ -345,8 +350,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			logger.info("Completed GTN process for invoice group " + invoiceGroupId);
 			logger.info("-------------------------------------------------------");
 			
-			// Update timecards By InvoiceGroupId
-			updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);
+			/*// Update timecards By InvoiceGroupId
+			updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);*/
 						
 			// TODO: Generate reports
 			
