@@ -6,6 +6,7 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
+import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnGrossYtdData;
@@ -188,6 +190,45 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		
 		return calcualtedTaxes;
+	}
+	
+	private void loadPreTaxDeductions(STEPayrollCalculator ste, GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
+		List<GtnDeductionDto> preTaxDeductionList = new ArrayList<GtnDeductionDto>();
+		
+		for (GtnDeductionDto deductionDto : preTaxDeductionList) {
+			if (deductionDto.getIsNotTaken() == 0 && deductionDto.getCalcRate().compareTo(BigDecimal.ZERO) != 0) {
+				
+				if (isAlreadyTaken && "F".equals(deductionDto.getCalcBy())
+						&& deductionDto.getEorEmployeeDeductionId() != null
+						&& !"AP".equals(deductionDto.getPayCycle())) {
+					continue;
+				}
+				
+				// Always calculate dollar amount and enter as Flat, always set Percentage to zero 
+				BigDecimal flat = BigDecimal.ZERO;
+				
+				if ("P".equals(deductionDto.getCalcBy())) {
+					flat = gtnData.getFedWages().multiply(deductionDto.getCalcRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP);							
+				}
+				else {
+					flat = deductionDto.getCalculatedDeduction();							
+				}
+				
+				ste.setV2Benefits(deductionDto.getDescription(), // benefitReferenceCode 
+						deductionDto.getDeductionType(), //  benefitType
+						true, // allowSupplementalElection 
+						false, // prorateUsingStateWages
+						new Money(flat), // Current amount
+						Money.zero(),  // YTD
+						Money.zero(),  // limit
+						Money.zero(), // percent
+						false,  // catchUp
+						Money.zero(), // employerContribution
+						Money.zero(), // employerContributionYTD
+						Money.zero(), // employerContributionPercent
+						Money.zero()); // catchUpOverride
+			}
+		}
 	}
 	
 	@SuppressWarnings("unchecked")
