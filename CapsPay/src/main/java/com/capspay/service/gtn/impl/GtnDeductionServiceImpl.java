@@ -460,7 +460,6 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 							|| ((interval.equals("MTD")) && (deduction.getWorkMonth() == deduction.getWorkMonth())) || ((interval.equals("PERIOD")) && (deduction.getWorkPeriod() == deduction.getWorkPeriod())))) {
 				
 				periodDeduction = periodDeduction.add(deduction.getAmountCalculatedOn());
-
 			}
 			j++;
 
@@ -472,5 +471,4 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		}
 		return periodDeduction;
 	}
-	
 }
