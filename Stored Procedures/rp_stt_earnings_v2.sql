@@ -1,5 +1,3 @@
-IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.ROUTINES WHERE ROUTINE_SCHEMA = 'CapsPay' AND ROUTINE_NAME = 'rp_stt_earnings_v2')
-	DROP PROCEDURE [CapsPay].[rp_stt_earnings_v2];
 
 SET ANSI_NULLS ON
 GO
@@ -45,46 +43,8 @@ CREATE  PROCEDURE [CapsPay].[rp_stt_earnings_v2] @P_eor                    VARCH
                                            @P_workstate_to             VARCHAR(50)
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
--- PRINT 'STARTED EARNINGS'
-      -- --------------------------------------------------------------------------------
-      -- Testing
-  /*
-  CALL rp_stt_earnings_v2(
-  	1,NULL,NULL,NULL,NULL,
-  	NULL, NULL, NULL, NULL,NULL,NULL,
-  	NULL,NULL,NULL,NULL,'SUPPLY & DEMAND, INC.', 'SUPPLY & DEMAND, INC.',
-  	NULL,NULL,'SPORTS AUTHORITY --14007','SPORTS AUTHORITY --14007',NULL,NULL,
-  	NULL,NULL,NULL,NULL,NULL,NULL,
-  	'2014-01-01','2014-03-20',NULL,NULL,NULL,NULL,
-  	NULL,NULL);
-  */
-      -- History:
-      --		5/9/13 - Jack Gaw - Remove field joins that is causing data issues on mutiple batch consolidation
-      --		5/17/13 - Jack Gaw - Add fields is_checks_printed, is_sent_to_accounting
-      --		5/28/13 - Jack Gaw - Issue-- 934; Use coalesce() to joing on idclient_prod_job_num; remove multikey join on cl_client;
-      --		6/10/13 - Jack Gaw - Add field pr_invoice_group.finalized_date (invoice_group_finalized_date)
-      --		8/7/13 - Jack Gaw - Add filter on invoice_date to speed up performance
-      --		8/8/13 - Jack Gaw - Add filter and resultset field check_date using ps_pay_sheet.pay_date
-      --		9/30/13 - Jack Gaw - Issue -- 1763 - COALESCE(cl_client.idcost_group, cl_project.idcost_group) AS idcost_group
-      --		10/30/13 - Jack Gaw - Add field pr_invoice_group.idoffice_invoice in place of pr_invoice_group.idoffice
-      --								and use coalesce(pr_invoice_group.idOffice_Invoice, pa_batch.idOffice_Invoice)
-      --		10/28/13 - Jack Gaw - Remove deleted = 0 for Setup Items.  See email from Manus Dennisson dated 10/26/13
-      --		12/13/13 - Manus - add pr_pay_type.is_session flag
-      --		1/13/14 - Jack Gaw - aa_signatory number include field ideor in join ( aa_signatory.ideor = pr_invoice_group.ideor )
-      --		2/28/2014 - Manus -	do not include work dates on negative pay cards
-      --		3/6/2014 - Manus - add is_negative_adjustment
-      --		3/20/2014 - Manus - change WHERE clauses to improve perf (running for a project)
-      --		4/1/2014 - Manus - use Client and Proj on the batch, not Invoice Group
-      --		4/10/2014 - Manus - fix WHERE clause (perf; add sent-to-am filter)
-      --		5/12/2014 - Manus - ignore Deleted flag on signatory (2530)
-      --		8/11/2014 - Manus - --3254 - performance of CC report when aggregated by Job
-      -- --------------------------------------------------------------------------------
-      -- SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED ;
-      -- SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ ;
-      -- CALL rp_stt_earnings_v2(1,12926,12926,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+	SET NOCOUNT ON;
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
       BEGIN TRY
           INSERT INTO #stt_earnings
@@ -445,15 +405,7 @@ AS
                             OR (@P_batch_from IS NOT NULL
                                 AND @P_batch_from = @P_batch_to)))
       END TRY
-	  /*
-	  select * from information_schema.columns where column_name like '%negative%' and table_name not like 'zzz%';
-	  select * from information_schema.columns where column_name like '%SESSION%' and table_name not like 'zzz%';
-	  select * from information_schema.columns where column_name like 'TIMECARD_HEADER_ADJUSTMENT_ID'
-	  select * from information_schema.columns where column_name like 'TIMECARD_HEADER_ID'
-	  select * from information_schema.columns where column_name like '%FRINGEABLE%'
-	  select * from information_schema.columns where column_name like '%is_corp%'
 
-	  */
       BEGIN CATCH
           SELECT error_number() AS ErrorNumber,
                  error_severity() AS ErrorSeverity,
@@ -463,3 +415,7 @@ AS
                  error_message() AS ErrorMessage;
       END CATCH
   END 
+
+GO
+GRANT EXECUTE ON  [CapsPay].[rp_stt_earnings_v2] TO [db_executor]
+GO
