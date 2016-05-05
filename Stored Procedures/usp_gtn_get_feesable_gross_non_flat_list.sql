@@ -6,6 +6,7 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_gross_non_flat_list] @P_Invoice
 AS
   BEGIN
       SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
