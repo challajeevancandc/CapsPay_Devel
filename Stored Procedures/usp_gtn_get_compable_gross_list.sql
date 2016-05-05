@@ -458,7 +458,7 @@ AS
                                                      INNER JOIN Capspay.Cf_Wc_Code wccode ON wccode.wc_code_id = wcstate2.wc_code_id
                                                                                              AND wccode.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Mapping wcmap2 ON wcstate2.state = wcmap2.state
-                                                                                                       AND wcmap2.wc_code_id = wccode.Wc_Code_Id
+                                                                                                       AND wcmap2.wc_code_id = wccode.wc_code_id
                                                                                                        AND wcmap2.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Def wcdef2 ON wcdef2.ax_work_comp_def_id = wcmap2.ax_work_comp_def_id
                                                                                                    AND wcdef2.is_deleted = 0
