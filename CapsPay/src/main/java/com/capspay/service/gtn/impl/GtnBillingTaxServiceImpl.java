@@ -134,7 +134,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							
 							resetData(gtnData);
-							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod() && (prevTimecardHeaderId == grossRow.getTimecardHeaderId() || gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1)) {
+							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()
+									&& prevPayPeriod == grossRow.getPayPeriod()
+									&& prevWorkPeriod == grossRow.getWorkPeriod()
+									&& (prevTimecardHeaderId == grossRow.getTimecardHeaderId()
+											|| gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1)) {
 								
 								gtnData.setWcCode(grossRow.getWcCode());
 								
@@ -160,14 +164,18 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								} else {
 									grossRow = null;
 								}
-								
-								// CalculateNonsymmetry Taxes
-								calculateNonSymmetryTaxes(gtnData);
-								// gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
-								
-								// Insert into Tc_Timecard_Billing_Tax
-								saveBillingTax(gtnData);
 							}
+							
+							// CalculateNonsymmetry Taxes
+							calculateNonSymmetryTaxes(gtnData);
+							// gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
+							
+							// Insert into Tc_Timecard_Billing_Tax
+							saveBillingTax(gtnData);
+						
+							
+							// TODO:
+							// update MTD, QTD & YTD  
 						}
 					} else {
 						
@@ -266,7 +274,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								workEndDate = gtnData.getPayDate();
 							}
 							
-//						STE.setPayrollRunParameters(workEndDate, null, period);
+							// TODO:
+							// update MTD, QTD & YTD  
 							
 							// update state and federal wages
 							updateFederalandStateWages(gtnData);

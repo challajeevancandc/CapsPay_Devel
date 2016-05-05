@@ -2,7 +2,6 @@ package com.capspay.service.eor.impl;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -18,7 +17,6 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
-import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
