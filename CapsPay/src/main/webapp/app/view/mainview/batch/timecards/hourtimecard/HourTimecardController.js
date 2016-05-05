@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	hourcardHeaderDetail : null,
 	modifiedRecords : [],
 	//isNew : false,
-	isEnableFringes : false,
+	isEnableFringes : true,
 	payTypeInformation : null,
 	timecardHeaderId : null,
 	defaultContractId : null,
@@ -38,20 +38,24 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var record = me.lookupReference('hourcardGrid').getStore();
 		for (var i = 0; i < record.getCount(); i++) {
-			if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && me.isEnableFringes){
+			var isFringe = me.fringeRecord(record.getAt(i).data);
+			if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && isFringe && me.isEnableFringes) {
+				me.lookupReference('hourcardGrid').getView().removeRowCls(i,'bw-TextField bw-TextField-Disabled');
 				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField-Disabled');
-			} else if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && !me.isEnableFringes){
+			} else if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && !isFringe && !me.isEnableFringes) {
+				me.lookupReference('hourcardGrid').getView().removeRowCls(i,'bw-TextField bw-TextField-Disabled');
 				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField-Disabled');
-			} /*else {
+			} else {
 				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField');
-			}*/
-			
-			
-			/*if(record.getData().items[i].get('isFringeable') && me.isEnableFringes){
-				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField-Disabled');
-			} else if(!record.getData().items[i].get('isFringeable') && !me.isEnableFringes){
-				me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField');
-			}*/
+			}
+		}
+	},
+	
+	fringeRecord : function(record) {
+		if ((record.isHoliday == 1) || (record.isVacation == 1)) {
+			return true;
+		} else {
+			return false;
 		}
 	},
 	
@@ -233,6 +237,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                      	if(hourcardDetail.hourTimecardGrossList != null) {
                      		me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
                      		me.setTotals(me.lookupReference('hourcardGrid').getStore());
+                     		me.renderColor();
                            }
                            me.loadDetail(hourcardDetail); 
                            me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId); 
@@ -998,7 +1003,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourcardGross.set('id' , id);
 			hourcardGrossStore.insert(recordIndex, hourcardGross);
 			//select record after update
-			me.lookupReference('hourcardGrid').getSelectionModel().select(recordIndex);
+			me.lookupReference('hourcardGrid').getSelectionModel().select(recordIndex);			
 		}
 		
 		for(var i= 0 ; i < me.modifiedRecords.length; i++) {
@@ -1010,6 +1015,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.setTotals(hourcardGrossStore);
 		me.modifiedRecords.push(hourcardGross);
 		me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
+	},
+	
+	setColor : function(hourcardGross, i) {
+		var isFringe = me.fringeRecord(hourcardGross);
+		if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && isFringe && me.isEnableFringes) {
+			me.lookupReference('hourcardGrid').getView().removeRowCls(i,'bw-TextField bw-TextField-Disabled');
+			me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField-Disabled');
+		} else if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && !isFringe && !me.isEnableFringes) {
+			me.lookupReference('hourcardGrid').getView().removeRowCls(i,'bw-TextField bw-TextField-Disabled');
+			me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField-Disabled');
+		} else {
+			me.lookupReference('hourcardGrid').getView().addRowCls(i,'bw-TextField');
+		}
 	},
 	
 	setTotals : function(hourcardGrossListStore) {
@@ -1530,11 +1548,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		if(me.lookupReference('enablefringeBtn').getText() == 'Enable Fringes') {
 			me.lookupReference('enablefringeBtn').setText('Disable Fringes');
-			me.isEnableFringes = true;
+			me.isEnableFringes = false;
 			me.renderColor();
 		} else {
 			me.lookupReference('enablefringeBtn').setText('Enable Fringes');
-			me.isEnableFringes = false;
+			me.isEnableFringes = true;
 			me.renderColor();
 		}
 	},
@@ -1604,7 +1622,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			payTypeSearchStore.getProxy().setExtraParams({
 				'searchByColumn' : payTypeSearchViewController.lookupReference('payTypeSearchCombo').getValue(),
 				'searchByValue' : payTypeSearchValue,
-				'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 1 : 0))
+				'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
 			});
 			payTypeSearchStore.load(function(records,operation,success) {
 				if(success) {
@@ -1625,10 +1643,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					var payTypeRecord = Ext.decode(operation._response.responseText);
 					if(payTypeRecord[0] != undefined){
 						if(sessionStorage.getItem("tc_forceNoFringeCalculation") == 0){
-							if(me.isEnableFringes && (payTypeRecord[0].isHoliday+payTypeRecord[0].isVacation) == 0 ){
+							if(!(me.isEnableFringes) && (payTypeRecord[0].isHoliday+payTypeRecord[0].isVacation) == 0 ){
 								payTypeRecord[0] = null;
 							}
-							else if(!(me.isEnableFringes) && (payTypeRecord[0].isHoliday+payTypeRecord[0].isVacation)>0){
+							else if(me.isEnableFringes && (payTypeRecord[0].isHoliday+payTypeRecord[0].isVacation)>0){
 								payTypeRecord[0] = null;
 							}
 						}
@@ -1669,7 +1687,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 					} else {
 						var msg = "This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.";
-						if(sessionStorage.getItem("tc_forceNoFringeCalculation") == 0 && me.isEnableFringes) {
+						if(sessionStorage.getItem("tc_forceNoFringeCalculation") == 0 && !me.isEnableFringes) {
 							msg = "This Pay Type is not a valid Employee Fringe. Please enter a valid Employee Fringe Type.";
 						}
 						Helper.showMessage('Information', msg, null, Ext.MessageBox.INFO);
