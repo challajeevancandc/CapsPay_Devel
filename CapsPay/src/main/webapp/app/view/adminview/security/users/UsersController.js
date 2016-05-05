@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		// code to clear filters and store reload
-		me.lookupReference('usersGrid').clearFilters(true);
+		me.lookupReference('usersGrid').getStore().clearFilter();
 		me.lookupReference('usersForm').reset();
 		me.clientRenderer();
 		me.getRoleList(null);
