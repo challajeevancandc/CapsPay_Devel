@@ -155,7 +155,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
 		
-		updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus());
+		updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), 0);
 		
 		return result;
 	}
@@ -191,7 +191,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		result.setStatus(runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0));
 		
-		updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, result.getStatus());
+		updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, result.getStatus(), 0);
 		
 		return result;
 	}
@@ -235,7 +235,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Override
 	public PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
-		if (StringUtils.isNotBlank(payDate)) {
+		if (StringUtils.isBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
 		}
 		
@@ -245,9 +245,27 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setClientId(clientId);
 		result.setEorId(eorId);
 		result.setPayDate(payDate);
-		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running");
+		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 0);
 		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
-		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus());
+		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), 0);
+		return result;
+	}
+	
+	@Override
+	public PreInvoiceAuditDto finalizeInvoiceGroup(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
+		if (StringUtils.isBlank(payDate)) {
+			payDate = DateUtil.getCurrentDate();
+		}
+		
+		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
+		
+		result.setInvoiceGroupId(invoiceGroupId);
+		result.setClientId(clientId);
+		result.setEorId(eorId);
+		result.setPayDate(payDate);
+		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 1);
+		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
+		updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), 1);
 		return result;
 	}
 	
@@ -346,12 +364,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String payDate, String status) throws Exception {
+	public void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String payDate, String status, int isFinalized) throws Exception {
 		InvoiceGroup ig = getEntityById(InvoiceGroup.class, invoiceGroupId);
 		ig.setUpdateCount(ig.getUpdateCount() + 1);
 		ig.setUpdatedBy(updateUser);
 		ig.setStatus(status);
 		ig.setPayDate(payDate);
+		ig.setIsFinalized(isFinalized);
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
 	}
 	
