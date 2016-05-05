@@ -543,7 +543,7 @@ img.logoImg {
 	background: #FFFFFF !important;
 }
 
-.bw-TextField-Disabled {
+.bw-TextField-Disabled .x-grid-cell {
 	text-transform:uppercase; color:blue;
 	opacity:1.0;
 	border-style:none !important;
@@ -551,7 +551,7 @@ img.logoImg {
 	background:none !important;
 }
 
-.bw-TextField {
+.bw-TextField .x-grid-cell {
 	text-transform:uppercase; color:black;
 	opacity:1.0;
 	border-style:none !important;

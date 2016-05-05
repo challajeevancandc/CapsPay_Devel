@@ -908,17 +908,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											store : '{hourTimecardList}'
 										},
 										reference : 'hourcardGrid',
-//										viewConfig : {
-//											// based upon adjustment change the row
-//											// color of grid row
-//											getRowClass : function(record, rowIndex, rowParams, store) {
-//												if(record.get("isEnableFringes")){
-//													return 'bw-TextField-Disabled';
-//												} else if(!record.get("isEnableFringes")){
-//													return 'bw-TextField';
-//												}
-//											}
-//										},
+										/*viewConfig : {
+											// based upon adjustment change the row
+											// color of grid row
+											getRowClass : function(record, rowIndex, rowParams, store) {
+												if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && record.get('payTypeCode').startsWith('FR-') && me.isEnableFringes) {
+													return 'bw-TextField-Disabled';
+												} else if((Helper.getCurrentClientData().isForceNoFringeCalc != 1) && !record.get('payTypeCode').startsWith('FR-') && !me.isEnableFringes) {
+													return 'bw-TextField-Disabled';
+												} else {
+													return 'bw-TextField';
+												}
+											}
+										},*/
 										columns : [
 											{
 											text : 'Work Start Date',

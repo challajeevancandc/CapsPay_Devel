@@ -154,7 +154,6 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'isClientCoordinator',
-			filterField:true,
 			filterField:true
 		},
 		 {
