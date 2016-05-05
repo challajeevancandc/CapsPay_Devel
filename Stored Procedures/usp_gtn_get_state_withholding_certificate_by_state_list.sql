@@ -36,7 +36,7 @@ AS
           INNER JOIN Capspay.Pr_Tax_States tax_states ON w4_state.[state] = tax_states.state_code
           WHERE      eor_emp.eor_employee_id = @P_Eor_Employee_Id
                      AND (w4_state.eor_employee_w4_state_id IS NULL
-                           OR w4_state.eor_employee_w4_state_id = (SELECT TOP(1) w4_state2.eor_employee_w4_state_id
+                           OR w4_state.eor_employee_w4_state_id = (SELECT w4_state2.eor_employee_w4_state_id
                                                                    FROM   Capspay.Eo_Eor_Employee_W4_State w4_state2
                                                                    WHERE  w4_state2.eor_employee_id = eor_emp.eor_employee_id
                                                                           AND w4_state2.[state] = @P_State
@@ -45,7 +45,7 @@ AS
                                                                           AND CAST(w4_state2.effective_date AS DATE) <= @P_Effective_Date
                                                                           AND w4_state2.is_deleted = 0
                                                                    ORDER  BY
-                                                                    w4_state2.effective_date DESC))
+                                                                    w4_state2.effective_date DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY))
 
           SET @V_Parm_Rows = @@ROWCOUNT;
 
@@ -104,13 +104,13 @@ AS
                                                                 AND sym.taxactivationdate <= @P_Effective_Date
                                                                 AND sym.taxterminationdate > @P_Effective_Date
                 WHERE      eor_emp.eor_employee_id = @P_Eor_Employee_Id
-                           AND w4_fed.eor_employee_w4_fed_id = (SELECT TOP(1) w4_fed2.eor_employee_w4_fed_id
+                           AND w4_fed.eor_employee_w4_fed_id = (SELECT w4_fed2.eor_employee_w4_fed_id
                                                                 FROM   Capspay.Eo_Eor_Employee_W4_Fed w4_fed2
                                                                 WHERE  w4_fed2.eor_employee_id = eor_emp.eor_employee_id
                                                                        AND CAST(w4_fed2.effective_date AS DATE) <= @P_Effective_Date
                                                                        AND w4_fed2.is_deleted = 0
                                                                 ORDER  BY
-                                                                 w4_fed2.effective_date DESC)
+                                                                 w4_fed2.effective_date DESC  OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY)
 
                 SET @V_Parm_Rows = @@ROWCOUNT;
 
