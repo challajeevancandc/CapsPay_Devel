@@ -1,0 +1,47 @@
+package com.capspay.service.gtn;
+
+import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.PostGtnDto;
+
+public interface GtnService {
+
+	Object gtnBillingService = null;
+
+	void updateTimecardsWithPaySheetId(Long invoiceGroupId, Integer updateUser) throws Exception;
+
+	void deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception;
+
+	void calculateGtnDeductions(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
+
+	int runPreGtnByInvoiceGroupId(Long invoiceGroupId, Integer updateUser, int isFinalized);
+
+	void calculatedEorTaxes(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
+
+	void calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
+
+	void calculatedWorkersComp(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
+
+	void updateTaxIdsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception;
+
+	PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto) throws Exception;
+
+	void deleteInvoiceMessage(Long invoiceGroupId) throws Exception;
+
+	GtnBatchInfoDto getBatchInfo(Long batchId)throws Exception;
+
+	void createPaySheetsByInvoiceGroup(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
+
+	void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String payDate, String status,
+			int isFinalized) throws Exception;
+
+	void processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+
+	void processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+
+	void processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+
+	void processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+
+	void processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+
+}

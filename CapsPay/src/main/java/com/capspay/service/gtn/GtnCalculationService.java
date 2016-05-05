@@ -6,8 +6,10 @@ import java.util.Map;
 
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
+import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 
 public interface GtnCalculationService {
@@ -51,5 +53,11 @@ public interface GtnCalculationService {
 	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
 
 	void saveInvoiceMessage(Long invoiceGroupId, String messageType, Integer updateUser, String message);
+
+	List<GtnFcrData> getEorFcrList(String payDate);
+
+	List<GtnOhioJeddDto> getJeddInfo();
+
+	List<GtnFcrData> getBillingFcrList(Long invoiceGroupId, String payDate);
 	
 }

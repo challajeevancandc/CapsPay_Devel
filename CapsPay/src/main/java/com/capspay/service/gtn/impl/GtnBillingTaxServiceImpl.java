@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
@@ -41,9 +40,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
-	
-	@Autowired
-	InvoiceMessageDao invoiceMessageDao;
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
@@ -56,9 +52,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 			int prevWorkPeriod = 0;
 			Long prevTimecardHeaderId = 0L;
 			
-			List<GtnFcrData> billingFcrList = gtnCalculationDao.getBillingFcrList(invoiceGroupId, payDate);
+			List<GtnFcrData> billingFcrList = gtnCalculationService.getBillingFcrList(invoiceGroupId, payDate);
 			
-			Integer numberOfInvoicesInInvoiceGroup = gtnCalculationDao.getInvoicesInInvoiceGroup(invoiceGroupId);
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
 			
@@ -88,7 +83,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setNonSymmetryTaxes(billingNonSymmetryTaxList);
 					
 					gtnData.setFcrList(billingFcrList);
-					gtnData.setNumberOfInvoicesInInvoiceGroup(numberOfInvoicesInInvoiceGroup);
 					
 					grossRow.setEorId(eorId);
 					int previousEorEmployeeId = grossRow.getEorEmployeeId();
@@ -140,7 +134,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							
 							resetData(gtnData);
-							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod() && (prevTimecardHeaderId == grossRow.getTimecardHeaderId() || numberOfInvoicesInInvoiceGroup <= 1)) {
+							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod() && (prevTimecardHeaderId == grossRow.getTimecardHeaderId() || gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1)) {
 								
 								gtnData.setWcCode(grossRow.getWcCode());
 								
@@ -213,7 +207,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
 									&& prevWorkPeriod == grossRow.getWorkPeriod() 																//Perform Calculations on a "Period" basis, e.g. Weekly, Monthly, etc. 
 									&& (prevTimecardHeaderId == grossRow.getTimecardHeaderId() 													//Break on TCH if 1 Invoice per Batch
-									|| numberOfInvoicesInInvoiceGroup <= 1) 			
+									|| gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1) 			
 									&& prevPayPeriod == grossRow.getPayPeriod()) {
 								
 								gtnData.setPayPeriod(grossRow.getPayPeriod());

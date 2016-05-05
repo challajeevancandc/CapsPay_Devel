@@ -33,10 +33,12 @@ import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
+import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
@@ -50,7 +52,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
 
-@Transactional(readOnly = true)
+@Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
 @Service class GtnCalculationServiceImpl implements GtnCalculationService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(GtnCalculationServiceImpl.class);
@@ -81,10 +83,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public void loadEmployeeAddress(GtnGrossData gtnData, final Integer eorEmployeeId, final String effectiveDate) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> getEmployeeAddress");
-		
-		
-		InvoiceMessage invoiceMessage = new InvoiceMessage();
+		logger.info("GtnCalculationServiceImpl -> loadEmployeeAddress");
 		
 		String originalPayDate = effectiveDate;
 		
@@ -196,10 +195,6 @@ import com.symmetry.ste.FederalFilingStatus;
 			}
 			
 			if (gtnData.getResStateCode().equals(ApplicationConstants.EMPTY_SPACE) || gtnData.getResState().equals("XX")) {
-				
-				invoiceMessage.setInvoiceGroupId(gtnData.getInvoiceGroupId());
-				invoiceMessage.setSeverity(ApplicationConstants.ERROR);
-				invoiceMessage.setDeleted(0);
 				
 				if (addressDto != null && !addressDto.getCountry().equals("US") && !gtnData.getEmployeeType().equalsIgnoreCase("CORP")) {
 					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Non Corp Employees must have a valid US Address ");
@@ -672,6 +667,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void saveInvoiceMessage(Long invoiceGroupId, String messageType, Integer updateUser, String message) {
+		logger.info("GtnCalculationServiceImpl -> saveInvoiceMessage");
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		invoiceMessage.setInvoiceGroupId(invoiceGroupId);
 		invoiceMessage.setMessageType(messageType);
@@ -681,6 +677,23 @@ import com.symmetry.ste.FederalFilingStatus;
 		invoiceMessage.setSeverity(ApplicationConstants.ERROR);
 		invoiceMessage.setMessage(message);
 		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+	}
+	
+	@Override
+	public List<GtnFcrData> getEorFcrList(String payDate) {
+		logger.info("GtnCalculationServiceImpl -> getEorFcrList");
+		return gtnCalculationDao.getEorFcrList(payDate);
+	}
+	
+	@Override
+	public List<GtnFcrData> getBillingFcrList(Long invoiceGroupId, String payDate) {
+		logger.info("GtnCalculationServiceImpl -> getBillingFcrList");
+		return gtnCalculationDao.getBillingFcrList(invoiceGroupId, payDate);
+	}
+	@Override
+	public List<GtnOhioJeddDto> getJeddInfo() {
+		logger.info("GtnCalculationServiceImpl -> getJeddInfo");
+		return gtnCalculationDao.getJeddInfo();
 	}
 }
 

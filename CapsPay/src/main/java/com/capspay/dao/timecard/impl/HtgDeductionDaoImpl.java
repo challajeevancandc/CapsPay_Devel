@@ -112,7 +112,9 @@ public class HtgDeductionDaoImpl implements HtgDeductionDao {
 	@Override
 	public TimecardDeduction saveOrUpdateTimecardDeduction(TimecardDeduction timecardDeduction) {
 		logger.info("HtgDeductionDaoImpl -> saveOrUpdateTimecardDeduction");
-		return entityManager.merge(timecardDeduction);
+		timecardDeduction = entityManager.merge(timecardDeduction);
+		entityManager.flush();
+		return timecardDeduction;
 	}
 
 	@Override
