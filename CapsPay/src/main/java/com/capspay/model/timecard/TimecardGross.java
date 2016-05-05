@@ -270,6 +270,9 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Expense_Location")
 	private String expenseLocation;
 	
+	@Column(name = "Occupation_Id")
+	private Integer occupationId;
+	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -932,6 +935,14 @@ public class TimecardGross implements Serializable {
 
 	public void setExpenseLocation(String expenseLocation) {
 		this.expenseLocation = expenseLocation;
+	}
+
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
 	}
 	
 }
