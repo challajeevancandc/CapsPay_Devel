@@ -30,8 +30,6 @@ public interface PreInvoiceAuditService {
 	PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch,
 			Integer updateUser) throws Exception;
 
-	GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception;
-
 	PreInvoiceAuditDto finalizeInvoiceGroup(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser,
 			String payDate) throws Exception;
 }

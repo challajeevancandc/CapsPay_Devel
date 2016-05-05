@@ -1,5 +1,7 @@
 package com.capspay.service.gtn;
 
+import java.util.List;
+
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.PostGtnDto;
 
@@ -43,5 +45,10 @@ public interface GtnService {
 	void processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
 
 	void processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+
+	GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception;
+
+	GtnBatchInfoDto createInvoiceGroupForConsolidatedBatches(List<Long> batchIdList, String invoiceDate,
+			Integer isOneInvoicePerBatch, Integer updateUser) throws Exception;
 
 }
