@@ -42,48 +42,6 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      -- --------------------------------------------------------------------------------
-      -- Testing
-      /*
-
-	  btax, bfee, bwc
-
-       rp_stt_billings_v2
-      1, -- ideor                  
-      NULL, -- idinvoice_group_from
-      NULL, -- idinvoice_group_to  
-      NULL, -- idinvoice_from      
-      NULL, -- idinvoice_to        
-      '1000499689', -- invoice_number_from  
-      '1000499689', -- invoice_number_to    
-      NULL, -- idbatch_from             
-      NULL, -- idbatch_to               
-      NULL, -- idoffice_from            
-      NULL, -- idoffice_to              
-      NULL, -- process_center_name_from 
-      NULL, -- process_center_name_to   
-      NULL, -- idclient_from            
-      NULL, -- idclient_to              
-      NULL, -- client_name_from         
-      NULL, -- client_name_to           
-      NULL, -- idproject_from           
-      NULL, -- idproject_to             
-      NULL, -- proj_name_from           
-      NULL, -- proj_name_to             
-      NULL, -- idunionlocal_from        
-      NULL, -- idunionlocal_to          
-      NULL, -- union_id_from            
-      NULL, -- union_id_to              
-      NULL, -- idcontract_from          
-      NULL, -- idcontract_to            
-      NULL, -- contract_name_from       
-      NULL, -- contract_name_to         
-      NULL, -- invoicedate_from         
-      NULL, -- invoicedate_to           
-      NULL, -- checkdate_from           
-      NULL -- checkdate_to             
-      
-      */
       INSERT INTO #stt_billings
                   (idtimecard_billing,
                    idtimecard_header,

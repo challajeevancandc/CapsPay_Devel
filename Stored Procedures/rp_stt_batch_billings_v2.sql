@@ -3,7 +3,6 @@ GO
 SET ANSI_NULLS ON
 GO
 
-
 CREATE  PROCEDURE [CapsPay].[rp_stt_batch_billings_v2] @P_EOR_Id                    VARCHAR(50),
                                                  @P_Invoice_group_id_from     VARCHAR(50),
                                                  @P_Invoice_group_id_to       VARCHAR(50),
