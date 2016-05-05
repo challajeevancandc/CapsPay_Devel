@@ -79,8 +79,8 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 	}
 
 	@Override
-	public HtgCurrentPeriodDeductionDto getSumOfDeductionMTD(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate) {
-		logger.info("GtnDeductionDaoImpl -> getSumOFDeductionMTD");
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionMtd(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate) {
+		logger.info("GtnDeductionDaoImpl -> getSumOfDeductionMtd");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
@@ -89,12 +89,12 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		params.put("contractUnionDeductionId", contractUnionDeductionId);
 		params.put("payDate", payDate);
 		
-		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionMTD", params);
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionMtd", params);
 	}
 
 	@Override
-	public HtgCurrentPeriodDeductionDto getSumOf401KDeductionYTD(Long invoiceGroupId, Integer eorEmployeeId, Integer symmetryTaxId, String payDate, Integer deductionTypeId) {
-		logger.info("GtnDeductionDaoImpl -> getSumOf401KDeductionYTD");
+	public HtgCurrentPeriodDeductionDto getSumOf401KDeductionYtd(Long invoiceGroupId, Integer eorEmployeeId, Integer symmetryTaxId, String payDate, Integer deductionTypeId) {
+		logger.info("GtnDeductionDaoImpl -> getSumOf401KDeductionYtd");
 
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
@@ -103,26 +103,27 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		params.put("payDate", payDate);
 		params.put("deductionTypeId", deductionTypeId);
 		
-		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOf401KDeductionYTD", params);
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOf401KDeductionYtd", params);
 	}
 
 	@Override
-	public HtgCurrentPeriodDeductionDto getSumOfDeductionYTD(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId,  String payDate, Integer deductionTypeId) {
-		logger.info("GtnDeductionDaoImpl -> getSumOfDeductionYTD");
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionYtd(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeDeductionId,  String payDate, Integer deductionTypeId, Integer contractUnionDeductionId) {
+		logger.info("GtnDeductionDaoImpl -> getSumOfDeductionYtd");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+		params.put("contractUnionDeductionId", contractUnionDeductionId);
 		params.put("payDate", payDate);
 		params.put("deductionTypeId", deductionTypeId);
 		
-		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionYTD", params);
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionYtd", params);
 	}
 
 	@Override
-	public HtgCurrentPeriodDeductionDto getSumOfDeductionLTD(Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate) {
-		logger.info("GtnDeductionDaoImpl -> getSumOfDeductionLTD");
+	public HtgCurrentPeriodDeductionDto getSumOfDeductionLtd(Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate) {
+		logger.info("GtnDeductionDaoImpl -> getSumOfDeductionLtd");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("eorEmployeeId", eorEmployeeId);
@@ -130,7 +131,7 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		params.put("contractUnionDeductionId", contractUnionDeductionId);
 		params.put("payDate", payDate);
 		
-		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionLTD", params);
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getSumOfDeductionLtd", params);
 	}
 	
 	@Override

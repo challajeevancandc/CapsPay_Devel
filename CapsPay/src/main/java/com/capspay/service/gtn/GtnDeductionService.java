@@ -1,9 +1,13 @@
 package com.capspay.service.gtn;
 
+import java.util.List;
+import java.util.Map;
 
+import com.capspay.dto.gtn.GtnDeductionDto;
 
 public interface GtnDeductionService {
-	void calculateGtnDeductions(Long invoiceGroupId, String payDate);
+	
+	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate);
 
 	void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
 }

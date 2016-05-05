@@ -8,25 +8,15 @@ public class GtnDeductionDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private Integer deductionTypeId;
-
 	private String description;
-
 	private com.symmetry.ste.BenefitType deductionType;
-
 	private BigDecimal deductionAmount = BigDecimal.ZERO;
-
 	private BigDecimal calcRate = BigDecimal.ZERO;
-
 	private BigDecimal calculatedDeduction = BigDecimal.ZERO;
-
 	private String calcBy;
-
 	private String calcOn;
-
 	private String payCycle;
-	
 	private int isNotTaken;
-
 	private Integer eorEmployeeDeductionId;
 	
 	public Integer getDeductionTypeId() {
