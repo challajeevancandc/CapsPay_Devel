@@ -2,6 +2,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
+
 CREATE PROCEDURE [CapsPay].[rp_stt_fringes_v2] @ideor                    VARCHAR(50),
                                           @idinvoice_group_from     VARCHAR(50),
                                           @idinvoice_group_to       VARCHAR(50),
