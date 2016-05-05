@@ -215,7 +215,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPostGtnByInvoiceGroupId", params);
 			
 			postGtnDto.setProcedureReturnCode(Integer.parseInt(params.get("returnCode").toString()));
-			postGtnDto.setErrorMessage(params.get("errorMessage").toString());
+			postGtnDto.setErrorMessage(params.get("errorMessage") !=  null ? params.get("errorMessage").toString() : null);
 		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());

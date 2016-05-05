@@ -134,7 +134,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				try {
 					BeanUtils.copyProperties(invoiceGroup, invoiceGroupDto);
 					invoiceGroup = invoiceDao.updateInvoiceGroup(invoiceGroup);
-					BeanUtils.copyProperties(invoiceGroupDto, invoiceGroup);
+//					BeanUtils.copyProperties(invoiceGroupDto, invoiceGroup);
 					invoiceGroupMap.put(invoiceGroup.getInvoiceGroupId(), invoiceGroup);
 				} catch (Exception e) {
 					e.printStackTrace();
