@@ -139,6 +139,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		for(var i = 0; i < noOfModifiedTax.length; i++) {
 			modifiedTaxes.push(noOfModifiedTax[i].data);
 			modifiedTaxes[i].changedAmount = noOfModifiedTax[i].previousValues.amount;
+			modifiedTaxes[i].updateDateTime = null;
 		}
 		var invoiceGroupId = me.lookupReference('eorTaxesInvoiceGroup').getValue();
 		
