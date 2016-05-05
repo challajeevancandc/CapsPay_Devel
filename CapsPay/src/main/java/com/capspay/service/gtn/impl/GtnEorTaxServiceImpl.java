@@ -142,33 +142,38 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					
 					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 						prevWorkPeriod = grossRow.getWorkPeriod();
-						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
 							
 							gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
 							gtnData.setWcCode(grossRow.getWcCode());
 							
 							if (grossRow.getRegisteredCorp() == 0) {
-								// Set Unregistered corp
+								//TODO: Set Unregistered corp
 							}
 							
 							//Load Gross for Employee
 							addWages(gtnData, grossRow, 0);
 							
-							updateFederalandStateWages(gtnData);
-							
-							calculateNonSymmetryTaxes(gtnData);
-							
-							/*if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
-								gtnData = null;
-							}*/
-							
-							// Insert into PS_EOR_TAX
-							saveEorTax(gtnData);
-							
-							// TODO: Calculate Garnishments
-						}
+							if (listIteror.hasNext()) {
+								grossRow = listIteror.next();
+							} else {
+								grossRow = null;
+							}
+						}	
+						updateFederalandStateWages(gtnData);
+						
+						calculateNonSymmetryTaxes(gtnData);
+						
+						// Insert into PS_EOR_TAX
+						saveEorTax(gtnData);
+						
+						// TODO: Calculate Garnishments
+						
+						resetData(gtnData);
 					}
+					
+					// TODO:
+					// update MTD, QTD & YTD  
 					
 				} else {
 					// Load Employee Info
@@ -263,6 +268,8 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						} 
 						// Change in Period or Employee or EOD
 						
+						// TODO:
+						// update MTD, QTD & YTD  
 						
 						// Clear employee level fields
 						//STE.clearPayrollCalculations();
