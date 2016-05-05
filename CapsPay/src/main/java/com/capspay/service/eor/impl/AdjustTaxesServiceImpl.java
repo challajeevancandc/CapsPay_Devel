@@ -62,7 +62,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
     @Override
 	public List<EorTaxDto> updateEorTaxes(List<EorTaxDto> eorTaxList) throws Exception {
 		logger.info("AdjustBillingServiceImpl -> updateEorTaxes");
-		Integer updateUser = 6736;
+		Integer updateUser = eorTaxList.get(0).getUpdateUser();
 		BigDecimal deltaAmount = BigDecimal.ZERO;
 		BigDecimal netAmount = BigDecimal.ZERO;
 		BigDecimal deltaRecoup = BigDecimal.ZERO;
