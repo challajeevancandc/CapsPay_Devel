@@ -27,11 +27,11 @@ AS
           CREATE INDEX Ix_#tmp_gross_lines_project_employee_id
             ON #tmp_gross_lines(project_employee_id)
 
-          SELECT          emp.eor_employee_id AS idEorEmployee,
+          SELECT          emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
                           emp_m.last_name + ', ' + emp_m.first_name AS employeeName,
-                          ps.pay_sheet_id AS idPaySheet,
-                          tch.timecard_header_id AS idTimecardHeader,
+                          ps.pay_sheet_id AS paySheetId,
+                          tch.timecard_header_id AS timecardHeaderId,
                           ig.pay_date AS payDate,
                           isnull(tcha.is_void_check, 0) AS isVoidCheck,
                           isnull(tcha.is_negative_adjustment, 0) AS isAdjustment,
@@ -43,11 +43,11 @@ AS
                           0 isAllowSeparatePayCheck,
                           '1' AS rowType,
                           SUM(tcg.pay_amount) AS employeeGross,
-                          0 AS idPsEorTax,
+                          0 AS psEorTaxId,
                           '' AS swtState,
                           0.00 AS employeeTaxes,
                           0.00 AS employeeDeductions,
-                          0 AS zeroNet,
+                          0 AS isZeroNet,
                           0 AS idDeductionType,
                           0 AS isBillableDeduction,
                           '' AS tk1,
@@ -60,11 +60,11 @@ AS
                           '' AS tk8,
                           '' AS tk9,
                           '' AS tk10,
-                          0.00 AS employeeGarnishmentsMTF,
+                          0.00 AS employeeGarnishmentMtf,
                           0.00 AS employeeVoidedNet,
                           iif(tcha.adjustment_type = 'Wrong_Employee', 0, tch.is_reduce_fwt_to_avoid_recoup) AS isReduceFwtToAvoidRecoup,
                           iif(tcha.adjustment_type = 'Wrong_Employee', 0, tch.is_reduce_swt_to_avoid_recoup) AS isReduceSwtToAvoidRecoup,
-                          emp.employee_type_id AS idemployee_type
+                          emp.employee_type_id AS employeeTypeId
           FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                                    AND ps.is_deleted = 0
@@ -103,11 +103,11 @@ AS
             iif(tcha.adjustment_type = 'Wrong_Employee', 0, tch.is_reduce_swt_to_avoid_recoup),
             emp.employee_type_id
           UNION ALL
-          SELECT     0 AS idEorEmployee,
+          SELECT     0 AS eorEmployeeId,
                      0 AS ssn,
                      '' AS employeeName,
-                     ps.pay_sheet_id AS idPaySheet,
-                     0 AS idTimecardHeader,
+                     ps.pay_sheet_id AS paySheetId,
+                     0 AS timecardHeaderId,
                      ig.pay_date AS payDate,
                      0 AS isVoidCheck,
                      0 AS isAdjustment,
@@ -119,11 +119,11 @@ AS
                      0 isAllowSeparatePayCheck,
                      '2' AS rowType,
                      0.00 AS employeeGross,
-                     0 AS idPsEorTax,
+                     0 AS psEorTaxId,
                      '' AS swtState,
                      SUM(eor_tax.amount) AS employeeTaxes,
                      0.00 AS employeeDeductions,
-                     0 AS zeroNet,
+                     0 AS isZeroNet,
                      0 AS idDeductionType,
                      0 AS isBillableDeduction,
                      '' AS tk1,
@@ -136,11 +136,11 @@ AS
                      '' AS tk8,
                      '' AS tk9,
                      '' AS tk10,
-                     0.00 AS employeeGarnishmentsMTF,
+                     0.00 AS employeeGarnishmentMtf,
                      0.00 AS employeeVoidedNet,
                      0 AS isReduceFwtToAvoidRecoup,
                      0 AS isReduceSwtToAvoidRecoup,
-                     emp.employee_type_id AS idemployee_type
+                     emp.employee_type_id AS employeeTypeId
           FROM       Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                               AND ps.is_deleted = 0
@@ -158,11 +158,11 @@ AS
             ig.pay_date,
             emp.employee_type_id
           UNION ALL
-          SELECT     0 AS idEorEmployee,
+          SELECT     0 AS eorEmployeeId,
                      0 AS ssn,
                      '' AS employeeName,
-                     ps.pay_sheet_id AS idPaySheet,
-                     0 AS idTimecardHeader,
+                     ps.pay_sheet_id AS paySheetId,
+                     0 AS timecardHeaderId,
                      ig.pay_date AS payDate,
                      0 AS isVoidCheck,
                      0 AS isAdjustment,
@@ -174,11 +174,11 @@ AS
                      0 isAllowSeparatePayCheck,
                      '3' AS rowType,
                      0.00 AS employeeGross,
-                     0 AS idPsEorTax,
+                     0 AS psEorTaxId,
                      '' AS swtState,
                      0.00 AS employeeTaxes,
                      0.00 AS employeeDeductions,
-                     0 AS zeroNet,
+                     0 AS isZeroNet,
                      0 AS idDeductionType,
                      0 AS isBillableDeduction,
                      '' AS tk1,
@@ -191,11 +191,11 @@ AS
                      '' AS tk8,
                      '' AS tk9,
                      '' AS tk10,
-                     SUM(garn_mtf.amount) AS employeeGarnishmentsMTF,
+                     SUM(garn_mtf.amount) AS employeeGarnishmentMtf,
                      0.00 AS employeeVoidedNet,
                      0 AS isReduceFwtToAvoidRecoup,
                      0 AS isReduceSwtToAvoidRecoup,
-                     emp.employee_type_id AS idemployee_type
+                     emp.employee_type_id AS employeeTypeId
           FROM       Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                               AND ps.is_deleted = 0
@@ -210,11 +210,11 @@ AS
             ig.pay_date,
             emp.employee_type_id
           UNION ALL
-          SELECT     0 AS idEorEmployee,
+          SELECT     0 AS eorEmployeeId,
                      0 AS ssn,
                      '' AS employeeName,
-                     ps.pay_sheet_id AS idPaySheet,
-                     tc_ded.timecard_header_id AS idTimecardHeader,
+                     ps.pay_sheet_id AS paySheetId,
+                     tc_ded.timecard_header_id AS timecardHeaderId,
                      ig.pay_date AS payDate,
                      0 AS isVoidCheck,
                      0 AS isAdjustment,
@@ -226,7 +226,7 @@ AS
                      0 isAllowSeparatePayCheck,
                      '4' AS rowType,
                      0.00 AS employeeGross,
-                     0 AS idPsEorTax,
+                     0 AS psEorTaxId,
                      '' AS swtState,
                      0.00 AS employeeTaxes,
                      SUM(CASE
@@ -235,7 +235,7 @@ AS
                            ELSE
                              0
                          END) AS employeeDeductions,
-                     tc_ded.is_zero_net AS zeroNet,
+                     tc_ded.is_zero_net AS isZeroNet,
                      ded_type.deduction_type_id AS idDeductionType,
                      ded_type.is_billable_deduction AS isBillableDeduction,
                      COALESCE(tc_ded.tk1_val, '') AS tk1,
@@ -248,11 +248,11 @@ AS
                      COALESCE(tc_ded.tk8_val, '') AS tk8,
                      COALESCE(tc_ded.tk9_val, '') AS tk9,
                      COALESCE(tc_ded.tk10_val, '') AS tk10,
-                     0.00 AS employeeGarnishmentsMTF,
+                     0.00 AS employeeGarnishmentMtf,
                      0.00 AS employeeVoidedNet,
                      0 AS isReduceFwtToAvoidRecoup,
                      0 AS isReduceSwtToAvoidRecoup,
-                     emp.employee_type_id AS idemployee_type
+                     emp.employee_type_id AS employeeTypeId
           FROM       Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                               AND ps.is_deleted = 0
@@ -286,11 +286,11 @@ AS
             COALESCE(tc_ded.tk10_val, ''),
             emp.employee_type_id
           UNION ALL
-          SELECT          0 AS idEorEmployee,
+          SELECT          0 AS eorEmployeeId,
                           0 AS ssn,
                           '' AS employeeName,
-                          ps.pay_sheet_id AS idPaySheet,
-                          0 AS idTimecardHeader,
+                          ps.pay_sheet_id AS paySheetId,
+                          0 AS timecardHeaderId,
                           ig.pay_date AS payDate,
                           0 AS isVoidCheck,
                           0 AS isAdjustment,
@@ -302,11 +302,11 @@ AS
                           0 isAllowSeparatePayCheck,
                           '5' AS rowType,
                           0.00 AS employeeGross,
-                          eor_tax.ps_eor_tax_id AS idPsEorTax,
+                          eor_tax.ps_eor_tax_id AS psEorTaxId,
                           '' AS swtState,
                           SUM(eor_tax.amount) AS employeeTaxes,
                           0.00 AS employeeDeductions,
-                          0 AS zeroNet,
+                          0 AS isZeroNet,
                           0 AS idDeductionType,
                           0 AS isBillableDeduction,
                           '' AS tk1,
@@ -319,11 +319,11 @@ AS
                           '' AS tk8,
                           '' AS tk9,
                           '' AS tk10,
-                          0.00 AS employeeGarnishmentsMTF,
+                          0.00 AS employeeGarnishmentMtf,
                           0.00 AS employeeVoidedNet,
                           0 AS isReduceFwtToAvoidRecoup,
                           0 AS isReduceSwtToAvoidRecoup,
-                          emp.employee_type_id AS idemployee_type
+                          emp.employee_type_id AS employeeTypeId
           FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                                    AND ps.is_deleted = 0
@@ -348,11 +348,11 @@ AS
             eor_tax.ps_eor_tax_id,
             emp.employee_type_id
           UNION ALL
-          SELECT          0 AS idEorEmployee,
+          SELECT          0 AS eorEmployeeId,
                           0 AS ssn,
                           '' AS employeeName,
-                          ps.pay_sheet_id AS idPaySheet,
-                          eor_tax.timecard_header_id AS idTimecardHeader,
+                          ps.pay_sheet_id AS paySheetId,
+                          eor_tax.timecard_header_id AS timecardHeaderId,
                           ig.pay_date AS payDate,
                           0 AS isVoidCheck,
                           0 AS isAdjustment,
@@ -364,11 +364,11 @@ AS
                           0 isAllowSeparatePayCheck,
                           '6' AS rowType,
                           0.00 AS employeeGross,
-                          eor_tax.ps_eor_tax_id AS idPsEorTax,
+                          eor_tax.ps_eor_tax_id AS psEorTaxId,
                           eor_tax.state AS swtState,
                           SUM(eor_tax.amount) AS employeeTaxes,
                           0.00 AS employeeDeductions,
-                          0 AS zeroNet,
+                          0 AS isZeroNet,
                           0 AS idDeductionType,
                           0 AS isBillableDeduction,
                           '' AS tk1,
@@ -381,11 +381,11 @@ AS
                           '' AS tk8,
                           '' AS tk9,
                           '' AS tk10,
-                          0.00 AS employeeGarnishmentsMTF,
+                          0.00 AS employeeGarnishmentMtf,
                           0.00 AS employeeVoidedNet,
                           0 AS isReduceFwtToAvoidRecoup,
                           0 AS isReduceSwtToAvoidRecoup,
-                          emp.employee_type_id AS idemployee_type
+                          emp.employee_type_id AS employeeTypeId
           FROM            Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN      Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                                    AND ps.is_deleted = 0
@@ -416,11 +416,11 @@ AS
             eor_tax.[state],
             emp.employee_type_id
           UNION ALL
-          SELECT     ps.eor_employee_id AS idEorEmployee,
+          SELECT     ps.eor_employee_id AS eorEmployeeId,
                      0 ssn,
                      '' AS employeeName,
-                     ps.pay_sheet_id AS idPaySheet,
-                     0 AS idTimecardHeader,
+                     ps.pay_sheet_id AS paySheetId,
+                     0 AS timecardHeaderId,
                      ig.pay_date AS payDate,
                      1 AS isVoidCheck,
                      1 AS isAdjustment,
@@ -432,11 +432,11 @@ AS
                      0 isAllowSeparatePayCheck,
                      '99' AS rowType,
                      0.00 AS employeeGross,
-                     0 AS idPsEorTax,
+                     0 AS psEorTaxId,
                      '' AS swtState,
                      0.00 AS employeeTaxes,
                      0.00 AS employeeDeductions,
-                     0 AS zeroNet,
+                     0 AS isZeroNet,
                      0 AS idDeductionType,
                      0 AS isBillableDeduction,
                      '' AS tk1,
@@ -449,11 +449,11 @@ AS
                      '' AS tk8,
                      '' AS tk9,
                      '' AS tk10,
-                     0.00 AS employeeGarnishmentsMTF,
+                     0.00 AS employeeGarnishmentMtf,
                      SUM(pp.amount) AS employeeVoidedNet,
                      0 AS isReduceFwtToAvoidRecoup,
                      0 AS isReduceSwtToAvoidRecoup,
-                     emp.employee_type_id AS idemployee_type
+                     emp.employee_type_id AS employeeTypeId
           FROM       Capspay.Pr_Invoice_Group ig WITH (Nolock)
           INNER JOIN Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON ig.invoice_group_id = ps.invoice_group_id
                                                               AND ps.is_deleted = 0
@@ -471,11 +471,11 @@ AS
             ps.eor_employee_id,
             emp.employee_type_id
           ORDER      BY
-            idemployee_type,
-            idpaysheet,
+            employeeTypeId,
+            paySheetId,
             paydate,
             rowtype,
-            zeronet,
+            isZeroNet,
             istaxable,
             ispayexpensesepcheck,
             swtstate
