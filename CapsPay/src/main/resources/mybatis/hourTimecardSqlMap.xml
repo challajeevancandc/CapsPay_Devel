@@ -304,7 +304,6 @@
 		        occ.updated_on AS updateDatetime,
 		        occ.updated_by AS updateUser
 		FROM    CapsPay.em_occupation occ
-		        LEFT JOIN CapsPay.sys_security_user usr ON usr.security_user_id = occ.updated_by
 		WHERE   occ.is_deleted = 0
 		        AND occ.project_employee_id = #{projectEmployeeId}
 		        AND occ.schedule_occupation_id = #{contractUnionScheduleOccupationId}
@@ -591,5 +590,12 @@
     	WHERE  timecard_header_id = #{timecardHeaderId}
     		   AND is_deleted = 0;
     </update>
+    
+    <select id="">
+    
+    
+    
+    
+    </select>
     
     </mapper>

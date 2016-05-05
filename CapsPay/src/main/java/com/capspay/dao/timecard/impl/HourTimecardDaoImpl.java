@@ -143,7 +143,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	@Override
 	public TimecardGross saveOrUpdateTimecardGross(TimecardGross timecardGross) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardGross");
-		return entityManager.merge(timecardGross);
+		timecardGross =  entityManager.merge(timecardGross);
+		entityManager.flush();
+		return timecardGross;
 	}
 	
 	@Override
