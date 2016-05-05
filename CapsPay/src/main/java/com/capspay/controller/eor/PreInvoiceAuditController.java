@@ -88,6 +88,17 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		return preInvoiceAuditService.performConsolidateGtnProcess(batchIds, invoiceDate, isOneInvoicePerBatch, updateUser);
 	}
 	
+	@RequestMapping(value = "/preInvoiceAuditController/finalizeInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	PreInvoiceAuditDto finalizeInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
+		logger.info("PreInvoiceAuditController -> finalizeInvoiceGroup");
+		invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+		return invoiceGroupDto;
+	}
+	
+	
+	
+	
 
 	public void setPreInvoiceAuditService(PreInvoiceAuditService preInvoiceAuditService) {
 		this.preInvoiceAuditService = preInvoiceAuditService;
