@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.PaymentType',
@@ -44,169 +45,282 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			text : 'PaymentTypeId',
 			hidden : true,
 			minWidth : 200,
-			// flex : 1,
 			dataIndex : 'paymentTypeId'
 		}, {
 			text : 'Pay Type',
 			minWidth : 100,
-			// flex : 1,
-			dataIndex : 'paymentType'
+			dataIndex : 'paymentType',
+			filterField:true
 		}, {
 			text : 'Description',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField:true
 		}, {
 			text : 'Multiplier',
 			minWidth : 100,
 			align : 'right',
-			// flex : 1,
 			dataIndex : 'scale',
-		    renderer:  Ext.util.Format.numberRenderer('0.0000')
+		    renderer:  Ext.util.Format.numberRenderer('0.0000'),
+		    filterField:true
 		}, {
 			text : 'Sort Order',
 			minWidth : 100,
-			// flex : 1,
-			dataIndex : 'sortOrder'
+			dataIndex : 'sortOrder',
+			filterField:true
 		}, {
 			text : 'Status',
 			minWidth : 100,
-			// flex : 1,
-			dataIndex : 'status'
+			dataIndex : 'status',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=A', 'A'],
+					['=I', 'I']
+				]
+			}
 		}, {
 			text : 'Exp Mask',
 			minWidth : 150,
-			// flex : 1,
-			dataIndex : 'expenseMask'
+			dataIndex : 'expenseMask',
+			filterField:true
 		}, {
 			text : 'Exp Mask Corp',
 			minWidth : 150,
-			// flex : 1,
-			dataIndex : 'expenseMaskCorp'
+			dataIndex : 'expenseMaskCorp',
+			filterField:true
 		}, {
 			text : 'Rev Mask',
 			minWidth : 100,
-			// flex : 1,
-			dataIndex : 'revenueMask'
+			dataIndex : 'revenueMask',
+			filterField:true
 		}, {
 			text : 'Rev Mask Corp',
 			minWidth : 150,
-			// flex : 1,
-			dataIndex : 'revenueMaskCorp'
+			dataIndex : 'revenueMaskCorp',
+			filterField:true
 		}, {
 			text : 'Is Vacation',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isVacation'
+			dataIndex : 'isVacation',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Usage',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isUsage'
+			dataIndex : 'isUsage',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Taxable',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isTaxable'
+			dataIndex : 'isTaxable',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Session',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isSession'
+			dataIndex : 'isSession',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Multiple',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isMultiple'
+			dataIndex : 'isMultiple',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Misc',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isMisc'
+			dataIndex : 'isMisc',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Holiday',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isHoliday'
+			dataIndex : 'isHoliday',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Fringeable',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isFringeable'
+			dataIndex : 'isFringeable',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Feesable',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isFeesable'
+			dataIndex : 'isFeesable',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Expense',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isExpense'
+			dataIndex : 'isExpense',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Compable',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isCompable'
+			dataIndex : 'isCompable',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Commissionable',
 			minWidth : 120,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isCommissionable'
+			dataIndex : 'isCommissionable',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Regular Pay',
 			minWidth : 120,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isRegularPay'
+			dataIndex : 'isRegularPay',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Overtime Pay',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isOvertimePay'
+			dataIndex : 'isOvertimePay',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Supplemental Pay',
 			minWidth : 120,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isSupplementalPay'
+			dataIndex : 'isSupplementalPay',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Artist',
 			minWidth : 120,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isArtist'
+			dataIndex : 'isArtist',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Show Hours',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
 			dataIndex : 'isShowHours'
 		}, {
 			text : 'Show Location',
 			minWidth : 100,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isShowLocation'
+			dataIndex : 'isShowLocation',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Sicktime Accrual',
 			minWidth : 120,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'isSickTimeAccrual'
+			dataIndex : 'isSickTimeAccrual',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Update User',
 			minWidth : 130,
