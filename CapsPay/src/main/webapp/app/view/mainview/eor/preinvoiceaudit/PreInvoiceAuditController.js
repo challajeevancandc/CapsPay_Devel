@@ -381,7 +381,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							if (selectedRecord.invoiceGroupStatus == 'Errored') {
 								Helper.showMessage('', 'Invoice Group status is Errored, Finalize request rejected');
 							} else if (selectedRecord.warnings > 0) {
-								Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
+//								Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
 								Ext.Msg.show({
 									title :'Confirm',
 									msg : 'Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?',
@@ -390,23 +390,23 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 									fn :  function(btn) {
 										if (btn === 'yes') {
 											Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
-											me.finalizeInvoice(me);
+											me.finalizeInvoice();
 										} else {
 											return;
 										}
 									}
 								});
 							} else {
-								Helper.showConfirmation('Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
+//								Helper.showConfirmation('Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
 								Ext.Msg.show({
 									title :'Confirm',
-									msg : 'Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?',
+									msg : 'Invoice Group has Warnings - Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?',
 									buttons : Ext.Msg.YESNO,
 									icon : Ext.Msg.QUESTION,
 									fn :  function(btn) {
 										if (btn === 'yes') {
 											Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
-											me.finalizeInvoice(me);
+											me.finalizeInvoice();
 										} else {
 											return;
 										}
@@ -415,26 +415,48 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							}
 						} 
 					},
-					finalizeInvoice : function(me) {
-						var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-						var todayDate = Ext.util.Format.date(new Date(), 'Y-m-d '); 
-						var payDate = selectedRecord.payDate;
-						if (payDate != todayDate ){
-							var paramsObject = {
-									payDate : todayDate,
-									updateUser : Helper.getLoginUserId(),
-									invoiceGroupId : selectedRecord.invoiceGroupId
-							};
-							// update the due date
-							Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateDueDateOfInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '');
-						}
+					finalizeInvoice : function() {
+						var me = this;
+						var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+						var payDate = selectedInvoiceGrp.payDate;
+						
 						var paramsObject = {
-								invoiceGroupId : selectedRecord.invoiceGroupId,
-								updateUser : Helper.getLoginUserId(),
-								procedureReturnCode : 0,
-								process : 'finalize'
-						};
-						Helper.sendAjaxRequest(me, 'preInvoiceAuditController/updateInvoiceGroup', paramsObject, me.lookupReference('preInvoiceAuditForm'), me.lookupReference('preInvoiceAuditListGrid'),true, '');
+								clientId : selectedInvoiceGrp.clientId,
+				 		   		invoiceGroupId : selectedInvoiceGrp.invoiceGroupId,
+				 		   		eorId : eorId,
+				 		   	    updateUser : Helper.getLoginUserId(),
+				 		   	    date : payDate
+				        };
+						var rec = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
+				        me.lookupReference('preInvoiceAuditListGrid').getStore().remove(rec);
+						
+						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.request({
+							url : 'preInvoiceAuditController/finalizeInvoiceGroup',
+							timeout: 120000, //120 seconds
+							method : 'POST',
+							jsonData : paramsObject,
+							//jsonData : formValues,
+							success : function(response) {
+								try {
+									var result = Ext.decode(response.responseText);
+									me.onRefreshBtnClick();
+								} catch (ex) {
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+								}
+							},
+							failure : function(response) {
+								if (response.responseText) {
+									Ext.Msg.alert('Error', response.responseText);
+								} else {
+									Ext.Msg.alert('Whoops', 'Something wrong happened!');
+								}
+							}
+						});
 					},
 					
 					onPreInvoiceSearchBtnClick : function(btn) {
