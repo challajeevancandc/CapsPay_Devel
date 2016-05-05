@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 
-ALTER  PROCEDURE [CapsPay].[rp_stt_batch_billings_v2] @P_EOR_Id                    VARCHAR(50),
+CREATE  PROCEDURE [CapsPay].[rp_stt_batch_billings_v2] @P_EOR_Id                    VARCHAR(50),
                                                  @P_Invoice_group_id_from     VARCHAR(50),
                                                  @P_Invoice_group_id_to       VARCHAR(50),
                                                  @P_Invoice_id_from           VARCHAR(50),
@@ -182,7 +182,7 @@ AS
                             AND @P_Batch_Id_from = @P_Batch_Id_to)))
   
   END 
-  
+
 
 
 GO

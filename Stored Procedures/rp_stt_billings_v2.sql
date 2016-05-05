@@ -566,3 +566,6 @@ AS
       IF OBJECT_ID('tempdb..#tmpBillingWCCostCodes') IS NOT NULL
         DROP TABLE #tmpbillingwccostcodes
   END 
+GO
+GRANT EXECUTE ON  [CapsPay].[rp_stt_billings_v2] TO [db_executor]
+GO

@@ -581,5 +581,5 @@ END
 
 
 GO
-GRANT EXECUTE ON  [dbo].[rp_stt_fringes_v2] TO [db_executor]
+GRANT EXECUTE ON  [CapsPay].[rp_stt_fringes_v2] TO [db_executor]
 GO
