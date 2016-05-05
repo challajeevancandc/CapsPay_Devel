@@ -11,6 +11,7 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_eor_employee_current_period_list] @P_Eor
 AS
   BEGIN
       SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @V_Pay_Date DATE
 
