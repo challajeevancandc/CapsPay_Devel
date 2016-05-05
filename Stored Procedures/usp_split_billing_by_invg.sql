@@ -218,7 +218,7 @@ AS
            tax_rate               DECIMAL(9, 6) DEFAULT NULL,
            calc_by                VARCHAR(5) DEFAULT NULL,
            amount                 DECIMAL(18, 2) NOT NULL,
-           [description]          VARCHAR(50) NOT NULL,
+           [description]          VARCHAR(50),--NOT NULL,
            country                VARCHAR(2) DEFAULT 'US',
            [state]                VARCHAR(2) DEFAULT NULL,
            client_prod_job_num_id BIGINT DEFAULT NULL,
@@ -424,7 +424,7 @@ AS
                                         tcb.work_date AS work_date,
                                         tcb.work_state AS work_state,
                                         tcb.line_type AS line_type,
-                                        ISNULL(tcb.is_flat,0) AS is_flat,
+                                        isnull(tcb.is_flat, 0) AS is_flat,
                                         tcb.[description],
                                         tcb.country,
                                         tcb.[state],
@@ -450,10 +450,10 @@ AS
                                         iif((tax_type.overhead_type = 'SUI'
                                               OR tax_type.tax_type LIKE '%FUTA-SUP'), b1.sui_state, '') AS sui_state
                         FROM            Capspay.Vw_Timecard_Billing tcb
-                        INNER JOIN      #tmp_timecard_billing_tax_id zz3 ON tcb.timecard_billing_tax_id = zz3.timecard_billing_id
+                        INNER JOIN      #tmp_timecard_billing_tax_id zz3 ON tcb.timecard_billing_id = zz3.timecard_billing_id
                         INNER JOIN      #tmp_work_billing1 b1 ON tcb.timecard_header_id = b1.timecard_header_id
                                                                  AND tcb.line_type = 'T'
-                                                                 AND ISNULL(tcb.work_state,'') > ''
+                                                                 AND isnull(tcb.work_state, '') > ''
                                                                  AND tcb.is_deleted = 3
                         INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcb.timecard_header_id = tch.timecard_header_id
                                                                           AND tch.is_deleted = 0
@@ -471,11 +471,16 @@ AS
                          tax_type.overhead_type,
                          b1.eor_employee_id,
                          b1.work_period_w,
+                         tcb.fee_type_id,
                          tcb.tax_type_id,
+                         tcb.wc_code_id,
+                         tcb.fr_fringe_line_id,
+                         tcb.deduction_type_id,
                          tcb.schedule_occupation_id,
                          tcb.work_date,
                          tcb.work_state,
-                         ISNULL(tcb.is_flat,0),
+                         tcb.line_type,
+                         isnull(tcb.is_flat, 0),
                          tcb.[description],
                          tcb.country,
                          tcb.[state],
@@ -525,7 +530,7 @@ AS
                                                                       AND tcg.is_deleted = 0
                                   WHERE      tcg.is_taxable = 1
                                   GROUP      BY
-                                   b2.eor_employee_id,
+                                   emp.eor_employee_id,
                                    tcg.work_state,
                                    b2.work_period_w) tot ON tot.eor_employee_id = tch.eor_employee_id
                                                             AND tot.work_state = tcg.work_state
@@ -533,7 +538,7 @@ AS
                        WHERE      tcg.is_taxable = 1
                                   AND tcg.is_deleted = 0
                        GROUP      BY
-                        emp_keys.Eor_employee_id,
+                        emp.eor_employee_id,
                         tch.work_period_w,
                         tch.timecard_header_id,
                         tcg.work_state) rate ON tcb.eor_employee_id = rate.eor_employee_id
@@ -587,7 +592,7 @@ AS
                          tk10_val,
                          tk_work_state,
                          client_prod_job_num_id,
-                         deleted,
+                         is_deleted,
                          update_count,
                          created_on,
                          updated_on,
@@ -643,7 +648,7 @@ AS
                                         tcb.work_date AS work_date,
                                         tcb.work_state AS work_state,
                                         tcb.line_type,
-                                        ISNULL(tcb.is_flat,0) AS is_flat,
+                                        isnull(tcb.is_flat, 0) AS is_flat,
                                         tcb.[description],
                                         tcb.country,
                                         tcb.[state],
@@ -660,8 +665,8 @@ AS
                                         tk9_val,
                                         tk10_val,
                                         tcb.client_prod_job_num_id AS client_prod_job_num_id,
-                                        SUM(tcb.amount_billed_on) AS billed_on,
-                                        SUM(tcb.taxable_amount) AS taxable,
+                                        SUM(tcb.amount_billed_on) AS amount_billed_on,
+                                        SUM(tcb.taxable_amount) AS taxable_amount,
                                         SUM(tcb.amount) AS amount,
                                         tcb.tax_rate AS tax_rate,
                                         iif((tax_type.overhead_type = 'SUI'
@@ -682,7 +687,7 @@ AS
                         WHERE           isnull(tcb.work_date, '') = ''
                                         AND inv.is_deleted = 0
                                         AND inv.invoice_group_id = @P_Invoice_Group_Id
-                                        AND (ISNULL(tcb.work_state,'') = ''
+                                        AND (isnull(tcb.work_state, '') = ''
                                               OR (b1.is_force_sui = 1
                                                   AND (tax_type.overhead_type = 'SUI'
                                                         OR tax_type.tax_type LIKE '%FUTA-SUP')))
@@ -690,12 +695,16 @@ AS
                          tax_type.overhead_type,
                          b1.eor_employee_id,
                          b1.work_period_w,
+                         tcb.fee_type_id,
                          tcb.tax_type_id,
+                         tcb.wc_code_id,
+                         tcb.fr_fringe_line_id,
+                         tcb.deduction_type_id,
                          tcb.schedule_occupation_id,
                          tcb.work_date,
                          tcb.work_state,
                          tcb.line_type,
-                         ISNULL(tcb.is_flat,0),
+                         isnull(tcb.is_flat, 0),
                          tcb.[description],
                          tcb.country,
                          tcb.[state],
@@ -727,8 +736,8 @@ AS
                                                                     AND tch.is_deleted = 0
                        INNER JOIN #tmp_work_billing1 b3 ON tcg.timecard_header_id = b3.timecard_header_id
                                                            AND tcg.is_deleted = 0
-                       INNER JOIN Capspay.Pa_Batch ba ON pb.Batch_id = tcg.batch_id
-                       INNER JOIN Capspay.Cl_Project pr ON pb.Project_id = proj.Project_id
+                       INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tcg.batch_id
+                       INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                        INNER JOIN Capspay.Su_Location loc ON tcg.location_id = loc.location_id
                        INNER JOIN(SELECT     b2.eor_employee_id,
                                              SUM(tcg.pay_amount) AS tot_taxable,
@@ -808,8 +817,8 @@ AS
                                   bill.line_type,
                                   isnull(bill.work_state, '') AS work_state,
                                   bill.description,
-                                  SUM(bill.taxable) AS old_taxable,
-                                  SUM(bill.billed_on) AS old_billed_on,
+                                  SUM(bill.taxable_amount) AS old_taxable,
+                                  SUM(bill.amount_billed_on) AS old_billed_on,
                                   SUM(bill.amount) AS old_amount
                        FROM       Capspay.Vw_Timecard_Billing bill
                        INNER JOIN #tmp_timecard_billing_tax_id zz3 ON bill.timecard_billing_id = zz3.timecard_billing_id
@@ -841,8 +850,8 @@ AS
 
             UPDATE #tmp_timecard_billing
             SET    amount = tcb.amount + difs.diff,
-                   taxable_amount = tcb.taxable + taxable_diff,
-                   amount_billed_on = tcb.billed_on + billed_diff
+                   taxable_amount = tcb.taxable_amount + taxable_diff,
+                   amount_billed_on = tcb.amount_billed_on + billed_diff
             FROM   #tmp_timecard_billing tcb,
                    #tmp_timecard_billing_diffs difs
             WHERE  tcb.timecard_billing_id = difs.timecard_billing_id
@@ -1070,7 +1079,7 @@ AS
                       tcb.work_date AS work_date,
                       tcb.work_state AS work_state,
                       'T' AS line_type,
-                      ISNULL(tcb.is_flat,0) AS is_flat,
+                      isnull(tcb.is_flat, 0) AS is_flat,
                       tcb.[description],
                       tcb.country,
                       tcb.[state],
@@ -1109,7 +1118,7 @@ AS
         tcb.schedule_occupation_id,
         tcb.work_date,
         tcb.work_state,
-        ISNULL(tcb.is_flat,0),
+        isnull(tcb.is_flat, 0),
         tcb.[description],
         tcb.country,
         tcb.[state],
@@ -1296,7 +1305,7 @@ AS
       FROM       #tmp_billing_taxes tcb
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tcb.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
-                                                   AND ISNULL(tcb.work_state,'') > ''
+                                                   AND isnull(tcb.work_state, '') > ''
                                                    AND tcb.is_force_sui = 0
                                                    AND @P_Is_Recalc_Billing = 0
       INNER JOIN(SELECT     tcg.batch_id,
@@ -1338,7 +1347,7 @@ AS
                               tax_type_id,
                               SUM(amount) AS amount
                        FROM   #tmp_billing_taxes tcb
-                       WHERE  ISNULL(tcb.work_state,'') > ''
+                       WHERE  isnull(tcb.work_state, '') > ''
                        GROUP  BY
                         timecard_header_id,
                         tax_type_id) b
@@ -1467,7 +1476,7 @@ AS
                                              isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
       LEFT OUTER JOIN #tmp_missing_state_taxes zzmiss ON tcb.timecard_header_id = zzmiss.timecard_header_id
                                                          AND tcb.tax_type_id = zzmiss.tax_type_id
-      WHERE           (ISNULL(tcb.work_state,'') = ''
+      WHERE           (isnull(tcb.work_state, '') = ''
                         OR tcb.is_force_sui = 1
                         OR zzmiss.timecard_header_id IS NOT NULL)
 
@@ -1561,7 +1570,7 @@ AS
                                   MAX(tcb.work_date) AS work_date,
                                   tcb.work_state,
                                   tcb.line_type,
-                                  ISNULL(tcb.is_flat,0) AS is_flat,
+                                  isnull(tcb.is_flat, 0) AS is_flat,
                                   tcb.[description],
                                   tcb.country,
                                   tcb.[state],
@@ -1598,7 +1607,7 @@ AS
                    tcb.schedule_occupation_id,
                    tcb.work_state,
                    tcb.line_type,
-                   ISNULL(tcb.is_flat,0),
+                   isnull(tcb.is_flat, 0),
                    tcb.[description],
                    tcb.country,
                    tcb.[state],
@@ -1675,7 +1684,7 @@ AS
                   COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0),
                   tcg.client_id) rate ON tch.timecard_header_id = rate.timecard_header_id
                                          AND isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
-                                         AND (ISNULL(tcb.work_state,'') = ''
+                                         AND (isnull(tcb.work_state, '') = ''
                                                OR tcb.work_state = tcb.[state]
                                                OR tcb.work_state = rate.work_state)
 
@@ -1769,7 +1778,7 @@ AS
                                   tcb.work_date AS work_date,
                                   tcb.work_state,
                                   tcb.line_type,
-                                  ISNULL(tcb.is_flat,0) AS is_flat,
+                                  isnull(tcb.is_flat, 0) AS is_flat,
                                   tcb.[description],
                                   tcb.country,
                                   tcb.[state],
@@ -1808,7 +1817,7 @@ AS
                    tcb.work_date,
                    tcb.work_state,
                    tcb.line_type,
-                   ISNULL(tcb.is_flat,0),
+                   isnull(tcb.is_flat, 0),
                    tcb.[description],
                    tcb.country,
                    tcb.[state],
@@ -1882,7 +1891,7 @@ AS
                   isnull(tcga.tk9_val, tcg.tk9_val),
                   isnull(tcga.tk10_val, tcg.tk10_val)) rate ON tch.timecard_header_id = rate.timecard_header_id
                                                                AND isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
-                                                               AND (ISNULL(tcb.work_state,'') = ''
+                                                               AND (isnull(tcb.work_state, '') = ''
                                                                      OR tcb.work_state = tcb.state
                                                                      OR tcb.work_state = rate.work_state)
 
@@ -1976,7 +1985,7 @@ AS
                                   tcb.work_date AS work_date,
                                   tcb.work_state,
                                   tcb.line_type,
-                                  ISNULL(tcb.is_flat,0) AS is_flat,
+                                  isnull(tcb.is_flat, 0) AS is_flat,
                                   tcb.[description],
                                   tcb.country,
                                   tcb.[state],
@@ -2016,7 +2025,7 @@ AS
                    tcb.work_date,
                    tcb.work_state,
                    tcb.line_type,
-                   ISNULL(tcb.is_flat,0),
+                   isnull(tcb.is_flat, 0),
                    tcb.[description],
                    tcb.country,
                    tcb.[state],
@@ -2088,7 +2097,7 @@ AS
                   isnull(tcga.tk9_val, tcg.tk9_val),
                   isnull(tcga.tk10_val, tcg.tk10_val)) rate ON tch.timecard_header_id = rate.timecard_header_id
                                                                AND isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
-                                                               AND (ISNULL(tcb.work_state,'') = ''
+                                                               AND (isnull(tcb.work_state, '') = ''
                                                                      OR tcb.work_state = tcb.state
                                                                      OR tcb.work_state = rate.work_state)
 
@@ -2182,7 +2191,7 @@ AS
                                   MAX(tcb.work_date) AS work_date,
                                   tcb.work_state,
                                   tcb.line_type,
-                                  ISNULL(tcb.is_flat,0) AS is_flat,
+                                  isnull(tcb.is_flat, 0) AS is_flat,
                                   tcb.description,
                                   tcb.country,
                                   tcb.state,
@@ -2217,7 +2226,7 @@ AS
                    tcb.schedule_occupation_id,
                    tcb.work_state,
                    tcb.line_type,
-                   ISNULL(tcb.is_flat,0),
+                   isnull(tcb.is_flat, 0),
                    tcb.description,
                    tcb.country,
                    tcb.state,
@@ -2258,8 +2267,74 @@ AS
                 -- tcg.timecard_header_id
                 ) rate ON tch.timecard_header_id = rate.timecard_header_id
 
-      --
-      --
+      INSERT INTO Capspay.Tc_Timecard_Billing_Tax
+                  (timecard_header_id,
+                   tax_type_id,
+                   schedule_occupation_id,
+                   work_date,
+                   work_state,
+                   is_flat,
+                   amount_billed_on,
+                   taxable_amount,
+                   tax_rate,
+                   calc_by,
+                   amount,
+                   description,
+                   country,
+                   state,
+                   client_prod_job_num_id,
+                   tk1_val_fringe,
+                   tk1_val,
+                   tk2_val,
+                   tk3_val,
+                   tk4_val,
+                   tk5_val,
+                   tk6_val,
+                   tk7_val,
+                   tk8_val,
+                   tk9_val,
+                   tk10_val,
+                   tk_work_state,
+                   is_deleted,
+                   update_count,
+                   created_on,
+                   updated_on,
+                   updated_by)
+      SELECT timecard_header_id,
+             tax_type_id,
+             schedule_occupation_id,
+             work_date,
+             work_state,
+             is_flat,
+             amount_billed_on,
+             taxable_amount,
+             tax_rate,
+             calc_by,
+             amount,
+             description,
+             country,
+             state,
+             client_prod_job_num_id,
+             tk1_val_fringe,
+             tk1_val,
+             tk2_val,
+             tk3_val,
+             tk4_val,
+             tk5_val,
+             tk6_val,
+             tk7_val,
+             tk8_val,
+             tk9_val,
+             tk10_val,
+             isnull(tk_work_state, '') AS tk_work_state,
+             is_deleted,
+             update_count,
+             created_on,
+             updated_on,
+             updated_by
+      FROM   #tmp_timecard_billing
+      WHERE  line_type = 'T'
+
       INSERT INTO Capspay.Tc_Timecard_Billing_Fee
                   (timecard_header_id,
                    fee_type_id,
@@ -2631,7 +2706,6 @@ AS
                    AND isnull(tcb.tk1_val, '') = ''
                    AND isnull(zz.tk1_val, '') > ''
         END
-
 
       ------ ------------ now do fringes ------------
       IF OBJECT_ID('tempdb..#tmp_fringe') IS NOT NULL
@@ -3253,14 +3327,14 @@ AS
 
             SELECT     b1.eor_employee_id,
                        SUM(CASE
-                             WHEN tcb.Is_deleted = 0 THEN
-                               tcb.Fringe_amount
+                             WHEN tcf.is_deleted = 0 THEN
+                               tcf.fringe_amount
                              ELSE
                                0
                            END) AS new_amt,
                        SUM(CASE
-                             WHEN tcb.Is_deleted = 3 THEN
-                               tcb.Fringe_amount
+                             WHEN tcf.is_deleted = 3 THEN
+                               tcf.fringe_amount
                              ELSE
                                0
                            END) AS old_amt
