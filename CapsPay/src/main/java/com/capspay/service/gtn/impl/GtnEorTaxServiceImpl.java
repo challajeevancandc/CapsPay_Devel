@@ -1,7 +1,6 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +21,6 @@ import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.EorTax;
-import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
@@ -55,15 +53,8 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		
 		String type = "EOR";
 		
-    	int prevPayPeriod = 0;
 		int prevWorkPeriod = 0;
 		int firstWorkPeriod = 0;
-		
-		InvoiceMessage invoiceMessage = new InvoiceMessage();
-		invoiceMessage.setMessageType("GTN-EORTAX");
-		invoiceMessage.setCreatedUser(updateUser);
-		invoiceMessage.setCreatedDatetime(new Date());
-		invoiceMessage.setDeleted(0);
 		
 		// Load FCR
 		List<GtnFcrData> eorFcrList = gtnCalculationDao.getEorFcrList(payDate);
@@ -155,10 +146,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
 					
 					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
-						prevPayPeriod = grossRow.getPayPeriod();
 						prevWorkPeriod = grossRow.getWorkPeriod();
 						
-						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod()) {
+						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
 							
 							gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
 							gtnData.setWcCode(grossRow.getWcCode());
@@ -215,11 +205,13 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				
 					while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 						
-						prevPayPeriod = grossRow.getPayPeriod();
 						prevWorkPeriod = grossRow.getWorkPeriod();
+						
+						resetData(gtnData);
 						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
 							
+							System.out.println(grossRow.getEorEmployeeId());
 							gtnData.setPayPeriod(grossRow.getPayPeriod());
 							gtnData.setPayMonth(grossRow.getPayMonth());
 							gtnData.setPayQuarter(grossRow.getPayQuarter());
@@ -264,9 +256,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		            			
 		            			
 							} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
-								invoiceMessage.setSeverity(ApplicationConstants.ERROR);
-								invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Employee ");
-								invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+								gtnCalculationService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Employee ");
 							}
 							
 							if (listIteror.hasNext()) {
@@ -299,7 +289,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						
 						// Insert into PS_EOR_TAX
 						saveEorTax(gtnData);
-						gtnData = null;
 					}
 				}
 			}

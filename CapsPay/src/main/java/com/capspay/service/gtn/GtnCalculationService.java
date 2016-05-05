@@ -49,5 +49,7 @@ public interface GtnCalculationService {
 	List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type);
 
 	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
+
+	void saveInvoiceMessage(Long invoiceGroupId, String messageType, Integer updateUser, String message);
 	
 }

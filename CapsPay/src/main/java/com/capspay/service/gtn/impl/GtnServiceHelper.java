@@ -2,6 +2,7 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -1013,6 +1014,15 @@ public class GtnServiceHelper {
 			return gtnData.getSutaRates().get(sutaState);
 		}
 		return BigDecimal.ZERO;
+	}
+	
+	public static void resetData(GtnGrossData gtnData) {
+		gtnData.setFedWages(BigDecimal.ZERO);
+		gtnData.setFedHours(BigDecimal.ZERO);
+		gtnData.setFedSupplementalWages(BigDecimal.ZERO);
+		
+		gtnData.setLocationGrossDetails(new ArrayList<GtnGrossDataDetail>());
+		gtnData.setStateGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
 	}
 
 }

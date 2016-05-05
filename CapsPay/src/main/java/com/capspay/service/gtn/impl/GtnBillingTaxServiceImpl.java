@@ -1,7 +1,6 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +20,6 @@ import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.BillingTax;
-import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnBillingTaxService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
@@ -59,12 +57,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 			Long prevTimecardHeaderId = 0L;
 			
 			List<GtnFcrData> billingFcrList = gtnCalculationDao.getBillingFcrList(invoiceGroupId, payDate);
-			
-			InvoiceMessage invoiceMessage = new InvoiceMessage();
-			invoiceMessage.setMessageType("GTN-BILLTX");
-			invoiceMessage.setCreatedUser(updateUser);
-			invoiceMessage.setCreatedDatetime(new Date());
-			invoiceMessage.setDeleted(0);
 			
 			Integer numberOfInvoicesInInvoiceGroup = gtnCalculationDao.getInvoicesInInvoiceGroup(invoiceGroupId);
 			// Load Taxable gross list
@@ -147,6 +139,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							prevWorkPeriod = grossRow.getWorkPeriod();
 							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							
+							resetData(gtnData);
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevPayPeriod == grossRow.getPayPeriod() && prevWorkPeriod == grossRow.getWorkPeriod() && (prevTimecardHeaderId == grossRow.getTimecardHeaderId() || numberOfInvoicesInInvoiceGroup <= 1)) {
 								
 								gtnData.setWcCode(grossRow.getWcCode());
@@ -165,9 +158,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 									//Load Gross for Employee
 									addWages(gtnData, grossRow, jeddId);
 								} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
-									invoiceMessage.setSeverity(ApplicationConstants.ERROR);
-									invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
-									invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+									gtnCalculationService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-BILLTX", updateUser, "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
 								}
 								
 								if (listIteror.hasNext()) {
@@ -182,25 +173,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								
 								// Insert into Tc_Timecard_Billing_Tax
 								saveBillingTax(gtnData);
-								
-								gtnData = null;
-								
-								//Change of Work/Pay Period
-								/*if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
-									
-									if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
-//									clearMtdTaxes();
-									} else {
-//									updateMtdTaxes();
-									}
-									//==============================
-									if (gtnData.getWorkQuarter() != grossRow.getWorkQuarter()) {
-//									clearQtdTaxes();
-									} else {
-//									updateQtdTaxes();
-									}
-//								updateYtdTaxes();
-								}*/
 							}
 						}
 					} else {
@@ -237,7 +209,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							prevPayPeriod = grossRow.getPayPeriod();
 							prevWorkPeriod = grossRow.getWorkPeriod();
 							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
-							
+							resetData(gtnData);
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
 									&& prevWorkPeriod == grossRow.getWorkPeriod() 																//Perform Calculations on a "Period" basis, e.g. Weekly, Monthly, etc. 
 									&& (prevTimecardHeaderId == grossRow.getTimecardHeaderId() 													//Break on TCH if 1 Invoice per Batch
@@ -279,9 +251,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 									addWages(gtnData, grossRow, jeddId);
 			            			
 								} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
-									invoiceMessage.setSeverity(ApplicationConstants.ERROR);
-									invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
-									invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+									gtnCalculationService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-BILLTX", updateUser, "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
 								}
 								if (listIteror.hasNext()) {
 									grossRow = listIteror.next();
@@ -314,24 +284,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							// Insert into Tc_Timecard_Billing_Tax
 							saveBillingTax(gtnData);
 //							gtnData = null;
-							
-							//Change of Work/Pay Period
-							if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
-								
-								if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
-									gtnData = null;
-									//clearMtdTaxes();
-								} else {
-//								updateMtdTaxes();
-								}
-								//==============================
-								if (gtnData.getWorkQuarter() != grossRow.getWorkQuarter()) {
-//								clearQtdTaxes();
-								} else {
-//								updateQtdTaxes();
-								}
-//							updateYtdTaxes();
-							}
 						}
 					}
 				}
@@ -374,13 +326,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					tax.setUpdateDatetime(DateUtil.getFullDate());
 					tax.setCreateDatetime(DateUtil.getFullDate());
 					
+					tax.setDescription(billingTax.getTaxDescription());
+					
 					if (billingTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
 						tax.setTaxRate(billingTax.getTaxPercentage());
 					} else {
 						tax.setTaxRate(getTaxRateIfAny(gtnData, billingTax.getTaxId(), billingTax.getTaxPayType()));
 					}
 					
-					tax.setState(getStateByCode(billingTax.getTaxGeoCode().substring(0, 2)));
+					tax.setState(gtnData.getResState());
+					
+					tax.setWorkState(getStateByCode(billingTax.getTaxGeoCode().substring(0, 2)));
 					
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
 				}

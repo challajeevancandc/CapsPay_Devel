@@ -23,6 +23,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
@@ -201,19 +202,11 @@ import com.symmetry.ste.FederalFilingStatus;
 				invoiceMessage.setDeleted(0);
 				
 				if (addressDto != null && !addressDto.getCountry().equals("US") && !gtnData.getEmployeeType().equalsIgnoreCase("CORP")) {
-					invoiceMessage.setMessageType("GTN-EORTAX");
-					invoiceMessage.setCreatedUser(gtnData.getUpdateUser());
-					invoiceMessage.setCreatedDatetime(new Date());
-					invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Non Corp Employees must have a valid US Address ");
-					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Non Corp Employees must have a valid US Address ");
 				} 
 				
 				if (gtnData.getResLocationCode().equals(DEFAULT_LOC_CODE)) {
-					invoiceMessage.setMessageType("GTN-EORTAX");
-					invoiceMessage.setCreatedUser(gtnData.getUpdateUser());
-					invoiceMessage.setCreatedDatetime(new Date());
-					invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Resident Location ");
-					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Resident Location ");
 				}
 			}
 		} else {
@@ -311,7 +304,6 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Override
 	public void loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) {
 		
-		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		List<GtnFederalWhCertificateDto> certificateList = null;
 		if (gtnData.getIsAdjustOrigFedStateW4() == 1) {
 			
@@ -332,10 +324,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				gtnData.setIsExemptW4FwtExpired(federalWhCertificateDto.getIsFwtExemptExpired());
 				
 				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
-					invoiceMessage.setSeverity(ApplicationConstants.ERROR);
-					invoiceMessage.setInvoiceGroupId(gtnData.getInvoiceGroupId());
-					invoiceMessage.setMessage("Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
-					invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
 					return;
 				} 
 				
@@ -679,5 +668,19 @@ import com.symmetry.ste.FederalFilingStatus;
 		return gtnCalculationDao.getCompableGrossList(invoiceGroupId);
 	}
 	
+	
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Override
+	public void saveInvoiceMessage(Long invoiceGroupId, String messageType, Integer updateUser, String message) {
+		InvoiceMessage invoiceMessage = new InvoiceMessage();
+		invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+		invoiceMessage.setMessageType(messageType);
+		invoiceMessage.setCreatedUser(updateUser);
+		invoiceMessage.setCreatedDatetime(new Date());
+		invoiceMessage.setDeleted(0);
+		invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+		invoiceMessage.setMessage(message);
+		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+	}
 }
 

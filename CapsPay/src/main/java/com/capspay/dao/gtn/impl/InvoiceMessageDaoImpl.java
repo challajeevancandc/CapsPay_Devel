@@ -22,6 +22,8 @@ public class InvoiceMessageDaoImpl implements InvoiceMessageDao {
 	public void saveInvoiceMessage(InvoiceMessage invoiceMessage) {
 		logger.info("InvoiceMessageDaoImpl -> saveInvoiceMessage");
 		entityManager.merge(invoiceMessage);
+		entityManager.flush();
+		entityManager.clear();
 		
 	}
 
