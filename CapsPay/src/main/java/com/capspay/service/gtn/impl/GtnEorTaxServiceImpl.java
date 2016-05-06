@@ -13,18 +13,15 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
-import com.capspay.model.eor.EorTax;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 
 @Transactional
@@ -281,9 +278,22 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							
 						} 
 						// Change in Period or Employee or EOD
-						
-						// TODO:
-						// update MTD, QTD & YTD  
+						if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
+							
+							//next card is for same employee
+							if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
+								clearMtdTaxes(gtnData);
+							} else {
+								updateMtdTaxes(gtnData);
+							} 
+							
+							if (gtnData.getWorkQuarter() != grossRow.getWorkQuarter()) {
+								clearQtdTaxes(gtnData);
+							} else {
+								updateQtdTaxes(gtnData);
+							} 
+							updateYtdTaxes(gtnData);
+						}
 						
 						// Clear employee level fields
 						//STE.clearPayrollCalculations();

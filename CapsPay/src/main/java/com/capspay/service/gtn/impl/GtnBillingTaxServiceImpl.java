@@ -287,8 +287,23 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								workEndDate = gtnData.getPayDate();
 							}
 							
-							// TODO:
-							// update MTD, QTD & YTD  
+							//Change of Work/Pay Period
+							if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
+								//next card is for same employee
+								if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
+									clearMtdTaxes(gtnData);
+								} else {
+									updateMtdTaxes(gtnData);
+								} 
+								
+								if (gtnData.getWorkQuarter() != grossRow.getWorkQuarter()) {
+									clearQtdTaxes(gtnData);
+								} else {
+									updateQtdTaxes(gtnData);
+								} 
+								updateYtdTaxes(gtnData);
+							}
+							
 							
 							// update state and federal wages
 							updateFederalandStateWages(gtnData);
