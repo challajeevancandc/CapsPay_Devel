@@ -43,11 +43,11 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		return preInvoiceAuditService.updateDueDateOfInvoiceGroup(payDate, updateUser, invoiceGroupId);
 	}
 	
-	@RequestMapping(value = "/preInvoiceAuditController/updateInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/preInvoiceAuditController/unconsolidateInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	PreInvoiceAuditDto updateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process) throws Exception {
-		logger.info("PreInvoiceAuditController -> updateInvoiceGroup");
-		return preInvoiceAuditService.updateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode, process);
+	PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process) throws Exception {
+		logger.info("PreInvoiceAuditController -> unconsolidateInvoiceGroup");
+		return preInvoiceAuditService.unconsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode, process);
 	}
 	
 	@RequestMapping(value = "/preInvoiceAuditController/getMessagesOrWarnings", method = RequestMethod.GET)
