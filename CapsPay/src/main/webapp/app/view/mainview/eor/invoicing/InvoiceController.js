@@ -58,12 +58,24 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 				// set Default value for office combo
 				me.getStore('invoiceOfficeComboList').insert(0,{'officeId' : null, 'processCenterName' : '* - ALL OFFICES'});
 				me.lookupReference('cmbInvoiceOffice').setValue(1);
+				me.populateCheckPrinter();
 			}
 			// disable the buttons
 			me.enableDisablebuttons(null);
 		});
 		
 	},
+	
+	populateCheckPrinter : function() {
+		var me = this;
+		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
+		var checkPrinterStore = me.getStore('checkPrinterList');
+		checkPrinterStore.getProxy().setExtraParams({
+			'officeId' : officeId
+		});
+		checkPrinterStore.load();
+	},
+	
 	/*onInvoiceGroupSelection : function(selModel, selected, eOpts) {
 		var me = this;					
 		// to enable buttons on record selection 
@@ -102,6 +114,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	onInvoiceOfficeSelect : function(combo, record, eOpts) {
 		// write code here on office selection
 		this.fetchInvoiceList();
+		this.populateCheckPrinter();
 	},
 	onInvoiceActiveSelect : function(field, newValue, oldValue, eOpts) {
 		// Write code here on Active select
