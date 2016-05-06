@@ -157,4 +157,25 @@
                 #{lockUser}
               ); 
 	</insert>
+	
+	<select id="getCheckPrinterListByOfficeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.system.SystemPrinterDto">
+		SELECT printer_id AS printerId,
+		       printer_name AS printerName,
+		       office_id AS officeId,
+		       is_report_printer AS reportPrinter,
+		       is_check_printer AS checkPrinter,
+		       is_deleted AS deleted,
+		       created_on AS createDateTime,
+		       update_count AS updateCount,
+		       updated_by AS updateUser,
+		       updated_on AS updateDateTime
+		FROM   Capspay.Sys_Printer
+		WHERE  is_deleted = 0
+		       AND is_check_printer = 1
+		       AND office_id = #{officeId}
+		ORDER  BY
+  		  printer_id 
+ 
+	</select>
+	
 </mapper>

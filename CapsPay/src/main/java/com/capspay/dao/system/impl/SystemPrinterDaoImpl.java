@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.SystemPrinterDao;
+import com.capspay.dto.system.SystemPrinterDto;
 import com.capspay.model.setup.Office;
 import com.capspay.model.system.SystemPrinter;
 
@@ -22,6 +25,9 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@SuppressWarnings("unchecked")
 	@Override
@@ -51,6 +57,19 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	@Override
+	public List<SystemPrinterDto> getCheckPrinterListByOfficeId(int officeId) throws Exception {
+		logger.info("SystemPrinterDaoImpl -> getCheckPrinterList");
+		List<SystemPrinterDto> checkPrinterList = null;
+		try {
+			checkPrinterList = this.sessionTemplate.selectList("checkPrintSqlMap.getCheckPrinterListByOfficeId", officeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return checkPrinterList;
 	}
 
 }
