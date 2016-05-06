@@ -781,10 +781,10 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveBillingTax(GtnGrossData gtnData) {
-		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
+		List<GtnCalculatedTaxData> billingTaxList = gtnData.getCalculatedTaxList();
 		
-		if (eorTaxList != null && !eorTaxList.isEmpty()) {
-			for (GtnCalculatedTaxData billingTax : eorTaxList) {
+		if (billingTaxList != null && !billingTaxList.isEmpty()) {
+			for (GtnCalculatedTaxData billingTax : billingTaxList) {
 				if (billingTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || billingTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
 					BillingTax tax = new BillingTax();
 					
