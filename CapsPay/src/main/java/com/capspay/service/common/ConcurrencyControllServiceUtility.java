@@ -27,8 +27,4 @@ public class ConcurrencyControllServiceUtility  {
 			throw new Exception(ApplicationConstants.CONCURRENCY_ERROR);
 		}
 	}
-
-		
-	
-	
 }
