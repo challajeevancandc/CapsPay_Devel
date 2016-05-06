@@ -890,6 +890,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 //							Ext.apply(hourcardGross.data, form.getValues());
 			hourcardGross.commit();
 			me.validateWorkStartAndEndDate(hourcardGross, isUpdateClick, isSaveAsNewClick);
+			me.renderColor();
 		}
 		me.enableDisableButtons(0);
 	},
@@ -1129,10 +1130,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			}
 			me.setDefaultValues(false, false);
 			me.setTotals(hourcardGrossStore);
+			me.renderColor();
 		} else {
 			me.lookupReference('saveAsNewButton').enable();
 			me.lookupReference('updateButton').disable();
 			me.lookupReference('deleteButton').disable();
+			me.renderColor();
 			Helper.showMessage('Error', 'Please select a row from the Pay Card list!', null, Ext.MessageBox.ERROR);
 			return ;
 		}
@@ -1242,7 +1245,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.showProgressWindow('Updating, please wait...', 'Updating...');
 		Ext.Ajax.request({
 			url : url,
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
@@ -1549,14 +1552,41 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if(me.lookupReference('enablefringeBtn').getText() == 'Enable Fringes') {
 			me.lookupReference('enablefringeBtn').setText('Disable Fringes');
 			me.isEnableFringes = false;
+			var warnMessage = "This will remove any unsaved Gross entries. Press 'Yes' to continue.";
+			me.checkDirtyRows(warnMessage);
 			me.renderColor();
 		} else {
 			me.lookupReference('enablefringeBtn').setText('Enable Fringes');
 			me.isEnableFringes = true;
+			var warnMessage = "This will remove any unsaved Fringes. Press 'Yes' to continue.";
+			me.checkDirtyRows(warnMessage);
 			me.renderColor();
 		}
 	},
 	
+	checkDirtyRows : function(warnMessage) {
+		var me = this;
+		var record = me.lookupReference('hourcardGrid').getStore();
+		for (var i = 0; i < record.getCount(); i++) {
+			if (record.getAt(i).data.timecardGrossId == 0) {
+				Ext.Msg.show({
+					title : 'Warn',
+					msg : warnMessage,
+					buttons : Ext.Msg.YESNO,
+					icon : Ext.Msg.QUESTION,
+					fn : function(btn) {
+						if (btn === 'yes') {
+							me.lookupReference('hourcardGrid').getStore().removeAt(i-1);
+							me.renderColor();
+						} else {
+							return;
+						}
+					}
+
+				});
+			}
+		}
+	},
 	onTotalsBtnClick : function() {
 		var me = this;
 		me.showTotals();
@@ -1970,8 +2000,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	
 	onHourTimecardSelect : function(view, selectedRecord, item, index, event) {
 		if(selectedRecord != undefined) {
-		    Helper.showProgressWin('Loading...','Please wait...');
 			var me = this;
+			var selected = me.onEnableFringeHourcardSelect(selectedRecord);
+			if (selected) {
+		    Helper.showProgressWin('Loading...','Please wait...');
 			var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
 			var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 			Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
@@ -2016,6 +2048,25 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				me.lookupReference('viewDeductionButton').enable();
 				me.lookupReference('viewFringeButton').enable();
 				me.lookupReference('recalculateFringeButton').enable();
+			}
+			}
+		}
+	},
+	
+	onEnableFringeHourcardSelect : function(selectedRecord) {
+		var me = this;
+		var isFringe = me.fringeRecord(selectedRecord.data);
+		if (me.isEnableFringes) {
+			if (!isFringe) {
+				return true;
+			} else {
+				return false;
+			}
+		} else if (!me.isEnableFringes) {
+			if (isFringe) {
+				return true;
+			} else {
+				return false;
 			}
 		}
 	},
