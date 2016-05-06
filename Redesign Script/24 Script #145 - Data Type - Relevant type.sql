@@ -7506,3 +7506,4 @@ Alter table Tc_Timecard_Type Alter Column Updated_On datetime
 GO
 ALTER TABLE dbo.Tc_Timecard_Deduction ALTER COLUMN Batch_Deduction_Id SMALLINT
 GO
+ALTER TABLE Pr_Tax_Non_Symmetry ALTER COLUMN Eor_Id TINYINT

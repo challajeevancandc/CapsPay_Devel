@@ -452,8 +452,8 @@ sp_rename 'dbo.Pr_Pay_Type_Fee_Class.pay_type','Drop_pay_type','Column'
 GO
 sp_rename 'dbo.Pr_Tax_Non_Symmetry.idClient','Drop_idClient','Column'
 GO
-sp_rename 'dbo.Pr_Tax_Non_Symmetry.idEor','Drop_idEor','Column'
-GO
+--sp_rename 'dbo.Pr_Tax_Non_Symmetry.idEor','Drop_idEor','Column'
+--GO
 sp_rename 'dbo.Pr_Tax_Payment.send_to_gl','Drop_Is_Send_To_Gl','Column'
 GO
 sp_rename 'dbo.Ps_Deduction.idPay_Card_Void','Drop_Pay_Card_Void_Id','Column'

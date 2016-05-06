@@ -36,6 +36,8 @@ Alter table Tc_Expense  Add Exp_Mask_Corp Varchar(30)
 GO
 Alter table Tc_Expense  Add Is_Supplemental_Pay bit
 GO
+Alter table Tc_Expense  Add Pay_Type_Id INT
+GO
 
 Alter table Tc_Other_Pay  Add Sort_Order INt
 GO
@@ -75,7 +77,8 @@ Alter table Tc_Other_Pay  Add Exp_Mask_Corp Varchar(30)
 GO
 Alter table Tc_Other_Pay  Add Is_Supplemental_Pay bit
 GO
-
+Alter table Tc_Other_Pay  Add Pay_Type_Id INT
+GO
 
 UPDATE dbo.tc_expense
 SET sort_order=pcg.sort_order,
@@ -96,7 +99,8 @@ rev_mask=pcg.rev_mask,
 exp_mask=pcg.exp_mask,
 rev_mask_corp=pcg.rev_mask_corp,
 exp_mask_corp=pcg.exp_mask_corp,
-is_supplemental_pay=pcg.is_supplemental_pay
+is_supplemental_pay=pcg.is_supplemental_pay,
+Pay_Type_Id=pcg.idpay_type
 FROM dbo.tc_expense tce
 JOIN dbo.pc_pay_card_gross pcg ON pcg.idTimecard_expense = tce.idTimecard_Expense AND pcg.Deleted=0
 WHERE tce.Deleted=0
@@ -121,7 +125,8 @@ rev_mask=pcg.rev_mask,
 exp_mask=pcg.exp_mask,
 rev_mask_corp=pcg.rev_mask_corp,
 exp_mask_corp=pcg.exp_mask_corp,
-is_supplemental_pay=pcg.is_supplemental_pay
+is_supplemental_pay=pcg.is_supplemental_pay,
+Pay_Type_Id=pcg.idpay_type
 FROM dbo.tc_other_pay tce
 JOIN dbo.pc_pay_card_gross pcg ON pcg.idTimecard_other_pay = tce.idTimecard_other_pay AND pcg.Deleted=0
 WHERE tce.Deleted=0
