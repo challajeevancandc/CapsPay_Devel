@@ -236,7 +236,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, updateUser); 
 			
 			// Calculate Billing Taxes
-			gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, updateUser);
+			gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, updateUser);
 			
 			
 			// Calculate Workers comp
