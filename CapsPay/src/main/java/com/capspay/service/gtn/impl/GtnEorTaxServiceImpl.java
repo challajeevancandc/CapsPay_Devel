@@ -44,6 +44,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	
 	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
 		
 		String type = "EOR";
@@ -167,13 +168,26 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						// Insert into PS_EOR_TAX
 						saveEorTax(gtnData);
 						
+						if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
+							
+							//next card is for same employee
+							if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
+								clearMtdTaxes(gtnData);
+							} else {
+								updateMtdTaxes(gtnData);
+							} 
+							
+							if (gtnData.getWorkQuarter() != grossRow.getWorkQuarter()) {
+								clearQtdTaxes(gtnData);
+							} else {
+								updateQtdTaxes(gtnData);
+							} 
+							updateYtdTaxes(gtnData);
+						}
 						// TODO: Calculate Garnishments
 						
 						resetData(gtnData);
 					}
-					
-					// TODO:
-					// update MTD, QTD & YTD  
 					
 				} else {
 					// Load Employee Info

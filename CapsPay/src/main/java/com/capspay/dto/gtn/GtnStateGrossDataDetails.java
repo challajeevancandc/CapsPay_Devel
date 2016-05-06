@@ -7,14 +7,11 @@ import com.symmetry.ste.CalcMethod;
 
 public class GtnStateGrossDataDetails implements Serializable {
 
-	private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = -5578838613797095797L;
 
 	private CalcMethod stateCalculationMethod;
-
 	private BigDecimal stateWages = BigDecimal.ZERO;
-
 	private BigDecimal stateHours = BigDecimal.ZERO;
-
 	private String stateCode;
 
 	public CalcMethod getStateCalculationMethod() {

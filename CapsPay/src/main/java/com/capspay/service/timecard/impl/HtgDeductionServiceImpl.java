@@ -378,7 +378,6 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			}
 			timecardDeduction.setUpdateDatetime(new Date());
 			timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
-			
 			timecardDeduction = this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			
 			if(paycardDataDto.isGTN) {
@@ -394,6 +393,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				gtnDeductionDto.setDescription(deductionDto.getDescription());
 				gtnDeductionDto.setIsNotTaken(timecardDeduction.getIsNotTaken());
 				gtnDeductionDto.setPayCycle(deductionDto.getPayCycle());
+				
 				
 				// Insert Billable Deductions
 				if (deductionDto.getIsBillableDeduction() == 1 && deductionDto.getIsNotTaken() == 0 && deductionDto.getIsZeroNet() == 0) {
@@ -449,7 +449,6 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 					saveBillableDeductions(timecardDeduction);
 				}
 			}
-			
 			j++;
 			deductionDto = paycardDataDto.postTaxDeductions.get("" + eorEmployeeId + "-" + j);
 		}

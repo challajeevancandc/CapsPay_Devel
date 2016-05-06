@@ -8,19 +8,19 @@ public class PaycardDataDto implements Serializable {
 
 	private static final long serialVersionUID = 2390565945301759265L;
 
-	private BigDecimal periodGross;
-	private BigDecimal period1XGross;
-	private BigDecimal periodHours;
-	private BigDecimal period1xHours;
-	private BigDecimal periodTaxableGross;
-	private BigDecimal periodPensionableGross;
-	private BigDecimal periodScaleGross;
-	private BigDecimal periodDays;
-	private BigDecimal periodVac;
-	private BigDecimal periodHol;
+	private BigDecimal periodGross = BigDecimal.ZERO;
+	private BigDecimal period1XGross = BigDecimal.ZERO;
+	private BigDecimal periodHours = BigDecimal.ZERO;
+	private BigDecimal period1xHours = BigDecimal.ZERO;
+	private BigDecimal periodTaxableGross = BigDecimal.ZERO;
+	private BigDecimal periodPensionableGross = BigDecimal.ZERO;
+	private BigDecimal periodScaleGross = BigDecimal.ZERO;
+	private BigDecimal periodDays = BigDecimal.ZERO;
+	private BigDecimal periodVac = BigDecimal.ZERO;
+	private BigDecimal periodHol = BigDecimal.ZERO;
 	private Long invoiceGroupId;
 	private Integer eorEmployeeId;
-	private BigDecimal amountCalculatedOn;
+	private BigDecimal amountCalculatedOn = BigDecimal.ZERO;
 	public boolean isGTN = false;
 	
 	public TreeMap<String, DeductionDto> preTaxDeductions;

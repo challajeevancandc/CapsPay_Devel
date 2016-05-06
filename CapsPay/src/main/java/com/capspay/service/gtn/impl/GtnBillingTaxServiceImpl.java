@@ -173,9 +173,25 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							// Insert into Tc_Timecard_Billing_Tax
 							saveBillingTax(gtnData);
 						
+							//Change of Work/Pay Period
+							if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
+								//next card is for same employee
+								if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
+									clearMtdTaxes(gtnData);
+								} else {
+									updateMtdTaxes(gtnData);
+								} 
+								
+								if (gtnData.getWorkQuarter() != grossRow.getWorkQuarter()) {
+									clearQtdTaxes(gtnData);
+								} else {
+									updateQtdTaxes(gtnData);
+								} 
+								updateYtdTaxes(gtnData);
+							}
 							
-							// TODO:
-							// update MTD, QTD & YTD  
+							resetData(gtnData);
+							
 						}
 					} else {
 						
