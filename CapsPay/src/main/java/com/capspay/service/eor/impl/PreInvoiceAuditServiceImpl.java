@@ -226,6 +226,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Delete Fees, EOR/Billing Taxes, Workers Comp, Billable Deductions
 			gtnService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
 			
+			/*// delete GTN deductions
+			gtnService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);*/
+			
 			// Calculate new deductions
 			gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  // returns Map<Integer, List<GtnDeductionDto>>
 			

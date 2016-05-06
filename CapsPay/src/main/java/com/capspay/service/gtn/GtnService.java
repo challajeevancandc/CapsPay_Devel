@@ -51,4 +51,6 @@ public interface GtnService {
 	GtnBatchInfoDto createInvoiceGroupForConsolidatedBatches(List<Long> batchIdList, String invoiceDate,
 			Integer isOneInvoicePerBatch, Integer updateUser) throws Exception;
 
+	void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
+
 }

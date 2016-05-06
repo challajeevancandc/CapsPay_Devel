@@ -1,6 +1,7 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -61,7 +62,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		List<GtnDeductionDto> gtnSavedDeduction = new ArrayList<GtnDeductionDto>();
 		 
 		GtnDeductionDto gtnDeduction = new GtnDeductionDto();
-
+		//TODO: Delete Billable Deductions
 		List<HtgDeductionDto> gtnDeductionList = this.gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate);
 
 		if (gtnDeductionList != null && !gtnDeductionList.isEmpty()) {
@@ -190,17 +191,18 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 
 					paycardDataDto.setAmountCalculatedOn(new BigDecimal("0.00"));
 					deductionDto.setAmountCalculatedOn(new BigDecimal("0.00"));
+					deductionDto.setCalculatedDeductionAmount(gtnDeductionDto.getCalculateRate());
 					// deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
 
 					if (gtnDeductionDto.getIsNotTaken() == 0) {
 
 						// Calculating Deductions
-						this.htgDeductionService.calculateDeductions(deductionDto, paycardDataDto);
+						calculateDeductions(deductionDto, paycardDataDto);
 
 						if (deductionDto.getIsActive() == 1) {
 
 							// Work Period Limit
-							if (deductionDto.getPayCycle().equals("AP")&& deductionDto.getAmountCalculatedOn().compareTo(new BigDecimal("0.00")) > 0) {
+							if (deductionDto.getPayCycle().equals("AP") && deductionDto.getAmountCalculatedOn().compareTo(new BigDecimal("0.00")) > 0) {
 
 								if (deductionDto.getCapWorkPeriodAmount().compareTo(new BigDecimal("0.00")) > 0 || (deductionDto.getCalcOn().equals("F") && deductionDto.getCalculateRate().compareTo(new BigDecimal("0.00")) > 0)) {
 
@@ -426,6 +428,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 				}
 				if (previousEorEmployeeId > 0 || gtnDeductionDto.getEorEmployeeId() != previousEorEmployeeId) {
 					paycardDataDto.setGTN(true);
+					deductionDto.setDeductionDate(payDate);
 					gtnDeduction = this.htgDeductionService.saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
 				} 
 				gtnSavedDeduction.add(gtnDeduction);
@@ -435,6 +438,92 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		return gtnDeductions;
 	}
 	
+	private void calculateDeductions(DeductionDto deductionDto, PaycardDataDto paycardDataDto) {
+		logger.info("GtnDeductionServiceImpl -> calculateDeductions");
+		
+		if (deductionDto.getIsActive() != 1) {
+			
+			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
+			deductionDto.setCalculateRate(BigDecimal.ZERO);
+		} else {
+			
+			if (deductionDto.getCalcOn().equalsIgnoreCase("F") || deductionDto.getCalcOn().equalsIgnoreCase("G")) {		   
+				deductionDto.setAmountCalculatedOn(paycardDataDto.getPeriodGross());
+				
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("TG")) { 
+				deductionDto.setAmountCalculatedOn(paycardDataDto.getPeriodTaxableGross());
+				
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("PG")) { 
+				deductionDto.setAmountCalculatedOn(paycardDataDto.getPeriodPensionableGross());
+				
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("SG")) { 
+				deductionDto.setAmountCalculatedOn(paycardDataDto.getPeriodScaleGross());
+				
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("STG")) { 
+				deductionDto.setAmountCalculatedOn(paycardDataDto.getPeriod1XGross());
+				
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("H")) {   
+				deductionDto.setAmountCalculatedOn(paycardDataDto.getPeriodHours());
+				
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("STH")) { 
+				deductionDto.setAmountCalculatedOn(paycardDataDto.getPeriod1xHours());
+				
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("D")) {   
+				deductionDto.setAmountCalculatedOn(paycardDataDto.getPeriodDays());
+			} else {
+				// TODO: Insert Message
+			}
+			
+			BigDecimal actualGross = paycardDataDto.getPeriodPensionableGross().subtract(paycardDataDto.getPeriodVac()).subtract(paycardDataDto.getPeriodHol());
+			
+			//Reduce CalculatedOnAmount by Employee Fringes (vacation)
+			if (!deductionDto.getCalcOn().equalsIgnoreCase("SG") && deductionDto.getIsExcludeVacation() == 1 && paycardDataDto.getPeriodVac().compareTo(new BigDecimal("0.00")) > 0) {
+				
+				if (paycardDataDto.getPeriodVac().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
+					deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(paycardDataDto.getPeriodVac()));
+				} else {
+					deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
+				}
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("SG") && deductionDto.getIsExcludeVacation() == 0 && paycardDataDto.getPeriodVac().compareTo(new BigDecimal("0.00")) > 0) {
+				BigDecimal actualHolidayAmount = paycardDataDto.getPeriodScaleGross().multiply(paycardDataDto.getPeriodVac().divide(actualGross, 6, BigDecimal.ROUND_HALF_UP)).setScale(2, BigDecimal.ROUND_HALF_UP);
+				if (paycardDataDto.getPeriodVac().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
+					deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().add(actualHolidayAmount));
+				} else {
+					deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
+				}
+			}
+			
+			if (!deductionDto.getCalcOn().equalsIgnoreCase("SG") && deductionDto.getIsExcludeVacation() == 1 && paycardDataDto.getPeriodHol().compareTo(new BigDecimal("0.00")) > 0) {
+				
+				if (paycardDataDto.getPeriodHol().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
+					deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(paycardDataDto.getPeriodHol()));
+				} else {
+					deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
+				}
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("SG") && deductionDto.getIsExcludeHoliday() == 0 && paycardDataDto.getPeriodHol().compareTo(new BigDecimal("0.00")) > 0) {
+				BigDecimal actualHolidayAmount = paycardDataDto.getPeriodScaleGross().multiply(paycardDataDto.getPeriodHol().divide(actualGross, 6, BigDecimal.ROUND_HALF_UP)).setScale(2, BigDecimal.ROUND_HALF_UP);
+				if (paycardDataDto.getPeriodHol().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
+					deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().add(actualHolidayAmount));
+				} else {
+					deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
+				}
+			}
+			
+			if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
+				// Flat
+				if (deductionDto.getCalcOn().equalsIgnoreCase("F")) {
+					deductionDto.setCalculateRate(deductionDto.getCalculateRate());
+				} else {
+					//Flat Amount per Hour or Day
+					deductionDto.setCalculateRate(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate().setScale(2, RoundingMode.HALF_UP)));
+				}
+			} else if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
+				// Percent
+				deductionDto.setCalculateRate(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
+			}
+		}
+	}
+
 	@Override
 	public void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) {
 		gtnDeductionDao.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);

@@ -447,7 +447,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	private void addMtdGrossForEmployee(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> mtdGrossList) {
+		
 		for (GtnYtdTaxGrossDto mtdGross : mtdGrossList) {
+			
 			GtnGrossYtdData  grossMtdData = new  GtnGrossYtdData();
 			grossMtdData.setTaxable(mtdGross.getTaxable());
 			grossMtdData.setCalculatedOn(mtdGross.getCalculatedOn());
