@@ -240,7 +240,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		} else {
 			checkPrintParams.put("pInvoiceGroup_to", job.getInvoiceGroupId() + "");
 			checkPrintParams.put("pInvoiceGroup_from", job.getInvoiceGroupId() + "");
-			checkPrintParams.put("pPrinter", job.getPrinter().getName());
+			checkPrintParams.put("pPrinter", job.getPrinter().getPrinterName());
 			checkNumberDto.setInvoiceGroupId(job.getInvoiceGroupId());
 			checkNumberDto.setFirstCheckNumber(job.getFirstCheckNumber());
 			checkNumberDto.setNextCheckNumber(job.getFirstCheckNumber());
@@ -301,7 +301,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				logger.error(msg);
 				job.setErrorMessage(msg);
 			} catch (InvalidPrinterException ipe) {
-				String msg = "The printer '" + job.getPrinter().getName() + "' could not be found in the list of printers for the system.";
+				String msg = "The printer '" + job.getPrinter().getPrinterName() + "' could not be found in the list of printers for the system.";
 				logger.error(msg);
 				job.setErrorMessage(msg);
 			} catch (Exception e) {
@@ -333,7 +333,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 
 				if (job.isReprintChecks())
 					printerAudit.setErrorMessage("REPRINT CHECKS : " + (new Date()).toString() + " " + printerAudit.getErrorMessage());
-				printerAudit.setPrinterName(job.getPrinter().getName());
+				printerAudit.setPrinterName(job.getPrinter().getPrinterName());
 				printerAudit.setReportAuditId((int) job.getReportAuditId());
 				printerAudit.setInvoiceGroupId(job.getInvoiceGroupId());
 				printerAudit.setOfficeId((int) job.getOfficeId());

@@ -69,7 +69,7 @@ public final class PrintJobber implements Serializable {
 	 */
 	public void printJob(PrintJobDto printJob, File file) throws InvalidPrinterException, FileNotFoundException {
 		try {
-			String printerName = printJob.getPrinter().getName();
+			String printerName = printJob.getPrinter().getPrinterName();
 			int copies = Math.max(1, printJob.getCopies());
 			PrintService printService = null;
 

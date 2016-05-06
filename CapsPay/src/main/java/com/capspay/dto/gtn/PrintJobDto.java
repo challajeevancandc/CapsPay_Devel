@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.List;
 
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
+import com.capspay.dto.system.SystemPrinterDto;
 import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
 
@@ -26,7 +27,7 @@ public class PrintJobDto implements Serializable {
 	private String payDate;
 	private PrintStatus printStatus;
 	private PrintType printType;
-	private PrinterDto printer;
+	private SystemPrinterDto printer;
 	private String errorMessage;
 	private long userId;
 	private int bankId = 0;
@@ -145,11 +146,11 @@ public class PrintJobDto implements Serializable {
 		this.printType = printType;
 	}
 
-	public PrinterDto getPrinter() {
+	public SystemPrinterDto getPrinter() {
 		return printer;
 	}
 
-	public void setPrinter(PrinterDto printer) {
+	public void setPrinter(SystemPrinterDto printer) {
 		this.printer = printer;
 	}
 
