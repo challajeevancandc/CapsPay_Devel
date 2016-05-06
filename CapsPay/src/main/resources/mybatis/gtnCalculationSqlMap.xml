@@ -191,4 +191,22 @@
 	<select id="getPaymentList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnPaymentDto">
 		EXEC CapsPay.usp_gtn_get_payment_list #{invoiceGroupId}
 	</select>
+	
+	<update id="updatePaySheet" parameterType="java.util.Map">
+		UPDATE CapsPay.Ps_Pay_Sheet
+		SET Net_Amount = #{netAmount}, Updated_By = #{updateUser}
+		WHERE Pay_Sheet_Id = #{paySheetId}
+	</update>
+	
+	<update id="deleteEmployeeCheckPayments" parameterType="java.lang.Long">
+		UPDATE CapsPay.Ps_Payment
+		SET Is_Deleted = 1
+		FROM CapsPay.Ps_Payment pm
+		INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pm.Pay_Sheet_Id
+		WHERE pm.Is_Deleted = 0 
+			AND sheet.Is_Deleted = 0
+			AND (pm.payment_status != 'V' OR pm.Payment_Status IS NULL)
+			AND pm.amount > 0
+			AND sheet.Invoice_Group_Id = #{invoiceGroupId}
+	</update>
 </mapper>

@@ -1,5 +1,6 @@
 package com.capspay.dao.gtn;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
@@ -19,6 +20,7 @@ import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
+import com.capspay.model.gtn.Payment;
 
 public interface GtnCalculationDao {
 
@@ -81,5 +83,11 @@ public interface GtnCalculationDao {
 	List<GtnEmployeePaymentDto> getEorEmployeePaymentList(Long invoiceGroupId, Integer eorEmployeeId);
 
 	List<GtnPaymentDto> getPaymentList(Long invoiceGroupId);
+
+	void savePayment(Payment payment);
+
+	void updatePaySheet(Long paySheetId, BigDecimal netAmount, int updateUser);
+	
+	void deleteEmployeeCheckPayments(Long invoiceGroupId);
 	
 }

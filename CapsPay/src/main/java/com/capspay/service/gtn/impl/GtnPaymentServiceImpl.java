@@ -8,6 +8,8 @@ import java.util.Iterator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
@@ -15,6 +17,8 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnPaymentService;
 import com.capspay.service.gtn.GtnService;;
 
+@Service
+@Transactional
 public class GtnPaymentServiceImpl implements GtnPaymentService {
 
 	@Autowired
@@ -24,7 +28,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	GtnService gtnService;
 	
 	@Override
-	public void processEmployeePayments(Long invoiceGroupId, Integer updateUser) {
+	public void processEmployeePayments(Long invoiceGroupId, Integer updateUser) throws Exception {
 		
 		List<GtnPaymentDto> paymentList = gtnCalculationService.getPaymentList(invoiceGroupId);
 		
@@ -36,7 +40,6 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			
 			GtnPaymentDto paymentData = paymentListIterator.next();
 			
-			int paymentNumber = 0; 
 			int prevIsPayExpenseSepCheck = 0;
 			int prevIsVoidCheck = 0;
 			long prevPaySheetId = 0;
@@ -67,7 +70,6 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			while (paymentData != null) {
 				
 				if (prevPaySheetId != paymentData.getPaySheetId()) {
-					paymentNumber = 0;
 					expenseNet = BigDecimal.ZERO;;
 					totalExpenseAmount = BigDecimal.ZERO;
 				}
@@ -134,8 +136,8 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
             	} else {
             		// Iterate through gross amount, deductions, taxes and calculte net amount
             		
-					while (paymentData.getPaySheetId() == prevPaySheetId && paymentData.getIsTaxable() == prevIsTaxable
-							&& (paymentData.getIsPayExpenseSepCheck() == 0 || paymentData.getRowType() != 1
+					while (paymentData != null && paymentData.getPaySheetId() == prevPaySheetId 
+							&& ( paymentData.getIsTaxable() == prevIsTaxable || paymentData.getIsPayExpenseSepCheck() == 0 || paymentData.getRowType() != 1
 									|| paymentData.getIsAllowSeparatePayCheck() == 0)) {
             			
 						if (paymentData.getRowType() == 1) {
@@ -260,6 +262,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						BigDecimal deductionAmount = totalExpenseAmount.add(netZeroDeduction);
 						
 						// Update Zero-Net Deductions
+						updatePaySheetNet(prevPaySheetId, BigDecimal.ZERO, updateUser);
 	
 						// update ps_payment table for zero net check.
 						
@@ -271,10 +274,12 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         				// TODO: Adjustment logic
         			} else {
         				// Update Pay Sheet with Net
+        				updatePaySheetNet(prevPaySheetId, expenseNet.add(net), updateUser);
         			}
         			
         			if (net.compareTo(BigDecimal.ZERO) > 0 || (net.compareTo(BigDecimal.ZERO) == 0 && prevIsVoidCheck ==0)) {
         				// Insert Calculated Payment
+        				checkForPayments(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevPaySheetId, prevIsPayExpenseSepCheck, net, updateUser);
         			} else if (net.compareTo(BigDecimal.ZERO) < 0 && !"Void".equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
         				// TODO : Invoice message
         			}
@@ -285,8 +290,12 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		}
 	}
 	
-	public void checkForPayments(final Long invoiceGroupId, final Integer eorEmployeeId, 
-			final String ssn, final String employeeName, final Long paySheetId, int isPayExpenseSepCheck, BigDecimal totalNet, int updateUser) {
+	private void updatePaySheetNet(final Long paySheetId, BigDecimal netAmount, int updateUser) throws Exception {
+		gtnService.updatePaySheetNet(paySheetId, netAmount, updateUser);
+	}
+	
+	private void checkForPayments(final Long invoiceGroupId, final Integer eorEmployeeId, 
+			final String ssn, final String employeeName, final Long paySheetId, int isPayExpenseSepCheck, BigDecimal totalNet, int updateUser) throws Exception {
 		List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationService.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
 		
 		BigDecimal net = totalNet;
@@ -317,7 +326,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			}
 			
 			if (net.compareTo(BigDecimal.ZERO) > 0) {
-			 	// Insert any remaining amount or initail zero amount as a Check @ Work Week level
+			 	// Insert any remaining amount or initial zero amount as a Check @ Work Week level
 				employeeCheckInfo.add(saveToPaymentDto(paymentNumber, paySheetId, "C", net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
 			}
 		} else {
@@ -327,10 +336,11 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		
 		if (!employeeCheckInfo.isEmpty()) {
 			// Save All check information.
+			gtnService.saveEmployeeCheck(employeeCheckInfo);
 		}
 	}
 
-	// Temporory saved to Dto
+	// Temporary saved to Dto
 	public GtnEmployeePaymentDto saveToPaymentDto(int paymentNumber, final Long paySheetId,  final String paymentType, BigDecimal netAmount, BigDecimal limitAmount, int isExpense, 
 			final String bankName, final String bankRoute, final String accountType, final String BankAccount, 
 			int updateUser) {
