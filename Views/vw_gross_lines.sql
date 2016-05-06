@@ -22,8 +22,8 @@ AS
                   NULL AS Timecard_Other_Pay_Id,
                   isnull(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id,
                   tch.eor_employee_id,
-                  un_cont.contract_id,
-                  un_cont.union_local_id,
+                  cont.contract_id,
+                  un.union_local_id,
                   un.union_id,
                   tch.hire_location_id,
                   isnull(tcg.voucher_number, tch.voucher_number) AS Voucher_Number,
@@ -132,9 +132,9 @@ AS
   INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id) AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
                                              AND loc.is_deleted = 0
-  INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                       AND un_cont.is_deleted = 0
-  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+  INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = ISNULL(tcg.Contract_Id,tch.Contract_Id)
+                                                       AND cont.is_deleted = 0
+  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
                                                AND un.is_deleted = 0
   LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                              AND ps.is_deleted = 0
@@ -158,8 +158,8 @@ AS
                   NULL AS Timecard_Other_Pay_Id,
                   isnull(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id,
                   tch.eor_employee_id,
-                  un_cont.contract_id,
-                  un_cont.union_local_id,
+                  cont.contract_id,
+                  un.union_local_id,
                   un.union_id,
                   tch.hire_location_id,
                   isnull(tcg.voucher_number, tch.voucher_number) AS Voucher_Number,
@@ -265,9 +265,9 @@ AS
   INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                              AND loc.is_deleted = 0
-  INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                       AND un_cont.is_deleted = 0
-  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+  INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = ISNULL(tcg.Contract_Id,tch.Contract_Id)
+                                                       AND cont.is_deleted = 0
+  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
                                                AND un.is_deleted = 0
   LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                              AND ps.is_deleted = 0
@@ -292,8 +292,8 @@ AS
                   NULL AS Timecard_Other_Pay_Id,
                   tch.project_employee_id AS Project_Employee_Id,
                   tch.eor_employee_id,
-                  un_cont.contract_id,
-                  un_cont.union_local_id,
+                  cont.contract_id,
+                  un.union_local_id,
                   un.union_id,
                   tch.hire_location_id,
                   tch.voucher_number AS Voucher_Number,
@@ -398,9 +398,9 @@ AS
   INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id) AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                              AND loc.is_deleted = 0
-  INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                       AND un_cont.is_deleted = 0
-  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+  INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = tch.Contract_Id
+                                                       AND cont.is_deleted = 0
+  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = tch.Union_Local_Id
                                                AND un.is_deleted = 0
   INNER JOIN      Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
                                                            AND exp_def.is_deleted = 0
@@ -427,8 +427,8 @@ AS
                   tco.timecard_other_pay_id AS Timecard_Other_Pay_Id,
                   tch.project_employee_id AS Project_Employee_Id,
                   tch.eor_employee_id,
-                  un_cont.contract_id,
-                  un_cont.union_local_id,
+                  cont.contract_id,
+                  un.union_local_id,
                   un.union_id,
                   tch.hire_location_id,
                   tch.voucher_number AS Voucher_Number,
@@ -533,9 +533,9 @@ AS
   INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                              AND loc.is_deleted = 0
-  INNER JOIN      Capspay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                       AND un_cont.is_deleted = 0
-  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = un_cont.union_local_id
+  INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = tch.Contract_Id
+                                                       AND cont.is_deleted = 0
+  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = tch.Union_Local_Id
                                                AND un.is_deleted = 0
   INNER JOIN      Capspay.As_Other_Pay_Definition other_pay_def ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
                                                                    AND other_pay_def.is_deleted = 0
