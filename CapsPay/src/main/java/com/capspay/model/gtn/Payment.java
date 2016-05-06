@@ -1,4 +1,4 @@
-package com.capspay.model.eor;
+package com.capspay.model.gtn;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -15,8 +15,8 @@ import javax.persistence.Table;
 @Table(name = "Ps_Payment")
 public class Payment implements Serializable {
 
-	private static final long serialVersionUID = 4818147536650825971L;
-	
+	private static final long serialVersionUID = 1L;
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Ps_Payment_Id")
@@ -35,10 +35,10 @@ public class Payment implements Serializable {
 	private Long paymentReissueFromId;
 
 	@Column(name = "Payment_Type")
-	private String  paymentType;
+	private String paymentType;
 
 	@Column(name = "Is_Sep_Expense")
-	private Integer isSeperateExpense;
+	private Integer isSepExpense;
 
 	@Column(name = "Payment_Status")
 	private String paymentStatus;
@@ -47,10 +47,10 @@ public class Payment implements Serializable {
 	private Integer paymentNumber;
 
 	@Column(name = "Amount")
-	private BigDecimal amount;
+	private BigDecimal amount = BigDecimal.ZERO;
 
 	@Column(name = "Check_Number")
-	private Integer checkNumber;
+	private String checkNumber;
 
 	@Column(name = "Bank_Name")
 	private String bankName;
@@ -59,37 +59,34 @@ public class Payment implements Serializable {
 	private String bankRoute;
 
 	@Column(name = "Acct_Type")
-	private String AccountType;
-	
+	private String accountType;
+
 	@Column(name = "Bank_Acct")
-	private String BankAccount;
-	
+	private String bankAccount;
+
 	@Column(name = "Limit_Amount")
-	private BigDecimal limitAmount;
-	
+	private BigDecimal limitAmount = BigDecimal.ZERO;
+
 	@Column(name = "Memo_Line")
 	private String memoLine;
 
 	@Column(name = "Is_Deleted")
-	private Integer deleted;
+	private Integer isDeleted;
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "Created_On", updatable = false)
-	private Date createDatetime;
+	@Column(name = "Created_On")
+	private Date createdOn;
+
+	@Column(name = "Cleared_Datetime")
+	private Date clearedDateTime;
 
 	@Column(name = "Updated_On")
-	private Date updateDatetime;
-	
-	@Column(name = "Cleared_Datetime")
-	private Date clearedDatetime;
+	private Date updatedOn;
 
 	@Column(name = "Updated_By")
-	private Integer updateUser;
-	
-	@Column(name = "Timecard_Header_Void_Id")
-	private Integer timecardHeaderVoidId;
+	private Integer updatedBy;
 
 	public Long getPaymentId() {
 		return paymentId;
@@ -139,12 +136,12 @@ public class Payment implements Serializable {
 		this.paymentType = paymentType;
 	}
 
-	public Integer getIsSeperateExpense() {
-		return isSeperateExpense;
+	public Integer getIsSepExpense() {
+		return isSepExpense;
 	}
 
-	public void setIsSeperateExpense(Integer isSeperateExpense) {
-		this.isSeperateExpense = isSeperateExpense;
+	public void setIsSepExpense(Integer isSepExpense) {
+		this.isSepExpense = isSepExpense;
 	}
 
 	public String getPaymentStatus() {
@@ -171,11 +168,11 @@ public class Payment implements Serializable {
 		this.amount = amount;
 	}
 
-	public Integer getCheckNumber() {
+	public String getCheckNumber() {
 		return checkNumber;
 	}
 
-	public void setCheckNumber(Integer checkNumber) {
+	public void setCheckNumber(String checkNumber) {
 		this.checkNumber = checkNumber;
 	}
 
@@ -196,19 +193,19 @@ public class Payment implements Serializable {
 	}
 
 	public String getAccountType() {
-		return AccountType;
+		return accountType;
 	}
 
 	public void setAccountType(String accountType) {
-		AccountType = accountType;
+		this.accountType = accountType;
 	}
 
 	public String getBankAccount() {
-		return BankAccount;
+		return bankAccount;
 	}
 
 	public void setBankAccount(String bankAccount) {
-		BankAccount = bankAccount;
+		this.bankAccount = bankAccount;
 	}
 
 	public BigDecimal getLimitAmount() {
@@ -227,12 +224,12 @@ public class Payment implements Serializable {
 		this.memoLine = memoLine;
 	}
 
-	public Integer getDeleted() {
-		return deleted;
+	public Integer getIsDeleted() {
+		return isDeleted;
 	}
 
-	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
+	public void setIsDeleted(Integer isDeleted) {
+		this.isDeleted = isDeleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -243,44 +240,36 @@ public class Payment implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getCreateDatetime() {
-		return createDatetime;
+	public Date getCreatedOn() {
+		return createdOn;
 	}
 
-	public void setCreateDatetime(Date createDatetime) {
-		this.createDatetime = createDatetime;
+	public void setCreatedOn(Date createdOn) {
+		this.createdOn = createdOn;
 	}
 
-	public Date getUpdateDatetime() {
-		return updateDatetime;
+	public Date getClearedDateTime() {
+		return clearedDateTime;
 	}
 
-	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
+	public void setClearedDateTime(Date clearedDateTime) {
+		this.clearedDateTime = clearedDateTime;
 	}
 
-	public Date getClearedDatetime() {
-		return clearedDatetime;
+	public Date getUpdatedOn() {
+		return updatedOn;
 	}
 
-	public void setClearedDatetime(Date clearedDatetime) {
-		this.clearedDatetime = clearedDatetime;
+	public void setUpdatedOn(Date updatedOn) {
+		this.updatedOn = updatedOn;
 	}
 
-	public Integer getUpdateUser() {
-		return updateUser;
+	public Integer getUpdatedBy() {
+		return updatedBy;
 	}
 
-	public void setUpdateUser(Integer updateUser) {
-		this.updateUser = updateUser;
-	}
-
-	public Integer getTimecardHeaderVoidId() {
-		return timecardHeaderVoidId;
-	}
-
-	public void setTimecardHeaderVoidId(Integer timecardHeaderVoidId) {
-		this.timecardHeaderVoidId = timecardHeaderVoidId;
+	public void setUpdatedBy(Integer updatedBy) {
+		this.updatedBy = updatedBy;
 	}
 
 }

@@ -19,10 +19,12 @@ import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
+import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
@@ -298,6 +300,20 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return compableGrossList;
 	}
 	
+	@Override
+	public List<GtnEmployeePaymentDto> getEorEmployeePaymentList(final Long invoiceGroupId, final Integer eorEmployeeId) {
+		logger.info("GtnCalculationDaoImpl -> getEorEmployeePaymentList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeePaymentList", params);
+	}
+	
+	@Override
+	public List<GtnPaymentDto> getPaymentList(final Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getPaymentList");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getPaymentList", invoiceGroupId);
+	}
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}

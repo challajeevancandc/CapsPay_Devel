@@ -21,7 +21,7 @@ import com.capspay.dto.eor.EorTaxDto;
 import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.eor.PaymentDto;
 import com.capspay.model.eor.EorTax;
-import com.capspay.model.eor.Payment;
+import com.capspay.model.gtn.Payment;
 import com.capspay.service.eor.AdjustTaxesService;
 
 @Service(value = "adjustTaxesService")

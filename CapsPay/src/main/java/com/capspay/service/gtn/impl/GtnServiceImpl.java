@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -275,21 +276,21 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public GtnBatchInfoDto getBatchInfo(final Long batchId) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> getBatchInfo");
+		logger.info("GtnServiceImpl -> getBatchInfo");
 		return gtnCalculationService.getBatchInfo(batchId);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void createPaySheetsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> createPaySheetsByInvoiceGroup");
+		logger.info("GtnServiceImpl -> createPaySheetsByInvoiceGroup");
 		preInvoiceAuditDao.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final Integer updateUser, final String payDate, final String status, int isFinalized) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupStatus");
+		logger.info("GtnServiceImpl -> updateInvoiceGroupStatus");
 		InvoiceGroup ig = getEntityById(InvoiceGroup.class, invoiceGroupId);
 		ig.setUpdateCount(ig.getUpdateCount() + 1);
 		ig.setUpdatedBy(updateUser);
@@ -302,35 +303,35 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processFeeOnTaxes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> processFeeOnTaxes");
+		logger.info("GtnServiceImpl -> processFeeOnTaxes");
 		gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processFeesOnWComp(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> processFeesOnWComp");
+		logger.info("GtnServiceImpl -> processFeesOnWComp");
 		gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processFeeOnGross(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> processFeeOnGross");
+		logger.info("GtnServiceImpl -> processFeeOnGross");
 		gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processFeeOnFringes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> processFeeOnFringes");
+		logger.info("GtnServiceImpl -> processFeeOnFringes");
 		gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processBatchLevelFee(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> processBatchLevelFee");
+		logger.info("GtnServiceImpl -> processBatchLevelFee");
 		gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		
 	}
