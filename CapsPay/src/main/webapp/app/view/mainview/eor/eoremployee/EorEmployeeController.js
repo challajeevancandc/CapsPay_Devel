@@ -273,7 +273,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		Helper.showProgressWin('Loading...','Please wait...');
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'POST',
 			params : paramsObject,
 			success : function(response) {
@@ -364,7 +364,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		Helper.showProgressWin('Loading...','Please wait...');
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'GET',
 			params : paramsObject,
 			success : function(response) {
@@ -579,7 +579,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'GET',
 			params : paramsObject,
 			success : function(response) {
@@ -711,7 +711,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		this.showProgressWindow('Updating, please wait...', 'Updating...');
 		Ext.Ajax.request({
 			url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'POST',
 			jsonData : currentForm,
 			success : function(response) {
@@ -2677,7 +2677,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'GET',
 			params : paramsObject,
 			success : function(response) {
@@ -2716,7 +2716,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'GET',
 			params : paramsObject,
 			success : function(response) {
@@ -3450,7 +3450,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		if (deleted == 0) {
 			Ext.Ajax.request({
 				url : 'eorEmployeeController/saveOrUpdateEorEmployeeW4State',
-				timeout: 120000, //120 seconds
+				timeout: 360000,
 				method : 'POST',
 				jsonData : eorEmployeeW4StateList,
 				success : function(response) {
@@ -3482,7 +3482,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		if (deleted == 1 && eorEmployeeW4StateList[0].eorEmployeeW4StateId != '') {
 			Ext.Ajax.request({
 				url : 'eorEmployeeController/saveOrUpdateEorEmployeeW4State',
-				timeout: 120000, //120 seconds
+				timeout: 360000,
 				method : 'POST',
 				jsonData : eorEmployeeW4StateList,
 				success : function(response) {

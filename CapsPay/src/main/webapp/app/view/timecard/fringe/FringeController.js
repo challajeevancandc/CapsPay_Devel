@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 		var me = this;
 		Ext.Ajax.request({
 			url : 'fringeController/saveOrUpdateFringes',
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'POST',
 			jsonData : modifiedRecords,
 			success : function(response) {

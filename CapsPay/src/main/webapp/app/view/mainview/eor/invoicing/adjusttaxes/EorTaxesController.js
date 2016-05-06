@@ -178,7 +178,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 	saveTaxes : function(params,  url) {
 		Ext.Ajax.request({
 			url : url,
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'POST',
 			params : params,
 			success : function(response) {

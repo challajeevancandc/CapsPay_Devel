@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableController', {
 			}
 			Ext.Ajax.request({
 				url : currentForm.url,
-				timeout: 120000, //120 seconds
+				timeout: 360000,
 				method : 'POST',
 				jsonData : formValues,
 				success : function(response) {

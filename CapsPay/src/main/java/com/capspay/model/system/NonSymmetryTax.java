@@ -27,12 +27,10 @@ public class NonSymmetryTax implements Serializable {
 
 	@Column(name = "Tax_Type_To_Replace_Id")
 	private Integer taxTypeToReplaceId;
-
-	/*
-	 * @Column(name = "Eor_Id") 
-	 * private Integer eorId;
-	 */
-
+	
+	@Column(name = "Eor_Id") 
+	private Integer eorId;
+	 
 	@Column(name = "Is_All_Employee_Types_Except_Corps")
 	private Integer isAllEmployeeTypesExceptCorporation;
 
@@ -171,13 +169,13 @@ public class NonSymmetryTax implements Serializable {
 		this.taxTypeToReplaceId = taxTypeToReplaceId;
 	}
 
-/*	public Integer getEorId() {
+	public Integer getEorId() {
 		return eorId;
 	}
 
 	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
-	}*/
+	}
 
 	public Integer getIsAllEmployeeTypesExceptCorporation() {
 		return isAllEmployeeTypesExceptCorporation;

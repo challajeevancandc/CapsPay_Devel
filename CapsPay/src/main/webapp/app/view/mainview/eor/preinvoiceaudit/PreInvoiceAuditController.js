@@ -214,10 +214,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
 						
 //						me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
-						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.setTimeout(360000);
 						Ext.Ajax.request({
 							url : 'preInvoiceAuditController/rerunInvoiceGroup',
-							timeout: 120000, //120 seconds
+							timeout: 360000, //120 seconds
 							method : 'POST',
 							jsonData : paramsObject,
 							//jsonData : formValues,
@@ -295,10 +295,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					},
 					
 					sendAjaxRequest : function(serviceUrl, paramsObject, preInvoiceStore) {
-						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.setTimeout(360000);
 						Ext.Ajax.request({
 							url : serviceUrl,
-							timeout: 120000, //120 seconds
+							timeout: 360000, //120 seconds
 							method : 'POST',
 							jsonData : paramsObject,
 							//jsonData : formValues,
@@ -346,10 +346,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					},
 					sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject) {
 						var me = this;
-						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.setTimeout(360000);
 						Ext.Ajax.request({
 							url : serviceUrl,
-							timeout: 120000, //120 seconds
+							timeout: 360000, //120 seconds
 							method : 'GET',
 							params : paramsObject,
 							//jsonData : formValues,
@@ -480,10 +480,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var rec = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
 				        me.lookupReference('preInvoiceAuditListGrid').getStore().remove(rec);
 						
-						Ext.Ajax.setTimeout(120000);
+						Ext.Ajax.setTimeout(360000);
 						Ext.Ajax.request({
 							url : 'preInvoiceAuditController/finalizeInvoiceGroup',
-							timeout: 120000, //120 seconds
+							timeout: 360000, //120 seconds
 							method : 'POST',
 							jsonData : paramsObject,
 							//jsonData : formValues,

@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 		
 		Ext.Ajax.request({
 			url : 'batchDeductionController/getBatchStatusById',
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'GET',
 			params : {
 				'batchId' : batchCmb.getValue()

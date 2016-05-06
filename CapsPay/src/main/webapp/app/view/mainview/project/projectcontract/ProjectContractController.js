@@ -140,10 +140,10 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
 			
 			submitAjaxRequest : function(formValues) {
 				var me = this;
-				Ext.Ajax.setTimeout(120000);
+				Ext.Ajax.setTimeout(360000);
 				Ext.Ajax.request({
 					url : 'projectContractController/saveOrUpdateProjectContract',
-					timeout: 120000, //120 seconds
+					timeout: 360000, //120 seconds
 					method : 'POST',
 					jsonData : formValues,
 					success : function(response) {
