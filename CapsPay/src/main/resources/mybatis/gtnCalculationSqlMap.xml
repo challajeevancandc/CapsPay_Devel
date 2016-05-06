@@ -164,4 +164,31 @@
 		       AND is_exclude_billing = 0
 		       AND is_employer = 1
 	</select>
+	
+	<select id="getEorEmployeePaymentList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnEmployeePaymentDto">
+		SELECT  eop.Eor_Employee_Payment_Id AS eorEmployeePaymentId,
+	        eop.Bank_Name AS bankName,
+	        eop.Bank_Route AS bankRoute,
+	        eop.Acct_Type AS accountType,
+	        eop.Bank_Acct AS bankAccount,
+	        eop.Limit_Amount AS limitAmount,
+	        eop.Sequence AS sequence
+		FROM    CapsPay.Pr_Invoice_Group ig
+		        INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Invoice_Group_Id = ig.Invoice_Group_Id
+		        INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
+		        INNER JOIN CapsPay.Eo_Eor_Employee_Payment eop  ON eop.Eor_Employee_Id = eo.Eor_Employee_Id AND eo.Is_Direct_Deposit = 1
+		WHERE   ig.Is_Deleted = 0
+		        AND sheet.Is_Deleted = 0
+		        AND eo.Is_Deleted = 0
+		        AND eop.Is_Deleted = 0
+		        AND ig.Invoice_Group_Id = #{invoiceGroupId}
+		        AND eo.Eor_Employee_Id = #{eorEmployeeId}
+		ORDER BY eop.Sequence,
+		        eop.Limit_Amount DESC; 
+
+	</select>
+	
+	<select id="getPaymentList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnPaymentDto">
+		EXEC CapsPay.usp_gtn_get_payment_list #{invoiceGroupId}
+	</select>
 </mapper>

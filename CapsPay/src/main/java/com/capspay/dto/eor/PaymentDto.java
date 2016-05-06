@@ -6,9 +6,8 @@ import java.util.Date;
 
 public class PaymentDto implements Serializable {
 
-
 	private static final long serialVersionUID = 4381014929393358536L;
-	
+
 	private Long paymentId;
 	private long paySheetId;
 	private Long payCardVoidId;
@@ -24,152 +23,198 @@ public class PaymentDto implements Serializable {
 	private String bankRoute;
 	private String accountType;
 	private String bankAccountt;
-	private BigDecimal limitAmount =  BigDecimal.valueOf(0.00D);
+	private BigDecimal limitAmount = BigDecimal.ZERO;
 	private String memoLine;
-	//Object state
+	// Object state
 	private int deleted;
 	private Date createDatetime;
 	private String userId;
 	private Date updateDatetime;
 	private int updateCount;
 	private Integer updateUser;
+
 	public Long getPaymentId() {
 		return paymentId;
 	}
+
 	public void setPaymentId(Long paymentId) {
 		this.paymentId = paymentId;
 	}
+
 	public long getPaySheetId() {
 		return paySheetId;
 	}
+
 	public void setPaySheetId(long paySheetId) {
 		this.paySheetId = paySheetId;
 	}
+
 	public Long getPayCardVoidId() {
 		return payCardVoidId;
 	}
+
 	public void setPayCardVoidId(Long payCardVoidId) {
 		this.payCardVoidId = payCardVoidId;
 	}
+
 	public Long getBankId() {
 		return bankId;
 	}
+
 	public void setBankId(Long bankId) {
 		this.bankId = bankId;
 	}
+
 	public String getPaymentType() {
 		return paymentType;
 	}
+
 	public void setPaymentType(String paymentType) {
 		this.paymentType = paymentType;
 	}
+
 	public int getIsSepExpense() {
 		return isSepExpense;
 	}
+
 	public void setIsSepExpense(int isSepExpense) {
 		this.isSepExpense = isSepExpense;
 	}
+
 	public String getPaymentStatus() {
 		return paymentStatus;
 	}
+
 	public void setPaymentStatus(String paymentStatus) {
 		this.paymentStatus = paymentStatus;
 	}
+
 	public int getPaymentNumber() {
 		return paymentNumber;
 	}
+
 	public void setPaymentNumber(int paymentNumber) {
 		this.paymentNumber = paymentNumber;
 	}
+
 	public BigDecimal getAmount() {
 		return amount;
 	}
+
 	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
+
 	public String getCheckPrefix() {
 		return checkPrefix;
 	}
+
 	public void setCheckPrefix(String checkPrefix) {
 		this.checkPrefix = checkPrefix;
 	}
+
 	public Integer getCheckNumber() {
 		return checkNumber;
 	}
+
 	public void setCheckNumber(Integer checkNumber) {
 		this.checkNumber = checkNumber;
 	}
+
 	public String getBankName() {
 		return bankName;
 	}
+
 	public void setBankName(String bankName) {
 		this.bankName = bankName;
 	}
+
 	public String getBankRoute() {
 		return bankRoute;
 	}
+
 	public void setBankRoute(String bankRoute) {
 		this.bankRoute = bankRoute;
 	}
+
 	public String getAccountType() {
 		return accountType;
 	}
+
 	public void setAccountType(String accountType) {
 		this.accountType = accountType;
 	}
+
 	public String getBankAccountt() {
 		return bankAccountt;
 	}
+
 	public void setBankAccountt(String bankAccountt) {
 		this.bankAccountt = bankAccountt;
 	}
+
 	public BigDecimal getLimitAmount() {
 		return limitAmount;
 	}
+
 	public void setLimitAmount(BigDecimal limitAmount) {
 		this.limitAmount = limitAmount;
 	}
+
 	public String getMemoLine() {
 		return memoLine;
 	}
+
 	public void setMemoLine(String memoLine) {
 		this.memoLine = memoLine;
 	}
+
 	public int getDeleted() {
 		return deleted;
 	}
+
 	public void setDeleted(int deleted) {
 		this.deleted = deleted;
 	}
+
 	public Date getCreateDatetime() {
 		return createDatetime;
 	}
+
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
 	}
+
 	public String getUserId() {
 		return userId;
 	}
+
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
+
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
+
 	public int getUpdateCount() {
 		return updateCount;
 	}
+
 	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
 	}
+
 	public Integer getUpdateUser() {
 		return updateUser;
 	}
+
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }
