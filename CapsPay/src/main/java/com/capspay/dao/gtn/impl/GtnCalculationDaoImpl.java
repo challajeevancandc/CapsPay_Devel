@@ -1,5 +1,6 @@
 package com.capspay.dao.gtn.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +33,7 @@ import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
+import com.capspay.model.gtn.Payment;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {
@@ -314,6 +316,29 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getPaymentList");
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getPaymentList", invoiceGroupId);
 	}
+	
+	@Override
+	public void savePayment(Payment payment) {
+		logger.info("GtnCalculationDaoImpl -> savePayment");
+		entityManager.persist(payment);
+		entityManager.flush();
+	}
+	
+	@Override
+	public void updatePaySheet(final Long paySheetId, BigDecimal netAmount, int updateUser) {
+		logger.info("GtnCalculationDaoImpl -> getEorStateUnemploymentList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("paySheetId", paySheetId);
+		params.put("netAmount", netAmount);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("gtnCalculationSqlMap.updatePaySheet", params);
+	}
+	
+	@Override
+	public void deleteEmployeeCheckPayments(Long invoiceGroupId) {
+		sessionTemplate.update("gtnCalculationSqlMap.deleteEmployeeCheckPayments", invoiceGroupId);
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}

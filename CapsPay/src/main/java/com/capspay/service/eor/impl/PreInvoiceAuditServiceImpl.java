@@ -19,6 +19,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.gtn.GtnPaymentService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.utils.DateUtil;
 
@@ -33,6 +34,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	GtnService gtnService;
+	
+	@Autowired
+	GtnPaymentService paymentService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -255,18 +259,24 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
 			gtnService.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser);
 			
+			// Delete old employee payments if any
+			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
+			
+			// process employee payment
+			paymentService.processEmployeePayments(invoiceGroupId, updateUser);
+			
 			PostGtnDto postGtnDto = new PostGtnDto();
-			/*postGtnDto.setInvoiceGroupId(invoiceGroupId);
+			postGtnDto.setInvoiceGroupId(invoiceGroupId);
 			postGtnDto.setUpdateUser(updateUser);
 			postGtnDto.setProcedureReturnCode(0);
 			postGtnDto.setErrorMessage("");
 			
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
-			postGtnDto = preInvoiceAuditDao.runSplitBillingByInvGroup(postGtnDto);
+			postGtnDto = gtnService.runPostGtnByInvoiceGroupId(postGtnDto);
 			
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {
 				throw new Exception("Proration billing Error: " + postGtnDto.getErrorMessage());
-			}*/
+			}
 			
 			// Run  POST GTN validation
 			postGtnDto = new PostGtnDto();

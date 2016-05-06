@@ -1,5 +1,6 @@
 package com.capspay.service.gtn.impl;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.apache.commons.lang.StringUtils;
@@ -14,9 +15,11 @@ import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
+import com.capspay.model.gtn.Payment;
 import com.capspay.model.projects.Batch;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnBillingService;
@@ -271,6 +274,13 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public PostGtnDto runProrateBillingProcess(PostGtnDto postGtnDto) throws Exception {
+		logger.info("GtnServiceImpl -> runProrateBillingProcess");
+		return preInvoiceAuditDao.runSplitBillingByInvGroup(postGtnDto);
+	}
+	
+	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void deleteInvoiceMessage(Long invoiceGroupId) throws Exception {
 		preInvoiceAuditDao.deleteInvoiceMessage(invoiceGroupId);
@@ -338,8 +348,55 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		
 	}
+	
 	@Override
-	public void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) {
+	public void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception {
 		deductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void saveEmployeeCheck(List<GtnEmployeePaymentDto> employeeChecks) throws Exception {
+		logger.info("GtnServiceImpl -> saveEmployeeCheck");
+		for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeChecks) {
+			Payment payment = new Payment();
+			
+			payment.setPaySheetId(gtnEmployeePaymentDto.getPaySheetId());
+			payment.setPaymentType(gtnEmployeePaymentDto.getPaymentType());
+			payment.setPaymentStatus(gtnEmployeePaymentDto.getPaymentStatus());
+			payment.setPaymentNumber(gtnEmployeePaymentDto.getPaymentNumber());
+			payment.setAmount(gtnEmployeePaymentDto.getNetAmount());
+			payment.setCheckNumber("");
+			payment.setBankName(gtnEmployeePaymentDto.getBankName());
+			payment.setBankAccount(gtnEmployeePaymentDto.getBankAccount());
+			payment.setBankRoute(gtnEmployeePaymentDto.getBankRoute());
+			payment.setAccountType(gtnEmployeePaymentDto.getAccountType());
+			payment.setLimitAmount(gtnEmployeePaymentDto.getLimitAmount());
+			payment.setIsSepExpense(gtnEmployeePaymentDto.getIsSepExpense());
+			payment.setIsDeleted(0);
+			payment.setUpdateCount(0);
+			payment.setCreatedOn(DateUtil.getFullDate());
+			payment.setUpdatedOn(DateUtil.getFullDate());
+			payment.setUpdatedBy(gtnEmployeePaymentDto.getUpdatedBy());
+			
+			gtnCalculationDao.savePayment(payment);
+			
+		}
+	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void deleteEmployeeCheckPayments(final Long invoiceGroupId) throws Exception {
+		logger.info("GtnServiceImpl -> deleteEmployeeCheck");
+		gtnCalculationDao.deleteEmployeeCheckPayments(invoiceGroupId);
+	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updatePaySheetNet(final Long paySheetId, BigDecimal netAmount, int updateUser) throws Exception {
+		logger.info("GtnServiceImpl -> updatePaySheetNet");
+		gtnCalculationDao.updatePaySheet(paySheetId, netAmount, updateUser);
+	}
+	
+	
 }

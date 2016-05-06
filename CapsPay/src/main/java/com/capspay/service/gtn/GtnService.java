@@ -1,8 +1,10 @@
 package com.capspay.service.gtn;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.PostGtnDto;
 
 public interface GtnService {
@@ -51,6 +53,14 @@ public interface GtnService {
 	GtnBatchInfoDto createInvoiceGroupForConsolidatedBatches(List<Long> batchIdList, String invoiceDate,
 			Integer isOneInvoicePerBatch, Integer updateUser) throws Exception;
 
-	void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
+	void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception;
+
+	void saveEmployeeCheck(List<GtnEmployeePaymentDto> employeeChecks) throws Exception;
+
+	void updatePaySheetNet(Long paySheetId, BigDecimal netAmount, int updateUser) throws Exception;
+
+	PostGtnDto runProrateBillingProcess(PostGtnDto postGtnDto) throws Exception;
+
+	void deleteEmployeeCheckPayments(Long invoiceGroupId) throws Exception;
 
 }
