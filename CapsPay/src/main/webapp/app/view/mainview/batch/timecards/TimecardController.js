@@ -413,7 +413,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var me = this;
 						Ext.Ajax.request({
 							url : serviceUrl,
-							timeout: 120000, //120 seconds
+							timeout: 360000,
 							method : 'POST',
 							params : paramsObject,
 							//jsonData : formValues,

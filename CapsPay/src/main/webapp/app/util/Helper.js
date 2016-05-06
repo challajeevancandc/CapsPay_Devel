@@ -516,10 +516,10 @@ Ext.define('CapsPay.util.Helper', {
 	},
 	
 	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message){
-		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000, //120 seconds
 			method : 'POST',
 			params : paramsObject,
 			//jsonData : formValues,

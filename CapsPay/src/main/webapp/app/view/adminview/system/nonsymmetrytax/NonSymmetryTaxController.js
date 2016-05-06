@@ -79,10 +79,12 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	me.lookupReference('clientItemSelectorField').getStore().removeAll();
     	me.lookupReference('clientItemSelectorField').clearValue();
     	var clientStore = me.lookupReference('clientItemSelectorField');
-		clientStore.getStore().getProxy().setExtraParams({
-			'eorId' : eorId.getValue()
-		});
-		clientStore.getStore().load();
+    	if (eorId.getValue() != null) {
+			clientStore.getStore().getProxy().setExtraParams({
+				'eorId' : eorId.getValue()
+			});
+			clientStore.getStore().load();
+    	}
     },
     isAllEmployeeTypesExceptCorporationChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;

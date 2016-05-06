@@ -384,7 +384,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		}
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
@@ -435,7 +435,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		};
 		Ext.Ajax.request({
 			url : 'expenseController/getTotalGross',
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'POST',
 			params : paramsObject,
 			success : function(response) {

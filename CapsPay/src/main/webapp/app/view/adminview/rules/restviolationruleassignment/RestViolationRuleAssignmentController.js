@@ -243,10 +243,10 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 		if (!currentForm.isValid()) {
 			return;
 		}
-		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout: 120000, //120 seconds
+			timeout: 360000, //120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {

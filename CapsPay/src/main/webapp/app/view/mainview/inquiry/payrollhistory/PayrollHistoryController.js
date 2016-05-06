@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000,
 			method : 'GET',
 			params : paramsObject,
 			success : function(response) {

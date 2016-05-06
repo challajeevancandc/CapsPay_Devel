@@ -255,10 +255,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
-		//Ext.Ajax.setTimeout(120000);
+		//Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout: 120000, //120 seconds
+			timeout: 360000, //120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {

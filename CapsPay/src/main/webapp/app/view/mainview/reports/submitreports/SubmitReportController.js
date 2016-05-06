@@ -685,7 +685,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						var me = this;
 						Ext.Ajax.request({
 							url : serviceUrl,
-							timeout: 120000, //120 seconds
+							timeout: 360000,
 							method : 'POST',
 							headers:{
 								"Accept":"application/json"
@@ -762,7 +762,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						return;
 /*						Ext.Ajax.request({
 							url : '/var/tmp',
-							timeout: 120000, //120 seconds
+							timeout: 360000,
 //							method : 'POST',
 							headers:{
 								"Accept":"application/json"

@@ -201,10 +201,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 
 	},
 	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message, isHoldBtnClick ){
-		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000, //120 seconds
 			method : 'POST',
 			params : paramsObject,
 			success : function(response) {
@@ -319,10 +319,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		 }
 	},
 	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message){
-		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000, //120 seconds
 			method : 'POST',
 			params : paramsObject,
 			//jsonData : formValues,
@@ -429,10 +429,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	},
 	sendAjaxRequestForReportAuditId : function(serviceUrl, paramsObject){
 		var me = this;
-		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000, //120 seconds
 			method : 'GET',
 			params : paramsObject,
 			//jsonData : formValues,

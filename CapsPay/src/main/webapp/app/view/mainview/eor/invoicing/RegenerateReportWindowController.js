@@ -63,10 +63,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		
 	},
 	sendAjaxRequest : function(serviceUrl, paramsObject, invoiceStore) {
-		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 120000, //120 seconds
+			timeout: 360000, //120 seconds
 			method : 'POST',
 			jsonData : paramsObject,
 			//jsonData : formValues,
