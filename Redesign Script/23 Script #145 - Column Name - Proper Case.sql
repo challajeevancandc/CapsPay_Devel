@@ -7910,3 +7910,5 @@ sp_rename 'dbo.Ps_Eor_Tax.Tax_Type','Tax_Type','Column'
 GO
 sp_rename 'dbo.Tc_Timecard_Billing_Tax.Tax_Type','Tax_Type','Column'
 GO
+sp_rename 'dbo.Pr_Tax_Non_Symmetry.ideor','Eor_Id','Column'
+GO
