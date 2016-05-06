@@ -52,6 +52,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 					if (records.length > 0) {
 						//load rest violation rule detail
 						me.fetchRestViolationRuleDetail(selectedRecord.get('restViolationRuleId'), null);
+					} else {
+						Ext.MessageBox.hide();
 					}
 				}
 			});
