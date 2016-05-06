@@ -333,7 +333,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										
 										gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
 									}
-									
 								} else if (gtnTimecardBillingListDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
 									
 									gtnTimecardBillingListDto.setIsFeeChange(false);
