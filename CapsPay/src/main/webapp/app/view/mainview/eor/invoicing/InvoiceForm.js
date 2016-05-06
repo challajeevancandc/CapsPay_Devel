@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			bind : {
 				store : '{reportPrinterList}'
 			},
-			name : 'idPrinter'
+			name : 'reportPrinterId'
 		} ]
 	}, {
 		columnWidth : 0.20,
@@ -72,14 +72,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Check Printer',
-			valueField : 'idPrinter',
+			valueField : 'printerId',
 			displayField : 'printerName',
 			forceSelection : true,
 			queryMode : 'local',
 			bind : {
 				store : '{checkPrinterList}'
 			},
-			name : 'idPrinter'
+			name : 'printerId'
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
