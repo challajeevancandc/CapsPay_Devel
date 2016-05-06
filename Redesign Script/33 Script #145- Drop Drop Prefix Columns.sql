@@ -92,8 +92,8 @@ Alter table CapsPay.Cf_Wc_State DROP Column Drop_zz_wc_group
 GO
 Alter table CapsPay.Pr_Tax_Non_Symmetry DROP Column Drop_idClient
 GO
-Alter table CapsPay.Pr_Tax_Non_Symmetry DROP Column Drop_idEor
-GO
+--Alter table CapsPay.Pr_Tax_Non_Symmetry DROP Column Drop_idEor
+--GO
 Alter table CapsPay.Su_Tax_Rate DROP Column Drop_idClient
 GO
 Alter table CapsPay.Aa_Bank DROP Column Drop_address_1
