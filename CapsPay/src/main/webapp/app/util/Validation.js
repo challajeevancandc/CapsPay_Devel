@@ -29,7 +29,7 @@ Ext.define('CapsPay.util.Validation', {
 			'spaceNotAllowedText' : 'First letter could not be space',
 			
 			'password' : function() {
-				var re = /((?=.*\d)(?=.*[A-Z])(?=.*\W).{8,16})/;
+				var re = /((?=.*\d)(?=.*[A-Z][a-z])(?=.*\W).{8,16})/;
 				return function(v) {
 					return re.test(v);
 				};

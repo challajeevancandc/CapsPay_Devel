@@ -13,7 +13,7 @@ public interface PreInvoiceAuditService {
 	
 	Integer updateDueDateOfInvoiceGroup(String payDate, Integer updateUser, Long invoiceGroupId) throws Exception;
 	
-	PreInvoiceAuditDto updateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode, String process) throws Exception;
+	PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser, Integer procedureReturnCode, String process) throws Exception;
 	
 	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception;
 	
