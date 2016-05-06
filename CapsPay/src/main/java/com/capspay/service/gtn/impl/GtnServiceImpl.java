@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -56,6 +57,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Autowired
 	WorkersCompensationBillingService workersCompensationBillingService;
+	
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
 	
 	
 	@Override

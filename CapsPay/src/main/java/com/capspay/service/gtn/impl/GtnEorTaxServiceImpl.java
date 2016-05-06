@@ -166,7 +166,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						calculateNonSymmetryTaxes(gtnData);
 						
 						// Insert into PS_EOR_TAX
-						saveEorTax(gtnData);
+						gtnCalculationService.saveEorTax(gtnData);
 						
 						if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
 							
@@ -304,7 +304,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						// Calculate Canada TAXES    	
 						
 						// Insert into PS_EOR_TAX
-						saveEorTax(gtnData);
+						gtnCalculationService.saveEorTax(gtnData);
 					}
 				}
 			}
@@ -325,93 +325,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			}
 		}
 		return jeddId;
-	}
-
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveEorTax(GtnGrossData gtnData) {
-		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
-		
-		if (eorTaxList != null && !eorTaxList.isEmpty()) {
-			for (GtnCalculatedTaxData eorTax : eorTaxList) {
-				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
-					EorTax tax = new EorTax();
-					
-					tax.setTimecardHeaderId(eorTax.getTimecardHeaderId());
-					tax.setAmount(eorTax.getTaxAmount());
-					tax.setTaxableAmount(eorTax.getTaxGrossWages());
-					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
-					
-					if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
-						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
-					} else {
-						tax.setTaxType(eorTax.getTaxId());
-					}
-					
-					tax.setGeoCode(eorTax.getTaxGeoCode());
-					
-					tax.setIsEmployeeTax(eorTax.getTaxId().contains("-ER_") ? 0 : 1);
-					tax.setIsSupplementalPay(((eorTax.getTaxId().contains("-FIT-") || eorTax.getTaxId().contains("-SIT-")) && "SUPPLEMENTAL".equals(eorTax.getTaxPayType())) ? 1 : 0);
-					
-					if (!eorTax.getTaxId().startsWith("99-000-0000-")) {
-						tax.setCountry("US");
-					} else {
-						//Picks up Country Code from Tax Id
-						tax.setCountry(eorTax.getTaxId().substring(12, 14));
-					}
-					
-					
-					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
-						tax.setTaxRate(eorTax.getTaxPercentage());
-					} else {
-						tax.setTaxRate(getTaxRateIfAny(gtnData, eorTax.getTaxId(), eorTax.getTaxPayType()));
-					}
-					tax.setUpdateCount(0);
-					tax.setDeleted(0);
-					tax.setUpdateUser(gtnData.getUpdateUser());
-					tax.setUpdateDatetime(DateUtil.getFullDate());
-					tax.setCreateDatetime(DateUtil.getFullDate());
-					tax.setIsPending(0);
-					
-					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
-						tax.setTaxRate(eorTax.getTaxPercentage());
-					} else {
-						// TODO:
-						tax.setTaxRate(eorTax.getTaxPercentage());
-					}
-					
-					tax.setState(getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
-					
-					gtnCalculationDao.saveOrUpdateEorTaxes(tax);
-				}
-			}
-		}
-	}
-	
-
-	private BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {
-		
-		BigDecimal taxRate = null;
-		
-		if (taxId.endsWith("-000-0000-ER_FUTA-000")) {
-			taxRate = gtnData.getFutaRate().multiply(new BigDecimal("100"));
-		} else if (taxId.endsWith("-000-0000-ER_FUTA-SUP")) {
-			taxRate = getFcrRate(gtnData, taxId.substring(0, 2)).multiply(new BigDecimal("100"));
-		} else if (taxId.endsWith("-000-0000-ER_SUTA-000")) {
-			taxRate = getSutaRate(gtnData, taxId.substring(0, 2));
-		} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) &&  payType.equals("SUPPLEMENTAL")) {
-
-			// TODO: Get SUPPLEMENTAL rate
-			/*BigDecimal rate = BigDecimal.ZERO;
-			
-			if (gtnData.getSupplementalRateStateCode().equals(taxId.substring(0, 2))) {
-				rate = gtnData.getSupplementalRate();
-			}
-			
-			if (rate.compareTo(BigDecimal.ZERO) >= 0) {
-				taxRate = rate.multiply(new BigDecimal("100"));
-			}*/
-		}
-		return taxRate;
 	}
 
 

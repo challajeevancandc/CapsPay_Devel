@@ -65,5 +65,9 @@ public interface GtnCalculationService {
 	List<GtnEmployeePaymentDto> getEorEmployeePaymentList(Long invoiceGroupId, Integer eorEmployeeId);
 
 	List<GtnPaymentDto> getPaymentList(Long invoiceGroupId);
+
+	void saveEorTax(GtnGrossData gtnData);
+
+	void saveBillingTax(GtnGrossData gtnData);
 	
 }

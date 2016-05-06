@@ -1289,5 +1289,30 @@ public class GtnServiceHelper {
 		gtnData.setStateGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
 	}
 	
+	public static BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {
+		
+		BigDecimal taxRate = null;
+		
+		if (taxId.endsWith("-000-0000-ER_FUTA-000")) {
+			taxRate = gtnData.getFutaRate().multiply(new BigDecimal("100"));
+		} else if (taxId.endsWith("-000-0000-ER_FUTA-SUP")) {
+			taxRate = getFcrRate(gtnData, taxId.substring(0, 2)).multiply(new BigDecimal("100"));
+		} else if (taxId.endsWith("-000-0000-ER_SUTA-000")) {
+			taxRate = getSutaRate(gtnData, taxId.substring(0, 2));
+		} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) &&  payType.equals("SUPPLEMENTAL")) {
+
+			// TODO: Get SUPPLEMENTAL rate
+			/*BigDecimal rate = BigDecimal.ZERO;
+			
+			if (gtnData.getSupplementalRateStateCode().equals(taxId.substring(0, 2))) {
+				rate = gtnData.getSupplementalRate();
+			}
+			
+			if (rate.compareTo(BigDecimal.ZERO) >= 0) {
+				taxRate = rate.multiply(new BigDecimal("100"));
+			}*/
+		}
+		return taxRate;
+	}
 
 }

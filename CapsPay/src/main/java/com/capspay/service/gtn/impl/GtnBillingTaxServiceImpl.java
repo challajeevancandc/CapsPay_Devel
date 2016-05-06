@@ -13,17 +13,14 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
-import com.capspay.model.eor.BillingTax;
 import com.capspay.service.gtn.GtnBillingTaxService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 
 @Transactional
@@ -171,7 +168,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							// gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
 							
 							// Insert into Tc_Timecard_Billing_Tax
-							saveBillingTax(gtnData);
+							gtnCalculationService.saveBillingTax(gtnData);
 						
 							//Change of Work/Pay Period
 							if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
@@ -301,7 +298,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
 							
 							// Insert into Tc_Timecard_Billing_Tax
-							saveBillingTax(gtnData);
+							gtnCalculationService.saveBillingTax(gtnData);
 //							gtnData = null;
 						}
 					}
@@ -310,82 +307,5 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-	}
-	
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveBillingTax(GtnGrossData gtnData) {
-		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
-		
-		if (eorTaxList != null && !eorTaxList.isEmpty()) {
-			for (GtnCalculatedTaxData billingTax : eorTaxList) {
-				if (billingTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || billingTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
-					BillingTax tax = new BillingTax();
-					
-					tax.setTimecardHeaderId(billingTax.getTimecardHeaderId());
-					tax.setAmount(billingTax.getTaxAmount());
-					tax.setTaxableAmount(billingTax.getTaxGrossWages());
-					tax.setAmountBilledOn(billingTax.getTaxSubjectWages());
-					
-					if (billingTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
-						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
-					} else {
-						tax.setTaxType(billingTax.getTaxId());
-					}
-					
-					if (!billingTax.getTaxId().startsWith("99-000-0000-")) {
-						tax.setCountry(GtnConstants.CNTRY_US);
-					} else {
-						//Picks up Country Code from Tax Id
-						tax.setCountry(billingTax.getTaxId().substring(12, 14));
-					}
-					
-					tax.setUpdateCount(0);
-					tax.setDeleted(0);
-					tax.setUpdateUser(gtnData.getUpdateUser());
-					tax.setUpdateDatetime(DateUtil.getFullDate());
-					tax.setCreateDatetime(DateUtil.getFullDate());
-					
-					tax.setDescription(billingTax.getTaxDescription());
-					
-					if (billingTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
-						tax.setTaxRate(billingTax.getTaxPercentage());
-					} else {
-						tax.setTaxRate(getTaxRateIfAny(gtnData, billingTax.getTaxId(), billingTax.getTaxPayType()));
-					}
-					
-					tax.setState(gtnData.getResState());
-					
-					tax.setWorkState(getStateByCode(billingTax.getTaxGeoCode().substring(0, 2)));
-					
-					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
-				}
-			}
-		}
-	}
-
-	private BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {
-		
-		BigDecimal taxRate = null;
-		
-		if (taxId.endsWith("-000-0000-ER_FUTA-000")) {
-			taxRate = gtnData.getFutaRate().multiply(new BigDecimal("100"));
-		} else if (taxId.endsWith("-000-0000-ER_FUTA-SUP")) {
-			taxRate = getFcrRate(gtnData, taxId.substring(0, 2)).multiply(new BigDecimal("100"));
-		} else if (taxId.endsWith("-000-0000-ER_SUTA-000")) {
-			taxRate = getSutaRate(gtnData, taxId.substring(0, 2));
-		} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) &&  payType.equals("SUPPLEMENTAL")) {
-
-			// TODO: Get SUPPLEMENTAL rate
-			/*BigDecimal rate = BigDecimal.ZERO;
-			
-			if (gtnData.getSupplementalRateStateCode().equals(taxId.substring(0, 2))) {
-				rate = gtnData.getSupplementalRate();
-			}
-			
-			if (rate.compareTo(BigDecimal.ZERO) >= 0) {
-				taxRate = rate.multiply(new BigDecimal("100"));
-			}*/
-		}
-		return taxRate;
 	}
 }

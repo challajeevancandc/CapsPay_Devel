@@ -33,6 +33,7 @@ import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
@@ -46,11 +47,14 @@ import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.model.eor.BillingTax;
+import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
 
@@ -710,6 +714,120 @@ import com.symmetry.ste.FederalFilingStatus;
 	public List<GtnPaymentDto> getPaymentList(final Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> getEorEmployeePaymentList");
 		return gtnCalculationDao.getPaymentList(invoiceGroupId);
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void saveEorTax(GtnGrossData gtnData) {
+		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
+		
+		if (eorTaxList != null && !eorTaxList.isEmpty()) {
+			for (GtnCalculatedTaxData eorTax : eorTaxList) {
+				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
+					EorTax tax = new EorTax();
+					
+					tax.setTimecardHeaderId(eorTax.getTimecardHeaderId());
+					tax.setAmount(eorTax.getTaxAmount());
+					tax.setTaxableAmount(eorTax.getTaxGrossWages());
+					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
+					
+					if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
+						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
+					} else {
+						tax.setTaxType(eorTax.getTaxId());
+					}
+					
+					tax.setGeoCode(eorTax.getTaxGeoCode());
+					
+					tax.setIsEmployeeTax(eorTax.getTaxId().contains("-ER_") ? 0 : 1);
+					tax.setIsSupplementalPay(((eorTax.getTaxId().contains("-FIT-") || eorTax.getTaxId().contains("-SIT-")) && "SUPPLEMENTAL".equals(eorTax.getTaxPayType())) ? 1 : 0);
+					
+					if (!eorTax.getTaxId().startsWith("99-000-0000-")) {
+						tax.setCountry("US");
+					} else {
+						//Picks up Country Code from Tax Id
+						tax.setCountry(eorTax.getTaxId().substring(12, 14));
+					}
+					
+					
+					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
+						tax.setTaxRate(eorTax.getTaxPercentage());
+					} else {
+						tax.setTaxRate(GtnServiceHelper.getTaxRateIfAny(gtnData, eorTax.getTaxId(), eorTax.getTaxPayType()));
+					}
+					tax.setUpdateCount(0);
+					tax.setDeleted(0);
+					tax.setUpdateUser(gtnData.getUpdateUser());
+					tax.setUpdateDatetime(DateUtil.getFullDate());
+					tax.setCreateDatetime(DateUtil.getFullDate());
+					tax.setIsPending(0);
+					
+					if (eorTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
+						tax.setTaxRate(eorTax.getTaxPercentage());
+					} else {
+						// TODO:
+						tax.setTaxRate(eorTax.getTaxPercentage());
+					}
+					
+					tax.setState(GtnServiceHelper.getStateByCode(eorTax.getTaxGeoCode().substring(0, 2)));
+					
+					gtnCalculationDao.saveOrUpdateEorTaxes(tax);
+				}
+			}
+		}
+	}
+	
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void saveBillingTax(GtnGrossData gtnData) {
+		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
+		
+		if (eorTaxList != null && !eorTaxList.isEmpty()) {
+			for (GtnCalculatedTaxData billingTax : eorTaxList) {
+				if (billingTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || billingTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
+					BillingTax tax = new BillingTax();
+					
+					tax.setTimecardHeaderId(billingTax.getTimecardHeaderId());
+					tax.setAmount(billingTax.getTaxAmount());
+					tax.setTaxableAmount(billingTax.getTaxGrossWages());
+					tax.setAmountBilledOn(billingTax.getTaxSubjectWages());
+					
+					if (billingTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
+						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
+					} else {
+						tax.setTaxType(billingTax.getTaxId());
+					}
+					
+					if (!billingTax.getTaxId().startsWith("99-000-0000-")) {
+						tax.setCountry(GtnConstants.CNTRY_US);
+					} else {
+						//Picks up Country Code from Tax Id
+						tax.setCountry(billingTax.getTaxId().substring(12, 14));
+					}
+					
+					tax.setUpdateCount(0);
+					tax.setDeleted(0);
+					tax.setUpdateUser(gtnData.getUpdateUser());
+					tax.setUpdateDatetime(DateUtil.getFullDate());
+					tax.setCreateDatetime(DateUtil.getFullDate());
+					
+					tax.setDescription(billingTax.getTaxDescription());
+					
+					if (billingTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
+						tax.setTaxRate(billingTax.getTaxPercentage());
+					} else {
+						tax.setTaxRate(GtnServiceHelper.getTaxRateIfAny(gtnData, billingTax.getTaxId(), billingTax.getTaxPayType()));
+					}
+					
+					tax.setState(gtnData.getResState());
+					
+					tax.setWorkState(GtnServiceHelper.getStateByCode(billingTax.getTaxGeoCode().substring(0, 2)));
+					
+					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
+				}
+			}
+		}
 	}
 }
 
