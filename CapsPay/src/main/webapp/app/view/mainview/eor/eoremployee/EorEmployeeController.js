@@ -575,6 +575,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.isFEINExistAjaxRequest('eorEmployeeController/fetchEorEmployeeCorpDataByFEIN', paramsObject);
 		}
 	},
+	
+	isEmployeeTypeCorp : function() {
+		var me = this;
+		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
+			me.isEorCorpTabValid();
+		} else {
+			return true;
+		}
+	},
+	
 	isFEINExistAjaxRequest : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.request({
@@ -658,7 +668,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		
 		//Corporation Tab data
 		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
-			if (me.isEorCorpTabValid()) {
+//			if (me.isEorCorpTabValid()) {
 				var eorEmployeeCorp = me.lookupReference('eorEmployeeCorporationForm').getValues();
 				eorEmployeeCorp.eorId = eorId;
 				eorEmployeeCorp.deleted = 0;
@@ -683,67 +693,46 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				}
 				eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
 				currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
-			}
+//			}
 		}
 		
 		//I9 Tab data
 		var eorEmployeeI9Form = me.lookupReference('eorEmployeeI9Form').getValues();
 		currentForm.eorEmployeeI9Dto = eorEmployeeI9Form; 
 		
-		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEorCorpTabValid()) {
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp()) {
 			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
 				if (me.isEorEmployeeMailingAddress()) {
 					return false;
 				}
 			}
-		currentForm.eorId = eorId;
-		currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
-		currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
-		currentForm.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
-		currentForm.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
-		currentForm.deleted = 0;
-		currentForm.employeeDeleted = 0;
-		currentForm.isSsnVerified = 0;
-		currentForm.permanentAddressIsLatest = permanentAddressIsLatest ? 1 : 0;
-		currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
-		currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
-		currentForm.updateUser = Helper.getLoginUserId();
-		this.showProgressWindow('Updating, please wait...', 'Updating...');
-		Ext.Ajax.request({
-			url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
-			timeout: 360000,
-			method : 'POST',
-			jsonData : currentForm,
-			success : function(response) {
-				try {
-					var record = Ext.decode(response.responseText);
-					Ext.MessageBox.hide();
-					if (record.newEorEmployee) {
-						me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
-						Ext.Msg.show({
-							title : 'Info',
-							msg : 'A new EOR employee has been created.',
-							buttons : Ext.Msg.OK,
-							icon : Ext.Msg.INFO,
-							fn : function(btn) {
-								if (btn === 'ok') {
-									me.onReloadEmployeeBtnClick();
-									Ext.MessageBox.hide();
-								}
-							}
-						});
-					} else {
-						if (record.message != null) {
+			currentForm.eorId = eorId;
+			currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
+			currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
+			currentForm.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
+			currentForm.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
+			currentForm.deleted = 0;
+			currentForm.employeeDeleted = 0;
+			currentForm.isSsnVerified = 0;
+			currentForm.permanentAddressIsLatest = permanentAddressIsLatest ? 1 : 0;
+			currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
+			currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
+			currentForm.updateUser = Helper.getLoginUserId();
+			this.showProgressWindow('Updating, please wait...', 'Updating...');
+			Ext.Ajax.request({
+				url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
+				timeout: 360000,
+				method : 'POST',
+				jsonData : currentForm,
+				success : function(response) {
+					try {
+						var record = Ext.decode(response.responseText);
+						Ext.MessageBox.hide();
+						if (record.newEorEmployee) {
+							me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
 							Ext.Msg.show({
 								title : 'Info',
-								msg : record.message,
-								icon : Ext.Msg.INFO,
-								buttons : Ext.Msg.OK
-							});
-						} else {
-							Ext.Msg.show({
-								title : 'Info',
-								msg : 'Eor Employee Updated Successfully',
+								msg : 'A new EOR employee has been created.',
 								buttons : Ext.Msg.OK,
 								icon : Ext.Msg.INFO,
 								fn : function(btn) {
@@ -753,24 +742,45 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 									}
 								}
 							});
+						} else {
+							if (record.message != null) {
+								Ext.Msg.show({
+									title : 'Info',
+									msg : record.message,
+									icon : Ext.Msg.INFO,
+									buttons : Ext.Msg.OK
+								});
+							} else {
+								Ext.Msg.show({
+									title : 'Info',
+									msg : 'Eor Employee Updated Successfully',
+									buttons : Ext.Msg.OK,
+									icon : Ext.Msg.INFO,
+									fn : function(btn) {
+										if (btn === 'ok') {
+											me.onReloadEmployeeBtnClick();
+											Ext.MessageBox.hide();
+										}
+									}
+								});
+							}
 						}
+						me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
+	//					me.onReloadEmployeeBtnClick();
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 					}
-					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
-//					me.onReloadEmployeeBtnClick();
-				} catch (ex) {
-					//Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
 				}
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
-				}
-			}
-		});
+			});
 	}
 	},
 	
