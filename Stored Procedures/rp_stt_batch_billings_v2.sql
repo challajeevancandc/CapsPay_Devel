@@ -1,41 +1,44 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
 
-CREATE  PROCEDURE [CapsPay].[rp_stt_batch_billings_v2] @P_EOR_Id                    VARCHAR(50),
-                                                 @P_Invoice_group_id_from     VARCHAR(50),
-                                                 @P_Invoice_group_id_to       VARCHAR(50),
-                                                 @P_Invoice_id_from           VARCHAR(50),
-                                                 @P_Invoice_id_to             VARCHAR(50),
-                                                 @P_Invoice_number_from      VARCHAR(50),
-                                                 @P_Invoice_number_to        VARCHAR(50),
-                                                 @P_Batch_Id_from             VARCHAR(50),
-                                                 @P_Batch_Id_to               VARCHAR(50),
-                                                 @P_Office_id_from            VARCHAR(50),
-                                                 @P_Office_id_to              VARCHAR(50),
-                                                 @P_process_center_name_from VARCHAR(50),
-                                                 @P_process_center_name_to   VARCHAR(50),
-                                                 @P_Client_id_from            VARCHAR(50),
-                                                 @P_Client_id_to              VARCHAR(50),
-                                                 @P_Client_name_from         VARCHAR(50),
-                                                 @P_Client_name_to           VARCHAR(50),
-                                                 @P_Project_id_from           VARCHAR(50),
-                                                 @P_Project_id_to             VARCHAR(50),
-                                                 @P_proj_name_from           VARCHAR(50),
-                                                 @P_proj_name_to             VARCHAR(50),
-                                                 @P_Invoice_Date_from         VARCHAR(50),
-                                                 @P_Invoice_Date_to           VARCHAR(50)
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_stt_batch_billings_v2] @P_Eor_Id                   TINYINT,
+                                                      @P_Invoice_Group_Id_From    BIGINT,
+                                                      @P_Invoice_Group_Id_To      BIGINT,
+                                                      @P_Invoice_Id_From          INT,
+                                                      @P_Invoice_Id_To            INT,
+                                                      @P_Invoice_Number_From      BIGINT,
+                                                      @P_Invoice_Number_To        BIGINT,
+                                                      @P_Batch_Id_From            INT,
+                                                      @P_Batch_Id_To              INT,
+                                                      @P_Office_Id_From           INT,
+                                                      @P_Office_Id_To             INT,
+                                                      @P_Process_Center_Name_From VARCHAR(45),
+                                                      @P_Process_Center_Name_To   VARCHAR(45),
+                                                      @P_Client_Id_From           INT,
+                                                      @P_Client_Id_To             INT,
+                                                      @P_Client_Name_From         VARCHAR(100),
+                                                      @P_Client_Name_To           VARCHAR(100),
+                                                      @P_Project_Id_From          INT,
+                                                      @P_Project_Id_To            INT,
+                                                      @P_Proj_Name_From           VARCHAR(45),
+                                                      @P_Proj_Name_To             VARCHAR(45),
+                                                      @P_Invoice_Date_From        DATE,
+                                                      @P_Invoice_Date_To          DATE
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       INSERT INTO #stt_batch_billings
-                  (idBatch_Billing,
-                   idInvoice_group,
-                   idBatch,
-                   idInvoice,
+                  (idbatch_billing,
+                   idinvoice_group,
+                   idbatch,
+                   idinvoice,
                    invoice_num,
                    invoice_date,
                    tk1_val,
@@ -76,114 +79,108 @@ AS
                    idclient_prod_job_num,
                    is_checks_printed,
                    is_sent_to_accounting)
-      SELECT pa_batch_billing.Batch_Billing_id,
-             pr_invoice_group.Invoice_group_id,
-             pa_batch.Batch_Id,
-             pr_invoice.Invoice_Id,
-             pr_invoice.invoice_num,
-             pr_invoice_group.pay_date AS invoice_date,
-             pa_batch_billing.tk1_val,
-             pa_batch_billing.tk2_val,
-             pa_batch_billing.tk3_val,
-             pa_batch_billing.tk4_val,
-             pa_batch_billing.tk5_val,
-             pa_batch_billing.tk6_val,
-             pa_batch_billing.tk7_val,
-             pa_batch_billing.tk8_val,
-             pa_batch_billing.tk9_val,
-             pa_batch_billing.tk10_val,
-             pa_batch_billing.Fee_type_id,
-             cf_fee_type.fee_type,
-             cf_fee_type.description AS fee_description,
-             cf_fee_type.overhead_type_id AS overhead_type_id,
-             pa_batch.Work_Start_Date AS work_date,
-             pa_batch_billing.description AS billing_description,
-             pa_batch_billing.amount AS amount,
-             pr_invoice_group.eor_id,
-             aa_eor.corp_code AS eor_corp_code,
-             aa_eor.corp_name AS eor_corp_name,
-             pr_invoice_group.Office_Id,
-             ax_office.Process_Center_Name,
-             ax_office.Process_Center_Name AS office_process_center_name,
-             ax_office.Addr_Line_1 AS office_addr_line_1,
-             ax_office.Addr_Line_2 AS office_addr_line_2,
-             ax_office.Addr_City AS office_addr_city,
-             ax_office.Addr_State AS office_addr_state,
-             ax_office.Addr_Zip AS office_addr_zip,
-             ax_office.Addr_Country AS office_addr_country,
-             ax_office.phone AS office_phone,
-             pr_invoice_group.Client_id,
-             cl_client.client_name,
-             pr_invoice_group.Project_id,
-             cl_project.proj_name,
-             cl_project.job_number,
-             pa_batch.client_prod_job_num_id,
-             pr_invoice_group.is_checks_printed,
-             pr_invoice_group.is_sent_to_accounting
-      FROM   pa_batch
-             INNER JOIN pa_batch_billing ON pa_batch.Batch_Id = pa_batch_billing.Batch_Id
-                                            AND pa_batch.Is_Deleted = 0
-                                            AND pa_batch_billing.Is_Deleted = 0
-             INNER JOIN pr_invoice ON pa_batch.Invoice_Id = pr_invoice.Invoice_Id
-                                      AND pr_invoice.Is_Deleted = 0
-             INNER JOIN pr_invoice_group ON pr_invoice.Invoice_group_id = pr_invoice_group.Invoice_group_id
-                                            AND pr_invoice_group.Is_Deleted = 0
-             INNER JOIN cf_fee_type ON pa_batch_billing.Fee_type_id = cf_fee_type.Fee_type_id
-             INNER JOIN aa_eor ON aa_eor.eor_id = pr_invoice_group.eor_id
-             LEFT JOIN ax_office ON ax_office.Office_id = pr_invoice_group.Office_id
-             INNER JOIN cl_project ON pa_batch.Project_id = cl_project.Project_id
-             INNER JOIN cl_client ON cl_project.Client_id = cl_client.Client_id
-      WHERE  (aa_eor.eor_id = @P_EOR_Id)
-             AND (@P_Invoice_group_id_from IS NULL
-                   OR (pr_invoice_group.Invoice_group_id >= @P_Invoice_group_id_from
-                       AND pr_invoice_group.Invoice_group_id <= @P_Invoice_group_id_to))
-             AND (@P_Invoice_id_from IS NULL
-                   OR (pr_invoice.Invoice_Id >= @P_Invoice_id_from
-                       AND pr_invoice.Invoice_Id <= @P_Invoice_id_to))
-             AND (@P_Invoice_number_from IS NULL
-                   OR (pr_invoice.invoice_num >= @P_Invoice_number_from
-                       AND pr_invoice.invoice_num <= @P_Invoice_number_to))
-             AND (@P_Batch_Id_from IS NULL
-                   OR (pa_batch.Batch_Id >= @P_Batch_Id_from
-                       AND pa_batch.Batch_Id <= @P_Batch_Id_to))
-             AND (@P_Client_name_from IS NULL
-                   OR (cl_client.am_customer_num >= @P_Client_name_from
-                       AND cl_client.am_customer_num <= @P_Client_name_to))
-             AND (@P_proj_name_from IS NULL
-                   OR (cl_project.proj_name >= @P_proj_name_from
-                       AND cl_project.proj_name <= @P_proj_name_to))
-             AND (@P_Invoice_Date_from IS NULL
-                   OR (pr_invoice_group.pay_date >= @P_Invoice_Date_from
-                       AND pr_invoice_group.pay_date <= @P_Invoice_Date_to))
-             AND (@P_Office_id_from IS NULL
-                   OR (pr_invoice_group.Office_Id >= @P_Office_id_from
-                       AND pr_invoice_group.Office_Id <= @P_Office_id_to))
-             AND (@P_process_center_name_from IS NULL
-                   OR (ax_office.Process_Center_Name >= @P_process_center_name_from
-                       AND ax_office.Process_Center_Name <= @P_process_center_name_to))
-             AND (@P_Client_id_from IS NULL
-                   OR (pr_invoice_group.Client_Id >= @P_Client_id_from
-                       AND pr_invoice_group.Client_Id <= @P_Client_id_to))
-             AND (@P_Project_id_from IS NULL
-                   OR (pr_invoice_group.Project_Id >= @P_Project_id_from
-                       AND pr_invoice_group.Project_Id <= @P_Project_id_to))
-             --  	AND (idUnionlocal_from IS NULL OR (ax_union_local.idunionlocal >= idUnionlocal_from AND ax_union_local.idunionlocal <= idUnionlocal_to))
-             --  	AND (union_id_from IS NULL OR (ax_union_local.union_id >= union_id_from AND ax_union_local.union_id <= union_id_to))
-             --  	AND (idContract_from IS NULL OR (tc_timecard_header.idcontract >= idContract_from AND tc_timecard_header.idcontract <= idContract_to))
-             --  	AND (Contract_name_from IS NULL OR (hg_contract.contract_name >= Contract_name_from AND hg_contract.contract_name <= Contract_name_to))
-             -- 	AND (CheckDate_from IS NULL OR (ps_pay_sheet.pay_date >= CheckDate_from AND ps_pay_sheet.pay_date <= CheckDate_to))
-             AND (pr_invoice_group.is_sent_to_accounting = 1
-                   OR ((@P_Invoice_group_id_from IS NOT NULL
-                        AND @P_Invoice_group_id_from = @P_Invoice_group_id_to)
-                        OR (@P_Invoice_number_from IS NOT NULL
-                            AND @P_Invoice_number_from = @P_Invoice_number_to)
-                        OR (@P_Batch_Id_from IS NOT NULL
-                            AND @P_Batch_Id_from = @P_Batch_Id_to)))
-  
-  END 
+      SELECT     Pa_Batch_Billing.batch_billing_id,
+                 Pr_Invoice_Group.invoice_group_id,
+                 Pa_Batch.batch_id,
+                 Pr_Invoice.invoice_id,
+                 Pr_Invoice.invoice_num,
+                 Pr_Invoice_Group.pay_date AS invoice_date,
+                 Pa_Batch_Billing.tk1_val,
+                 Pa_Batch_Billing.tk2_val,
+                 Pa_Batch_Billing.tk3_val,
+                 Pa_Batch_Billing.tk4_val,
+                 Pa_Batch_Billing.tk5_val,
+                 Pa_Batch_Billing.tk6_val,
+                 Pa_Batch_Billing.tk7_val,
+                 Pa_Batch_Billing.tk8_val,
+                 Pa_Batch_Billing.tk9_val,
+                 Pa_Batch_Billing.tk10_val,
+                 Pa_Batch_Billing.fee_type_id,
+                 Cf_Fee_Type.fee_type,
+                 Cf_Fee_Type.description AS fee_description,
+                 Cf_Fee_Type.overhead_type_id AS overhead_type_id,
+                 Pa_Batch.work_start_date AS work_date,
+                 Pa_Batch_Billing.description AS billing_description,
+                 Pa_Batch_Billing.amount AS amount,
+                 Pr_Invoice_Group.eor_id,
+                 Aa_Eor.corp_code AS eor_corp_code,
+                 Aa_Eor.corp_name AS eor_corp_name,
+                 Pr_Invoice_Group.office_id,
+                 Ax_Office.process_center_name,
+                 Ax_Office.process_center_name AS office_process_center_name,
+                 Ax_Office.addr_line_1 AS office_addr_line_1,
+                 Ax_Office.addr_line_2 AS office_addr_line_2,
+                 Ax_Office.addr_city AS office_addr_city,
+                 Ax_Office.addr_state AS office_addr_state,
+                 Ax_Office.addr_zip AS office_addr_zip,
+                 Ax_Office.addr_country AS office_addr_country,
+                 Ax_Office.phone AS office_phone,
+                 Pr_Invoice_Group.client_id,
+                 Cl_Client.client_name,
+                 Pr_Invoice_Group.project_id,
+                 Cl_Project.proj_name,
+                 Cl_Project.job_number,
+                 Pa_Batch.client_prod_job_num_id,
+                 Pr_Invoice_Group.is_checks_printed,
+                 Pr_Invoice_Group.is_sent_to_accounting
+      FROM       Pa_Batch
+      INNER JOIN Pa_Batch_Billing ON Pa_Batch.batch_id = Pa_Batch_Billing.batch_id
+                                     AND Pa_Batch.is_deleted = 0
+                                     AND Pa_Batch_Billing.is_deleted = 0
+      INNER JOIN Pr_Invoice ON Pa_Batch.invoice_id = Pr_Invoice.invoice_id
+                               AND Pr_Invoice.is_deleted = 0
+      INNER JOIN Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
+                                     AND Pr_Invoice_Group.is_deleted = 0
+      INNER JOIN Cf_Fee_Type ON Pa_Batch_Billing.fee_type_id = Cf_Fee_Type.fee_type_id
+      INNER JOIN Aa_Eor ON Aa_Eor.eor_id = Pr_Invoice_Group.eor_id
+      LEFT JOIN  Ax_Office ON Ax_Office.office_id = Pr_Invoice_Group.office_id
+      INNER JOIN Cl_Project ON Pa_Batch.project_id = Cl_Project.project_id
+      INNER JOIN Cl_Client ON Cl_Project.client_id = Cl_Client.client_id
+      WHERE      (Aa_Eor.eor_id = @P_Eor_Id)
+                 AND (@P_Invoice_Group_Id_From IS NULL
+                       OR (Pr_Invoice_Group.invoice_group_id >= @P_Invoice_Group_Id_From
+                           AND Pr_Invoice_Group.invoice_group_id <= @P_Invoice_Group_Id_To))
+                 AND (@P_Invoice_Id_From IS NULL
+                       OR (Pr_Invoice.invoice_id >= @P_Invoice_Id_From
+                           AND Pr_Invoice.invoice_id <= @P_Invoice_Id_To))
+                 AND (@P_Invoice_Number_From IS NULL
+                       OR (Pr_Invoice.invoice_num >= @P_Invoice_Number_From
+                           AND Pr_Invoice.invoice_num <= @P_Invoice_Number_To))
+                 AND (@P_Batch_Id_From IS NULL
+                       OR (Pa_Batch.batch_id >= @P_Batch_Id_From
+                           AND Pa_Batch.batch_id <= @P_Batch_Id_To))
+                 AND (@P_Client_Name_From IS NULL
+                       OR (Cl_Client.am_customer_num >= @P_Client_Name_From
+                           AND Cl_Client.am_customer_num <= @P_Client_Name_To))
+                 AND (@P_Proj_Name_From IS NULL
+                       OR (Cl_Project.proj_name >= @P_Proj_Name_From
+                           AND Cl_Project.proj_name <= @P_Proj_Name_To))
+                 AND (@P_Invoice_Date_From IS NULL
+                       OR (Pr_Invoice_Group.pay_date >= @P_Invoice_Date_From
+                           AND Pr_Invoice_Group.pay_date <= @P_Invoice_Date_To))
+                 AND (@P_Office_Id_From IS NULL
+                       OR (Pr_Invoice_Group.office_id >= @P_Office_Id_From
+                           AND Pr_Invoice_Group.office_id <= @P_Office_Id_To))
+                 AND (@P_Process_Center_Name_From IS NULL
+                       OR (Ax_Office.process_center_name >= @P_Process_Center_Name_From
+                           AND Ax_Office.process_center_name <= @P_Process_Center_Name_To))
+                 AND (@P_Client_Id_From IS NULL
+                       OR (Pr_Invoice_Group.client_id >= @P_Client_Id_From
+                           AND Pr_Invoice_Group.client_id <= @P_Client_Id_To))
+                 AND (@P_Project_Id_From IS NULL
+                       OR (Pr_Invoice_Group.project_id >= @P_Project_Id_From
+                           AND Pr_Invoice_Group.project_id <= @P_Project_Id_To))
+                 AND (Pr_Invoice_Group.is_sent_to_accounting = 1
+                       OR ((@P_Invoice_Group_Id_From IS NOT NULL
+                            AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
+                            OR (@P_Invoice_Number_From IS NOT NULL
+                                AND @P_Invoice_Number_From = @P_Invoice_Number_To)
+                            OR (@P_Batch_Id_From IS NOT NULL
+                                AND @P_Batch_Id_From = @P_Batch_Id_To)))
+  END
 
+Go
 
+GRANT EXECUTE ON [CapsPay].[rp_stt_batch_billings_v2] TO [db_executor]
 
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_stt_batch_billings_v2] TO [db_executor]
-GO
+Go 
