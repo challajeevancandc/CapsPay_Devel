@@ -390,7 +390,7 @@ public class GtnServiceHelper {
 									&& (feature.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || feature.equals(GtnConstants.STR_4_ZERO))) {
 								
 								//This will generate a "zero" row for Registered Corps as well as regular rows for Unregistered Corps
-								if (gtnNonSymmetryTaxData.getTaxType().endsWith(GtnConstants.TAX_SIT_CORP_END) && !state.equals(GtnConstants.GEORGIA) && !state.equals(GtnConstants.MASSACHUSETTS) && !getStateUnregisteredCorp(state)) {
+								if (gtnNonSymmetryTaxData.getTaxType().endsWith(GtnConstants.TAX_SIT_CORP_END) && !state.equals(GtnConstants.GEORGIA) && !state.equals(GtnConstants.MASSACHUSETTS) && !getStateUnregisteredCorp(state, gtnData.getStateUnregisteredCorps())) {
 									//GA & MA Corps always have SWT
 									taxable = BigDecimal.ZERO;
 								}
@@ -786,21 +786,19 @@ public class GtnServiceHelper {
 		return wages;
 	}
 	
-	private static boolean getStateUnregisteredCorp(String state) {
-		// TODO:
-		/*boolean rc = false;
-		for (int i = 0; i <= lastStateUnregisteredCorp; i++) {
-			if (stateUnregisteredCorp[i].equals(state)) {
+	private static boolean getStateUnregisteredCorp(String state, List<String> unregisteredCorps) {
+		for (int i = 0; i <= unregisteredCorps.size(); i++) {
+			if (unregisteredCorps.get(i).equals(state)) {
 				return true;
 			}
-		}*/
+		}
 		return false;
 	}
 
 	
 
 	private static BigDecimal getCalculatedOnAmount(GtnGrossData gtnData, GtnNonSymmetryTaxDataDto gtnNonSymmetryTaxData, BigDecimal calcOn) {
-		logger.info("GtnEorTaxServiceImpl -> getCalculatedOnAmount");
+		logger.info("GtnServiceHelper -> getCalculatedOnAmount");
 		
 		if (gtnData.getPayFrequncey().equals(GtnConstants.PAY_FREQUENCY_DAY)) {
 			
@@ -1161,7 +1159,7 @@ public class GtnServiceHelper {
 
 	private static BigDecimal getCalculatedOnQtd(GtnGrossData gtnData, GtnNonSymmetryTaxDataDto gtnNonSymmetryTaxData, BigDecimal calcOn) {
 
-		BigDecimal qtd = gtnData.getQtdTaxCode().compareTo(gtnNonSymmetryTaxData.getTaxType()) > 0 ? gtnData.getQtdCalculatedOn() : BigDecimal.ZERO;
+		BigDecimal qtd = getQtdCalculatedOn(gtnData, gtnNonSymmetryTaxData.getTaxType());
 		
 		if (gtnNonSymmetryTaxData.getWageBaseQuarterly().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseQuarterly().compareTo(calcOn.add(qtd)) < 0) {
 			if (gtnNonSymmetryTaxData.getWageBaseQuarterly().compareTo(qtd) <= 0) {
@@ -1175,8 +1173,7 @@ public class GtnServiceHelper {
 	
 	private static BigDecimal getCalculatedOnMtd(GtnGrossData gtnData, GtnNonSymmetryTaxDataDto gtnNonSymmetryTaxData, BigDecimal calcOn) {
 		
-		
-		BigDecimal mtd = gtnData.getMtdTaxCode().compareTo(gtnNonSymmetryTaxData.getTaxType()) > 0 ? gtnData.getMtdCalculatedOn() : BigDecimal.ZERO;
+		BigDecimal mtd = getMtdCalculatedOn(gtnData, gtnNonSymmetryTaxData.getTaxType());
 		
 		if (gtnNonSymmetryTaxData.getWageBaseMonthly().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseMonthly().compareTo(calcOn.add(mtd)) < 0) {
 
@@ -1188,6 +1185,31 @@ public class GtnServiceHelper {
 			}
 		}
 		return calcOn;
+	}
+	
+	
+	private static BigDecimal getMtdCalculatedOn(GtnGrossData gtnData, String locTaxCode) {
+		
+		BigDecimal mtd = BigDecimal.ZERO;
+		
+		for (int i = 0; i < gtnData.getMtdStateTaxGross().size(); i++) {
+			if (gtnData.getMtdStateTaxGross().get(i).getTaxCode().contains(locTaxCode)) {
+				return gtnData.getMtdStateTaxGross().get(i).getCalculatedOn(); 
+			}
+		}
+		return mtd;
+	}
+	
+	private static BigDecimal getQtdCalculatedOn(GtnGrossData gtnData, String locTaxCode) {
+		
+		BigDecimal qtd = BigDecimal.ZERO;
+		
+		for (int i = 0; i < gtnData.getQtdStateTaxGross().size(); i++) {
+			if (gtnData.getQtdStateTaxGross().get(i).getTaxCode().contains(locTaxCode)) {
+				return gtnData.getQtdStateTaxGross().get(i).getCalculatedOn(); 
+			}
+		}
+		return qtd;
 	}
 
 	private static BigDecimal getYtdCalculatedOn(String taxType, GtnGrossData gtnData) {
@@ -1218,16 +1240,12 @@ public class GtnServiceHelper {
 				}
 			}
 		} else {
-			if (gtnData.getYtdTaxCode().compareTo(taxType) == 0 && gtnData.getYtdTaxableSupplemental().compareTo(BigDecimal.ZERO) == 0) {
-				// TODO: verify - Line # 2004
-				for (int i = 0; i <= gtnData.getYtdStateTaxGross().size(); i++) {
-					GtnGrossYtdData gtnGrossYtdData = gtnData.getYtdStateTaxGross().get(i);
-					if (gtnGrossYtdData.getTaxCode().compareTo(taxType) == 0 && gtnGrossYtdData.getTaxableSupplemental().compareTo(BigDecimal.ZERO) == 0) {
-//						Tax Found
-						return gtnGrossYtdData.getCalculatedOn();
-					}
+			for (int i = 0; i < gtnData.getYtdStateTaxGross().size(); i++) {
+				GtnGrossYtdData gtnGrossYtdData = gtnData.getYtdStateTaxGross().get(i);
+				if (gtnGrossYtdData.getTaxCode().compareTo(taxType) == 0 && gtnGrossYtdData.getTaxableSupplemental().compareTo(BigDecimal.ZERO) == 0) {
+					//Tax Found
+					return gtnGrossYtdData.getCalculatedOn();
 				}
-				return gtnData.getYtdCalculatedOn();
 			}
 		}
 		return ytd;
@@ -1301,7 +1319,7 @@ public class GtnServiceHelper {
 			taxRate = getSutaRate(gtnData, taxId.substring(0, 2));
 		} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) &&  payType.equals("SUPPLEMENTAL")) {
 
-			// TODO: Get SUPPLEMENTAL rate
+			// TODO: Get SUPPLEMENTAL rate line #1863 TaxIOserviceImpl
 			/*BigDecimal rate = BigDecimal.ZERO;
 			
 			if (gtnData.getSupplementalRateStateCode().equals(taxId.substring(0, 2))) {

@@ -146,7 +146,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							gtnData.setWcCode(grossRow.getWcCode());
 							
 							if (grossRow.getRegisteredCorp() == 0) {
-								//TODO: Set Unregistered corp
+								gtnData.getStateUnregisteredCorps().add(grossRow.getWorkGeoCode().substring(0, 2));
 							}
 							
 							//Load Gross for Employee

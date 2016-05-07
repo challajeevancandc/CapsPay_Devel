@@ -125,20 +125,12 @@ public class GtnGrossData implements Serializable {
 	private String wcCode;
 	private Integer updateUser;
 	private Integer locationId;
-	private String stateUnregisteredCorp;
 	private String country;
 	private boolean billing;
 	private int isCombineTaxesForEmployee;
 	private String taxDescription;
 	private String calculatedBy;
-	private String mtdTaxCode;
-	private String qtdTaxCode;
-	private String ytdTaxCode;
-	private BigDecimal mtdCalculatedOn;
 	private int numberOfInvoicesInInvoiceGroup;
-	
-	private BigDecimal qtdCalculatedOn;
-	private BigDecimal ytdCalculatedOn;
 	
 	private BigDecimal fedWages = BigDecimal.ZERO;
 	private BigDecimal canadaFedWages = BigDecimal.ZERO;
@@ -304,6 +296,7 @@ public class GtnGrossData implements Serializable {
 	private Map<String, String> applicableTaxList = new HashMap<String, String>();
 	
 	private Map<Integer, List<GtnDeductionDto>> deductionList =  new HashMap<Integer, List<GtnDeductionDto>>();
+	private List<String> stateUnregisteredCorps = new ArrayList<>();
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -1025,14 +1018,6 @@ public class GtnGrossData implements Serializable {
 		this.locationId = locationId;
 	}
 
-	public String getStateUnregisteredCorp() {
-		return stateUnregisteredCorp;
-	}
-
-	public void setStateUnregisteredCorp(String stateUnregisteredCorp) {
-		this.stateUnregisteredCorp = stateUnregisteredCorp;
-	}
-
 	public String getCountry() {
 		return country;
 	}
@@ -1073,61 +1058,12 @@ public class GtnGrossData implements Serializable {
 		this.calculatedBy = calculatedBy;
 	}
 
-	public String getMtdTaxCode() {
-		return mtdTaxCode;
-	}
-
-	public void setMtdTaxCode(String mtdTaxCode) {
-		this.mtdTaxCode = mtdTaxCode;
-	}
-
-	public String getQtdTaxCode() {
-		return qtdTaxCode;
-	}
-
-	public void setQtdTaxCode(String qtdTaxCode) {
-		this.qtdTaxCode = qtdTaxCode;
-	}
-
-	public String getYtdTaxCode() {
-		return ytdTaxCode;
-	}
-
-	public void setYtdTaxCode(String ytdTaxCode) {
-		this.ytdTaxCode = ytdTaxCode;
-	}
-
-	public BigDecimal getMtdCalculatedOn() {
-		return mtdCalculatedOn;
-	}
-
-	public void setMtdCalculatedOn(BigDecimal mtdCalculatedOn) {
-		this.mtdCalculatedOn = mtdCalculatedOn;
-	}
-
 	public int getNumberOfInvoicesInInvoiceGroup() {
 		return numberOfInvoicesInInvoiceGroup;
 	}
 
-	public void setNumberOfInvoicesInInvoiceGroup(
-			int numberOfInvoicesInInvoiceGroup) {
+	public void setNumberOfInvoicesInInvoiceGroup(int numberOfInvoicesInInvoiceGroup) {
 		this.numberOfInvoicesInInvoiceGroup = numberOfInvoicesInInvoiceGroup;
-	}
-
-	public BigDecimal getQtdCalculatedOn() {
-		return qtdCalculatedOn;
-	}
-
-	public void setQtdCalculatedOn(BigDecimal qtdCalculatedOn) {
-		this.qtdCalculatedOn = qtdCalculatedOn;
-	}
-
-	public BigDecimal getYtdCalculatedOn() {
-		return ytdCalculatedOn;
-	}
-
-	public void setYtdCalculatedOn(BigDecimal ytdCalculatedOn) {
-		this.ytdCalculatedOn = ytdCalculatedOn;
 	}
 
 	public BigDecimal getFedWages() {
@@ -2043,5 +1979,13 @@ public class GtnGrossData implements Serializable {
 
 	public void setDeductionList(Map<Integer, List<GtnDeductionDto>> deductionList) {
 		this.deductionList = deductionList;
+	}
+
+	public List<String> getStateUnregisteredCorps() {
+		return stateUnregisteredCorps;
+	}
+
+	public void setStateUnregisteredCorps(List<String> stateUnregisteredCorps) {
+		this.stateUnregisteredCorps = stateUnregisteredCorps;
 	}
 }
