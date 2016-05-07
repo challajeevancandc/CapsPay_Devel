@@ -464,7 +464,7 @@ AS
                       END
 
       SELECT sort_order,
-             pay_sheet_id,
+             pay_sheet_id AS idpay_sheet,
              deduction_description,
              current_deduction_amount,
              ytd_deduction_amount
