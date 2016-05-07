@@ -18,7 +18,7 @@ public class InvoiceGroupDto implements Serializable {
 	Integer invoiceOfficeId;
 	Integer wcGroupId;
 	Date dueDate;
-	Date payDate;
+	String payDate;
 	Integer payPeriodDaily;
 	Integer payPeriodWeekly;
 	Integer payPeriodBiWeekly;
@@ -113,11 +113,11 @@ public class InvoiceGroupDto implements Serializable {
 		this.dueDate = dueDate;
 	}
 
-	public Date getPayDate() {
+	public String getPayDate() {
 		return payDate;
 	}
 
-	public void setPayDate(Date payDate) {
+	public void setPayDate(String payDate) {
 		this.payDate = payDate;
 	}
 
