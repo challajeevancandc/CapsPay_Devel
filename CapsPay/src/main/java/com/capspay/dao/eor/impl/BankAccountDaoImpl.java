@@ -63,7 +63,7 @@ public class BankAccountDaoImpl implements BankAccountDao {
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("eorId", eorId);
 		parameterMap.put("bankNumber", bankNumber);
-		bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountComboList", parameterMap);
+		bankAccountList = sessionTemplate.selectList("bankAccountSqlMap.getBankAccountComboList", parameterMap);
 		return bankAccountList;
 	}
 

@@ -175,18 +175,18 @@ public class SubmitReportController extends ErrorHandlingController {
 	
 
 	@RequestMapping(value = "/submitReportController/printChecks", method = RequestMethod.GET)
-	public List<PrintJobDto> printChecks(){
+	public List<PrintJobDto> printChecks(List<PrintJobDto> printJobs){
 		logger.info("SubmitReportController -> printChecks");
-		List<PrintJobDto> printJobs = new ArrayList<PrintJobDto>();
+		/*List<PrintJobDto> printJobs = new ArrayList<PrintJobDto>();
 		PrintJobDto printJob = new PrintJobDto();
 		printJob.setPrintType(PrintType.CHECK);
-		printJob.setInvoiceGroupId(226114);
-		printJob.setProjectId(45315);
+		printJob.setInvoiceGroupId(invoiceGroupId);
+		printJob.setProjectId(projectId);
 		printJob.setUserId(7003);
 		printJob.setEorId(1);
 		printJob.setCheckSortOrder("Last, First");
 		SystemPrinterDto printer = new SystemPrinterDto();
-		printer.setPrinterName("CHECKPRINTER1");
+		printer.setPrinterName("NANCYOFFICE");
 		printer.setCheckPrinter(1);
 		printer.setReportPrinter(0);
 		printJob.setPrinter(printer);
@@ -195,7 +195,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		printJob.setCheckReissue(false);
 		printJob.setCopies(1);
 		printJob.setReprintChecks(false);
-		printJobs.add(printJob);
+		printJobs.add(printJob);*/
 		return checkPrintService.printChecks(printJobs);
 	}
 	
