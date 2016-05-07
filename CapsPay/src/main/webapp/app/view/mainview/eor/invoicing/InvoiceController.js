@@ -26,6 +26,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			if(count == 1) {
 				// to enable buttons on record selection 
 				me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
+				var officeId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().officeId;
+				var checkPrinterStore = me.getStore('checkPrinterList');
+				checkPrinterStore.getProxy().setExtraParams({
+					'officeId' : officeId
+				});
+				checkPrinterStore.load();
 			} else {
 				me.lookupReference('btnUnFinalize').enable();
 				me.lookupReference('btnRecalcFees').enable();
@@ -50,6 +56,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	populateDefaultValuesAfterViewRender : function() {
 		// Write code here to populate default values in view after view render
 		var me = this;
+		me.populateBankAccount();
 		// populate office combo
 		var invoiceOfficeStore = this.getViewModel().getStore('invoiceOfficeComboList');
 		invoiceOfficeStore.load(function(records, operation,
@@ -58,7 +65,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 				// set Default value for office combo
 				me.getStore('invoiceOfficeComboList').insert(0,{'officeId' : null, 'processCenterName' : '* - ALL OFFICES'});
 				me.lookupReference('cmbInvoiceOffice').setValue(1);
-				me.populateCheckPrinter();
+				me.fetchInvoiceList();
 			}
 			// disable the buttons
 			me.enableDisablebuttons(null);
@@ -68,12 +75,22 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	
 	populateCheckPrinter : function() {
 		var me = this;
-		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
+//		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
 		var checkPrinterStore = me.getStore('checkPrinterList');
 		checkPrinterStore.getProxy().setExtraParams({
 			'officeId' : officeId
 		});
 		checkPrinterStore.load();
+	},
+	
+	populateBankAccount : function() {
+		var me = this;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var bankAccountStore = me.getStore('bankAccountList');
+		bankAccountStore.getProxy().setExtraParams({
+			'eorId' : eorId
+		});
+		bankAccountStore.load();
 	},
 	
 	/*onInvoiceGroupSelection : function(selModel, selected, eOpts) {
@@ -114,7 +131,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	onInvoiceOfficeSelect : function(combo, record, eOpts) {
 		// write code here on office selection
 		this.fetchInvoiceList();
-		this.populateCheckPrinter();
 	},
 	onInvoiceActiveSelect : function(field, newValue, oldValue, eOpts) {
 		// Write code here on Active select
@@ -633,9 +649,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 						'searchEndDate' : currentForm.toPayDate
 					});
 			invoiceListStore.load();
-		} 
-		 else {
-			 invoiceListStore.removeAll();
-			}
+		} else {
+			invoiceListStore.removeAll();
+		}
 	}
 });
