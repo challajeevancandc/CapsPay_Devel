@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.MinCallSetUp',
@@ -72,79 +73,94 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			text : 'UnionId',
 			dataIndex : 'unionId',
 			//flex : 1,
-			minWidth : 100
+			minWidth : 100,
+			filterField : true 
 		}, {
 			text : 'Schedule',
 			dataIndex : 'scheduleCode',
 			//flex : 1,
-			minWidth : 100
+			minWidth : 100,
+			filterField : true 
 		}, {
 			text : 'Occ Code',
 			dataIndex : 'occupationCode',
 			//flex : 1,
-			minWidth : 200
+			minWidth : 200,
+			filterField : true 
 		}, {
 			text : 'Budget',
 			dataIndex : 'budget',
 			//flex : 1,
-			minWidth : 100
+			minWidth : 100,
+			filterField : true 
 		}, {
 			text : 'Special Rule',
 			dataIndex : 'projectSpecialRule',
 			//flex : 1,
-			minWidth : 120
+			minWidth : 120,
+			filterField : true 
 		}, {
 			text : 'Project Category',
 			dataIndex : 'projectCategory',
 			//flex : 1,
-			minWidth : 120
+			minWidth : 120,
+			filterField : true 
 		}, {
 			text : 'Work Zone',
 			dataIndex : 'workZone',
 			//flex : 1,
-			minWidth : 120
+			minWidth : 120,
+			filterField : true 
 		}, {
 			text : 'Prod',
 			dataIndex : 'prod',
 			//flex : 1,
-			minWidth : 50
+			minWidth : 50,
+			filterField : true 
 		}, {
 			text : 'Day Type',
 			dataIndex : 'dayType',
 			//flex : 1,
-			minWidth : 50
+			minWidth : 50,
+			filterField : true 
 		}, {
 			text : 'Day Number',
 			dataIndex : 'dayNumber',
 			//flex : 1,
-			minWidth : 80
+			minWidth : 80,
+			filterField : true 
 		}, {
 			text : 'Day of Week',
 			dataIndex : 'dayOfWeek',
 			//flex : 1,
-			minWidth : 100
+			minWidth : 100,
+			filterField : true 
 		}, {
 			text : 'Number of Days Worked',
 			dataIndex : 'numberOfDaysWorked',
 			//flex : 1,
-			minWidth : 150
+			minWidth : 150,
+			filterField : true 
 		}, {
 			text : 'Min Call Hours',
 			dataIndex : 'minimumCallHours',
 			//flex : 1,
 			renderer:  Ext.util.Format.numberRenderer('0.00'),
-			minWidth : 150
+			minWidth : 150,
+			filterField : true 
 		}, {
 			text : 'RPV Min Call Hours',
 			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'rpvMinimumCallHours',
 			//flex : 1,
-			minWidth : 150
+			minWidth : 150,
+			filterField : true 
 		}, {
 			text : 'RPV Min Call Mult',
 			dataIndex : 'rpvMinimumCallMult',
 			//flex : 1,
-			minWidth : 200
+			minWidth : 200,
+			filterField : true 
 		},
 		{
 			text : 'Contract Id',

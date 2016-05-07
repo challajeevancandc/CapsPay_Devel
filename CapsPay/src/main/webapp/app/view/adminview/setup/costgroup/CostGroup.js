@@ -49,25 +49,19 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'costGroup',
-			filterField:{
-				xtype:'textfield'
-			}
+			filterField : true 
 		}, {
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
 			dataIndex : 'description',
-			filterField:{
-				xtype:'textfield'
-			}
+			filterField : true 
 		}, {
 			text : 'Acct Type',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'accountType',
-			filterField:{
-				xtype:'textfield'
-			}
+			filterField : true 
 		}, {
 			text : 'Update User',
 			minWidth : 130,

@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.WcGroup',
@@ -45,22 +46,26 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 			text : 'Wc Group',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'wcGroup'
+			dataIndex : 'wcGroup',
+			filterField : true 
 		}, {
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true 
 		}, {
 			text : 'Rev Gl Acct',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'revenueGlAccount'
+			dataIndex : 'revenueGlAccount',
+			filterField : true 
 		}, {
 			text : 'Exp Ratio',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'expenseRatio',
+			filterField : true,
 			renderer : function(value){
 				if(value != undefined && value != null){
 					return parseFloat(value).toFixed(4);
@@ -70,7 +75,14 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 			text : 'Is Ot Premium',
 			minWidth : 130,
 			flex : 1,
-			dataIndex : 'isOtPremium'
+			dataIndex : 'isOtPremium',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Is Exclude Corp',
 			minWidth : 130,

@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 			{
 				region : 'center',
 				xtype : 'customgrid',
+				enableGridFilter : true,
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.FutaCreditReduction',
@@ -54,26 +55,30 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 							text : 'State',
 							minWidth : 100,
 							// flex : 1,
-							dataIndex : 'state'
+							dataIndex : 'state',
+							filterField:true 
 						},
 						{
 							text : 'Year',
 							minWidth : 100,
 							// flex : 1,
-							dataIndex : 'year'
+							dataIndex : 'year',
+							filterField:true 
 						},
 						{
 							text : 'Effective Date',
 							dataIndex : 'effectiveDate',
 							minWidth : 200,
-							flex : 1
+							flex : 1,
+							filterField : true 
 						}, {
 							text : 'Rate',
 							minWidth : 200,
 							align:'right',
 						    flex : 1,
 							dataIndex : 'rate',
-							renderer:  Ext.util.Format.numberRenderer('0.000000')
+							renderer:  Ext.util.Format.numberRenderer('0.000000'),
+							filterField:true 
 							/*renderer : function(value){
 								if(value != undefined && value != null){
 									return parseFloat(value).toFixed(4);

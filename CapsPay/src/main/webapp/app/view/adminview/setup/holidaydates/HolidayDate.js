@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.HolidayDate',
@@ -80,12 +81,14 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 			minWidth : 150,
 			flex : 1,
 //			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
-			dataIndex : 'holidayDate'
+			dataIndex : 'holidayDate',
+			filterField : true 
 		}, {
 			text : 'Holiday Name',
 			minWidth : 300,
 			flex : 1,
-			dataIndex : 'holidayName'
+			dataIndex : 'holidayName',
+			filterField : true 
 		}, {
 			text : 'Holiday Definition Id',
 			minWidth : 140,

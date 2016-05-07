@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.ClientBillingPool',
@@ -57,17 +58,26 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 			text : 'Pool Name',
 			minWidth : 300,
 			flex : 1,
-			dataIndex : 'poolName'
+			dataIndex : 'poolName',
+			filterField : true 
 		}, {
 			text : 'Description',
 			minWidth : 400,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true 
 		}, {
 			text : 'Is Active',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'isActive'
+			dataIndex : 'isActive',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Eor Id',
 			minWidth : 100,

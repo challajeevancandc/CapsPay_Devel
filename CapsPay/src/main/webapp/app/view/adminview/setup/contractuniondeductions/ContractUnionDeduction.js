@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	items : [
 			{
 				xtype : 'customgrid',
+				enableGridFilter : true,
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.ContractUnionDeduction',
@@ -94,37 +95,50 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 					text : 'Priority',
 					dataIndex : 'priority',
 					minWidth : 100,
-					flex : 1
+					flex : 1,
+					filterField : true 
 				}, {
 					text : 'Effective Date',
 					dataIndex : 'effectiveDate',
 //					renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 					minWidth : 120,
-					flex : 1
+					flex : 1,
+					filterField : true 
 				}, {
 					text : 'Deduction Type',
 					dataIndex : 'deductionType',
 					minWidth : 300,
-					flex : 1
+					flex : 1,
+					filterField : true 
 				}, {
 					text : 'Description',
 					dataIndex : 'description',
 					minWidth : 350,
-					flex : 1
+					flex : 1,
+					filterField : true 
 				}, {
 					text : 'Rate',
 					dataIndex : 'calculateRate',
 					renderer:  Ext.util.Format.numberRenderer('0.000000'),
-					minWidth : 80
+					minWidth : 80,
+					filterField : true 
 				},  {
 					text : 'YTD Limit',
 					dataIndex : 'capYtdAmount',
 					renderer:  Ext.util.Format.numberRenderer('0.00'),
-					minWidth : 80
+					minWidth : 80,
+					filterField : true 
 				}, {
 					text : 'Active',
 					dataIndex : 'isActive',
-					minWidth : 80
+					minWidth : 80,
+					filterField:{
+						xtype:'combobox',
+						store : [
+							['=0', '0'],
+							['=1', '1']
+						]
+					}
 				}
 
 				],

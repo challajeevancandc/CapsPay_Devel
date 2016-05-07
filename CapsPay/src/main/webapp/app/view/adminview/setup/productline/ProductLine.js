@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.ProductLine',
@@ -46,22 +47,26 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 			text : 'Product Line',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'productLine'
+			dataIndex : 'productLine',
+			filterField : true 
 		}, {
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true 
 		}, {
 			text : 'Status',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'status'
+			dataIndex : 'status',
+			filterField : true 
 		}, {
 			text : 'Acct Mask',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'accountMask'
+			dataIndex : 'accountMask',
+			filterField : true 
 		}, {
 			text : 'Update User',
 			minWidth : 130,

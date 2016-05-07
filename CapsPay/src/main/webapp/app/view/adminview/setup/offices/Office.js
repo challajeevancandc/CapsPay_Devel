@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.Office',
@@ -44,35 +45,50 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 			hidden : true
 		}, {
 			text : 'Abbreviation',
-			dataIndex : 'officeAbbreviation'
+			dataIndex : 'officeAbbreviation',
+			filterField : true 
 		}, {
 			text : 'Name',
 			dataIndex : 'officeName',
-			flex : 1
+			flex : 1,
+			filterField : true 
 		},{
 			text : 'Virtual',
-			dataIndex : 'isVirtualOffice'
+			dataIndex : 'isVirtualOffice',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Line 1',
-			dataIndex : 'addressLine1'
+			dataIndex : 'addressLine1',
+			filterField : true 
 			/*hidden : true*/
 		}, {
 			text : 'Line 2',
 			dataIndex : 'addressLine2',
+			filterField : true ,
 			flex : 1
 		}, {
 			text : 'Check Memo',
 			dataIndex : 'checkMemo',
-			hidden : true
+			hidden : true,
+			filterField : true 
 		},  {
 			text : 'City',
-			dataIndex : 'city'
+			dataIndex : 'city',
+			filterField : true 
 		}, {
 			text : 'State',
-			dataIndex : 'state'
+			dataIndex : 'state',
+			filterField : true 
 		}, {
 			text : 'Zip',
-			dataIndex : 'zip'
+			dataIndex : 'zip',
+			filterField : true 
 		}, {
 			text : 'Country',
 			dataIndex : 'country',

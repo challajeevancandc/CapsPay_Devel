@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.Contracts',
@@ -42,30 +43,35 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			text : 'Contract Name',
 			minWidth : 250,
 			// resizable : false,
-			dataIndex : 'contractName'
+			dataIndex : 'contractName',
+			filterField : true 
 		}, {
 			text : 'Description',
 			flex : 1,
 			minWidth : 300,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true 
 		}, {
 			text : 'Contract Type',
 			// resizable : false,
 			flex : 1,
 			minWidth : 180,
-			dataIndex : 'contractType'
+			dataIndex : 'contractType',
+			filterField : true 
 		}, {
 			text : 'Day Round',
 			minWidth : 110,
 			flex : 1,
 			// resizable : false,
-			dataIndex : 'timeRoundingDayMins'
+			dataIndex : 'timeRoundingDayMins',
+			filterField : true 
 		}, {
 			text : 'Punch Round',
 			minWidth : 110,
 			flex : 1,
 			// resizable : false,
-			dataIndex : 'timeRoundingPunchMins'
+			dataIndex : 'timeRoundingPunchMins',
+			filterField : true 
 		}, {
 			text : 'ContractId',
 			minWidth : 110,

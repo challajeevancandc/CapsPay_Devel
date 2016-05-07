@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 			{
 				region : 'center',
 				xtype : 'customgrid',
+				enableGridFilter : true,
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.ContractWorkLocation',
@@ -79,11 +80,13 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 					text : 'Loc Code',
 					width : 100,
 					flex : 1,
-					dataIndex : 'locationCode'
+					dataIndex : 'locationCode',
+					filterField : true 
 				}, {
 					text : 'Loc Name',
 					flex : 1,
-					dataIndex : 'locationName'
+					dataIndex : 'locationName',
+					filterField : true 
 				},{
 					text : 'Contract Id',
 					width : 100,

@@ -27,6 +27,8 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormat', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
+		
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.DiskFormat',
@@ -46,7 +48,8 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormat', {
 			text : 'Disk Format',
 			minWidth : 400,
 			flex : 1,
-			dataIndex : 'diskFormat'
+			dataIndex : 'diskFormat',
+			filterField : true 
 		}, {
 			text : 'AM Customer Num',
 			minWidth : 200,

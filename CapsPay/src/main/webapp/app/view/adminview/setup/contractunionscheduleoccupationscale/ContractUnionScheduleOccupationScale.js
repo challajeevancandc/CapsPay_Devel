@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	items : [
 			{
 				xtype : 'customgrid',
+				enableGridFilter : true,
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupationScale',
@@ -165,30 +166,35 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					text : 'Prod',
 					dataIndex : 'prod',
 					// flex : 1,
-					minWidth : 120
+					minWidth : 120,
+					filterField : true 
 				}, {
 					text : 'Effective Date',
 					dataIndex : 'effectiveDate',
 					//renderer:Ext.util.format.dateRenderer(Helper.getDefaultDateFormat()),
 					flex : 1,
-					minWidth : 200
+					minWidth : 200,
+					filterField : true 
 				},
 				{
 					text : 'Scale Rate',
 					dataIndex : 'scaleRate',
 					// flex:1,
 					minWidth : 100,
+					filterField : true ,
 					renderer:  Ext.util.Format.numberRenderer('0.000000')
 				}, {
 					text : 'Rate Units',
 					dataIndex : 'rateUnits',
 					// flex:1,
-					minWidth : 100
+					minWidth : 100,
+					filterField : true 
 				}, {
 					text : 'Distant Scale Rate',
 					dataIndex : 'distantScaleRate',
 					// flex:1,
 					minWidth : 150,
+					filterField : true,
 					renderer:  Ext.util.Format.numberRenderer('0.000000')
 				}, {
 					text : 'Hourly Scale Rate',
@@ -214,7 +220,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					text : 'Prod Fee',
 					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					dataIndex : 'scaleProdFee',
-					minWidth : 100
+					minWidth : 100,
+					filterField : true 
 				}, {
 					text : 'Prod Fee Units',
 					dataIndex : 'scaleProdFeeUnits',

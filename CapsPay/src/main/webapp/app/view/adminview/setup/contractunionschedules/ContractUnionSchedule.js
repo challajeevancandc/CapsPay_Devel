@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	items : [
 			{
 				xtype : 'customgrid',
+				enableGridFilter : true,
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.ContractUnionSchedule',
@@ -92,17 +93,20 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					text : 'Schedule Code',
 					dataIndex : 'scheduleCode',
 					minWidth : 120,
-					flex : 1
+					flex : 1,
+					filterField : true 
 				}, {
 					text : 'Schedule Name',
 					dataIndex : 'scheduleName',
 					minWidth : 200,
-					flex : 1
+					flex : 1,
+					filterField : true 
 				}, {
 					text : 'Description',
 					dataIndex : 'description',
 					minWidth : 350,
-					flex : 1
+					flex : 1,
+					filterField : true 
 				}, {
 					text : 'Contract Union Id',
 					dataIndex : 'contractUnionId',

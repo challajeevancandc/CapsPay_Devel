@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	items : [
 			{
 				xtype : 'customgrid',
+				enableGridFilter : true,
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
@@ -148,25 +149,29 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 					text : 'Occ Code',
 					dataIndex : 'occupationCode',
 					// flex : 1,
-					minWidth : 120
+					minWidth : 120,
+					filterField : true 
 				}, {
 					text : 'Description',
 					dataIndex : 'description',
 					flex : 1,
-					minWidth : 350
+					minWidth : 350,
+					filterField : true 
 				},
 
 				{
 					text : 'Gty Days',
 					dataIndex : 'guaranteeDays',
 					// flex:1,
-					minWidth : 100
+					minWidth : 100,
+					filterField : true 
 				}, {
 					text : 'Gty Hours',
 					dataIndex : 'guaranteeHours',
 					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					// flex:1,
-					minWidth : 100
+					minWidth : 100,
+					filterField : true 
 				}, {
 					text : 'Dist Gty Hours',
 					dataIndex : 'distantGuaranteeHours',
@@ -195,7 +200,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				}, {
 					text : 'WComp Code',
 					dataIndex : 'workersCompensationTypeCode',
-					minWidth : 100
+					minWidth : 100,
+					filterField : true 
 				}, {
 					text : 'WComp Override',
 					dataIndex : 'workersCompensationFeeOverride',
@@ -204,11 +210,19 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				}, {
 					text : 'Union Occupation Code',
 					dataIndex : 'unionOccupationCode',
-					minWidth : 150
+					minWidth : 150,
+					filterField : true 
 				}, {
 					text : 'Active',
 					dataIndex : 'isActive',
-					minWidth : 100
+					minWidth : 100,
+					filterField:{
+						xtype:'combobox',
+						store : [
+							['=0', '0'],
+							['=1', '1']
+						]
+					}
 				},
 
 				{
