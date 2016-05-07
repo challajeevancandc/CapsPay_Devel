@@ -105,7 +105,7 @@
 		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId}, #{isFinalized}, #{updateUser}, #{returnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer}, #{errorMessage, mode=INOUT, jdbcType=VARCHAR, javaType=java.lang.String};
 	</select>
 	
-	<select id="runSplitBillingByInvGroup">
+	<select id="runSplitBillingByInvGroup" parameterType="java.util.HashMap" statementType="CALLABLE">
 		EXEC capspay.usp_split_billing_by_invg #{invoiceGroupId}, #{isRecalcBilling}, #{updateUser}, #{returnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer}, #{errorMessage, mode=INOUT, jdbcType=VARCHAR, javaType=java.lang.String};
 	</select>
 	
