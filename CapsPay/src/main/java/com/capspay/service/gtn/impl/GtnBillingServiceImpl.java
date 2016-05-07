@@ -403,6 +403,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setCountry("US");
 						billingFee.setWorkDate(gtnTimecardBillingDto.getWorkStartDate());
 						billingFee.setTaxableAmount(new BigDecimal("0.00"));
+						billingFee.setLineType("F");
 						
 						billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
 						billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk2Value());
