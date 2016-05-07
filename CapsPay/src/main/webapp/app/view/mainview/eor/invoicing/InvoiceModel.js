@@ -7,7 +7,9 @@
 Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.main-eor-invoice-viewmodel',
-	requires : [ 'CapsPay.model.eor.Invoice', 'CapsPay.model.setup.Office' ],
+	requires : [ 'CapsPay.model.eor.Invoice',
+	             'CapsPay.model.setup.Office',
+	             'CapsPay.model.eor.BankAccount'],
 	stores : {
 		invoiceList : {
 			model : 'CapsPay.model.eor.Invoice',
@@ -118,12 +120,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 				}
 			}
 		},
-		/*
-		 * checkPrinterList: { // concept of chained store source :
-		 * '{reportPrinterList}', filters: [{ property: 'checkPrinter', value:
-		 * '1', operator: '=' }], sorters: [{ property: 'printerName',
-		 * direction: 'ASC' }] },
-		 */
+		
 		checkSortOrderList : {
 			fields : [ {
 				name : 'checkSortOrder'
@@ -154,24 +151,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			]
 		},
 		bankAccountList : {
-			// model :'CapsPay.model.eor.BankAccount',
-			fields : [ {
-				name : 'idbank'
-			}, {
-				name : 'bankName'
-			}, {
-				name : 'city'
-			}, {
-				name : 'bankAccount'
-			}, {
-				name : 'bankNo'
-			}, {
-				name : 'display'
-			} ],
+			model :'CapsPay.model.eor.BankAccount',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'invoiceController/getBankAccountList',
+				url : 'bankAccountController/getBankAccountComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

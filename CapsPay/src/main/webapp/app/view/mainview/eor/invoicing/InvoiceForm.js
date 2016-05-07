@@ -109,8 +109,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Bank Account',
-			valueField : 'idbank',
-			displayField : 'display',
+			valueField : 'bankAccountId',
+			displayField : 'bankName',
 			queryMode : 'local',
 			forceSelection : true,
 			listConfig : {
@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			bind : {
 				store : '{bankAccountList}'
 			},
-			name : 'idbank'
+			name : 'bankAccountId'
 		} ]
 	}, {
 		columnWidth : 0.10,
