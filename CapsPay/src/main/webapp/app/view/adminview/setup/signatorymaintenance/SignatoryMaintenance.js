@@ -50,43 +50,55 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		}, {
 			text : 'Signatory Number',
 			dataIndex : 'signatoryNumber',
-			width : 130
+			width : 130,
+			filterField:true 
 		}, {
 			text : 'Signatory Name',
 			dataIndex : 'signatoryName',
-			width : 120
+			width : 120,
+			filterField:true 
 		}, {
 			text : 'Address 1',
 			dataIndex : 'address1',
-			width : 200
+			width : 200,
+			filterField:true 
 		}, {
 			text : 'Address 2',
 			dataIndex : 'address2',
-			width : 200
+			width : 200,
+			filterField:true 
 		}, {
 			text : 'City',
-			dataIndex : 'city'
+			dataIndex : 'city',
+			filterField:true 
 		}, {
 			text : 'State',
-			dataIndex : 'state'
+			dataIndex : 'state',
+			filterField:true 
 		}, {
 			text : 'Zip',
-			dataIndex : 'zip'
+			dataIndex : 'zip',
+			filterField:true 
 		}, {
 			text : 'Country',
-			dataIndex : 'country'
+			dataIndex : 'country',
+			filterField:true 
 		}, {
 			text : 'Phone1',
-			dataIndex : 'phone1'
+			dataIndex : 'phone1',
+			filterField:true 
 		}, {
 			text : 'Phone2',
-			dataIndex : 'phone2'
+			dataIndex : 'phone2',
+			filterField:true 
 		}, {
 			text : 'Fax',
-			dataIndex : 'fax'
+			dataIndex : 'fax',
+			filterField:true 
 		}, {
 			text : 'Email',
-			dataIndex : 'email'
+			dataIndex : 'email',
+			filterField:true 
 		}, {
 			text : 'UpdateCount',
 			dataIndex : 'updateCount',
