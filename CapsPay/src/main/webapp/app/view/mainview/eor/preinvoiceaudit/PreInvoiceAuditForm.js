@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		maxWidth : 210,
 		maxLength : 10,
 		format : Helper.getDefaultDateFormat(),
+		minValue: new Date(),
 		value : new Date(),
 		reference : 'invoiceDate',
 		name : 'invoiceDate'

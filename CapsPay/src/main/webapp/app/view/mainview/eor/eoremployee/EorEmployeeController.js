@@ -2696,7 +2696,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			params : paramsObject,
 			success : function(response) {
 				try {
-					if (response.responseText == "") {
+					if (response.responseText != "") {
 						var result = Ext.decode(response.responseText);
 						result.updateDatetime = Ext.util.Format.date(new Date(result.updateDatetime), Helper.getDefaultDateTimeFormat());
 						var eorEmployeeI9Record = Ext.create('CapsPay.model.eor.EorEmployeeI9',{});

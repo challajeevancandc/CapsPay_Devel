@@ -198,53 +198,55 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						var me = this;
 						var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-						var payDate = selectedInvoiceGrp.payDate;
 						
-						var paramsObject = {
-								clientId : selectedInvoiceGrp.clientId,
-				 		   		invoiceGroupId : selectedInvoiceGrp.invoiceGroupId,
-				 		   		eorId : eorId,
-				 		   	    updateUser : Helper.getLoginUserId(),
-				 		   	    date : payDate
-				        };
+						if (me.lookupReference('invoiceDate').isValid()) {
+							var payDate = me.lookupReference('invoiceDate').getRawValue();	
 						
-						var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
-						var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex); 
-						me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
-						me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
-						
-//						me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
-						Ext.Ajax.setTimeout(360000);
-						Ext.Ajax.request({
-							url : 'preInvoiceAuditController/rerunInvoiceGroup',
-							timeout: 360000, //120 seconds
-							method : 'POST',
-							jsonData : paramsObject,
-							//jsonData : formValues,
-							success : function(response) {
-								try {
-									var result = Ext.decode(response.responseText);
-									if (result) {
-										var status = result.status.toUpperCase();
-										preInvoiceStore.set("invoiceGroupStatus", status);
-										preInvoiceStore.commit();
+							var paramsObject = {
+									clientId : selectedInvoiceGrp.clientId,
+					 		   		invoiceGroupId : selectedInvoiceGrp.invoiceGroupId,
+					 		   		eorId : eorId,
+					 		   	    updateUser : Helper.getLoginUserId(),
+					 		   	    date : payDate
+					        };
+							var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
+							var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex); 
+							me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
+							me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
+							
+	//						me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
+							Ext.Ajax.setTimeout(360000);
+							Ext.Ajax.request({
+								url : 'preInvoiceAuditController/rerunInvoiceGroup',
+								timeout: 360000,
+								method : 'POST',
+								jsonData : paramsObject,
+								success : function(response) {
+									try {
+										var result = Ext.decode(response.responseText);
+										if (result) {
+											var status = result.status.toUpperCase();
+											preInvoiceStore.set("invoiceGroupStatus", status);
+											preInvoiceStore.commit();
+										}
+									} catch (ex) {
+										//Hide the progress bar upon success of operation
+										Ext.MessageBox.hide();
+										Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 									}
-								} catch (ex) {
-									//Hide the progress bar upon success of operation
-									Ext.MessageBox.hide();
-									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
+								},
+								failure : function(response) {
+									if (response.responseText) {
+										Ext.Msg.alert('Error', response.responseText);
+									} else {
+										Ext.Msg.alert('Whoops', 'Something wrong happened!');
+									}
 								}
-							},
-							failure : function(response) {
-								if (response.responseText) {
-									Ext.Msg.alert('Error', response.responseText);
-								} else {
-									Ext.Msg.alert('Whoops', 'Something wrong happened!');
-								}
-							}
-						});
-						
+							});
+						} else {
+							Helper.showMessage('ERROR','You must fix invalid fields before saving',null,Ext.MessageBox.ERROR);
+							return false;
+						}
 					},
 					
 					processInvoiceGrp : function(btn) {
