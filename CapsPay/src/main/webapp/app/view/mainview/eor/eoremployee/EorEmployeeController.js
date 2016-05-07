@@ -517,6 +517,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}		
 	},
 	
+	isEmployeeTypeCorp : function() {
+		var me = this;
+		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
+			if (me.isEorCorpTabValid()) {
+				return true;
+			} else {
+				return false;
+			}
+		} else {
+			return true;
+		}
+	},
+	
 	validateFedId : function() {
 		var me = this;
 		var fein = me.lookupReference('txtEorCorpFEIN').getValue();
@@ -573,15 +586,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					fein : fein
 			};
 			me.isFEINExistAjaxRequest('eorEmployeeController/fetchEorEmployeeCorpDataByFEIN', paramsObject);
-		}
-	},
-	
-	isEmployeeTypeCorp : function() {
-		var me = this;
-		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
-			me.isEorCorpTabValid();
-		} else {
-			return true;
 		}
 	},
 	
@@ -2692,16 +2696,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			params : paramsObject,
 			success : function(response) {
 				try {
-					var result = Ext.decode(response.responseText);
-					result.updateDatetime = Ext.util.Format.date(new Date(result.updateDatetime), Helper.getDefaultDateTimeFormat());
-					var eorEmployeeI9Record = Ext.create('CapsPay.model.eor.EorEmployeeI9',{});
-					Ext.apply(eorEmployeeI9Record.data, result);
-					me.lookupReference('eorEmployeeI9Form').loadRecord(eorEmployeeI9Record);
+					if (response.responseText == "") {
+						var result = Ext.decode(response.responseText);
+						result.updateDatetime = Ext.util.Format.date(new Date(result.updateDatetime), Helper.getDefaultDateTimeFormat());
+						var eorEmployeeI9Record = Ext.create('CapsPay.model.eor.EorEmployeeI9',{});
+						Ext.apply(eorEmployeeI9Record.data, result);
+						me.lookupReference('eorEmployeeI9Form').loadRecord(eorEmployeeI9Record);
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
+//					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 				}
 			},
 			failure : function(response) {

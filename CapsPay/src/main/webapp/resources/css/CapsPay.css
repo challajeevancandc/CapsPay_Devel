@@ -676,9 +676,9 @@ input[role=combobox] + div.saki-gms-clear {
 
 /* line 107, ../../sass/src/grid/MultiSearch.scss */
 .saki-gms-filtered {
-  font-weight: bold;
-  font-style: italic !important;
-  color: #052bd9; }
+  font-weight: normal;
+  /* font-style: italic !important;
+  color: #052bd9; */ }
 
 /* line 115, ../../sass/src/grid/MultiSearch.scss */
 .x-tool .saki-gms-icon {
