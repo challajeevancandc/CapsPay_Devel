@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	items : [
 			{
 				xtype : 'customgrid',
+				enableGridFilter : true,
 				reference : 'contractUnionBenefitGrid',
 				// this model name property is used to add
 				// column level filter based
@@ -111,32 +112,38 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 					text : 'Effective Date',
 					dataIndex : 'effectiveDate',
 					minWidth : 100,
-					flex : 1
+					flex : 1,
+					filterField : true
 				}, {
 					text : 'Bnefit Group',
 					dataIndex : 'benefitGroup',
 					minWidth : 120,
-					flex : 1
+					flex : 1,
+					filterField : true
 				}, {
 					text : 'Description',
 					dataIndex : 'description',
 					minWidth : 350,
-					flex : 1
+					flex : 1,
+					filterField : true
 				}, {
 					text : 'Union Code',
 					dataIndex : 'unionCode',
 					minWidth : 100,
-					flex : 1
+					flex : 1,
+					filterField : true
 				}, {
 					text : 'Rate Group',
 					dataIndex : 'rateGroup',
 					minWidth : 100,
-					flex : 1
+					flex : 1,
+					filterField : true
 				}, {
 					text : 'Production Code',
 					dataIndex : 'productionCode',
 					minWidth : 150,
-					flex : 1
+					flex : 1,
+					filterField : true
 				} ],
 				region : 'center',
 				bind : {

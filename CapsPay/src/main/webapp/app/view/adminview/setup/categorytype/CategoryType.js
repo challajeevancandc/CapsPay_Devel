@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CategoryType',
@@ -71,12 +72,14 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 		}, {
 			text : 'Category Type',
 			minWidth : 200,
-			dataIndex : 'categoryType'
+			dataIndex : 'categoryType',
+			filterField:true 
 		}, {
 			text : 'Description',
 			minWidth : 400,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField:true 
 		} ],
 		bind : {
 			store : '{setupCategoryTypeList}'

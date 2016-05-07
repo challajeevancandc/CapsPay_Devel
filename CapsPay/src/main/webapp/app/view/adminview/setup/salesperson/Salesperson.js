@@ -58,16 +58,12 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
 			text : 'Salesperson Code',
 			dataIndex : 'salespersonCode',
 			width : 200,
-			filterField:{
-				xtype:'textfield'
-			}
+			filterField:true 
 		}, {
 			text : 'Name',
 			dataIndex : 'name',
 			flex : 1,
-			filterField:{
-				xtype:'textfield'
-			}
+			filterField:true 
 		}, {
 			text : 'Is Active',
 			dataIndex : 'isActive',

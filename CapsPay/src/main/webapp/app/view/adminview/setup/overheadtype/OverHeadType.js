@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadType',
 			{
 				region : 'center',
 				xtype : 'customgrid',
+				enableGridFilter : true,
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.OverHeadType',
@@ -54,13 +55,15 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadType',
 							text : 'Overhead Type',
 							minWidth : 200,
 							// flex : 1,
-							dataIndex : 'overheadType'
+							dataIndex : 'overheadType',
+							filterField:true 
 						},
 						{
 							text : 'Description',
 							minWidth : 350,
 						    flex : 1,
-							dataIndex : 'description'
+							dataIndex : 'description',
+							filterField:true 
 						},
 						 {
 							text : 'Update User',

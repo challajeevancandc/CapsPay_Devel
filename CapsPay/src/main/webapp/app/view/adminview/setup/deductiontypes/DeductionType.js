@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.DeductionType',
@@ -72,43 +73,52 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 		}, {
 			text : 'Deduction Type',
 			minWidth : 150,
-			dataIndex : 'deductionType'
+			dataIndex : 'deductionType',
+			filterField : true 
 		}, {
 			text : 'Deduction Class',
 			minWidth : 150,
-			dataIndex : 'deductionClass'
+			dataIndex : 'deductionClass',
+			filterField : true 
 		}, {
 			text : 'Short Description',
 			minWidth : 200,
-			dataIndex : 'shortDescription'
+			dataIndex : 'shortDescription',
+			filterField : true 
 		}, {
 			text : 'CapWorkPeriodAmt',
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'capWorkPeriodAmount',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			filterField : true 
 		}, {
 			text : 'Calc Rate',
 			minWidth : 100,
 			dataIndex : 'calculateRate',
-			renderer:  Ext.util.Format.numberRenderer('0.000000')
+			renderer:  Ext.util.Format.numberRenderer('0.000000'),
+			filterField : true 
 		}, {
 			text : 'Calc On',
 			minWidth : 100,
-			dataIndex : 'calculateOn'
+			dataIndex : 'calculateOn',
+			filterField : true 
 		}, {
 			text : 'Calc By',
 			minWidth : 100,
-			dataIndex : 'calculateBy'
+			dataIndex : 'calculateBy',
+			filterField : true 
 		}, {
 			text : 'Payable Account',
 			minWidth : 200,
-			dataIndex : 'payableAccount'
+			dataIndex : 'payableAccount',
+			filterField : true 
 		}, {
 			text : 'Description',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true 
 		}, {
 			text : 'DeductionClass Id',
 			minWidth : 150,

@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.WcCode',
@@ -43,12 +44,14 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
 		}, {
 			text : 'Wc Code',
 			minWidth : 200,
-			dataIndex : 'wcCode'
+			dataIndex : 'wcCode',
+			filterField : true 
 		}, {
 			text : 'Description',
 			minWidth : 400,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true 
 		}, {
 			text : 'Update User',
 			minWidth : 130,

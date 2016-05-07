@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 	},
 	items : [ {
 		xtype : 'customgrid',
-		
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.Union',
@@ -53,27 +53,32 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 			text : 'Union Id',
 			dataIndex : 'unionId',
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true 
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
 			minWidth : 350,
-			flex : 1
+			flex : 1,
+			filterField : true 
 		}, {
 			text : 'Parent Union',
 			dataIndex : 'parentUnion',
 			minWidth : 150,
-			flex : 1
+			flex : 1,
+			filterField : true 
 		}, {
 			text : 'Non-Union',
 			dataIndex : 'nonUnion',
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true 
 		}, {
 			text : 'Allow Premium OT',
 			dataIndex : 'allowOtPremium',
 			minWidth : 150,
-			flex : 1
+			flex : 1,
+			filterField : true 
 		}, {
 			text : 'Address 1',
 			dataIndex : 'address1',
