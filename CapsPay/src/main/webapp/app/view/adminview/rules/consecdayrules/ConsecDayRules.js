@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.ConsecDayRules',
@@ -54,11 +55,13 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 		}, {
 			text : 'Rule Name',
 			flex : 1,
-			dataIndex : 'consecutiveDayRuleName'
+			dataIndex : 'consecutiveDayRuleName',
+			filterField:true
 		}, {
 			text : 'Description',
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField:true
 		}, {
 			text : 'Is Active',
 			width : 100,

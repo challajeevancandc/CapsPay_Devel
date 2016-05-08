@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 					},
 					items : [ {
 						xtype : 'customgrid',
+						enableGridFilter : true,
 						modelName :'CapsPay.model.eor.AgentMaintenance',
 						// for paging
 						enablePaging : {
@@ -72,33 +73,40 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 						}, {
 							text : 'Agent Number',
 							minWidth : 100,
-							dataIndex : 'agentNumber'
+							dataIndex : 'agentNumber',
+							filterField : true
 						}, {
 							text : 'Agent Name',
 							minWidth : 180,
 							dataIndex : 'agentName',
-							flex : 1
+							flex : 1,
+							filterField : true
 						}, {
 							text : 'Address 1',
 							minWidth : 180,
 							dataIndex : 'address1',
-							flex : 1
+							flex : 1,
+							filterField : true
 						}, {
 							text : 'City',
 							dataIndex : 'city',
-							minWidth : 150
+							minWidth : 150,
+							filterField : true
 						}, {
 							text : 'State',
 							dataIndex : 'state',
-							minWidth : 100
+							minWidth : 100,
+							filterField : true
 						}, {
 							text : 'Country',
 							minWidth : 150,
-							dataIndex : 'country'
+							dataIndex : 'country',
+							filterField : true
 						}, {
 							text : 'Zip',
 							minWidth : 100,
-							dataIndex : 'zip'
+							dataIndex : 'zip',
+							filterField : true
 						}, {
 							text : 'Email',
 							minWidth : 150,

@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 			{
 				region : 'center',
 				xtype : 'customgrid',
+				enableGridFilter : true,
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.BenefitGroup',
@@ -53,55 +54,64 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 						{
 							text : 'Benefit Group',
 							minWidth : 200,
-							dataIndex : 'benefitGroup'
+							dataIndex : 'benefitGroup',
+							filterField:true 
 						},
 						{
 							text : 'Description',
 							minWidth : 400,
 						    flex : 1,
-							dataIndex : 'description'
+							dataIndex : 'description',
+							filterField:true 
 						},
 						{
 							text : 'Address 1',
 							minWidth : 100,
 							hidden:true,
-							dataIndex : 'address1'
+							dataIndex : 'address1',
+							filterField:true 
 						},
 						{
 							text : 'Address 2',
 							minWidth : 100,
 							hidden:true,
-							dataIndex : 'address2'
+							dataIndex : 'address2',
+							filterField:true 
 						},
 						{
 							text : 'City',
 							minWidth : 100,
 							hidden:true,
-							dataIndex : 'city'
+							dataIndex : 'city',
+							filterField:true 
 						},
 						{
 							text : 'State',
 							minWidth : 100,
 							hidden:true,
-							dataIndex : 'state'
+							dataIndex : 'state',
+							filterField:true 
 						},
 						{
 							text : 'Zip',
 							minWidth : 100,
 							hidden:true,
-							dataIndex : 'zip'
+							dataIndex : 'zip',
+							filterField:true 
 						},
 						{
 							text : 'Country',
 							minWidth : 100,
 							hidden:true,
-							dataIndex : 'country'
+							dataIndex : 'country',
+							filterField:true 
 						},
 						{
 							text : 'Phone 1',
 							minWidth : 100,
 							hidden:true,
-							dataIndex : 'phone1'
+							dataIndex : 'phone1',
+							filterField:true 
 						},
 						/*{
 							text : 'Phone 2',
@@ -122,7 +132,8 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 							minWidth : 100,
 							hidden:true,
 						    //flex : 1,
-							dataIndex : 'email'
+							dataIndex : 'email',
+							filterField:true 
 						},
 						/*{
 							text : 'Deleted',

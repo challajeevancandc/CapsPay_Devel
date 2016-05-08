@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocation', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		//this model  name property is used to add  column level filter based upon model data type
 		modelName : 'CapsPay.model.system.HireLocation',
 		region : 'center',
@@ -49,12 +50,14 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocation', {
 			text : 'Code',
 			dataIndex : 'hireLocationCode',
 			minWidth : 300,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Name',
 			dataIndex : 'hireLocationName',
 			minWidth : 500,
-			flex : 1
+			flex : 1,
+			filterField : true
 		} ],
 		bind : {
 			store : '{systemHireLocations}'

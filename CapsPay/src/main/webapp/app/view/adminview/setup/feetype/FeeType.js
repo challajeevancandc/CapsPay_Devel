@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.FeeType',
@@ -48,34 +49,40 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 		}, {
 			text : 'Fee Type',
 			minWidth : 200,
-			dataIndex : 'feeType'
+			dataIndex : 'feeType',
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 300,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true
 		}, {
 			text : 'Acct Code Id',
 			minWidth : 100,
 			hidden : true,
 			align : 'right',
-			dataIndex : 'accountId'
+			dataIndex : 'accountId',
+			filterField : true
 		},{
 			text : 'Acct Code',
 			minWidth : 100,
 			align : 'right',
-			dataIndex : 'glAccount'
+			dataIndex : 'glAccount',
+			filterField : true
 		}, {
 			text : 'Rate',
 			minWidth : 100,
 			//flex : 1,
 			dataIndex : 'rate',
-			renderer:  Ext.util.Format.numberRenderer('0.000000')
+			renderer:  Ext.util.Format.numberRenderer('0.000000'),
+			filterField : true
 		}, {
 			text : 'Rate Type',
 			minWidth : 100,
 			//flex : 1,
-			dataIndex : 'rateType'
+			dataIndex : 'rateType',
+			filterField : true
 		}, {
 			text : 'Overhead Type Id',
 			minWidth : 150,
@@ -98,17 +105,20 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			text : 'Overhead Type',
 			minWidth : 150,
 			//flex : 1,
-			dataIndex : 'overheadType'
+			dataIndex : 'overheadType',
+			filterField : true
 		}, {
 			text : 'Overhead Type CC',
 			minWidth : 150,
 			//flex : 1,
-			dataIndex : 'costCodeOverheadType'
+			dataIndex : 'costCodeOverheadType',
+			filterField : true
 		}, {
 			text : 'Overhead Type UF',
 			minWidth : 100,
 			//flex : 1,
-			dataIndex : 'uploadFilesOverheadType'
+			dataIndex : 'uploadFilesOverheadType',
+			filterField : true
 		}, {
 			text : 'Is Calc Taxable Gross',
 			minWidth : 150,

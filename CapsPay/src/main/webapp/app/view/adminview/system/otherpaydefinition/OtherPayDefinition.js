@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 		},
 		items : [ {
 			xtype : 'customgrid',
+			enableGridFilter : true,
 			//this model  name property is used to add  column level filter based upon model data type
 			modelName : 'CapsPay.model.system.OtherPayDefinition',
 			//titleText : 'Other Pay Definition',
@@ -54,33 +55,39 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 				text : 'Other Pay Code',
 				dataIndex : 'otherPayCode',
 				minWidth : 150,
-				flex : 1
+				flex : 1,
+				filterField : true
 			}, {
 				text : 'Description',
 				dataIndex : 'description',
 				minWidth : 350,
-				flex : 1
+				flex : 1,
+				filterField : true
 			}, {
 				text : 'Am Pay Code',
 				dataIndex : 'amPayCode',
 				minWidth : 120,
-				flex : 1
+				flex : 1,
+				filterField : true
 			}, {
 				text : 'Scale Rate',
 				dataIndex : 'scaleRate',
 				renderer:  Ext.util.Format.numberRenderer('0.000000'),
 				minWidth : 120,
-				flex : 1
+				flex : 1,
+				filterField : true
 			}, {
 				text : 'Affects OT',
 				dataIndex : 'isAffectsOtRate',
 				minWidth : 120,
-				flex : 1
+				flex : 1,
+				filterField : true
 			}, {
 				text : 'x Daily Rate',
 				dataIndex : 'isPayUsingOccScaleRate',
 				minWidth : 120,
-				flex : 1
+				flex : 1,
+				filterField : true
 			}, {
 				text : 'Supplemental Pay',
 				dataIndex : 'isSupplementalPay',

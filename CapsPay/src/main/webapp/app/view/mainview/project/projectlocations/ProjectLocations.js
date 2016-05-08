@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		modelName : 'CapsPay.model.project.ProjectLocations',
 /*		titleText : 'ProjectLocations',*/
 		reference : 'projectLocationsGrid',
@@ -56,12 +57,14 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 			text : 'Loc Code',
 			dataIndex : 'locationCode',
 			minWidth : 200,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Loc Name',
 			dataIndex : 'locationName',
 			minWidth : 400,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Address1',
 			dataIndex : 'address1',
@@ -79,13 +82,15 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 			dataIndex : 'state',
 			hidden : true,
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Zip',
 			dataIndex : 'zip',
 //			hidden : true,
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Country',
 			dataIndex : 'country',

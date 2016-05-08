@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccount', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		//this model  name property is used to add  column level filter based upon model data type
 		modelName : 'CapsPay.model.eor.GLAccount',
 		enablePaging : {
@@ -47,12 +48,14 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccount', {
 			text : 'Gl Account',
 			minWidth : 200,
 			//flex : 1,
-			dataIndex : 'glAccount'
+			dataIndex : 'glAccount',
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 400,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true
 		}, {
 			text : 'Update User',
 			minWidth : 130,

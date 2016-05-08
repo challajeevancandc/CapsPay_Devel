@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.FringeType',
@@ -52,22 +53,26 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			text : 'Fringe Type',
 			minWidth : 120,
 			// flex : 1,
-			dataIndex : 'fringeType'
+			dataIndex : 'fringeType',
+			filterField : true
 		}, {
 			text : 'Fringe Sub Type',
 			minWidth : 150,
 			// flex : 1,
-			dataIndex : 'fringeSubType'
+			dataIndex : 'fringeSubType',
+			filterField : true
 		}, {
 			text : 'Description',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true
 		}, {
 			text : 'LiaGLAcct',
 			minWidth : 100,
 			// flex : 1,
-			dataIndex : 'liableGLAccount'
+			dataIndex : 'liableGLAccount',
+			filterField : true
 		}, {
 			text : 'Print Order',
 			hidden : true,
@@ -85,37 +90,79 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			minWidth : 50,
 			width : 50,
 			// flex : 1,
-			dataIndex : 'isHoliday'
+			dataIndex : 'isHoliday',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Vac',
 			minWidth : 50,
 			width : 50,
 			// flex : 1,
-			dataIndex : 'isVacation'
+			dataIndex : 'isVacation',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Pen',
 			minWidth : 50,
 			width : 50,
 			// flex : 1,
-			dataIndex : 'isPension'
+			dataIndex : 'isPension',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Wel',
 			minWidth : 50,
 			width : 50,
 			// flex : 1,
-			dataIndex : 'isWelfare'
+			dataIndex : 'isWelfare',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Ann',
 			minWidth : 50,
 			width : 50,
 			// flex : 1,
-			dataIndex : 'isAnnuity'
+			dataIndex : 'isAnnuity',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : '401',
 			minWidth : 50,
 			width : 50,
 			// flex : 1,
-			dataIndex : 'is401k'
+			dataIndex : 'is401k',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Update User',
 			minWidth : 130,

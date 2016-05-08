@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee',
 					},
 					items : [ {
 						xtype : 'customgrid',
+						enableGridFilter : true,
 						region : 'center',
 						modelName : 'CapsPay.model.client.ClientEmployee',
 						reference : 'clientEmployeeGrid',
@@ -58,19 +59,23 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee',
 						}, {
 							text : 'Last Name',
 							dataIndex : 'lastName',
-							minWidth : 250
+							minWidth : 250,
+							filterField : true
 						}, {
 							text : 'First Name',
 							dataIndex : 'firstName',
-							minWidth : 250
+							minWidth : 250,
+							filterField : true
 						}, {
 							text : 'SSN',
 							dataIndex : 'ssn',
-							minWidth : 150
+							minWidth : 150,
+							filterField : true
 						}, {
 							text : 'Email',
 							dataIndex : 'email',
-							minWidth : 200
+							minWidth : 200,
+							filterField : true
 						}, {
 							text : 'Corp Ind',
 							dataIndex : 'isCorpInd',
@@ -80,7 +85,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployee',
 							text : 'Suta State',
 							dataIndex : 'sutaState',
 							flex : 1,
-							minWidth : 150
+							minWidth : 150,
+							filterField : true
 						}, {
 							text : 'Am Employee Num',
 							dataIndex : 'amEmployeeNumber',

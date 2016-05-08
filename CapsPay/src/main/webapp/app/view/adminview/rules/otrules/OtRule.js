@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		modelName : 'CapsPay.model.rules.OtRule', 
 //		titleText : 'Overtime Rule',
 		reference : 'otRulesGrid',
@@ -48,11 +49,13 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 		}, {
 			text : 'Rule Name',
 			flex : 1,
-			dataIndex : 'ruleName'
+			dataIndex : 'ruleName',
+			filterField:true
 		}, {
 			text : 'Description',
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField:true
 		}, {
 			text : 'Standard',
 			width : 100,
@@ -63,7 +66,14 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 			text : 'Active',
 			width : 100,
 			align : 'center',
-			dataIndex : 'isActive'
+			dataIndex : 'isActive',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		} ],
 		bind : {
 			store : '{otRuleList}'

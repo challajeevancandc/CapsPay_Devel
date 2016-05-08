@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 					},
 					items : [ {
 						xtype : 'customgrid',
+						enableGridFilter : true,
 						// this model name property is used to add column level filter based
 						// upon model data type
 						modelName : 'CapsPay.model.client.ClientContract',
@@ -47,11 +48,13 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 							text : 'Contract Name',
 							minWidth : 300,
 							flex : 1,
+							filterField:true,
 							dataIndex : 'contractName'
 						}, {
 							text : 'Contract Type',
 							minWidth : 200,
 							flex : 1,
+							filterField:true,
 							dataIndex : 'contractType'
 						}, {
 							text : 'Client ID',

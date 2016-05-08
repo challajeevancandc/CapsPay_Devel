@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		modelName : 'CapsPay.model.client.Projects',
 		region : 'center',
 		reference : 'projectsGrid',
@@ -56,31 +57,43 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			text : 'Project Name',
 			dataIndex : 'projectName',
 			minWidth : 250,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Project Type',
 			dataIndex : 'contractType',
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'PM Logon', // add verification active r inactive
 			dataIndex : 'isActive',
-			minWidth : 100
+			minWidth : 100,
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		// flex : 1,
 		},{
 			text : 'Contact Name',
 			dataIndex : 'contactName',
-			minWidth : 250
+			minWidth : 250,
+			filterField : true
 		// flex : 1,
 		}, {
 			text : 'Batches',
 			dataIndex : 'numberOfBatches',
-			minWidth : 100
+			minWidth : 100,
+			filterField : true
 		// flex : 1,
 		}, {
 			text : 'Budget',

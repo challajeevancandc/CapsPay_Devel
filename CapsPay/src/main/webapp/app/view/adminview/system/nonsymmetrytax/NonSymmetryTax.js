@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level
 		// filter based upon model data type
 		modelName : 'CapsPay.model.system.NonSymmetryTax',
@@ -44,62 +45,88 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			text : 'Effective Date',
 			dataIndex : 'effectiveDate',
 //			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
-			width : 150
+			width : 150,
+			filterField : true
 		}, {
 			text : 'Is Active',
 			dataIndex : 'isActive',
-			width : 80
+			width : 80,
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Tax Type',
 			dataIndex : 'taxType',
 			hidden : true,
-			width : 80
+			width : 80,
+			filterField : true
 		}, {
 			text : 'Description',
 			dataIndex : 'taxTypeDescription',
-			width : 250
+			width : 250,
+			filterField : true
 		}, {
 			text : 'EOR',
 			dataIndex : 'corpCode',
-			width : 70
+			width : 70,
+			filterField : true
 		}, {
 			text : 'Client',
 			dataIndex : 'clientName',
-			width : 200
+			width : 200,
+			filterField : true
 		}, {
 			text : 'Except Corp',
-			dataIndex : 'isAllEmployeeTypesExceptCorporation'
+			dataIndex : 'isAllEmployeeTypesExceptCorporation',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Employee Type',
 			dataIndex : 'employeeType',
-			width : 200
+			width : 200,
+			filterField : true
 		}, {
 			text : 'Is Flat',
 			dataIndex : 'isFlat',
 			hidden : true,
-			width : 80
+			width : 80,
+			filterField : true
 		}, {
 			text : 'Is EOR',
 			dataIndex : 'isEorTax',
 			hidden : true,
-			width : 80
+			width : 80,
+			filterField : true
 		}, {
 			text : 'Is Billing',
 			dataIndex : 'isBillingTax',
 			hidden : true,
-			width : 120
+			width : 120,
+			filterField : true
 		}, {
 			text : 'Tax Rate',
 			dataIndex : 'taxRate',
-			width : 80
+			width : 80,
+			filterField : true
 		}, {
 			text : 'Calc By',
 			dataIndex : 'calculateBy',
-			width : 80
+			width : 80,
+			filterField : true
 		}, {
 			text : 'Calc On',
 			dataIndex : 'calculateOn',
-			width : 80
+			width : 80,
+			filterField : true
 		},
 
 		{
@@ -147,20 +174,24 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		{
 			text : 'Location Based',
 			dataIndex : 'isBasedOnLocation',
-			width : 120
+			width : 120,
+			filterField : true
 		}, {
 			text : 'Credit FWT',
 			dataIndex : 'isCreditFWT',
 			hidden : true,
-			width : 80
+			width : 80,
+			filterField : true
 		}, {
 			text : 'Country',
 			dataIndex : 'country',
-			width : 80
+			width : 80,
+			filterField : true
 		}, {
 			text : 'State',
 			dataIndex : 'state',
-			width : 80
+			width : 80,
+			filterField : true
 		},
 
 		{

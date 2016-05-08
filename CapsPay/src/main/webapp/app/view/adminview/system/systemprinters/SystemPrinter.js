@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinter', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		//this model  name property is used to add  column level filter based upon model data type
 		modelName : 'CapsPay.model.system.SystemPrinter',
 		reference : 'systemPrinterGrid',
@@ -45,22 +46,38 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinter', {
 			text : 'Printer Name',
 			dataIndex : 'printerName',
 			minWidth : 260,
-			flex : 1
+			flex : 1,
+			filterField:true
 		}, {
 			text : 'Office',
 			dataIndex : 'officeName',
 			minWidth : 260,
-			flex : 1
+			flex : 1,
+			filterField:true
 		}, {
 			text : 'Report Printer',
 			dataIndex : 'reportPrinter',
 			minWidth : 260,
-			flex : 1
+			flex : 1,
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Check Printer',
 			dataIndex : 'checkPrinter',
 			minWidth : 260,
-			flex : 1
+			flex : 1,
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		} ],
 		bind : {
 			store : '{systemSystemPrinter}'

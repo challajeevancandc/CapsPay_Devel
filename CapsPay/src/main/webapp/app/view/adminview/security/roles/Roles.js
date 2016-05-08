@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.security.Role',
@@ -43,10 +44,12 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 		}, {
 			text : 'Role Name',
 			minWidth : 200,
+			filterField : true,
 			dataIndex : 'roleName'
 		}, {
 			text : 'Description',
 			minWidth : 300,
+			filterField : true,
 			flex : 1,
 			dataIndex : 'description'
 		}, {

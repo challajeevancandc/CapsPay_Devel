@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		//this model  name property is used to add  column level filter based upon model data type
 		modelName : 'CapsPay.model.eor.EorSui',
 		reference : 'eorSuiGrid',
@@ -74,11 +75,13 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 		}, {
 			text : 'State',
 			minWidth : 100,
+			filterField : true,
 			dataIndex : 'state'
 		}, {
 			text : 'Rate',
 			minWidth : 150,
 			dataIndex : 'rate',
+			filterField : true,
 			renderer : function(value){
 				if(value != null)
 				return parseFloat(value).toFixed(6);
@@ -86,16 +89,19 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 		}, {
 			text : 'Year',
 			minWidth : 100,
+			filterField : true,
 			dataIndex : 'year'
 		}, {
 			text : 'Effective Date',
 			minWidth : 120,
 			flex : 1,
+			filterField : true,
 			dataIndex : 'effectiveDate'
 		}, {
 			text : 'Include Other States',
 			minWidth : 150,
 			flex : 1,
+			filterField : true,
 			dataIndex : 'includeOtherStateSuiWagesInYtd'
 		}, {
 			text : 'Update Count',

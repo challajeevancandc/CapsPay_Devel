@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 					items : [ {
 						region : 'center',
 						xtype : 'customgrid',
+						enableGridFilter : true,
 						reference : 'restViolationRulesGrid',
 						//this model  name property is used to add  column level filter based upon model data type
 						modelName : 'CapsPay.model.rules.RestViolationRules',
@@ -58,17 +59,26 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 							text : 'Rule Name',
 							minWidth : 250,
 							// flex : 1,
-							dataIndex : 'ruleName'
+							dataIndex : 'ruleName',
+							filterField : true
 						},{
 							text : 'Description',
 							minWidth : 200,
 							 flex : 1,
-							dataIndex : 'description'
+							dataIndex : 'description',
+							filterField : true
 						}, {
 							text : 'Active',
 							minWidth : 100,
 							// flex : 1,
-							dataIndex : 'isActive'
+							dataIndex : 'isActive',
+							filterField:{
+								xtype:'combobox',
+								store : [
+									['=0', '0'],
+									['=1', '1']
+								]
+							}
 						}],
 						bind : {
 							store : '{restViolationRulesList}'
