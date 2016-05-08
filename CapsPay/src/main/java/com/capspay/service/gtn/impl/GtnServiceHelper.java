@@ -369,18 +369,16 @@ public class GtnServiceHelper {
 								
 							} else if (locationId > 0) {
 								
-								//State / Local wages  
+								// State / Local wages  
 								taxable = findLocationWages(locationId, gtnData.getLocationGrossDetails());
 								
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
-									if (locationId == gtnData.getLocationId()) {
-										//State / Local hours
-										hours = findLocationHours(locationId, gtnData.getLocationGrossDetails());
-										calculateBy = GtnConstants.STR_HOURS;
-									}
+									// State / Local hours
+									hours = findLocationHours(locationId, gtnData.getLocationGrossDetails());
+									calculateBy = GtnConstants.STR_HOURS;
 								}
 							} else if (city.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
-								//State / Local wages  
+								// State / Local wages  
 								taxable = findWages(state, county, feature, gtnData.getLocationGrossDetails());
 								
 								// Hours
@@ -389,7 +387,7 @@ public class GtnServiceHelper {
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 							} else {
-								//State / Local wages  
+								// State / Local wages  
                         		taxable = findCityWages(state, county, city, gtnData.getLocationGrossDetails());
 								
 								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
