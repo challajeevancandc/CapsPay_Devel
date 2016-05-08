@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -203,13 +204,13 @@ public class GtnServiceHelper {
 	
 	public static void calculateNonSymmetryTaxes(GtnGrossData gtnData) {
 		
-		boolean isEESDISet = false;
-		boolean isERSDISet = false;
-		boolean isERCATSet = false;
-		boolean isEEFLISet = false;
-		boolean isEESUISet = false;
-		boolean isERSUISet = false;
-		boolean isERNVMBTSet = false;
+		boolean isEeSdiSet = false;
+		boolean isErSdiSet = false;
+		boolean isErCatSet = false;
+		boolean isEeFliSet = false;
+		boolean isEeSuiSet = false;
+		boolean isErSuiSet = false;
+		boolean isErNvMbtSet = false;
 		
 		Map<String, Boolean> isSuiSet = new HashMap<String, Boolean>();
 		
@@ -218,132 +219,151 @@ public class GtnServiceHelper {
 		
 		if (nonSymmetryTaxList != null && !nonSymmetryTaxList.isEmpty()) {
 			
-			for (GtnNonSymmetryTaxDataDto gtnNonSymmetryTaxData : nonSymmetryTaxList) {
-				
-				if (((gtnNonSymmetryTaxData.getEmployeeTypeId() == -1 && gtnNonSymmetryTaxData.getIsAllEmployeeTypesExceptCorp() == 1) || (gtnNonSymmetryTaxData.getEmployeeTypeId() == gtnData.getEmployeeTypeId()) 
-						|| (gtnNonSymmetryTaxData.getIsAllEmployeeTypesExceptCorp() == 0 && gtnNonSymmetryTaxData.getEmployeeTypeId().equals(GtnConstants.CORP_EMPLOYEE)))
-						&& (gtnNonSymmetryTaxData.getWcCode() == null || gtnNonSymmetryTaxData.getWcCode().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || gtnNonSymmetryTaxData.getWcCode().equalsIgnoreCase(gtnData.getWcCode()))
-						&& (gtnNonSymmetryTaxData.getExcludeWcCode() == null || gtnNonSymmetryTaxData.getExcludeWcCode().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || !gtnNonSymmetryTaxData.getExcludeWcCode().equalsIgnoreCase(gtnData.getWcCode()))) {
+			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
+				System.out.println(nonSymmetryTax.getTaxDescription());
+				if (((nonSymmetryTax.getEmployeeTypeId() == -1 && nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0) // If Any employee Type
+						|| (nonSymmetryTax.getEmployeeTypeId() == gtnData.getEmployeeTypeId())  // Or matching employee Type
+						|| (nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0 && nonSymmetryTax.getEmployeeTypeId().equals(GtnConstants.CORP_EMPLOYEE))) // Or all employee types except corps
+						&& (nonSymmetryTax.getWcCode() == null 
+								|| nonSymmetryTax.getWcCode().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 
+								|| nonSymmetryTax.getWcCode().equalsIgnoreCase(gtnData.getWcCode()))
+						&& (nonSymmetryTax.getExcludeWcCode() == null  // //also check for matching WC code, if any
+								|| StringUtils.isBlank(nonSymmetryTax.getExcludeWcCode())
+								|| !nonSymmetryTax.getExcludeWcCode().equalsIgnoreCase(gtnData.getWcCode()))) {
+					
 					
 					//lookup wages for country / state / location
-					String geoCode = gtnNonSymmetryTaxData.getStateCode() + "-000-0000";
-					String state = gtnNonSymmetryTaxData.getStateCode();
+					String geoCode = nonSymmetryTax.getStateCode() + "-000-0000";
+					String state = nonSymmetryTax.getStateCode();
 					String county = GtnConstants.STR_3_ZERO;
 					String feature = GtnConstants.STR_4_ZERO;
 					String city = ApplicationConstants.EMPTY_STRING;
 					Integer locationId = -1;
-					String municipalityCode = ApplicationConstants.EMPTY_STRING;
-					String schoolDistrictCode = ApplicationConstants.EMPTY_STRING;
-					String transitCode = ApplicationConstants.EMPTY_STRING;
-					String locLocalTaxCode = ApplicationConstants.EMPTY_STRING;
 					
 					BigDecimal tax = BigDecimal.ZERO;
 					BigDecimal calculatedOn = BigDecimal.ZERO;
 					BigDecimal taxable = BigDecimal.ZERO;
 					BigDecimal hours = BigDecimal.ZERO;
 					BigDecimal calcPercent = BigDecimal.ZERO;
-					BigDecimal taxRate = gtnNonSymmetryTaxData.getTaxRate();
+					BigDecimal taxRate = nonSymmetryTax.getTaxRate();
+					
 					String calculateBy = "%";
 					
-					
-					if (!gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_US) && !gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_USA)) {
-						geoCode = "99-000-0000"; //All Foreign Country withholdings will be set-up with a code of 99-000-0000-XX where XX is the country code
+					if (nonSymmetryTax.getIsBasedOnLocation() == 1) {
 						
-					} else if (gtnNonSymmetryTaxData.getIsBasedOnLocation() == 1) {
-						
-						if (gtnNonSymmetryTaxData.getLocationLevel() == 0 || gtnNonSymmetryTaxData.getLocationLevel() == 1) {
-							//Location Name/GeoCode Level
-							if (gtnNonSymmetryTaxData.getLocationLevel() == 0) {
-								locationId = gtnNonSymmetryTaxData.getLocationId();
+						if (nonSymmetryTax.getLocationLevel() == 0 || nonSymmetryTax.getLocationLevel() == 1) {
+							// Location Name / GeoCode Level
+							if (nonSymmetryTax.getLocationLevel() == 0) {
+								locationId = nonSymmetryTax.getLocationId();
 							}
-							geoCode = gtnNonSymmetryTaxData.getGeocode();
-							county = gtnNonSymmetryTaxData.getGeocode().substring(3);
+							geoCode = nonSymmetryTax.getGeocode();
+							county = nonSymmetryTax.getGeocode().substring(3);
 							feature = county;
 							county = county.substring(0, county.indexOf(ApplicationConstants.HYPHEN));
 							feature = feature.substring(0, feature.indexOf(ApplicationConstants.HYPHEN) + 1);
 							
-						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 2) {
-							//Geocode Level 
-							city = gtnNonSymmetryTaxData.getCity();
-							county = gtnNonSymmetryTaxData.getGeocode().substring(3);
+						} else if (nonSymmetryTax.getLocationLevel() == 2) {
+							// City Level 
+							city = nonSymmetryTax.getCity();
+							county = nonSymmetryTax.getGeocode().substring(3);
 							county = county.substring(0, county.indexOf(ApplicationConstants.HYPHEN));
-						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 3) {
-							county = gtnNonSymmetryTaxData.getGeocode().substring(3);
+						} else if (nonSymmetryTax.getLocationLevel() == 3) {
+							county = nonSymmetryTax.getGeocode().substring(3);
 							county = county.substring(0, county.indexOf(ApplicationConstants.HYPHEN));
-						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 4) {
-							municipalityCode = ApplicationConstants.EMPTY_STRING;
-						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 5) {
-							schoolDistrictCode = ApplicationConstants.EMPTY_STRING;
-						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 6) {
-							transitCode = ApplicationConstants.EMPTY_STRING;
-						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 7) {
-							locLocalTaxCode = gtnNonSymmetryTaxData.getLocLocalTaxCode();
 						} 
 						
-						if (gtnNonSymmetryTaxData.getGeocode().length() >= 7) {
-							
-							String temp = gtnNonSymmetryTaxData.getGeocode().substring(3);
-        					int pos = temp.indexOf(ApplicationConstants.HYPHEN);
-        					if (pos > 0) {
-        						county = temp.substring(0, pos);
-        						if (pos + 1 < temp.length()) {
-        							feature = temp.substring(pos + 1);
-        						}
-        					}
-						}
-						geoCode = gtnNonSymmetryTaxData.getGeocode() + ApplicationConstants.HYPHEN + county + ApplicationConstants.HYPHEN + feature;
+						// Rest of options not currently used
+						// TODO: Revisit again for the requirement
+						/*else if (gtnNonSymmetryTaxData.getLocationLevel() == 4) {
+							//municipalityCode = ApplicationConstants.EMPTY_STRING;
+						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 5) {
+							//schoolDistrictCode = ApplicationConstants.EMPTY_STRING;
+						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 6) {
+							//transitCode = ApplicationConstants.EMPTY_STRING;
+						} else if (gtnNonSymmetryTaxData.getLocationLevel() == 7) {
+							//locLocalTaxCode = gtnNonSymmetryTaxData.getLocLocalTaxCode();
+						} */
+						
 					}
 					
-					if (gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_US) || gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_USA)) {
-
-						if (state.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || state.equals(GtnConstants.STR_ZERO) || 
-								(gtnData.getSutaStateCode().compareTo(GtnConstants.STR_ZERO) > 0 && gtnData.getSutaStateCode().equals(state) && 
-										((gtnNonSymmetryTaxData.getTaxType().contains("-SDI-") && !isEESDISet) || (gtnNonSymmetryTaxData.getTaxType().contains(GtnConstants.TAX_CODE_ER_POP) && !isERNVMBTSet) || 
-												(gtnNonSymmetryTaxData.getTaxType().contains("-ER_CAT-") && !isERCATSet) || (gtnNonSymmetryTaxData.getTaxType().contains("-ER_SDI-") && !isERSDISet) ||
-												(gtnNonSymmetryTaxData.getTaxType().contains("-ER_TDI-") && !isERSDISet) || (gtnNonSymmetryTaxData.getTaxType().contains("-FLI-") && !isEEFLISet) ||
-												(gtnNonSymmetryTaxData.getTaxType().contains("-SUI-") && !isEESUISet) || (gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA-") && !isERSUISet) ||
-												(gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA_SC") && !isSuiSet.containsKey(gtnNonSymmetryTaxData.getTaxType()))))) {
+					if (!nonSymmetryTax.getCountry().equals(GtnConstants.CNTRY_US) && !nonSymmetryTax.getCountry().equals(GtnConstants.CNTRY_USA)) {
+						geoCode = "99-000-0000"; //All Foreign Country withholdings will be set-up with a code of 99-000-0000-XX where XX is the country code
+					} else if (nonSymmetryTax.getIsBasedOnLocation() == 1 && nonSymmetryTax.getGeocode().length() >= 7) {
+						
+						String temp = nonSymmetryTax.getGeocode().substring(3);
+    					int pos = temp.indexOf(ApplicationConstants.HYPHEN);
+    					if (pos > 0) {
+    						county = temp.substring(0, pos);
+    						if (pos + 1 < temp.length()) {
+    							feature = temp.substring(pos + 1);
+    						}
+    					}
+    					
+    					geoCode = nonSymmetryTax.getGeocode() + ApplicationConstants.HYPHEN + county + ApplicationConstants.HYPHEN + feature;
+					}
+					
+					if (nonSymmetryTax.getCountry().equals(GtnConstants.CNTRY_US) || nonSymmetryTax.getCountry().equals(GtnConstants.CNTRY_USA)) {
+						// US Tax
+						// First get Taxable amount / Hours for location
+						if (StringUtils.isBlank(state) 
+								|| state.equals(GtnConstants.STR_ZERO) 
+								|| (!GtnConstants.STR_ZERO.equals(gtnData.getSutaStateCode()) 
+										&& gtnData.getSutaStateCode().equals(state) 
+										&& ((nonSymmetryTax.getTaxType().contains("-SDI-") && !isEeSdiSet) 
+												|| (nonSymmetryTax.getTaxType().contains(GtnConstants.TAX_CODE_ER_POP) && !isErNvMbtSet) 
+												|| (nonSymmetryTax.getTaxType().contains("-ER_CAT-") && !isErCatSet) 
+												|| (nonSymmetryTax.getTaxType().contains("-ER_SDI-") && !isErSdiSet) 
+												|| (nonSymmetryTax.getTaxType().contains("-ER_TDI-") && !isErSdiSet) 
+												|| (nonSymmetryTax.getTaxType().contains("-FLI-") && !isEeFliSet) 
+												|| (nonSymmetryTax.getTaxType().contains("-SUI-") && !isEeSuiSet) 
+												|| (nonSymmetryTax.getTaxType().contains("-ER_SUTA-") && !isErSuiSet) 
+												|| (nonSymmetryTax.getTaxType().contains("-ER_SUTA_SC") 
+														&& !isSuiSet.containsKey(nonSymmetryTax.getTaxType()))))) {
 							//Federal wages
 							taxable = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
 							
-							if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
-								hours = gtnData.getFedHours(); ////Federal hours
+							if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
+								// Federal hours
+								hours = gtnData.getFedHours(); 
 								calculateBy = GtnConstants.STR_HOURS;
 							}
 							
-							if (gtnData.getSutaStateCode().compareTo(GtnConstants.STR_ZERO) > 0 && gtnData.getSutaStateCode().equals(state)) {
-								if (gtnNonSymmetryTaxData.getTaxType().contains("-SDI-")) {
-									isEESDISet = true;
-								} else if (gtnNonSymmetryTaxData.getTaxType().contains("-ER_SDI-") || gtnNonSymmetryTaxData.getTaxType().contains("-ER_TDI-")) {
-									isERSDISet = true;
-								} else if (gtnNonSymmetryTaxData.getTaxType().contains("-FLI-")) {
-									isEEFLISet = true;
-								} else if (gtnNonSymmetryTaxData.getTaxType().contains("-SUI-")) {
-									isEESUISet = true;
-								} else if (gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA-")) {
-									isERSUISet = true;
-								} else if (gtnNonSymmetryTaxData.getTaxType().contains("-ER_CAT-")) {
-									isERCATSet = true;
-								} else if (gtnNonSymmetryTaxData.getTaxType().equals(GtnConstants.TAX_CODE_ER_POP)) {
-									isERNVMBTSet = true;
-								} else if (gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA_SC")) {
-									isSuiSet.put(gtnNonSymmetryTaxData.getTaxType(), true);
+							// Force to Resident/Specified State - configurable at EOR EMPLOYEE 
+							if (!GtnConstants.STR_ZERO.equals(gtnData.getSutaStateCode()) && gtnData.getSutaStateCode().equals(state)) {
+								
+								if (nonSymmetryTax.getTaxType().contains("-SDI-")) {
+									isEeSdiSet = true;
+								} else if (nonSymmetryTax.getTaxType().contains("-ER_SDI-") || nonSymmetryTax.getTaxType().contains("-ER_TDI-")) {
+									isErSdiSet = true;
+								} else if (nonSymmetryTax.getTaxType().contains("-FLI-")) {
+									isEeFliSet = true;
+								} else if (nonSymmetryTax.getTaxType().contains("-SUI-")) {
+									isEeSuiSet = true;
+								} else if (nonSymmetryTax.getTaxType().contains("-ER_SUTA-")) {
+									isErSuiSet = true;
+								} else if (nonSymmetryTax.getTaxType().contains("-ER_CAT-")) {
+									isErCatSet = true;
+								} else if (nonSymmetryTax.getTaxType().equals(GtnConstants.TAX_CODE_ER_POP)) {
+									isErNvMbtSet = true;
+								} else if (nonSymmetryTax.getTaxType().contains("-ER_SUTA_SC")) {
+									isSuiSet.put(nonSymmetryTax.getTaxType(), true);
 								} 
+								
 							} 
 						} else {
-							if (gtnData.getSutaStateCode().compareTo(GtnConstants.STR_ZERO) > 0 
-									&& !gtnData.getSutaStateCode().equals(state) 
-									&& (gtnNonSymmetryTaxData.getTaxType().contains("-SDI-")
-											|| gtnNonSymmetryTaxData.getTaxType().contains(GtnConstants.TAX_CODE_ER_POP) 
-											|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_CAT-") 
-											|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_SDI-") 
-											|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_TDI-") 
-											|| gtnNonSymmetryTaxData.getTaxType().contains("-FLI-") 
-											|| gtnNonSymmetryTaxData.getTaxType().contains("-SUI-") 
-											|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA-") 
-											|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA_SC")
-											)
-									) {
+							
+							if (!GtnConstants.STR_ZERO.equals(gtnData.getSutaStateCode()) // Force to Resident/Specified State
+									&& !gtnData.getSutaStateCode().equals(state)          // and not matching State
+									&& (nonSymmetryTax.getTaxType().contains("-SDI-")
+											|| nonSymmetryTax.getTaxType().contains(GtnConstants.TAX_CODE_ER_POP) 
+											|| nonSymmetryTax.getTaxType().contains("-ER_CAT-") 
+											|| nonSymmetryTax.getTaxType().contains("-ER_SDI-") 
+											|| nonSymmetryTax.getTaxType().contains("-ER_TDI-") 
+											|| nonSymmetryTax.getTaxType().contains("-FLI-") 
+											|| nonSymmetryTax.getTaxType().contains("-SUI-") 
+											|| nonSymmetryTax.getTaxType().contains("-ER_SUTA-") 
+											|| nonSymmetryTax.getTaxType().contains("-ER_SUTA_SC"))) {
+								
 								taxable = BigDecimal.ZERO;
 								hours = BigDecimal.ZERO;
 								
@@ -352,7 +372,7 @@ public class GtnServiceHelper {
 								//State / Local wages  
 								taxable = findLocationWages(locationId, gtnData.getLocationGrossDetails());
 								
-								if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
+								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									if (locationId == gtnData.getLocationId()) {
 										//State / Local hours
 										hours = findLocationHours(locationId, gtnData.getLocationGrossDetails());
@@ -364,7 +384,7 @@ public class GtnServiceHelper {
 								taxable = findWages(state, county, feature, gtnData.getLocationGrossDetails());
 								
 								// Hours
-								if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
+								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									hours = findHours(state, county, feature, gtnData.getLocationGrossDetails());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
@@ -372,33 +392,37 @@ public class GtnServiceHelper {
 								//State / Local wages  
                         		taxable = findCityWages(state, county, city, gtnData.getLocationGrossDetails());
 								
-								if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
+								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									hours = findCityHours(state, county, city, gtnData.getLocationGrossDetails());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
 							}
 						}
-						if (gtnData.getEmployeeType().equals(GtnConstants.CORP_EMPLOYEE)) { 
+						
+						if (GtnConstants.CORP_EMPLOYEE.equals(gtnData.getEmployeeType())) { 
 							// CORP
-							if (state.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || state.equals(GtnConstants.STR_ZERO)) {
+							if ((StringUtils.isBlank(state) || state.equals(GtnConstants.STR_ZERO)) 
+									&& !gtnData.getCitizenStatus().equals(GtnConstants.NON_CITIZEN)) {
 								//FWT
-								if (!gtnData.getCitizenStatus().equals(GtnConstants.NON_CITIZEN)) {
-									taxable = BigDecimal.ZERO;
-								}
+								taxable = BigDecimal.ZERO;
+							} else if ((StringUtils.isBlank(county) || county.equals(GtnConstants.STR_3_ZERO)) 
+									&& (StringUtils.isBlank(feature) || feature.equals(GtnConstants.STR_4_ZERO))) {
 								// SWT
-							} else if ((county.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || county.equals(GtnConstants.STR_3_ZERO)) 
-									&& (feature.compareTo(ApplicationConstants.EMPTY_SPACE) <= 0 || feature.equals(GtnConstants.STR_4_ZERO))) {
 								
 								//This will generate a "zero" row for Registered Corps as well as regular rows for Unregistered Corps
-								if (gtnNonSymmetryTaxData.getTaxType().endsWith(GtnConstants.TAX_SIT_CORP_END) && !state.equals(GtnConstants.GEORGIA) && !state.equals(GtnConstants.MASSACHUSETTS) && !getStateUnregisteredCorp(state, gtnData.getStateUnregisteredCorps())) {
+								if (nonSymmetryTax.getTaxType().endsWith(GtnConstants.TAX_SIT_CORP_END) 
+										&& !state.equals(GtnConstants.GEORGIA) 
+										&& !state.equals(GtnConstants.MASSACHUSETTS) 
+										&& !getStateUnregisteredCorp(state, gtnData.getStateUnregisteredCorps())) {
 									//GA & MA Corps always have SWT
 									taxable = BigDecimal.ZERO;
 								}
+								
 							} else if (locationId > 0) {
 								//Local wages  
 								taxable = findLocationWages(locationId, gtnData.getLocationGrossDetails());
 								
-								if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
+								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									hours = findLocationHours(locationId, gtnData.getLocationGrossDetails());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
@@ -407,7 +431,7 @@ public class GtnServiceHelper {
 								//State / Local wages  
 								taxable = findWages(state, county, feature, gtnData.getLocationGrossDetails());
 								//State / Local Hours  
-								if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
+								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									hours = findHours(state, county, feature, gtnData.getLocationGrossDetails());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
@@ -415,7 +439,7 @@ public class GtnServiceHelper {
 								//State / Local wages
 								taxable = findCityWages(state, county, feature, gtnData.getLocationGrossDetails());
 								
-								if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
+								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 									//State / Local Hours
 									hours = findCityHours(state, county, feature, gtnData.getLocationGrossDetails());
 									calculateBy = GtnConstants.STR_HOURS;
@@ -434,10 +458,10 @@ public class GtnServiceHelper {
 						}
 					} else {
 						//Non US tax
-						taxable = findWagesForCountry(gtnNonSymmetryTaxData.getCountry(), gtnData);
+						taxable = findWagesForCountry(nonSymmetryTax.getCountry(), gtnData);
 					}
 					
-					if ((gtnNonSymmetryTaxData.getIsEorTax() == 1 && gtnData.isBilling()) || (gtnNonSymmetryTaxData.getIsBillingTax() == 1 && !gtnData.isBilling())) {
+					if ((nonSymmetryTax.getIsEorTax() == 1 && gtnData.isBilling()) || (nonSymmetryTax.getIsBillingTax() == 1 && !gtnData.isBilling())) {
 						hours = BigDecimal.ZERO;
 						taxable = BigDecimal.ZERO;
 					} 
@@ -445,26 +469,30 @@ public class GtnServiceHelper {
 					//Next, zero Taxable/Hours when they don't meet conditions
 					if (taxable.compareTo(BigDecimal.ZERO) > 0 || hours.compareTo(BigDecimal.ZERO) > 0) {
 						
-						if (gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_US) || gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_USA)) {
+						// USA Taxes
+						if (nonSymmetryTax.getCountry().equals(GtnConstants.CNTRY_US) || nonSymmetryTax.getCountry().equals(GtnConstants.CNTRY_USA)) {
 							
-							if (gtnNonSymmetryTaxData.getCalculatedOn().compareTo(ApplicationConstants.EMPTY_SPACE) > 0 && gtnNonSymmetryTaxData.getCalculatedOn().equals(GtnConstants.PAY_FREQUENCY_ANNUALLY)) {
+							if (StringUtils.isNotBlank(nonSymmetryTax.getCalculatedOn()) && !GtnConstants.PAY_FREQUENCY_ANNUALLY.equals(nonSymmetryTax.getCalculatedOn())) {
 								//Now determine if we should calculate the tax based on Res / Non-Res
-								if (gtnNonSymmetryTaxData.getCalculatedOn().startsWith(GtnConstants.CALC_ON_R)) {
+								
+								if (nonSymmetryTax.getCalculatedOn().startsWith(GtnConstants.CALC_ON_R)) {
 									
 									// TODO : verify this block
-									//Resident Tax
-									if (gtnNonSymmetryTaxData.getCalculatedOn().equals(GtnConstants.RESIDENT_STATE) && !gtnData.getResStateCode().equalsIgnoreCase(state)) {
+									if (nonSymmetryTax.getCalculatedOn().equals(GtnConstants.RESIDENT_STATE) && !gtnData.getResStateCode().equalsIgnoreCase(state)) {
+										// Resident Tax and Must be Resident of State
 										hours = BigDecimal.ZERO;
 	                    				taxable = BigDecimal.ZERO;
 									} else if (gtnData.getResStateCode().equalsIgnoreCase(state)) {
-										//Must be Resident of Locality
-										if ((gtnNonSymmetryTaxData.getCalculatedOn().equals(GtnConstants.RESIDENT_LOCATION) && gtnNonSymmetryTaxData.getLocationLevel() == 1 
-												&& !gtnData.getResLocationCode().equalsIgnoreCase(gtnNonSymmetryTaxData.getGeocode()))									 										//Geocode Level
-												|| (gtnNonSymmetryTaxData.getCalculatedOn().equals(GtnConstants.RESIDENT_CITY) && gtnData.getResCity().equalsIgnoreCase(gtnNonSymmetryTaxData.getCity()))) 		//City Level
-										{
+										// Check for resident state
+										if ((GtnConstants.RESIDENT_LOCATION.equals(nonSymmetryTax.getCalculatedOn()) 
+												&& nonSymmetryTax.getLocationLevel() == 1 
+												&& !gtnData.getResLocationCode().equalsIgnoreCase(nonSymmetryTax.getGeocode()))	//Geocode Level
+												|| (GtnConstants.RESIDENT_CITY.equals(nonSymmetryTax.getCalculatedOn()) && !gtnData.getResCity().equalsIgnoreCase(nonSymmetryTax.getCity()))) {		
+											// City Level OR Must be Resident of Locality
 											hours = BigDecimal.ZERO;
 		                    				taxable = BigDecimal.ZERO;
-										} else if (gtnNonSymmetryTaxData.getCalculatedOn().equals(GtnConstants.RESIDENT_COUNTY)) {     // County Level
+										} else if (GtnConstants.RESIDENT_COUNTY.equals(nonSymmetryTax.getCalculatedOn())) {    
+											// County Level
 											String resCounty = gtnData.getResLocationCode().substring(3);
                 							resCounty = resCounty.substring(0, resCounty.indexOf(ApplicationConstants.HYPHEN));
 											
@@ -477,29 +505,23 @@ public class GtnServiceHelper {
 										hours = BigDecimal.ZERO;
 	                    				taxable = BigDecimal.ZERO;
 									}
-								} else if (gtnNonSymmetryTaxData.getCalculatedOn().startsWith(GtnConstants.CALC_ON_N)) {
-									// TODO : verify with existing
-									//Non Resident Tax
-									if (gtnNonSymmetryTaxData.getCalculatedOn().equals("NS")) {
-										//Must be Non Resident of State
-										if (gtnData.getResStateCode().equalsIgnoreCase(state)) {
+								} else if (nonSymmetryTax.getCalculatedOn().startsWith(GtnConstants.CALC_ON_N)) {
+									// Non Resident Tax
+									if ("NS".equals(nonSymmetryTax.getCalculatedOn()) && gtnData.getResStateCode().equalsIgnoreCase(state)) {
+										// Must be Non Resident of State
+										hours = BigDecimal.ZERO;
+	                    				taxable = BigDecimal.ZERO;
+									} else if (gtnData.getResStateCode().equalsIgnoreCase(state)) {  
+										// Must be Non Resident of Locality
+										if ("NL".equals(nonSymmetryTax.getCalculatedOn()) && gtnData.getResLocationCode().equalsIgnoreCase(nonSymmetryTax.getGeocode())) {
+											// Geocode Level
 											hours = BigDecimal.ZERO;
 		                    				taxable = BigDecimal.ZERO;
-										}
-									} else if (gtnData.getResStateCode().equalsIgnoreCase(state)) {  //Must be Non Resident of Locality
-										if (gtnNonSymmetryTaxData.getCalculatedOn().equals("NL")) {
-											//Geocode Level
-											if (gtnData.getResLocationCode().equalsIgnoreCase(gtnNonSymmetryTaxData.getGeocode())) {
-												hours = BigDecimal.ZERO;
-			                    				taxable = BigDecimal.ZERO;
-											}
-										} else if (gtnNonSymmetryTaxData.getCalculatedOn().equals("NC")) {
-											//City Level
-											if (gtnData.getResCity().equalsIgnoreCase(gtnNonSymmetryTaxData.getCity())) {
-												hours = BigDecimal.ZERO;
-			                    				taxable = BigDecimal.ZERO;
-											}
-										} else if (gtnNonSymmetryTaxData.getCalculatedOn().equals("NO")) {
+										} else if ("NC".equals(nonSymmetryTax.getCalculatedOn()) && gtnData.getResCity().equalsIgnoreCase(nonSymmetryTax.getCity())) {
+											// City Level
+											hours = BigDecimal.ZERO;
+		                    				taxable = BigDecimal.ZERO;
+										} else if ("NO".equals(nonSymmetryTax.getCalculatedOn())) {
 											//County Level
 											String resCounty = gtnData.getResLocationCode().substring(3);
 											resCounty = resCounty.substring(0, resCounty.indexOf("-"));
@@ -514,58 +536,61 @@ public class GtnServiceHelper {
 						}
 					}
 					
-					if (gtnNonSymmetryTaxData.getTaxType().equals(GtnConstants.TAX_CODE_CA_FIT) && (gtnData.isExemptW4Cfwt())) {
+					if (nonSymmetryTax.getTaxType().equals(GtnConstants.TAX_CODE_CA_FIT) && gtnData.getIsCfwExempt() == 1) {
 						
 						//Employee has Waiver for CFWT
 						hours = BigDecimal.ZERO;
         				taxable = BigDecimal.ZERO;
 					}
 					
-					//Finally if there's any Taxable amount, calculate taxes and apply any wage base
+					// Finally if there's any Taxable amount, calculate taxes and apply any wage base
 					
 					if (taxable.compareTo(BigDecimal.ZERO) > 0) {
-						calculatedOn = getCalculatedOnAmount(gtnData, gtnNonSymmetryTaxData, taxable);
 						
-						if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
+						calculatedOn = getCalculatedOnAmount(gtnData, nonSymmetryTax, taxable);
+						
+						if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
 							calculateBy = GtnConstants.STR_HOURS;
 							calculatedOn = calculatedOn.compareTo(taxable) == 0 ? hours : BigDecimal.ZERO; 		 //Substitute Hours for calculation : Wage Base reached
 							
-						} else if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.PAY_RATE_PERCENT)) {
+						} else if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_PERCENT)) {
 							// Percent
 							if (taxRate.compareTo(BigDecimal.ZERO) != 0) {
-								tax = calculatedOn.multiply(gtnNonSymmetryTaxData.getTaxRate().divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
-								calcPercent = gtnNonSymmetryTaxData.getTaxRate();
+								tax = calculatedOn.multiply(nonSymmetryTax.getTaxRate().divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
+								calcPercent = nonSymmetryTax.getTaxRate();
 							} else {
 								tax = BigDecimal.ZERO;
 								calcPercent = BigDecimal.ZERO;
 							}
 							
-						} else if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.PAY_RATE_FLAT)) {
+						} else if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 							// flat
-							tax = calculatedOn.compareTo(BigDecimal.ZERO) > 0 ? gtnNonSymmetryTaxData.getTaxRate() : BigDecimal.ZERO;
+							tax = calculatedOn.compareTo(BigDecimal.ZERO) > 0 ? nonSymmetryTax.getTaxRate() : BigDecimal.ZERO;
 							calcPercent = BigDecimal.ZERO;
 							calculateBy = GtnConstants.PAY_RATE_FLAT;
-							calcPercent = gtnNonSymmetryTaxData.getTaxRate();
+							calcPercent = nonSymmetryTax.getTaxRate();
 						} else {
 							// Per Hour
-							tax = (calculatedOn.multiply(gtnNonSymmetryTaxData.getTaxRate())).setScale(2, RoundingMode.HALF_UP);
+							tax = (calculatedOn.multiply(nonSymmetryTax.getTaxRate())).setScale(2, RoundingMode.HALF_UP);
 							calcPercent = BigDecimal.ZERO;
 							calculateBy = GtnConstants.STR_HOURS;
-							calcPercent = gtnNonSymmetryTaxData.getTaxRate();
+							calcPercent = nonSymmetryTax.getTaxRate();
 						}
 						
-						if ((gtnNonSymmetryTaxData.getTaxTypeIdToReplace() == null || gtnNonSymmetryTaxData.getTaxTypeIdToReplace() < 1) && gtnNonSymmetryTaxData.getIsReplaceOtherLocalTax() == 0) {
-							if (gtnData.getIsCombineTaxesForEmployee() == 0) {
+						if ((nonSymmetryTax.getTaxTypeIdToReplace() == null || nonSymmetryTax.getTaxTypeIdToReplace() < 1) && nonSymmetryTax.getIsReplaceOtherLocalTax() == 0) {
+							// no need to replace symmetry taxes. always insert new tax
+							if (gtnData.getIsCombineTaxesForEmployee() == 1) {
 								//addTaxes(gtnData, gtnNonSymmetryTaxData.getTaxType(), geoCode, taxable, calculatedOn, tax, gtnNonSymmetryTaxData.getTaxDescription(), calcPercent, calculateBy);
 							} else {
 								GtnCalculatedTaxData calculatedTax = new GtnCalculatedTaxData();
-								calculatedTax.setTaxId(gtnNonSymmetryTaxData.getTaxType());
+								calculatedTax.setTimecardHeaderId(gtnData.getTimecardHeaderId());
+								calculatedTax.setTaxId(nonSymmetryTax.getTaxType());
 								calculatedTax.setTaxGeoCode(geoCode);
 								calculatedTax.setTaxGrossWages(taxable);
 								calculatedTax.setTaxGrossSubjectWages(taxable);
 								calculatedTax.setTaxSubjectWages(calculatedOn);
 								calculatedTax.setTaxAmount(tax);
-								calculatedTax.setTaxDescription(gtnNonSymmetryTaxData.getTaxDescription());
+								calculatedTax.setTaxDescription(nonSymmetryTax.getTaxDescription());
 								calculatedTax.setTaxPercentage(calcPercent);
 								calculatedTax.setCalcBy(calculateBy);
 								calculatedTax.setTaxPayType("");
@@ -577,86 +602,95 @@ public class GtnServiceHelper {
 							List<GtnCalculatedTaxData> calculatedTaxList = gtnData.getCalculatedTaxList();
 							
 							if (calculatedTaxList != null && !calculatedTaxList.isEmpty()) {
-								//locate symmetry calculated tax and replace
+								// locate symmetry calculated tax and replace
 								
 								for (GtnCalculatedTaxData calculatedTax : calculatedTaxList) {
-									if (gtnNonSymmetryTaxData.getReplaceTaxType() != null
-											&& calculatedTax.getTaxId().equals(gtnNonSymmetryTaxData.getReplaceTaxType())
-											&& gtnNonSymmetryTaxData.getIsReplaceOtherLocalTax() == 0
-											&& (GtnConstants.PAY_TYPE_SUP.equals(calculatedTax.getTaxPayType()) 
-													|| gtnNonSymmetryTaxData.getState().equalsIgnoreCase(GtnConstants.STATE_PR))) {
+									
+									if (nonSymmetryTax.getReplaceTaxType() != null
+											&& calculatedTax.getTaxId().equals(nonSymmetryTax.getReplaceTaxType())
+											&& nonSymmetryTax.getIsReplaceOtherLocalTax() == 0
+											&& (!GtnConstants.PAY_TYPE_SUP.equals(calculatedTax.getTaxPayType()) 
+													|| GtnConstants.STATE_PR.equalsIgnoreCase(nonSymmetryTax.getState()))) {
 										
-										if (gtnData.getSutaStateCode().compareTo(GtnConstants.STR_ZERO) > 0 && gtnData.getSutaStateCode().equals(state)
-												&& (gtnNonSymmetryTaxData.getTaxType().contains("-SDI-")
-								                 		|| gtnNonSymmetryTaxData.getTaxType().equals(GtnConstants.TAX_CODE_ER_POP)
-								                 		|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_CAT-")
-								              			|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_SDI-")
-								              			|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_TDI-")
-								              			|| gtnNonSymmetryTaxData.getTaxType().contains("-FLI-")
-								              			|| gtnNonSymmetryTaxData.getTaxType().contains("-SUI-")
-								            			|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA-")
-								            			|| gtnNonSymmetryTaxData.getTaxType().contains("-ER_SUTA_SC"))) {
+										// Force to Resident/Specified State
+										if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && gtnData.getSutaStateCode().equals(state)
+												&& (nonSymmetryTax.getTaxType().contains("-SDI-")
+								                 		|| nonSymmetryTax.getTaxType().equals(GtnConstants.TAX_CODE_ER_POP)
+								                 		|| nonSymmetryTax.getTaxType().contains("-ER_CAT-")
+								              			|| nonSymmetryTax.getTaxType().contains("-ER_SDI-")
+								              			|| nonSymmetryTax.getTaxType().contains("-ER_TDI-")
+								              			|| nonSymmetryTax.getTaxType().contains("-FLI-")
+								              			|| nonSymmetryTax.getTaxType().contains("-SUI-")
+								            			|| nonSymmetryTax.getTaxType().contains("-ER_SUTA-")
+								            			|| nonSymmetryTax.getTaxType().contains("-ER_SUTA_SC"))) {
 											
 											calculatedTax.setTaxGrossWages(taxable);
 											calculatedTax.setTaxGrossSubjectWages(taxable);
 											calculatedTax.setTaxSubjectWages(calculatedOn);
 										}
 										
-										calculatedTax.setTaxId(gtnNonSymmetryTaxData.getTaxType());
+										calculatedTax.setTaxId(nonSymmetryTax.getTaxType());
 										calculatedTax.setTaxAmount(tax);
 										
 										if (tax.compareTo(BigDecimal.ZERO) > 0) {
 											//Only set if Taxes not being zeroed out
 			    							taxFound = true;
+			    							break;
 										}
-									} else if (gtnNonSymmetryTaxData.getIsReplaceOtherLocalTax() == 1) {
+									} else if (nonSymmetryTax.getIsReplaceOtherLocalTax() == 1) {
 										String nsStr = "X";
 										String taxStr = "Y";
 										int pos = -1;
 										
-										if (!gtnNonSymmetryTaxData.getTaxType().substring(0, 2).equals(GtnConstants.STR_ZERO)
-												&& gtnNonSymmetryTaxData.getTaxType().substring(0, 2).equals(gtnData.getTaxType().substring(0, 2))
-												&& !calculatedTax.getTaxId().substring(3, 11).equals("000-0000")
-												&& calculatedTax.getTaxId().contains("-EIT-")
-												&& ((gtnNonSymmetryTaxData.getTaxType().contains("-ER_")
-														&& calculatedTax.getTaxId().contains("-ER_"))
-														|| (!gtnNonSymmetryTaxData.getTaxType().contains("-ER_") && !calculatedTax.getTaxId().contains("-ER_")))) {
+										if (!nonSymmetryTax.getTaxType().substring(0, 2).equals(GtnConstants.STR_ZERO)    // Exclude Federal taxes
+												&& nonSymmetryTax.getTaxType().substring(0, 2).equals(gtnData.getTaxType().substring(0, 2)) // AND ensure same State
+												&& !calculatedTax.getTaxId().substring(3, 11).equals("000-0000") // AND only Local taxes
+												&& calculatedTax.getTaxId().contains("-EIT-") // AND PA EIT is the only tax to exclude at this time
+												&& ((nonSymmetryTax.getTaxType().contains("-ER_") && calculatedTax.getTaxId().contains("-ER_")) // AND either employee
+														|| (!nonSymmetryTax.getTaxType().contains("-ER_") && !calculatedTax.getTaxId().contains("-ER_")))) {  //  OR employer taxes
 											
-											if (gtnNonSymmetryTaxData.getCalculatedOn().equals(GtnConstants.RESIDENT_LOCATION) || gtnNonSymmetryTaxData.getCalculatedOn().equals("NL")) {
+											if (GtnConstants.RESIDENT_LOCATION.equals(nonSymmetryTax.getCalculatedOn()) || "NL".equals(nonSymmetryTax.getCalculatedOn())) {
+												// RESIDENT LOCATION OR NON RESIDNENT LOCATION
 												taxStr = "X";
-											} else if (gtnNonSymmetryTaxData.getCalculatedOn().equals(GtnConstants.RESIDENT_CITY) || gtnNonSymmetryTaxData.getCalculatedOn().equals("NC")) {
-												if (gtnData.getTaxDescription().contains(gtnNonSymmetryTaxData.getCity())) {
-													 nsStr = "MATCH";
-			    	    							  taxStr = "MATCH";
-												}
-											} else if (gtnNonSymmetryTaxData.getCalculatedOn().equals(GtnConstants.RESIDENT_COUNTY) || gtnNonSymmetryTaxData.getCalculatedOn().equals("NO")) {
-												
+											} else if ((GtnConstants.RESIDENT_CITY.equals(nonSymmetryTax.getCalculatedOn())  || "NC".equals(nonSymmetryTax.getCalculatedOn())) 
+													&& gtnData.getTaxDescription().contains(nonSymmetryTax.getCity())) {
+												// RESIDENT CITY OR NON-RESIDENT CITY 
+												 nsStr = "MATCH";
+		    	    							 taxStr = "MATCH";
+											} else if (GtnConstants.RESIDENT_COUNTY.equals(nonSymmetryTax.getCalculatedOn())  || "NO".equals(nonSymmetryTax.getCalculatedOn())) {
+												// RESIDENT COUNTY OR NON-RESIDENT COUNTY 
 												String resStr = gtnData.getResLocationCode().substring(3);
 												pos = resStr.indexOf(ApplicationConstants.HYPHEN);
+												
 												if (pos > 0) {
 													resStr = resStr.substring(0, pos); // Res County Code
 												}
-												nsStr = gtnNonSymmetryTaxData.getTaxType().substring(3);
+												
+												nsStr = nonSymmetryTax.getTaxType().substring(3);
 												pos = nsStr.indexOf(ApplicationConstants.HYPHEN);
+												
 												if (pos > 0) {
 													nsStr = nsStr.substring(0, pos); // Non  Symmetry Tax  County Code
 												}
+												
 												taxStr = calculatedTax.getTaxId().substring(3);
 												pos = taxStr.indexOf(ApplicationConstants.HYPHEN);
+												
 												if (pos > 0) {
 													taxStr = taxStr.substring(0, pos); // Calculated Tax County Code
 												}
-												if ((gtnNonSymmetryTaxData.getCalculatedOn().equals(GtnConstants.RESIDENT_COUNTY) && !nsStr.equals(resStr))
-														|| (gtnNonSymmetryTaxData.getCalculatedOn().equals("NO") && nsStr.equals(resStr))) {
+												
+												if ((GtnConstants.RESIDENT_COUNTY.equals(nonSymmetryTax.getCalculatedOn()) && !nsStr.equals(resStr))
+														|| ("NO".equals(nonSymmetryTax.getCalculatedOn()) && nsStr.equals(resStr))) {
 													nsStr = "X";
 												}
 											}
 										}
 										
 										 if (nsStr.equalsIgnoreCase(taxStr) 
-												 && ((!gtnNonSymmetryTaxData.getTaxType().contains("-ER_") && !calculatedTax.getTaxId().contains("-ER_"))
-						    					    || (gtnNonSymmetryTaxData.getTaxType().contains("-ER_") && calculatedTax.getTaxId().contains("-ER_")))) {
-											 	//Zero other Local Tax
+												 && ((!nonSymmetryTax.getTaxType().contains("-ER_") && !calculatedTax.getTaxId().contains("-ER_"))
+														 || (nonSymmetryTax.getTaxType().contains("-ER_") && calculatedTax.getTaxId().contains("-ER_")))) {
+											 	// Zero other Local Tax
 											 calculatedTax.setTaxGrossWages(BigDecimal.ZERO);
 											 calculatedTax.setTaxSubjectWages(BigDecimal.ZERO);
 											 calculatedTax.setTaxGrossSubjectWages(BigDecimal.ZERO);
@@ -674,13 +708,14 @@ public class GtnServiceHelper {
 								} else {
 
 									GtnCalculatedTaxData calculatedTax = new GtnCalculatedTaxData();
-									calculatedTax.setTaxId(gtnNonSymmetryTaxData.getTaxType());
+									calculatedTax.setTimecardHeaderId(gtnData.getTimecardHeaderId());
+									calculatedTax.setTaxId(nonSymmetryTax.getTaxType());
 									calculatedTax.setTaxGeoCode(geoCode);
 									calculatedTax.setTaxGrossWages(taxable);
 									calculatedTax.setTaxGrossSubjectWages(taxable);
 									calculatedTax.setTaxSubjectWages(calculatedOn);
 									calculatedTax.setTaxAmount(tax);
-									calculatedTax.setTaxDescription(gtnNonSymmetryTaxData.getTaxDescription());
+									calculatedTax.setTaxDescription(nonSymmetryTax.getTaxDescription());
 									calculatedTax.setTaxPercentage(calcPercent);
 									calculatedTax.setCalcBy(calculateBy);
 									gtnData.getCalculatedTaxList().add(calculatedTax);
@@ -688,7 +723,7 @@ public class GtnServiceHelper {
 							}
 						}
 						
-						if (!gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_US) && !gtnNonSymmetryTaxData.getCountry().equals(GtnConstants.CNTRY_USA) && gtnNonSymmetryTaxData.getIsCreditFWT() == 1) {
+						if (!nonSymmetryTax.getCountry().equals(GtnConstants.CNTRY_US) && !nonSymmetryTax.getCountry().equals(GtnConstants.CNTRY_USA) && nonSymmetryTax.getIsCreditFWT() == 1) {
 							//locate symmetry calculated FWT and give credit for calculated non Symmetry tax
 							List<GtnCalculatedTaxData> calculatedTaxList = gtnData.getCalculatedTaxList();
 							
@@ -701,6 +736,8 @@ public class GtnServiceHelper {
 										} else {
 											calculatedTax.setTaxAmount(calculatedTax.getTaxAmount().subtract(tax));
 										}
+										
+										break;
 									}
 								}
 							}
@@ -787,9 +824,12 @@ public class GtnServiceHelper {
 	}
 	
 	private static boolean getStateUnregisteredCorp(String state, List<String> unregisteredCorps) {
-		for (int i = 0; i <= unregisteredCorps.size(); i++) {
-			if (unregisteredCorps.get(i).equals(state)) {
-				return true;
+		
+		if (unregisteredCorps != null && !unregisteredCorps.isEmpty()) {
+			for (String unRegisterState : unregisteredCorps) {
+				if (state.equals(unRegisterState)) {
+					return true;
+				}
 			}
 		}
 		return false;
