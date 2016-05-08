@@ -6896,7 +6896,7 @@ Alter table Tc_Fringe Alter Column Fringe_Quantity decimal(13,4)
 GO
 Alter table Tc_Fringe Alter Column Fringe_Rate decimal(16,6)
 GO
-Alter table Tc_Fringe Alter Column Is_Deleted bit
+Alter table Tc_Fringe Alter Column Is_Deleted SMALLINT
 GO
 Alter table Tc_Fringe Alter Column Is_Payout_Pending bit
 GO
