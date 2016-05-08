@@ -1,5 +1,7 @@
 package com.capspay.dto.gtn;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -22,8 +24,8 @@ public class GtnGrossData implements Serializable {
 	private String payDate;
 	private String effectiveDate;
 
-	private String origAddressPayDate;
-	private String origW4PayDate;
+	private String origAddressPayDate = EMPTY_STRING;
+	private String origW4PayDate = EMPTY_STRING;
 
 	private Integer unionContractId;
 	private CalcMethod federalCalcMethod = CalcMethod.ANNUALIZED;
@@ -33,7 +35,6 @@ public class GtnGrossData implements Serializable {
 	// Employee Federal Withholding Certificate Info
 	private Long eorEmployeeW4FedId = null;
 	private int isExemptW4Fwt;
-	private boolean exemptW4Cfwt;
 	private int isCfwExempt;
 	private int isExemptW4FwtExpired;
 	private String exemptW4FwtExpiry;
@@ -75,19 +76,19 @@ public class GtnGrossData implements Serializable {
 	private int isSymmetryNra;
 
 	private String payType;
-	private String resLocationCode;
-	private String resMunicipalityCode;
-	private String resSchoolDistrictCode;
-	private String resTransitDistrictCode;
-	private String resStateCode;
-	private String resAddress1;
-	private String resCity;
-	private String resState;
-	private String resZip;
-	private String resCountry;
-	private String sutaStateCode;
-	private String sutaStateAbbrev;
-	private String supplementalRateStateCode;
+	private String resLocationCode = EMPTY_STRING;
+	private String resMunicipalityCode = EMPTY_STRING;
+	private String resSchoolDistrictCode = EMPTY_STRING;
+	private String resTransitDistrictCode = EMPTY_STRING;
+	private String resStateCode = EMPTY_STRING;
+	private String resAddress1 = EMPTY_STRING;
+	private String resCity = EMPTY_STRING;
+	private String resState = EMPTY_STRING;
+	private String resZip = EMPTY_STRING;
+	private String resCountry = EMPTY_STRING;
+	private String sutaStateCode = EMPTY_STRING;
+	private String sutaStateAbbrev = EMPTY_STRING;
+	private String supplementalRateStateCode = EMPTY_STRING;
 	private int isNoBillFutaCr;
 	private int isForceSuiOnRes;
 	private int isSuiResState;
@@ -384,14 +385,6 @@ public class GtnGrossData implements Serializable {
 
 	public void setIsExemptW4Fwt(int isExemptW4Fwt) {
 		this.isExemptW4Fwt = isExemptW4Fwt;
-	}
-
-	public boolean isExemptW4Cfwt() {
-		return exemptW4Cfwt;
-	}
-
-	public void setExemptW4Cfwt(boolean exemptW4Cfwt) {
-		this.exemptW4Cfwt = exemptW4Cfwt;
 	}
 
 	public int getIsCfwExempt() {
