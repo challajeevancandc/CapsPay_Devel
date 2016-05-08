@@ -358,7 +358,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			gtnData.setFilingStatus(FederalFilingStatus.SINGLE);					
 			gtnData.setNumberExemptions(0);
 			gtnData.setAdditionalWh(BigDecimal.ZERO);
-			gtnData.setSutaStateCode("00");						 
+			gtnData.setSutaStateCode(GtnConstants.STR_ZERO);						 
 			gtnData.setIsSuiResState(0);
 			gtnData.setIsSpecifySuiState(0);
 		}
