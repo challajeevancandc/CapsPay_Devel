@@ -512,7 +512,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 									{
 										xtype : 'textfield',
 										fieldLabel : 'Client Email',
-										maxLength : 50,
+										maxLength : 150,
 										vtype : 'email',
 										name : 'clientCoordinatorEmail',
 										reference : 'clientCoordinatorField',
