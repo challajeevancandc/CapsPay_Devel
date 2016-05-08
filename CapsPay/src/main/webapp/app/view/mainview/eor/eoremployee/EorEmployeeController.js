@@ -3062,7 +3062,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			}, {
 				xtype : 'image',
 				width : 17,
-				margin : '5 0 0 2',
+				margin : '10 0 0 2',
 				src : '../CapsPay/resources/images/Info.png',//Helper.getTooltip(),
 				listeners : {
 				       render: function(p) {
@@ -3133,7 +3133,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					},{
 						xtype : 'image',
 						width : 17,
-						margin : '5 0 0 2',
+						margin : '10 0 0 2',
 						src : '../CapsPay/resources/images/Info.png',//Helper.getTooltip(),
 						listeners : {
 						       render: function(p) {
@@ -3200,7 +3200,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					},{
 						xtype : 'image',
 						width : 17,
-						margin : '5 0 0 2',
+						margin : '10 0 0 2',
 						src : '../CapsPay/resources/images/Info.png',//Helper.getTooltip(),
 						listeners : {
 						       render: function(p) {
@@ -3306,10 +3306,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
-					var n = d.lastIndexOf('=');
-					sourceStateValue.push(d.substring(0,n));
+					var arr = d.split('=');
+					sourceStateValue.push(arr);					
 				}
 				return sourceStateValue;
 			}
@@ -3320,10 +3321,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
-					var n = d.lastIndexOf('=');
-					sourceStateValue.push(d.substring(0,n));
+					var arr = d.split('=');
+					sourceStateValue.push(arr);					
 				}
 				return sourceStateValue;
 			}
@@ -3334,10 +3336,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
-					var n = d.lastIndexOf('=');
-					sourceStateValue.push(d.substring(0,n));
+					var arr = d.split('=');
+					sourceStateValue.push(arr);					
 				}
 				return sourceStateValue;
 			}
@@ -3348,10 +3351,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
-					var n = d.lastIndexOf('=');
-					sourceStateValue.push(d.substring(0,n));
+					var arr = d.split('=');
+					sourceStateValue.push(arr);					
 				}
 				return sourceStateValue;
 			}
@@ -3362,10 +3366,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
-					var n = d.lastIndexOf('=');
-					sourceStateValue.push(d.substring(0,n));
+					var arr = d.split('=');
+					sourceStateValue.push(arr);					
 				}
 				return sourceStateValue;
 			}
@@ -3376,10 +3381,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
-					var n = d.lastIndexOf('=');
-					sourceStateValue.push(d.substring(0,n));
+					var arr = d.split('=');
+					sourceStateValue.push(arr);					
 				}
 				return sourceStateValue;
 			}
@@ -3390,10 +3396,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
-					var n = d.lastIndexOf('=');
-					sourceStateValue.push(d.substring(0,n));
+					var arr = d.split('=');
+					sourceStateValue.push(arr);					
 				}
 				return sourceStateValue;
 			}
@@ -3404,10 +3411,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if(listValues){
 				var data=listValues.split(',');
 				var sourceStateValue = [];
+				var sourceStateDisplay = [];
 				for (var i = 0; i < data.length; i++) {
 					var d = data[i].replace(' ', '');
-					var n = d.lastIndexOf('=');
-					sourceStateValue.push(d.substring(0,n));
+					var arr = d.split('=');
+					sourceStateValue.push(arr);					
 				}
 				return sourceStateValue;
 			}
