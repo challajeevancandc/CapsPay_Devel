@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.system.location.Location', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		//this model  name property is used to add  column level filter based upon model data type
 		modelName : 'CapsPay.model.system.Location',
 		region : 'center',
@@ -50,28 +51,33 @@ Ext.define('CapsPay.view.adminview.system.location.Location', {
 			text : 'Loc Code',
 			dataIndex : 'locationCode',
 			minWidth : 200,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Loc Name',
 			dataIndex : 'locationName',
 			minWidth : 400,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Loc State',
 			dataIndex : 'locationState',
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Loc Local Tax Code',
 			dataIndex : 'locationLocalTaxCode',
 			minWidth : 180,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Address1',
 			dataIndex : 'address1',
 			hidden : true,
 			minWidth : 200,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'City',
 			dataIndex : 'city',

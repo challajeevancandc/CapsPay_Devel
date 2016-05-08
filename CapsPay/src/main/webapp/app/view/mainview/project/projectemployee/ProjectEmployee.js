@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		modelName : 'CapsPay.model.project.ProjectEmployee',
 		reference : 'projectEmployeeGrid',
 		//titleText : 'Project Employees',
@@ -45,7 +46,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			text : 'Project Employee Id',
 			hidden : true,
 			minWidth : 100,
-			flex : 1,
 			dataIndex : 'projectEmployeeId'
 		}, {
 			text : 'Update Count',
@@ -57,27 +57,32 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			text : 'Last Name',
 			minWidth : 250,
 			// flex : 1,
-			dataIndex : 'lastName'
+			dataIndex : 'lastName',
+			filterField : true
 		},{
 			text : 'First Name',
 			minWidth : 180,
 			// flex : 1,
-			dataIndex : 'firstName'
+			dataIndex : 'firstName',
+			filterField : true
 		},{
 			text : 'SSN',
 			minWidth : 80,
 			// flex : 1,
-			dataIndex : 'ssn'
+			dataIndex : 'ssn',
+			filterField : true
 		},{
 			text : 'Union Id',
 			minWidth : 80,
 			// flex : 1,
-			dataIndex : 'unionId'
+			dataIndex : 'unionId',
+			filterField : true
 		},{
 			text : 'Schedule Code',
 			minWidth : 120,
 			// flex : 1,
-			dataIndex : 'scheduleCode'
+			dataIndex : 'scheduleCode',
+			filterField : true
 		},{
 			text : 'Project Id',
 			minWidth : 50,
@@ -160,7 +165,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 			text : 'Occ Code',
 			minWidth : 200,
 			// flex : 1,
-			dataIndex : 'occupationCode'
+			dataIndex : 'occupationCode',
+			filterField : true
 		},{
 			text : 'Schedule Occupation Id',
 			minWidth : 50,
@@ -212,7 +218,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployee',
 		},{
 			text : 'Tk1 Default',
 			minWidth : 80,
-			hidden:true,
+			hidden : true,
 			// flex : 1,
 			reference : 'tk1DefaultColumn',
 			dataIndex : 'tk1Default'

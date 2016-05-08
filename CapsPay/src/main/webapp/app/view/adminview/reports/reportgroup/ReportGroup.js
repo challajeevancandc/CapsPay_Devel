@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		//this model  name property is used to add  column level filter based upon model data type
 		modelName : 'CapsPay.model.reports.ReportGroup',
 		region : 'center',
@@ -42,24 +43,47 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 		}, {
 			text : 'Report Group Code',
 			minWidth : 200,
-			dataIndex : 'reportGroupCode'
+			dataIndex : 'reportGroupCode',
+			filterField:true
 		}, {
 			text : 'Description',
 			minWidth : 300,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField:true
 		}, {
 			text : 'Edit Copies',
 			minWidth : 100,
-			dataIndex : 'editCopies'
+			dataIndex : 'editCopies',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Invoice Copies',
 			minWidth : 120,
-			dataIndex : 'invoiceCopies'
+			dataIndex : 'invoiceCopies',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Break On CPJN',
 			minWidth : 150,
-			dataIndex : 'isBreakOnCpjn'
+			dataIndex : 'isBreakOnCpjn',
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			}
 		}, {
 			text : 'Update Count',
 			minWidth : 100,

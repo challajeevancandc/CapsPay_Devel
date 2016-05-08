@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.rules.MPRules',
@@ -51,17 +52,20 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 		}, {
 			text : 'Mp Name',
 			flex : 1,
-			dataIndex : 'mpName'
+			dataIndex : 'mpName',
+			filterField : true
 		}, {
 			text : 'Description',
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField : true
 		}, {
 			text : 'MP Rule Num',
 			width : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'mpRuleNum'
+			dataIndex : 'mpRuleNum',
+			filterField : true
 		} ],
 		bind : {
 			store : '{mpRulesList}'

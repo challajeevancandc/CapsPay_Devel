@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		//this model  name property is used to add  column level filter based upon model data type
 		modelName : 'CapsPay.model.system.StateMinimumWage',
 		region : 'center',
@@ -44,12 +45,14 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			text : 'State Code',
 			dataIndex : 'stateCode',
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Loc Code',
 			dataIndex : 'locationCode',
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Update Count',
 			dataIndex : 'updateCount',
@@ -67,12 +70,14 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'minimumWage',
 			minWidth : 100,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Effective Date',
 			dataIndex : 'effectiveDate',
 			minWidth : 120,
-			flex : 1
+			flex : 1,
+			filterField : true
 		} ],
 		bind : {
 			store : '{systemStateMinimumWage}'

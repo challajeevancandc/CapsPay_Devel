@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTable',
 					},
 					items : [ {
 						xtype : 'customgrid',
+						enableGridFilter : true,
 						// this model name property is used to add column level
 						// filter based upon model data type
 						modelName : 'CapsPay.model.system.LookUpTable',
@@ -47,20 +48,24 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTable',
 							text : 'Lookup Name',
 							dataIndex : 'lookupName',
 							minWidth : 200,
-							flex : 1
+							flex : 1,
+							filterField : true
 						}, {
 							text : 'Value',
 							dataIndex : 'value',
 							minWidth : 100,
-							flex : 1
+							flex : 1,
+							filterField : true
 						}, {
 							text : 'Value Number',
 							dataIndex : 'valueNumber',
 							minWidth : 120,
+							filterField : true,
 							renderer:  Ext.util.Format.numberRenderer('0.00')
 						}, {
 							text : 'Description',
 							dataIndex : 'description',
+							filterField : true,
 							minWidth : 200,
 							flex : 1
 						}, {

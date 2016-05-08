@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		//this model  name property is used to add  column level filter based upon model data type
 		modelName : 'CapsPay.model.system.ExpenseDefinition',
 		//titleText : 'Expense Definition',
@@ -52,22 +53,26 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 			text : 'Expense Code',
 			dataIndex : 'expenseCode',
 			minWidth : 150,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Expense Name',
 			dataIndex : 'expenseName',
 			minWidth : 250,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Expense Description',
 			dataIndex : 'expenseDescription',
 			minWidth : 250,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Am Pay Code',
 			dataIndex : 'amPayCode',
 			minWidth : 120,
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Scale Rate',
 			dataIndex : 'scaleRate',
@@ -81,16 +86,31 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 				}
 				return value;
 			},
-			flex : 1
+			flex : 1,
+			filterField : true
 		}, {
 			text : 'Taxable',
 			dataIndex : 'isTaxable',
 			minWidth : 100,
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			},
 			flex : 1
 		}, {
 			text : 'Fringeable',
 			dataIndex : 'isFringeable',
 			minWidth : 100,
+			filterField:{
+				xtype:'combobox',
+				store : [
+					['=0', '0'],
+					['=1', '1']
+				]
+			},
 			flex : 1
 		}, {
 			text : 'PaySepCheck',

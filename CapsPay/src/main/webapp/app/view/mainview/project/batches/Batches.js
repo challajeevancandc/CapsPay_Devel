@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		viewConfig : {
 			// based upon adjustment change the row
 			// color of grid row
@@ -107,43 +108,52 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		}, {
 			text : 'Batch Num',
 			dataIndex : 'batchId',//idbatch
-			minWidth : 100
+			minWidth : 100,
+			filterField : true
 		// flex : 1,
 		}, {
 			text : 'Batch Type',
 			dataIndex : 'batchType',
+			filterField : true,
 			minWidth : 100
 		}, {
 			text : 'Batch Description',
 			dataIndex : 'batchDescription',
-			minWidth : 200
+			minWidth : 200,
+			filterField : true
 		}, {
 			text : 'Batch Status',
 			dataIndex : 'batchStatus',
 			minWidth : 100,
 			renderer: function(value){
 				return Helper.showStatus(value);
-			}
+			},
+			filterField : true
 		}, {
 			text : 'Work Start Date',
 			dataIndex : 'workStartDate',
-			minWidth : 130
+			minWidth : 130,
+			filterField : true
 		}, {
 			text : 'Timecards',
 			dataIndex : 'numCards',
-			minWidth : 100
+			minWidth : 100,
+			filterField : true
 		}, {
 			text : 'Notes',
 			dataIndex : 'notes',
-			minWidth : 40
+			minWidth : 40,
+			filterField : true
 		}, {
 			text : 'Due Date',
 			dataIndex : 'dueDate',
-			minWidth : 80
+			minWidth : 80,
+			filterField : true
 		}, {
 			text : 'Office',
 			dataIndex : 'officeAbbreviation',
-			minWidth : 70
+			minWidth : 70,
+			filterField : true
 		}, {
 			text : 'Location Id',
 			dataIndex : 'locationId',
