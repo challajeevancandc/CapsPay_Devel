@@ -87,5 +87,12 @@ public class EorDaoImpl implements EorDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	@Override
+	public String getExportDirectoryForEor(int eorId) {
+		logger.info("EorDaoImpl -> getExportDirectoryForEor");
+		String exportDirectory = sessionTemplate.selectOne("eorSqlMap.getEportDirectoryForEor", eorId);
+		return exportDirectory;
+	}
 	
 }

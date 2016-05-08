@@ -21,7 +21,9 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnPaymentService;
 import com.capspay.service.gtn.GtnService;
+import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.InvoiceGroupStatusEnum;
 
 @Transactional (propagation = Propagation.REQUIRES_NEW)
 @Service(value = "preInvoiceAuditService")
@@ -37,6 +39,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	GtnPaymentService paymentService;
+	
+	@Autowired
+	SubmitReportService submitReportService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -295,8 +300,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			logger.info("Completed GTN process for invoice group " + invoiceGroupId);
 			logger.info("-------------------------------------------------------");
 			
-						
-			// TODO: Generate reports
+			PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+			preInvoiceAudit.setInvoiceGroupId(invoiceGroupId);
+			preInvoiceAudit.setClientId(clientId);
+			preInvoiceAudit.setUserId(updateUser.toString());
+			preInvoiceAudit.setEorId(eorId);
+			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
+			preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
+			
+			submitReportService.generateReports(preInvoiceAudit, true);			
 			
 			return "Processed";
 		} catch (Exception e) {

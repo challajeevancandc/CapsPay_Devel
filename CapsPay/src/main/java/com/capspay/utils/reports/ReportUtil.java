@@ -50,6 +50,9 @@ public class ReportUtil {
 			return value;
 		}
 		value = value.trim();
+		if(value.isEmpty()){
+			return null;
+		}
 		if (type.equals(Boolean.class)) {
 			return Boolean.valueOf(value);
 		}

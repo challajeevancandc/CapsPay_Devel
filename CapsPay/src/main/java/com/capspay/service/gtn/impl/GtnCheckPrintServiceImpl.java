@@ -294,6 +294,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					invoiceData.setProjectId(job.getProjectId());
 					invoiceData.setIsCheckReissue(job.isCheckReissue() ? 1 : 0);
 					invoiceData.setUserId(job.getUserId() + "");
+					invoiceData.setEorId((int) job.getEorId());
 					new SubmitReportServiceImpl().generateReports(invoiceData, false);
 				}
 			} catch (FileNotFoundException fnfe) {
