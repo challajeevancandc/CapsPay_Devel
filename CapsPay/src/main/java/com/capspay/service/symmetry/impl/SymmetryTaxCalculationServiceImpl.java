@@ -243,6 +243,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
 				boolean isValidTax = true;
+				String taxDescription = "";
 				int pos = -1;
 				String taxId = taxCalculation.getUniqueTaxID();
 				pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
@@ -279,13 +280,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				if (!taxId.contains("MEDI2")) {
 					isValidTax = gtnData.getApplicableTaxList().containsKey(taxId);
+					
+					if (!isValidTax) {
+						continue;
+					}
+					taxDescription = gtnData.getApplicableTaxList().get(taxId);
+				} else {
+					taxDescription = "Medicare";
 				}
-				
-				
-				if (!isValidTax) {
-					continue;
-				}
-				
 				
 				if (taxId.equals("00-000-0000-ER_FUTA-000")) {
 					//FUTA Tax found that's not totally exceeded Wage Base 
@@ -312,7 +314,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
 				taxData.setTaxSubjectWages(taxCalculation.getSubjectWages().toBigDecimal());
 				taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
-				taxData.setTaxDescription(taxCalculation.getDescription());
+				taxData.setTaxDescription(taxDescription);
 				taxData.setTaxPayType(payType);
 				taxData.setTaxPercentage(percent);
 				taxData.setCalcBy(calcBy);
