@@ -20,4 +20,6 @@ public interface EorDao {
 	List<EorDto> getEorComboList(String filterParam);
 	
 	List<EorStatusDto> getEorStatusList(Integer eorId);
+
+	String getExportDirectoryForEor(int eorId);
 }

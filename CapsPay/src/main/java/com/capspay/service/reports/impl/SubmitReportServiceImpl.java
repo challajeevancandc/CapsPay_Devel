@@ -41,6 +41,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.projects.ReportGroupDetailProjectDao;
 import com.capspay.dao.reports.SubmitReportDao;
@@ -96,6 +97,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Autowired
 	InvoiceDao invoiceDao;
+	
+	@Autowired
+	EorDao eorDao;
 
 	@Autowired
 	ReportGroupDetailProjectDao reportGroupDetailProjectDao;
@@ -336,6 +340,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
 		parameters.put("uniqFilename", uniqueFilename);
 		parameters.put("fileExt", "jprint");
+		parameters.put("pIsGtnProcess", "false");
 
 		// Default fileExt is PDF
 		String reportFormatParameter = parameters.remove("rptFmt");
@@ -1047,8 +1052,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) {
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		InvoiceGroupDto invoiceGroup = invoiceDao.getInvoiceGroupById(invoiceGroupId);
+		Integer eorId = preInvoiceAudit.getEorId();
+		eorId = eorId != null && eorId != 0 ? eorId : invoiceGroup.getEorId();
 		String invoiceGroupStatus = invoiceGroup.getStatus();
+		invoiceGroupStatus = isAutomated ? InvoiceGroupStatusEnum.Processed.name() : invoiceGroupStatus;
 		Integer projectId = preInvoiceAudit.getProjectId();
+		projectId = projectId != null ?  projectId : invoiceGroup.getProjectId();
 		Long reportGroupId = null;
 		Map<String, String> parameters;
 		ArrayDeque<ReportEvent> reportEvents;
@@ -1093,7 +1102,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 																// collated
 						parameters.put("reportSubmitType", "Automatic");
 
-						parameters.put("eorExportDir", preInvoiceAudit.getExportDirectory());
+						String exportDirectory = preInvoiceAudit.getExportDirectory();
+						exportDirectory = exportDirectory != null ? exportDirectory : eorDao.getExportDirectoryForEor(eorId);
+						parameters.put("eorExportDir", exportDirectory);
 
 						collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
 
@@ -1178,9 +1189,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									// fileName =
 									// buildCrystalPDF(report,params,null,null);
 									// }
-									fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated);
-
-									finalReports.put(reportOrder + fileName, invoiceGroupReport);
+									try	{
+										fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated);
+										finalReports.put(reportOrder + fileName, invoiceGroupReport);
+									} catch (Exception e) {
+										e.printStackTrace();
+										logger.info(e.getLocalizedMessage());
+										continue;
+									}
+									
 									reportOrder++;
 
 								}
@@ -1206,9 +1223,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										// reports, setting the cpjn param for
 										// each.
 										if (!report.isCheck() && report.isRunByCPJN()) {
-											fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated);
+											try {
+												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated);
 
-											finalReports.put(reportOrder + fileName, _report);
+												finalReports.put(reportOrder + fileName, _report);
+											} catch (Exception e) {
+												e.printStackTrace();
+												logger.info(e.getLocalizedMessage());
+												continue;
+											}
 											reportOrder++;
 
 										}
@@ -1281,17 +1304,20 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								String fileName = "";
 
 								if (report.isCheck()) {
-
-									fileName = buildJasperPDF(report, parameters, null, isAutomated);
-									finalReports.put(reportOrder + fileName, _report);
+									try {
+										fileName = buildJasperPDF(report, parameters, null, isAutomated);
+										finalReports.put(reportOrder + fileName, _report);
+									} catch (Exception e) {
+										e.printStackTrace();
+										logger.info(e.getLocalizedMessage());
+										continue;
+									}
 									reportOrder++;
 
 								}
 							}
 
-						}
-
-						catch (FileNotFoundException fnfe) {
+						/*} catch (FileNotFoundException fnfe) {
 							String msg = "File " + report.getFileName() + " could not be found on the file system " + environment.getProperty("FILESERVER_RPTPATH");
 							preInvoiceAudit.setErrorMessage(msg);
 							return preInvoiceAudit;
@@ -1304,7 +1330,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 							preInvoiceAudit.setErrorMessage(msg);
 							return preInvoiceAudit;
-						} catch (Exception e) {
+*/						} catch (Exception e) {
 							String msg = e.getMessage().isEmpty() ? e.toString() : e.getMessage();
 							// All or nothing successful completion of all
 							// reports
@@ -1412,6 +1438,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		parameters.put("reportName", reportName);
 		parameters.put("reportId", report.getReportId() + "");
+		parameters.put("pIsGtnProcess", "true");
 		parameters.put("idCrystal", "0");
 		parameters.put("fileExt", "jprint");
 		ReportAudit auditRow = AuditReportUtil.buildInitialAuditRow(parameters);

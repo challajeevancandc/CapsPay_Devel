@@ -78,5 +78,13 @@
 		WHERE  eor_id = #{eorId}
     </select>
     
+    <select id="getEportDirectoryForEor" parameterType="int" resultType="java.lang.String">
+		SELECT export_path
+		FROM   Capspay.Aa_Eor
+		WHERE  is_deleted = 0
+       		   AND eor_id = #{eorId} 
+ 
+    </select>
+    
 </mapper>
 

@@ -40,7 +40,7 @@
     <Resource auth="Container" description="User database that can be updated and saved" factory="org.apache.catalina.users.MemoryUserDatabaseFactory" name="UserDatabase" pathname="conf/tomcat-users.xml" type="org.apache.catalina.UserDatabase"/>
     <Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" global="jdbc/capspayAdmin" maxActive="100" maxIdle="20" maxWait="10000" minIdle="5" name="jdbc/capspayAdmin" password="c@ps2015" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://EL-CP2-SQL-DEV;instance=Capspay;DatabaseName=caps_pay_payroll_DEV_Redesign" username="jndi1"/>
       
-    <Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" global="jdbc/capspayReport" maxActive="100" maxIdle="20" maxWait="10000" minIdle="5" name="jdbc/capspayReport" password="c@ps2015" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://EL-SQL-DEV-01;instance=CAPSPAY;DatabaseName=caps_pay_payroll_DEV" username="jndi1"/>
+    <Resource auth="Container" driverClassName="net.sourceforge.jtds.jdbc.Driver" global="jdbc/capspayReport" maxActive="100" maxIdle="20" maxWait="10000" minIdle="5" name="jdbc/capspayReport" password="c@ps2015" type="javax.sql.DataSource" url="jdbc:jtds:sqlserver://EL-CP2-SQL-DEV;instance=Capspay;DatabaseName=caps_pay_payroll_DEV_Redesign" username="jndi1"/>
   </GlobalNamingResources>
 
   <!-- A "Service" is a collection of one or more "Connectors" that share
