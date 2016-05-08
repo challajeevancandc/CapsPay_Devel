@@ -33,7 +33,7 @@ AS
                           tax.tax_type_to_replace_id AS taxTypeIdToReplace,
                           replace_tax_type.tax_type AS replaceTaxType,
                           isnull(tax.is_replace_other_local_tax, 0) AS isReplaceOtherLocalTax,
-                          cl.eor_id AS eorId,
+                          tax.eor_id AS eorId,
                           cl.client_id AS clientId,
                           iif(tax.is_all_employee_types_except_corps = 1
                               AND emp_type.employee_type != 'CORP', 1, 0) AS isAllEmployeeTypesExceptCorp,
@@ -89,8 +89,8 @@ AS
           LEFT OUTER JOIN Capspay.Cl_Client cl ON cl.client_id = non_sym_cl.client_id
                                                   AND cl.is_deleted = 0
           WHERE           tax.is_eor_tax = 1
-                          AND (cl.eor_id IS NULL
-                                OR cl.eor_id = ig.eor_id)
+                          AND (tax.eor_id IS NULL
+                                OR tax.eor_id = ig.eor_id)
                           AND (non_sym_cl.client_id IS NULL
                                 OR (non_sym_cl.client_id = ig.client_id
                                     AND tax.is_exclude_client = 0)
@@ -114,7 +114,7 @@ AS
                                                           ORDER  BY
                                                            tax2.effective_date DESC))
           ORDER           BY
-            cl.eor_id,
+            tax.eor_id,
             cl.client_id,
             employeeTypeId,
             tax_type.tax_type,
