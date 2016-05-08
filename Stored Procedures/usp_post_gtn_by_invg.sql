@@ -82,8 +82,8 @@ SET NOCOUNT ON;
                      AND Ps.invoice_group_id = @P_Invoice_Group_Id
                      AND Tcg.is_compable = 1
                      AND NOT EXISTS (SELECT     Sched_occ.schedule_occupation_id
-                                     FROM       Capspay.Tc_Timecard_Header tch
-                                     INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Ps.pay_sheet_id = Tch.pay_sheet_id
+                                     FROM       Capspay.Ps_Pay_Sheet sheet
+                                     INNER JOIN  Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                      INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
                                      INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Occ.schedule_occupation_id = Sched_occ.schedule_occupation_id
                                      WHERE      Tch.is_deleted = 0
@@ -700,4 +700,4 @@ SET NOCOUNT ON;
       BEGIN Catch
           THROW;
       END Catch
-  END 
+  END
