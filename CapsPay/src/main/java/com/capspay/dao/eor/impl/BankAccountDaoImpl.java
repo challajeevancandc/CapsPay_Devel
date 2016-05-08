@@ -41,7 +41,7 @@ public class BankAccountDaoImpl implements BankAccountDao {
 		List<BankAccountDto> bankAccountList = new ArrayList<BankAccountDto>();
 		BankAccountDto bankAccount = new BankAccountDto();
 		bankAccount.setEorId(eorId);
-		bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountsList", bankAccount);
+		bankAccountList = sessionTemplate.selectList("bankAccountSqlMap.getBankAccountsList", bankAccount);
 		return bankAccountList;
 	}
 	
@@ -52,7 +52,7 @@ public class BankAccountDaoImpl implements BankAccountDao {
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("eorId", eorId);
 		parameterMap.put("bankNumber", bankNumber);
-		bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountComboListAP", parameterMap);
+		bankAccountList = sessionTemplate.selectList("bankAccountSqlMap.getBankAccountComboListAP", parameterMap);
 		return bankAccountList;
 	}
 	
