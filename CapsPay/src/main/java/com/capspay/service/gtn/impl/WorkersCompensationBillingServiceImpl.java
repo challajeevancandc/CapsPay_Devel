@@ -51,7 +51,8 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 
 		for (CompableGrossDto compableGrossDto : compableGrossList) {
 
-			if (!(compableGrossDto.getEmployeeType().equals("CORP")) && ((compableGrossDto.getIsExcludeCorpGroup() != 1) || (compableGrossDto.getIsExcludeCorp() != 1))) {
+			if (!(compableGrossDto.getEmployeeType().equals("CORP") && (compableGrossDto.getIsExcludeCorpGroup() == 1)) 
+					|| (compableGrossDto.getIsExcludeCorp() != 1)) {
 
 				// getIsEmployeeWorkersComp();
 				if (currentEmployeeId.compareTo(compableGrossDto.getEorEmployeeId()) != 0) {
@@ -150,8 +151,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						billingDto.setUpdateDatetime(new Date());
 						BillingWorkersComp billingWorkersComp = new BillingWorkersComp();
 						BeanUtils.copyProperties(billingDto, billingWorkersComp);
-						
-						
+						billingWorkersComp.setUpdateCount(0);
 						workersCompensationBillingDao.saveBillingWorkersCompensation(billingWorkersComp);
 					} else {
 						eorTaxDto.setPaySheetId(compableGrossDto.getPaySheetId());
