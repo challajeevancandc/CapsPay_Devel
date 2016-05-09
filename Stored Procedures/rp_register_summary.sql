@@ -61,9 +61,9 @@ AS
 
       CREATE TABLE #tmpresult
         (
-           table_id             BIGINT IDENTITY,
-           pay_sheet_id         BIGINT NOT NULL,
-           rownum               BIGINT,
+           idtable             BIGINT IDENTITY,
+           idPay_sheet         BIGINT NOT NULL,
+           rowNum               BIGINT,
            pay_type_order       VARCHAR(10),
            pay_type_code        VARCHAR(150),
            pay_state            VARCHAR(20),
@@ -79,12 +79,12 @@ AS
            ded_units            DECIMAL(10, 4),
            ded_rate             DECIMAL(10, 4),
            ded_gross            DECIMAL(10, 2),
-           PRIMARY KEY(table_id)
+           PRIMARY KEY(idtable)
         )
 
       CREATE TABLE #tmptable
         (
-           table_id             BIGINT IDENTITY,
+           idtable             BIGINT IDENTITY,
            pay_sheet_id         BIGINT,
            tx_type              VARCHAR(10),
            rownum               BIGINT NULL,
@@ -98,7 +98,7 @@ AS
            pay_nontaxable_gross DECIMAL(10, 2),
            pay_taxable_units    DECIMAL(10, 2),
            pay_nontaxable_units DECIMAL(10, 2),
-           PRIMARY KEY(table_id)
+           PRIMARY KEY(idtable)
         )
 
       CREATE TABLE #tmp_gross_lines
@@ -697,13 +697,13 @@ AS
              INNER JOIN (SELECT row_number()
                                   OVER(
                                     Partition BY pay_sheet_id, tx_type
-                                    ORDER BY table_id) rowNumber,
+                                    ORDER BY idtable) rowNumber,
                                 pay_sheet_id,
                                 tx_type,
-                                table_id
+                                idtable
                          FROM   #tmptable) t2 ON t1.pay_sheet_id = t2.pay_sheet_id
                                                  AND t1.tx_type = t2.tx_type
-                                                 AND t1.table_id = t2.table_id
+                                                 AND t1.idtable = t2.idtable
 
       SELECT *
       INTO   #tmptable2
@@ -713,7 +713,7 @@ AS
       --  create cross-tab result set (Pay and Ded items side-by-side)
       --
       INSERT #tmpresult
-             (pay_sheet_id,
+             (idpay_sheet,
               rownum,
               pay_type_code,
               pay_state,
@@ -762,7 +762,7 @@ AS
              pay_nontaxable_units = t1.pay_nontaxable_units
       FROM   #tmpresult tr,
              #tmptable t1
-      WHERE  tr.pay_sheet_id = t1.pay_sheet_id
+      WHERE  tr.idPay_sheet = t1.pay_sheet_id
              AND tr.rownum = t1.rownum
              AND t1.tx_type = 'PAY'
 
@@ -774,7 +774,7 @@ AS
              ded_gross = t1.pay_gross
       FROM   #tmpresult tr,
              #tmptable t1
-      WHERE  tr.pay_sheet_id = t1.pay_sheet_id
+      WHERE  tr.idPay_sheet = t1.pay_sheet_id
              AND tr.rownum = t1.rownum
              AND t1.tx_type = 'DED';
 
@@ -784,7 +784,7 @@ AS
       SELECT #tmpresult.*
       FROM   #tmpresult
       ORDER  BY
-        pay_sheet_id,
+        idPay_sheet,
         rownum
 
       ----------------------------------------------------------------------------------------------------
