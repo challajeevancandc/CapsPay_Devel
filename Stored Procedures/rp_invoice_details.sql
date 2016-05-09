@@ -564,6 +564,17 @@ AS
       --
       -- Batch Fees
       --
+      INSERT INTO #tmpTx
+                  (idInvoice,
+                   category_name,
+                   category,
+                   category_order,
+                   fee_type,
+                   item_description,
+                   sort_order,
+                   actual_rate,
+                   rate_type,
+                   amount)
       SELECT batch.Invoice_Id,
              CASE
                WHEN ohType.overhead_type IN ( 'PEN', 'PW' ) THEN 'Union Fringes'
