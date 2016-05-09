@@ -276,6 +276,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setProcedureReturnCode(0);
 			postGtnDto.setErrorMessage("");
 			
+			// Process Minor Trust Funds
+			gtnService.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
+			
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
 			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto);
 			
