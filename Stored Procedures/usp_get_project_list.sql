@@ -2,7 +2,7 @@ DROP PROCEDURE [CapsPay].[usp_get_project_list]
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_get_project_list] (@P_Client_Id INT)
+CREATE PROCEDURE [CapsPay].[usp_get_project_list] (@P_Client_Id INT,@P_Project_Id INT)
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -191,6 +191,7 @@ AS
                                                    AND dpt.is_deleted = 0
       WHERE           t1.is_deleted = 0
                       AND t1.client_id = @P_Client_Id
+				  AND (@P_Project_Id IS NULL OR t1.Project_Id=@P_Project_Id)
       ORDER           BY
         t1.proj_name,
         pl.project_location_id;
