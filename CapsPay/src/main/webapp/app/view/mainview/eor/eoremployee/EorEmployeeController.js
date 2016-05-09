@@ -879,6 +879,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			return false;
 		}
 		
+		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
+		var hireDate = me.lookupReference('dtEorHireDate').getValue();
+		
+		if (Ext.util.Format.date(hireDate,'Y-m-d') < Ext.util.Format.date(birthDate,'Y-m-d')) {
+			Helper.showMessage('Employee Data Error', "Hire date should not be before Birth date", null, Ext.MessageBox.INFO);
+			me.lookupReference('dtEorHireDate').focus();
+			return false;
+		}
+		
 		//Check if Pay to Agent is selected so there must be a valid Agent Number.
 		if(cbPayToAgent.getValue()) {
 			if(nfAgentNumber.getValue() == null) {
@@ -1318,7 +1327,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		});
 		
 	},
+	isHireBrithEqual : function() {
+		var me = this;
+		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
+		var hireDate = me.lookupReference('dtEorHireDate').getValue();
+		if (Ext.util.Format.date(hireDate,'Y-m-d') == null) {
+			return false;
+		} 
+		if (Ext.util.Format.date(hireDate,'Y-m-d') == Ext.util.Format.date(birthDate,'Y-m-d')) {
+			return true;
+		}
+		return false;
+	},
 	
+	doBirthDateHireDateCheck : function() {
+		var me = this;
+		if (me.isHireBrithEqual()) {
+			Helper.showMessage('Info', "Birth Date and Hire Date are Same", null, null);
+		}
+	},
 	
 	// to display Trust Fund Tab based on birth date age less than 18
 	onBirthDateSelect : function(cmb, record, eOpts) {

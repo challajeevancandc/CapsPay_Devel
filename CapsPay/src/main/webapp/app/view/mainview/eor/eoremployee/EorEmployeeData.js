@@ -127,12 +127,11 @@ Ext
 																		fieldLabel : 'Birth Date',
 																		maxWidth : 210,
 																		allowBlank : false,
-																		format : Helper
-																				.getDefaultDateFormat(),
+																		format : Helper.getDefaultDateFormat(),
 																		maxValue : new Date(),
-																		itemId : 'birthDate',
-																		endDateField : 'eorHireDate',
-																		vtype : 'daterange',
+//																		itemId : 'birthDate',
+//																		endDateField : 'eorHireDate',
+//																		vtype : 'daterange',
 																		reference : 'dtEmployeeBirthDate',
 																		name : 'birthDate',
 																		listeners : {
@@ -312,14 +311,16 @@ Ext
 																		fieldLabel : 'EOR Hire Date',
 																		maxWidth : 210,
 																		allowBlank : false,
-																		format : Helper
-																				.getDefaultDateFormat(),
+																		format : Helper.getDefaultDateFormat(),
 																		maxValue : new Date(),
-																		itemId : 'eorHireDate',
-																		vtype : 'daterange',
-																		startDateField : 'birthDate',
+//																		itemId : 'eorHireDate',
+//																		vtype : 'daterange',
+//																		startDateField : 'birthDate',
 																		reference : 'dtEorHireDate',
-																		name : 'eorHireDate'
+																		name : 'eorHireDate',
+																		listeners : {
+																			change : 'doBirthDateHireDateCheck'
+																		}
 																	},
 																	{
 																		xtype : 'textfield',
