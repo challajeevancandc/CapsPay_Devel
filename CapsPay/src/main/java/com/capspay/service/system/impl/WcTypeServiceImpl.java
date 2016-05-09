@@ -33,6 +33,7 @@ public class WcTypeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	WcTypeDao wcTypeDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<WcTypeDto> getAllWcTypeList(String contractType) throws Exception {
 		logger.info("WcTypeServiceImpl -> getAllWcTypeList");
 		try {
@@ -72,6 +73,7 @@ public class WcTypeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) throws Exception {
 		logger.info("WcTypeServiceImpl -> getWcTypeComboListByContractType");
 		List<WcTypeComboDto> wcTypeComboDtoList = new ArrayList<WcTypeComboDto>();

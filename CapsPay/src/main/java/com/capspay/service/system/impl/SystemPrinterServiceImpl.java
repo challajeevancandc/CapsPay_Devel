@@ -28,6 +28,7 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 	SystemPrinterDao systemPrinterDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<SystemPrinterDto> getAllSystemPrintersList() throws Exception {
 		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
 		try {

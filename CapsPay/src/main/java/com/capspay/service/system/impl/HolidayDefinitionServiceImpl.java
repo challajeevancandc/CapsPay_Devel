@@ -34,6 +34,7 @@ public class HolidayDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 	HolidayDefinitionDao holidayDefinitionDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<HolidayDefinitionDto> getAllHolidayDetails() throws Exception {
 		logger.info("HolidayDefinitionServiceImpl -> getAllHolidayDetails");
 		try {
@@ -72,29 +73,23 @@ public class HolidayDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
-	public List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(
-			String filterParam) throws Exception {
-		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao
-				.getHolidayDefinitionComboList(filterParam);
+	@Transactional(readOnly = true)
+	public List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) throws Exception {
+		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao.getHolidayDefinitionComboList(filterParam);
 		logger.info("HolidayDefinitionServiceImpl -> getHolidayDefinitionComboList");
 		List<HolidayDefinitionComboDto> holidayDefinitionComboDtoList = new ArrayList<HolidayDefinitionComboDto>();
 		for (HolidayDefinition holidayDefinition : holidayDefinitionList) {
 			HolidayDefinitionComboDto holidayDefinitionComboDto = new HolidayDefinitionComboDto();
-			holidayDefinitionComboDto.setHolidayDefinitionId(holidayDefinition
-					.getHolidayDefinitionId());
-			holidayDefinitionComboDto.setHolidayCode(holidayDefinition
-					.getHolidayCode());
-			holidayDefinitionComboDto.setHolidayName(holidayDefinition
-					.getHolidayName());
-			holidayDefinitionComboDto.setHolidayOrder(holidayDefinition
-					.getHolidayOrder());
+			holidayDefinitionComboDto.setHolidayDefinitionId(holidayDefinition.getHolidayDefinitionId());
+			holidayDefinitionComboDto.setHolidayCode(holidayDefinition.getHolidayCode());
+			holidayDefinitionComboDto.setHolidayName(holidayDefinition.getHolidayName());
+			holidayDefinitionComboDto.setHolidayOrder(holidayDefinition.getHolidayOrder());
 			holidayDefinitionComboDtoList.add(holidayDefinitionComboDto);
 		}
 		return holidayDefinitionComboDtoList;
 	}
 
-	public void setHolidayDefinitionDao(
-			HolidayDefinitionDao holidayDefinitionDao) {
+	public void setHolidayDefinitionDao(HolidayDefinitionDao holidayDefinitionDao) {
 		this.holidayDefinitionDao = holidayDefinitionDao;
 	}
 

@@ -20,12 +20,14 @@ import com.capspay.service.system.PayTypeMappingService;
 @Service(value = "payTypeMappingService")
 @Transactional
 public class PayTypeMappingServiceImpl extends ConcurrencyControllServiceUtility implements PayTypeMappingService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(PayTypeMappingServiceImpl.class);
 
 	@Autowired
 	PayTypeMappingDao payTypeMappingDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<PayTypeMappingDto> getPayTypeMappingList() throws Exception {
 		logger.info("PayTypeMappingServiceImpl -> getPayTypeMappingList");
 		try {
@@ -34,7 +36,6 @@ public class PayTypeMappingServiceImpl extends ConcurrencyControllServiceUtility
 		} catch (Exception e) {
 			throw e;
 		}
-
 	}
 
 	@Override

@@ -34,6 +34,7 @@ public class NonSymmetryTaxLocationServiceImpl extends ConcurrencyControllServic
 	NonSymmetryTaxLocationDao nonSymmetryTaxLocationDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList() throws Exception {
 		logger.info("NonSymmetryTaxLocationServiceImpl -> getNonSymmetryTaxLocationList");
 		try {

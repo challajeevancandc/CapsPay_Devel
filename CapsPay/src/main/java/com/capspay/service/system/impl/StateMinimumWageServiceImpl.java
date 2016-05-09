@@ -24,12 +24,14 @@ import com.capspay.service.system.StateMinimumWageService;
 @Service(value = "StateMinimumWageService")
 @Transactional
 public class StateMinimumWageServiceImpl extends ConcurrencyControllServiceUtility implements StateMinimumWageService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(StateMinimumWageServiceImpl.class);
 
 	@Autowired
 	StateMinimumWageDao stateMinimumWageDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<StateMinimumWageDto> getStateMinimumWageList() throws Exception {
 		logger.info("StateMinimumWageServiceImpl -> getStateMinimumWageList");
 		try {

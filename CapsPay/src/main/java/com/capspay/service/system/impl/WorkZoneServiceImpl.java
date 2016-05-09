@@ -28,6 +28,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 	WorkZoneDao workZoneDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<WorkZoneDto> getWorkZoneList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneList");
 		try {
@@ -77,6 +78,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");
 		try {
@@ -97,6 +99,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 	
 	@Override
+	@Transactional(readOnly = true)
 	public List<WorkZoneDto> getWorkZoneComboListByUnionId(String contractType, String unionId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboListByUnionId");
 		try {

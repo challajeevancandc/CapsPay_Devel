@@ -36,6 +36,7 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 	HireLocationDao hireLocationDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<HireLocationDto> getAllHireLocationsDetails() throws Exception {
 		logger.info("HireLocationServiceImpl -> getAllHireLocationsDetails");
 		try {
@@ -75,8 +76,8 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public List<HireLocationComboDto> getHireLocationComboList(
-			String filterParam) throws Exception {
+	@Transactional(readOnly = true)
+	public List<HireLocationComboDto> getHireLocationComboList(String filterParam) throws Exception {
 		logger.info("HireLocationServiceImpl -> getHireLocationComboList");
 		try {
 			List<HireLocation> hireLocationList = hireLocationDao.getHireLocationComboList(filterParam);
@@ -96,6 +97,7 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
+	@Transactional(readOnly = true)
 	public List<HireLocationComboDto> getHireLocationComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String unionId) throws Exception {
 		logger.info("HireLocationServiceImpl -> getHireLocationComboListForTimecard");
 		try {

@@ -27,12 +27,14 @@ import com.capspay.service.system.LookupService;
 @Service(value = "lookupService")
 @Transactional
 public class LookupServiceImpl extends ConcurrencyControllServiceUtility implements LookupService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(LookupServiceImpl.class);
 
 	@Autowired
 	LookupDao lookupDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<LookupDto> getAllLookupDetails() throws Exception {
 		logger.info("LookupServiceImpl -> getAllLookupDetails");
 		try {
@@ -41,9 +43,7 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
-
 		}
-
 	}
 
 	@Override
@@ -74,6 +74,7 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<LookupComboDto> getLookupComboList(String lookupName) throws Exception {
 		logger.info("LookupServiceImpl -> getLookupComboList");
 		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
@@ -84,9 +85,7 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 			throw e;
 
 		}
-
 		return lookupComboList;
-
 	}
 
 	public void setLookupDao(LookupDao lookupDao) {
