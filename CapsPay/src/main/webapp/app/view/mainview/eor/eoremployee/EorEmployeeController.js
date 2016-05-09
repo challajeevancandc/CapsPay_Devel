@@ -704,7 +704,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var eorEmployeeI9Form = me.lookupReference('eorEmployeeI9Form').getValues();
 		currentForm.eorEmployeeI9Dto = eorEmployeeI9Form; 
 		
-		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp()) {
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid()) {
 			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
 				if (me.isEorEmployeeMailingAddress()) {
 					return false;
@@ -1037,6 +1037,203 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		return true;
 	},
 	
+	/*I9 validation */
+	
+	isEorEmployeeI9Valid : function() {
+		var me = this;
+		if (me.listAIsEmpty() && me.listBIsEmpty() && me.listCIsEmpty()) {
+			//Allow completely empty I-9, GTN will catch after 1st Payment Day	
+			return true;
+		}
+		var listAIsValid = me.listAIsValid();
+		if (!listAIsValid) {
+			return false;
+		}
+		var listBIsValid = me.listBIsValid();
+		if (!listBIsValid) {
+			return false;
+		}
+		var listCIsValid = me.listCIsValid();
+		if (!listCIsValid) {
+			return false;
+		}
+		
+		if (!me.listCIsEmpty() && listCIsValid && me.isMinor()) {
+			//Allow empty A & B for a minor (or entered A & B)	
+			return true;
+		}
+		
+		if( me.listAIsEmpty() && (me.listBIsEmpty() || me.listCIsEmpty()) ) {
+			Helper.showMessage('I9 Data Error','Either List A must be valid or Both List B and C must be valid!',null,Ext.MessageBox.ERROR);
+			me.lookupReference('listADocumentCombo').focus();
+			return false;
+		}
+		return true;
+	},
+	
+	listAIsEmpty : function() {
+		var me = this;
+		if(Ext.isEmpty(me.lookupReference('listADocumentCombo').getRawValue())
+				&& Ext.isEmpty(me.lookupReference('listAIssuingAuthority').getValue())
+				&& Ext.isEmpty(me.lookupReference('listADocumentNumber').getValue())) {
+			return true;
+		}
+		return false;
+	},
+	listBIsEmpty : function() {
+		var me = this;
+		if(Ext.isEmpty(me.lookupReference('listBDocumentCombo').getRawValue())
+				&& Ext.isEmpty(me.lookupReference('listBIssuingAuthority').getValue())
+				&& Ext.isEmpty(me.lookupReference('listBDocumentNumber').getValue())) {
+			return true;
+		}
+		return false;
+	},
+	listCIsEmpty : function() {
+		var me = this;
+		if(Ext.isEmpty(me.lookupReference('listCDocumentCombo').getRawValue())
+				&& Ext.isEmpty(me.lookupReference('listCIssuingAuthority').getValue())
+				&& Ext.isEmpty(me.lookupReference('listCDocumentNumber').getValue())) {
+			return true;
+		}
+		return false;
+	},
+	
+	listAIsValid : function() {
+		var me = this;
+		if (me.listAIsEmpty()) {
+			me.lookupReference('listAExpiryDate').setValue('');
+			return true;
+		} else {
+			//Final check if the date is required and if so is valid
+			var requireExpiryDate = false;
+			if (!Ext.isEmpty(me.lookupReference('listADocumentCombo').getValue())) {
+				requireExpiryDate = me.lookupReference('listADocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+			}
+			var expDate = me.lookupReference('listAExpiryDate').getValue();
+			var expireDate = Ext.util.Format.date(expDate,'Y-m-d');
+			if (requireExpiryDate && expireDate == null) {
+				Helper.showMessage('I9 Data Error','List A Expiry date must not be empty for this List A document!',null,Ext.MessageBox.ERROR);
+				me.lookupReference('listAExpiryDate').focus();
+				return false;
+			} else if (requireExpiryDate
+					&& (expireDate < (me.subYears(new Date(), 1))
+							|| expireDate > (me.addYears(new Date(), 50)))) {
+				Helper.showMessage('I9 Data Error','List A Expiry date must not be < 1 year or > 50 years!',null,Ext.MessageBox.ERROR);
+				me.lookupReference('listAExpiryDate').focus();
+				return false;
+			} else if(Ext.isEmpty(me.lookupReference('listADocumentCombo').getValue())
+					|| Ext.isEmpty(me.lookupReference('listAIssuingAuthority').getValue())
+					|| Ext.isEmpty(me.lookupReference('listADocumentNumber').getValue())) {
+				Helper.showMessage('I9 Data Error','Please be sure List A non-date fields are either ALL blank or have valid, non-blank entries.',null,Ext.MessageBox.ERROR);
+				me.lookupReference('listADocumentCombo').focus();
+				return false;
+			}
+			return true;
+		}
+	},
+	
+	listBIsValid : function() {
+		var me = this;
+		if (me.listBIsEmpty()) {
+			me.lookupReference('listBExpiryDate').setValue('');
+			return true;
+		} else {
+			//Final check if the date is required and if so is valid
+			var requireExpiryDate = false;
+			if (!Ext.isEmpty(me.lookupReference('listBDocumentCombo').getValue())) {
+				requireExpiryDate = me.lookupReference('listBDocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+			}
+			var expDate = me.lookupReference('listBExpiryDate').getValue();
+			var expireDate = Ext.util.Format.date(expDate,'Y-m-d');
+			if (requireExpiryDate && expireDate == null) {
+				Helper.showMessage('I9 Data Error','List B Expiry date must not be empty for this List B document!',null,Ext.MessageBox.ERROR);
+				me.lookupReference('listBExpiryDate').focus();
+				return false;
+			} else if (requireExpiryDate
+					&& (expireDate < (me.subYears(new Date(), 1))
+							|| expireDate > (me.addYears(new Date(), 50)))) {
+				Helper.showMessage('I9 Data Error','List B Expiry date must not be < 1 year or > 50 years!',null,Ext.MessageBox.ERROR);
+				me.lookupReference('listBExpiryDate').focus();
+				return false;
+			} else if(Ext.isEmpty(me.lookupReference('listBDocumentCombo').getValue())
+					|| Ext.isEmpty(me.lookupReference('listBIssuingAuthority').getValue())
+					|| Ext.isEmpty(me.lookupReference('listBDocumentNumber').getValue())) {
+				Helper.showMessage('I9 Data Error','Please be sure List B non-date fields are either ALL blank or have valid, non-blank entries.',null,Ext.MessageBox.ERROR);
+				me.lookupReference('listBDocumentCombo').focus();
+				return false;
+			}
+			return true;
+		}
+	},
+	
+	listCIsValid : function() {
+		var me = this;
+		if (me.listCIsEmpty()) {
+			me.lookupReference('listCExpiryDate').setValue('');
+			return true;
+		} else {
+			//Final check if the date is required and if so is valid
+			var requireExpiryDate = false;
+			if (!Ext.isEmpty(me.lookupReference('listCDocumentCombo').getValue())) {
+				requireExpiryDate = me.lookupReference('listCDocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+			}
+			var expDate = me.lookupReference('listCExpiryDate').getValue();
+			var expireDate = Ext.util.Format.date(expDate,'Y-m-d');
+			if (requireExpiryDate && expireDate == null) {
+				Helper.showMessage('I9 Data Error','List C Expiry date must not be empty for this List C document!',null,Ext.MessageBox.ERROR);
+				me.lookupReference('listCExpiryDate').focus();
+				return false;
+			} else if (requireExpiryDate
+					&& (expireDate < (me.subYears(new Date(), 1))
+							|| expireDate > (me.addYears(new Date(), 50)))) {
+				Helper.showMessage('I9 Data Error','List C Expiry date must not be < 1 year or > 50 years!',null,Ext.MessageBox.ERROR);
+				me.lookupReference('listCExpiryDate').focus();
+				return false;
+			} else if(Ext.isEmpty(me.lookupReference('listCDocumentCombo').getValue())
+					|| Ext.isEmpty(me.lookupReference('listCIssuingAuthority').getValue())
+					|| Ext.isEmpty(me.lookupReference('listCDocumentNumber').getValue())) {
+				Helper.showMessage('I9 Data Error','Please be sure List C non-date fields are either ALL blank or have valid, non-blank entries.',null,Ext.MessageBox.ERROR);
+				me.lookupReference('listCDocumentCombo').focus();
+				return false;
+			}
+			return true;
+		}
+	},
+	
+	isMinor : function() {
+		var me = this;
+		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
+		if (birthDate == null) {
+			return false;
+		}
+		var minor = me.subYears(new Date(), 18);
+		if (Ext.util.Format.date(birthDate,'Y-m-d') > minor) {
+			return true;
+		}
+		return false;
+	},
+	
+	addYears : function(fromDate, years) {
+		var year = parseInt(Ext.util.Format.date(fromDate,'Y'));
+		var month = Ext.util.Format.date(fromDate,'m');
+		var day = Ext.util.Format.date(fromDate,'d');
+		
+		year = year + years;
+		var newDate = year + "-" + month + "-" +day;
+		return Ext.util.Format.date(newDate, 'Y-m-d');
+	},
+	
+	subYears : function(fromDate, years) {
+		var year = parseInt(Ext.util.Format.date(fromDate,'Y'));
+		var month = Ext.util.Format.date(fromDate,'m');
+		var day = Ext.util.Format.date(fromDate,'d');
+		
+		year = year - years;
+		var newDate = year + "-" + month + "-" +day;
+		return Ext.util.Format.date(newDate, 'Y-m-d');
+	},
+	
 	onFilingComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
@@ -1121,6 +1318,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		});
 		
 	},
+	
 	
 	// to display Trust Fund Tab based on birth date age less than 18
 	onBirthDateSelect : function(cmb, record, eOpts) {

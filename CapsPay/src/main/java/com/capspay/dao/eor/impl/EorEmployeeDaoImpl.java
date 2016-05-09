@@ -457,7 +457,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 
     public List<EorEmployeeI9DocumentCombo> getDocumentsList(String listType) {
     	logger.info("EorEmployeeDaoImpl -> getDocumentsList");
-    	return sessionTemplate.selectList("eorEmployeeSqlMap.getDocumentsLIst", listType);
+    	return sessionTemplate.selectList("eorEmployeeSqlMap.getDocumentsList", listType);
  
     }
     

@@ -40,11 +40,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					html : '<br>List A - Documents that Establish Both Identity and Employment Eligibility'
 				},
 				{
-					fieldLabel : 'RV Rule Assignment Id',
-					hidden : true,
-					name : 'minimumCallSetupId'
-				},
-				{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'List A Document',
@@ -55,6 +50,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					anchor : '40%',
 					maxWidth:300,
 					margin : '5 0 0 0',
+					reference : 'listADocumentCombo',
 					listeners : {
 						select : 'onComboASelect'
 					},
@@ -72,6 +68,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth : 300,
+					reference : 'listAIssuingAuthority',
 					name : 'issuingAuthorityA'
 				},
 				{
@@ -80,6 +77,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
+					reference : 'listADocumentNumber',
 					name : 'documentNumberA'
 				},
 				{
@@ -88,6 +86,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
+					reference : 'listAExpiryDate',
 					name : 'expiryDateA'
 				},
 				{
@@ -124,6 +123,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					anchor : '40%',
 					maxWidth:300,
 					margin : '5 0 0 0',
+					reference : 'listBDocumentCombo',
 					listeners : {
 						select : 'onComboBSelect'
 					},
@@ -149,6 +149,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
+					reference : 'listBIssuingAuthority',
 					name : 'issuingAuthorityB'
 				},
 				{
@@ -157,6 +158,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
+					reference : 'listBDocumentNumber',
 					name : 'documentNumberB'
 				},
 				{
@@ -165,6 +167,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
+					reference : 'listBExpiryDate',
 					name : 'expiryDateB'
 				},
 				{
@@ -182,6 +185,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					anchor : '40%',
 					maxWidth:300,
 					margin : '5 0 0 0',
+					reference : 'listCDocumentCombo',
 					listeners : {
 						select : 'onComboCSelect'
 					},
@@ -199,6 +203,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
+					reference : 'listCIssuingAuthority',
 					name : 'issuingAuthorityC'
 				},
 				{
@@ -207,6 +212,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
+					reference : 'listCDocumentNumber',
 					name : 'documentNumberC'
 				},
 				{
@@ -215,6 +221,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					margin : '5 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
+					reference : 'listCExpiryDate',
 					name : 'expiryDateC'
 				},
 				{
