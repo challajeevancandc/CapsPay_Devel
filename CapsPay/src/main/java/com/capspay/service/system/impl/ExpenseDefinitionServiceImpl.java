@@ -30,6 +30,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 	ExpenseDefinitionDao expenseDefinitionDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<ExpenseDefinitionDto> getExpenseDefinitionList() throws Exception {
 		logger.info("ExpenseDefinitionServiceImpl -> getExpenseDefinitionList");
 		try {
@@ -110,6 +111,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() throws Exception {
 		logger.info("ExpenseDefinitionServiceImpl -> getExpenseDefinitionComboList");
 		try {
@@ -121,6 +123,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 	}
 	
 	@Override
+	@Transactional(readOnly = true)
 	public List<TimecardExpenseComboDto> getExpenseDefinitionComboListForTimecard(Integer isOtherExpenseOnly) throws Exception {
 		logger.info("ExpenseDefinitionServiceImpl -> getExpenseDefinitionComboListForTimecard");
 		try {
