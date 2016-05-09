@@ -209,4 +209,8 @@
 			AND pm.amount > 0
 			AND sheet.Invoice_Group_Id = #{invoiceGroupId}
 	</update>
+	
+	<update id="saveOrUpdateMinorTrustFunds" parameterType="java.util.Map">
+		EXEC CapsPay.usp_gtn_insert_minor_trust_fund #{invoiceGroupId}, #{payDate}, #{updateUser};
+	</update>
 </mapper>

@@ -1289,7 +1289,7 @@ public class GtnServiceHelper {
 		return ytd;
 	}
 	
-	private static void addTaxes(GtnGrossData gtnData, String taxType, String geoCode, BigDecimal taxable, BigDecimal calculatedOn, BigDecimal tax, String taxDescription, BigDecimal calcPercent, String calculateBy) {
+	/*private static void addTaxes(GtnGrossData gtnData, String taxType, String geoCode, BigDecimal taxable, BigDecimal calculatedOn, BigDecimal tax, String taxDescription, BigDecimal calcPercent, String calculateBy) {
 		
 		
 		for (GtnCalculatedTaxData gtnCalculatedTaxData : gtnData.getCalculatedTaxList()) {
@@ -1301,7 +1301,7 @@ public class GtnServiceHelper {
 			}
 		}
 		//TODO if 
-	}
+	}*/
 
 	private static BigDecimal findWagesForCountry(String country, GtnGrossData gtnData) {
 		BigDecimal wages = BigDecimal.ZERO;

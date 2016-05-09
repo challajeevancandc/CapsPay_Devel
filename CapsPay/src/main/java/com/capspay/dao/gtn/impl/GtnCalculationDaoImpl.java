@@ -339,6 +339,17 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.update("gtnCalculationSqlMap.deleteEmployeeCheckPayments", invoiceGroupId);
 	}
 	
+	@Override
+	public void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) {
+		logger.info("GtnCalculationDaoImpl -> saveOrUpdateMinorTrustFunds");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("gtnCalculationSqlMap.saveOrUpdateMinorTrustFunds", params);
+		
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}

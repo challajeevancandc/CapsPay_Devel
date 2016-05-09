@@ -90,4 +90,6 @@ public interface GtnCalculationDao {
 	
 	void deleteEmployeeCheckPayments(Long invoiceGroupId);
 	
+	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser);
+	
 }
