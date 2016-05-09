@@ -397,6 +397,15 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		logger.info("GtnServiceImpl -> updatePaySheetNet");
 		gtnCalculationDao.updatePaySheet(paySheetId, netAmount, updateUser);
 	}
+
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
+		logger.info("GtnServiceImpl -> saveOrUpdateMinorTrustFunds");
+		gtnCalculationDao.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
+		
+	}
 	
 	
 }

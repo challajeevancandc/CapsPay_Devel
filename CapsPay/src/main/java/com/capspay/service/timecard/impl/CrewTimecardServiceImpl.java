@@ -593,6 +593,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							timecardDay.setOccupationId(null);
 						} else {
 							timecardDay.setContractUnionScheduleOccupationId(timecardDayDto.getContractUnionScheduleOccupationId());
+							
 							if (timecardDayDto.getOccupationId() == 0) {
 								timecardDay.setOccupationId(null);
 							} else {
@@ -616,8 +617,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 						
 						if (timecardDayDto.getTimecardGrossList() != null) {
 							for (TimecardGrossDto tcgDto : timecardDayDto.getTimecardGrossList()) {
-								
-								
+
 								TimecardGross tcg = new TimecardGross();
 								
 								BeanUtils.copyProperties(tcg, tcgDto);
@@ -643,7 +643,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 								
 								tcg.setTimecardDayId(timecardDayDto.getTimecardDayId());
 								tcg.setTimecardHeaderId(timecardDayDto.getTimecardHeaderId());
-								
+								tcg.setOccupationId(timecardDay.getOccupationId());
 								tcg.setContractId(crewTimecardDto.getContractId());
 								tcg.setUnionId(crewTimecardDto.getUnionId());
 								tcg.setUnionLocalId(crewTimecardDto.getUnionLocalId());
@@ -718,7 +718,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 								} else {
 									tcg.setWorkState(crewTimecardDto.getWorkState());
 								}
-								
+								tcg.setPayTypeId(tcg.getPayTypeId() < 1 ? null : tcg.getPayTypeId());
 								tcg.setBenefitHourlyScaleRate(ZERO);
 								tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
 								

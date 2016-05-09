@@ -35,8 +35,7 @@ public interface GtnService {
 
 	void createPaySheetsByInvoiceGroup(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
 
-	void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String payDate, String status,
-			int isFinalized) throws Exception;
+	void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String payDate, String status, int isFinalized) throws Exception;
 
 	void processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
 
@@ -50,8 +49,7 @@ public interface GtnService {
 
 	GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception;
 
-	GtnBatchInfoDto createInvoiceGroupForConsolidatedBatches(List<Long> batchIdList, String invoiceDate,
-			Integer isOneInvoicePerBatch, Integer updateUser) throws Exception;
+	GtnBatchInfoDto createInvoiceGroupForConsolidatedBatches(List<Long> batchIdList, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception;
 
 	void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception;
 
@@ -62,5 +60,7 @@ public interface GtnService {
 	PostGtnDto runProrateBillingProcess(PostGtnDto postGtnDto) throws Exception;
 
 	void deleteEmployeeCheckPayments(Long invoiceGroupId) throws Exception;
+	
+	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 
 }
