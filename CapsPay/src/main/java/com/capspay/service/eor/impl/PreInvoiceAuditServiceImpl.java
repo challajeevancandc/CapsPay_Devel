@@ -277,11 +277,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setErrorMessage("");
 			
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
-			/*postGtnDto = gtnService.runProrateBillingProcess(postGtnDto);
+			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto);
 			
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {
 				throw new Exception("Proration billing Error: " + postGtnDto.getErrorMessage());
-			}*/
+			}
 			
 			// Run  POST GTN validation
 			postGtnDto = new PostGtnDto();
