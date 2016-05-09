@@ -22,6 +22,7 @@ public class TimeCardTypeServiceImpl implements TimeCardTypeService {
 	TimeCardTypeDao timeCardTypeDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<TimeCardTypeDto> getTimeCardTypeList() throws Exception {
 		logger.info("TimeCardTypeServiceImpl -> getTimeCardTypeList");
 		try {

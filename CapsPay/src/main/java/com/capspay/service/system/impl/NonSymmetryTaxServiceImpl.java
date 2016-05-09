@@ -34,6 +34,7 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 	NonSymmetryTaxDao nonSymmetryTaxDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<NonSymmetryTaxDto> getNonSymmetryTaxList() throws Exception {
 		logger.info("NonSymmetryTaxServiceImpl -> getNonSymmetryTaxList");
 		try {
@@ -42,10 +43,10 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 			e.printStackTrace();
 			throw e;
 		}
-
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Integer nonSymmetryTaxId) throws Exception {
 		logger.info("NonSymmetryTaxServiceImpl -> getNonSymmetryTaxClientListForTax");
 		try {

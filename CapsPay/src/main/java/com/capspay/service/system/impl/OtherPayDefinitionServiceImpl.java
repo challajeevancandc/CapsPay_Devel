@@ -30,6 +30,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 	OtherPayDefinitionDao otherPayDefinitionDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<OtherPayDefinitionDto> getOtherPayDefinitionList() throws Exception {
 		List<OtherPayDefinition> otherPayDefinitionList = otherPayDefinitionDao.getOtherPayDefinitionList();
 		logger.info("OtherPayDefinitionServiceImpl -> getOtherPayDefinitionList");
@@ -59,8 +60,8 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 	}
 
 	@Override
-	public OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(
-			OtherPayDefinitionDto otherPayDefinitionDto) throws Exception {
+	@Transactional(readOnly = true)
+	public OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(OtherPayDefinitionDto otherPayDefinitionDto) throws Exception {
 		try {
 			logger.info("OtherPayDefinitionServiceImpl -> saveOrUpdateOtherPayDefinition");
 
@@ -98,6 +99,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() throws Exception {
 		logger.info("OtherPayDefinitionServiceImpl -> getOtherPayDefinitionComboList");
 		try {
@@ -108,8 +110,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 		}
 	}
 
-	public void setOtherPayDefinitionDao(
-			OtherPayDefinitionDao otherPayDefinitionDao) {
+	public void setOtherPayDefinitionDao(OtherPayDefinitionDao otherPayDefinitionDao) {
 		this.otherPayDefinitionDao = otherPayDefinitionDao;
 	}
 

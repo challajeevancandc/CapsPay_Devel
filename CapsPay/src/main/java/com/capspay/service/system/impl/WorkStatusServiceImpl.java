@@ -35,6 +35,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	WorkStatusDao workStatusDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<WorkStatusDto> getWorkStatusList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusList");
 		try {
@@ -83,6 +84,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByDistinctStatus");
 		List<WorkStatusComboDto> workStatusComboDtoDistinctList = new ArrayList<WorkStatusComboDto>();
@@ -96,6 +98,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<WorkStatusComboDto> getWorkStatusComboListForDayType() throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListForDayType");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
@@ -109,6 +112,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListAddPayCode");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
@@ -157,6 +161,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByStatus");
 		try {
@@ -171,6 +176,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 	
 	@Override
+	@Transactional(readOnly = true)
 	public List<WorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByUnionId");
 		try {

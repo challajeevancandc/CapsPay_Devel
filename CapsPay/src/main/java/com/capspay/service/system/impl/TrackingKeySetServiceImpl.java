@@ -33,6 +33,7 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 	TrackingKeySetDao trackingKeySetDao;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<TrackingKeySetDto> getTrackingKeySetList() throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetList");
 		try {
@@ -101,6 +102,7 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Integer trackingKeySetId) throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getCurrentTrackingKeySetDetailByClientId");
 		try {
@@ -113,6 +115,7 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<TrackingKeySetComboDto> getTrackingKeySetComboList() throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetComboList");
 		List<TrackingKeySetComboDto> trackingKeySetComboList = new ArrayList<TrackingKeySetComboDto>();

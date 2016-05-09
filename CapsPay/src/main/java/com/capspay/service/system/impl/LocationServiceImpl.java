@@ -39,6 +39,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 	SymmetryAddressVerificationService addressVerificationService;
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<LocationDto> getAllLocationDetails() throws Exception {
 		logger.info("LocationServiceImpl -> getAllLocationDetails");
 		try {
@@ -113,6 +114,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public List<LocationComboDto> getLocationComboList(String filterParam) throws Exception {
 		logger.info("LocationServiceImpl -> getLocationComboList");
 		try {
