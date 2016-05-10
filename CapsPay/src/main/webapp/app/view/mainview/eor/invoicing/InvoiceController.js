@@ -216,19 +216,53 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		} 
 	},
 	unFinalizeInvoice : function(me) {
-		var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-        if (selectedRecord.invoiceGroupId != null) {
-               var paramsObject = {
-            		   		 isExecutivePay : selectedRecord.isExecutivePay,
-                             userId : Helper.getLoginUserId(),
-                             procedureReturnCode : 0,
-                             invoiceGroupId : selectedRecord.invoiceGroupId
-               };
-               // update the due date
-               me.sendAjaxRequest(me, 'invoiceController/unFinalizeInvoice', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'),true, '', false);
-        }
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		if (selectedRecord.invoiceGroupId != null) {
+			var paramsObject = {
+				isExecutivePay : selectedRecord.isExecutivePay,
+				userId : Helper.getLoginUserId(),
+				procedureReturnCode : 0,
+				invoiceGroupId : selectedRecord.invoiceGroupId
+			};
+			// update the due date
+//			me.sendAjaxRequestUnFinalize(me,'invoiceController/unFinalizeInvoice',paramsObject,me.lookupReference('invoiceGroupForm'),me.lookupReference('invoiceGroupListGrid'),true, '', false);
+			Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.request({
+				url : 'invoiceController/unFinalizeInvoice',
+				timeout : 360000,
+				method : 'POST',
+				params : paramsObject,
+				success : function(response) {
+					try {
+						var result = Ext.decode(response.responseText);
+						me.onRefreshBtnClick();
+						//preInvoice will Refresh
+						var preInvoiceController = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0].getController();
+						preInvoiceController.onRefreshBtnClick();
+						//timeCard will Refresh
+						var timecardController = Ext.ComponentQuery.query('batch-timecard')[0].getController();
+						timecardController.getTimecardList();
+						Ext.MessageBox.hide();
+						timecardController.setButtonsDisabled();
+					} catch (ex) {
+						// Hide the progress bar upon
+						// success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error',response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
+			});
+		}
 
 	},
+	
 	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message, isHoldBtnClick ){
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
