@@ -1,7 +1,9 @@
-DROP FUNCTION [CapsPay].[fn_mask_tk] 
-GO
+DROP FUNCTION [CapsPay].[fn_mask_tk]
+
+Go
+
 CREATE FUNCTION [CapsPay].[fn_mask_tk] (@P_Tk   VARCHAR(25),
-                                       @P_Mask VARCHAR(25))
+                                        @P_Mask VARCHAR(25))
 Returns VARCHAR(55)
 AS
   BEGIN
@@ -14,7 +16,6 @@ AS
       SET @Returnstr = CASE
                          WHEN CHARINDEX('$', @Mask) > 0 THEN
                            REPLACE(@Mask, '$', @Tk)
-                         -- WHEN CHARINDEX('#',@mask) > 0 THEN INSERT(@mask,CHARINDEX('#',@mask),1,SUBSTR(@tk,CHARINDEX('#',@mask),1))
                          ELSE
                            @Tk
                        END;
@@ -22,7 +23,6 @@ AS
       SET @Returnstr = CASE
                          WHEN CHARINDEX('$', @Mask) > 0 THEN
                            REPLACE(@Mask, '$', @Tk)
-                         --WHEN CHARINDEX('#',@mask) > 0 THEN INSERT(@mask,CHARINDEX('#',@mask),1,SUBSTR(@tk,CHARINDEX('#',@mask),1))
                          ELSE
                            @Mask
                        END;
@@ -30,7 +30,6 @@ AS
       SET @Returnstr = CASE
                          WHEN CHARINDEX('$', @Mask) > 0 THEN
                            REPLACE(@Mask, '$', @Tk)
-                         -- WHEN CHARINDEX('#',@mask) > 0 THEN INSERT(@mask,CHARINDEX('#',@mask),1,SUBSTR(@tk,CHARINDEX('#',@mask),1))
                          ELSE
                            @Mask
                        END;
@@ -38,7 +37,6 @@ AS
       SET @Returnstr = CASE
                          WHEN CHARINDEX('$', @Mask) > 0 THEN
                            REPLACE(@Mask, '$', @Tk)
-                         -- WHEN CHARINDEX('#',@mask) > 0 THEN INSERT(@mask,CHARINDEX('#',@mask),1,SUBSTR(@tk,CHARINDEX('#',@mask),1))
                          ELSE
                            @Mask
                        END;
@@ -46,7 +44,6 @@ AS
       SET @Returnstr = CASE
                          WHEN CHARINDEX('$', @Mask) > 0 THEN
                            REPLACE(@Mask, '$', @Tk)
-                         --WHEN CHARINDEX('#',@mask) > 0 THEN INSERT(@mask,CHARINDEX('#',@mask),1,SUBSTR(@tk,CHARINDEX('#',@mask),1))
                          ELSE
                            @Mask
                        END;
