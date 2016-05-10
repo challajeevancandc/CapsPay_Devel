@@ -197,14 +197,14 @@
   	
   	<update id="reviewBatch" parameterType = "java.util.Map">
   	
-			UPDATE  pa_batch
-			SET     batch_status = 'InReview',
-			        is_reviewed = 1,
-			        is_rxd_from_client = 0,
-			        updated_on = GETDATE(),
-			        updated_by = #{updateUser},
-			WHERE   batch_id = #{batchId}
-			        AND batch_status NOT IN ( 'Invoiced' );
+		UPDATE  CapsPay.Pa_Batch
+		SET     batch_status = 'InReview',
+		        is_reviewed = 1,
+		        is_rxd_from_client = 0,
+		        updated_on = GETDATE(),
+		        updated_by = #{updateUser}
+		WHERE   batch_id = #{batchId}
+		        AND batch_status NOT IN ( 'Invoiced' );
 			        
      </update>
      <update id="submitBatch" parameterType = "java.util.Map">
