@@ -1,38 +1,40 @@
 DROP PROCEDURE [CapsPay].[rp_stt_fringes]
-GO
+
+Go
+
 CREATE PROCEDURE [CapsPay].[rp_stt_fringes] @P_Eor_Id                   TINYINT,
-                                               @P_Invoice_Group_Id_From    INT,
-                                               @P_Invoice_Group_Id_To      INT,
-                                               @P_Invoice_Id_From          INT,
-                                               @P_Invoice_Id_To            INT,
-                                               @P_Invoice_Number_From      BIGINT,
-                                               @P_Invoice_Number_To        BIGINT,
-                                               @P_Batch_Id_From            INT,
-                                               @P_Batch_Id_To              INT,
-                                               @P_Office_Id_From           INT,
-                                               @P_Office_Id_To             INT,
-                                               @P_Process_Center_Name_From VARCHAR(45),
-                                               @P_Process_Center_Name_To   VARCHAR(45),
-                                               @P_Client_Id_From           INT,
-                                               @P_Client_Id_To             INT,
-                                               @P_Client_Name_From         VARCHAR(100),
-                                               @P_Client_Name_To           VARCHAR(100),
-                                               @P_Project_Id_From          INT,
-                                               @P_Project_Id_To            INT,
-                                               @P_Proj_Name_From           VARCHAR(45),
-                                               @P_Proj_Name_To             VARCHAR(45),
-                                               @P_Union_Local_Id_From      INT,
-                                               @P_Union_Local_Id_To        INT,
-                                               @P_Union_Id_From            VARCHAR(20),
-                                               @P_Union_Id_To              VARCHAR(20),
-                                               @P_Contract_Id_From         INT,
-                                               @P_Contract_Id_To           INT,
-                                               @P_Contract_Name_From       VARCHAR(128),
-                                               @P_Contract_Name_To         VARCHAR(128),
-                                               @P_Invoice_Date_From        DATE,
-                                               @P_Invoice_Date_To          DATE,
-                                               @P_Check_Date_From          DATE,
-                                               @P_Check_Date_To            DATE
+                                            @P_Invoice_Group_Id_From    INT,
+                                            @P_Invoice_Group_Id_To      INT,
+                                            @P_Invoice_Id_From          INT,
+                                            @P_Invoice_Id_To            INT,
+                                            @P_Invoice_Number_From      BIGINT,
+                                            @P_Invoice_Number_To        BIGINT,
+                                            @P_Batch_Id_From            INT,
+                                            @P_Batch_Id_To              INT,
+                                            @P_Office_Id_From           INT,
+                                            @P_Office_Id_To             INT,
+                                            @P_Process_Center_Name_From VARCHAR(45),
+                                            @P_Process_Center_Name_To   VARCHAR(45),
+                                            @P_Client_Id_From           INT,
+                                            @P_Client_Id_To             INT,
+                                            @P_Client_Name_From         VARCHAR(100),
+                                            @P_Client_Name_To           VARCHAR(100),
+                                            @P_Project_Id_From          INT,
+                                            @P_Project_Id_To            INT,
+                                            @P_Proj_Name_From           VARCHAR(45),
+                                            @P_Proj_Name_To             VARCHAR(45),
+                                            @P_Union_Local_Id_From      INT,
+                                            @P_Union_Local_Id_To        INT,
+                                            @P_Union_Id_From            VARCHAR(20),
+                                            @P_Union_Id_To              VARCHAR(20),
+                                            @P_Contract_Id_From         INT,
+                                            @P_Contract_Id_To           INT,
+                                            @P_Contract_Name_From       VARCHAR(128),
+                                            @P_Contract_Name_To         VARCHAR(128),
+                                            @P_Invoice_Date_From        DATE,
+                                            @P_Invoice_Date_To          DATE,
+                                            @P_Check_Date_From          DATE,
+                                            @P_Check_Date_To            DATE
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -323,14 +325,19 @@ AS
                  Fr_Fringe_Line.pay_type_code,
                  Tc_Fringe.fringe_effective_date,
                  COALESCE(Cl_Project.cost_group_id, Cl_Client.cost_group_id) idcost_group
-      FROM       Capspay.Pa_Batch
-      INNER JOIN Capspay.Cl_Project ON Pa_Batch.project_id = Cl_Project.project_id
-                                       AND Pa_Batch.is_deleted = 0
-      INNER JOIN Capspay.Cl_Client ON Cl_Project.client_id = Cl_Client.client_id
+      FROM       Capspay.Pr_Invoice_Group
       INNER JOIN Capspay.Pr_Invoice ON Pa_Batch.invoice_id = Pr_Invoice.invoice_id
                                        AND Pr_Invoice.is_deleted = 0
-      INNER JOIN Capspay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
-                                             AND Pr_Invoice_Group.is_deleted = 0
+      INNER JOIN Capspay.Pa_Batch ON Pa_Batch.invoice_id = Pr_Invoice.invoice_id
+                                     AND Pa_Batch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Project ON Pa_Batch.project_id = Cl_Project.project_id
+                                       AND Cl_Project.is_deleted = 0
+      INNER JOIN Capspay.Cl_Client ON Cl_Project.client_id = Cl_Client.client_id
+                                      AND Cl_Client.is_deleted = 0
+      --INNER JOIN Capspay.Pr_Invoice ON Pa_Batch.invoice_id = Pr_Invoice.invoice_id
+      --                                 AND Pr_Invoice.is_deleted = 0
+      --INNER JOIN Capspay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
+      --                                       AND Pr_Invoice_Group.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header ON Pa_Batch.batch_id = Tc_Timecard_Header.batch_id
                                                AND Tc_Timecard_Header.is_deleted = 0
       INNER JOIN Capspay.Ps_Pay_Sheet ON Tc_Timecard_Header.pay_sheet_id = Ps_Pay_Sheet.pay_sheet_id
@@ -352,7 +359,7 @@ AS
       LEFT JOIN  Capspay.Eo_Eor_Employee_Master ON Eo_Eor_Employee_Master.eor_employee_master_id = Eo_Eor_Employee.eor_employee_master_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp ON Ps_Pay_Sheet.eor_loan_out_corp_id = Eo_Eor_Loan_Out_Corp.eor_loan_out_corp_id
       LEFT JOIN  Capspay.Em_Project_Employee ON Ps_Pay_Sheet.project_employee_id = Em_Project_Employee.project_employee_id
-      LEFT JOIN  Capspay.Em_Employee ON Em_Employee.Employee_Id = Em_Project_Employee.Employee_Id
+      LEFT JOIN  Capspay.Em_Employee ON Em_Employee.employee_id = Em_Project_Employee.employee_id
       WHERE      (Aa_Eor.eor_id = @P_Eor_Id)
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (Pr_Invoice_Group.invoice_group_id >= @P_Invoice_Group_Id_From

@@ -728,7 +728,7 @@ AS
       ;
       */
       CREATE TABLE #stt_earnings
-        (
+        (  idtable INT IDENTITY PRIMARY KEY,
            idpay_card_gross             BIGINT,
            idpay_card                   BIGINT,
            is_negative_adjustment       SMALLINT,
@@ -833,14 +833,7 @@ AS
            invoice_group_finalized_date DATETIME
         )
 
-      CREATE INDEX Ix_stt_earnings_idpay_card
-        ON #stt_earnings (idpay_card)
 
-      CREATE INDEX Ix_stt_earnings_idpay_sheet
-        ON #stt_earnings(idpay_sheet)
-
-      CREATE INDEX Ix_stt_earnings_idx1
-        ON #stt_earnings(ideor, idcost_group)
 
       EXECUTE [CapsPay].[rp_stt_earnings]
         @P_Eor_Id,
@@ -880,6 +873,15 @@ AS
         @P_Work_Date_To,
         @P_Work_State_From,
         @P_Work_State_From
+
+      CREATE INDEX Ix_stt_earnings_idpay_card
+        ON #stt_earnings (idpay_card)
+
+      CREATE INDEX Ix_stt_earnings_idpay_sheet
+        ON #stt_earnings(idpay_sheet)
+
+      CREATE INDEX Ix_stt_earnings_idx1
+        ON #stt_earnings(ideor, idcost_group)
 
       EXEC [CapsPay].[rp_stt_billings]
         @P_Eor_Id,
