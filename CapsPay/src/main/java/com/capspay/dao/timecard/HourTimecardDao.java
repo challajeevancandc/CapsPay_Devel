@@ -57,7 +57,7 @@ public interface HourTimecardDao {
 	
 	public void deleteTimecardGross(Long timecardHeaderId, Integer userId);
 	
-	public void updatePayCodes(Long timecardHeaderId);
+	public void updatePayCodes(Long timecardHeaderId, Long batchId);
 
 	public void refreshTimecardHeader(TimecardHeader timecardHeader);
 
