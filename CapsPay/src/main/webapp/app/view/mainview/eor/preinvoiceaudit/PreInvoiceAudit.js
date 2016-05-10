@@ -425,42 +425,42 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												text : 'Update Due Date',
 												iconCls : 'save-icon',
 												reference : 'btnUpdateDueDate',
-												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+//												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onUpdateDueDateBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Un-Consolidate',
 												reference : 'btnUnConsolidate',
-												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+//												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onUnConsolidateBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Re-Run Invoicing',
 												reference : 'btnReRunInvoicing',
-												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+//												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onReRunInvoiceBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Regenerate Reports',
 												reference : 'btnRegenerateReports',
-												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+//												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onRegenerateReportBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Display Reports',
 												reference : 'btnDisplayReports',
-												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+//												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onDisplayReportBtnClick'
 											},
 											{
 												xtype : 'button',
 												text : 'Finalize',
 												reference : 'btnFinalize',
-												hidden : Permission.isUserAuthorized("PreInvAudit", null),
+//												hidden : Permission.isUserAuthorized("PreInvAudit", null),
 												handler : 'onFinalizeBtnClick'
 											},
 											{

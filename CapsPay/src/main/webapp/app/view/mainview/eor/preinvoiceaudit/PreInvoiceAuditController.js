@@ -183,10 +183,26 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				success : function(response) {
 					try {
 						var result = Ext.decode(response.responseText);
-						me.onRefreshBtnClick();
-						var timecardController = Ext.ComponentQuery.query('batch-timecard')[0].getController();
-						timecardController.getTimecardList();
-						timecardController.setButtonsDisabled();
+						var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data.invoiceGroupId;
+						var msg = "Invoice Group " + invoiceGroupId +" has been unconsolidated";
+						Ext.Msg.show({
+							title : 'Info',
+							msg : msg,
+							buttons : Ext.Msg.OK,
+							icon : null,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									me.onRefreshBtnClick();
+									var timecardController = Ext.ComponentQuery.query('batch-timecard')[0].getController();
+									timecardController.getTimecardList();
+									Ext.MessageBox.hide();
+									timecardController.setButtonsDisabled();
+								} else {
+									return;
+								}
+							}
+						});
+						
 					} catch (ex) {
 						//Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
@@ -520,6 +536,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				try {
 					var result = Ext.decode(response.responseText);
 					me.onRefreshBtnClick();
+					var timecardController = Ext.ComponentQuery.query('batch-timecard')[0].getController();
+					timecardController.getTimecardList();
+					Ext.MessageBox.hide();
+					timecardController.setButtonsDisabled();
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
