@@ -52,31 +52,31 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	
     onClientEmpBtnClick : function(btn){
     	var me = this;
-    	var txtLastName = me.lookupReference('txtLastName').getValue();
+    	var txtLastName = me.lookupReference('txtLastName');
     	var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
     	// get tabPanel object
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-    	if (txtLastName) {
+    	if (txtLastName.getValue()) {
 			// get the tabitem and remove it from tabpanel after eor change
 			var clientEmployeeTab = Ext.ComponentQuery.query('client-clientemployee',tabPanel)[0];
 			if (clientEmployeeTab != undefined) {
 				tabPanel.remove(clientEmployeeTab);
 			}
     		//Write code here for Client Emp
-        	Helper.showScreen("Client Employees","Client Employees", "table-icon",'client-clientemployee',me, txtLastName);
-        	var employeeInquiryView = Ext.ComponentQuery.query('project-projectemployee')[0];
+        	Helper.showScreen("Client Employees","Client Employees", "table-icon",'client-clientemployee',me, txtLastName.getValue());
+        	var clientEmployeeView = Ext.ComponentQuery.query('client-clientemployee')[0];
         	
-			var employeeInquiryViewController = employeeInquiryView.getController();
-			employeeInquiryViewController.lookupReference('txtLastName').setValue(txtLastName);
-			var clientEmployeeListStore = employeeInquiryViewController.getStore('clientEmployeeList');
+			var clientEmployeeViewController = clientEmployeeView.getController();
+			var clientEmployeeListStore = clientEmployeeViewController.getStore('clientEmployeeList');
+			
 			// load cost group combo based on eor selection header combo
-/*			if (clientCmb.getValue()) {
+			if (clientCmb.getValue()) {
 				clientEmployeeListStore.getProxy().setExtraParams({
 					'clientId' : clientCmb.getValue(),
-					'lastName' : txtLastName
+					'lastName' : txtLastName.getValue()
 				});
-				employeeInquiryViewController.clientEmployeeListStore.load();
-			}*/
+				clientEmployeeListStore.load();
+			}
 			
     	}
 	},
@@ -917,7 +917,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var me = this;
 		if (Helper.getCurrentProjectData() != null) {
 			me.lookupReference('hireLocationNameCmb').setValue(Helper.getCurrentProjectData().hireLocationId);
-			me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
+			//me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
 			me.lookupReference('cbAllowPayBelowScale').setValue(Helper.getCurrentProjectData().isAllowPayBelowScale);
 		}
 		if (Helper.isVenueClient()) {
@@ -1247,6 +1247,38 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		/*me.lookupReference('occupationListGrid').getStore().removeAll();*/
 	},
 	
+	reloadGrid : function(currentGrid, currentForm) { //onRefreshBtnClick
+		var me = this;
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
+		//disbale refresh button
+		if(refreshBtn != undefined) {
+			refreshBtn.disable();
+		}
+		currentForm.reset();
+		//Disabling the buttons like delete and duplicate when list reload
+		me.disableButtonsOnListReload(currentForm);
+		// clearing the store of grid
+		currentGrid.getStore().removeAll();
+		// To remove the all filters from grid columns
+		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
+			currentGrid.getStore().clearFilter();
+			//enable refresh button
+			currentGrid.getStore().load(function() {
+				if(refreshBtn != undefined) {
+					refreshBtn.enable();
+				}
+			});
+		} else {
+			currentGrid.getStore().clearFilter();
+			currentGrid.getStore().load(function() {
+				if(refreshBtn != undefined) {
+					refreshBtn.enable();
+				}
+			});
+		}
+		
+	},
+	
 	onSaveBtnClick : function() {
 		var me = this;
 		me.currentForm = me.lookupReference('projectEmployeeForm');
@@ -1340,12 +1372,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk1Label').show();
 				me.lookupReference('tk1Default').show();
 				me.lookupReference('distantTk1Default').show();
-				me.lookupReference('tk1DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk1DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk1DefaultColumn').setText(trackingKeyRecord.tk1Name);
-					me.lookupReference('distantTk1DefaultColumn').show();
 				}
 				
 			} else {
@@ -1362,12 +1392,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk2Label').show();
 				me.lookupReference('tk2Default').show();
 				me.lookupReference('distantTk2Default').show();
-				me.lookupReference('tk2DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk2DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk2DefaultColumn').setText(trackingKeyRecord.tk2Name);
-					me.lookupReference('distantTk2DefaultColumn').show();
 				}
 				
 			} else {
@@ -1384,12 +1412,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk3Label').show();
 				me.lookupReference('tk3Default').show();
 				me.lookupReference('distantTk3Default').show();
-				me.lookupReference('tk3DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk3DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk3DefaultColumn').setText(trackingKeyRecord.tk3Name);
-					me.lookupReference('distantTk3DefaultColumn').show();
 				}
 				
 			} else {
@@ -1406,12 +1432,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk4Label').show();
 				me.lookupReference('tk4Default').show();
 				me.lookupReference('distantTk4Default').show();
-				me.lookupReference('tk4DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk4DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk4DefaultColumn').setText(trackingKeyRecord.tk4Name);
-					me.lookupReference('distantTk4DefaultColumn').show();
 				}
 				
 			} else {
@@ -1428,12 +1452,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk5Label').show();
 				me.lookupReference('tk5Default').show();
 				me.lookupReference('distantTk5Default').show();
-				me.lookupReference('tk5DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk5DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk5DefaultColumn').setText(trackingKeyRecord.tk5Name);
-					me.lookupReference('distantTk5DefaultColumn').show();
 				}
 				
 			} else {
@@ -1450,12 +1472,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk6Label').show();
 				me.lookupReference('tk6Default').show();
 				me.lookupReference('distantTk6Default').show();
-				me.lookupReference('tk6DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk6DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk6DefaultColumn').setText(trackingKeyRecord.tk6Name);
-					me.lookupReference('distantTk6DefaultColumn').show();
 				}
 				
 			} else {
@@ -1472,12 +1492,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk7Label').show();
 				me.lookupReference('tk7Default').show();
 				me.lookupReference('distantTk7Default').show();
-				me.lookupReference('tk7DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk7DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk7DefaultColumn').setText(trackingKeyRecord.tk7Name);
-					me.lookupReference('distantTk7DefaultColumn').show();
 				}
 				
 			} else {
@@ -1494,12 +1512,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk8Label').show();
 				me.lookupReference('tk8Default').show();
 				me.lookupReference('distantTk8Default').show();
-				me.lookupReference('tk8DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk8DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk8DefaultColumn').setText(trackingKeyRecord.tk8Name);
-					me.lookupReference('distantTk8DefaultColumn').show();
 				}
 				
 			} else {
@@ -1516,12 +1532,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk9Label').show();
 				me.lookupReference('tk9Default').show();
 				me.lookupReference('distantTk9Default').show();
-				me.lookupReference('tk9DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk9DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk9DefaultColumn').setText(trackingKeyRecord.tk9Name);
-					me.lookupReference('distantTk9DefaultColumn').show();
 				}
 				
 			} else {
@@ -1538,12 +1552,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('tk10Label').show();
 				me.lookupReference('tk10Default').show();
 				me.lookupReference('distantTk10Default').show();
-				me.lookupReference('tk10DefaultColumn').show();
 				if ("VENUE"== Helper.getCurrentClientData().clientType.toUpperCase()) {
 					me.lookupReference('distantTk10DefaultColumn').hide();
 				} else {
 					me.lookupReference('distantTk10DefaultColumn').setText(trackingKeyRecord.tk10Name);
-					me.lookupReference('distantTk10DefaultColumn').show();
 				}
 				
 			} else {

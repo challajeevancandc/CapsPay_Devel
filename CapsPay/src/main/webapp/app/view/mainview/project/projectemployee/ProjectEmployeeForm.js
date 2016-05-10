@@ -212,7 +212,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 											change : 'onHireLocationSelect'
 										}*/
 									},
-									{
+									/*{
 										xtype : 'combo',
 										selectOnFocus : true,
 										allowBlank : false,
@@ -229,7 +229,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										},
 										reference : 'amDepartmentCmb',
 										name : 'departmentId'
-									},
+									},*/
 									{
 										xtype : 'customtextfield',
 										fieldLabel : 'Card Number',

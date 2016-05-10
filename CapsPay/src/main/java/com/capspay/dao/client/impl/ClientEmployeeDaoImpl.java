@@ -49,6 +49,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
+		params.put("lastName", lastName);
 		params.put("startIndex", startIndex);
 		params.put("orderCols", sortColumn+ApplicationConstants.EMPTY_SPACE+sortOrder);
 		params.put("filterParam", filterParam);
