@@ -92,6 +92,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					xtype : 'datefield',
 					fieldLabel : 'Expiration Date',
 					margin : '5 0 0 0',
+					format : Helper.getDefaultDateFormat(),
 					anchor : '40%',
 					maxWidth:300,
 					reference : 'listAExpiryDate',
@@ -174,6 +175,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					fieldLabel : 'Expiration Date',
 					margin : '5 0 0 0',
 					anchor : '40%',
+					format : Helper.getDefaultDateFormat(),
 					maxWidth:300,
 					reference : 'listBExpiryDate',
 					name : 'expiryDateB'
@@ -228,6 +230,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					fieldLabel : 'Expiration Date',
 					margin : '5 0 0 0',
 					anchor : '40%',
+					format : Helper.getDefaultDateFormat(),
 					maxWidth:300,
 					reference : 'listCExpiryDate',
 					name : 'expiryDateC'
