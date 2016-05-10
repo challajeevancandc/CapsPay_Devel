@@ -36,20 +36,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
 	onEorEmployeeRefreshBtnClick : function(btn) {
 		var isChecked = false;
 		if (this.lookupReference('cbFirstName').getValue()) {
-			isChecked = this.isValidValue('tfFirstName',
-					"First Name", btn);
+			isChecked = this.isValidValue('tfFirstName',"First Name", btn);
 		}
 		if (this.lookupReference('cbLastName').getValue()) {
-			isChecked = this.isValidValue('tfLastName',
-					"Last Name", btn);
+			isChecked = this.isValidValue('tfLastName', "Last Name", btn);
 		}
 		if (this.lookupReference('cbSsn').getValue()) {
 			isChecked = this.isValidValue('tfSsn', "SSN", btn);
 		}
 		if (isChecked) {
 			this.lookupReference('eorEmployeeDetail').reset();
-			this.getStore('possibleEorEmployeeMatchList')
-					.load();
+			this.getStore('possibleEorEmployeeMatchList').load();
 		} else if (isChecked == undefined) {
 			return;
 		} else {
@@ -58,8 +55,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
 	},
 	isValidValue : function(referenceName, fieldName, btn) {
 		var isChecked = false;
-		if (this.lookupReference(referenceName).getValue()
-				.trim() != '') {
+		if (this.lookupReference(referenceName).getValue().trim() != '') {
 			isChecked = true;
 			return isChecked;
 		} else {
@@ -71,18 +67,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
 	onEorEmployeeMatchBtnClick : function(btn) {
 		alert('onEorEmployeeMatchBtnClick');
 	},
-	onEmployeeWithNoEorEmployeeSelection : function(view,
-			selectedRecord, item, index, event) {
+	onEmployeeWithNoEorEmployeeSelection : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
-			this.getStore('possibleEorEmployeeMatchList')
-					.load();
+			this.getStore('possibleEorEmployeeMatchList').load();
 		}
 	},
-	onPossibleEorEmployeeSelection : function(view,
-			selectedRecord, item, index, event) {
+	onPossibleEorEmployeeSelection : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
-			this.lookupReference('eorEmployeeDetail')
-					.loadRecord(selectedRecord);
+			this.lookupReference('eorEmployeeDetail').loadRecord(selectedRecord);
 		}
 	}
 	/*End of Eor Employee Match Section*/

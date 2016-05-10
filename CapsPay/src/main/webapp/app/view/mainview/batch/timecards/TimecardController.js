@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	alias : 'controller.batch-timecard-viewctrl',
 	requires : [
 			'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin',
-			'CapsPay.view.mainview.batch.timecards.NoteWin',
+			'CapsPay.view.common.note.NoteWindow',
 			'CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
 			'CapsPay.view.mainview.batch.timecards.ChangeLocationWin'],
 			processStatus : null,
@@ -413,6 +413,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						batchId : batchId,
 						updateUser : Helper.getLoginUserId()
 				};
+				me.lookupReference('bottomToolbar').setDisabled(true);
 				me.preInvoiceAjaxRequest(paramsObject, "preInvoiceAuditController/performPreInvoice");
 //								Helper.preInvoiceAjaxRequest(me, 'preInvoiceAuditController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
 				
@@ -434,6 +435,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
+					me.lookupReference('bottomToolbar').setDisabled(false);
 					var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
 					if (preInvoiceView != undefined) {
 						var preInvoiceViewController = preInvoiceView.getController();
@@ -474,6 +476,55 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		});
 	},
 	
+	enableOrDisableAllButtons : function(isFlag) {
+		var me = this;
+		if (isFlag) {
+			me.lookupReference('newTimecardBtn').setDisabled(isFlag);
+			me.lookupReference('newHourcardBtn').setDisabled(isFlag);
+			me.lookupReference('editTimecardBtn').setDisabled(isFlag);
+			me.lookupReference('deleteTimecardBtn').setDisabled(isFlag);
+			me.lookupReference('notesBtn').setDisabled(isFlag);
+			me.lookupReference('refreshBtn').setDisabled(isFlag);
+			me.lookupReference('moveCardsBtn').setDisabled(isFlag);
+			me.lookupReference('changeLocationBtn').setDisabled(isFlag);
+			me.lookupReference('bottomToolbar').setDisabled(isFlag);
+			/*me.lookupReference('tbClearBtn').setDisabled(isFlag);
+			me.lookupReference('tbSaveBtn').setDisabled(isFlag);
+			me.lookupReference('tbMatchBtn').setDisabled(isFlag);
+			me.lookupReference('tbComputeBatchBtn').setDisabled(isFlag);
+			me.lookupReference('tbComputeAllBtn').hide();
+			me.lookupReference('tbRejectBatchBtn').setDisabled(isFlag);
+			me.lookupReference('tbCalcBillingBtn').setDisabled(isFlag);
+			me.lookupReference('tbTCReportBtn').setDisabled(isFlag);
+			me.lookupReference('tbApproveBatchBtn').setDisabled(isFlag);
+			me.lookupReference('tbReceivedByCapsBtn').setDisabled(isFlag);
+			me.lookupReference('tbReOpenBatchBtn').setDisabled(isFlag);
+			me.lookupReference('reviewBatchBtn').setDisabled(isFlag);*/
+		} else {
+			me.lookupReference('newTimecardBtn').setDisabled(isFlag);
+			me.lookupReference('newHourcardBtn').setDisabled(isFlag);
+			me.lookupReference('editTimecardBtn').setDisabled(isFlag);
+			me.lookupReference('deleteTimecardBtn').setDisabled(isFlag);
+			me.lookupReference('notesBtn').setDisabled(isFlag);
+			me.lookupReference('refreshBtn').setDisabled(isFlag);
+			me.lookupReference('moveCardsBtn').setDisabled(isFlag);
+			me.lookupReference('changeLocationBtn').setDisabled(isFlag);
+			me.lookupReference('bottomToolbar').setDisabled(isFlag);
+			/*me.lookupReference('tbClearBtn').setDisabled(isFlag);
+			me.lookupReference('tbSaveBtn').setDisabled(isFlag);
+			me.lookupReference('tbMatchBtn').setDisabled(isFlag);
+			me.lookupReference('tbComputeBatchBtn').setDisabled(isFlag);
+			me.lookupReference('tbComputeAllBtn').hide();
+			me.lookupReference('tbRejectBatchBtn').setDisabled(isFlag);
+			me.lookupReference('tbCalcBillingBtn').setDisabled(isFlag);
+			me.lookupReference('tbTCReportBtn').setDisabled(isFlag);
+			me.lookupReference('tbApproveBatchBtn').setDisabled(isFlag);
+			me.lookupReference('tbReceivedByCapsBtn').setDisabled(isFlag);
+			me.lookupReference('tbReOpenBatchBtn').setDisabled(isFlag);
+			me.lookupReference('reviewBatchBtn').setDisabled(isFlag);*/
+		}
+	},
+	
 	onApproveBatchBtnClick : function(btn) {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
@@ -486,6 +537,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if(timecardscount > 0) {
 						Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
 					} else {
+						me.enableOrDisableAllButtons(true);
 						me.batchStatusUpdate(process);
 					}
 				} else {
@@ -507,6 +559,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							icon : Ext.Msg.QUESTION,
 							fn :  function(btn) {
 								if (btn === 'yes') {
+									me.enableOrDisableAllButtons(true);
 									me.batchStatusUpdate(process);
 								} else {
 									return;
@@ -556,6 +609,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					icon : Ext.Msg.QUESTION,
 					fn :  function(btn) {
 						if (btn === 'yes') {
+							me.enableOrDisableAllButtons(true);
 							me.batchStatusUpdate(process);
 						} else {
 							return;
@@ -583,6 +637,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							} else {
 								process = "reopenApp";
 							}
+							me.enableOrDisableAllButtons(true);
 							me.batchStatusUpdate(process);
 						} else {
 							return;
@@ -617,6 +672,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
+					me.enableOrDisableAllButtons(false);
 					me.updateBatchHeader();
 					me.getTimecardList();
 					me.setButtonsDisabled();
@@ -638,6 +694,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	
 	updateBatchHeader : function() {
 		var me = this;
+		var batchNumber = null;
+		batchNumber = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		localStorage.setItem('batchId', batchNumber);
 		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		headerController.getBatchComboList(projectId);
@@ -669,6 +728,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (me.checkStatusToReopen()) {
 				Ext.Msg.prompt('Reject batch back to client?', 'Please enter a reason that will be saved as notes and emailed to the client:', function(btn, text){
 				    if (btn == 'ok'){
+				    	me.enableOrDisableAllButtons(true);
 				    	me.batchStatusUpdate('reject');
 				    }
 				},this, true);
@@ -1156,9 +1216,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		// write code for notes
 		var me  = this;
 		if(me.checkBatchSelectedOrNot()) {
-			Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
+			var me = this ;
+			var timeCardNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
+			var timeCardNoteController = timeCardNoteWindow.getController();
+			var parentKey = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].getData().timecardHeaderId;
+			var parentTable = 'TCH';
+			timeCardNoteController.lookupReference('txtParentKey').setValue(parentKey);
+			timeCardNoteController.lookupReference('txtParentTable').setValue(parentTable);
+			timeCardNoteController.lookupReference('isShowOnInvoiceColumn').hide();
+			timeCardNoteController.lookupReference('isShowOnInvoiceCb').hide();
+			var noteStore = timeCardNoteController.getStore('noteWindowList');
+			noteStore.getProxy().setExtraParams({
+				'parentKey' : parentKey,
+				'parentTable' : parentTable
+			});
+			noteStore.load();
+	    	// pass parent controller to pop up window
+			timeCardNoteController.parentViewController = me;
 		}
 	},
+	
 	onMoveCardsBtnClick : function(btn) {
 		// write code for move cards
 		var me = this;

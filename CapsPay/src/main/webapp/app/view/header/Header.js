@@ -179,8 +179,8 @@ Ext.define('CapsPay.view.header.Header',{
 															minWidth : 300
 														},
 														listeners : {
-															select : 'onProjectSelect',
-															specialkey : 'onProjectEnter'
+															select : 'onProjectSelect'/*,
+															specialkey : 'onProjectEnter'*/
 														}
 													},
 													{
