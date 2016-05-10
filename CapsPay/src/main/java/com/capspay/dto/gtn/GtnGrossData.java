@@ -299,6 +299,10 @@ public class GtnGrossData implements Serializable {
 	private Map<Integer, List<GtnDeductionDto>> deductionList =  new HashMap<Integer, List<GtnDeductionDto>>();
 	private List<String> stateUnregisteredCorps = new ArrayList<>();
 	
+	private int hasHeadTaxes = 0;
+	
+	private int hasPopTaxes = 0;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -1980,5 +1984,21 @@ public class GtnGrossData implements Serializable {
 
 	public void setStateUnregisteredCorps(List<String> stateUnregisteredCorps) {
 		this.stateUnregisteredCorps = stateUnregisteredCorps;
+	}
+
+	public int getHasHeadTaxes() {
+		return hasHeadTaxes;
+	}
+
+	public void setHasHeadTaxes(int hasHeadTaxes) {
+		this.hasHeadTaxes = hasHeadTaxes;
+	}
+
+	public int getHasPopTaxes() {
+		return hasPopTaxes;
+	}
+
+	public void setHasPopTaxes(int hasPopTaxes) {
+		this.hasPopTaxes = hasPopTaxes;
 	}
 }

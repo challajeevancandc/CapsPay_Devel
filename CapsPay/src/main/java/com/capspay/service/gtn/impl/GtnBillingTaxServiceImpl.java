@@ -312,6 +312,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							// START STE Process
 							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
 							
+							// Calculate non symmetry taxes
+							calculateNonSymmetryTaxes(gtnData);
+							
 							// Insert into Tc_Timecard_Billing_Tax
 							gtnCalculationService.saveBillingTax(gtnData);
 //							gtnData = null;
