@@ -13,6 +13,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,6 +104,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
 		}
 		
+		// Finally add resident location to handle resident working in other states
+		ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
+				
 		ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
 		System.out.println("Number in tax list: " + l.size());
 		
@@ -114,8 +118,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			System.out.println(tx.getUniqueTaxID());
 		}
 		
-		// Finally add resident location to handle resident working in other states
-		ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
+		
 				
 
 		if (isSwtState(gtnData.getResStateCode()) && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
@@ -181,14 +184,105 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
 		
 		// retrieve taxes
-		
 		List<GtnCalculatedTaxData> calcualtedTaxes = retrieveTaxes(ste, gtnData);
 		
-		// Check for eor suta state logic
+		// Calculate Head and POP Taxes			
+		if (gtnData.getHasPopTaxes() == 1 || gtnData.getHasHeadTaxes() == 1) {
+			// Calculate employer taxes separately
+			ste.clearPayrollCalculations();
+			ste.calculateEmployerTaxes();
+			calcualtedTaxes.addAll(retrievePopAndHeadTaxes(ste, gtnData));
+		}
+		
+		
+		// Calculate MEDICARE 2 taxes.
+		if (gtnData.getIsExemptMedi() == 0 & gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0) {
+			// Calculated MEDICARE and MEDICARE 2 taxes separately
+			ste.clearPayrollCalculations();
+			ste.setWages("00-000-0000", WageType.REGULAR, 
+					new Hours(gtnData.getFedHours()),			                                    //Hours
+					getMoney(gtnData.getFedWages()), 												//Wages
+					Money.zero(), 																		//MTD
+					Money.zero(), 																		//QTD
+					getMoney(gtnData.getYtdMediWages()));											//YTD
+			
+			
+			ste.setMedicareParameters(true, getMoney(gtnData.getYtdMediWages()));
+			ste.calculateTaxes();
+			
+			for (GtnCalculatedTaxData calcualtedTax : calcualtedTaxes) {
+				if ("00-000-0000-MEDI-000".equals(calcualtedTax.getTaxId())) {
+					calcualtedTax.setTaxAmount(ste.getEmployerMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
+				}
+				
+				if ("00-000-0000-MEDI2-000".equals(calcualtedTax.getTaxId())) {
+					calcualtedTax.setTaxAmount(ste.getEmployerMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
+				}
+			}
+			
+		}
+		
+		// Check for EOR SUTA state logic - if eor employee has set up for  - specify SUTA state / SUI resident state  
+		if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")  || gtnData.getIsSuiResState() == 1) {
+			// Calculate SUTA/SUI/SDI/FLI taxes based on EOR employee SUTA state
+			
+			ste.clearPayrollCalculations();
+			
+			String stateCode = gtnData.getResState();
+			
+			if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  {
+				stateCode = gtnData.getSutaStateCode();
+			}
+		
+			
+			
+			ste.setTaxList(stateCode, true, null, null);
+			
+			boolean nonResCertificate = false;
+			
+			if (gtnData.getResStateCode().equals(stateCode)  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
+				nonResCertificate = true;
+			}
+			
+			ste.setStateParameters(stateCode + DEFAULT_TAX_CODE,
+					stateCode.equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
+					gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateCode), // is Exempt
+					StateRounding.DEFAULTROUNDING, // Rounding option
+					getStateAdditinalWh(gtnData, stateCode),  // Additional State Withholding 
+					getYtdStateTaxable(gtnData, stateCode + TAX_CODE_SIT),  // YTD
+					Money.zero(),  // Most Recent Withholding
+					nonResCertificate); //Has Non Res Certificate
+			
+			ste.setCalculationMethod(stateCode + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+			//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
+			
+			// Load state miscellaneous parameter
+			loadStateMiscellaneousParams(ste, gtnData, stateCode);
+			
+			// Load SUTA wages for regular pay
+			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(gtnData.getYtdFitWages()));
+			ste.setUnemployment(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), gtnData.getIsExemptSuta() == 1);
+			
+			// FLI
+			ste.setFLI(stateCode + DEFAULT_TAX_CODE, 
+					getMoney(gtnData.getYtdFitWages()), 
+					null, 
+					null, 
+					gtnData.getIsExemptSdi() == 1);	
+			
+			// SDI
+			ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
+					getMoney(gtnData.getYtdFitWages()), 
+					new Money(0.00),
+					null, 
+					null, 
+					gtnData.getIsExemptSdi() == 1);	
+			ste.calculateTaxes();
+			
+			calcualtedTaxes.addAll(retrieveEmployeeResSutaTaxes(ste, gtnData));
+		}
 		
 		// Check FUTA wages
-		
-		
 		return calcualtedTaxes;
 	}
 	
@@ -232,6 +326,178 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	}
 	
 	@SuppressWarnings("unchecked")
+	private List<GtnCalculatedTaxData> retrieveEmployeeResSutaTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
+		
+		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
+		
+		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
+		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
+			for (TaxCalculation taxCalculation : symmetryTaxList) {
+				
+				// only resident SUTA and SUI taxes
+				if (taxCalculation.getUniqueTaxID().contains("SUTA")  
+						|| taxCalculation.getUniqueTaxID().contains("SUI-") 
+						|| (taxCalculation.getUniqueTaxID().contains("SDI-"))
+						|| taxCalculation.getUniqueTaxID().contains("FLI-")) {
+					boolean isValidTax = true;
+					String taxDescription = "";
+					int pos = -1;
+					String taxId = taxCalculation.getUniqueTaxID();
+					pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
+
+					if (pos <= 0) {
+						pos = taxCalculation.getUniqueTaxID().indexOf("-Non");
+						if (pos <= 0) {
+							pos = taxCalculation.getUniqueTaxID().indexOf("-N/A");
+						}
+					}
+
+					if (pos > 0) {
+						taxId = taxId.substring(0, pos);
+					}
+				
+					System.out.println(taxId);
+					
+					if (taxCalculation.getLocationCode().length() > 11) {
+
+						int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
+						
+						if (pos2 > 0) {
+							taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 7 + pos2));
+						}
+						else if (taxCalculation.getLocationCode().length() > 19) {
+							taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 19));
+						}
+					}
+					String payType = "";
+					String calcBy = "%";
+					BigDecimal percent = BigDecimal.ZERO;
+					
+					// Check whether caps allows this tax or not
+					
+					isValidTax = gtnData.getApplicableTaxList().containsKey(taxId);
+					
+					if (!isValidTax) {
+						continue;
+					}
+					taxDescription = gtnData.getApplicableTaxList().get(taxId);
+					
+					if (taxId.contains("ER_EHT")) { 
+						calcBy = "F";
+					} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
+						calcBy = "H";
+					}
+					
+					GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
+					
+					taxData.setTaxId(taxId);
+					taxData.setTaxGeoCode(taxCalculation.getLocationCode());
+					taxData.setTaxGrossWages(taxCalculation.getGrossWages().toBigDecimal());
+					taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
+					taxData.setTaxSubjectWages(taxCalculation.getSubjectWages().toBigDecimal());
+					taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
+					taxData.setTaxDescription(taxDescription);
+					taxData.setTaxPayType(payType);
+					taxData.setTaxPercentage(percent);
+					taxData.setCalcBy(calcBy);
+					taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
+
+					logger.info("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
+					calculatedTaxes.add(taxData);
+			    }
+			}
+		}
+		
+		return calculatedTaxes;
+	}
+	
+	@SuppressWarnings("unchecked")
+	private List<GtnCalculatedTaxData> retrievePopAndHeadTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
+		
+		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
+		
+		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
+		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
+			for (TaxCalculation taxCalculation : symmetryTaxList) {
+				
+				// only POP and Head taxes 
+				if (taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
+						|| taxCalculation.getUniqueTaxID().contains("HEAD_TAX")
+						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
+						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) {
+					boolean isValidTax = true;
+					String taxDescription = "";
+					int pos = -1;
+					String taxId = taxCalculation.getUniqueTaxID();
+					pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
+
+					if (pos <= 0) {
+						pos = taxCalculation.getUniqueTaxID().indexOf("-Non");
+						if (pos <= 0) {
+							pos = taxCalculation.getUniqueTaxID().indexOf("-N/A");
+						}
+					}
+
+					if (pos > 0) {
+						taxId = taxId.substring(0, pos);
+					}
+				
+					System.out.println(taxId);
+					
+					if (taxCalculation.getLocationCode().length() > 11) {
+
+						int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
+						
+						if (pos2 > 0) {
+							taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 7 + pos2));
+						}
+						else if (taxCalculation.getLocationCode().length() > 19) {
+							taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 19));
+						}
+					}
+					String payType = "";
+					String calcBy = "%";
+					BigDecimal percent = BigDecimal.ZERO;
+					
+					// Check whether caps allows this tax or not
+					
+					isValidTax = gtnData.getApplicableTaxList().containsKey(taxId);
+					
+					if (!isValidTax) {
+						continue;
+					}
+					taxDescription = gtnData.getApplicableTaxList().get(taxId);
+					
+					if (taxId.contains("ER_EHT")) { 
+						calcBy = "F";
+					} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
+						calcBy = "H";
+					}
+					
+					GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
+					
+					taxData.setTaxId(taxId);
+					taxData.setTaxGeoCode(taxCalculation.getLocationCode());
+					taxData.setTaxGrossWages(taxCalculation.getGrossWages().toBigDecimal());
+					taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
+					taxData.setTaxSubjectWages(taxCalculation.getSubjectWages().toBigDecimal());
+					taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
+					taxData.setTaxDescription(taxDescription);
+					taxData.setTaxPayType(payType);
+					taxData.setTaxPercentage(percent);
+					taxData.setCalcBy(calcBy);
+					taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
+
+					logger.info("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
+					calculatedTaxes.add(taxData);
+			    }
+			}
+		}
+		
+		return calculatedTaxes;
+	}
+	
+	@SuppressWarnings("unchecked")
 	private List<GtnCalculatedTaxData> retrieveTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
@@ -242,6 +508,23 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
+				
+				// Don't process if POP & HEAD Taxes. POP and Head taxes are processed separately
+				// OR dont process if eor employee has set up for  - specify SUTA state / Sui resisdent state  
+				if ((taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
+						|| taxCalculation.getUniqueTaxID().contains("HEAD_TAX")
+						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
+						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) 
+						
+						|| (StringUtils.isNotBlank(gtnData.getSutaStateCode()) 
+								&& !gtnData.getSutaStateCode().equals("00")
+								&& (taxCalculation.getUniqueTaxID().contains("SUTA")  
+										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
+										|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
+										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
+					continue;
+			    }
+				
 				boolean isValidTax = true;
 				String taxDescription = "";
 				int pos = -1;
@@ -619,7 +902,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}
 	}
 	
-	
 	@SuppressWarnings({"unchecked" })
 	private void loadLocalTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		ArrayList<TaxItem> taxList = ste.getTaxList();
@@ -653,6 +935,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			if (pos > 0) {
 				localTaxCode = localTaxCode.substring(0, pos);
 			}
+			
+			// Check for EHT & POP Taxes
+			if (tax.getUniqueTaxID().contains("ER_EHT")) {
+			 	gtnData.setHasHeadTaxes(1);
+			} else if (tax.getUniqueTaxID().contains("ER_POP-")) {
+				gtnData.setHasPopTaxes(1);
+			} 
+			
 						
 			localCode = localTaxCode.substring(0, findEndOfLocationCode(localTaxCode));
 			countyCode = localCode.substring(1, 4);
@@ -750,7 +1040,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					// Load Local Parameters
 					
 					if (localTaxCode.contains("ER_EHT-")) {
-						
+						// Employer head count
 					} else if (localTaxCode.contains("ER_POP-")) {
 						
 					} else if (localTaxCode.contains("CITY")) {

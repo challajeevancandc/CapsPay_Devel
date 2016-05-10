@@ -303,11 +303,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						// START STE Process
 						
 						gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, isAlreadyTaken));
-						
-						// Calculate Medicare 2 taxes.
-						
+
 						// Calculate Non Symmetry Taxes
-						
+						calculateNonSymmetryTaxes(gtnData);
 						
 						// locate symmetry calculated FWT and give credit for calculated non Symmetry tax
 						
@@ -329,7 +327,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		List<GtnOhioJeddDto> jeddInfoList = gtnCalculationService.getJeddInfo();
 		if (jeddInfoList != null && !jeddInfoList.isEmpty()) {
 			for (GtnOhioJeddDto ohioJeddDto : jeddInfoList) {
-				if (ohioJeddDto.getGeoCodeOhioJedd().equals(workGeoCode)) {
+				if (workGeoCode.equals(ohioJeddDto.getGeoCodeOhioJedd())) {
 					return getInt(ohioJeddDto.getOhioJeddId());
 				}
 			}
