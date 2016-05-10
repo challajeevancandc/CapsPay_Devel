@@ -60,7 +60,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		private boolean isFringeWritten = false;
 		
-		private int batchId = 0;
+		private Integer batchId = 0;
 	    private int timecardHeaderUpdateCount = 0;
 		private long previousTimecardDayId = 0L;
 		SimpleDateFormat sdfTs = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss.SSS");
@@ -440,11 +440,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		        			
 		        		}
 
-		        		if (previousFringeRuleDetails.getPayToEmployee().compareTo(1) == 0) {
+		        		if (previousFringeRuleDetails.getPayToEmployee() == 0) {
 			        		employeeTotal = employeeTotal.add(previousFringeRuleDetails.getFringeAmount());
 		        		}
 
-		        		if (previousFringeRuleDetails.getBillToClient().compareTo(1) == 0) {
+		        		if (previousFringeRuleDetails.getBillToClient() == 0) {
 			        		employerTotal = employerTotal.add(previousFringeRuleDetails.getFringeAmount());
 		        		}
 		        		
@@ -477,11 +477,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				        			
 				        		}
 
-				        		if (previousFringeRuleDetails.getPayToEmployee().equals(1)) {
+				        		if (previousFringeRuleDetails.getPayToEmployee() == 1) {
 					        		employeeTotal = employeeTotal.add(previousFringeRuleDetails.getFringeAmount());
 				        		}
 
-				        		if (previousFringeRuleDetails.getBillToClient().equals(1)) {
+				        		if (previousFringeRuleDetails.getBillToClient() == 1) {
 					        		employerTotal = employerTotal.add(previousFringeRuleDetails.getFringeAmount());
 				        		}
 		    					
@@ -925,12 +925,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		BigDecimal currentHours = fringeDetails.getActualWorkHours().multiply(fringeDetails.getScaleMultiplier().setScale(4, RoundingMode.UP));
 		previousFringeDetails.setPaidWorkHours(previousFringeDetails.getPaidWorkHours().add(currentHours));
 		
-		if(fringeDetails.getIsHoliday() != null && fringeDetails.getIsHoliday() == 1){
+		if(fringeDetails.getIsHoliday() == 1){
 			previousFringeDetails.setIsHoliday(1);
 			previousFringeDetails.setHolidayAmount(previousFringeDetails.getHolidayAmount().add(fringeDetails.getFringeableAmount().add(fringeDetails.getNonFringeableAmount())));
 			previousFringeDetails.setHolidayRate(fringeDetails.getPayTypeFringeAmount());
 		}
-		if(fringeDetails.getIsVacation() != null && fringeDetails.getIsVacation().equals("1")){
+		if(fringeDetails.getIsVacation() == 1){
 			previousFringeDetails.setIsVacation(1);
 			previousFringeDetails.setVacationAmount(previousFringeDetails.getVacationAmount().add(fringeDetails.getFringeableAmount().add(fringeDetails.getNonFringeableAmount())));
 			previousFringeDetails.setVacationRate(fringeDetails.getPayTypeFringeAmount());
@@ -1093,7 +1093,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 					if (((fringeDetails.getPayTypeCode().equalsIgnoreCase("COGST+"))
 					  || (fringeDetails.getPayTypeCode().equalsIgnoreCase("REG+")))
-					&& (fringeDetails.getIsAllowPartialWorkWeek().equals("0"))) {
+					&& (fringeDetails.getIsAllowPartialWorkWeek() == 0)) {
 
 						//Completion of Guarantee e.g. if 3 days worked 6 - 3 = 3, multiply daily amount by 3
 						//if 5 days worked 6 - 5 = 1, 1X amount as all 5 days worked
@@ -1407,14 +1407,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			BigDecimal grossQuantity = quantity;
 			
-			if(fringeDetails.getIsHoliday().equals("1")){
+			if (fringeDetails.getIsHoliday() == 1) {
 				quantity = quantity.add(quantity.multiply(fringeDetails.getHolidayRate()));
 			}
 			
-			if(fringeDetails.getIsVacation().equals("1")){
+			if (fringeDetails.getIsVacation() == 1) {
 				quantity = quantity.add(quantity.multiply(fringeDetails.getVacationRate()));
 			}
-			
+
 			if (!hasGross && quantity.compareTo(new BigDecimal("0.00")) > 0) {
 				quantity = quantity.subtract(grossQuantity);
 			}
