@@ -519,12 +519,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (eorEmployeeI9.getEorEmployeeI9Id() == null || eorEmployeeI9.getEorEmployeeI9Id() <= 0) {
 						eorEmployeeI9.setEorEmployeeI9Id(null);
 						eorEmployeeI9.setUpdateCount(0);
-						eorEmployeeI9.setDeleted(0);
 						eorEmployeeI9.setCreateDatetime(new Date());
 					} else {
 						eorEmployeeI9.setUpdateCount(eorEmployeeI9.getUpdateCount() + 1);
 					}
+					eorEmployeeI9.setDeleted(0);
 					eorEmployeeI9.setUpdateDatetime(new Date());
+					eorEmployeeI9.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 					eorEmployeeI9.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					eorEmployeeI9 = this.eorEmployeeDao.saveOrUpdateEorEmployeeI9(eorEmployeeI9);
 					BeanUtils.copyProperties(eorEmployeeI9, eorEmployeeDataDto.getEorEmployeeI9Dto());

@@ -30,6 +30,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 			labelWidth : 120
 		},
 		items : [
+		         {
+		        	xtype : 'hiddenfield',
+		        	name : 'eorEmployeeI9Id'
+		         },
+		         {
+			        	xtype : 'hiddenfield',
+			        	name : 'updateCount'
+		         },
 				{
 					xtype : 'label',
 					html : 'Select one document from List A'
