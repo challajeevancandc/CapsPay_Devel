@@ -440,11 +440,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		        			
 		        		}
 
-		        		if (previousFringeRuleDetails.getPayToEmployee().equals("1")) {
+		        		if (previousFringeRuleDetails.getPayToEmployee().compareTo(1) == 0) {
 			        		employeeTotal = employeeTotal.add(previousFringeRuleDetails.getFringeAmount());
 		        		}
 
-		        		if (previousFringeRuleDetails.getBillToClient().equals("1")) {
+		        		if (previousFringeRuleDetails.getBillToClient().compareTo(1) == 0) {
 			        		employerTotal = employerTotal.add(previousFringeRuleDetails.getFringeAmount());
 		        		}
 		        		
@@ -477,11 +477,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				        			
 				        		}
 
-				        		if (previousFringeRuleDetails.getPayToEmployee().equals("1")) {
+				        		if (previousFringeRuleDetails.getPayToEmployee().equals(1)) {
 					        		employeeTotal = employeeTotal.add(previousFringeRuleDetails.getFringeAmount());
 				        		}
 
-				        		if (previousFringeRuleDetails.getBillToClient().equals("1")) {
+				        		if (previousFringeRuleDetails.getBillToClient().equals(1)) {
 					        		employerTotal = employerTotal.add(previousFringeRuleDetails.getFringeAmount());
 				        		}
 		    					
