@@ -515,6 +515,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeI9 = getEntityById(EorEmployeeI9.class, eorEmployeeI9.getEorEmployeeI9Id());
 						checkConcurrencyControl(eorEmployeeI9.getUpdateCount(), eorEmployeeI9.getUpdateCount());
 					}*/
+					
+					if (eorEmployeeI9.getExpiryDateA().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setExpiryDateA(null);
+					}
+					if (eorEmployeeI9.getExpiryDateB().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setExpiryDateB(null);
+					}
+					if (eorEmployeeI9.getExpiryDateC().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setExpiryDateC(null);
+					}
+					
 					// Save/Update/Delete Eor Employee I9
 					if (eorEmployeeI9.getEorEmployeeI9Id() == null || eorEmployeeI9.getEorEmployeeI9Id() <= 0) {
 						eorEmployeeI9.setEorEmployeeI9Id(null);
