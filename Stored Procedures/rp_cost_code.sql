@@ -1,37 +1,30 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
-
+DROP PROCEDURE [CapsPay].[rp_cost_code]
+GO
 CREATE PROCEDURE [CapsPay].[rp_cost_code] (@P_Office_Id_From        INT,
-                                          @P_Client_Id_From        INT,
-                                          @P_Client_Id_To          INT,
-                                          @P_Project_Id_From       INT,
-                                          @P_Project_Id_To         INT,
-                                          @P_Invoice_Group_Id_From INT,
-                                          @P_Invoice_Group_Id_To   INT,
-                                          @P_Invoice_Number_From   BIGINT,
-                                          @P_Invoice_Number_To     BIGINT,
-                                          @P_Cpjn_From             VARCHAR(15),
-                                          @P_Cpjn_To               VARCHAR(15),
-                                          @P_Batch_Id_From         INT,
-                                          @P_Batch_Id_To           INT,
-                                          @P_Work_State_From       VARCHAR(20),
-                                          @P_Resident_State        VARCHAR(20),
-                                          @P_Invoice_Date_From     DATE,
-                                          @P_Invoice_Date_To       DATE,
-                                          @P_Work_Date_From        DATE,
-                                          @P_Work_Date_To          DATE,
-                                          @P_Aggregate_By          VARCHAR(50),
-                                          @P_Print_Params          VARCHAR(1),
-                                          @P_Eor_Id                TINYINT,
-                                          @P_User_Id               INT,
-                                          @P_Report_Id             TINYINT)
+                                           @P_Client_Id_From        INT,
+                                           @P_Client_Id_To          INT,
+                                           @P_Project_Id_From       INT,
+                                           @P_Project_Id_To         INT,
+                                           @P_Invoice_Group_Id_From INT,
+                                           @P_Invoice_Group_Id_To   INT,
+                                           @P_Invoice_Number_From   BIGINT,
+                                           @P_Invoice_Number_To     BIGINT,
+                                           @P_Cpjn_From             VARCHAR(15),
+                                           @P_Cpjn_To               VARCHAR(15),
+                                           @P_Batch_Id_From         INT,
+                                           @P_Batch_Id_To           INT,
+                                           @P_Work_State_From       VARCHAR(20),
+                                           @P_Resident_State        VARCHAR(20),
+                                           @P_Invoice_Date_From     DATE,
+                                           @P_Invoice_Date_To       DATE,
+                                           @P_Work_Date_From        DATE,
+                                           @P_Work_Date_To          DATE,
+                                           @P_Aggregate_By          VARCHAR(50),
+                                           @P_Print_Params          VARCHAR(1),
+                                           @P_Eor_Id                TINYINT,
+                                           @P_User_Id               INT,
+                                           @P_Report_Id             TINYINT)
 AS
-    SPROC:
 
   BEGIN
       SET Nocount ON;
@@ -176,15 +169,15 @@ AS
         SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
       SET @Swgv_Username =(SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
-                           FROM   Sys_Security_User
+                           FROM   CapsPay.Sys_Security_User
                            WHERE  is_deleted = 0
                                   AND security_user_id = @P_User_Id)
       SET @Swgv_Logopath =(SELECT LTRIM(RTRIM(logo_path)) AS logo_path
-                           FROM   Aa_Eor
+                           FROM   CapsPay.Aa_Eor
                            WHERE  is_deleted = 0
                                   AND eor_id = @P_Eor_Id)
       SET @Swgv_Eor_Name =(SELECT isnull(corp_name, '')
-                           FROM   Aa_Eor
+                           FROM   CapsPay.Aa_Eor
                            WHERE  is_deleted = 0
                                   AND eor_id = @P_Eor_Id)
 
@@ -573,26 +566,7 @@ AS
            idcat_type2                 BIGINT
         )
 
-      CREATE INDEX Ix_stt_fringes_idpay_sheet
-        ON #stt_fringes(idpay_sheet)
 
-      CREATE INDEX Ix_stt_fringes_idtimecard_header
-        ON #stt_fringes(idtimecard_header)
-
-      CREATE INDEX Ix_stt_fringes_idtc_fringe
-        ON #stt_fringes(idtc_fringe)
-
-      CREATE INDEX Ix_stt_fringes_idfr_fringe_line
-        ON #stt_fringes(idfr_fringe_line)
-
-      CREATE INDEX Ix_stt_fringes_tk1_val
-        ON #stt_fringes(tk1_val)
-
-      CREATE INDEX Ix_stt_fringes_tk1_val_fringe
-        ON #stt_fringes(tk1_val_fringe)
-
-      CREATE INDEX Ix_stt_fringes_idpay_card
-        ON #stt_fringes(idpay_card)
 
       CREATE TABLE #stt_batch_billings
         (
@@ -868,7 +842,7 @@ AS
       CREATE INDEX Ix_stt_earnings_idx1
         ON #stt_earnings(ideor, idcost_group)
 
-      EXECUTE [CapsPay].[rp_stt_earnings_v2]
+      EXECUTE [CapsPay].[rp_stt_earnings]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -907,7 +881,7 @@ AS
         @P_Work_State_From,
         @P_Work_State_From
 
-      EXEC [CapsPay].[rp_stt_billings_v2]
+      EXEC [CapsPay].[rp_stt_billings]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -942,7 +916,7 @@ AS
         NULL,
         NULL
 
-      EXEC [CapsPay].[rp_stt_fringes_v2]
+      EXEC [CapsPay].[rp_stt_fringes]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -977,7 +951,28 @@ AS
         NULL,
         NULL
 
-      EXECUTE [CapsPay].[rp_stt_batch_billings_v2]
+      CREATE INDEX Ix_stt_fringes_idpay_sheet
+        ON #stt_fringes(idpay_sheet)
+
+      CREATE INDEX Ix_stt_fringes_idtimecard_header
+        ON #stt_fringes(idtimecard_header)
+
+      CREATE INDEX Ix_stt_fringes_idtc_fringe
+        ON #stt_fringes(idtc_fringe)
+
+      CREATE INDEX Ix_stt_fringes_idfr_fringe_line
+        ON #stt_fringes(idfr_fringe_line)
+
+      CREATE INDEX Ix_stt_fringes_tk1_val
+        ON #stt_fringes(tk1_val)
+
+      CREATE INDEX Ix_stt_fringes_tk1_val_fringe
+        ON #stt_fringes(tk1_val_fringe)
+
+      CREATE INDEX Ix_stt_fringes_idpay_card
+        ON #stt_fringes(idpay_card)
+
+      EXECUTE [CapsPay].[rp_stt_batch_billings]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
@@ -1002,13 +997,8 @@ AS
         @P_Invoice_Date_From,
         @P_Invoice_Date_To
 
-      --
       --	ids for CC subquery
-      --
-      IF EXISTS(SELECT *
-                FROM   Dbo.Sysobjects
-                WHERE  id = OBJECT_ID(N'#stt_earnings2')
-                       AND objectproperty(id, N'ISUSERTABLE') = 1)
+      IF OBJECT_ID('tempdb..#stt_earnings2') IS NOT NULL
         DROP TABLE #stt_earnings2
 
       SELECT DISTINCT
@@ -1018,10 +1008,7 @@ AS
       INTO   #stt_earnings2
       FROM   #stt_earnings
 
-      IF EXISTS(SELECT *
-                FROM   Dbo.Sysobjects
-                WHERE  id = OBJECT_ID(N'#stt_billings2')
-                       AND objectproperty(id, N'ISUSERTABLE') = 1)
+      IF OBJECT_ID('tempdb..#stt_billings2') IS NOT NULL
         DROP TABLE #stt_billings2
 
       SELECT     DISTINCT
@@ -1030,12 +1017,9 @@ AS
                  COALESCE(tk1_val, '') AS tk1_val
       INTO       #stt_billings2
       FROM       #stt_billings b
-      INNER JOIN Cl_Client cl ON b.idclient = cl.client_id
+      INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
 
-      IF EXISTS(SELECT *
-                FROM   Dbo.Sysobjects
-                WHERE  id = OBJECT_ID(N'#stt_fringes2')
-                       AND objectproperty(id, N'ISUSERTABLE') = 1)
+      IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
         DROP TABLE #stt_fringes2
 
       SELECT     DISTINCT
@@ -1044,12 +1028,9 @@ AS
                  COALESCE(tk1_val, '') AS tk1_val
       INTO       #stt_fringes2
       FROM       #stt_fringes b
-      INNER JOIN Cl_Client cl ON b.idclient = cl.client_id
+      INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
 
-      IF EXISTS(SELECT *
-                FROM   Dbo.Sysobjects
-                WHERE  id = OBJECT_ID(N'#stt_batch_billings2')
-                       AND objectproperty(id, N'ISUSERTABLE') = 1)
+      IF OBJECT_ID('tempdb..#stt_batch_billings2') IS NOT NULL
         DROP TABLE #stt_batch_billings2
 
       SELECT     DISTINCT
@@ -1058,8 +1039,8 @@ AS
                  COALESCE(b.tk1_val, '') AS tk1_val
       INTO       #stt_batch_billings2
       FROM       #stt_batch_billings b
-      INNER JOIN Cl_Project p ON b.idproject = p.project_id
-      INNER JOIN Cl_Client cl ON p.client_id = cl.client_id
+      INNER JOIN Capspay.Cl_Project p ON b.idproject = p.project_id
+      INNER JOIN Capspay.Cl_Client cl ON p.client_id = cl.client_id
 
       INSERT INTO #tworking
                   (record_type,
@@ -1321,26 +1302,18 @@ AS
                 isnull(e.tk9_val, '') AS tk9_val,
                 isnull(e.tk10_val, '') AS tk10_val,
                 e.idscheduleoccupation,
-                --	e.occ_description AS occupation,
                 cc.cost_group_detail_description AS occupation,
                 e.idunionlocal,
-                --	e.union_description AS union_name,
                 e.union_id AS union_name,
                 e.pay_card_is_corp AS is_corp,
                 e.ideor_employee AS ideor_employee,
                 concat(e.eor_employee_last_name, ', ', e.eor_employee_first_name, ' ', e.eor_employee_middle_initial) AS employee_name,
-                -- 	(CASE WHEN LENGTH(e.eor_employee_ssn)=9
-                -- 		THEN CONCAT(LEFT(e.eor_employee_ssn,3),'-',SUBSTRING(e.eor_employee_ssn,4,2),'-',RIGHT(e.eor_employee_ssn,4))
-                -- 		ELSE e.eor_employee_ssn END) AS social_security,
                 (CASE
                    WHEN LEN(e.eor_employee_ssn) = 9 THEN
                      concat('xxx-xx-', RIGHT(e.eor_employee_ssn, 4))
                    ELSE
                      e.eor_employee_ssn
                  END) AS social_security,
-                --	Manus: changes for 'Other Pay' (is_session)
-                --	regular pay should also be a catch-all (not other, expense or OT)		
-                --	(CASE WHEN 1 NOT IN (e.pay_type_is_session, e.pay_type_is_overtime_pay, e.pay_type_is_expense) AND ISNULL(e.pay_type_is_vacation,0) <> 1 AND ISNULL(e.pay_type_is_holiday,0) <> 1 THEN e.pay_units ELSE 0 END) AS regular_unit,
                 (CASE
                    WHEN 1 NOT IN(e.pay_type_is_session, e.pay_type_is_overtime_pay, e.pay_type_is_expense)
                         AND isnull(e.pay_type_is_vacation, 0) <> 1
@@ -1400,7 +1373,6 @@ AS
                    ELSE
                      0
                  END) AS reimbursable_unit,
-                --(CASE WHEN e.pay_type_is_session = 0 AND e.pay_type_is_expense = 1 THEN e.pay_units ELSE 0 END) AS reimbursable_unit,
                 (CASE
                    WHEN e.pay_type_is_expense = 1 THEN
                      e.pay_amount
@@ -1420,7 +1392,6 @@ AS
                    ELSE
                      0
                  END) AS vacation,
-                --	NULL AS vacation,
                 NULL AS vacation_paid,
                 (CASE
                    WHEN e.pay_type_is_holiday = 1 THEN
@@ -1428,20 +1399,15 @@ AS
                    ELSE
                      0
                  END) AS holiday,
-                --	NULL AS holiday,
                 NULL AS holiday_paid,
                 NULL AS other2,
                 NULL AS handling_fee,
                 isnull((cc.cat_type), '') AS ccattype,
                 cc.cat_type_description AS ccatdesc,
-                -- 	ISNULL(cc_cat_type.cat_type,'') AS ccattype,	
-                -- 	cc_cat_type.description AS ccatdesc,	
                 e.job_number AS cpono,
                 isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
                 isnull((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
-                --	cc.cost_code_description AS ccostdesc,
                 cc.cost_group_detail_description AS ccostdesc,
-                -- 	cc_cost_group_detail.description AS ccostdesc,
                 e.eor_loan_out_corp_name AS cempyco,
                 e.eor_loan_out_corp_fed_id AS cfedid,
                 e.office_process_center_name AS process_center_name,
@@ -1453,14 +1419,14 @@ AS
                 e.office_addr_country AS pc_country,
                 e.office_phone AS pc_phone
       FROM      #stt_earnings e
-      LEFT JOIN Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = e.idpay_sheet
-                                AND Ps_Pay_Sheet.is_deleted = 0
-      LEFT JOIN Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
-                                           AND Eo_Eor_Employee_Address.is_deleted = 0
-      LEFT JOIN Cl_Client ON Cl_Client.client_id = e.idclient
-                             AND Cl_Client.is_deleted = 0
-      LEFT JOIN Cl_Project ON Cl_Project.project_id = e.idproject
-                              AND Cl_Project.is_deleted = 0
+      LEFT JOIN Capspay.Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = e.idpay_sheet
+                                        AND Ps_Pay_Sheet.is_deleted = 0
+      LEFT JOIN Capspay.Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
+                                                   AND Eo_Eor_Employee_Address.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Client ON Cl_Client.client_id = e.idclient
+                                     AND Cl_Client.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Project ON Cl_Project.project_id = e.idproject
+                                      AND Cl_Project.is_deleted = 0
       LEFT JOIN(SELECT     Cc_Cost_Code.eor_id,
                            Cc_Cost_Code.cost_code_id,
                            Cc_Cost_Code.tk1_val,
@@ -1483,27 +1449,27 @@ AS
                            Cc_Cat_Type.cat_type,
                            Cc_Cat_Type.description AS cat_type_description
                 FROM       #stt_earnings2
-                INNER JOIN Cc_Cost_Group ON #stt_Earnings2.idcost_group = Cc_Cost_Group.cost_group_id
-                                            AND #stt_Earnings2.ideor = Cc_Cost_Group.eor_id
-                INNER JOIN Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                   AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                   AND Cc_Cost_Group.is_deleted = 0
-                INNER JOIN Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                           AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                           AND Cc_Cost_Code.is_deleted = 0
-                                           AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Earnings2.tk1_val
-                                           AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
-                INNER JOIN Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                          AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                          AND Cc_Cat_Type.is_deleted = 0
+                INNER JOIN Capspay.Cc_Cost_Group ON #stt_Earnings2.idcost_group = Cc_Cost_Group.cost_group_id
+                                                    AND #stt_Earnings2.ideor = Cc_Cost_Group.eor_id
+                INNER JOIN Capspay.Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
+                                                           AND Cc_Cost_Group_Detail.is_deleted = 0
+                                                           AND Cc_Cost_Group.is_deleted = 0
+                INNER JOIN Capspay.Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
+                                                   AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                                   AND Cc_Cost_Code.is_deleted = 0
+                                                   AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Earnings2.tk1_val
+                                                   AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                INNER JOIN Capspay.Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
+                                                  AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                                  AND Cc_Cat_Type.is_deleted = 0
                 WHERE      (isnull((@P_Eor_Id), '') = ''
                              OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = e.ideor
                                                                          AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
                                                                          AND isnull((cc.tk1_val), '') = isnull((e.tk1_val), '')
-      LEFT JOIN Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = e.idclient_prod_job_num
-                                          AND Cl_Client_Prod_Job_Num.is_deleted = 0
-      LEFT JOIN Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                       AND Su_Tracking_Key_Set.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = e.idclient_prod_job_num
+                                                  AND Cl_Client_Prod_Job_Num.is_deleted = 0
+      LEFT JOIN Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
+                                               AND Su_Tracking_Key_Set.is_deleted = 0
       WHERE     (@P_Resident_State IS NULL
                   OR @P_Resident_State = Eo_Eor_Employee_Address.state)
                 AND (@P_Cpjn_From IS NULL
@@ -1867,8 +1833,8 @@ AS
                  b.office_addr_country AS pc_country,
                  b.office_phone AS pc_phone
       FROM       #stt_billings b
-      INNER JOIN Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = b.idtimecard_header
-                                       AND Tc_Timecard_Header.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = b.idtimecard_header
+                                               AND Tc_Timecard_Header.is_deleted = 0
       LEFT JOIN  (SELECT idtimecard_header,
                          work_date,
                          MAX(idpay_card_gross) AS idpay_card_gross
@@ -1878,14 +1844,14 @@ AS
                    work_date) tWorkingEarnings_filter ON tWorkingEarnings_filter.idtimecard_header = b.idtimecard_header
                                                          AND tWorkingEarnings_filter.work_date = b.work_date
       LEFT JOIN  #tworkingearningsclone ON #tworkingearningsclone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
-      LEFT JOIN  Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = b.idpay_sheet
-                                 AND Ps_Pay_Sheet.is_deleted = 0
-      LEFT JOIN  Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
-                                            AND Eo_Eor_Employee_Address.is_deleted = 0
-      LEFT JOIN  Cl_Client ON Cl_Client.client_id = b.idclient
-                              AND Cl_Client.is_deleted = 0
-      LEFT JOIN  Cl_Project ON Cl_Project.project_id = b.idproject
-                               AND Cl_Project.is_deleted = 0
+      LEFT JOIN  Capspay.Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = b.idpay_sheet
+                                         AND Ps_Pay_Sheet.is_deleted = 0
+      LEFT JOIN  Capspay.Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
+                                                    AND Eo_Eor_Employee_Address.is_deleted = 0
+      LEFT JOIN  Capspay.Cl_Client ON Cl_Client.client_id = b.idclient
+                                      AND Cl_Client.is_deleted = 0
+      LEFT JOIN  Capspay.Cl_Project ON Cl_Project.project_id = b.idproject
+                                       AND Cl_Project.is_deleted = 0
       LEFT JOIN  (SELECT     Cc_Cost_Code.eor_id,
                              Cc_Cost_Code.cost_code_id,
                              Cc_Cost_Code.tk1_val,
@@ -1908,35 +1874,35 @@ AS
                              Cc_Cat_Type.cat_type,
                              Cc_Cat_Type.description AS cat_type_description
                   FROM       #stt_billings2
-                  INNER JOIN Cc_Cost_Group ON #stt_Billings2.idcost_group = Cc_Cost_Group.cost_group_id
-                                              AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
-                  INNER JOIN Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                     AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                     AND Cc_Cost_Group.is_deleted = 0
-                  INNER JOIN Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                             AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                             AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
-                                             AND Cc_Cost_Code.is_deleted = 0
-                                             AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
-                  INNER JOIN Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                            AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                            AND Cc_Cat_Type.is_deleted = 0
+                  INNER JOIN Capspay.Cc_Cost_Group ON #stt_Billings2.idcost_group = Cc_Cost_Group.cost_group_id
+                                                      AND #stt_Billings2.ideor = Cc_Cost_Group.eor_id
+                  INNER JOIN Capspay.Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
+                                                             AND Cc_Cost_Group_Detail.is_deleted = 0
+                                                             AND Cc_Cost_Group.is_deleted = 0
+                  INNER JOIN Capspay.Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
+                                                     AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                                     AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Billings2.tk1_val
+                                                     AND Cc_Cost_Code.is_deleted = 0
+                                                     AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                  INNER JOIN Capspay.Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
+                                                    AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                                    AND Cc_Cat_Type.is_deleted = 0
                   WHERE      (isnull((@P_Eor_Id), '') = ''
                                OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = b.ideor
                                                                            AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
                                                                            AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
-      LEFT JOIN  Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
-                                           AND Cl_Client_Prod_Job_Num.is_deleted = 0
-      LEFT JOIN  Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                        AND Su_Tracking_Key_Set.is_deleted = 0
-      LEFT JOIN  Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
-                                   AND Ax_Union_Local.is_deleted = 0
-      LEFT JOIN  Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = #tworkingearningsclone.idscheduleoccupation
-                                           AND Hg_Schedule_Occupation.is_deleted = 0
-      LEFT JOIN  Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
-                                AND Cf_Fee_Type.is_deleted = 0
-      LEFT JOIN  Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
-                                     AND Cc_Overhead_Type.is_deleted = 0
+      LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
+                                                   AND Cl_Client_Prod_Job_Num.is_deleted = 0
+      LEFT JOIN  Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
+                                                AND Su_Tracking_Key_Set.is_deleted = 0
+      LEFT JOIN  Capspay.Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
+                                           AND Ax_Union_Local.is_deleted = 0
+      LEFT JOIN  Capspay.Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = #tworkingearningsclone.idscheduleoccupation
+                                                   AND Hg_Schedule_Occupation.is_deleted = 0
+      LEFT JOIN  Capspay.Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
+                                        AND Cf_Fee_Type.is_deleted = 0
+      LEFT JOIN  Capspay.Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
+                                             AND Cc_Overhead_Type.is_deleted = 0
       WHERE      (@P_Work_State_From IS NULL
                    OR @P_Work_State_From = b.work_state)
                  AND (@P_Resident_State IS NULL
@@ -1945,17 +1911,6 @@ AS
                        OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cpjn_From
                            AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cpjn_To))
 
-      /* WHERE
-       	(ISNULL(peor,'') = '' OR peor = b.ideor)
-       	AND (ISNULL(pInvoiceDate_from,'') = '' OR pInvoiceDate_from <= b.invoice_date)
-       	AND (ISNULL(pInvoiceDate_to,'') = '' OR pInvoiceDate_to >= b.invoice_date)
-      	AND (ISNULL(pWorkState,'') = '' OR pWorkState = b.work_state)
-      	AND (ISNULL(pResState,'') = '' OR pResState = eo_eor_employee_address.state)
-       	AND (ISNULL(pCPJob_from,'') = '' OR pCPJob_from <= cl_client_prod_job_num.prod_job_num)
-       	AND (ISNULL(pCPJob_to,'') = '' OR pCPJob_to >= cl_client_prod_job_num.prod_job_num)
-      -- 	AND (ISNULL(pWorkDate_from,'') = '' OR pWorkDate_from <= e.work_start_date)
-      -- 	AND (ISNULL(pWorkDate_to,'') = '' OR pWorkDate_to >= e.work_start_date)	
-      ;*/
       INSERT INTO #tworking
                   (record_type,
                    aggregateby,
@@ -2213,20 +2168,13 @@ AS
                 isnull((f.tk8_val), '') AS tk8_val,
                 isnull((f.tk9_val), '') AS tk9_val,
                 isnull((f.tk10_val), '') AS tk10_val,
-                -- 	f.occ_description AS occupation,
-                -- 	f.union_description AS union_name,
                 Hg_Schedule_Occupation.schedule_occupation_id,
-                --	hg_schedule_occupation.description AS occupation,
                 cc.cost_group_detail_description AS occupation,
                 Ax_Union_Local.union_local_id,
-                --	ax_union_local.description AS union_name,
                 Ax_Union_Local.union_id AS union_name,
                 f.pay_card_is_corp AS is_corp,
                 f.ideor_employee AS ideor_employee,
                 concat(f.eor_employee_last_name, ', ', f.eor_employee_first_name, ' ', f.eor_employee_middle_initial) AS employee_name,
-                -- 	(CASE WHEN LENGTH(f.eor_employee_ssn)=9
-                -- 		THEN CONCAT(LEFT(f.eor_employee_ssn,3),'-',SUBSTRING(f.eor_employee_ssn,4,2),'-',RIGHT(f.eor_employee_ssn,4))
-                -- 		ELSE f.eor_employee_ssn END) AS social_security,
                 (CASE
                    WHEN LEN(f.eor_employee_ssn) = 9 THEN
                      concat('xxx-xx-', RIGHT(f.eor_employee_ssn, 4))
@@ -2274,14 +2222,10 @@ AS
                 NULL AS handling_fee,
                 isnull((cc.cat_type), '') AS ccattype,
                 cc.cat_type_description AS ccatdesc,
-                -- 	ISNULL(cc_cat_type.cat_type,'') AS ccattype,	
-                -- 	cc_cat_type.description AS ccatdesc,
                 f.job_number AS cpono,
                 isnull((Cl_Client_Prod_Job_Num.prod_job_num), '') AS ccustprdno,
                 isnull((Cl_Client_Prod_Job_Num.description), '') AS cprddesc,
-                --	cc.cost_code_description AS ccostdesc,
                 cc.cost_group_detail_description AS ccostdesc,
-                --	cc_cost_group_detail.description AS ccostdesc,
                 f.eor_loan_out_corp_name AS cempyco,
                 f.eor_loan_out_corp_fed_id AS cfedid,
                 f.office_process_center_name AS process_center_name,
@@ -2293,11 +2237,11 @@ AS
                 f.office_addr_country AS pc_country,
                 f.office_phone AS pc_phone
       FROM      #stt_fringes f
-      LEFT JOIN Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = f.idtimecard_header
-                                      AND Tc_Timecard_Header.is_deleted = 0
-      LEFT JOIN Tc_Timecard_Day ON Tc_Timecard_Day.timecard_header_id = f.idtimecard_header
-                                   AND Tc_Timecard_Day.timecard_day_id = f.idtimecard_day
-                                   AND Tc_Timecard_Day.is_deleted = 0
+      LEFT JOIN Capspay.Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = f.idtimecard_header
+                                              AND Tc_Timecard_Header.is_deleted = 0
+      LEFT JOIN Capspay.Tc_Timecard_Day ON Tc_Timecard_Day.timecard_header_id = f.idtimecard_header
+                                           AND Tc_Timecard_Day.timecard_day_id = f.idtimecard_day
+                                           AND Tc_Timecard_Day.is_deleted = 0
       LEFT JOIN(SELECT idtimecard_header,
                        idtimecard_day,
                        work_date,
@@ -2310,14 +2254,14 @@ AS
                                                        AND tWorkingEarnings_filter.idtimecard_day = Tc_Timecard_Day.timecard_day_id
                                                        AND tWorkingEarnings_filter.work_date = Tc_Timecard_Day.g_date
       LEFT JOIN #tworkingearningsclone ON #tworkingearningsclone.idpay_card_gross = tWorkingEarnings_filter.idpay_card_gross
-      LEFT JOIN Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = f.idpay_sheet
-                                AND Ps_Pay_Sheet.is_deleted = 0
-      LEFT JOIN Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
-                                           AND Eo_Eor_Employee_Address.is_deleted = 0
-      LEFT JOIN Cl_Client ON Cl_Client.client_id = f.idclient
-                             AND Cl_Client.is_deleted = 0
-      LEFT JOIN Cl_Project ON Cl_Project.project_id = f.idproject
-                              AND Cl_Project.is_deleted = 0
+      LEFT JOIN Capspay.Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = f.idpay_sheet
+                                        AND Ps_Pay_Sheet.is_deleted = 0
+      LEFT JOIN Capspay.Eo_Eor_Employee_Address ON Eo_Eor_Employee_Address.eor_employee_address_id = Ps_Pay_Sheet.eor_employee_address_res_id
+                                                   AND Eo_Eor_Employee_Address.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Client ON Cl_Client.client_id = f.idclient
+                                     AND Cl_Client.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Project ON Cl_Project.project_id = f.idproject
+                                      AND Cl_Project.is_deleted = 0
       LEFT JOIN(SELECT     Cc_Cost_Code.eor_id,
                            Cc_Cost_Code.cost_code_id,
                            Cc_Cost_Code.tk1_val,
@@ -2340,31 +2284,31 @@ AS
                            Cc_Cat_Type.cat_type,
                            Cc_Cat_Type.description AS cat_type_description
                 FROM       #stt_fringes2
-                INNER JOIN Cc_Cost_Group ON #stt_Fringes2.idcost_group = Cc_Cost_Group.cost_group_id
-                                            AND #stt_Fringes2.ideor = Cc_Cost_Group.eor_id
-                INNER JOIN Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                   AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                   AND Cc_Cost_Group.is_deleted = 0
-                INNER JOIN Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                           AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                           AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Fringes2.tk1_val
-                                           AND Cc_Cost_Code.is_deleted = 0
-                                           AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
-                INNER JOIN Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                          AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                          AND Cc_Cat_Type.is_deleted = 0
+                INNER JOIN Capspay.Cc_Cost_Group ON #stt_Fringes2.idcost_group = Cc_Cost_Group.cost_group_id
+                                                    AND #stt_Fringes2.ideor = Cc_Cost_Group.eor_id
+                INNER JOIN Capspay.Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
+                                                           AND Cc_Cost_Group_Detail.is_deleted = 0
+                                                           AND Cc_Cost_Group.is_deleted = 0
+                INNER JOIN Capspay.Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
+                                                   AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                                   AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Fringes2.tk1_val
+                                                   AND Cc_Cost_Code.is_deleted = 0
+                                                   AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                INNER JOIN Capspay.Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
+                                                  AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                                  AND Cc_Cat_Type.is_deleted = 0
                 WHERE      (isnull((@P_Eor_Id), '') = ''
                              OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = f.ideor
                                                                          AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
                                                                          AND isnull((cc.tk1_val), '') = isnull((f.tk1_val), '')
-      LEFT JOIN Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = f.idclient_prod_job_num
-                                          AND Cl_Client_Prod_Job_Num.is_deleted = 0
-      LEFT JOIN Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                       AND Su_Tracking_Key_Set.is_deleted = 0
-      LEFT JOIN Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
-                                  AND Ax_Union_Local.is_deleted = 0
-      LEFT JOIN Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = #tworkingearningsclone.idscheduleoccupation
-                                          AND Hg_Schedule_Occupation.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = f.idclient_prod_job_num
+                                                  AND Cl_Client_Prod_Job_Num.is_deleted = 0
+      LEFT JOIN Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
+                                               AND Su_Tracking_Key_Set.is_deleted = 0
+      LEFT JOIN Capspay.Ax_Union_Local ON Ax_Union_Local.union_local_id = Tc_Timecard_Header.union_local_id
+                                          AND Ax_Union_Local.is_deleted = 0
+      LEFT JOIN Capspay.Hg_Schedule_Occupation ON Hg_Schedule_Occupation.schedule_occupation_id = #tworkingearningsclone.idscheduleoccupation
+                                                  AND Hg_Schedule_Occupation.is_deleted = 0
       WHERE     f.fringe_line_pay_to_employee = 0
                 AND (@P_Work_State_From IS NULL
                       OR @P_Work_State_From = #tworkingearningsclone.work_state)
@@ -2374,18 +2318,6 @@ AS
                       OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cpjn_From
                           AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cpjn_To))
 
-      /*
-      WHERE f.fringe_line_pay_to_employee = 0 
-      	AND (ISNULL(peor,'') = '' OR peor = f.ideor)
-       	AND (ISNULL(pInvoiceDate_from,'') = '' OR pInvoiceDate_from <= f.invoice_date)
-       	AND (ISNULL(pInvoiceDate_to,'') = '' OR pInvoiceDate_to >= f.invoice_date)
-      	AND (ISNULL(pWorkState,'') = '' OR pWorkState = tWorkingEarningsClone.work_state)
-      	AND (ISNULL(pResState,'') = '' OR pResState = eo_eor_employee_address.state)
-       	AND (ISNULL(pCPJob_from,'') = '' OR pCPJob_from <= cl_client_prod_job_num.prod_job_num)
-       	AND (ISNULL(pCPJob_to,'') = '' OR pCPJob_to >= cl_client_prod_job_num.prod_job_num)
-      -- 	AND (ISNULL(pWorkDate_from,'') = '' OR pWorkDate_from <= e.work_start_date)
-      -- 	AND (ISNULL(pWorkDate_to,'') = '' OR pWorkDate_to >= e.work_start_date)	
-      ;*/
       INSERT INTO #tworking
                   (record_type,
                    aggregateby,
@@ -2665,8 +2597,6 @@ AS
                 NULL AS sui,
                 NULL AS wc,
                 NULL AS other_tax,
-                /*	Manus - treat PEN/PW Fee as PHW */
-                --	NULL AS phw,
                 (CASE
                    WHEN Cc_Overhead_Type.overhead_type IN('PEN', 'PW') THEN
                      b.amount
@@ -2678,8 +2608,6 @@ AS
                 NULL AS holiday,
                 NULL AS holiday_paid,
                 NULL AS other2,
-                /*	Manus - treat PEN/PW Fee as PHW */
-                --	b.fee_amount AS handling_fee,
                 (CASE
                    WHEN Cc_Overhead_Type.overhead_type IN('PEN', 'PW') THEN
                      0
@@ -2703,10 +2631,10 @@ AS
                 b.office_addr_country AS pc_country,
                 b.office_phone AS pc_phone
       FROM      #stt_batch_billings b
-      LEFT JOIN Cl_Client ON Cl_Client.client_id = b.idclient
-                             AND Cl_Client.is_deleted = 0
-      LEFT JOIN Cl_Project ON Cl_Project.project_id = b.idproject
-                              AND Cl_Project.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Client ON Cl_Client.client_id = b.idclient
+                                     AND Cl_Client.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Project ON Cl_Project.project_id = b.idproject
+                                      AND Cl_Project.is_deleted = 0
       LEFT JOIN(SELECT     Cc_Cost_Code.eor_id,
                            Cc_Cost_Code.cost_code_id,
                            Cc_Cost_Code.tk1_val,
@@ -2729,67 +2657,44 @@ AS
                            Cc_Cat_Type.cat_type,
                            Cc_Cat_Type.description AS cat_type_description
                 FROM       #stt_batch_billings2
-                INNER JOIN Cc_Cost_Group ON #stt_Batch_Billings2.idcost_group = Cc_Cost_Group.cost_group_id
-                                            AND #stt_Batch_Billings2.ideor = Cc_Cost_Group.eor_id
-                INNER JOIN Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
-                                                   AND Cc_Cost_Group_Detail.is_deleted = 0
-                                                   AND Cc_Cost_Group.is_deleted = 0
-                INNER JOIN Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
-                                           AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
-                                           AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Batch_Billings2.tk1_val
-                                           AND Cc_Cost_Code.is_deleted = 0
-                                           AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
-                INNER JOIN Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
-                                          AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
-                                          AND Cc_Cat_Type.is_deleted = 0
+                INNER JOIN Capspay.Cc_Cost_Group ON #stt_Batch_Billings2.idcost_group = Cc_Cost_Group.cost_group_id
+                                                    AND #stt_Batch_Billings2.ideor = Cc_Cost_Group.eor_id
+                INNER JOIN Capspay.Cc_Cost_Group_Detail ON Cc_Cost_Group_Detail.cost_group_id = Cc_Cost_Group.cost_group_id
+                                                           AND Cc_Cost_Group_Detail.is_deleted = 0
+                                                           AND Cc_Cost_Group.is_deleted = 0
+                INNER JOIN Capspay.Cc_Cost_Code ON Cc_Cost_Code.cost_code_id = Cc_Cost_Group_Detail.cost_code_id
+                                                   AND Cc_Cost_Code.eor_id = Cc_Cost_Group.eor_id
+                                                   AND isnull((Cc_Cost_Code.tk1_val), '') = #stt_Batch_Billings2.tk1_val
+                                                   AND Cc_Cost_Code.is_deleted = 0
+                                                   AND Cc_Cost_Code.acct_type = Cc_Cost_Group.acct_type
+                INNER JOIN Capspay.Cc_Cat_Type ON Cc_Cat_Type.cat_type_id = Cc_Cost_Group_Detail.cat_type_id
+                                                  AND Cc_Cat_Type.eor_id = Cc_Cost_Group.eor_id
+                                                  AND Cc_Cat_Type.is_deleted = 0
                 WHERE      (isnull((@P_Eor_Id), '') = ''
                              OR @P_Eor_Id = Cc_Cost_Group.eor_id)) cc ON cc.eor_id = b.ideor
                                                                          AND cc.cost_group_id = COALESCE(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
                                                                          AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
-      LEFT JOIN Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
-                                          AND Cl_Client_Prod_Job_Num.is_deleted = 0
-      LEFT JOIN Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
-                                       AND Su_Tracking_Key_Set.is_deleted = 0
-      LEFT JOIN Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
-                               AND Cf_Fee_Type.is_deleted = 0
-      LEFT JOIN Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
-                                    AND Cc_Overhead_Type.is_deleted = 0
+      LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
+                                                  AND Cl_Client_Prod_Job_Num.is_deleted = 0
+      LEFT JOIN Capspay.Su_Tracking_Key_Set ON Su_Tracking_Key_Set.tracking_key_set_id = COALESCE(Cl_Project.tracking_key_set_id, Cl_Client.tracking_key_set_id)
+                                               AND Su_Tracking_Key_Set.is_deleted = 0
+      LEFT JOIN Capspay.Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
+                                       AND Cf_Fee_Type.is_deleted = 0
+      LEFT JOIN Capspay.Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
+                                            AND Cc_Overhead_Type.is_deleted = 0
       WHERE     (@P_Cpjn_From IS NULL
                   OR (Cl_Client_Prod_Job_Num.prod_job_num >= @P_Cpjn_From
                       AND Cl_Client_Prod_Job_Num.prod_job_num <= @P_Cpjn_To))
 
-  /*	
-  WHERE
-   	(ISNULL(peor,'') = '' OR peor = b.ideor)
-   	AND (ISNULL(pInvoiceDate_from,'') = '' OR pInvoiceDate_from <= b.invoice_date)
-   	AND (ISNULL(pInvoiceDate_to,'') = '' OR pInvoiceDate_to >= b.invoice_date)
-   	AND (ISNULL(pCPJob_from,'') = '' OR pCPJob_from <= cl_client_prod_job_num.prod_job_num)
-   	AND (ISNULL(pCPJob_to,'') = '' OR pCPJob_to >= cl_client_prod_job_num.prod_job_num)
-  ;
-  */
-      -- UPDATE tWorking
-      -- SET aggregateby = 	(CASE WHEN pAggregateBy = 'Invoice' THEN invoice_number
-      -- 						WHEN pAggregateBy = 'Job' THEN idbatch
-      -- 						WHEN pAggregateBy = 'Employee' THEN employee_name 
-      -- 						ELSE invoice_number END);
-      -- CREATE TEMPORARY TABLE tWorkingClone LIKE tWorking;
-      -- 
-      -- INSERT INTO tWorkingClone
-      -- SELECT * FROM tWorking
-      -- WHERE idpay_card_gross IS NOT NULL
-      -- ;
       -- Ticket -- 2154 - Use Production Company for Client Name if it's available
       UPDATE #tworking
       SET    client_name = Cl_Client_Billing_Contact.production_company
       FROM   #tworking
-             INNER JOIN Cl_Client_Billing_Contact ON Cl_Client_Billing_Contact.client_id = #tworking.idclient
+             INNER JOIN CapsPay.Cl_Client_Billing_Contact ON Cl_Client_Billing_Contact.client_id = #tworking.idclient
                                                      AND Cl_Client_Billing_Contact.addr_type = 'P'
                                                      AND Cl_Client_Billing_Contact.is_deleted = 0
       WHERE  isnull((Cl_Client_Billing_Contact.production_company), '') != ''
 
-      -- 	AND ISNULL(i.ccustprdno,'') = ISNULL(w.ccustprdno,'')
-      -- 	AND ISNULL(i.ccattype,'') = ISNULL(w.ccattype,'')
-      -- 	AND ISNULL(i.cost_code,'') = ISNULL(w.cost_code,'')
       UPDATE #tworking
       SET    work_date_first = i.work_date_first,
              work_date_last = i.work_date_last
@@ -2820,8 +2725,6 @@ AS
              max_aggregateby_work_date = i.max_aggregateby_work_date
       FROM   #tworking w
              INNER JOIN(SELECT aggregateby,
-                               --	MIN(work_date) AS min_aggregateby_work_date,
-                               --	MAX(work_date) AS max_aggregateby_work_date
                                MIN(CASE
                                      WHEN is_negative_adjustment = 1 THEN
                                        NULL
@@ -2856,10 +2759,6 @@ AS
                         GROUP  BY
                          aggregateby) i ON i.aggregateby = w.aggregateby
 
-
-
-
-
       --
       --	for features, indicator for Hol Accrual	
       --
@@ -2875,10 +2774,10 @@ AS
              (SELECT     i.idpay_card,
                          SUM(isnull(tcf.fringe_amount, 0)) AS holiday_accrued_amount
               FROM       #tmpids i
-              INNER JOIN Tc_Fringe tcf ON i.idtimecard_header = tcf.timecard_header_id
+              INNER JOIN CapsPay.Tc_Fringe tcf ON i.idtimecard_header = tcf.timecard_header_id
                                           AND tcf.is_deleted = 0
-              INNER JOIN Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id
-              INNER JOIN Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
+              INNER JOIN CapsPay.Fr_Fringe_Line frLine ON tcf.fr_fringe_line_id = frLine.fr_fringe_line_id
+              INNER JOIN CapsPay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
               WHERE      frType.is_holiday = 1
                          AND frLine.is_pay_to_employee = 0
               GROUP      BY
@@ -2887,7 +2786,8 @@ AS
 
       IF @P_Report_Id = 1
         BEGIN
-			PRINT '@P_Report_Id = 1';
+            PRINT '@P_Report_Id = 1';
+
             INSERT #tresult
                    (caggregate,
                     cost_code,
@@ -3253,10 +3153,7 @@ AS
                     handling_fee,
                     totalwageshours,
                     totalwagesdollars,
-                    --TotalWagesHours2,
-                    --TotalWagesDollars2,
                     fringetotal,
-                    --FringeTotal2,
                     linetotal,
                     eff_rate_numerator,
                     eff_rate_denominator,
@@ -5258,7 +5155,8 @@ AS
       ELSE
         BEGIN
             --	idbatch,
-			PRINT '@P_Report_Id is not 1';
+            PRINT '@P_Report_Id is not 1';
+
             INSERT #tresult
                    (caggregate,
                     batch_number,
@@ -5538,7 +5436,8 @@ AS
 
             IF @P_Report_Id = 2 -- called from another SP, only want tResult, not the resultset (SELECT)
               BEGIN
-				  PRINT '@P_Report_Id = 2';
+                  PRINT '@P_Report_Id = 2';
+
                   RETURN
                     SELECT caggregate,
                            batch_number,
@@ -5638,17 +5537,18 @@ AS
                       cost_code,
                       employee_name
               END
-			  ELSE
-			  BEGIN
-					SELECT * FROM #tresult
-						ORDER  BY
-						  caggregate,
-						  batch_number,
-						  ccustprdno,
-						  ccattype,
-						  cost_code,
-						  employee_name
-			END
+            ELSE
+              BEGIN
+                  SELECT *
+                  FROM   #tresult
+                  ORDER  BY
+                    caggregate,
+                    batch_number,
+                    ccustprdno,
+                    ccattype,
+                    cost_code,
+                    employee_name
+              END
         END
 
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
@@ -5683,7 +5583,3 @@ AS
   END
 
 Go
-
-GRANT EXECUTE ON [CapsPay].[rp_cost_code] TO [db_executor]
-
-Go 
