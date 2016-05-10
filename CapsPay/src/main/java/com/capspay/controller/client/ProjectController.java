@@ -74,11 +74,11 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/projectController/getProjectList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectDto> getProjectList(@RequestParam Integer clientId) throws Exception {
+	List<ProjectDto> getProjectList(@RequestParam Integer clientId, @RequestParam Integer projectId) throws Exception {
 		logger.info("projectController -> getProjectList");
 		List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
 		try {
-			projectDtoList = this.projectService.getProjectList(clientId);
+			projectDtoList = this.projectService.getProjectList(clientId, projectId);
 			return projectDtoList;
 		} catch (Exception e) {
 			throw e;
