@@ -2856,6 +2856,10 @@ AS
                         GROUP  BY
                          aggregateby) i ON i.aggregateby = w.aggregateby
 
+
+
+
+
       --
       --	for features, indicator for Hol Accrual	
       --
@@ -2883,6 +2887,7 @@ AS
 
       IF @P_Report_Id = 1
         BEGIN
+			PRINT '@P_Report_Id = 1';
             INSERT #tresult
                    (caggregate,
                     cost_code,
@@ -5253,6 +5258,7 @@ AS
       ELSE
         BEGIN
             --	idbatch,
+			PRINT '@P_Report_Id is not 1';
             INSERT #tresult
                    (caggregate,
                     batch_number,
@@ -5532,6 +5538,7 @@ AS
 
             IF @P_Report_Id = 2 -- called from another SP, only want tResult, not the resultset (SELECT)
               BEGIN
+				  PRINT '@P_Report_Id = 2';
                   RETURN
                     SELECT caggregate,
                            batch_number,
@@ -5631,6 +5638,17 @@ AS
                       cost_code,
                       employee_name
               END
+			  ELSE
+			  BEGIN
+					SELECT * FROM #tresult
+						ORDER  BY
+						  caggregate,
+						  batch_number,
+						  ccustprdno,
+						  ccattype,
+						  cost_code,
+						  employee_name
+			END
         END
 
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
