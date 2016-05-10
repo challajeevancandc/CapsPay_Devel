@@ -9,48 +9,7 @@ Ext.define('CapsPay.model.rules.OtRuleDetail', {
 			type : 'int'
 		}, {
 			name : 'dayCode',
-			type : 'string'
-		}, {
-			name : 'r1100x',
-			type : 'float'
-		}, {
-			name : 'r2150x',
-			type : 'float'
-		}, {
-			name : 'r3200x',
-			type : 'float'
-		}, {
-			name : 'r4Multiplier',
-			type : 'int'
-		}, {
-			name : 'r4Hours',
-			type : 'float'
-		}, {
-			name : 'r5Multiplier',
-			type : 'int'
-		}, {
-			name : 'r5Hours',
-			type : 'float'
-		},
-	
-		{
-			name : 'r6Multiplier',
-			type : 'int'
-		}, {
-			name : 'r6Hours',
-			type : 'float'
-		}, {
-			name : 'r7Multiplier',
-			type : 'int'
-		}, {
-			name : 'r7Hours',
-			type : 'float'
-		}, {
-			name : 'r8Multiplier',
-			type : 'int'
-		}, {
-			name : 'r8Hours',
-			type : 'float'
+			type : 'string'		
 		}, {
 			name : 'goldTimeAfter',
 			type : 'float'
@@ -96,7 +55,13 @@ Ext.define('CapsPay.model.rules.OtRuleDetail', {
 		}, {
 			name : 'hasMultiGoldTimeRule',
 			type : 'int'
+		}, {
+			name: 'otRuleMultiplierDetailList'
 		} 
-	]
+	],
+	
+	hasMany: {
+		model: 'OtRuleDetailMultiplier', name: 'otRuleMultiplierDetailList'
+	}
 
 });

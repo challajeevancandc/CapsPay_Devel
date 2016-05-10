@@ -37,10 +37,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingModel',
 						"calculateByDescription" : "Percent"
 					},{
 						"calculateBy" : "FLATC",
-						"calculateByDescription" : "FLATC"
+						"calculateByDescription" : "Flat"
 					}, {
 						"calculateBy" : "FLATH",
-						"calculateByDescription" : "FLATH"
+						"calculateByDescription" : "Flat Hour"
 					} ]
 				},
 				

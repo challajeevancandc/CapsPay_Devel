@@ -29,7 +29,9 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			this.currentForm = this.lookupReference('otRulesForm');
 			// load record in form
 			this.currentForm.reset();
+			console.log('selectedRecord', selectedRecord);
 			this.currentForm.loadRecord(selectedRecord);
+			// TODO: Build a custom load method.
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			this.enableButtonsOnRecordSelection(this.currentForm);
@@ -66,6 +68,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				};
 		}
 		var otRuleHeaderDetailStore = Helper.getStoreObject('otRulesController/getOtRuleHeaderDetails','CapsPay.model.rules.OtRule',paramsObject,false);
+		
 		otRuleHeaderDetailStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
@@ -77,39 +80,95 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 						effectiveDate = otRuleHeaderData.get('effectiveDate');
 						me.currentEffectiveDate = effectiveDate;
 					}
-					me.lookupReference('otRuleHeaderForm').loadRecord(otRuleHeaderData);
+					var otRuleHeaderForm = me.lookupReference('otRuleHeaderForm');
+					otRuleHeaderForm.loadRecord(otRuleHeaderData);
 					me.lookupReference('effectiveDate').setValue(effectiveDate);
 					
 					//ot rule header detail data
 					var otRuleHeaderDetailData = records[0].get('otRuleHeaderDetailDtoList');
-					//populate the header detail 
-					for (var i = 0; i < otRuleHeaderDetailData.length; i++) {
-						var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
-						Ext.apply(otRuleDetailModel.data,otRuleHeaderDetailData[i]);
-						me.lookupReference('otMultiplierForm').loadRecord(otRuleDetailModel);
-						if (me.lookupReference('effectiveDateList').getStore().getCount() > 0) {
-							var effectiveDateListStore = me.lookupReference('effectiveDateList').getStore();
-							var index = effectiveDateListStore.findExact('effectiveDate', effectiveDate);
-							if (index > -1) {
-								me.lookupReference('effectiveDateList').select(effectiveDateListStore.getAt(index));
-							}
-						}
-						if (otRuleHeaderDetailData[i].dayCode == '5' ) {
-							me.lookupReference('dayCode5Form').loadRecord(otRuleDetailModel);
-						}
-						else if (otRuleHeaderDetailData[i].dayCode == '6' ) {
-							me.lookupReference('dayCode6Form').loadRecord(otRuleDetailModel);
-						}
-						else if (otRuleHeaderDetailData[i].dayCode == '7' ) {
-							me.lookupReference('dayCode7Form').loadRecord(otRuleDetailModel);
-						}
-						else if (otRuleHeaderDetailData[i].dayCode == 'H' ) {
-							me.lookupReference('dayCodeHForm').loadRecord(otRuleDetailModel);
+					
+					otRuleHeaderForm.detailRecord = otRuleHeaderDetailData;
+					//populate the header detail
+					console.log(otRuleHeaderDetailData);
+					var otMultiplierForm = me.lookupReference('otMultiplierForm');
+					
+					var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
+					Ext.apply(otRuleDetailModel.data, otRuleHeaderDetailData[0]);
+					otMultiplierForm.loadRecord(otRuleDetailModel);
+					
+					if (me.lookupReference('effectiveDateList').getStore().getCount() > 0) {
+						var effectiveDateListStore = me.lookupReference('effectiveDateList').getStore();
+						var index = effectiveDateListStore.findExact('effectiveDate', effectiveDate);
+						if (index > -1) {
+							me.lookupReference('effectiveDateList').select(effectiveDateListStore.getAt(index));
 						}
 					}
+					var multiplierCount = 0;
+					otRuleDetailModel.get('otRuleMultiplierDetailList').forEach(function(rec) {
+						if (rec.ruleSortIndex >= 4) {
+							var multiplierFieldId = 'r' + rec.ruleSortIndex + 'Multiplier';							
+							var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
+							if (rMultiplier) rMultiplier.setValue(rec.ruleMultiplier);
+						}
+						multiplierCount++;
+					});
+					console.log('Multipliers Used:', multiplierCount);
+					for (var i = 0; i < otRuleHeaderDetailData.length; i++) {
+						var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
+						Ext.apply(otRuleDetailModel.data, otRuleHeaderDetailData[i]);
+						var dayCode = otRuleDetailModel.get('dayCode');
+						var dayCodeFormId = 'dayCode' + dayCode + 'Form';
+						var dayCodeForm = me.lookupReference(dayCodeFormId);
+						//console.log(otRuleDetailModel);
+						dayCodeForm.loadRecord(otRuleDetailModel);
+						
+						me.toggleOtMultipliers(multiplierCount, dayCodeForm, otMultiplierForm);
+						
+						otRuleDetailModel.get('otRuleMultiplierDetailList').forEach(function(rec) {
+							if (rec) {
+								var hourFieldId = 'r' + rec.ruleSortIndex + 'Hours',
+								hourField = dayCodeForm.getForm().findField(hourFieldId);							
+								if (hourField)
+									hourField.setValue(rec.ruleHours);	
+							}			
+						});
+					}
+					
 				}
 			}
 		});
+		
+	},
+	
+	toggleOtMultipliers: function(multiplierCount, dayCodeForm, otMultiplierForm) {
+		if (multiplierCount > 8) {
+			//var otMultiplierForm = me.lookupReference('otMultiplierForm');
+			for (var i = 9; i <= multiplierCount; i++) {
+				var multiplierFieldId = 'r' + i + 'Multiplier';							
+				var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
+				if (rMultiplier) rMultiplier.setVisible(true);
+				
+				var hourFieldId = 'r' + i + 'Hours',
+				hourField = dayCodeForm.getForm().findField(hourFieldId);							
+				if (hourField) {
+					hourField.setVisible(true);
+				}
+			}
+		}
+	},
+	
+	toggleOtMultiplierColumn: function(index) {
+		var multiplierFieldId = 'r' + index + 'Multiplier';
+		var hourFieldId = 'r' + index + 'Hours';
+		
+		if (me) {
+			var otMultiplierForm = me.lookupReference('otMultiplierForm');
+			
+			/*
+			var dayCodeFormId = 'dayCode' + dayCode + 'Form';
+			var dayCodeForm = me.lookupReference(dayCodeFormId);
+			*/
+		}
 	},
 	
 	//saving/updating the form
@@ -212,29 +271,77 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		}
 		var otMultiplierDetail = this.lookupReference('otMultiplierForm').getValues();
 		
-		
-		//get Day1-5 ot rule header detail
-		var day1to5_OtHeaderDetail = this.lookupReference('dayCode5Form').getValues();
-		Ext.apply(day1to5_OtHeaderDetail,otMultiplierDetail);
-		//get Day6 ot rule header detail
-		var day6_OtHeaderDetail = this.lookupReference('dayCode6Form').getValues();
-		Ext.apply(day6_OtHeaderDetail,otMultiplierDetail);
-		//get Day7 ot rule header detail
-		var day7_OtHeaderDetail = this.lookupReference('dayCode7Form').getValues();
-		Ext.apply(day7_OtHeaderDetail,otMultiplierDetail);
-		//get Holiday ot rule header detail
-		var dayHoliday_OtHeaderDetail = this.lookupReference('dayCodeHForm').getValues();
-		Ext.apply(dayHoliday_OtHeaderDetail,otMultiplierDetail);
-		// creating otRuledetail list
-		var otRuleHeaderDetailDtoList = [];
-		otRuleHeaderDetailDtoList.push(day1to5_OtHeaderDetail);
-		otRuleHeaderDetailDtoList.push(day6_OtHeaderDetail);
-		otRuleHeaderDetailDtoList.push(day7_OtHeaderDetail);
-		otRuleHeaderDetailDtoList.push(dayHoliday_OtHeaderDetail);
+		var otRuleHeaderDetailDtoList = this.processDetailGridObject(otMultiplierDetail);
 		otRuleHeader.otRuleHeaderDetailDtoList = otRuleHeaderDetailDtoList;
 		otRuleDetail.otRuleHeaderDto = otRuleHeader;
 		this.formFieldValues = otRuleDetail;
 		return this.formFieldValues;
+	},
+	
+	processDetailGridObject: function(otMultiplierDetail) {
+		var otRuleHeaderForm = this.lookupReference('otRuleHeaderForm');
+		//var otMultiplierDetail = this.lookupReference('otMultiplierForm');
+			
+		var otRuleDetails = otRuleHeaderForm.detailRecord;
+		
+		if (otMultiplierDetail && otRuleDetails) {
+			//headerDetailObj.otRuleMultiplierDetailList = [];
+			
+			// Check if there are more than 8 records
+			var maxCnt = !Ext.isEmpty(otMultiplierDetail.r12Multiplier) && otMultiplierDetail.r12Multiplier > 0  ? 12 : 
+							!Ext.isEmpty(otMultiplierDetail.r11Multiplier) && otMultiplierDetail.r11Multiplier > 0 ? 11 :
+								!Ext.isEmpty(otMultiplierDetail.r10Multiplier) && otMultiplierDetail.r10Multiplier > 0 ? 10 :
+									!Ext.isEmpty(otMultiplierDetail.r9Multiplier) && otMultiplierDetail.r9Multiplier > 0 ? 9 : 8;
+			
+			
+			for (var i = 0; i < otRuleDetails.length; i++) {
+				
+				var ruleDetail = otRuleDetails[i];
+				var dayCodeFormId = 'dayCode' + ruleDetail.dayCode + 'Form';
+				var dayCodeForm = this.lookupReference(dayCodeFormId);
+				var dayCodeFormData = dayCodeForm.getValues();
+				
+				var multiplierList = ruleDetail.otRuleMultiplierDetailList;
+				
+				for (var m = 0; m < multiplierList.length; m++) {
+					var multiplierObj = multiplierList[m];
+					var idx = m + 1;
+					var rMultiplierId = 'r' + idx + 'Multiplier';
+					var rMultiplier = dayCodeForm.getForm().findField(rMultiplierId);
+					
+					var rHoursId = 'r' + idx + 'Hours';
+					var rHours = dayCodeForm.getForm().findField(rHoursId);
+					
+					multiplierObj.ruleMultiplier = rMultiplier && rMultiplier.getValue() ? rMultiplier.getValue() : multiplierObj.ruleMultiplier;
+					multiplierObj.ruleHours = rHours && rHours.getValue() ? rHours.getValue() : multiplierObj.ruleHours;					
+				}
+				
+				// Add new multipliers
+				if (maxCnt > multiplierList.length) {
+					var newMultiplierCount = maxCnt - multiplierList.length;
+					
+					for (var cnt = multiplierList.length; cnt <= newMultiplierCount; cnt++) {
+						var rMultiplierId = 'r' + cnt + 'Multiplier';
+						var rMultiplier = dayCodeForm.getForm().findField(rMultiplierId);
+					
+						var rHoursId = 'r' + cnt + 'Hours';
+						var rHours = dayCodeForm.getForm().findField(rHoursId);
+						
+						var newMultiplier = {
+							otRuleDetailId: headerDetailObj.otRuleDetailId,
+							ruleMultiplierDetailId: '',
+							ruleMultiplier: rMultiplier.getValue(),
+							ruleHours: rHours.getValue(),
+							ruleSortIndex: cnt							
+						}
+						
+						multiplierList.push(newMultiplier);
+					}
+				}
+			}		
+		}
+		
+		return otRuleDetails;
 	},
 	
 	/* function to provide the duplicate functionality */
@@ -319,7 +426,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		) {
 			if ((parseFloat(this.lookupReference('default100xField').getValue()) != 99)
 			&& (parseFloat(this.lookupReference('default150xField').getValue()) != 99)
-			&& (parseFloat(this.lookupReference('default150xField').getValue()) != 99)
+			&& (parseFloat(this.lookupReference('default200xField').getValue()) != 99)
 			) {
 				Helper.showMessage('Error','If Defaults specified, one entry must have 99',null,Ext.MessageBox.ERROR);
 				this.lookupReference('default100xField').focus();
@@ -327,7 +434,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			}
 		}
 		else {
-			if (parseFloat(this.lookupReference('r1100x').getValue()) == 0) {
+			if (parseFloat(this.lookupReference('r1Multiplier').getValue()) == 0) {
 				Helper.showMessage('Error','When Day 1-5 1X Value is Zero, Defaults must be entered.',null,Ext.MessageBox.ERROR);
 				this.lookupReference('default100xField').focus();
 				return false;
