@@ -80,8 +80,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 			xtype : 'button',
 			text : 'Add note',
 			iconCls : 'save-icon',
-			handler : 'onAddNoteBtnClick',
-			hidden : true
+			handler : 'onAddNoteBtnClick'
 		}, {
 			xtype : 'button',
 			text : 'Refresh List',
