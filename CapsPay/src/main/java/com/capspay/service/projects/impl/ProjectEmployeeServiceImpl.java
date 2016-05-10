@@ -361,7 +361,11 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				timecardHeader.setCreatedBy(projectEmployeeDto.getUpdateUser());
 				ClientEmployee clientEmployee = getEntityById(ClientEmployee.class, projectEmployeeDto.getClientEmployeeId());
 				timecardHeader.setEorEmployeeId(clientEmployee.getEorEmployeeId());
-				timecardHeader.setHireLocationId(projectEmployeeDto.getHireLocationId());
+				if (projectEmployeeDto.getHireLocationId() == null || projectEmployeeDto.getHireLocationId() == 0) {
+					timecardHeader.setHireLocationId(null);
+				} else {
+					timecardHeader.setHireLocationId(projectEmployeeDto.getHireLocationId());
+				}
 				timecardHeader.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
 				timecardHeader.setTimecardTypeId(3); // Hardcoded to Crew time card
 				timecardHeader.setLocationId(batch.getLocationId());
