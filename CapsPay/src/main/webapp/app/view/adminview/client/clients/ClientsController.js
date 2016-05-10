@@ -13,9 +13,11 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var clientBillingPoolComboStore = this.getStore('clientBillingPoolComboList');
 		var costGroupComboStore = this.getStore('costGroupComboList');
 		var clientParentComboStore = this.getStore('clientParentComboList');
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 
 		//Populate client list in grid
 		clientListStore.getProxy().setExtraParams({
+			'clientId' : clientCmb.getValue(),
 			'eorId' : eorCmb.getValue()
 		});
 		clientListStore.load();
@@ -72,7 +74,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));
+		var clientListStore = this.getStore('clientList');
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		clientListStore.getProxy().setExtraParams({
+			'clientId' : null,
+			'eorId' : eorCmb.getValue()
+		});
+		clientListStore.load();
+
+		/*me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));*/
 		me.loadDefaultClientParentList();
 	},
 	loadDefaultClientParentList : function() {

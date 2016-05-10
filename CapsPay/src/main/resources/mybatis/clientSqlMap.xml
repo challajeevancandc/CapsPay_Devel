@@ -91,6 +91,7 @@
                               ) t4 ON t4.client_id = t1.client_id
           WHERE     t1.is_deleted = 0
                     AND t1.eor_id = #{eorId}
+                    AND (#{clientId} IS NULL OR t1.Client_Id = #{clientId})
 			        ${filterParams}
 		  ORDER BY ${sortParams}
 		  OFFSET #{startIndex} ROWS      
@@ -102,6 +103,7 @@
 		FROM    capspay.cl_client t1
 		WHERE   t1.is_deleted = 0
 		        AND t1.eor_id = #{eorId}
+		        AND (#{clientId} IS NULL OR t1.Client_Id = #{clientId})
 		        ${filterParams};
     </select>
     
