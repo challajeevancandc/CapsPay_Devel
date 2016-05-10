@@ -78,10 +78,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public List<ProjectDto> getProjectList(Integer clientId) throws Exception {
+	public List<ProjectDto> getProjectList(Integer clientId, Integer projectId) throws Exception {
 		logger.info("ProjectServiceImpl -> getProjectList");
 		try {
-			return this.projectDao.getProjectList(clientId);
+			return this.projectDao.getProjectList(clientId, projectId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

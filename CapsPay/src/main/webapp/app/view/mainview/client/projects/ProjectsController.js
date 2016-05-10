@@ -54,7 +54,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		
 		if(clientCmb.getValue()){
 			store.getProxy().setExtraParams({
-				'clientId' : clientCmb.getValue()
+				'clientId' : clientCmb.getValue(),
+				'projectId' : projectCmb.getValue()
 			});
 			store.load();
 			
@@ -268,7 +269,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.reloadGrid(me.lookupReference('projectsGrid'), me.lookupReference('projectsForm'));
+		var store = me.getStore('projectsList');
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		store.getProxy().setExtraParams({
+			'clientId' : clientCmb.getValue(),
+			'projectId' : null
+		});
+		store.load();
+		//me.reloadGrid(me.lookupReference('projectsGrid'), me.lookupReference('projectsForm'));
 		me.clearFields();
 	},
 	
