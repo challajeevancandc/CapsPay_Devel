@@ -1216,8 +1216,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							if (splitReportsByCPJN && arrayOfCPJN != null && arrayOfCPJN.size() > 0) {
 								for (String cpjn : arrayOfCPJN) {
 
-									for (ReportGroupAutomationDetailDto _report : invoiceGroupReports) {
-										report = _report;
+									for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
+										report = invoiceGroupReport;
 										String fileName = "";
 
 										//
@@ -1228,7 +1228,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											try {
 												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated);
 
-												finalReports.put(reportOrder + fileName, _report);
+												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
 												e.printStackTrace();
 												logger.info(e.getLocalizedMessage());
@@ -1301,14 +1301,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							 * Do check reports last
 							 * 
 							 */
-							for (ReportGroupAutomationDetailDto _report : invoiceGroupReports) {
-								report = _report;
+							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
+								report = invoiceGroupReport;
 								String fileName = "";
 
 								if (report.isCheck()) {
 									try {
 										fileName = buildJasperPDF(report, parameters, null, isAutomated);
-										finalReports.put(reportOrder + fileName, _report);
+										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
 										e.printStackTrace();
 										logger.info(e.getLocalizedMessage());
