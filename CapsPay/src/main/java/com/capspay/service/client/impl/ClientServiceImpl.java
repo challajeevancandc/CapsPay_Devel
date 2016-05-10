@@ -57,7 +57,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<ClientDto> getClientLists(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) throws Exception {
+	public List<ClientDto> getClientLists(Integer eorId, Integer clientId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientServiceImpl -> getClientLists");
 		
 		try {
@@ -86,7 +86,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			StringBuilder filterParams = getFilterParams(filterParam);
 
-			return this.clientDao.getClientList(eorId, page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
+			return this.clientDao.getClientList(eorId, clientId, page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -94,12 +94,12 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public Integer getTotalClients(final Integer eorId, final String filterParam) throws Exception {
+	public Integer getTotalClients(final Integer eorId, Integer clientId, final String filterParam) throws Exception {
 		logger.info("ClientServiceImpl -> getTotalClients");
 		try {
 			StringBuilder filterParams = getFilterParams(filterParam);
 			
-			return clientDao.getTotalClients(eorId, filterParams.toString());
+			return clientDao.getTotalClients(eorId, clientId, filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

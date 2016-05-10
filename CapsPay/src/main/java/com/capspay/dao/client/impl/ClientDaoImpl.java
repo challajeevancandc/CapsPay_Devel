@@ -51,11 +51,12 @@ public class ClientDaoImpl implements ClientDao {
 	}
 	
 	@Override
-	public List<ClientDto> getClientList(Integer eorId, Integer page, Integer startIndex, Integer pageSize, String sortParams, String filterParams) {
+	public List<ClientDto> getClientList(Integer eorId, Integer clientId, Integer page, Integer startIndex, Integer pageSize, String sortParams, String filterParams) {
 		logger.info("ClientDaoImpl -> getClientList");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
+		params.put("clientId", clientId);
 		params.put("startIndex", startIndex);
 		params.put("sortParams", sortParams);
 		params.put("filterParams", filterParams);
@@ -63,10 +64,11 @@ public class ClientDaoImpl implements ClientDao {
 	}
 
 	@Override
-	public Integer getTotalClients(final Integer eorId, final String filterParams) {
+	public Integer getTotalClients(final Integer eorId, Integer clientId, final String filterParams) {
 		logger.info("ClientDaoImpl -> getTotalClients");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
+		params.put("clientId", clientId);
 		params.put("filterParams", filterParams);
 		return sessionTemplate.selectOne("clientSqlMap.getTotalClients", params);
 	}

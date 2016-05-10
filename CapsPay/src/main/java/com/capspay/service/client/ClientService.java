@@ -15,9 +15,9 @@ public interface ClientService {
 	
 	ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception;
 
-	List<ClientDto> getClientLists(Integer eorId, Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortOrder, String filterParam) throws Exception;
+	List<ClientDto> getClientLists(Integer eorId, Integer clientId, Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortOrder, String filterParam) throws Exception;
 	
-	Integer getTotalClients(Integer eorId, String filterParam) throws Exception;
+	Integer getTotalClients(Integer eorId, Integer clientId, String filterParam) throws Exception;
 	
 	List<ClientComboDto> getClientItemSelectorList(Integer eorId) throws Exception;
 	
