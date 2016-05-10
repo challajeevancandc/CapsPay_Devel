@@ -88,7 +88,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	@Override
 	public ClientEmployee saveOrUpdateClientEmployee(ClientEmployee clientEmployee) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateClientEmployee");
-		return entityManager.merge(clientEmployee);
+		clientEmployee =  entityManager.merge(clientEmployee);
+		entityManager.flush();
+		return clientEmployee;
 	}
 	
 	@Override
@@ -112,13 +114,17 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	@Override
 	public ProjectEmployee saveOrUpdateProjectEmployee(ProjectEmployee projectEmployee) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateProjectEmployee");
-		return entityManager.merge(projectEmployee);
+		projectEmployee = entityManager.merge(projectEmployee);
+		entityManager.flush();
+		return projectEmployee;
 	}
 
 	@Override
 	public ProjectEmployeeOccupation saveOrUpdateProjectEmployeeOccupation(ProjectEmployeeOccupation projectEmployeeOccupation) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateProjectEmployeeOccupation");
-		return entityManager.merge(projectEmployeeOccupation);
+		projectEmployeeOccupation = entityManager.merge(projectEmployeeOccupation);
+		entityManager.flush();
+		return projectEmployeeOccupation;
 	}
 
 	@Override
@@ -137,7 +143,9 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	@Override
 	public TimecardDay saveOrUpdateTimecardDay(TimecardDay timecardDay) {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardDay");
-		return entityManager.merge(timecardDay);
+		timecardDay = entityManager.merge(timecardDay);
+		entityManager.flush();
+		return timecardDay;
 	}
 
 	@Override
@@ -190,9 +198,12 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	}
 
 	@Override
-	public void updatePayCodes(Long timecardHeaderId) {
+	public void updatePayCodes(Long timecardHeaderId, Long batchId) {
 		logger.info("HourTimecardDaoImpl -> updatePayCodes");
-		sessionTemplate.update("hourTimecardSqlMap.updatePayCodes", timecardHeaderId);
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("batchId", batchId);
+		sessionTemplate.update("hourTimecardSqlMap.updatePayCodes", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

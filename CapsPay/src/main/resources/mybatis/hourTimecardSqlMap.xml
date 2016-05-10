@@ -575,8 +575,8 @@
 		WHERE  timecard_header_id = #{timecardHeaderId};
      </update>
      
-     <update id="updatePayCodes" parameterType="java.lang.Long">
-     	EXEC CapsPay.usp_htg_update_gross_line_pay_type_flags #{timecardHeaderId}, null;
+     <update id="updatePayCodes" parameterType="java.util.Map">
+     	EXEC CapsPay.usp_htg_update_gross_line_pay_type_flags #{timecardHeaderId}, #{batchId};
      </update>
     
     <update id="deleteOverridenExpenseOtherPayByTimecardHeaderId" parameterType="java.lang.Long">
