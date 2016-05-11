@@ -1156,6 +1156,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							arrayOfCPJN = reportGroupDetailProjectDao.fetchCPJNRowsForInvoiceGroup(invoiceGroupId);
 						}
 						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();
+						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new LinkedList<ReportGroupAutomationDetailDto>();
+						
 						int groupCopies = 1;
 
 						for (ReportGroupAutomationDetailDto report : automationDetail) {
@@ -1173,9 +1175,32 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							// IsRunByInvoice reports
 
 							invoiceGroupReports.add(report);
+							
+							if (report.getReportName().contains("Batch Entry")) {
+								batchEntryAuditReports.add(report);
+							}
 
 						}
-
+						
+						if(batchEntryAuditReports.size() > 0){
+							ReportGroupAutomationDetailDto report = batchEntryAuditReports.get(0);
+							String clientBatchEntryAuditName = "Client Batch Entry Audit";
+							if(report.getReportName().contains("Features")){
+								clientBatchEntryAuditName = "Client Batch Entry Audit Features";
+							}
+							ReportGroupAutomationDetailDto clientBatchEntryAuditReport = submitReportDao.getAutomatedReportByName(clientBatchEntryAuditName);
+							clientBatchEntryAuditReport.setBatchCopies(report.isBatchCopies());
+							clientBatchEntryAuditReport.setEditCopies(report.isEditCopies());
+							clientBatchEntryAuditReport.setGroupEditCopies(report.isGroupEditCopies());
+							clientBatchEntryAuditReport.setGroupInvoiceCopies(report.getGroupInvoiceCopies());
+							clientBatchEntryAuditReport.setInvoiceCopies(report.getInvoiceCopies());
+							clientBatchEntryAuditReport.setProjectId(report.getProjectId());
+							clientBatchEntryAuditReport.setProjectName(report.getProjectName());
+							clientBatchEntryAuditReport.setRunByCPJN(report.isRunByCPJN());
+							clientBatchEntryAuditReport.setRunByInvoice(report.isRunByInvoice());
+							clientBatchEntryAuditReport.setReportOrder(report.getReportOrder());
+							batchEntryAuditReports.add(clientBatchEntryAuditReport);
+						}
 						// Sanity check
 						if (invoiceGroupReports.size() == 0) {
 							String msg = "No Edit copies are configured for idProject " + projectId + " - reportGroupId " + reportGroupId;
@@ -1217,6 +1242,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									
 									reportOrder++;
 
+								}
+							}
+							
+							for (ReportGroupAutomationDetailDto batchEntryAuditReport : batchEntryAuditReports) {
+								try {
+									buildJasperPDF(batchEntryAuditReport, parameters, null, isAutomated);
+								} catch (Exception e) {
+									e.printStackTrace();
+									logger.info(e.getLocalizedMessage());
+									continue;
 								}
 							}
 
@@ -1647,5 +1682,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String fuzzyName = "%"+reportName;
 		return submitReportDao.getReportAuditIdByFuzzyName(fuzzyName);
 		
+	}
+
+	@Override
+	public Integer getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName) {
+		logger.info("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
+		String fuzzyName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
+		fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
+		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 	}
 }

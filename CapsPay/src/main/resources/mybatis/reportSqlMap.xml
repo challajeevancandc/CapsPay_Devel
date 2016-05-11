@@ -126,6 +126,19 @@
       ${value};
     </select>
     
+    <select id="getReportGroupAutomationDetailByName" parameterType="java.lang.String" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
+	    SELECT     report.report_id AS reportId,
+	               report.report_name AS reportName,
+	               report.is_crystal AS isCrystal,
+	               report.file_name AS fileName,
+	               report.is_check AS isCheck,
+	               report.child_report_code AS childReportCode,
+	               report.is_generic_disk_export AS isGenericDiskExport
+	    FROM       Capspay.Rp_Report report
+	    WHERE      report.report_name = #{automatedReportName}
+	               AND report.is_deleted = 0 
+	 </select>
+    
 	<!-- End of submit report --> 
 	
 </mapper>

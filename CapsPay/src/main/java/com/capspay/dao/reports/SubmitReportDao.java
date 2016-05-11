@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
@@ -34,4 +35,8 @@ public interface SubmitReportDao {
 	Integer getReportAuditIdByFuzzyName(String fuzzyName);
 	
 	Integer setInvoiceStatus(Long invoiceGroupId, String status);
+
+	ReportGroupAutomationDetailDto getAutomatedReportByName(String automatedReportName);
+
+	Integer getBatchEntryAuditRowByFuzzyName(String fuzzyName);
 }
