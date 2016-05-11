@@ -2,8 +2,10 @@ package com.capspay.service.gtn;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.PostGtnDto;
 
@@ -15,13 +17,9 @@ public interface GtnService {
 
 	void deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception;
 
-	void calculateGtnDeductions(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
+	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
 
 	int runPreGtnByInvoiceGroupId(Long invoiceGroupId, Integer updateUser, int isFinalized);
-
-	void calculatedEorTaxes(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
-
-	void calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 
 	void calculatedWorkersComp(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 
@@ -62,5 +60,11 @@ public interface GtnService {
 	void deleteEmployeeCheckPayments(Long invoiceGroupId) throws Exception;
 	
 	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
+
+	void calculatedEorTaxes(Integer eorId, Long invoiceGroupId, String payDate,
+			Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception;
+
+	void calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate,
+			Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception;
 
 }

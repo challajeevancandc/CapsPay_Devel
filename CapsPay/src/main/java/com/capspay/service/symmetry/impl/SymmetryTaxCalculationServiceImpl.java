@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnDeductionDto;
+import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnGrossYtdData;
@@ -49,10 +50,6 @@ import com.symmetry.ste.WageType;
 public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculationService {
 
 	private static final Logger logger = LoggerFactory.getLogger(SymmetryTaxCalculationServiceImpl.class);
-	
-	boolean futaTaxes = false;
-	boolean stateWithFutaCreditReduction = false;
-	
 	
 	@Autowired
 	STEObjectPool steObjectPool;
@@ -131,8 +128,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
 			
-			
-			
 			String locationStateCode = locationGrossDetail.getLocationCode().substring(0, 2);
 			boolean isResState = locationStateCode.equals(gtnData.getResStateCode());
 			boolean isResLocal = false; 
@@ -179,19 +174,22 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		loadLocalTaxes(ste, gtnData);
 		
 		// Load pre tax deductions
+		if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
+			loadPreTaxDeductions(ste, gtnData, isAlreadyTaken);
+		}
 		
 		// calculate taxes
 		ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
 		
 		// retrieve taxes
-		List<GtnCalculatedTaxData> calcualtedTaxes = retrieveTaxes(ste, gtnData);
+		List<GtnCalculatedTaxData> calculatedTaxes = retrieveTaxes(ste, gtnData);
 		
 		// Calculate Head and POP Taxes			
 		if (gtnData.getHasPopTaxes() == 1 || gtnData.getHasHeadTaxes() == 1) {
 			// Calculate employer taxes separately
 			ste.clearPayrollCalculations();
 			ste.calculateEmployerTaxes();
-			calcualtedTaxes.addAll(retrievePopAndHeadTaxes(ste, gtnData));
+			calculatedTaxes.addAll(retrievePopAndHeadTaxes(ste, gtnData));
 		}
 		
 		
@@ -210,7 +208,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ste.setMedicareParameters(true, getMoney(gtnData.getYtdMediWages()));
 			ste.calculateTaxes();
 			
-			for (GtnCalculatedTaxData calcualtedTax : calcualtedTaxes) {
+			for (GtnCalculatedTaxData calcualtedTax : calculatedTaxes) {
 				if ("00-000-0000-MEDI-000".equals(calcualtedTax.getTaxId())) {
 					calcualtedTax.setTaxAmount(ste.getEmployerMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
 				}
@@ -279,15 +277,87 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					gtnData.getIsExemptSdi() == 1);	
 			ste.calculateTaxes();
 			
-			calcualtedTaxes.addAll(retrieveEmployeeResSutaTaxes(ste, gtnData));
+			calculatedTaxes.addAll(retrieveEmployeeResSutaTaxes(ste, gtnData));
 		}
 		
-		// Check FUTA wages
-		return calcualtedTaxes;
+		// Check FUTA Supp taxes 
+		
+		if (gtnData.getHasFutaTaxes() == 1 && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && gtnData.getHasStateWithFutaCreditReduction() == 1) {
+			// Process FUTA -SUP Tax
+			adjustForFUTACreditReduction(gtnData, calculatedTaxes);	
+		}
+		
+		
+		return calculatedTaxes;
+	}
+	
+	
+	// check for FUTA - SUPP tax and adjust based on SUTA taxes
+	void adjustForFUTACreditReduction (GtnGrossData gtnData, List<GtnCalculatedTaxData> calculatedTaxes) {
+		for (GtnCalculatedTaxData calculatedTax : calculatedTaxes) {
+			if (calculatedTax.getTaxId().endsWith("-000-0000-ER_SUTA-000") 
+					&& (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0)
+					&& getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
+				
+				String taxDesc =  gtnData.getApplicableTaxList().get("00-000-0000-ER_FUTA-SUP") + " - " + calculatedTax.getTaxId().substring(0, 2);
+				
+				if (gtnData.getAdditionalFuta().add(calculatedTax.getTaxGrossSubjectWages()).compareTo(gtnData.getFutaSubjectWages()) < 0) {
+					
+					gtnData.setAdditionalSutaWages(gtnData.getAdditionalSutaWages().add(calculatedTax.getTaxGrossSubjectWages()));
+					gtnData.setAdditionalFuta(calculatedTax.getTaxGrossSubjectWages().multiply(getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).setScale(2, RoundingMode.HALF_UP)));
+					
+					addTax(calculatedTaxes, calculatedTax.getTaxId().substring(0, 2) + "-000-0000-ER_FUTA-SUP",
+							"00-000-0000", calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
+							calculatedTax.getTaxSubjectWages(), gtnData.getAdditionalFuta(), taxDesc, "", BigDecimal.ZERO, "%",
+							gtnData.getTimecardHeaderId());
+					
+				} else if (gtnData.getAdditionalFuta().compareTo(gtnData.getFutaSubjectWages()) < 0) {
+					
+					gtnData.setAdditionalFuta(gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalSutaWages()).multiply(getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).setScale(2, RoundingMode.HALF_UP)));
+					
+					addTax(calculatedTaxes, calculatedTax.getTaxId().substring(0, 2) + "-000-0000-ER_FUTA-SUP",
+							"00-000-0000", calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
+							gtnData.getAdditionalFuta().subtract(gtnData.getAdditionalSutaWages()), gtnData.getAdditionalFuta(), taxDesc, "", BigDecimal.ZERO, "%",
+							gtnData.getTimecardHeaderId());
+				} else {
+					// Already Maxed Out
+					
+					gtnData.setAdditionalFuta(gtnData.getFutaSubjectWages().multiply(getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).setScale(2, RoundingMode.HALF_UP)));
+					
+					addTax(calculatedTaxes, calculatedTax.getTaxId().substring(0, 2) + "-000-0000-ER_FUTA-SUP",
+							"00-000-0000", calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
+							BigDecimal.ZERO, BigDecimal.ZERO, taxDesc, "", BigDecimal.ZERO, "%",
+							gtnData.getTimecardHeaderId());
+				}
+				
+				break;
+			}
+		}
+	}
+	
+	private void addTax(List<GtnCalculatedTaxData> caclulatedTaxes, final String taxId, final String taxGeoCode,
+			BigDecimal taxGrossWages, BigDecimal taxGrossSubjectWages, BigDecimal taxSubjectWages, BigDecimal taxAmount,
+			final String descriptin, final String payType, final BigDecimal percentage, final String calcBy,
+			final Long timecardHeaderId) {
+		GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
+		
+		taxData.setTaxId(taxId);
+		taxData.setTaxGeoCode(taxGeoCode);
+		taxData.setTaxGrossWages(taxGrossWages);
+		taxData.setTaxGrossSubjectWages(taxGrossSubjectWages);
+		taxData.setTaxSubjectWages(taxSubjectWages);
+		taxData.setTaxAmount(taxAmount);
+		taxData.setTaxDescription(descriptin);
+		taxData.setTaxPayType(payType);
+		taxData.setTaxPercentage(percentage);
+		taxData.setCalcBy(calcBy);
+		taxData.setTimecardHeaderId(timecardHeaderId);
+
+		caclulatedTaxes.add(taxData);
 	}
 	
 	private void loadPreTaxDeductions(STEPayrollCalculator ste, GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
-		List<GtnDeductionDto> preTaxDeductionList = new ArrayList<GtnDeductionDto>();
+		List<GtnDeductionDto> preTaxDeductionList = gtnData.getDeductionList();
 		
 		for (GtnDeductionDto deductionDto : preTaxDeductionList) {
 			if (deductionDto.getIsNotTaken() == 0 && deductionDto.getCalcRate().compareTo(BigDecimal.ZERO) != 0) {
@@ -574,10 +644,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				if (taxId.equals("00-000-0000-ER_FUTA-000")) {
 					//FUTA Tax found that's not totally exceeded Wage Base 
-					futaTaxes = true;
+					gtnData.setHasFutaTaxes(1);
 					gtnData.setFutaSubjectWages(gtnData.getFutaSubjectWages().add(taxCalculation.getSubjectWages().toBigDecimal()));
 				} else if (taxId.endsWith("-000-0000-ER_SUTA-000") && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && GtnServiceHelper.getFcrRate(gtnData, taxId.substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
-					stateWithFutaCreditReduction = true;	
+					gtnData.setHasStateWithFutaCreditReduction(1);	
 				} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) && taxCalculation.getPaytype().toString().equals("SUPPLEMENTAL")) {
 					payType = "SUPPLEMENTAL";
 					//saveSupplementalRate(ste, gtnData, taxId);
@@ -1240,5 +1310,18 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 		}
 		return state + county + feature;
+	}
+	
+	public BigDecimal getRateFcr(GtnGrossData gtnData, String state) {
+
+		List<GtnFcrData> fcrList = gtnData.getFcrList();
+		for (GtnFcrData gtnFcrData : fcrList) {
+			if (state.equals(gtnFcrData.getState())) {
+				return gtnFcrData.getRateFCR();
+			}
+		}
+		
+		return BigDecimal.ZERO;
+		
 	}
 }

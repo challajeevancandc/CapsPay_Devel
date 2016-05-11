@@ -2,6 +2,7 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
@@ -233,23 +235,23 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate) throws Exception {
+	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate) throws Exception {
 		logger.info("GtnServiceImpl -> calculateGtnDeductions");
-		deductionService.calculateGtnDeductions(invoiceGroupId, payDate);
+		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, final Integer updateUser) throws Exception {
+	public void calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedEorTaxes");
-		eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
+		eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, final Integer updateUser) throws Exception {
+	public void calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedBillingTaxes");
-		billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, updateUser);
+		billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
 	}
 	
 	@Override
