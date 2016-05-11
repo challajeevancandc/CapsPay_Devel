@@ -459,15 +459,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				hidden : true,
 				reference : 'tbRejectBatchBtnSep'
 			},
-			*/
 			{
 				text : 'Calc Billing',
 				hidden : true,
 				handler : 'onCalcBillingBtnClick',
 				reference : 'tbCalcBillingBtn'
 			},
-			
-			/*{
+			{
 				xtype : 'tbseparator',
 				hidden : true,
 				reference : 'tbCalcBillingSep'

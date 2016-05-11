@@ -27,6 +27,20 @@ import javax.naming.NamingException;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
+
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
@@ -55,6 +69,7 @@ import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.ReportCollatedNameType;
 import com.capspay.utils.reports.AuditReportUtil;
@@ -68,20 +83,6 @@ import com.lowagie.text.pdf.PdfName;
 import com.lowagie.text.pdf.PdfNumber;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
-
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExporterParameter;
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
-import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
-import net.sf.jasperreports.engine.util.JRLoader;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -946,16 +947,27 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public File displayReport(int auditReportId, int userId, HttpServletResponse response) {
+	public File displayReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response) {
+		
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
+		ReportAudit auditRow = new ReportAudit();
 		File resultFile = null;
 		String inputFilename = null;
+		boolean isCrystal = false;
+		boolean isTcReport = false;
+		
 		try {
-			ReportAudit auditRow = submitReportDao.getAuditRowById(auditReportId);
-
-			boolean isCrystal = auditRow.isCrystal();
-
-			inputFilename = auditRow.getFileName() + "." + auditRow.getFileExt();
+			if (auditReportId != null) {
+				auditRow = submitReportDao.getAuditRowById(auditReportId);
+				isCrystal = auditRow.isCrystal();
+			} else {
+				// for TC report
+				isTcReport = true;
+				auditRow.setFileName(tcReportName.substring(0, tcReportName.indexOf(ApplicationConstants.STR_PERIOD)));
+				auditRow.setFileExt("pdf");
+			}
+			
+			inputFilename = auditRow.getFileName() + ApplicationConstants.STR_PERIOD + auditRow.getFileExt();
 
 			// Streams the export directly to the client.
 			ReportEvent startEvent = new ReportEvent("'" + inputFilename + "' Client Stream start isCrystal = " + isCrystal);
@@ -970,12 +982,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					 * is logged as a new report and not an update to the
 					 * intermediate .jprint
 					 */
-					auditRow.setFileExt("pdf");
-					auditRow.setReportSubmitType("User Submitted");
-					auditRow.setUserViewable(true);
-					auditRow.setViewerId(userId); // who viewed the report
-					submitReportDao.insertReportAuditRow(auditRow);
-
+					if (!isTcReport) {
+						auditRow.setFileExt("pdf");
+						auditRow.setReportSubmitType("User Submitted");
+						auditRow.setUserViewable(true);
+						auditRow.setViewerId(userId); // who viewed the report
+						submitReportDao.insertReportAuditRow(auditRow);
+					}
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
 					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
 					response.setContentType("application/pdf");
@@ -984,15 +997,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					/**
 					 * Update the database
 					 */
-					auditRow.setReportCompleteDatetime(startEvent.getEndTime().toDate());
-					auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
-					auditRow.setBuildElapTime(new Time(startEvent.elapsedMilliSeconds()));
-					auditRow.setViewerId(userId); // who viewed the report
-					auditRow.setViewedCount(1); // This is a new report so it
-												// can only have been viewed
-												// once, now.
+					if (!isTcReport) {
+						auditRow.setReportCompleteDatetime(startEvent.getEndTime().toDate());
+						auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
+						auditRow.setBuildElapTime(new Time(startEvent.elapsedMilliSeconds()));
+						auditRow.setViewerId(userId); // who viewed the report this is a new report so it can only have been viewed once, now.
+						auditRow.setViewedCount(1);
 
-					submitReportDao.updateReportAuditRow(auditRow);
+						submitReportDao.updateReportAuditRow(auditRow);
+					}
 				} else {
 					// Jprint file not found
 					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
@@ -1013,13 +1026,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						contentDisposition = "attachment";
 						response.setContentType("text/plain");
 					}
-					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + auditRow.getFileName() + "." + fileExt + "\"");
+					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + auditRow.getFileName() + ApplicationConstants.STR_PERIOD + fileExt + "\"");
 
-					startEvent.setEndTime();
-					auditRow.setViewedCount(auditRow.getViewedCount() + 1);
-					auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
-					auditRow.setViewerId(userId); // who viewed the report
-					submitReportDao.updateReportAuditRow(auditRow);
+					if (isTcReport) {
+						startEvent.setEndTime();
+						auditRow.setViewedCount(auditRow.getViewedCount() + 1);
+						auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
+						auditRow.setViewerId(userId); // who viewed the report
+						submitReportDao.updateReportAuditRow(auditRow);
+					}
 				} else {
 					// File not found
 					response.setContentType("application/text");

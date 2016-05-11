@@ -1,11 +1,16 @@
 package com.capspay.controller.batch;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
+import javax.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,7 +21,10 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ResponseList;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
 public class TimecardController extends ErrorHandlingController {
@@ -26,6 +34,9 @@ public class TimecardController extends ErrorHandlingController {
 	@Autowired
 	TimecardService timecardService;
 
+	@Autowired
+	SubmitReportService submitReportService;
+	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
 	ResponseList<List<TimecardDto>> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
@@ -95,12 +106,38 @@ public class TimecardController extends ErrorHandlingController {
 	@RequestMapping(value = "/timecardController/getOccupationCodeList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<OccupationcodeComboDto> getOccupationCodeList(@RequestParam Integer projectEmployeeId) throws Exception {
-		logger.info("BatchFeeController -> getOccupationCodeList");
+		logger.info("TimecardController -> getOccupationCodeList");
 		try {
 			return this.timecardService.getOccupationCodeList(projectEmployeeId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	@RequestMapping(value = "/timecardController/generateTcReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Map<String, String> generateTcReport(String params) throws Exception {
+		logger.info("TimecardController -> generateTcReport");
+		try {
+			Map<String, String> parameter = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
+			Map<String, String> results = timecardService.generateTcReport(parameter);
+			
+			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
+				results.put("fileName", (String) parameter.get("reportName"));
+			}
+			return results;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@RequestMapping(produces = "application/pdf", value = "/timecardController/displayReport", method = RequestMethod.GET)
+	@ResponseBody
+	public FileSystemResource displayReport(String reportName, Integer userId, HttpServletResponse response) throws Exception {
+		logger.info("TimecardController -> displayReport");
+		File report = submitReportService.displayReport(reportName, null, userId, response);
+		return new FileSystemResource(report);
 	}
 }

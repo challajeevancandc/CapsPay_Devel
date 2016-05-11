@@ -21,9 +21,11 @@ public interface SubmitReportService {
 
 	Map<String, String> buildReport(Map<String, String> parameters);
 
-	File displayReport(int auditReportId, int userId, HttpServletResponse response);
+	File displayReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
 
 	PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated);
 	
 	Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId);
+	
+//	Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) throws Exception;
 }
