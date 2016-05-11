@@ -378,7 +378,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 		},
 		{
 			xtype : 'fieldset',
-			width : 500,
+			width : 690,
 			title : 'Tracking keys',
 			reference : 'trackingKeysFieldSet',
 			layout : 'vbox',
@@ -389,7 +389,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					labelSeparator : '',
 					labelAlign : 'top',
 					margin : '0 5 0 0',
-					width : 80
+					width : 120
 				},
 				items : [{
 					xtype : 'textfield',
@@ -424,7 +424,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 					labelSeparator : '',
 					labelAlign : 'top',
 					margin : '0 5 0 0',
-					width : 80
+					width : 120
 				},
 				items : [{
 					xtype : 'textfield',
