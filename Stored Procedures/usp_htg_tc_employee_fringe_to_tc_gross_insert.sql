@@ -1068,6 +1068,78 @@ AS
                                                        AND tcg.is_deleted = 0
                  LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                                      AND T2.is_deleted = 0
+		WHERE SUBSTRING(Tcg.pay_type_code, 1, 3) != 'FR-'
+
+
+          UPDATE Capspay.Tc_Timecard_Gross
+          SET    tk1_val = t1.tk1_val,
+                 tk2_val = t1.tk2_val,
+                 tk3_val = t1.tk3_val,
+                 tk4_val = t1.tk4_val,
+                 tk5_val = t1.tk5_val,
+                 tk6_val = t1.tk6_val,
+                 tk7_val = t1.tk7_val,
+                 tk8_val = t1.tk8_val,
+                 tk9_val = t1.tk9_val,
+                 tk10_val = t1.tk10_val,
+                 pay_type_code = t1.pay_type_code,
+                 pay_type = T2.pay_type,
+                 --g_calc_pay_rate = x_calc_pay_rate,
+                 --g_mult = t1.multiplier,
+                 --g_hours = t1.pay_units,
+                 --g_gross = t1.pay_amount,
+                 --actual_work_hours = t1.actual_work_hours,
+                 --g_pension_hours = t1.pension_hours,
+                 is_compable = T2.is_compable,
+                 is_holidayable = t2.is_holiday,
+                 is_vacationable = t2.is_vacation,
+                 is_taxable = T2.is_taxable,
+                 --pension_hours = t1.pension_hours,
+                 schedule_occupation_id = t1.scheduleoccupation_id,
+                 update_count = t1.update_count + 1,
+                 updated_on = GETDATE(),
+                 updated_by = @P_User_Id,
+                 --hourly_scale_rate = t1.hourly_scale_rate,
+                 --benefit_hourly_scale_rate = t1.benefit_hourly_scale_rate,
+                 pay_type_id = T2.pay_type_id,
+                 --scale = t1.scale,
+                 work_state = t1.work_state,
+                 --actual_work_hours = t1.actual_work_hours,
+                 sort_order = t1.sortorder,
+                 --is_multiple = t1.is_multiple,
+                 --is_usage = t1.is_usage,
+                 exp_mask = T2.exp_mask,
+                 --exp_mask_corp = t1.exp_mask_corp,
+                 --is_commissionable = t1.is_commissionable,
+                 --is_expense = t1.is_expense,
+                 --is_feesable = t1.is_feesable,
+                 --is_misc = t1.is_misc,
+                 --is_other_pay = t1.is_other_pay,
+                 --is_supplemental_pay = t1.is_supplemental_pay,
+                 rev_mask = T2.rev_mask,
+                 client_prod_job_num_id = t1.client_prod_job_num_id,
+                 voucher_number = t1.voucher_number,
+                 work_zone = t1.g_work_zone,
+                 work_status = t1.work_status,
+                 work_day_num = t1.g_work_day_num,
+                 is_on_prod = t1.g_is_on_prod,
+                 work_start_date = t1.x_work_start_date,
+                 work_end_date = t1.x_work_end_date,
+                 --pay_rate = t1.pay_rate,
+                 --hourly_pay_rate = t1.hourly_pay_rate,
+                 --hourly_ot_rate = t1.hourly_ot_rate,
+                 geocode = t1.geocode,
+                 project_employee_id = t1.project_employee_id,
+                 contract_id = t1.contract_id,
+                 union_local_id = t1.union_local_id,
+                 union_id = t1.union_id,
+                 project_location_id = t1.project_location_id
+          FROM   #tmp_batch_pcg_inserts t1
+                 JOIN Capspay.Tc_Timecard_Gross tcg ON t1.timecard_gross_id = tcg.timecard_gross_id
+                                                       AND tcg.is_deleted = 0
+                 LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
+                                                     AND T2.is_deleted = 0
+		WHERE SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
 
           EXEC Capspay.[usp_htg_update_gross_line_pay_type_flags]
             @P_Timecard_Header_Id,
