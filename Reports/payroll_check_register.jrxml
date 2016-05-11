@@ -83,9 +83,6 @@
 	<parameter name="pAggregateBy" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pOrderBy" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
 	<parameter name="peor" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -120,7 +117,6 @@ $P{pInvoiceDate_to},
 $P{pCheckDate_from},
 $P{pCheckDate_to},
 $P{pAggregateBy},
-$P{pOrderBy},
 $P{pShowAdjustment},
 $P{peor},
 $P{pUserId}]]>
