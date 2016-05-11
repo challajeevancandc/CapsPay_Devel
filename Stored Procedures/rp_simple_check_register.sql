@@ -190,11 +190,11 @@ AS
                             AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
                             OR (@P_Invoice_Num_From IS NOT NULL
                                 AND @P_Invoice_Num_From = @P_Invoice_Num_To)))
-                 --AND (NOT(tchavoid.is_void_check = 1
-                 --         AND ((@P_Invoice_Group_Id_From IS NOT NULL
-                 --               AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
-                 --               OR (@P_Invoice_Num_From IS NOT NULL
-                 --                   AND @P_Invoice_Num_From = @P_Invoice_Num_To))))
+                 AND (NOT(ISNULL(tchavoid.is_void_check,0) = 1
+                          AND ((@P_Invoice_Group_Id_From IS NOT NULL
+                                AND @P_Invoice_Group_Id_From = @P_Invoice_Group_Id_To)
+                                OR (@P_Invoice_Num_From IS NOT NULL
+                                    AND @P_Invoice_Num_From = @P_Invoice_Num_To))))
                  AND ig.is_deleted = 0
 
       --	look for re-issue detail (reissue from...)	
@@ -577,7 +577,7 @@ AS
       --  Final resultset
       --  aggregate keys based on level of detail
       SELECT     DISTINCT
-                 ps.pay_sheet_id AS pay_sheet_id,
+                 ps.pay_sheet_id AS idpay_sheet,
                  iif(#tmp_Scr_Keys.is_negative = 1, 1, 0) AS is_negative,
                  office.office_id AS order_col1,
                  CASE
@@ -585,7 +585,7 @@ AS
                      0
                    ELSE
                      ig.invoice_group_id
-                 END AS invoice_group_id,
+                 END AS idInvoice_group,
                  office.process_center_name AS Process_Center_Name,
                  isnull((office.addr_line_1), '') AS Addr_Line_1,
                  isnull((office.addr_line_2), '') AS Addr_Line_2,
@@ -594,7 +594,7 @@ AS
                  isnull((office.addr_zip), '') AS Addr_Zip,
                  isnull((office.addr_country), '') AS Addr_Country,
                  isnull((office.phone), '') AS phone,
-                 cl.client_id AS client_id,
+                 cl.client_id AS idClient,
                  REPLACE(cl.am_customer_num, '&amp;', '&') AS am_customer_num,
                  REPLACE((CASE
                             WHEN isnull(@P_Aggregate_By, 'Invoice') = 'Bank' THEN
@@ -643,6 +643,7 @@ AS
                         WHERE      ipb.is_deleted = 0
                                    AND #tmp_Scr_Keys.invoice_group_id = iig.invoice_group_id
                         FOR Xml Path('')), 1, 1, '') AS [batches],
+                 ps.pay_date AS pay_date,
                  STUFF((SELECT     DISTINCT
                                    concat(',', iinv.invoice_num)
                         FROM       Capspay.Pr_Invoice iinv
@@ -651,7 +652,6 @@ AS
                         WHERE      iinv.is_deleted = 0
                                    AND #tmp_Scr_Keys.invoice_group_id = iig.invoice_group_id
                         FOR Xml Path('')), 1, 1, '') AS invoice_numbers,
-                 ps.pay_date AS pay_date,
                  chk.check_number,
                  #tmp_Min_Max_Work_Dates.min_work_date AS min_work_date,
                  #tmp_Min_Max_Work_Dates.max_work_date AS max_work_date,
@@ -866,7 +866,7 @@ AS
         order_by_1,
         order_by_2,
         payee,
-        pay_sheet_id,
+        idpay_sheet,
         is_negative DESC,
         check_number,
         payment_order
