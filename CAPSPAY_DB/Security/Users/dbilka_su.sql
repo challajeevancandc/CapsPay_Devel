@@ -1,0 +1,2 @@
+CREATE USER [dbilka_su] WITHOUT LOGIN
+GO
