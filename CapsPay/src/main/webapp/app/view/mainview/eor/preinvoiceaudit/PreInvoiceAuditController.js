@@ -338,6 +338,16 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			}
 		}*/
 	},
+	onBatchEntryAuditReportBtnClick : function(btn) {
+		var me = this;
+		var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		var paramsObject = {
+ 		   		invoiceGroupId : selectedRecord.invoiceGroupId,
+ 		   		reportName : btn.text
+        };
+		
+		me.sendAjaxRequestForReportAuditId('submitReportController/getBatchEntryAuditIdByFuzzyName', paramsObject);
+	},
 	
 	sendAjaxRequest : function(serviceUrl, paramsObject, preInvoiceStore) {
 		Ext.Ajax.setTimeout(360000);

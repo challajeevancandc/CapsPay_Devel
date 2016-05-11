@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
@@ -260,6 +261,25 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		Integer abc = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getAuditRowByFuzzyName", fuzzyName);
 		return abc;
 
+	}
+
+	@Override
+	public ReportGroupAutomationDetailDto getAutomatedReportByName(String automatedReportName) {
+		ReportGroupAutomationDetailDto automatedReport = null;
+		try {
+			automatedReport = sessionTemplate.selectOne("reportSqlMap.getReportGroupAutomationDetailByName", automatedReportName);
+		} catch (Exception e){
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+		}
+		return automatedReport;
+	}
+
+	@Override
+	public Integer getBatchEntryAuditRowByFuzzyName(String fuzzyName) {
+		logger.info("SubmitReportDaoImpl -> getBatchEntryAuditRowByFuzzyName");
+		Integer batchEntryAuditId = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getBatchEntryAuditRowByFuzzyName", fuzzyName);
+		return batchEntryAuditId;
 	}
 
 }

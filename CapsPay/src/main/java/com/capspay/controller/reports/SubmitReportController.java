@@ -168,6 +168,14 @@ public class SubmitReportController extends ErrorHandlingController {
 		return submitReportService.getReportAuditIdByFuzzyName(invoiceGroupId);
 	}
 	
+	@RequestMapping(value = "submitReportController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET)
+	@ResponseBody
+	public Integer getBatchEntryAuditIdByFuzzyName (Long invoiceGroupId, String reportName) throws Exception {
+		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
+		Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
+		return batchEntryAuditId;
+	}
+	
 
 	@RequestMapping(value = "/submitReportController/printChecks", method = RequestMethod.GET)
 	public List<PrintJobDto> printChecks(List<PrintJobDto> printJobs){

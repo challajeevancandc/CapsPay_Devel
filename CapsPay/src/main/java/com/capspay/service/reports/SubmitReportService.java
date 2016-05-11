@@ -26,6 +26,8 @@ public interface SubmitReportService {
 	PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated);
 	
 	Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId);
+
+	Integer getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName);
 	
 //	Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) throws Exception;
 }

@@ -475,6 +475,18 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												text : 'Refresh',
 												iconCls : 'refresh-icon',
 												handler : 'onRefreshBtnClick'
+											},
+											{
+												xtype : 'button',
+												text : 'Batch Audit Entry Report',
+												iconCls : 'btnDisplayReports',
+												handler : 'onBatchEntryAuditReportBtnClick'
+											},
+											{
+												xtype : 'button',
+												text : 'Client Batch Audit Entry Report',
+												iconCls : 'btnDisplayReports',
+												handler : 'onBatchEntryAuditReportBtnClick'
 											}/*,
 											{
 												xtype : 'button',

@@ -71,6 +71,18 @@
 		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
 			 
 	</select>
+	
+	<select id="getBatchEntryAuditRowByFuzzyName" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT report_audit_id AS reportAuditId
+        FROM   Capspay.Rp_Report_Audit WITH ( Nolock )
+        WHERE  file_name LIKE #{value}
+               AND remove_datetime IS NULL
+               AND file_ext = 'pdf'
+        ORDER  BY
+          report_complete_datetime DESC 
+		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
+			 
+	</select>
 
 	<select id="setInvoiceStatus" parameterType="java.util.Map"
 		resultType="java.lang.Integer">
