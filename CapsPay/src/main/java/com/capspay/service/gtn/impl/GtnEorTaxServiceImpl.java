@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
@@ -42,7 +43,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	
-	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
+	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
 		
 		String type = "EOR";
 		
@@ -128,6 +129,8 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		    	boolean usePayPeriod = false;
 		    	firstWorkPeriod = grossRow.getWorkPeriod();
 				
+		    	
+		    	gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
 				
 				// Load Employee Address
 				gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);

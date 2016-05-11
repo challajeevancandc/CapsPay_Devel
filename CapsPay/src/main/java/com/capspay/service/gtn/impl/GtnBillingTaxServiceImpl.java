@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
@@ -40,7 +41,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
+	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
 		try {
 			logger.info("GtnBillingTaxServiceImpl -> processEmployees");
 			
@@ -117,6 +118,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setPayYearMonth(grossRow.getPayYearMonth());
 					gtnData.setIsAdjustOrigGeocode(grossRow.getIsAdjustOrigGeocode());
 					gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
+					
+					// Load deductions
+					gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
 					
 					// Load Employee Address - P & M
 					gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate); 

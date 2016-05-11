@@ -127,7 +127,6 @@ public class GtnGrossData implements Serializable {
 	private Integer updateUser;
 	private Integer locationId;
 	private String country;
-	private boolean billing;
 	private int isCombineTaxesForEmployee;
 	private String taxDescription;
 	private String calculatedBy;
@@ -296,12 +295,16 @@ public class GtnGrossData implements Serializable {
 
 	private Map<String, String> applicableTaxList = new HashMap<String, String>();
 	
-	private Map<Integer, List<GtnDeductionDto>> deductionList =  new HashMap<Integer, List<GtnDeductionDto>>();
+	private List<GtnDeductionDto> deductionList =  new ArrayList<GtnDeductionDto>();
 	private List<String> stateUnregisteredCorps = new ArrayList<>();
 	
 	private int hasHeadTaxes = 0;
 	
 	private int hasPopTaxes = 0;
+	
+	private int hasFutaTaxes = 0;
+	
+	private int hasStateWithFutaCreditReduction = 0;
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -1021,14 +1024,6 @@ public class GtnGrossData implements Serializable {
 
 	public void setCountry(String country) {
 		this.country = country;
-	}
-
-	public boolean isBilling() {
-		return billing;
-	}
-
-	public void setBilling(boolean billing) {
-		this.billing = billing;
 	}
 
 	public int getIsCombineTaxesForEmployee() {
@@ -1970,11 +1965,11 @@ public class GtnGrossData implements Serializable {
 		this.applicableTaxList = applicableTaxList;
 	}
 
-	public Map<Integer, List<GtnDeductionDto>> getDeductionList() {
+	public List<GtnDeductionDto> getDeductionList() {
 		return deductionList;
 	}
 
-	public void setDeductionList(Map<Integer, List<GtnDeductionDto>> deductionList) {
+	public void setDeductionList(List<GtnDeductionDto> deductionList) {
 		this.deductionList = deductionList;
 	}
 
@@ -2000,5 +1995,21 @@ public class GtnGrossData implements Serializable {
 
 	public void setHasPopTaxes(int hasPopTaxes) {
 		this.hasPopTaxes = hasPopTaxes;
+	}
+
+	public int getHasFutaTaxes() {
+		return hasFutaTaxes;
+	}
+
+	public void setHasFutaTaxes(int hasFutaTaxes) {
+		this.hasFutaTaxes = hasFutaTaxes;
+	}
+
+	public int getHasStateWithFutaCreditReduction() {
+		return hasStateWithFutaCreditReduction;
+	}
+
+	public void setHasStateWithFutaCreditReduction(int hasStateWithFutaCreditReduction) {
+		this.hasStateWithFutaCreditReduction = hasStateWithFutaCreditReduction;
 	}
 }

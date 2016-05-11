@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -16,6 +17,7 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
+import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -239,13 +241,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);*/
 			
 			// Calculate new deductions
-			gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  // returns Map<Integer, List<GtnDeductionDto>>
+			Map<Integer, List<GtnDeductionDto>> deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  // returns Map<Integer, List<GtnDeductionDto>>
 			
 			// Calculate EOR Taxes
-			gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, updateUser); 
+			gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser); 
 			
 			// Calculate Billing Taxes
-			gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, updateUser);
+			gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser);
 			
 			
 			// Calculate Workers comp

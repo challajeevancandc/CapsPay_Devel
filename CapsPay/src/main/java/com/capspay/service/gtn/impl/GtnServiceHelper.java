@@ -459,7 +459,7 @@ public class GtnServiceHelper {
 						taxable = findWagesForCountry(nonSymmetryTax.getCountry(), gtnData);
 					}
 					
-					if ((nonSymmetryTax.getIsEorTax() == 1 && gtnData.isBilling()) || (nonSymmetryTax.getIsBillingTax() == 1 && !gtnData.isBilling())) {
+					if ((nonSymmetryTax.getIsEorTax() == 1 && gtnData.getIsBilling() == 1) || (nonSymmetryTax.getIsBillingTax() == 1 && gtnData.getIsBilling() == 0)) {
 						hours = BigDecimal.ZERO;
 						taxable = BigDecimal.ZERO;
 					} 

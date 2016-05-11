@@ -24,12 +24,12 @@ public class DeductionDto implements Serializable {
 	private BigDecimal amount;
 	private BigDecimal calculatedDeductionAmount;
 	private String note;
-	private Integer isOneTimeDeduction;
-	private Integer isBillableDeduction;
-	private Integer isNotTaken;
-	private Integer isZeroNet;
-//	private Integer preTax;
-	private Integer priority;
+	private int isOneTimeDeduction;
+	private int isBillableDeduction;
+	private int isNotTaken;
+	private int isZeroNet;
+	// private int preTax;
+	private int priority;
 	private String bankAccount;
 	private String bankRoute;
 	private String tk1Value;
@@ -44,29 +44,26 @@ public class DeductionDto implements Serializable {
 	private String tk10Value;
 	private Integer clientProdJobNumberId;
 	private String batchType;
-	private Integer updateCount;
-	private Integer deleted;
-	private Integer isActive;
-	private Integer isExcludeVacation;
-	private Integer isExcludeHoliday;
-	private Integer isDateRangeUsed;
+	private int updateCount;
+	private int deleted;
+	private int isActive;
+	private int isExcludeVacation;
+	private int isExcludeHoliday;
+	private int isDateRangeUsed;
 
-	/*private BigDecimal periodGross;
-	private BigDecimal period1XGross;
-	private BigDecimal periodHours;
-	private BigDecimal period1xHours;
-	private BigDecimal periodTaxableGross;
-	private BigDecimal periodPensionableGross;
-	private BigDecimal periodScaleGross;
-	private BigDecimal periodDays;
-	private BigDecimal periodVac;
-	private BigDecimal periodHol;*/
+	/*
+	 * private BigDecimal periodGross; private BigDecimal period1XGross; private
+	 * BigDecimal periodHours; private BigDecimal period1xHours; private
+	 * BigDecimal periodTaxableGross; private BigDecimal periodPensionableGross;
+	 * private BigDecimal periodScaleGross; private BigDecimal periodDays;
+	 * private BigDecimal periodVac; private BigDecimal periodHol;
+	 */
 	private Long invoiceGroupId;
 
 	private Integer eorEmployeeId;
 	private String ssn;
 	private Integer contractUnionId;
-	private Integer isPreTax;
+	private int isPreTax;
 	private Integer symmetryTaxId;
 	private String payFrequency;
 	private String employeeType;
@@ -93,18 +90,15 @@ public class DeductionDto implements Serializable {
 	private BigDecimal netCheckMinimum;
 	private String payCycle;
 	private String unionId;
-	private Integer updateUser;
+	private int updateUser;
 	private String payDate;
-	private Integer sequence;
+	private int sequence;
 	private Integer employeeTypeId;
 	private String workStartDate;
 	private String workEndDate;
 	private String employeeNumber;
 	private String lastName;
 	private String firstName;
-
-	/*public TreeMap<String, DeductionDto> preTaxDeductions;
-	public TreeMap<String, DeductionDto> postTaxDeductions;*/
 
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
@@ -242,51 +236,43 @@ public class DeductionDto implements Serializable {
 		this.note = note;
 	}
 
-	public Integer getIsOneTimeDeduction() {
+	public int getIsOneTimeDeduction() {
 		return isOneTimeDeduction;
 	}
 
-	public void setIsOneTimeDeduction(Integer isOneTimeDeduction) {
+	public void setIsOneTimeDeduction(int isOneTimeDeduction) {
 		this.isOneTimeDeduction = isOneTimeDeduction;
 	}
 
-	public Integer getIsBillableDeduction() {
+	public int getIsBillableDeduction() {
 		return isBillableDeduction;
 	}
 
-	public void setIsBillableDeduction(Integer isBillableDeduction) {
+	public void setIsBillableDeduction(int isBillableDeduction) {
 		this.isBillableDeduction = isBillableDeduction;
 	}
 
-	public Integer getIsNotTaken() {
+	public int getIsNotTaken() {
 		return isNotTaken;
 	}
 
-	public void setIsNotTaken(Integer isNotTaken) {
+	public void setIsNotTaken(int isNotTaken) {
 		this.isNotTaken = isNotTaken;
 	}
 
-	public Integer getIsZeroNet() {
+	public int getIsZeroNet() {
 		return isZeroNet;
 	}
 
-	public void setIsZeroNet(Integer isZeroNet) {
+	public void setIsZeroNet(int isZeroNet) {
 		this.isZeroNet = isZeroNet;
 	}
 
-	/*public Integer getPreTax() {
-		return preTax;
-	}
-
-	public void setPreTax(Integer preTax) {
-		this.preTax = preTax;
-	}*/
-
-	public Integer getPriority() {
+	public int getPriority() {
 		return priority;
 	}
 
-	public void setPriority(Integer priority) {
+	public void setPriority(int priority) {
 		this.priority = priority;
 	}
 
@@ -402,133 +388,53 @@ public class DeductionDto implements Serializable {
 		this.batchType = batchType;
 	}
 
-	public Integer getUpdateCount() {
+	public int getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(Integer updateCount) {
+	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
 	}
 
-	public Integer getDeleted() {
+	public int getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(Integer deleted) {
+	public void setDeleted(int deleted) {
 		this.deleted = deleted;
 	}
 
-	public Integer getIsActive() {
+	public int getIsActive() {
 		return isActive;
 	}
 
-	public void setIsActive(Integer isActive) {
+	public void setIsActive(int isActive) {
 		this.isActive = isActive;
 	}
 
-	public Integer getIsExcludeVacation() {
+	public int getIsExcludeVacation() {
 		return isExcludeVacation;
 	}
 
-	public void setIsExcludeVacation(Integer isExcludeVacation) {
+	public void setIsExcludeVacation(int isExcludeVacation) {
 		this.isExcludeVacation = isExcludeVacation;
 	}
 
-	public Integer getIsExcludeHoliday() {
+	public int getIsExcludeHoliday() {
 		return isExcludeHoliday;
 	}
 
-	public void setIsExcludeHoliday(Integer isExcludeHoliday) {
+	public void setIsExcludeHoliday(int isExcludeHoliday) {
 		this.isExcludeHoliday = isExcludeHoliday;
 	}
 
-	public Integer getIsDateRangeUsed() {
+	public int getIsDateRangeUsed() {
 		return isDateRangeUsed;
 	}
 
-	public void setIsDateRangeUsed(Integer isDateRangeUsed) {
+	public void setIsDateRangeUsed(int isDateRangeUsed) {
 		this.isDateRangeUsed = isDateRangeUsed;
 	}
-
-	/*public BigDecimal getPeriodGross() {
-		return periodGross;
-	}
-
-	public void setPeriodGross(BigDecimal periodGross) {
-		this.periodGross = periodGross;
-	}
-
-	public BigDecimal getPeriod1XGross() {
-		return period1XGross;
-	}
-
-	public void setPeriod1XGross(BigDecimal period1xGross) {
-		period1XGross = period1xGross;
-	}
-
-	public BigDecimal getPeriodHours() {
-		return periodHours;
-	}
-
-	public void setPeriodHours(BigDecimal periodHours) {
-		this.periodHours = periodHours;
-	}
-
-	public BigDecimal getPeriod1xHours() {
-		return period1xHours;
-	}
-
-	public void setPeriod1xHours(BigDecimal period1xHours) {
-		this.period1xHours = period1xHours;
-	}
-
-	public BigDecimal getPeriodTaxableGross() {
-		return periodTaxableGross;
-	}
-
-	public void setPeriodTaxableGross(BigDecimal periodTaxableGross) {
-		this.periodTaxableGross = periodTaxableGross;
-	}
-
-	public BigDecimal getPeriodPensionableGross() {
-		return periodPensionableGross;
-	}
-
-	public void setPeriodPensionableGross(BigDecimal periodPensionableGross) {
-		this.periodPensionableGross = periodPensionableGross;
-	}
-
-	public BigDecimal getPeriodScaleGross() {
-		return periodScaleGross;
-	}
-
-	public void setPeriodScaleGross(BigDecimal periodScaleGross) {
-		this.periodScaleGross = periodScaleGross;
-	}
-
-	public BigDecimal getPeriodDays() {
-		return periodDays;
-	}
-
-	public void setPeriodDays(BigDecimal periodDays) {
-		this.periodDays = periodDays;
-	}
-
-	public BigDecimal getPeriodVac() {
-		return periodVac;
-	}
-
-	public void setPeriodVac(BigDecimal periodVac) {
-		this.periodVac = periodVac;
-	}
-
-	public BigDecimal getPeriodHol() {
-		return periodHol;
-	}
-
-	public void setPeriodHol(BigDecimal periodHol) {
-		this.periodHol = periodHol;
-	}*/
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -562,11 +468,11 @@ public class DeductionDto implements Serializable {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Integer getIsPreTax() {
+	public int getIsPreTax() {
 		return isPreTax;
 	}
 
-	public void setIsPreTax(Integer isPreTax) {
+	public void setIsPreTax(int isPreTax) {
 		this.isPreTax = isPreTax;
 	}
 
@@ -778,11 +684,11 @@ public class DeductionDto implements Serializable {
 		this.unionId = unionId;
 	}
 
-	public Integer getUpdateUser() {
+	public int getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(Integer updateUser) {
+	public void setUpdateUser(int updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -794,11 +700,11 @@ public class DeductionDto implements Serializable {
 		this.payDate = payDate;
 	}
 
-	public Integer getSequence() {
+	public int getSequence() {
 		return sequence;
 	}
 
-	public void setSequence(Integer sequence) {
+	public void setSequence(int sequence) {
 		this.sequence = sequence;
 	}
 
@@ -849,21 +755,5 @@ public class DeductionDto implements Serializable {
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
 	}
-
-	/*public TreeMap<String, DeductionDto> getPreTaxDeductions() {
-		return preTaxDeductions;
-	}
-
-	public void setPreTaxDeductions(TreeMap<String, DeductionDto> preTaxDeductions) {
-		this.preTaxDeductions = preTaxDeductions;
-	}
-
-	public TreeMap<String, DeductionDto> getPostTaxDeductions() {
-		return postTaxDeductions;
-	}
-
-	public void setPostTaxDeductions(TreeMap<String, DeductionDto> postTaxDeductions) {
-		this.postTaxDeductions = postTaxDeductions;
-	}*/
 
 }
