@@ -53,9 +53,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		private TimecardMessage timecardMessage = new TimecardMessage();
 
-		private BigDecimal employeeTotal = new BigDecimal("0.00");
-		private BigDecimal employerTotal = new BigDecimal("0.00");
-		private BigDecimal timecardTotalFringeHours = new BigDecimal("0.00");
+		private BigDecimal employeeTotal = BigDecimal.ZERO;
+		private BigDecimal employerTotal = BigDecimal.ZERO;
+		private BigDecimal timecardTotalFringeHours = BigDecimal.ZERO;
 		private Integer calculationError = 0;
 
 		private boolean isFringeWritten = false;
@@ -119,7 +119,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		boolean result = true;
 		@SuppressWarnings("unused")
-		BigDecimal currentEmployeeFringeTotal = new BigDecimal("0.00");
+		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
 
 		try {
 		
@@ -354,9 +354,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				int previousFringeRuleId = fringeDetails.getFringeRuleId();
 				int previousFringeRuleAssignmentId = fringeDetails.getFringeRuleAssignmentId();
 
-				while ((fringeDetails != null) && (fringeDetails.getTimecardHeaderId() == previousTimecardHeaderId)
-						&& (fringeDetails.getFringeCode().equals(previousFringeCode))
-						&& (fringeDetails.getFringeType().equals(previousFringeType))) {
+				while (fringeDetails != null && fringeDetails.getTimecardHeaderId() == previousTimecardHeaderId
+						&& fringeDetails.getFringeCode().equals(previousFringeCode)
+						&& fringeDetails.getFringeType().equals(previousFringeType)) {
 
 					String previousWorkStartDate = fringeDetails.getWorkStartDate();
 					String previousJobTittle = fringeDetails.getJobTitle();
@@ -365,20 +365,20 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						previousTimecardDayId = fringeDetails.getTimecardDayId();
 					}	
 					  fringeDetails.setDayProcessed(false);
-					  previousFringeRuleDetails.setTotalGross(new BigDecimal("0.00"));
-					  previousFringeRuleDetails.setPayUnits(new BigDecimal("0.00"));
-					  previousFringeRuleDetails.setActualWorkHours(new BigDecimal("0.00"));
-					  previousFringeRuleDetails.setPaidWorkHours(new BigDecimal("0.00"));
-					  previousFringeRuleDetails.setFringeableAmount(new BigDecimal("0.00"));
-					  previousFringeRuleDetails.setNonFringeableAmount(new BigDecimal("0.00"));
-					  previousFringeRuleDetails.setPensionHours(new BigDecimal("0.00")); 
-					  previousFringeRuleDetails.setHourlyOTRate(new BigDecimal("0.00"));
+					  previousFringeRuleDetails.setTotalGross(BigDecimal.ZERO);
+					  previousFringeRuleDetails.setPayUnits(BigDecimal.ZERO);
+					  previousFringeRuleDetails.setActualWorkHours(BigDecimal.ZERO);
+					  previousFringeRuleDetails.setPaidWorkHours(BigDecimal.ZERO);
+					  previousFringeRuleDetails.setFringeableAmount(BigDecimal.ZERO);
+					  previousFringeRuleDetails.setNonFringeableAmount(BigDecimal.ZERO);
+					  previousFringeRuleDetails.setPensionHours(BigDecimal.ZERO); 
+					  previousFringeRuleDetails.setHourlyOTRate(BigDecimal.ZERO);
 					  previousFringeRuleDetails.setIsHoliday(0);
-					  previousFringeRuleDetails.setHolidayAmount(new BigDecimal("0.00"));
-					  previousFringeRuleDetails.setHolidayRate(new BigDecimal("0.00"));
+					  previousFringeRuleDetails.setHolidayAmount(BigDecimal.ZERO);
+					  previousFringeRuleDetails.setHolidayRate(BigDecimal.ZERO);
 					  previousFringeRuleDetails.setIsVacation(0);
-					  previousFringeRuleDetails.setVacationAmount(new BigDecimal("0.00"));
-					  previousFringeRuleDetails.setVacationRate(new BigDecimal("0.00"));
+					  previousFringeRuleDetails.setVacationAmount(BigDecimal.ZERO);
+					  previousFringeRuleDetails.setVacationRate(BigDecimal.ZERO);
 					 
 
 					while ((fringeDetails != null) && (fringeDetails.getTimecardHeaderId() == previousTimecardHeaderId)
@@ -424,12 +424,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 					
 					//Either EOF, change of Timecard, Fringe Type, or Day
-					if ((previousFringeRuleDetails.getFringeableAmount().compareTo(new BigDecimal("0.00")) > 0) 
-					  || (previousFringeRuleDetails.getPensionHours().compareTo(new BigDecimal("0.00")) > 0)
-					  || ((previousFringeRuleDetails.getNonFringeableAmount().compareTo(new BigDecimal("0.00")) > 0)
+					if ((previousFringeRuleDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0) 
+					  || (previousFringeRuleDetails.getPensionHours().compareTo(BigDecimal.ZERO) > 0)
+					  || ((previousFringeRuleDetails.getNonFringeableAmount().compareTo(BigDecimal.ZERO) > 0)
 					    && (previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("GROSS")))) {
 
-	        			computeFringe(previousFringeRuleDetails, new BigDecimal("0.00")); 
+	        			computeFringe(previousFringeRuleDetails, BigDecimal.ZERO); 
 		        		postCalc(previousFringeRuleDetails);
 						previousFringeRuleDetails.setUpdateUser(userId);
 
@@ -453,7 +453,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 				}
 				if ((previousFringeRuleDetails != null) 
-		    			  && (previousFringeRuleDetails.getMinimumUnits().compareTo(new BigDecimal("0.00")) > 0) 
+		    			  && (previousFringeRuleDetails.getMinimumUnits().compareTo(BigDecimal.ZERO) > 0) 
 		    			  && ((previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("HWG"))
 		    			    || (previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("SCHWG"))
 		    			    || (previousFringeRuleDetails.getMultiplierCode().equalsIgnoreCase("SCPTM"))
@@ -513,7 +513,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 		TimecardFringeDto tcf = new TimecardFringeDto();
 
-		if (fringeDetails.getFringeAmount().compareTo(new BigDecimal("0.00")) > 0) {            
+		if (fringeDetails.getFringeAmount().compareTo(BigDecimal.ZERO) > 0) {            
 			
 	    	tcf.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 	    	
@@ -600,7 +600,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 		tcg.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 		tcg.setTimecardDayId(fringeDetails.getTimecardDayId());
-		tcg.setPensionHours(new BigDecimal("0.00"));
+		tcg.setPensionHours(BigDecimal.ZERO);
 
 		tcg.setTk1Value(fringeDetails.getTk1Value());
 		tcg.setTk2Value(fringeDetails.getTk2Value());
@@ -884,16 +884,16 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setNpAmount(fringeDetails.getNpAmount());
 
 		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
-		  || (previousFringeDetails.getHourlyPayRate() == null) || (previousFringeDetails.getHourlyPayRate() != null  && previousFringeDetails.getHourlyPayRate().compareTo(new BigDecimal("0.00")) == 0)) 
-		&& (fringeDetails.getFringeableAmount().compareTo(new BigDecimal("0.00")) > 0)) {		
+		  || (previousFringeDetails.getHourlyPayRate() == null) || (previousFringeDetails.getHourlyPayRate() != null  && previousFringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) == 0)) 
+		&& (fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0)) {		
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
 			previousFringeDetails.setHourlyPayRate(fringeDetails.getHourlyPayRate());
 
 		}
 
 		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
-		  || (previousFringeDetails.getHourlyOTRate() == null) || (previousFringeDetails.getHourlyOTRate() != null && previousFringeDetails.getHourlyOTRate().compareTo(new BigDecimal("0.00")) == 0)) 
-		&& (fringeDetails.getFringeableAmount().compareTo(new BigDecimal("0.00")) > 0)) {		
+		  || (previousFringeDetails.getHourlyOTRate() == null) || (previousFringeDetails.getHourlyOTRate() != null && previousFringeDetails.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0)) 
+		&& (fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0)) {		
 
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
 			previousFringeDetails.setHourlyOTRate(fringeDetails.getHourlyOTRate());
@@ -901,8 +901,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 
 		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
-		  || (previousFringeDetails.getHourlyScaleRate() == null) || (previousFringeDetails.getHourlyScaleRate() != null && previousFringeDetails.getHourlyScaleRate().compareTo(new BigDecimal("0.00")) == 0))) { 
-		//&& (fringeDetails.getFringeableAmountBD().compareTo(new BigDecimal("0.00")) > 0)) {						//Ticket #1943
+		  || (previousFringeDetails.getHourlyScaleRate() == null) || (previousFringeDetails.getHourlyScaleRate() != null && previousFringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0))) { 
+		//&& (fringeDetails.getFringeableAmountBD().compareTo(BigDecimal.ZERO) > 0)) {						//Ticket #1943
 
 			//Don't save Fringe Hourly rate unless previously saved amount is zero
 			previousFringeDetails.setHourlyScaleRate(fringeDetails.getHourlyScaleRate());
@@ -983,7 +983,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			timecardMessage.setComputeMessage("Unsupported Fringe Multipler Code found for TCH " + fringeDetails.getTimecardHeaderId());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			fringeDetails.setFringeQuantity(new BigDecimal("0.0000"));
-			fringeDetails.setFringeAmount(new BigDecimal("0.00"));
+			fringeDetails.setFringeAmount(BigDecimal.ZERO);
 			fringeDetails.setFringeRate(new BigDecimal("0.000000"));
 			return;
 			
@@ -996,7 +996,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			timecardMessage.setComputeMessage("Fringe Multipler Code '1/5GGROSS' can only be used for Weekly Schedules - TCH " + fringeDetails.getTimecardHeaderId());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			fringeDetails.setFringeQuantity(new BigDecimal("0.0000"));
-			fringeDetails.setFringeAmount(new BigDecimal("0.00"));
+			fringeDetails.setFringeAmount(BigDecimal.ZERO);
 			fringeDetails.setFringeRate(new BigDecimal("0.000000"));
 			return;
 			
@@ -1008,7 +1008,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			//Nothing to do 
 			fringeDetails.setFringeQuantity(new BigDecimal("0.0000"));
-			fringeDetails.setFringeAmount(new BigDecimal("0.00"));
+			fringeDetails.setFringeAmount(BigDecimal.ZERO);
 			fringeDetails.setFringeRate(new BigDecimal("0.000000"));
 			fringeDetails.setCalculatedBy("");
 			return;
@@ -1020,7 +1020,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			//Day calculation already performed
 			fringeDetails.setFringeQuantity(new BigDecimal("0.0000"));
-			fringeDetails.setFringeAmount(new BigDecimal("0.00"));
+			fringeDetails.setFringeAmount(BigDecimal.ZERO);
 			fringeDetails.setFringeRate(new BigDecimal("0.000000"));
 			fringeDetails.setCalculatedBy("FLATD");
 			return;
@@ -1032,7 +1032,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			//Day calculation already performed
 			fringeDetails.setFringeQuantity(new BigDecimal("0.0000"));
-			fringeDetails.setFringeAmount(new BigDecimal("0.00"));
+			fringeDetails.setFringeAmount(BigDecimal.ZERO);
 			fringeDetails.setFringeRate(new BigDecimal("0.000000"));
 			fringeDetails.setCalculatedBy("%");
 			return;
@@ -1044,19 +1044,19 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			//Week calculation already performed
 			fringeDetails.setFringeQuantity(new BigDecimal("0.0000"));
-			fringeDetails.setFringeAmount(new BigDecimal("0.00"));
+			fringeDetails.setFringeAmount(BigDecimal.ZERO);
 			fringeDetails.setFringeRate(new BigDecimal("0.000000"));
 			fringeDetails.setCalculatedBy("FLATW");
 			return;
 
 		}
 
-		BigDecimal quantity = new BigDecimal("0.00");
+		BigDecimal quantity = BigDecimal.ZERO;
 		BigDecimal npAmount;
 		if (fringeDetails.getIncludeNP() == 1) {
 			npAmount = fringeDetails.getNpAmount();
 		} else {
-			npAmount = new BigDecimal("0.00");
+			npAmount = BigDecimal.ZERO;
 		}
 		
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("DAY")) {
@@ -1073,7 +1073,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("1/5GGROSS")) {
 			
-			if ((fringeDetails.getPayRate().compareTo(new BigDecimal("0.00")) > 0)
+			if ((fringeDetails.getPayRate().compareTo(BigDecimal.ZERO) > 0)
 			  && (fringeDetails.getWorkDayNumber() >= 1)
 			  && (fringeDetails.getWorkDayNumber() <= 5)
 			  && ((fringeDetails.getPayTypeCode().equalsIgnoreCase("WEEK")) 
@@ -1110,8 +1110,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			else {
 
-				fringeDetails.setFringeQuantity(new BigDecimal("0.00"));
-				fringeDetails.setFringeAmount(new BigDecimal("0.00"));
+				fringeDetails.setFringeQuantity(BigDecimal.ZERO);
+				fringeDetails.setFringeAmount(BigDecimal.ZERO);
 
 			}
 			
@@ -1164,8 +1164,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			else {
 				
-				fringeDetails.setFringeQuantity(new BigDecimal("0.00"));
-				fringeDetails.setFringeAmount(new BigDecimal("0.00"));
+				fringeDetails.setFringeQuantity(BigDecimal.ZERO);
+				fringeDetails.setFringeAmount(BigDecimal.ZERO);
 				fringeDetails.setFringeRate(fringeDetails.getMultiplierAmount().setScale(6, RoundingMode.HALF_UP));
 				fringeDetails.setCalculatedBy("%");
 				
@@ -1190,13 +1190,13 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			BigDecimal maxHours = fringeDetails.getPensionHours();				//	<<<============= Pension Hours
 
-			if (additionalHours.compareTo(new BigDecimal("0.00")) > 0) {
+			if (additionalHours.compareTo(BigDecimal.ZERO) > 0) {
 
 				maxHours = additionalHours;	
 
 			}
 
-			if (fringeDetails.getMaximumUnitsDaily().compareTo(new BigDecimal("0.00")) > 0) {
+			if (fringeDetails.getMaximumUnitsDaily().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (maxHours.compareTo(fringeDetails.getMaximumUnitsDaily()) > 0) {
 
@@ -1207,12 +1207,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 			}
 
-			if (fringeDetails.getMaximumUnits().compareTo(new BigDecimal("0.00")) > 0) {
+			if (fringeDetails.getMaximumUnits().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (timecardTotalFringeHours.compareTo(fringeDetails.getMaximumUnits()) >= 0) {
 
 					//Max for TC already reached
-					maxHours = new BigDecimal("0.00");
+					maxHours = BigDecimal.ZERO;
 					
 				}
 				else {
@@ -1251,13 +1251,13 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			BigDecimal maxHours = fringeDetails.getPensionHours();				//	<<<============= Pension Hours
 
-			if (additionalHours.compareTo(new BigDecimal("0.00")) > 0) {
+			if (additionalHours.compareTo(BigDecimal.ZERO) > 0) {
 
 				maxHours = additionalHours;	
 
 			}
 
-			if (fringeDetails.getMaximumUnitsDaily().compareTo(new BigDecimal("0.00")) > 0) {
+			if (fringeDetails.getMaximumUnitsDaily().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (maxHours.compareTo(fringeDetails.getMaximumUnitsDaily()) > 0) {
 
@@ -1268,12 +1268,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 			}
 
-			if (fringeDetails.getMaximumUnits().compareTo(new BigDecimal("0.00")) > 0) {
+			if (fringeDetails.getMaximumUnits().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (timecardTotalFringeHours.compareTo(fringeDetails.getMaximumUnits()) >= 0) {
 
 					//Max for TC already reached
-					maxHours = new BigDecimal("0.00");
+					maxHours = BigDecimal.ZERO;
 					
 				}
 				else {
@@ -1302,21 +1302,21 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			BigDecimal hourlyRate = fringeDetails.getHourlyScaleRate();			
 
-			if (fringeDetails.getHourlyScaleRate().compareTo(new BigDecimal("0.00")) == 0) {
+			if (fringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
 
 				//If Scale Rate is zero, use Negotiated Rate - per Deepthi 8/2012 
 				hourlyRate = fringeDetails.getHourlyPayRate();			
 
 			}
 			
-			if ((hourlyRate.compareTo(new BigDecimal("0.00")) > 0) 
-			  && (maxHours.compareTo(new BigDecimal("0.00")) > 0)) {
+			if ((hourlyRate.compareTo(BigDecimal.ZERO) > 0) 
+			  && (maxHours.compareTo(BigDecimal.ZERO) > 0)) {
 				
 				quantity = roundTime(maxHours, fringeDetails.getRoundingCode(), fringeDetails.getMultiplierCode()).multiply(hourlyRate);
 			}
 			else {
 				
-				quantity = new BigDecimal("0.00");
+				quantity = BigDecimal.ZERO;
 				
 			}
 			
@@ -1333,7 +1333,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			boolean hasGross  = true;
 			BigDecimal maxHours = fringeDetails.getPaidWorkHours();				//	<<<============= Pension Hours
 			
-			if (maxHours.compareTo(new BigDecimal("0.00")) == 0) {
+			if (maxHours.compareTo(BigDecimal.ZERO) == 0) {
 				try {
 					maxHours = fringeDao.getActualWorkedHours(fringeDetails.getTimecardHeaderId(), fringeDetails.getTimecardDayId());
 				} catch (Exception e) {
@@ -1342,13 +1342,13 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				hasGross = false;
 			}
 			
-			if (additionalHours.compareTo(new BigDecimal("0.00")) > 0) {
+			if (additionalHours.compareTo(BigDecimal.ZERO) > 0) {
 
 				maxHours = additionalHours;	
 
 			}
 
-			if (fringeDetails.getMaximumUnitsDaily().compareTo(new BigDecimal("0.00")) > 0) {
+			if (fringeDetails.getMaximumUnitsDaily().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (maxHours.compareTo(fringeDetails.getMaximumUnitsDaily()) > 0) {
 
@@ -1359,12 +1359,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 			}
 
-			if (fringeDetails.getMaximumUnits().compareTo(new BigDecimal("0.00")) > 0) {
+			if (fringeDetails.getMaximumUnits().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (timecardTotalFringeHours.compareTo(fringeDetails.getMaximumUnits()) >= 0) {
 
 					//Max for TC already reached
-					maxHours = new BigDecimal("0.00");
+					maxHours = BigDecimal.ZERO;
 					
 				}
 				else {
@@ -1394,14 +1394,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BigDecimal hourlyRate = fringeDetails.getHourlyScaleRate();			
 
 					
-			if ((hourlyRate.compareTo(new BigDecimal("0.00")) > 0) 
-			  && (maxHours.compareTo(new BigDecimal("0.00")) > 0)) {
+			if ((hourlyRate.compareTo(BigDecimal.ZERO) > 0) 
+			  && (maxHours.compareTo(BigDecimal.ZERO) > 0)) {
 				
 				quantity = roundTime(maxHours, fringeDetails.getRoundingCode(), fringeDetails.getMultiplierCode()).multiply(hourlyRate);				
 			}
 			else {
 				
-				quantity = new BigDecimal("0.00");
+				quantity = BigDecimal.ZERO;
 		
 			}
 			
@@ -1415,7 +1415,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				quantity = quantity.add(quantity.multiply(fringeDetails.getVacationRate()));
 			}
 
-			if (!hasGross && quantity.compareTo(new BigDecimal("0.00")) > 0) {
+			if (!hasGross && quantity.compareTo(BigDecimal.ZERO) > 0) {
 				quantity = quantity.subtract(grossQuantity);
 			}
 
@@ -1431,13 +1431,13 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			BigDecimal maxHours = fringeDetails.getPensionHours();				//	<<<============= Pension Hours
 
-			if (additionalHours.compareTo(new BigDecimal("0.00")) > 0) {
+			if (additionalHours.compareTo(BigDecimal.ZERO) > 0) {
 
 				maxHours = additionalHours;	
 
 			}
 
-			if (fringeDetails.getMaximumUnitsDaily().compareTo(new BigDecimal("0.00")) > 0) {
+			if (fringeDetails.getMaximumUnitsDaily().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (maxHours.compareTo(fringeDetails.getMaximumUnitsDaily()) > 0) {
 
@@ -1448,12 +1448,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 			}
 
-			if (fringeDetails.getMaximumUnits().compareTo(new BigDecimal("0.00")) > 0) {
+			if (fringeDetails.getMaximumUnits().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (timecardTotalFringeHours.compareTo(fringeDetails.getMaximumUnits()) >= 0) {
 
 					//Max for TC already reached
-					maxHours = new BigDecimal("0.00");
+					maxHours = BigDecimal.ZERO;
 					
 				}
 				else {
@@ -1480,14 +1480,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			}
 			
-			if ((fringeDetails.getHourlyPayRate().compareTo(new BigDecimal("0.00")) > 0) 
-			  && (maxHours.compareTo(new BigDecimal("0.00")) > 0)) {
+			if ((fringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) 
+			  && (maxHours.compareTo(BigDecimal.ZERO) > 0)) {
 				
 				quantity = (roundTime(maxHours, fringeDetails.getRoundingCode(), fringeDetails.getMultiplierCode()).multiply(fringeDetails.getHourlyPayRate())).add(npAmount);
 			}
 			else {
 				
-				quantity = new BigDecimal("0.00");
+				quantity = BigDecimal.ZERO;
 				
 			}
 		
@@ -1503,7 +1503,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		  || (fringeDetails.getMultiplierCode().equalsIgnoreCase("1XSCHWG"))
 		  || (fringeDetails.getMultiplierCode().equalsIgnoreCase("1XSC"))) {
 
-			BigDecimal maxHours = new BigDecimal("0.00");
+			BigDecimal maxHours = BigDecimal.ZERO;
 
 			if (fringeDetails.getMultiplierCode().equalsIgnoreCase("1XSC")) {
 
@@ -1514,13 +1514,13 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 				maxHours = fringeDetails.getPensionHours();				//	<<<============= Pension Hours
 
-				if (additionalHours.compareTo(new BigDecimal("0.00")) > 0) {
+				if (additionalHours.compareTo(BigDecimal.ZERO) > 0) {
 
 					maxHours = additionalHours;	
 
 				}
 
-				if (fringeDetails.getMaximumUnitsDaily().compareTo(new BigDecimal("0.00")) > 0) {
+				if (fringeDetails.getMaximumUnitsDaily().compareTo(BigDecimal.ZERO) > 0) {
 					
 					if (maxHours.compareTo(fringeDetails.getMaximumUnitsDaily()) > 0) {
 
@@ -1533,12 +1533,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 			}
 
-			if (fringeDetails.getMaximumUnits().compareTo(new BigDecimal("0.00")) > 0) {
+			if (fringeDetails.getMaximumUnits().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (timecardTotalFringeHours.compareTo(fringeDetails.getMaximumUnits()) >= 0) {
 
 					//Max for TC already reached
-					maxHours = new BigDecimal("0.00");
+					maxHours = BigDecimal.ZERO;
 					
 				}
 				else {
@@ -1567,21 +1567,21 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			BigDecimal hourlyRate = fringeDetails.getHourlyScaleRate();			
 
-			if (fringeDetails.getHourlyScaleRate().compareTo(new BigDecimal("0.00")) == 0) {
+			if (fringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
 
 				//If Scale Rate is zero, use Negotiated Rate - per Deepthi 8/2012 
 				hourlyRate = fringeDetails.getHourlyPayRate();			
 
 			}
 			
-			if ((hourlyRate.compareTo(new BigDecimal("0.00")) > 0) 
-			  && (maxHours.compareTo(new BigDecimal("0.00")) > 0)) {
+			if ((hourlyRate.compareTo(BigDecimal.ZERO) > 0) 
+			  && (maxHours.compareTo(BigDecimal.ZERO) > 0)) {
 				
 				quantity = (roundTime(maxHours, fringeDetails.getRoundingCode(), fringeDetails.getMultiplierCode()).multiply(hourlyRate)).add(npAmount);
 			}
 			else {
 				
-				quantity = new BigDecimal("0.00");
+				quantity = BigDecimal.ZERO;
 				
 			}
 			
@@ -1818,14 +1818,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 		}
 		
-		BigDecimal temp = new BigDecimal("0.00");
-		BigDecimal minutes = new BigDecimal("0.00");
-		BigDecimal timeOut = new BigDecimal("0.00");
+		BigDecimal temp = BigDecimal.ZERO;
+		BigDecimal minutes = BigDecimal.ZERO;
+		BigDecimal timeOut = BigDecimal.ZERO;
 		
 		minutes = timeIn.multiply(new BigDecimal("60.00")).setScale(2, RoundingMode.HALF_UP);  //Turn Decimal into actual minutes
 		temp = minutes.remainder(new BigDecimal(roundTo));
 		
-		if (temp.compareTo(new BigDecimal("0.00")) > 0) {
+		if (temp.compareTo(BigDecimal.ZERO) > 0) {
 			
 			temp = new BigDecimal(roundTo).subtract(temp);
 			minutes = minutes.add(temp);
@@ -1853,7 +1853,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	 
 	public BigDecimal roundTime(BigDecimal hours, String roundingCode, String multiplierCode) {  
 
-		BigDecimal quantity = new BigDecimal("0.00");
+		BigDecimal quantity = BigDecimal.ZERO;
 		
 		if ((roundingCode.compareToIgnoreCase(" ") > 0) 
 		  && (!roundingCode.equalsIgnoreCase("NONE"))
@@ -1883,7 +1883,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			else {
 
-				quantity = new BigDecimal("1.00");
+				quantity = BigDecimal.ONE;
 				
 			}
 			
@@ -1898,14 +1898,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		      || (multiplierCode.equalsIgnoreCase("1XNGHWG"))
 		      || (multiplierCode.equalsIgnoreCase("STSCHWG"))
 		      || (multiplierCode.equalsIgnoreCase("1XSCHWG"))) {
-
 				quantity = hours;
-
 			}
 			else {
-
-				quantity = new BigDecimal("1.00");
-
+				quantity = BigDecimal.ONE;
 			}
 			
 		}
