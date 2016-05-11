@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/Caps/MyProjects/CapsPayRedesign/DEV/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$image-search-path: 'C:/CapsPay_New/trunk/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -123,6 +123,7 @@ $include-capspay-model-rules-otlongdayruledetail: dynamic(true);;
 $include-capspay-model-rules-otrule: dynamic(true);;
 $include-capspay-model-rules-otruleassignment: dynamic(true);;
 $include-capspay-model-rules-otruledetail: dynamic(true);;
+$include-capspay-model-rules-otruledetailmultiplier: dynamic(true);;
 $include-capspay-model-rules-otruleheader: dynamic(true);;
 $include-capspay-model-rules-prodfeeassignment: dynamic(true);;
 $include-capspay-model-rules-restviolationruleassignment: dynamic(true);;

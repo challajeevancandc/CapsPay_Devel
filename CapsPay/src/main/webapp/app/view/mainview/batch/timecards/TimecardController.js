@@ -468,7 +468,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	},
 	
 	PostToTarget : function (data, target, url) {
-		debugger;
 	    /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
 	    /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
 	    /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
