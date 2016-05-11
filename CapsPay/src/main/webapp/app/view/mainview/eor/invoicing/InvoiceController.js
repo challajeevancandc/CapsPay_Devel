@@ -26,15 +26,32 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			if(count == 1) {
 				// to enable buttons on record selection 
 				me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
+				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
+				if (invoiceGroupStatus == 'Sent to GL') {
+					me.lookupReference('btnUnFinalize').disable();
+					me.lookupReference('btnRecalcFees').disable();
+					me.lookupReference('btnAujustTaxes').disable();
+					me.lookupReference('btnAdjustBilling').disable();
+					me.lookupReference('btnNotes').disable();
+					me.lookupReference('holdFromGLBtn').disable();
+				}
 				var officeId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().officeId;
 				var checkPrinterStore = me.getStore('checkPrinterList');
 				checkPrinterStore.getProxy().setExtraParams({
 					'officeId' : officeId
 				});
 				checkPrinterStore.load();
+			} else if (count == 0) {
+				me.enableDisablebuttons(null);
 			} else {
-				me.lookupReference('btnUnFinalize').enable();
-				me.lookupReference('btnRecalcFees').enable();
+				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
+				if (invoiceGroupStatus == 'Sent to GL') {
+					me.lookupReference('btnUnFinalize').disable();
+					me.lookupReference('btnRecalcFees').disable();
+				} else {
+					me.lookupReference('btnUnFinalize').enable();
+					me.lookupReference('btnRecalcFees').enable();
+				}
 				me.lookupReference('btnRegenerateReports').enable();
 				me.lookupReference('btnAujustTaxes').disable();
 				me.lookupReference('btnAdjustBilling').disable();
