@@ -13,4 +13,7 @@ public interface ExpenseService {
 
 	public BigDecimal getContractExpenseScaleRate(Integer contractId,Integer expenseDefinitionId) throws Exception;
 	
+	public ExpenseDto updateTimecardHeaderExpenseTotals(ExpenseDto expenseDto) throws Exception;
+	
+	public BigDecimal getTotalGross(Long timecardHeaderId) throws Exception;
 }

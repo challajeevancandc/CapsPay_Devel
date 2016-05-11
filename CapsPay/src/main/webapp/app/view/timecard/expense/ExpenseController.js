@@ -403,7 +403,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 								me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
 								me.resetToDefaults();
 								me.lookupReference('deleteButton').disable();
-//								me.calculateTimecardGross(record);
+								me.calculateTimecardGross(record);
 							}
 							else{
 								//Hide the progress bar upon success of operation
@@ -436,7 +436,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		Ext.Ajax.request({
 			url : 'expenseController/getTotalGross',
 			timeout: 360000,
-			method : 'POST',
+			method : 'GET',
 			params : paramsObject,
 			success : function(response) {
 				try {

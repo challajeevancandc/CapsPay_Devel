@@ -55,12 +55,24 @@ public class ExpenseController extends ErrorHandlingController  {
 		logger.info("ExpenseController -> saveOrUpdateExpense");
 		try {
 			expenseDto = expenseService.saveOrUpdateExpense(expenseDto);
+			expenseDto = expenseService.updateTimecardHeaderExpenseTotals(expenseDto);
 			return expenseDto;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
-
+	
+	@RequestMapping(value = "/expenseController/getTotalGross", method = RequestMethod.GET)
+	public @ResponseBody
+	BigDecimal getTotalGross(Long timecardHeaderId) throws Exception {
+		logger.info("ExpenseController -> getTotalGross");
+		try {
+			BigDecimal totalGross = expenseService.getTotalGross(timecardHeaderId);
+			return totalGross;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 	
 	public void setExpenseService(ExpenseService expenseService) {
 		this.expenseService = expenseService;

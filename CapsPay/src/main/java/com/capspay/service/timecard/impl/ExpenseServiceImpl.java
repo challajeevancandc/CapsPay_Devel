@@ -81,6 +81,29 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 	
+	@Override
+	public ExpenseDto updateTimecardHeaderExpenseTotals(ExpenseDto expenseDto) throws Exception {
+		logger.info("ExpenseServiceImpl -> updateTimecardHeaderExpenseTotals");
+		try {
+			expenseDto = this.expenseDao.updateTimecardHeaderExpenseTotals(expenseDto);
+			return expenseDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public BigDecimal getTotalGross(Long timecardHeaderId) throws Exception {
+		logger.info("ExpenseServiceImpl -> getTotalGross");
+		try {
+			return expenseDao.getTotalGross(timecardHeaderId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setExpenseDao(ExpenseDao expenseDao) {
 		this.expenseDao = expenseDao;
 	}
