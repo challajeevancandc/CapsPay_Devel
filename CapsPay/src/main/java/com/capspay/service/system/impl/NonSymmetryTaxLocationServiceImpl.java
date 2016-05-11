@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.NonSymmetryTaxLocationDao;
@@ -48,6 +49,7 @@ public class NonSymmetryTaxLocationServiceImpl extends ConcurrencyControllServic
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public NonSymmetryTaxLocationDto saveOrUpdateNonSymmetryTaxLocation(NonSymmetryTaxLocationDto nonSymmetryTaxLocationDto) throws Exception {
 		logger.info("NonSymmetryTaxLocationServiceImpl -> saveOrUpdateNonSymmetryTaxLocation");
 		try {

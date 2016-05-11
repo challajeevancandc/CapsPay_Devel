@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.ExpenseDefinitionDao;
@@ -60,6 +61,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public ExpenseDefinitionDto saveOrUpdateExpenseDefinition(ExpenseDefinitionDto expenseDefinitionDto) throws Exception {
 		logger.info("ExpenseDefinitionServiceImpl -> saveOrUpdateExpenseDefinition");
 		try {

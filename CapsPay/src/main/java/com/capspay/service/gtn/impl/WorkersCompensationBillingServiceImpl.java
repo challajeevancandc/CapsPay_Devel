@@ -186,7 +186,6 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 		}
 
 		return result;
-
 	}
 
 }

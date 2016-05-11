@@ -10,6 +10,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.NonSymmetryTaxDao;
@@ -59,6 +60,7 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public NonSymmetryTaxDto saveOrUpdateNonSymmetryTax(NonSymmetryTaxDto nonSymmetryTaxDto) throws Exception {
 		logger.info("NonSymmetryTaxServiceImpl -> saveOrUpdateNonSymmetryTax");
 		try {

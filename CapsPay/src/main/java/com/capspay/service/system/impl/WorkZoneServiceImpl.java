@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.WorkZoneDao;
@@ -47,6 +48,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public WorkZoneDto saveOrUpateWorkZone(WorkZoneDto workZoneDto) throws Exception {
 		logger.info("WorkZoneServiceImpl -> saveOrUpateWorkZone");
 		try {
@@ -116,7 +118,6 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 			e.printStackTrace();
 			throw e;
 		}
-
 	}
 
 	public void setWorkZoneDao(WorkZoneDao workZoneDao) {
