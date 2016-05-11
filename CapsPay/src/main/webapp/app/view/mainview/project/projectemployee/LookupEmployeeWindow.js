@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 			flex : 1,
 			minWidth : 150
 		}, {
-			text : 'Idemployee',
+			text : 'Employee Id',
 			dataIndex : 'clientEmployeeId',
 			flex : 1,
 			minWidth : 150

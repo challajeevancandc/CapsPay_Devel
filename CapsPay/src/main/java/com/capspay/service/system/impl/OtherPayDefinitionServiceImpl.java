@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.OtherPayDefinitionDao;
@@ -60,7 +61,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 	}
 
 	@Override
-	@Transactional(readOnly = true)
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(OtherPayDefinitionDto otherPayDefinitionDto) throws Exception {
 		try {
 			logger.info("OtherPayDefinitionServiceImpl -> saveOrUpdateOtherPayDefinition");

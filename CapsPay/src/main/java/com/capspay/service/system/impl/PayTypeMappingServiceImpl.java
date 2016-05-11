@@ -3,8 +3,8 @@ package com.capspay.service.system.impl;
 import java.util.Date;
 import java.util.List;
 
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -39,6 +39,7 @@ public class PayTypeMappingServiceImpl extends ConcurrencyControllServiceUtility
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public PayTypeMappingDto saveOrUpdatePayTypeMapping(PayTypeMappingDto payTypeMappingDto) throws Exception {
 		logger.info("PayTypeMappingServiceImpl -> saveOrUpdatePayTypeMapping");
 		try {

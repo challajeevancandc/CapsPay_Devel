@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.LookupDao;
@@ -47,6 +48,7 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public LookupDto addLookupForm(LookupDto lookupDto) throws Exception {
 		logger.info("LookupServiceImpl -> saveOrUpdateLookupTable");
 		try {

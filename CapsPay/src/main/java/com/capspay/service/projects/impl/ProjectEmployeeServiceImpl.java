@@ -375,8 +375,11 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				timecardHeader.setIsPayPremiumOT(projectEmployeeDto.getIsPayPremiumOT());
 				timecardHeader.setStartOfWeek(batch.getWorkStartDate());
 				timecardHeader.setContractId(projectEmployeeDto.getContractId());
+				
 				if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
+					
 					ProjectEmployeeOccupationDto occupationDto = projectEmployeeDto.getProjectEmployeeOccupationDtoList().get(0);
+					
 					ContractUnion contractUnion = getEntityById(ContractUnion.class, projectEmployeeDto.getContractUnionId());
 					timecardHeader.setGuaranteeDays(occupationDto.getGuaranteeDays());
 					timecardHeader.setGuaranteeHours(occupationDto.getGuaranteeHours());
@@ -385,20 +388,21 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setOccupationId(occupationDto.getOccupationId());
 					timecardHeader.setOtPremiumBasedOn(occupationDto.getPayPremiumOTBasedOn());
 					timecardHeader.setUnionLocalId(contractUnion.getUnionLocalId());
+					timecardHeader.setPayRate(occupationDto.getPayRate());
+					timecardHeader.setRateUnit(occupationDto.getRateUnits());
 				}
+				
 				timecardHeader.setUpdateDatetime(new Date());
 				timecardHeader.setUpdateUser(projectEmployeeDto.getUpdateUser());
 				timecardHeader.setUpdateCount(0);
 				timecardHeader.setDeleted(0);
+				
 				timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 			}
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 	}
-
-	
 
 	public void setProjectEmployeeDao(ProjectEmployeeDao projectEmployeeDao) {
 		this.projectEmployeeDao = projectEmployeeDao;
