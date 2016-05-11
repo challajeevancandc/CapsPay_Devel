@@ -2,6 +2,7 @@ package com.capspay.service.batch.Impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,18 +14,23 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
+import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.reports.SubmitReportService;
 
 @Service("timecardService")
 @Transactional
-public class TimecardServiceImpl implements TimecardService {
+public class TimecardServiceImpl extends TimecardReportServiceImpl implements TimecardService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(TimecardServiceImpl.class);
 	
 	@Autowired
 	TimecardDao timecardDao;
 
+	@Autowired
+	private SubmitReportService submitReportService;
+	
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
 		logger.info("TimecardServiceImpl -> getTimecardsList");
@@ -165,6 +171,25 @@ public class TimecardServiceImpl implements TimecardService {
 			this.timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		} catch (Exception e) {
 			e.printStackTrace();
+		}
+	}
+
+	@Override
+	public Map<String, String> generateTcReport(Map<String, String> parameters) throws Exception {
+		logger.info("TimecardServiceImpl -> generateTcReport");
+		try {
+			ReportComboDto report = new ReportComboDto();
+			report.setReportName((String) parameters.get("reportName"));
+			report.setFileName(report.getReportName());
+			report.setIsTcReport(1);
+			report.setIsCrystal(0);
+			report.setIsKodakReport(0);
+//			Long batchId = (Long) parameters.get("batch_key");
+//			Long timecardHeaderId =  (Long) parameters.get("header_key");
+			return buildJasperReport(report, parameters);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
 	}
 }

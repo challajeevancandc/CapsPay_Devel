@@ -27,7 +27,7 @@ public interface SubmitReportDao {
 	
 	ReportAudit updateReportAuditRow(ReportAudit auditRow);
 
-	ReportAudit getAuditRowById(int auditReportId);
+	ReportAudit getAuditRowById(Integer auditReportId);
 
 	void removeAuditRowById(Map<String, String> deleteParams);
 	

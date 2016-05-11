@@ -1,6 +1,7 @@
 package com.capspay.service.batch;
 
 import java.util.List;
+import java.util.Map;
 
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
@@ -18,4 +19,6 @@ public interface TimecardService {
 	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId) throws Exception;
 	
 	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser ) throws Exception;
+	
+	Map<String, String> generateTcReport(Map<String, String> parameters) throws Exception;
 }

@@ -15,44 +15,26 @@ public class ReportComboDto implements Serializable {
 	private static final long serialVersionUID = 8038620491540354101L;
 
 	private Integer reportId;
-	
 	private String reportCode;
-	
 	private String reportName;
-	
 	private Integer isKodakReport;
-	
 	private Integer isUserColumn;
-	
 	private Integer isExportPdf;
-	
 	private String exportDirectory;
-	
 	private Integer isCrystal;
-	
 	private String fileName;
-	
 	private Integer isDatabaseConnection; //
-	
 	private String reportFormats;
-	
 	private String storeProcedureName; 
-	
 	private Integer isGenericDiskExport; //
-	
 	private Integer updateCount;
-	
 	private Integer updateUser;
-	
 	private Date updateDatetime;
-	
 	private String userId;
-	
 	private Integer deleted;
-	
 	private boolean child; //
-	
 	private boolean diskExport = false;
+	private int isTcReport = 0;
 
 	public Integer getReportId() {
 		return reportId;
@@ -214,4 +196,11 @@ public class ReportComboDto implements Serializable {
 		this.diskExport = diskExport;
 	}
 
+	public int getIsTcReport() {
+		return isTcReport;
+	}
+
+	public void setIsTcReport(int isTcReport) {
+		this.isTcReport = isTcReport;
+	}
 }

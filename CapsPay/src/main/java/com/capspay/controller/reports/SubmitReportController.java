@@ -1,7 +1,6 @@
 package com.capspay.controller.reports;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -23,10 +22,8 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
-import com.capspay.dto.system.SystemPrinterDto;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.PrintType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -93,7 +90,6 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> submitReport");
 		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
 		
-		
 		/*
 		 * LinkedHashMap<String, String> defaultParams = new
 		 * LinkedHashMap<String, String>(); defaultParams.put("pClient_from",
@@ -127,7 +123,6 @@ public class SubmitReportController extends ErrorHandlingController {
 		 * defaultParams.put("pWCCode_to", "9610");
 		 * defaultParams.put("pCheckDate_from", "2016-02-01 00:00:00.000");
 		 * defaultParams.put("pCheckDate_to", "2016-02-25 23:59:59.999");
-		 * 
 		 * defaultParams.put("pPrintParams", "true");
 		 * defaultParams.put("pRptFmt", "PDF"); defaultParams.put("pUserId",
 		 * "7003"); defaultParams.put("peor", "1");
@@ -144,9 +139,9 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
-	public FileSystemResource displayReport(int auditReportId, int userId, HttpServletResponse response) throws Exception {
+	public FileSystemResource displayReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> displayReport");
-		File report = submitReportService.displayReport(auditReportId, userId, response);
+		File report = submitReportService.displayReport(null, auditReportId, userId, response);
 		return new FileSystemResource(report);
 	}
 	

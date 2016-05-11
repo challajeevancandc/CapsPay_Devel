@@ -3928,9 +3928,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				cardType = 'SAG';
 			} else {
 				if ('VENUE' == me.crewTimecardData.timecardType) {
-					cardType == 'VENUE'
+					cardType == 'VENUE';
 				} else {
-					cardType == 'CREW'
+					cardType == 'CREW';
 				}
 			}
 		}

@@ -219,7 +219,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	}
 
 	@Override
-	public ReportAudit getAuditRowById(int auditReportId) {
+	public ReportAudit getAuditRowById(Integer auditReportId) {
 		logger.info("SubmitReportDaoImpl -> getAuditRowById");
 		ReportAudit auditRow = null;
 		try {
@@ -257,7 +257,8 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	@Override
 	public Integer getReportAuditIdByFuzzyName(String fuzzyName){
 		logger.info("SubmitReportDaoImpl -> getReportAuditIdByFuzzyName");
-		return sessionTemplate.selectOne("preInvoiceAuditSqlMap.getAuditRowByFuzzyName", fuzzyName);
+		Integer abc = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getAuditRowByFuzzyName", fuzzyName);
+		return abc;
 
 	}
 
