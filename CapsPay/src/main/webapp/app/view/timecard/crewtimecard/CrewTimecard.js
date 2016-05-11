@@ -655,7 +655,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														labelClsExtra : 'timecardCls',
 														margin : '0 0 0 5',
 														style : 'border-color:red',
-														width : 80
+														width : 120
 													},
 													items : [{
 														fieldLabel : 'TK1',

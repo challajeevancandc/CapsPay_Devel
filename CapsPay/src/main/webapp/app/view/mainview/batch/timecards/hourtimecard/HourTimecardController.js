@@ -171,6 +171,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 //									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
 					if (searchType == "EmployeeId") {
 						Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
+					} else if (searchType == "SSN") {
+						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "Names") {

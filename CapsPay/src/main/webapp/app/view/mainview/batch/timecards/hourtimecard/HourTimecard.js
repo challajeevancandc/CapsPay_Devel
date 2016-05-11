@@ -688,7 +688,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													items : [{
 														xtype : 'fieldset',
 														reference : 'trackingKeysFieldSet',
-														width : 500,
+														width : 670,
 														title : 'Tracking keys',
 														layout : 'vbox',
 														items : [{
@@ -699,7 +699,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 																labelAlign : 'top',
 																margin : '0 5 0 0',
 																style : 'border-color:red',
-																width : 80
+																width : 120
 															},
 															items : [{
 																xtype : 'textfield',
@@ -735,7 +735,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 																labelAlign : 'top',
 																margin : '0 5 0 0',
 																style : 'border-color:red',
-																width : 80
+																width : 120
 															},
 															items : [{
 																xtype : 'textfield',
@@ -766,7 +766,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														}]
 													},{
 														xtype : 'fieldset',
-														width : 400,
+														width : 460,
 														margin : '0 0 0 10',
 														title : 'Additional fields',
 														collapsible : true,
@@ -824,7 +824,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 																uncheckedValue : 0
 															}]
 														},{
-															columnWidth : 0.50,
+															columnWidth : 0.40,
 															defaults : {
 																labelSeparator : '',
 																labelAlign : 'top'
