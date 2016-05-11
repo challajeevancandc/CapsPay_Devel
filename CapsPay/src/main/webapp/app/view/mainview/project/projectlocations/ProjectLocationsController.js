@@ -17,6 +17,12 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		me.lookupReference('txtZip').setValue(record.get('zip'));
 		me.lookupReference('cmbCountry').setValue(record.get('country'));
 		me.lookupReference('geoCodeField').setValue(record.get('geocode'));
+
+		if (record.get('country') != 'US' || record.get('country') != 'CA') {
+			me.onCountrySelect();
+		} else {
+			me.onCountrySelect();
+		}
 	},
 	
     onProjectLocationViewRender : function() {
