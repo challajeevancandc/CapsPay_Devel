@@ -396,7 +396,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDayList");
 		crewTimecardDto.setIsSucces(1);
-		computeTimecard(crewTimecardDto);
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
 		
 		// Save time card details if everything okay.
 		if (crewTimecardDto.getIsSucces() == 1) {
@@ -417,7 +417,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			}
 			
 			// Save time card header, day and gross information
-			timecardIoService.saveTimecard(crewTimecardDto);
+			boolean isExempt = crewTimeCardHtgDetails.getIsExemptIndicator() == 1;
+			timecardIoService.saveTimecard(crewTimecardDto, isExempt);
 			
 			// update pay codes from payment type mapping setup
 			timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
@@ -1186,7 +1187,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 	}
 	
 	
-	private void computeTimecard(CrewTimecardHeaderDto tch) throws ParseException, IllegalAccessException, InvocationTargetException {
+	private CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws ParseException, IllegalAccessException, InvocationTargetException {
 		
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
@@ -1200,7 +1201,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		
 		
 		if (tch.getIsSucces() == 0) {
-			return;
+			return null;
 		}
 		
 		// Read contract information. 
@@ -1293,7 +1294,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		} else {
 			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
 		}
-		
+		return crewTimeCardHtgDetails;
 		
 	}
 	
