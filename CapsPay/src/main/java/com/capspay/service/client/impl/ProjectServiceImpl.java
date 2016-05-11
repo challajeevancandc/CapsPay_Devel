@@ -215,7 +215,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						projectDto.setUpdateCount(-4);
 						projectDto.setMessage("Cannot save project - project name has been used on another row.  Change it and try again.");
 						return projectDto;
-					} else if (duplicateJobNumber) {
+					} else if (duplicateJobNumber && projectDto.getDeleted() != 1 ) {
 						projectDto.setUpdateCount(-2);
 						projectDto.setMessage("Job number cannot be duplicated.");
 						return projectDto;
