@@ -440,11 +440,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		        			
 		        		}
 
-		        		if (previousFringeRuleDetails.getPayToEmployee() == 0) {
+		        		if (previousFringeRuleDetails.getPayToEmployee() == 1) {
 			        		employeeTotal = employeeTotal.add(previousFringeRuleDetails.getFringeAmount());
 		        		}
 
-		        		if (previousFringeRuleDetails.getBillToClient() == 0) {
+		        		if (previousFringeRuleDetails.getBillToClient() == 1) {
 			        		employerTotal = employerTotal.add(previousFringeRuleDetails.getFringeAmount());
 		        		}
 		        		
