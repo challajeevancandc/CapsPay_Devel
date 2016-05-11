@@ -149,14 +149,30 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 					
 					onGenerateInvoiceBtnClick : function(btn) {
 						var me = this;
-						// Add code here for generating invoice
-						if (me.lookupReference('consolidateForm').isValid()) {
-//							var numberOfBatches = me.lookupReference('consolidateListGrid').getSelection().length;
-							Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
-							btn.disable();
-							me.lookupReference('consolidateBottomToolbar').disable();
-							
-							me.generateInvoiceForSelectedBatches();
+						
+						var numOfBatches = me.lookupReference('consolidateListGrid').getSelection().length;
+						
+						if (numOfBatches > 0 && numOfBatches <= 50) {
+							var firstRecord = me.lookupReference('consolidateListGrid').getSelection()[0];
+							for (var i = 1; i < numOfBatches; i++) {
+								if (me.lookupReference('consolidateListGrid').getSelection()[i].get('officeName') != firstRecord.get('officeName') || 
+										me.lookupReference('consolidateListGrid').getSelection()[i].get('clientParentId') != firstRecord.get('clientParentId') ||
+										me.lookupReference('consolidateListGrid').getSelection()[i].get('billingPoolName') != firstRecord.get('billingPoolName')) {
+									Helper.showMessage('Error', "All the batches selected must be from the same Processing Office, Parent Client and Billing Pool", null, Ext.MessageBox.ERROR);
+									return;
+								}
+							}
+							// Add code here for generating invoice
+							if (me.lookupReference('consolidateForm').isValid()) {
+								//var numberOfBatches = me.lookupReference('consolidateListGrid').getSelection().length;
+								Helper.showMessage("Success", "Pre-invoice run submitted - check Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
+								btn.disable();
+								me.lookupReference('consolidateBottomToolbar').disable();
+								me.generateInvoiceForSelectedBatches();
+							}
+						} else if (numOfBatches > 50) {
+							Helper.showMessage('Error', "You cannot select more than 50 batches for an invoice", null, Ext.MessageBox.ERROR);
+							return;
 						}
 					},
 					
@@ -175,7 +191,6 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 			                    json[i] = batches.getSelection()[i].get('batchId'); 
 			                }
 			            }
-		    			
 						if (selectedId != null && selectedId != "") {
 							var paramsObject = {
 									batchIds : selectedId,
