@@ -47,7 +47,7 @@ AS
                FROM   Tcd_union_id tcdu),
            Tc_occ_code(timecard_header_id, occ_code)
            AS (SELECT DISTINCT
-                      tcd.timecard_header_id,
+                      tch.timecard_header_id,
                       STUFF((SELECT     DISTINCT
                                         concat(',', iif(sched_occ.is_active = 1, sched_occ.occ_code, NULL))
                              FROM       Capspay.Em_Occupation occ
@@ -57,7 +57,7 @@ AS
                                         AND occ.is_deleted = 0
                              FOR Xml Path('')), 1, 1, '') AS occ_codes
                FROM   Capspay.Tc_Timecard_Header tch
-               JOIN   Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+               LEFT JOIN   Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
                WHERE  tch.is_deleted = 0
                       AND tch.batch_id = @P_Batch_Id),
@@ -73,7 +73,7 @@ AS
                                         AND occ.is_deleted = 0
                              FOR Xml Path('')), 1, 1, '') AS occ_desc
                FROM   Capspay.Tc_Timecard_Header tch
-               JOIN   Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+               LEFT JOIN   Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                      AND tcd.is_deleted = 0
                WHERE  tch.is_deleted = 0
                       AND tch.batch_id = @P_Batch_Id),
@@ -89,6 +89,7 @@ AS
                       AND txt.comment <> ''
                GROUP  BY
                 txt.parent_key)
+
       --------------------------------------------------------------------------------------
       SELECT          DISTINCT
                       emp_keys.cl_last_name AS lastName,
