@@ -1,0 +1,2 @@
+CREATE USER [bpatil_su] WITHOUT LOGIN
+GO

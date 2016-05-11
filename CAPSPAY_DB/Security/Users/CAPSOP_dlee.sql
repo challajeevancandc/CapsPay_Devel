@@ -1,0 +1,5 @@
+IF NOT EXISTS (SELECT * FROM master.dbo.syslogins WHERE loginname = N'CAPSOP\dlee')
+CREATE LOGIN [CAPSOP\dlee] FROM WINDOWS
+GO
+CREATE USER [CAPSOP\dlee] FOR LOGIN [CAPSOP\dlee] WITH DEFAULT_SCHEMA=[db_datareader]
+GO

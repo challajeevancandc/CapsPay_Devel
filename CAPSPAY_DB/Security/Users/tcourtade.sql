@@ -1,0 +1,2 @@
+CREATE USER [tcourtade] WITHOUT LOGIN
+GO
