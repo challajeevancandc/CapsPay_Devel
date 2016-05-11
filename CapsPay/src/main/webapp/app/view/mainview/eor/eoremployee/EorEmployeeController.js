@@ -701,8 +701,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 		
 		//I9 Tab data
-		var eorEmployeeI9Form = me.lookupReference('eorEmployeeI9Form').getValues();
-		currentForm.eorEmployeeI9Dto = eorEmployeeI9Form; 
+		if (currentForm.eorEmployeeId != "") {
+			var eorEmployeeI9Form = me.lookupReference('eorEmployeeI9Form').getValues();
+			currentForm.eorEmployeeI9Dto = eorEmployeeI9Form;
+		}
+		 
 		
 		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid()) {
 			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
@@ -722,7 +725,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
 			currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
 			currentForm.updateUser = Helper.getLoginUserId();
-			this.showProgressWindow('Updating, please wait...', 'Updating...');
+			/*this.showProgressWindow('Updating, please wait...', 'Updating...');
 			Ext.Ajax.request({
 				url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
 				timeout: 360000,
@@ -784,7 +787,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						Ext.Msg.alert('Whoops', 'Something wrong happened!');
 					}
 				}
-			});
+			});*/
 	}
 	},
 	
@@ -1334,8 +1337,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		if (Ext.util.Format.date(hireDate,'Y-m-d') == null) {
 			return false;
 		} 
-		if (Ext.util.Format.date(hireDate,'Y-m-d') == Ext.util.Format.date(birthDate,'Y-m-d')) {
-			return true;
+		if (me.lookupReference('dtEorHireDate').getValue() != "") {
+			if (Ext.util.Format.date(hireDate,'Y-m-d') == Ext.util.Format.date(birthDate,'Y-m-d')) {
+				return true;
+			}
 		}
 		return false;
 	},
