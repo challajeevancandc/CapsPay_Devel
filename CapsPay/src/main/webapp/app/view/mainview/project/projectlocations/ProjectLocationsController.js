@@ -11,18 +11,18 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
     
     onLocationCodeSelect : function(cmb, record, eOpts) {
     	var me = this;
+    	me.lookupReference('cmbCountry').setValue(record.get('country'));
+    	if (record.get('country') != 'US' || record.get('country') != 'CA') {
+			me.onCountrySelect();
+		} else {
+			me.onCountrySelect();
+		}
 		me.lookupReference('txtLocationName').setValue(record.get('locationName'));
 		me.lookupReference('txtCity').setValue(record.get('city'));
 		me.lookupReference('cmbState').setValue(record.get('state'));
 		me.lookupReference('txtZip').setValue(record.get('zip'));
 		me.lookupReference('cmbCountry').setValue(record.get('country'));
 		me.lookupReference('geoCodeField').setValue(record.get('geocode'));
-
-		if (record.get('country') != 'US' || record.get('country') != 'CA') {
-			me.onCountrySelect();
-		} else {
-			me.onCountrySelect();
-		}
 	},
 	
     onProjectLocationViewRender : function() {
