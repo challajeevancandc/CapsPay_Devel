@@ -1,7 +1,6 @@
 package com.capspay.dao.timecard.impl;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -126,8 +125,14 @@ public class ExpenseDaoImpl implements ExpenseDao {
 			insertTimecardGross(expenseDto.getBatchId(), expenseDto.getTimecardHeaderId(), expenseDto.getUpdateUser());
 		}*/
 		// update total expense
-		expenseDto = updateTimecardHeaderExpenseTotals(expenseDto);
+//		expenseDto = updateTimecardHeaderExpenseTotals(expenseDto);
 		return expenseDto;
+	}
+	
+	@Override
+	public BigDecimal getTotalGross(Long timecardHeaderId) {
+		logger.info("ExpenseDaoImpl -> getContractExpenseScaleRate");
+		return sessionTemplate.selectOne("timecardSqlMap.getTotalGross", timecardHeaderId);
 	}
 	
 	@Override
@@ -146,15 +151,6 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("updateUser", updateUser);
 		sessionTemplate.insert("expenseSqlMap.usp_accept_batch", params);
-	}
-
-	
-	public void setEntityManager(EntityManager entityManager) {
-		this.entityManager = entityManager;
-	}
-
-	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
-		this.sessionTemplate = sessionTemplate;
 	}
 
 	@Override
@@ -183,9 +179,12 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		return expenseAsignmentDto;
 	}
 
-	
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
 
-	
-	
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}	
 
 }

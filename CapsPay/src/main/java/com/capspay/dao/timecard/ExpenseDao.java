@@ -19,4 +19,6 @@ public interface ExpenseDao {
 	public ExpenseDto saveOrUpdateExpense(ExpenseDto expenseDto);
 	
 	public ExpenseAsignmentDto getExpenseAssignmentInfo(ExpenseAsignmentDto expenseAsignmentDto);
+	
+	public BigDecimal getTotalGross(Long timecardHeaderId);
 }
