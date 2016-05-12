@@ -59,13 +59,13 @@ public class TimecardDeduction implements Serializable {
 	private BigDecimal amountCalculatedOn;
 	
 	@Column(name = "Is_Not_Taken")
-	private Integer isNotTaken;
+	private int isNotTaken;
 	
 	@Column(name = "Is_One_Time_Deduction")
-	private Integer isOneTimeDeduction;
+	private int isOneTimeDeduction;
 	
 	@Column(name = "Is_Zero_Net")
-	private Integer isZeroNet;
+	private int isZeroNet;
 	
 	@Column(name = "Calc_By")
 	private String calculateBy;
@@ -116,10 +116,10 @@ public class TimecardDeduction implements Serializable {
 	private String bankRoute;*/
 	
 	@Column(name = "Is_Deleted")
-	private Integer deleted;
+	private int deleted;
 	
 	@Column(name = "Update_Count")
-	private Integer updateCount;
+	private int updateCount;
 	
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
@@ -226,27 +226,27 @@ public class TimecardDeduction implements Serializable {
 		this.amountCalculatedOn = amountCalculatedOn;
 	}
 
-	public Integer getIsNotTaken() {
+	public int getIsNotTaken() {
 		return isNotTaken;
 	}
 
-	public void setIsNotTaken(Integer isNotTaken) {
+	public void setIsNotTaken(int isNotTaken) {
 		this.isNotTaken = isNotTaken;
 	}
 
-	public Integer getIsOneTimeDeduction() {
+	public int getIsOneTimeDeduction() {
 		return isOneTimeDeduction;
 	}
 
-	public void setIsOneTimeDeduction(Integer isOneTimeDeduction) {
+	public void setIsOneTimeDeduction(int isOneTimeDeduction) {
 		this.isOneTimeDeduction = isOneTimeDeduction;
 	}
 
-	public Integer getIsZeroNet() {
+	public int getIsZeroNet() {
 		return isZeroNet;
 	}
 
-	public void setIsZeroNet(Integer isZeroNet) {
+	public void setIsZeroNet(int isZeroNet) {
 		this.isZeroNet = isZeroNet;
 	}
 
@@ -378,19 +378,19 @@ public class TimecardDeduction implements Serializable {
 		this.bankRoute = bankRoute;
 	}*/
 
-	public Integer getDeleted() {
+	public int getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(Integer deleted) {
+	public void setDeleted(int deleted) {
 		this.deleted = deleted;
 	}
 
-	public Integer getUpdateCount() {
+	public int getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(Integer updateCount) {
+	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
 	}
 

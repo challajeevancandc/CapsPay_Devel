@@ -42,9 +42,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
+		logger.info("processEmployees Started");
 		try {
-			logger.info("GtnBillingTaxServiceImpl -> processEmployees");
-			
 			String type = "BILL";
 			int prevPayPeriod = 0;
 			int prevWorkPeriod = 0;
@@ -329,5 +328,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		logger.info("processEmployees Completed");
 	}
 }

@@ -37,7 +37,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Long invoiceGroupId, String payDate, Integer eorId, Integer updateUser) {
-		logger.info("WorkersCompensationBillingServiceImpl -> getCompableGrossList");
+		logger.info("WorkersCompensationBillingServiceImpl -> processEmployees - Started");
 		Boolean result = true;
 		List<CompableGrossDto> compableGrossList = null;
 		BigDecimal employeeCalculatedOn = new BigDecimal("0.00");
@@ -184,8 +184,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 			}
 
 		}
-
+		logger.info("WorkersCompensationBillingServiceImpl -> processEmployees - Completed");
 		return result;
 	}
-
 }

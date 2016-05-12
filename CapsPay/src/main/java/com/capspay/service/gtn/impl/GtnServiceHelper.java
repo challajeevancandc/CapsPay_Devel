@@ -29,7 +29,7 @@ public class GtnServiceHelper {
 	private static final Logger logger = LoggerFactory.getLogger(GtnServiceHelper.class);
 	
 	public static void addWages(GtnGrossData gtnData, TaxableGrossDto grossRow, int jeddId) {
-		
+		logger.info("addWages - Started");
 		if (gtnData.getLocationGrossDetails() != null && !gtnData.getLocationGrossDetails().isEmpty()) {
 			// Check for Same geocode
 			for (GtnGrossDataDetail grossDetail : gtnData.getLocationGrossDetails()) {
@@ -82,7 +82,7 @@ public class GtnServiceHelper {
 		
 		gtnData.getLocationGrossDetails().add(grossDetail);
 			
-
+		logger.info("addWages - Completed");
 	}
 	
 	// Update total for fed and state from each location
@@ -203,7 +203,7 @@ public class GtnServiceHelper {
 	}
 	
 	public static void calculateNonSymmetryTaxes(GtnGrossData gtnData) {
-		
+		logger.info("calculateNonSymmetryTaxes - Started");
 		boolean isEeSdiSet = false;
 		boolean isErSdiSet = false;
 		boolean isErCatSet = false;
@@ -745,6 +745,7 @@ public class GtnServiceHelper {
 				}
 			}
 		}
+		logger.info("calculateNonSymmetryTaxes - Completed");
 	}
 	
 	private static BigDecimal findCityHours(String state, String county, String city, List<GtnGrossDataDetail> locationGrossDetails) {
@@ -836,7 +837,7 @@ public class GtnServiceHelper {
 	
 
 	private static BigDecimal getCalculatedOnAmount(GtnGrossData gtnData, GtnNonSymmetryTaxDataDto gtnNonSymmetryTaxData, BigDecimal calcOn) {
-		logger.info("GtnServiceHelper -> getCalculatedOnAmount");
+		logger.info("getCalculatedOnAmount - Started");
 		
 		if (gtnData.getPayFrequncey().equals(GtnConstants.PAY_FREQUENCY_DAY)) {
 			
@@ -913,10 +914,12 @@ public class GtnServiceHelper {
 			}
 			calcOn = getCalculatedOnYtd(gtnData, gtnNonSymmetryTaxData, calcOn);
 		}
+		logger.info("getCalculatedOnAmount - Completed");
 		return calcOn;
 	}
 
 	private static BigDecimal getCalculatedOnYtd(GtnGrossData gtnData, GtnNonSymmetryTaxDataDto gtnNonSymmetryTaxData, BigDecimal calcOn) {
+		logger.info("getCalculatedOnYtd - Started");
 		
 		if (gtnNonSymmetryTaxData.getWageBaseAnnual().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseAnnual().compareTo(calcOn.add(getYtdCalculatedOn(gtnNonSymmetryTaxData.getTaxType(), gtnData))) > 0) {
 			if (gtnNonSymmetryTaxData.getWageBaseAnnual().compareTo(getYtdCalculatedOn(gtnNonSymmetryTaxData.getTaxType(), gtnData)) <= 0) {
@@ -928,11 +931,12 @@ public class GtnServiceHelper {
 				}
 			}
 		}
+		logger.info("getCalculatedOnYtd - Completed");
 		return calcOn;
 	}
 	
 	public static void clearMtdTaxes(GtnGrossData gtnData) {
-		
+		logger.info("clearMtdTaxes - Started");
 		gtnData.setMtdFitTaxes(BigDecimal.ZERO);
 		gtnData.setMtdFitWages(BigDecimal.ZERO);
 		
@@ -966,6 +970,7 @@ public class GtnServiceHelper {
 				mtdStateTaxGross.get(i).setTaxCode(ApplicationConstants.EMPTY_STRING);
 			}
 		}
+		logger.info("clearMtdTaxes - Completed");
 	}
 	
 	public static void clearQtdTaxes(GtnGrossData gtnData) {

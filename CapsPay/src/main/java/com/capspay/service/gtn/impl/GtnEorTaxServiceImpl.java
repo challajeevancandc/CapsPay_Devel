@@ -44,6 +44,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	
 	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
+		logger.info("processEmployees - Started");
 		
 		String type = "EOR";
 		
@@ -52,8 +53,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		
 		// Load FCR
 		List<GtnFcrData> eorFcrList = gtnCalculationService.getEorFcrList(payDate);
-		
-		// Calculate & Load MTF
 		
 		// Load Taxable gross list
 		List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
@@ -320,12 +319,11 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				}
 			}
 		}
-		
+		logger.info("processEmployees - Completed");
 	}
 	
 	
 	private int getJeddInfo(String workGeoCode) {
-		
 		int jeddId = 0;
 		List<GtnOhioJeddDto> jeddInfoList = gtnCalculationService.getJeddInfo();
 		if (jeddInfoList != null && !jeddInfoList.isEmpty()) {
@@ -337,52 +335,8 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		}
 		return jeddId;
 	}
-
-
-
-	/*private BigDecimal stateNonResWageReporting(String resStateCode, BigDecimal taxGrossSubjectWages, GtnGrossData gtnData) {
-		
-		BigDecimal taxedNonResGross = new BigDecimal(taxGrossSubjectWages.toString());
-		BigDecimal taxedResGross = BigDecimal.ZERO;
-		
-		if ((!isWithholdOnOutOfStateWages(resStateCode))
-				  || (resStateCode.equals("15")) 		//Hawaii
-				  || (resStateCode.equals("49")) 		//Utah
-				  || (resStateCode.equals("50"))) {		//Vermont
-			
-			//Just Taxable Wages in Resident State
-			taxedNonResGross = BigDecimal.ZERO;
-			if (gtnData.getTaxType().contains("-SIT-") && gtnData.getTaxGeoCode().substring(0, 2).equals(resStateCode)) {
-				
-				taxedNonResGross = taxedNonResGross.add(gtnData.getTaxGrossWages());
-				
-			}
-		} else if ((resStateCode.equals("01")) 		//Alabama
-					  || (resStateCode.equals("05")) 		//Arkansas
-					  || (resStateCode.equals("08")) 		//Colorado
-					  || (resStateCode.equals("22")) 		//Louisianna
-					  || (resStateCode.equals("28")) 		//Mississippi
-					  || (resStateCode.equals("37")) 		//North Carolina
-					  || (resStateCode.equals("38"))) { //North Dakota
-				if (gtnData.getTaxType().contains("-SIT-") && !gtnData.getTaxGeoCode().substring(0, 2).equals(resStateCode) && gtnData.getTaxAmount().compareTo(BigDecimal.ZERO) > 0) {
-					taxedNonResGross = taxedNonResGross.subtract(gtnData.getTaxGrossSubjectWages());
-				}
-				if (gtnData.getTaxType().contains("-SIT-") && gtnData.getTaxGeoCode().substring(0, 2).equals(resStateCode)) {
-					taxedResGross = taxedResGross.add(gtnData.getTaxGrossWages());
-				}
-				//non Resident State Gross Can't be less than Gross earned in Resident State
-				if (taxedNonResGross.compareTo(taxedResGross) < 0) {
-					taxedNonResGross = taxedResGross;  
-				}
-		}
-		
-		if (taxedNonResGross.compareTo(BigDecimal.ZERO) < 0) {
-			taxedNonResGross = BigDecimal.ZERO;
-		}
-		return taxedNonResGross;
-	}*/
-
-	private boolean isWithholdOnOutOfStateWages(String stateCode) {
+	
+	/*private boolean isWithholdOnOutOfStateWages(String stateCode) {
 		boolean rc = true;
 		if ((stateCode.equals("04")) // Arizona - extra test for override?
 				|| (stateCode.equals("10")) // Deleware - extra test for override?
@@ -393,7 +347,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			rc = stateHasSwt(stateCode);
 		}
 		return rc;
-	}
+	}*/
 	
 	private int getInt(String s) {
 		int tempInt = 0;

@@ -47,7 +47,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate) {
+	public Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, String payDate, Integer updateUser) {
 		
 		logger.info("GtnDeductionServiceImpl -> calculateGtnDeductions");
 
@@ -99,7 +99,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 						employeeTotalsForPeriodList = this.gtnDeductionDao.getEmployeeTotalsForPeriod(invoiceGroupId, gtnDeductionDto.getTimecardHeaderId(), gtnDeductionDto.getEorEmployeeId(), gtnDeductionDto.getContractUnionId(), gtnDeductionDto.getEmployeeTypeId(), gtnDeductionDto.getUnionLocalId(), gtnDeductionDto.getWorkPeriod());
 
 						if (employeeTotalsForPeriodList != null && !employeeTotalsForPeriodList.isEmpty()) {
-
+							
 							for (EmployeeTotalsForPeriodDto employeeTotalsForPeriodDto : employeeTotalsForPeriodList) {
 
 								if (employeeTotalsForPeriodDto.getWageType().equals("Gross")) {
@@ -145,7 +145,6 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 							paycardDataDto.setPeriodHol(BigDecimal.ZERO);
 						}
 						previousContractUnionId = gtnDeductionDto.getContractUnionId();
-
 					}
 
 					BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
@@ -429,9 +428,12 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 				if (previousEorEmployeeId > 0 || gtnDeductionDto.getEorEmployeeId() != previousEorEmployeeId) {
 					paycardDataDto.setGTN(true);
 					deductionDto.setDeductionDate(payDate);
+					deductionDto.setUpdateUser(updateUser);
 					gtnDeduction = this.htgDeductionService.saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
 				} 
-				gtnSavedDeduction.add(gtnDeduction);
+				if (gtnDeduction.getDeductionTypeId() != null) {
+					gtnSavedDeduction.add(gtnDeduction);
+				}
 				gtnDeductions.put(gtnDeductionDto.getEorEmployeeId(), gtnSavedDeduction);
 			}
 		}
