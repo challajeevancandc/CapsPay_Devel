@@ -94,11 +94,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 		}, {
 			text : 'Last Name',
 			minWidth : 120,
-			dataIndex : 'lastName'
+			dataIndex : 'lastName',
+			renderer: function(value) { 
+				return value.toUpperCase(); 
+			}
 		}, {
 			text : 'First Name',
 			minWidth : 120,
-			dataIndex : 'firstName'
+			dataIndex : 'firstName',
+			renderer: function(value) { 
+				return value.toUpperCase(); 
+			}
 		}, {
 			text : 'Middle Initial',
 			minWidth : 60,
