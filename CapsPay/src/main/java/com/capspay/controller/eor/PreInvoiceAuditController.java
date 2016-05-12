@@ -83,7 +83,10 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	public @ResponseBody
 	PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
 		logger.info("PreInvoiceAuditController -> performConsolidateGtnProcess");
-		return preInvoiceAuditService.performConsolidateGtnProcess(batchIds, invoiceDate, isOneInvoicePerBatch, updateUser);
+		PreInvoiceAuditDto preInvoiceDto = new PreInvoiceAuditDto();
+		preInvoiceDto = preInvoiceAuditService.performConsolidateGtnProcess(batchIds, invoiceDate, isOneInvoicePerBatch, updateUser);
+		preInvoiceDto.setBatchList(batchIds);
+		return preInvoiceDto;
 	}
 	
 	@RequestMapping(value = "/preInvoiceAuditController/finalizeInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
