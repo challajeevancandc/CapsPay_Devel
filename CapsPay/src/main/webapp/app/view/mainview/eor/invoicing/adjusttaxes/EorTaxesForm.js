@@ -92,7 +92,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
 			// margin : '5 0 0 0',
 			width : '60%',
 			height : '20',
-			name : 'note'
+			name : 'note',
+			allowBlank : false
 		}, {
 			xtype : 'container',
 			layout : 'hbox',
