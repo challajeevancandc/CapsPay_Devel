@@ -24,6 +24,7 @@ import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -42,7 +43,7 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@Autowired
 	private SubmitReportService submitReportService;
-	
+
 	@Autowired
 	private GtnCheckPrintService checkPrintService;
 
@@ -87,10 +88,11 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/submitReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, String> submitReport(String params) throws Exception {
-	
+
 		logger.info("SubmitReportController -> submitReport");
-		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
-		
+		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>() {
+		});
+
 		/*
 		 * LinkedHashMap<String, String> defaultParams = new
 		 * LinkedHashMap<String, String>(); defaultParams.put("pClient_from",
@@ -145,77 +147,87 @@ public class SubmitReportController extends ErrorHandlingController {
 		File report = submitReportService.displayReport(null, auditReportId, userId, response);
 		return new FileSystemResource(report);
 	}
-	
+
 	@RequestMapping(value = "/submitReportController/generateReports", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto generateReports(@RequestBody PreInvoiceAuditDto preInvoiceAudit) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
-		/*PreInvoiceAuditDto preInvoiceAuditTemp = new PreInvoiceAuditDto();
-		preInvoiceAuditTemp.setInvoiceGroupId(200690L);
-		preInvoiceAuditTemp.setProjectId("24620");
-		preInvoiceAuditTemp.setUserId("7003");
-		preInvoiceAuditTemp.setExportDirectory("C:/var/capspay/");
-		preInvoiceAuditTemp.setIsCheckReissue(0);
-		preInvoiceAuditTemp.setIsCheckReIssue(0);*/
-		
+		/*
+		 * PreInvoiceAuditDto preInvoiceAuditTemp = new PreInvoiceAuditDto();
+		 * preInvoiceAuditTemp.setInvoiceGroupId(200690L);
+		 * preInvoiceAuditTemp.setProjectId("24620");
+		 * preInvoiceAuditTemp.setUserId("7003");
+		 * preInvoiceAuditTemp.setExportDirectory("C:/var/capspay/");
+		 * preInvoiceAuditTemp.setIsCheckReissue(0);
+		 * preInvoiceAuditTemp.setIsCheckReIssue(0);
+		 */
+
 		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
 		return preInvoiceAudit;
 	}
-	
+
 	@RequestMapping(value = "/submitReportController/getReportAuditIdByFuzzyName", method = RequestMethod.GET)
 	@ResponseBody
 	public Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
 		return submitReportService.getReportAuditIdByFuzzyName(invoiceGroupId);
 	}
-	
+
 	@RequestMapping(value = "submitReportController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET)
 	@ResponseBody
-	public Integer getBatchEntryAuditIdByFuzzyName (Long invoiceGroupId, String reportName) throws Exception {
+	public Integer getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
 		Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
 		return batchEntryAuditId;
 	}
-	
 
 	@RequestMapping(value = "/submitReportController/printChecks", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs){
+	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) {
 		logger.info("SubmitReportController -> printChecks");
-		
+
 		for (PrintJobDto printJobDto : printJobs) {
 			printJobDto.setPrintType(PrintType.CHECK);
 		}
-		
-		/*List<PrintJobDto> printJobs = new ArrayList<PrintJobDto>();
-		PrintJobDto printJob = new PrintJobDto();
-		printJob.setPrintType(PrintType.CHECK);
-		printJob.setInvoiceGroupId(invoiceGroupId);
-		printJob.setProjectId(projectId);
-		printJob.setUserId(7003);
-		printJob.setEorId(1);
-		printJob.setCheckSortOrder("Last, First");
-		SystemPrinterDto printer = new SystemPrinterDto();
-		printer.setPrinterName("NANCYOFFICE");
-		printer.setCheckPrinter(1);
-		printer.setReportPrinter(0);
-		printJob.setPrinter(printer);
-		printJob.setOfficeId(1);
-		printJob.setBankId(2);
-		printJob.setCheckReissue(false);
-		printJob.setCopies(1);
-		printJob.setReprintChecks(false);
-		printJobs.add(printJob);*/
-		
+
+		/*
+		 * List<PrintJobDto> printJobs = new ArrayList<PrintJobDto>();
+		 * PrintJobDto printJob = new PrintJobDto();
+		 * printJob.setPrintType(PrintType.CHECK);
+		 * printJob.setInvoiceGroupId(invoiceGroupId);
+		 * printJob.setProjectId(projectId); printJob.setUserId(7003);
+		 * printJob.setEorId(1); printJob.setCheckSortOrder("Last, First");
+		 * SystemPrinterDto printer = new SystemPrinterDto();
+		 * printer.setPrinterName("NANCYOFFICE"); printer.setCheckPrinter(1);
+		 * printer.setReportPrinter(0); printJob.setPrinter(printer);
+		 * printJob.setOfficeId(1); printJob.setBankId(2);
+		 * printJob.setCheckReissue(false); printJob.setCopies(1);
+		 * printJob.setReprintChecks(false); printJobs.add(printJob);
+		 */
+
 		printJobs = checkPrintService.printChecks(printJobs);
+		logger.info("Re-generating Reports after checks printed");
+		for (PrintJobDto job : printJobs) {
+			if (!job.isReprintChecks() && (job.getErrorMessage() == null || job.getErrorMessage().trim().isEmpty())) {
+				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
+				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
+				invoiceData.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
+				invoiceData.setReportGroupId((int) job.getReportGroupId());
+				invoiceData.setProjectId(job.getProjectId());
+				invoiceData.setIsCheckReissue(job.isCheckReissue() ? 1 : 0);
+				invoiceData.setUserId(job.getUserId() + "");
+				invoiceData.setEorId((int) job.getEorId());
+				submitReportService.generateReports(invoiceData, false);
+			}
+		}
 		return printJobs;
 	}
-	
+
 	public void setSubmitReportService(SubmitReportService submitReportService) {
 		this.submitReportService = submitReportService;
 	}
-	
-	public void setCheckPrintService(GtnCheckPrintService checkPrintService){
+
+	public void setCheckPrintService(GtnCheckPrintService checkPrintService) {
 		this.checkPrintService = checkPrintService;
 	}
 

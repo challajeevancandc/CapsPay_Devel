@@ -26,6 +26,7 @@ import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.util.JRLoader;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
@@ -40,7 +41,6 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.projects.ReportGroupDetailProjectDao;
 import com.capspay.dto.eor.InvoiceGroupDto;
-import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
@@ -48,7 +48,6 @@ import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.PrinterAudit;
 import com.capspay.service.gtn.GtnCheckPrintService;
-import com.capspay.service.reports.impl.SubmitReportServiceImpl;
 import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
@@ -100,7 +99,8 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					processedJobs.add(job);
 					continue;
 				}
-				Integer projectId = job.getProjectId();
+				Integer projectId = invoiceGroupDto.getProjectId();
+				job.setProjectId(projectId);
 				if (lastProjectId != projectId) {
 					lastProjectId = projectId;
 					Long reportGroupId = invoiceDao.getReportGroupByProjectId(projectId);
@@ -133,6 +133,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				invoiceGroupDto.setStatus(InvoiceGroupStatusEnum.Running.name());
 				InvoiceGroup invoiceGroup = new InvoiceGroup();
 				try {
+					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 					BeanUtils.copyProperties(invoiceGroup, invoiceGroupDto);
 					invoiceGroup = invoiceDao.updateInvoiceGroup(invoiceGroup);
 //					BeanUtils.copyProperties(invoiceGroupDto, invoiceGroup);
@@ -294,17 +295,6 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					isErrored = false;
 					setChecksPrinted(job);
 				}
-				if (!job.isReprintChecks()) {
-					PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
-					invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
-					invoiceData.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
-					invoiceData.setReportGroupId((int) job.getReportGroupId());
-					invoiceData.setProjectId(job.getProjectId());
-					invoiceData.setIsCheckReissue(job.isCheckReissue() ? 1 : 0);
-					invoiceData.setUserId(job.getUserId() + "");
-					invoiceData.setEorId((int) job.getEorId());
-					new SubmitReportServiceImpl().generateReports(invoiceData, false);
-				}
 			} catch (FileNotFoundException fnfe) {
 				String msg = "File for report '" + report.getReportName() + "' could not be found on the file system " + fileServerReportPath;
 				logger.error(msg);
@@ -361,7 +351,9 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		invoiceGroup.setIsChecksPrinted(1);
 		invoiceGroup.setUpdatedBy((int) job.getUserId());
 		invoiceGroup.setUpdatedOn(new Date());
+		invoiceGroup.setStatus(InvoiceGroupStatusEnum.Processed.name());
 		invoiceDao.updateInvoiceGroup(invoiceGroup);
+		invoiceDao.detachInvoiceGroup(invoiceGroup);
 	}
 
 	private File buildJasperCheckPDF(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath) throws FileNotFoundException {
@@ -496,7 +488,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		BankCheckNumberDto checkCount = checkPrintDao.countChecks(checkNumberDto);
 		if (checkCount != null) {
 			checkNumberDto.setChecksCount(checkCount.getChecksCount());
-			checkNumberDto.setSumNetAmount(checkCount.getSumNetAmount());
+			checkNumberDto.setSumNetAmount(checkCount.getSumNetAmount() != null ? checkCount.getSumNetAmount() : "0.00");
 			return true;
 		} else {
 			checkNumberDto.setErrorMessage("Cannot count the checks for the invoice group");
