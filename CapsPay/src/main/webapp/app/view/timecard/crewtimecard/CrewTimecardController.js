@@ -4046,7 +4046,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			//logged in user info
 			crewTimecardData.updateUser = Helper.getLoginUserId();
 			crewTimecardData.startOfWeek = Ext.Date.format(new Date(crewTimecardData.startOfWeek), 'Y-m-d')
-			if(me.validateFields(timecardDayList)) {
+			if(me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				for(var i = 0 ; i < timecardDayGridStore.getCount(); i++) {
 					var timecardDay = timecardDayGridStore.getAt(i).getData();
@@ -4263,6 +4263,62 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		}
 		errorTextAreaField.setValue(errorText);
+	},
+	
+	checkNoOfDay : function(crewTimecardData) {
+		var me = this;
+		
+		var timecardDayList = me.getStore('timecardDayList');
+		var numOfEnteredRows = 0 ;
+		
+		for(var i = 0 ; i < timecardDayList.getCount(); i++) {
+			var record = timecardDayList.getAt(i);
+			if (record.get('workStatusDescription') != null && record.get('workStatusDescription') != "") {
+				numOfEnteredRows = numOfEnteredRows + 1;
+			}
+		}
+		var allowPartail = true;
+		
+		if(crewTimecardData.timecardType == "CREW2" && crewTimecardData.rateUnit == "W") {
+			if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
+				me.lookupReference('allowPartialWorkWeekCheckBox').show();
+				Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Gty Days', null, Ext.MessageBox.ERROR);
+				allowPartail = me.checkIsPllowPartial();
+				return allowPartail;
+			} else {
+				me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+				me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+			}
+		} else if(me.lookupReference('jobTitleCombo').getSelectedRecord() != null) {
+			if((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && crewTimecardData.rateUnit == "W") {
+				if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
+					me.lookupReference('allowPartialWorkWeekCheckBox').show();
+					Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Gty Days', null, Ext.MessageBox.ERROR);
+					allowPartail = me.checkIsPllowPartial();
+					return allowPartail;
+//					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(timecardHeaderRecord.get('isAllowPartialWorkWeek'));
+				} else {
+					me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+				}
+			} else {
+				me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+				me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+			} 
+		} else {
+			me.lookupReference('allowPartialWorkWeekCheckBox').hide();
+			me.lookupReference('allowPartialWorkWeekCheckBox').setValue(false);
+		} 
+		return allowPartail;
+	},
+	
+	checkIsPllowPartial : function() {
+		var me = this;
+		if (me.lookupReference('allowPartialWorkWeekCheckBox').getValue() != true) {
+			return false;
+		} else {
+			return true;
+		}
 	},
 	
 	getTimecardTypeId : function(timecardType) {
@@ -4780,6 +4836,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		    }]
         }).showAt(e.getXY());
 	},
+	
+	deleteEntry : function(gridView, record, item, index, e, eOpts) {
+		var me = this;
+		me.deleteEntries(item);	
+	},
+	
 	deleteEntries : function(rowIndex) {
 		var me = this;
 		var store = me.lookupReference('crewTimecardGrid').getStore();
@@ -5156,6 +5218,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var record = timecardDayList.getAt(i);
 				var dayOfWeek = Ext.Date.format(new Date(record.get('gridDate') + ' '), 'D');
 				var gridDate = Ext.Date.format(new Date(record.get('gridDate') + ' '), 'm/d/y');
+				
+				
 				
 				if(record.get('workStatusDescription') == null || record.get('workStatusDescription') == "" || (Helper.getClientType() == "VENUE" && record.get('workStatusDescription').toUpperCase() == "HOLIDAY" && record.get('timeOut') != undefined && me.getFloatValue(record.get('timeOut')) != 0)) {
 														
