@@ -1320,13 +1320,15 @@ AS
           ORDER           BY
             eorEmployeeId,
             isZeroNet,
-            --pretax DESC,
+            isPreTax DESC,
             priority,
             payFrequency,
             employeeType,
             batchId,
             startofweek,
             timecardHeaderId
+
+
       END Try
 
       BEGIN Catch
