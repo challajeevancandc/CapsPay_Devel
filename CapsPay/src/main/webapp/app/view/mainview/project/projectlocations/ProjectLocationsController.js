@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var updateUser = Helper.getLoginUserId();
 		if (projectCmb.getValue()) {
-			me.lookupReference('projectLocationsGrid').getStore().removeAll();
+			me.lookupReference('projectLocationsGrid').getStore().clearFilter();
 			var gridStore = me.lookupReference('projectLocationsGrid').getStore();
 			gridStore.getProxy().setExtraParams({
 				'projectId' : projectCmb.getValue(),

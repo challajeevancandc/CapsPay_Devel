@@ -711,7 +711,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 										bind : {
 											store : '{timecardDayList}'
 										},
-//										height : 420,
+//										autoHeight : true,
+										height : 455,
 										selModel: 'cellmodel',
 									    plugins: {
 									        ptype: 'cellediting',
@@ -724,7 +725,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									            menuDisabled : true,
 									            sortable : false
 									        },
+									        viewConfig : {
+									        	forceFit:true
+											    /*listeners : {
+											    	refresh : function(dataview) {
+													Ext.each(dataview.panel.columns,function(column) {
+														if (column.autoSizeColumn === true)
+														column.autoSize();
+													})
+												}
+											    }*/
+									        },
 									        items : [{
+									        	xtype : 'actioncolumn',
+									        	width : 30,
+									        	margin : '0 5 0 0',
+									        	icon : 'resources/images/deleted.png',
+									        	listeners : {
+									        		click : 'deleteEntry'
+									        	}
+									        },{
 												text : '',
 												dataIndex : 'gridDate',
 												hideable : false,
