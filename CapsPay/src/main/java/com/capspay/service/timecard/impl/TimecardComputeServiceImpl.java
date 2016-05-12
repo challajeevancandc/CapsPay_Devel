@@ -552,19 +552,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 
-		// Get information about previous time card for weekly OT & CD Rule
-
-		// Check for Invalid OT rule if scale rate is specified
-
-		// Check against minimum wages
-
-		// Check against scale rate for Unions
-
-		// Load OT rule for
-
-		// CAll HTG Service
-
-		// Check RV for all Days
+		
+		// distribute gross by client mapping
+		
+		// update weekly total
+		
+		// check rounding
+		
+		// Check for overlapping time cards.
+		
+		
+		
 	}
 
 	private void calculateHourlyPayRateForWeek(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, int i) {
@@ -2289,6 +2287,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		}
 		return multiplier;
+	}
+	
+	
+	@Override
+	public List<String> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek, int dayRange) {
+		return htgCalculationDao.getOverlappingDays(timecardHeaderId, projectEmployeeId, timecardHeaderAdjustFromId, batchId, startOfWeek, dayRange);
 	}
 
 	public void setHtgService(HtgService htgService) {

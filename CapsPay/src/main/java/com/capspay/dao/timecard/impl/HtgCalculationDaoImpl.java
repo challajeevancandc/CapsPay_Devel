@@ -1,6 +1,7 @@
 package com.capspay.dao.timecard.impl;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -128,5 +129,17 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public HtgRvRule getRvRule(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getRvRule", params);
+	}
+	
+	@Override
+	public List<String> getOverlappingDays(final Long timecardHeaderId, final Integer projectEmployeeId, final Long timecardHeaderAdjustFromId, final Long batchId, final String startOfWeek,  int dayRange) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("timecardHeaderAdjustFromId", timecardHeaderAdjustFromId);
+		params.put("batchId", batchId);
+		params.put("startOfWeek", startOfWeek);
+		params.put("dayRange", dayRange);
+		return sessionTemplate.selectList("htgCalculationSqlMap.getOverlappingDays", params);
 	}
 }

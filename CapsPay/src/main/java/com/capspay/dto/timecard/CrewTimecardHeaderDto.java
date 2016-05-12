@@ -2,9 +2,10 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
-import com.capspay.dto.common.ErrorMessageDto;
+import com.capspay.dto.common.MessageDto;
 
 public class CrewTimecardHeaderDto implements Serializable {
 
@@ -427,7 +428,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private List<CrewTimecardDayDto> timecardDayList;
 
-	private List<ErrorMessageDto> errorMessageList;
+	private List<MessageDto> messageList = new ArrayList<MessageDto>();
 	
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -2059,12 +2060,12 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.geocode = geocode;
 	}
 
-	public List<ErrorMessageDto> getErrorMessageList() {
-		return errorMessageList;
+	public List<MessageDto> getMessageList() {
+		return messageList;
 	}
 
-	public void setErrorMessageList(List<ErrorMessageDto> errorMessageList) {
-		this.errorMessageList = errorMessageList;
+	public void setMessageList(List<MessageDto> messageList) {
+		this.messageList = messageList;
 	}
 
 }
