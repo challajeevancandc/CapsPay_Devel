@@ -30,6 +30,8 @@ public interface TimecardDao {
 	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId);
 	
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader);
+
+	public TimecardHeader getTimecardHeaderById(Long timecardHeaderId);
 	
 	
 

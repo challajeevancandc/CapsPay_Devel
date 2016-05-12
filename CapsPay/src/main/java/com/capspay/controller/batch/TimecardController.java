@@ -20,7 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -36,6 +38,9 @@ public class TimecardController extends ErrorHandlingController {
 
 	@Autowired
 	SubmitReportService submitReportService;
+	
+	@Autowired
+	EorEmployeeService eorEmployeeService;
 	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -54,6 +59,32 @@ public class TimecardController extends ErrorHandlingController {
 		} catch (Exception e) {
 			e.printStackTrace();
 			return new ResponseList<List<TimecardDto>>(null, 0, false);
+		}
+	}
+	
+	@RequestMapping(value = "timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId) throws Exception {
+		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
+		try {
+			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, ssn, eorId);
+		} catch (Exception e){
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "timecardController/matchEorEmployee", method = RequestMethod.GET)
+	public @ResponseBody
+	TimecardDto matchEorEmployee(Long timecardHeaderId, Integer eorEmployeeID, Integer updateUser) throws Exception {
+		logger.info("TimecardController -> matchEorEmployee");
+		try {
+			return timecardService.matchEorEmployeeToTimecard(timecardHeaderId, eorEmployeeID, updateUser);
+		} catch (Exception e){
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+			throw e;
 		}
 	}
 	

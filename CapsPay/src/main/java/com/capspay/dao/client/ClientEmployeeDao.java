@@ -20,4 +20,10 @@ public interface ClientEmployeeDao {
     public Long getEmployeeKey(Integer clientId, String amEmployeeNumber, String lastName, String firstName);
     
     public String checkEmployeeNumber(Integer clientId, String amEmployeeNumber);
+
+	public ClientEmployeeDto getClientEmployeeByClientIdAndEorEmployeeId(Integer clientId, Integer eorEmployeeId);
+
+	public boolean checkClientEmployeeInUse(Integer clientEmployeeId);
+
+	public void deleteClientEmployeeById(Integer clientEmployeeId);
 }

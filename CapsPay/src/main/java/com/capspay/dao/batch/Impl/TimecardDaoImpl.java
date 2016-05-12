@@ -170,4 +170,10 @@ public class TimecardDaoImpl implements TimecardDao {
 		return entityManager.merge(timecardHeader);
 	}
 
+	@Override
+	public TimecardHeader getTimecardHeaderById(Long timecardHeaderId) {
+		logger.info("TimecardDaoImpl -> getTimecardHeaderById");
+		return entityManager.find(TimecardHeader.class, timecardHeaderId);
+	}
+
 }
