@@ -109,6 +109,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				securityUserDto.setSecurityQuestionId2(user.getSecurityQuestionId2());
 				securityUserDto.setSecurityQuestionId3(user.getSecurityQuestionId3());
 				
+				securityUserDto.setSecurityAnswerSalt(user.getSecurityAnswerSalt());
 				securityUserDto.setSecurityAnswer1(user.getSecurityAnswer1());
 				securityUserDto.setSecurityAnswer2(user.getSecurityAnswer2());
 				securityUserDto.setSecurityAnswer3(user.getSecurityAnswer3());
