@@ -51,7 +51,6 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		
 		DeductionDto deductionDto = new DeductionDto();
 		PaycardDataDto paycardDataDto = new PaycardDataDto();
-//		List<HtgCurrentPeriodDeductionDto> htgCurrentPeriodDeductionList = new ArrayList<HtgCurrentPeriodDeductionDto>();
 		HtgCurrentPeriodDeductionDto htgCurrentPeriodDeductionDto = new HtgCurrentPeriodDeductionDto();
 		paycardDataDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
 		paycardDataDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
@@ -310,6 +309,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 						}
 					}
 					deductionDto.setCalculatedDeductionAmount(CalcRate);
+					
 					if (htgDeductionDto.getIsPreTax() == 1) {
 						//preTaxDeductions
 						paycardDataDto.preTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + preTaxSequence, deductionDto);
@@ -344,6 +344,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		Integer eorEmployeeId = deductionDto.getEorEmployeeId();
 		
 		GtnDeductionDto gtnDeductionDto = new GtnDeductionDto();
+		GtnDeductionDto resultDeductionDto = new GtnDeductionDto();
 		//paycardDataDto.setEorEmployeeId(deductionDto.getEorEmployeeId());
 		// Pre Tax deductions
 		deductionDto = paycardDataDto.preTaxDeductions.get("" + eorEmployeeId+ "-" + j);
@@ -381,7 +382,6 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			timecardDeduction = this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			
 			if(paycardDataDto.isGTN) {
-				
 				gtnDeductionDto.setEorEmployeeDeductionId(timecardDeduction.getEorEmployeeDeductionId());
 				gtnDeductionDto.setDeductionTypeId(timecardDeduction.getDeductionTypeId());
 				gtnDeductionDto.setCalcBy(timecardDeduction.getCalculateBy());
@@ -394,13 +394,12 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 				gtnDeductionDto.setIsNotTaken(timecardDeduction.getIsNotTaken());
 				gtnDeductionDto.setPayCycle(deductionDto.getPayCycle());
 				
-				
-				// Insert Billable Deductions
+				// Insert Billable Deductions 
 				if (deductionDto.getIsBillableDeduction() == 1 && deductionDto.getIsNotTaken() == 0 && deductionDto.getIsZeroNet() == 0) {
 					saveBillableDeductions(timecardDeduction);
 				}
+				BeanUtils.copyProperties(gtnDeductionDto, resultDeductionDto);
 			}
-			//timecardDeduction = null;
 			
 			j++;
 			deductionDto = paycardDataDto.preTaxDeductions.get("" + eorEmployeeId + "-" + j);
@@ -452,17 +451,16 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 			j++;
 			deductionDto = paycardDataDto.postTaxDeductions.get("" + eorEmployeeId + "-" + j);
 		}
-		return gtnDeductionDto;
+		return resultDeductionDto;
 	}
-
+	
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	private void saveBillableDeductions(TimecardDeduction timecardDeduction) {
 		
 		BillingDeduction billingDeduction = new BillingDeduction();
 		
 		BeanUtils.copyProperties(timecardDeduction, billingDeduction);
 		billingDeduction.setContractUnionScheduleOccupationId(null);
-//		billingDeduction.setAmount(!timecardDeduction.getAmount().equals(null) ? BigDecimal.ZERO : timecardDeduction.getAmount().multiply(new BigDecimal("-1")));  								// to handle NPE tempororily
-//		billingDeduction.setAmountBilledOn(!timecardDeduction.getAmountCalculatedOn().equals(null) ? BigDecimal.ZERO : timecardDeduction.getAmountCalculatedOn().multiply(new BigDecimal("-1"))); // to handle NPE tempororily
 		billingDeduction.setDeleted(0);
 		billingDeduction.setUpdateCount(0);
 		billingDeduction.setUpdateDatetime(new Date());
@@ -476,6 +474,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		} else {
 			billingDeduction.setCalculateBy("?");
 		}
+		billingDeduction.setAmount(billingDeduction.getAmount().negate());
 		this.adjustBillingDao.saveOrUpdateBillingDeduction(billingDeduction);
 	}
 	

@@ -2,6 +2,7 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 
 public class DeductionDto implements Serializable {
 
@@ -24,12 +25,12 @@ public class DeductionDto implements Serializable {
 	private BigDecimal amount;
 	private BigDecimal calculatedDeductionAmount;
 	private String note;
-	private int isOneTimeDeduction;
-	private int isBillableDeduction;
-	private int isNotTaken;
-	private int isZeroNet;
-	// private int preTax;
-	private int priority;
+	private Integer isOneTimeDeduction;
+	private Integer isBillableDeduction;
+	private Integer isNotTaken;
+	private Integer isZeroNet;
+	// private Integer preTax;
+	private Integer priority;
 	private String bankAccount;
 	private String bankRoute;
 	private String tk1Value;
@@ -44,12 +45,12 @@ public class DeductionDto implements Serializable {
 	private String tk10Value;
 	private Integer clientProdJobNumberId;
 	private String batchType;
-	private int updateCount;
-	private int deleted;
-	private int isActive;
-	private int isExcludeVacation;
-	private int isExcludeHoliday;
-	private int isDateRangeUsed;
+	private Integer updateCount;
+	private Integer deleted;
+	private Integer isActive;
+	private Integer isExcludeVacation;
+	private Integer isExcludeHoliday;
+	private Integer isDateRangeUsed;
 
 	/*
 	 * private BigDecimal periodGross; private BigDecimal period1XGross; private
@@ -63,7 +64,7 @@ public class DeductionDto implements Serializable {
 	private Integer eorEmployeeId;
 	private String ssn;
 	private Integer contractUnionId;
-	private int isPreTax;
+	private Integer isPreTax;
 	private Integer symmetryTaxId;
 	private String payFrequency;
 	private String employeeType;
@@ -90,15 +91,17 @@ public class DeductionDto implements Serializable {
 	private BigDecimal netCheckMinimum;
 	private String payCycle;
 	private String unionId;
-	private int updateUser;
+	private Integer updateUser;
 	private String payDate;
-	private int sequence;
+	private Integer sequence;
 	private Integer employeeTypeId;
 	private String workStartDate;
 	private String workEndDate;
 	private String employeeNumber;
 	private String lastName;
 	private String firstName;
+	
+	List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList;
 
 	public Long getTimecardDeductionId() {
 		return timecardDeductionId;
@@ -236,43 +239,43 @@ public class DeductionDto implements Serializable {
 		this.note = note;
 	}
 
-	public int getIsOneTimeDeduction() {
+	public Integer getIsOneTimeDeduction() {
 		return isOneTimeDeduction;
 	}
 
-	public void setIsOneTimeDeduction(int isOneTimeDeduction) {
+	public void setIsOneTimeDeduction(Integer isOneTimeDeduction) {
 		this.isOneTimeDeduction = isOneTimeDeduction;
 	}
 
-	public int getIsBillableDeduction() {
+	public Integer getIsBillableDeduction() {
 		return isBillableDeduction;
 	}
 
-	public void setIsBillableDeduction(int isBillableDeduction) {
+	public void setIsBillableDeduction(Integer isBillableDeduction) {
 		this.isBillableDeduction = isBillableDeduction;
 	}
 
-	public int getIsNotTaken() {
+	public Integer getIsNotTaken() {
 		return isNotTaken;
 	}
 
-	public void setIsNotTaken(int isNotTaken) {
+	public void setIsNotTaken(Integer isNotTaken) {
 		this.isNotTaken = isNotTaken;
 	}
 
-	public int getIsZeroNet() {
+	public Integer getIsZeroNet() {
 		return isZeroNet;
 	}
 
-	public void setIsZeroNet(int isZeroNet) {
+	public void setIsZeroNet(Integer isZeroNet) {
 		this.isZeroNet = isZeroNet;
 	}
 
-	public int getPriority() {
+	public Integer getPriority() {
 		return priority;
 	}
 
-	public void setPriority(int priority) {
+	public void setPriority(Integer priority) {
 		this.priority = priority;
 	}
 
@@ -388,51 +391,51 @@ public class DeductionDto implements Serializable {
 		this.batchType = batchType;
 	}
 
-	public int getUpdateCount() {
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(int updateCount) {
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
 
-	public int getDeleted() {
+	public Integer getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(int deleted) {
+	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
 
-	public int getIsActive() {
+	public Integer getIsActive() {
 		return isActive;
 	}
 
-	public void setIsActive(int isActive) {
+	public void setIsActive(Integer isActive) {
 		this.isActive = isActive;
 	}
 
-	public int getIsExcludeVacation() {
+	public Integer getIsExcludeVacation() {
 		return isExcludeVacation;
 	}
 
-	public void setIsExcludeVacation(int isExcludeVacation) {
+	public void setIsExcludeVacation(Integer isExcludeVacation) {
 		this.isExcludeVacation = isExcludeVacation;
 	}
 
-	public int getIsExcludeHoliday() {
+	public Integer getIsExcludeHoliday() {
 		return isExcludeHoliday;
 	}
 
-	public void setIsExcludeHoliday(int isExcludeHoliday) {
+	public void setIsExcludeHoliday(Integer isExcludeHoliday) {
 		this.isExcludeHoliday = isExcludeHoliday;
 	}
 
-	public int getIsDateRangeUsed() {
+	public Integer getIsDateRangeUsed() {
 		return isDateRangeUsed;
 	}
 
-	public void setIsDateRangeUsed(int isDateRangeUsed) {
+	public void setIsDateRangeUsed(Integer isDateRangeUsed) {
 		this.isDateRangeUsed = isDateRangeUsed;
 	}
 
@@ -468,11 +471,11 @@ public class DeductionDto implements Serializable {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public int getIsPreTax() {
+	public Integer getIsPreTax() {
 		return isPreTax;
 	}
 
-	public void setIsPreTax(int isPreTax) {
+	public void setIsPreTax(Integer isPreTax) {
 		this.isPreTax = isPreTax;
 	}
 
@@ -684,11 +687,11 @@ public class DeductionDto implements Serializable {
 		this.unionId = unionId;
 	}
 
-	public int getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(int updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
@@ -700,11 +703,11 @@ public class DeductionDto implements Serializable {
 		this.payDate = payDate;
 	}
 
-	public int getSequence() {
+	public Integer getSequence() {
 		return sequence;
 	}
 
-	public void setSequence(int sequence) {
+	public void setSequence(Integer sequence) {
 		this.sequence = sequence;
 	}
 
@@ -754,6 +757,14 @@ public class DeductionDto implements Serializable {
 
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
+	}
+
+	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriodList() {
+		return employeeTotalsForPeriodList;
+	}
+
+	public void setEmployeeTotalsForPeriodList(List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList) {
+		this.employeeTotalsForPeriodList = employeeTotalsForPeriodList;
 	}
 
 }

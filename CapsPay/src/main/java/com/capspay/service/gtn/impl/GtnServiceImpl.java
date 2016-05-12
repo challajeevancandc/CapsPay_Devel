@@ -70,7 +70,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception {
-
+		logger.info("createInvoiceGroup - Started");
 		
 		// Read batch information 
 		GtnBatchInfoDto batchInfo = getBatchInfo(batchId);
@@ -150,14 +150,15 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			batchDao.saveOrUpdateBatch(pb);
 		
 		batchInfo.setInvoiceGroupId(invoiceGroupId);
+		logger.info("createInvoiceGroup - Completed");
 		return batchInfo;
-	
 	}
 	
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public GtnBatchInfoDto createInvoiceGroupForConsolidatedBatches(List<Long> batchIdList, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
+		logger.info("createInvoiceGroupForConsolidatedBatches - Started");
 		Long invoiceGroupId = null;
 		GtnBatchInfoDto batchInfo = null;
 		for (Long batchId : batchIdList) {
@@ -184,10 +185,12 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				batchDao.saveOrUpdateBatch(pb);
 			}
 		}
+		logger.info("createInvoiceGroupForConsolidatedBatches - Completed");
 		return batchInfo;
 	}
 	
 	private Invoice createInvoice(Integer eorId, Long invoiceGroupId, Integer updateUser) {
+		logger.info("createInvoice - Started");
 		Invoice inv = new Invoice();
 		
 		// Create Invoice
@@ -206,7 +209,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		inv.setUpdatedBy(updateUser);
 		
 		inv = preInvoiceAuditDao.saveOrUpdateInvoice(inv);
-		
+		logger.info("createInvoice - Completed");
 		return inv;
 	}
 	
@@ -237,7 +240,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate) throws Exception {
 		logger.info("GtnServiceImpl -> calculateGtnDeductions");
-		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate);
+		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate,updateUser);
 	}
 	
 	@Override
@@ -359,7 +362,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void saveEmployeeCheck(List<GtnEmployeePaymentDto> employeeChecks) throws Exception {
-		logger.info("GtnServiceImpl -> saveEmployeeCheck");
+		logger.info("saveEmployeeCheck - Started");
 		for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeChecks) {
 			Payment payment = new Payment();
 			
@@ -382,7 +385,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			payment.setUpdatedBy(gtnEmployeePaymentDto.getUpdatedBy());
 			
 			gtnCalculationDao.savePayment(payment);
-			
+			logger.info("saveEmployeeCheck - Completed");
 		}
 	}
 	
@@ -400,14 +403,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		gtnCalculationDao.updatePaySheet(paySheetId, netAmount, updateUser);
 	}
 
-
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> saveOrUpdateMinorTrustFunds");
 		gtnCalculationDao.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
-		
 	}
-	
-	
 }

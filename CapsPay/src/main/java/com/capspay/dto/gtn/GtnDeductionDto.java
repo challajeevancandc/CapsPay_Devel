@@ -16,7 +16,7 @@ public class GtnDeductionDto implements Serializable {
 	private String calcBy;
 	private String calcOn;
 	private String payCycle;
-	private int isNotTaken;
+	private Integer isNotTaken;
 	private Integer eorEmployeeDeductionId;
 	
 	public Integer getDeductionTypeId() {
@@ -91,11 +91,11 @@ public class GtnDeductionDto implements Serializable {
 		this.payCycle = payCycle;
 	}
 
-	public int getIsNotTaken() {
+	public Integer getIsNotTaken() {
 		return isNotTaken;
 	}
 
-	public void setIsNotTaken(int isNotTaken) {
+	public void setIsNotTaken(Integer isNotTaken) {
 		this.isNotTaken = isNotTaken;
 	}
 

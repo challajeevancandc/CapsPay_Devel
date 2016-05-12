@@ -79,6 +79,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 
 	@Override
 	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) {
+		logger.info("printChecks - Started");
 		long lastProjectId = 0;
 		invoiceGroupMap = new HashMap<Long, InvoiceGroup>();
 		List<PrintJobDto> processedJobs = new ArrayList<PrintJobDto>();
@@ -207,10 +208,12 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 			printCheckJob(job, checkNumberDto);
 			processedJobs.add(job);
 		}
+		logger.info("printChecks - Completed");
 		return processedJobs;
 	}
 
 	private void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) {
+		logger.info("printCheckJob - Started");
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
 		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
 		if (!job.isReprintChecks()) {
@@ -261,9 +264,11 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 			}
 		}
 		printCheckReport(job, checkPrintParams, checkNumberDto);
+		logger.info("printCheckJob - Completed");
 	}
 
 	private void printCheckReport(PrintJobDto job, Map<String, String> checkPrintParams, BankCheckNumberDto checkNumberDto) {
+		logger.info("printCheckReport - Started");
 		boolean isErrored = true;
 		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
 		for (ReportGroupAutomationDetailDto report : job.getReports()) {
@@ -345,7 +350,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				checkPrintDao.insertPrinterAudit(printerAudit);
 			}
 		}
-
+		logger.info("printCheckReport - Completed");
 	}
 
 	private void setChecksPrinted(PrintJobDto job) throws Exception {
@@ -357,6 +362,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	}
 
 	private File buildJasperCheckPDF(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath) throws FileNotFoundException {
+		logger.info("buildJasperCheckPDF - Started");
 		String outputFilename = "." + UUID.randomUUID().toString();
 		String fileServerTmpPath = environment.getProperty("FILESERVER_TMPPATH");
 		fileServerTmpPath = fileServerTmpPath != null && !fileServerTmpPath.isEmpty() ? fileServerTmpPath : "/var/tmp/";
@@ -421,11 +427,12 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				logger.debug("******************* ReportAutomatedService.buildJasperPDF EVENTS");
 			}
 		}
-
+		logger.info("buildJasperCheckPDF - Completed");
 		return outputFile;
 	}
 
 	private BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) {
+		logger.info("assignCheckNumbers - Started");
 		PostGtnDto postGtnDto = new PostGtnDto();
 		postGtnDto.setInvoiceGroupId(checkNumberDto.getInvoiceGroupId());
 		postGtnDto.setIsFinalized(1);
@@ -478,6 +485,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 			checkNumberDto.setNoNewChecksInBatch(true);
 			return checkNumberDto;
 		}
+		logger.info("assignCheckNumbers - Completed");
 		return checkNumberDto;
 	}
 
@@ -526,7 +534,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	}
 
 	private BankCheckNumberDto lockBankCheckNumber(PrintJobDto printJob) {
-
+		logger.info("lockBankCheckNumber - Started");
 		long lockNumber = new Date().getTime();
 		BankCheckNumberDto checkNumber = new BankCheckNumberDto();
 		checkNumber.setLockNumber(lockNumber);
@@ -545,7 +553,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		} else {
 			checkNumber.setErrorMessage("Cannot lock the Bank Check number");
 		}
+		logger.info("lockBankCheckNumber - Completed");
 		return checkNumber;
 	}
-
 }

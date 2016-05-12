@@ -40,10 +40,6 @@
   		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'F';
   	</update>
   	
-  	<update id="deleteBatchLevelfee" parameterType = "java.lang.Long">
-  	
-  	</update>
-  	
   	<update id="deleteBillingFeesForFringes" parameterType = "java.lang.Long">
   		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'R';
   	</update>

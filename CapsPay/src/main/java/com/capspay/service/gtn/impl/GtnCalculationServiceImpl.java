@@ -89,8 +89,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public void loadEmployeeAddress(GtnGrossData gtnData, final Integer eorEmployeeId, final String effectiveDate) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> loadEmployeeAddress");
-		
+		logger.info("loadEmployeeAddress - Started");
 		String originalPayDate = effectiveDate;
 		
 		// During adjustment implementation, get original batch pay date
@@ -213,10 +212,12 @@ import com.symmetry.ste.FederalFilingStatus;
 		} else {
 			throw new Exception("No address found for eor employee Id " + eorEmployeeId + " SSN : " + gtnData.getSsn());
 		}
+		logger.info("loadEmployeeAddress Completed");
 	}
 	
 	@Override
 	public void loadEorEmployeeYtdGross(GtnGrossData gtnData) {
+		logger.info("loadEorEmployeeYtdGross Started");
 		
 		// TODO: Add adjustment logic during implementation.
 		List<GtnYtdTaxGrossDto> ytdGrossList = gtnCalculationDao.getEorEmployeeYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
@@ -230,15 +231,18 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 		}
+		logger.info("loadEorEmployeeYtdGross Completed");
 	}
 	
 	@Override
 	public void loadEorEmployeeQtdGross(GtnGrossData gtnData) {
+		logger.info("loadEorEmployeeQtdGross Started");
 		List<GtnYtdTaxGrossDto> qtdGrossList = gtnCalculationDao.getEorEmployeeQtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
 		
 		if (qtdGrossList != null && !qtdGrossList.isEmpty()) {
 			addQtdGrossForEmployee(gtnData, qtdGrossList);
 		}
+		logger.info("loadEorEmployeeQtdGross Completed");
 	}
 	
 	@Override
@@ -269,6 +273,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public void loadStateW4Info(GtnGrossData gtnData, final String stateCode, final String state) {
+		logger.info("loadStateW4Info - Started");
 		if (stateHasSwt(stateCode)) {
 			List<GtnStateW4Dto> stateW4List = null;
 			
@@ -300,10 +305,12 @@ import com.symmetry.ste.FederalFilingStatus;
 			}
 			gtnData.getStateW4InfoList().put(stateCode, stateW4List);
 		}
+		logger.info("loadStateW4Info - Completed");
 	}
 	
 	@Override
 	public void loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) {
+		logger.info("loadEmployeeInfo - Started");
 		
 		List<GtnFederalWhCertificateDto> certificateList = null;
 		if (gtnData.getIsAdjustOrigFedStateW4() == 1) {
@@ -364,15 +371,14 @@ import com.symmetry.ste.FederalFilingStatus;
 		}
 		
 		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());
+		logger.info("loadEmployeeInfo - Completed");
 	}
 	
 	private void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
-		
+		logger.info("addYtdGrossForEmployee - Started");
 		if (ytdGross.getTaxType().substring(0, 2).equals(STR_ZERO)) {
 			// FED TAX
-			
 			if (TAX_CODE_FIT.equals(ytdGross.getTaxType())) {
-				
 				if (ytdGross.getIsSupplemental() == 1) {
 					gtnData.setYtdFitSupplementalWages(ytdGross.getTaxable());
 				}
@@ -381,7 +387,6 @@ import com.symmetry.ste.FederalFilingStatus;
 					gtnData.setYtdFitWages(ytdGross.getTaxable());
 					gtnData.setYtdFitCalculatedOn(ytdGross.getTaxable());
 				}
-				
 			} else if (TAX_CODE_FUTA.equals(ytdGross.getTaxType())) {
 				
 				gtnData.setYtdErFutaTaxes(ytdGross.getAmount());
@@ -436,6 +441,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			
 			gtnData.getYtdStateTaxGross().put(ytdGross.getTaxType(), grossYtdData);
 		}
+		logger.info("addYtdGrossForEmployee - Completed");
 	}
 	
 	private void addQtdGrossForEmployee(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> qtdGrossList) {
@@ -464,7 +470,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	private void addCurrentPeriodGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
-		
+		logger.info("addCurrentPeriodGrossForEmployee - Started");
 		if (ytdGross.getTaxType().substring(0, 2).equals(STR_ZERO)) {
 			// FED TAX
 			
@@ -517,6 +523,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			
 			gtnData.getCurrentPayGrossList().put(ytdGross.getTaxType(), grossYtdData);
 		}
+		logger.info("addCurrentPeriodGrossForEmployee - Completed");
 	}
 
 	// Check whther state has withholding
@@ -549,7 +556,7 @@ import com.symmetry.ste.FederalFilingStatus;
 
 	@Override
 	public void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData) {
-		logger.info("GtnCalculationServiceImpl -> loadEorEmployeeBillingYtdGross");
+		logger.info("loadEorEmployeeBillingYtdGross - Started");
 		
 		// TODO: Add adjustment logic during implementation.
 		List<GtnYtdTaxGrossDto> billingYtdGrossList = gtnCalculationDao.getEorEmployeeBillingYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
@@ -561,32 +568,35 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 		}
+		logger.info("loadEorEmployeeBillingYtdGross - Completed");
 	}
 
 	@Override
 	public void loadEorEmployeeBillingQtdGross(GtnGrossData gtnData) {
-		logger.info("GtnCalculationServiceImpl -> loadEorEmployeeBillingQtdGross");
+		logger.info("loadEorEmployeeBillingQtdGross - Started");
 		List<GtnYtdTaxGrossDto> billingQtdGrossList = gtnCalculationDao.getEorEmployeeBillingQtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
 		
 		if (billingQtdGrossList != null && !billingQtdGrossList.isEmpty()) {
 			addQtdGrossForEmployee(gtnData, billingQtdGrossList);
 		}
+		logger.info("loadEorEmployeeBillingQtdGross - Completed");
 	}
 
 	@Override
 	public void loadEorEmployeeBillingMtdGross(GtnGrossData gtnData) {
-		logger.info("GtnCalculationServiceImpl -> loadEorEmployeeBillingMtdGross");
+		logger.info("loadEorEmployeeBillingMtdGross - Started");
 
 		List<GtnYtdTaxGrossDto> billingMtdGrossList = gtnCalculationDao.getEorEmployeeBillingMtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
 
 		if (billingMtdGrossList != null && !billingMtdGrossList.isEmpty()) {
 			addMtdGrossForEmployee(gtnData, billingMtdGrossList);
 		}
+		logger.info("loadEorEmployeeBillingMtdGross - Completed");
 	}
 
 	@Override
 	public void loadBillingEmployeeCurrentPeriodList(GtnGrossData gtnData) {
-		logger.info("GtnCalculationServiceImpl -> loadEorEmployeeBillingMtdGross");
+		logger.info("loadBillingEmployeeCurrentPeriodList - Started");
 
 		List<GtnYtdTaxGrossDto> billingCurrentPeriodGrossList = gtnCalculationDao.getBillingEmployeeCurrentPeriodList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate(), gtnData.getPayFrequncey(), gtnData.getPayPeriod());
 		
@@ -600,11 +610,12 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 		}
+		logger.info("loadBillingEmployeeCurrentPeriodList - Completed");
 	}
 
 	@Override
 	public Map<String, BigDecimal> getEorStateUnemploymentRates(Integer eorId, Long invoiceGroupId, String effectiveDate) {
-		logger.info("GtnCalculationServiceImpl -> getEorStateUnemploymentRates");
+		logger.info("getEorStateUnemploymentRates - Started");
 		
 		List<GtnSutaRateDto> eorSutaRateList = gtnCalculationDao.getEorStateUnemploymentList(eorId, invoiceGroupId, effectiveDate);
 		Map<String, BigDecimal> eorSutaRates = new HashMap<String, BigDecimal>();
@@ -613,12 +624,13 @@ import com.symmetry.ste.FederalFilingStatus;
 				eorSutaRates.put(eorSutaRateDto.getStateNum(), eorSutaRateDto.getRate());
 			}
 		}
+		logger.info("getEorStateUnemploymentRates - Completed");
 		return eorSutaRates;
 	}
 
 	@Override
 	public Map<String, BigDecimal> getBillingStateUnemploymentRates(Integer eorId, Integer clientId, Long invoiceGroupId, String effectiveDate) {
-		logger.info("GtnCalculationServiceImpl -> getBillingStateUnemploymentRates");
+		logger.info("getBillingStateUnemploymentRates - Started");
 		
 		List<GtnSutaRateDto> billingSutaRateList = gtnCalculationDao.getBillingStateUnemploymentList(eorId, clientId, invoiceGroupId, effectiveDate);
 		Map<String, BigDecimal> billingSutaRates = new HashMap<String, BigDecimal>();
@@ -627,12 +639,13 @@ import com.symmetry.ste.FederalFilingStatus;
 				billingSutaRates.put(billingSutaRate.getStateNum(), billingSutaRate.getRate());
 			}
 		}
+		logger.info("getBillingStateUnemploymentRates - Completed");
 		return billingSutaRates;
 	}
 	
 	@Override
 	public Map<String, String> getBillingTaxes() {
-		logger.info("GtnCalculationServiceImpl -> getBillingTaxes");
+		logger.info("getBillingTaxes - Started");
 		Map<String, String> billingTaxes = new HashMap<String, String>();
 		
 		List<GtnTaxTypeDto> taxList = gtnCalculationDao.getBillingTaxList();
@@ -640,25 +653,26 @@ import com.symmetry.ste.FederalFilingStatus;
 		for (GtnTaxTypeDto tax : taxList) {
 			billingTaxes.put(tax.getTaxType(), tax.getDescription());
 		}
-		
+		logger.info("getBillingTaxes - Completed");
 		return billingTaxes;
 	}
 	
 	@Override
 	public Map<String, String> getEorTaxes() {
-		logger.info("GtnCalculationServiceImpl -> getEorTaxes");
+		logger.info("getEorTaxes - Started");
 		Map<String, String> eorTaxes = new HashMap<String, String>();
 		List<GtnTaxTypeDto> taxList = gtnCalculationDao.getEorTaxList();
 		
 		for (GtnTaxTypeDto tax : taxList) {
 			eorTaxes.put(tax.getTaxType(), tax.getDescription());
 		}
+		logger.info("getEorTaxes - Completed");
 		return eorTaxes;
 	}
 	
 	@Override
 	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type) {
-		logger.info("GtnCalculationServiceImpl -> getNonSymmetryTaxList");
+		logger.info("getNonSymmetryTaxList - Started");
 		if (GtnConstants.EOR.equals(type)) {
 			return gtnCalculationDao.getEorNonSymmetryTaxList(invoiceGroupId, payDate);
 		} 
@@ -667,7 +681,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId) {
-		logger.info("GtnCalculationServiceImpl -> getCompableGrossList");
+		logger.info("getCompableGrossList - Started");
 		return gtnCalculationDao.getCompableGrossList(invoiceGroupId);
 	}
 	
@@ -675,7 +689,6 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
 	public void saveInvoiceMessage(Long invoiceGroupId, String messageType, Integer updateUser, String message) {
-		logger.info("GtnCalculationServiceImpl -> saveInvoiceMessage");
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		invoiceMessage.setInvoiceGroupId(invoiceGroupId);
 		invoiceMessage.setMessageType(messageType);
@@ -689,36 +702,37 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public List<GtnFcrData> getEorFcrList(String payDate) {
-		logger.info("GtnCalculationServiceImpl -> getEorFcrList");
+		logger.info("getEorFcrList - Started");
 		return gtnCalculationDao.getEorFcrList(payDate);
 	}
 	
 	@Override
 	public List<GtnFcrData> getBillingFcrList(Long invoiceGroupId, String payDate) {
-		logger.info("GtnCalculationServiceImpl -> getBillingFcrList");
+		logger.info("getBillingFcrList - Started");
 		return gtnCalculationDao.getBillingFcrList(invoiceGroupId, payDate);
 	}
 	@Override
 	public List<GtnOhioJeddDto> getJeddInfo() {
-		logger.info("GtnCalculationServiceImpl -> getJeddInfo");
+		logger.info("getJeddInfo - Started");
 		return gtnCalculationDao.getJeddInfo();
 	}
 	
 	@Override
 	public List<GtnEmployeePaymentDto> getEorEmployeePaymentList(final Long invoiceGroupId, final Integer eorEmployeeId) {
-		logger.info("GtnCalculationServiceImpl -> getEorEmployeePaymentList");
+		logger.info("getEorEmployeePaymentList");
 		return gtnCalculationDao.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
 	}
 	
 	@Override
 	public List<GtnPaymentDto> getPaymentList(final Long invoiceGroupId) {
-		logger.info("GtnCalculationServiceImpl -> getEorEmployeePaymentList");
+		logger.info("getEorEmployeePaymentList");
 		return gtnCalculationDao.getPaymentList(invoiceGroupId);
 	}
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveEorTax(GtnGrossData gtnData) {
+		logger.info("saveEorTax - Started");
 		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
 		
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
@@ -775,12 +789,14 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 		}
+		logger.info("saveEorTax - Completed");
 	}
 	
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveBillingTax(GtnGrossData gtnData) {
+		logger.info("saveBillingTax - Started");
 		List<GtnCalculatedTaxData> billingTaxList = gtnData.getCalculatedTaxList();
 		
 		if (billingTaxList != null && !billingTaxList.isEmpty()) {
@@ -828,6 +844,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 		}
+		logger.info("saveBillingTax - Completed");
 	}
 }
 

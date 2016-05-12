@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,11 +17,13 @@ import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnPaymentService;
-import com.capspay.service.gtn.GtnService;;
+import com.capspay.service.gtn.GtnService;
 
 @Service
 @Transactional
 public class GtnPaymentServiceImpl implements GtnPaymentService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(GtnPaymentServiceImpl.class);
 
 	@Autowired
 	GtnCalculationService gtnCalculationService;
@@ -29,7 +33,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	
 	@Override
 	public void processEmployeePayments(Long invoiceGroupId, Integer updateUser) throws Exception {
-		
+		logger.info("processEmployeePayments - Started");
 		List<GtnPaymentDto> paymentList = gtnCalculationService.getPaymentList(invoiceGroupId);
 		
 		if (paymentList != null && !paymentList.isEmpty()) {
@@ -285,9 +289,8 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         			}
             	}
 			}
-			
-			
 		}
+		logger.info("processEmployeePayments - Completed");
 	}
 	
 	private void updatePaySheetNet(final Long paySheetId, BigDecimal netAmount, int updateUser) throws Exception {
@@ -296,6 +299,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	
 	private void checkForPayments(final Long invoiceGroupId, final Integer eorEmployeeId, 
 			final String ssn, final String employeeName, final Long paySheetId, int isPayExpenseSepCheck, BigDecimal totalNet, int updateUser) throws Exception {
+		logger.info("checkForPayments - Started");
 		List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationService.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
 		
 		BigDecimal net = totalNet;
@@ -338,12 +342,14 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			// Save All check information.
 			gtnService.saveEmployeeCheck(employeeCheckInfo);
 		}
+		logger.info("checkForPayments - Completed");
 	}
 
 	// Temporary saved to Dto
 	public GtnEmployeePaymentDto saveToPaymentDto(int paymentNumber, final Long paySheetId,  final String paymentType, BigDecimal netAmount, BigDecimal limitAmount, int isExpense, 
 			final String bankName, final String bankRoute, final String accountType, final String BankAccount, 
 			int updateUser) {
+		logger.info("saveToPaymentDto - Started");
 		GtnEmployeePaymentDto employeePayment = new GtnEmployeePaymentDto();
 		employeePayment.setPaymentNumber(paymentNumber);
 		employeePayment.setPaySheetId(paySheetId);
@@ -355,6 +361,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		employeePayment.setBankName(bankName);
 		employeePayment.setBankRoute(bankRoute);
 		employeePayment.setAccountType(accountType);
+		logger.info("saveToPaymentDto - Completed");
 		return employeePayment;
 	}
 	

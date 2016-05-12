@@ -74,7 +74,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
-		logger.info("GtnBillingServiceImpl -> processFeeOnGross");
+		logger.info("processFeeOnGross - Started");
 		try {
 			
 			Integer clientPayrollWeeks = 0;
@@ -238,8 +238,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						previousWorkStartDate = gtnTimecardBillingListDto.getWorkStartDate();
 						previousRateType = gtnTimecardBillingListDto.getRateType();
 						
-						
-						
 						gtnTimecardBillingDto.setPreviousRate(gtnTimecardBillingListDto.getFeeRate());
 						gtnTimecardBillingDto.setPreviousDescription(gtnTimecardBillingListDto.getDescription());
 						gtnTimecardBillingDto.setPreviousCapTotalInvoiceAmount(gtnTimecardBillingListDto.getCapTotalInvoiceAmount());
@@ -356,7 +354,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						}
 					}
 						
-						
 					if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0 || gtnTimecardBillingDto.getCalculatedOn().compareTo(new BigDecimal("0.00")) > 0) {
 						
 						// Save Info
@@ -382,7 +379,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							
 						} else {
 							rateType = "?";
-							
 						} 
 						
 						// To avoid Data truncation - change 
@@ -427,11 +423,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		} catch (BeansException e) {
 			e.printStackTrace();
 		}
+		logger.info("processFeeOnGross - Completed");
 	}
 	
 
 	private void adjustInvoiceTotalsWhenNecessary(GtnTimecardBillingDto gtnTimecardBillingDto) {
-		logger.info("GtnBillingServiceImpl -> adjustInvoiceTotalsWhenNecessary");
+		logger.info("adjustInvoiceTotalsWhenNecessary - Started");
 		if (!gtnTimecardBillingDto.getIsBatchFee()) {
 			adjustPersonTotalsWhenNecessary(gtnTimecardBillingDto);
 		}
@@ -452,10 +449,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		} else {
 			feeTypeInvoiceFee.put(previousFeeTypeId, gtnTimecardBillingDto.getFeesable());
 		}
+		logger.info("adjustInvoiceTotalsWhenNecessary - Completed");
 	}
 	
 	private void adjustPersonTotalsWhenNecessary(GtnTimecardBillingDto gtnTimecardBillingDto) {
-		logger.info("GtnBillingServiceImpl -> adjustPersonTotalsWhenNecessary");
+		logger.info("adjustPersonTotalsWhenNecessary - Strted");
 		adjustPersonPeriodTotalsWhenNecessary(gtnTimecardBillingDto);
 		
 		if (gtnTimecardBillingDto.getIsPersonChange()) {
@@ -466,7 +464,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousPersonMinimumInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonFee().add(gtnTimecardBillingDto.getFeesable()))));
 				
 			}
-			
 		}
 		if (gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) {
 			if (gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee()) <= 0) {
@@ -481,11 +478,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		} else {
 			gtnTimecardBillingDto.setFeeTypePersonFee(gtnTimecardBillingDto.getFeeTypePersonFee().add(gtnTimecardBillingDto.getFeesable()));
 		}
-		
+		logger.info("adjustPersonTotalsWhenNecessary - Completed");
 	}
 
 	private void adjustPersonPeriodTotalsWhenNecessary(GtnTimecardBillingDto gtnTimecardBillingDto) {
-		logger.info("GtnBillingServiceImpl -> adjustPersonPeriodTotalsWhenNecessary");
+		logger.info("adjustPersonPeriodTotalsWhenNecessary - Started");
 		adjustPersonDayTotalsWhenNecessary(gtnTimecardBillingDto);
 		
 		if (gtnTimecardBillingDto.getIsPeriodChange()) {
@@ -510,18 +507,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		} else {
 			gtnTimecardBillingDto.setFeeTypePersonPeriodFee(gtnTimecardBillingDto.getFeeTypePersonPeriodFee().add(gtnTimecardBillingDto.getFeesable()));
 		} 
-		
+		logger.info("adjustPersonPeriodTotalsWhenNecessary - Completed");
 	}
 
 	private void adjustPersonDayTotalsWhenNecessary(GtnTimecardBillingDto gtnTimecardBillingDto) {
-		logger.info("GtnBillingServiceImpl -> adjustPersonDayTotalsWhenNecessary");
+		logger.info("adjustPersonDayTotalsWhenNecessary - Started");
 		if (gtnTimecardBillingDto.getIsDayChange()) {
 			if ( (gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) &&
 					(gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeeTypePersonDayFee())) > 0) &&
 					(gtnTimecardBillingDto.getPreviousRate().compareTo(new BigDecimal("0.00")) > 0)
 					) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeeTypePersonDayFee()))));
-				
 			}
 		}
 		if (gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) {
@@ -535,16 +531,15 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			} else {
 				gtnTimecardBillingDto.setFeeTypePersonDayFee(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeeTypePersonDayFee()));
 			}
-			
 		} else {
 			gtnTimecardBillingDto.setFeeTypePersonDayFee(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeeTypePersonDayFee()));
 		}
-		
+		logger.info("adjustPersonDayTotalsWhenNecessary - Completed");
 	}
 
 	//=========================================================================================
 	private BigDecimal getYTDFeesCalculatedOn(String country, String state, Integer wcCodeId) {
-		logger.info("GtnBillingServiceImpl -> getYTDFeesCalculatedOn");
+		logger.info("getYTDFeesCalculatedOn - Started");
 		BigDecimal amount = new BigDecimal("0.00");
 		GtnTimecardBillingDto gtnTimecardBillingDto = new GtnTimecardBillingDto();
 
@@ -555,6 +550,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				return gtnTimecardBillingDto.getCalculatedOn();
 			}
 		}
+		logger.info("getYTDFeesCalculatedOn - Completed");
 		return amount;
 	}
 	//==========================================================================================
@@ -855,8 +851,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
-		logger.info("GtnBillingServiceImpl -> processFeeOnTaxes");
-		
+		logger.info("processFeeOnTaxes - Started");
 		int clientPayrollWeeks = 0;
 		BigDecimal clientTotalGross = new BigDecimal("0.00");
 		List<GtnTimecardBillingDto> feesableTaxList = new ArrayList<GtnTimecardBillingDto>();
@@ -1140,12 +1135,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				}
 			}
 		}
+		logger.info("processFeeOnTaxes Completed"); 
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
-		logger.info("GtnBillingServiceImpl -> processBatchLevelFee");
+		logger.info("processBatchLevelFee started"); 
 		
 		Integer clientPayrollWeeks = 0;
 		BigDecimal clientTotalGross = new BigDecimal("0.00");
@@ -1281,12 +1277,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				}
 			}
 		}
+		logger.info("processBatchLevelFee Completed"); 
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
-		logger.info("GtnBillingServiceImpl -> processFeesOnWComp");
+		logger.info("processFeesOnWComp Started"); 
 		
 		Integer clientPayrollWeeks = 0;
 		BigDecimal clientTotalGross = new BigDecimal("0.00");
@@ -1564,10 +1561,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				}
 			}
 		}
+		logger.info("processFeesOnWComp Completed");
 	}
 
 	private void updateYTDFees(List<GtnBillingFeeDto> billingFeesYTDList, String country, String state, Integer feeTypeId, BigDecimal fee, BigDecimal calculatedOn) { 
-		logger.info("GtnBillingServiceImpl -> updateYTDFees");
+		logger.info("updateYTDFees Started");
 		
 		GtnBillingFeeDto billingFeeDto = new GtnBillingFeeDto();
 		
@@ -1596,6 +1594,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		billingFeeDto.setAmountBilledOn(calculatedOn);
 		
 		billingFeesYTDList.add(billingFeeDto);
+		logger.info("updateYTDFees Completed");
 	}
 	//------------ Delete Fees ------------------------//
 

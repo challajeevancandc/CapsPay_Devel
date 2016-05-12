@@ -97,12 +97,6 @@ public class GtnBillingDaoImpl implements GtnBillingDao {
 		return sessionTemplate.update("gtnBillingSqlMap.deleteBillingfee", invoiceGroupId);
 	}
 
-	/*@Override
-	public Integer deleteBatchLevelfee(Long invoiceGroupId) {
-		logger.info("GtnBillingDaoImpl -> deleteBatchLevelfee");
-		return sessionTemplate.update("gtnBillingSqlMap.deleteBatchLevelfee", invoiceGroupId);
-	}*/
-
 	@Override
 	public Integer deleteBillingFeesForFringes(Long invoiceGroupId) {
 		logger.info("GtnBillingDaoImpl -> deleteBillingFeesForFringes");

@@ -64,7 +64,6 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		return preInvoiceAuditService.getInvoiceNotes(invoiceGroupId);
 	}
 	
-	
 	@RequestMapping(value = "/preInvoiceAuditController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
@@ -72,7 +71,6 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 		return invoiceGroupDto;
 	}
-	
 	
 	@RequestMapping(value = "/preInvoiceAuditController/performPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -96,10 +94,6 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		return invoiceGroupDto;
 	}
 	
-	
-	
-	
-
 	public void setPreInvoiceAuditService(PreInvoiceAuditService preInvoiceAuditService) {
 		this.preInvoiceAuditService = preInvoiceAuditService;
 	}
