@@ -58,4 +58,7 @@ public interface HtgCalculationDao {
 	HtgDayScheduleRate getScaleRateInformation(Map<String, Object> params);
 
 	HtgRvRule getRvRule(Map<String, Object> params);
+
+	List<String> getOverlappingDays(Long timecardHeaderId, Integer projectEmployeeId, Long timecardHeaderAdjustFromId,
+			Long batchId, String startOfWeek, int dayRange);
 }

@@ -898,4 +898,20 @@
             AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id) 
 	</select>
 
+	<select id="getOverlappingDays" parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT 
+		    DISTINCT tch.Batch_Id batchId
+		FROM CapsPay.Tc_Timecard_Header tch
+		INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Project_Employee_Id = tch.Project_Employee_Id
+		INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id
+		INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tch.Timecard_Header_Id
+		WHERE tch.Is_Deleted = 0
+		AND epe.Is_Deleted = 0
+		AND pb.Is_Deleted = 0
+		AND tcd.Is_Deleted = 0
+		AND tch.Timecard_Header_Id != #{timecardHeaderId}
+		AND tch.Timecard_Header_Id != #{timecardHeaderAdjustFromId}
+		AND tch.Project_Employee_Id = #{projectEmployeeId}
+		AND DATEDIFF(DAY, '2014-01-01', tcd.G_Date) - DATEDIFF(DAY, '2014-01-01', #{startOfWeek}) BETWEEN 0 AND #{dayRange}
+	</select>
 </mapper>

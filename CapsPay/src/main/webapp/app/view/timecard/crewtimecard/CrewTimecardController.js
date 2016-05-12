@@ -4300,10 +4300,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.errorList = null;
 					me.requestType = null;
 					var responseObj = Ext.decode(response.responseText);
-					if(responseObj.errorMessageList != "" && responseObj.errorMessageList != null) {
+					if(responseObj.messageList != "" && responseObj.messageList != null) {
 						Ext.MessageBox.hide();
-						for (var i = 0; i < responseObj.errorMessageList.length; i++) {
-							errorList.push(responseObj.errorMessageList[i].errorMessage);
+						for (var i = 0; i < responseObj.messageList.length; i++) {
+							errorList.push(responseObj.messageList[i].message);
 						}
 						me.errorList = errorList;
 						me.showErrors(errorList);
