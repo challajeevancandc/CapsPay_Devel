@@ -32,8 +32,8 @@
 		SELECT          
 			tcd.g_date AS gridDate,
             DATEDIFF(Day, '0001-01-01', tcd.g_date) - DATEDIFF(Day, '0001-01-01', #{startOfWeek}) AS dayGap,
-            tcd.g_day_of_week AS gridDayOfWeek,
-            tcd.g_work_day_num AS workDayNum,
+            tcd.g_day_of_week AS workDayNum,
+            tcd.g_work_day_num AS consecutiveDayNum,
             tcd.g_time_out AS prevTimeOut,
             tcd.sag_makeup_ward_from_out AS prevMakupWardFromOut,
             tcd.travel_from_arrive AS prevTravelFromArrive,
@@ -99,8 +99,8 @@
 		  tcd.g_work_zone
 		ORDER           BY
 		  daygap DESC,
-		  workdaynum DESC,
-		  gridDayOfWeek DESC 
+		  consecutiveDayNum DESC,
+		  workdaynum DESC 
 				
 	</select>
 	
