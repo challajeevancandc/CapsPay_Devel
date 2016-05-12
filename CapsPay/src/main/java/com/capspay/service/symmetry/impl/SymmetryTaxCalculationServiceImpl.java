@@ -57,237 +57,245 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	@Override
 	public List<GtnCalculatedTaxData> calculateTaxes(GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
 		
+		
 		STEPayrollCalculator ste = steObjectPool.checkOut();
 		
-		ste.clearPayrollCalculations();							//Clear employee level fields
+		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 		
-		gtnData.setIsNoWorkInResidentState(1);
-		gtnData.setIsNoWorkInResidentLocality(1);
-		
-		Date convertedPayDate = null;
-		int period = 0;
 		try {
-			if (gtnData.getOrigW4PayDate() != null && !gtnData.getOrigW4PayDate().isEmpty()) {
-				convertedPayDate = DateUtil.parseDate(gtnData.getOrigW4PayDate());
-			} else if (gtnData.getOrigAddressPayDate() != null && !gtnData.getOrigAddressPayDate().isEmpty()) {
-				convertedPayDate = DateUtil.parseDate(gtnData.getOrigAddressPayDate());
-			} else {
-				convertedPayDate = DateUtil.parseDate(gtnData.getPayDate());
+			ste.clearPayrollCalculations();							//Clear employee level fields
+			
+			gtnData.setIsNoWorkInResidentState(1);
+			gtnData.setIsNoWorkInResidentLocality(1);
+			
+			Date convertedPayDate = null;
+			int period = 0;
+			try {
+				if (gtnData.getOrigW4PayDate() != null && !gtnData.getOrigW4PayDate().isEmpty()) {
+					convertedPayDate = DateUtil.parseDate(gtnData.getOrigW4PayDate());
+				} else if (gtnData.getOrigAddressPayDate() != null && !gtnData.getOrigAddressPayDate().isEmpty()) {
+					convertedPayDate = DateUtil.parseDate(gtnData.getOrigAddressPayDate());
+				} else {
+					convertedPayDate = DateUtil.parseDate(gtnData.getPayDate());
+				}
+				
+				period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring(4, 6));
+			} catch (Exception e) {
+				// should not happen
+				e.printStackTrace();
+				logger.error(e.getMessage());
 			}
 			
-			period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring(4, 6));
+			ste.setPayrollRunParameters(convertedPayDate, getAnnualPeriods(gtnData.getPayFrequncey()), period);	
+			
+			// Load federal wages
+			loadFederalWagesAndParms(ste, gtnData);
+			
+			
+			/*ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT,
+					true, false,
+					StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
+			
+			ste.setCalculationMethod(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+			ste.setWages(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, WageType.REGULAR, new Hours(0.00), new Money(0.00), Money.zero(), Money.zero(), Money.zero());*/
+			
+			// Set all applicable tax types from each location		
+			List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
+			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
+				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
+			}
+			
+			// Finally add resident location to handle resident working in other states
+			ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
+					
+			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
+			System.out.println("Number in tax list: " + l.size());
+			
+			Iterator<TaxItem> iter = l.iterator();
+			
+			while(iter.hasNext())
+			{
+				TaxItem tx = (TaxItem) iter.next();
+				System.out.println(tx.getUniqueTaxID());
+			}
+			
+			
+					
+	
+			if (isSwtState(gtnData.getResStateCode()) && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
+				//Add entry for State Resident Location
+				ste.setNexus(gtnData.getResStateCode(), true); 				
+	
+				//Add entry for Local Resident Location
+				ste.setNexus(gtnData.getResLocationCode(), true);	
+			}
+			
+			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
+				
+				String locationStateCode = locationGrossDetail.getLocationCode().substring(0, 2);
+				boolean isResState = locationStateCode.equals(gtnData.getResStateCode());
+				boolean isResLocal = false; 
+				if (isResState) {
+					gtnData.setIsNoWorkInResidentState(0);
+					
+					if (locationGrossDetail.getLocationCode().equals(gtnData.getResLocationCode())) {
+						gtnData.setIsNoWorkInResidentLocality(0);
+						isResLocal = true;
+					}
+				}
+				
+				ste.setWages(locationGrossDetail.getLocationCode(), 
+						WageType.REGULAR, 
+						getHours(locationGrossDetail.getHours()),  // hours 
+						getMoney(locationGrossDetail.getWages()),  // wages
+						Money.zero(), 					  // MTD
+						Money.zero(), 					  // QTD
+						Money.zero()); // YTD
+				
+				
+				if (locationStateCode.equals("26")) {
+					// TODO: add muni code
+				} else if (locationStateCode.equals("53")) {
+					// TODO: Check washigton insrurrace
+				} else if (locationStateCode.equals("54")) {
+					// West Virginia Municipal Occupation Fee
+					ste.setWVOccupationalParameters(locationGrossDetail.getLocationCode(), gtnData.getIsExemptLocal() == 1, locationStateCode.equals(gtnData.getResStateCode()), 0, Money.zero());
+				} else if (locationStateCode.equals("42")) {
+					ste.setSchoolDistrictParameters(locationGrossDetail.getLocationCode(), locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode(), false, isResState);
+					
+					// TODO: Check functionality
+					ste.setPennsylvaniaEMST(locationGrossDetail.getLocationCode(),
+							locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode(),
+							gtnData.getIsExemptLocal() == 1, isResLocal, CalcMethod.EMST_FULL, Money.zero(), Money.zero(),
+							false);
+				}
+			}
+			
+			// Load state wages
+			loadStateWagesAndParms(ste, gtnData);
+					
+			// local wages, set other set State Miscellaneous Parameters, POP taxes if any
+			loadLocalTaxes(ste, gtnData);
+			
+			// Load pre tax deductions
+			if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
+				loadPreTaxDeductions(ste, gtnData, isAlreadyTaken);
+			}
+			
+			// calculate taxes
+			ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
+			
+			// retrieve taxes
+			calculatedTaxes = retrieveTaxes(ste, gtnData);
+			
+			// Calculate Head and POP Taxes			
+			if (gtnData.getHasPopTaxes() == 1 || gtnData.getHasHeadTaxes() == 1) {
+				// Calculate employer taxes separately
+				ste.clearPayrollCalculations();
+				ste.calculateEmployerTaxes();
+				calculatedTaxes.addAll(retrievePopAndHeadTaxes(ste, gtnData));
+			}
+			
+			
+			// Calculate MEDICARE 2 taxes.
+			if (gtnData.getIsExemptMedi() == 0 & gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0) {
+				// Calculated MEDICARE and MEDICARE 2 taxes separately
+				ste.clearPayrollCalculations();
+				ste.setWages("00-000-0000", WageType.REGULAR, 
+						new Hours(gtnData.getFedHours()),			                                    //Hours
+						getMoney(gtnData.getFedWages()), 												//Wages
+						Money.zero(), 																		//MTD
+						Money.zero(), 																		//QTD
+						getMoney(gtnData.getYtdMediWages()));											//YTD
+				
+				
+				ste.setMedicareParameters(true, getMoney(gtnData.getYtdMediWages()));
+				ste.calculateTaxes();
+				
+				for (GtnCalculatedTaxData calcualtedTax : calculatedTaxes) {
+					if ("00-000-0000-MEDI-000".equals(calcualtedTax.getTaxId())) {
+						calcualtedTax.setTaxAmount(ste.getEmployerMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
+					}
+					
+					if ("00-000-0000-MEDI2-000".equals(calcualtedTax.getTaxId())) {
+						calcualtedTax.setTaxAmount(ste.getEmployerMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
+					}
+				}
+				
+			}
+			
+			// Check for EOR SUTA state logic - if eor employee has set up for  - specify SUTA state / SUI resident state  
+			if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")  || gtnData.getIsSuiResState() == 1) {
+				// Calculate SUTA/SUI/SDI/FLI taxes based on EOR employee SUTA state
+				
+				ste.clearPayrollCalculations();
+				
+				String stateCode = gtnData.getResState();
+				
+				if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  {
+					stateCode = gtnData.getSutaStateCode();
+				}
+			
+				
+				
+				ste.setTaxList(stateCode, true, null, null);
+				
+				boolean nonResCertificate = false;
+				
+				if (gtnData.getResStateCode().equals(stateCode)  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
+					nonResCertificate = true;
+				}
+				
+				ste.setStateParameters(stateCode + DEFAULT_TAX_CODE,
+						stateCode.equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
+						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateCode), // is Exempt
+						StateRounding.DEFAULTROUNDING, // Rounding option
+						getStateAdditinalWh(gtnData, stateCode),  // Additional State Withholding 
+						getYtdStateTaxable(gtnData, stateCode + TAX_CODE_SIT),  // YTD
+						Money.zero(),  // Most Recent Withholding
+						nonResCertificate); //Has Non Res Certificate
+				
+				ste.setCalculationMethod(stateCode + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
+				
+				// Load state miscellaneous parameter
+				loadStateMiscellaneousParams(ste, gtnData, stateCode);
+				
+				// Load SUTA wages for regular pay
+				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(gtnData.getYtdFitWages()));
+				ste.setUnemployment(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), gtnData.getIsExemptSuta() == 1);
+				
+				// FLI
+				ste.setFLI(stateCode + DEFAULT_TAX_CODE, 
+						getMoney(gtnData.getYtdFitWages()), 
+						null, 
+						null, 
+						gtnData.getIsExemptSdi() == 1);	
+				
+				// SDI
+				ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
+						getMoney(gtnData.getYtdFitWages()), 
+						new Money(0.00),
+						null, 
+						null, 
+						gtnData.getIsExemptSdi() == 1);	
+				ste.calculateTaxes();
+				
+				calculatedTaxes.addAll(retrieveEmployeeResSutaTaxes(ste, gtnData));
+			}
+			
+			// Check FUTA Supp taxes 
+			
+			if (gtnData.getHasFutaTaxes() == 1 && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && gtnData.getHasStateWithFutaCreditReduction() == 1) {
+				// Process FUTA -SUP Tax
+				adjustForFUTACreditReduction(gtnData, calculatedTaxes);	
+			}
+			
 		} catch (Exception e) {
-			// should not happen
-			e.printStackTrace();
-			logger.error(e.getMessage());
+			throw e;
+		} finally {
+			steObjectPool.checkIn(ste);
 		}
-		
-		ste.setPayrollRunParameters(convertedPayDate, getAnnualPeriods(gtnData.getPayFrequncey()), period);	
-		
-		// Load federal wages
-		loadFederalWagesAndParms(ste, gtnData);
-		
-		
-		/*ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT,
-				true, false,
-				StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
-		
-		ste.setCalculationMethod(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);
-		ste.setWages(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, WageType.REGULAR, new Hours(0.00), new Money(0.00), Money.zero(), Money.zero(), Money.zero());*/
-		
-		// Set all applicable tax types from each location		
-		List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
-		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
-			ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
-		}
-		
-		// Finally add resident location to handle resident working in other states
-		ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
-				
-		ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
-		System.out.println("Number in tax list: " + l.size());
-		
-		Iterator<TaxItem> iter = l.iterator();
-		
-		while(iter.hasNext())
-		{
-			TaxItem tx = (TaxItem) iter.next();
-			System.out.println(tx.getUniqueTaxID());
-		}
-		
-		
-				
-
-		if (isSwtState(gtnData.getResStateCode()) && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
-			//Add entry for State Resident Location
-			ste.setNexus(gtnData.getResStateCode(), true); 				
-
-			//Add entry for Local Resident Location
-			ste.setNexus(gtnData.getResLocationCode(), true);	
-		}
-		
-		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
-			
-			String locationStateCode = locationGrossDetail.getLocationCode().substring(0, 2);
-			boolean isResState = locationStateCode.equals(gtnData.getResStateCode());
-			boolean isResLocal = false; 
-			if (isResState) {
-				gtnData.setIsNoWorkInResidentState(0);
-				
-				if (locationGrossDetail.getLocationCode().equals(gtnData.getResLocationCode())) {
-					gtnData.setIsNoWorkInResidentLocality(0);
-					isResLocal = true;
-				}
-			}
-			
-			ste.setWages(locationGrossDetail.getLocationCode(), 
-					WageType.REGULAR, 
-					getHours(locationGrossDetail.getHours()),  // hours 
-					getMoney(locationGrossDetail.getWages()),  // wages
-					Money.zero(), 					  // MTD
-					Money.zero(), 					  // QTD
-					Money.zero()); // YTD
-			
-			
-			if (locationStateCode.equals("26")) {
-				// TODO: add muni code
-			} else if (locationStateCode.equals("53")) {
-				// TODO: Check washigton insrurrace
-			} else if (locationStateCode.equals("54")) {
-				// West Virginia Municipal Occupation Fee
-				ste.setWVOccupationalParameters(locationGrossDetail.getLocationCode(), gtnData.getIsExemptLocal() == 1, locationStateCode.equals(gtnData.getResStateCode()), 0, Money.zero());
-			} else if (locationStateCode.equals("42")) {
-				ste.setSchoolDistrictParameters(locationGrossDetail.getLocationCode(), locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode(), false, isResState);
-				
-				// TODO: Check functionality
-				ste.setPennsylvaniaEMST(locationGrossDetail.getLocationCode(),
-						locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode(),
-						gtnData.getIsExemptLocal() == 1, isResLocal, CalcMethod.EMST_FULL, Money.zero(), Money.zero(),
-						false);
-			}
-		}
-		
-		// Load state wages
-		loadStateWagesAndParms(ste, gtnData);
-				
-		// local wages, set other set State Miscellaneous Parameters, POP taxes if any
-		loadLocalTaxes(ste, gtnData);
-		
-		// Load pre tax deductions
-		if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
-			loadPreTaxDeductions(ste, gtnData, isAlreadyTaken);
-		}
-		
-		// calculate taxes
-		ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
-		
-		// retrieve taxes
-		List<GtnCalculatedTaxData> calculatedTaxes = retrieveTaxes(ste, gtnData);
-		
-		// Calculate Head and POP Taxes			
-		if (gtnData.getHasPopTaxes() == 1 || gtnData.getHasHeadTaxes() == 1) {
-			// Calculate employer taxes separately
-			ste.clearPayrollCalculations();
-			ste.calculateEmployerTaxes();
-			calculatedTaxes.addAll(retrievePopAndHeadTaxes(ste, gtnData));
-		}
-		
-		
-		// Calculate MEDICARE 2 taxes.
-		if (gtnData.getIsExemptMedi() == 0 & gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0) {
-			// Calculated MEDICARE and MEDICARE 2 taxes separately
-			ste.clearPayrollCalculations();
-			ste.setWages("00-000-0000", WageType.REGULAR, 
-					new Hours(gtnData.getFedHours()),			                                    //Hours
-					getMoney(gtnData.getFedWages()), 												//Wages
-					Money.zero(), 																		//MTD
-					Money.zero(), 																		//QTD
-					getMoney(gtnData.getYtdMediWages()));											//YTD
-			
-			
-			ste.setMedicareParameters(true, getMoney(gtnData.getYtdMediWages()));
-			ste.calculateTaxes();
-			
-			for (GtnCalculatedTaxData calcualtedTax : calculatedTaxes) {
-				if ("00-000-0000-MEDI-000".equals(calcualtedTax.getTaxId())) {
-					calcualtedTax.setTaxAmount(ste.getEmployerMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
-				}
-				
-				if ("00-000-0000-MEDI2-000".equals(calcualtedTax.getTaxId())) {
-					calcualtedTax.setTaxAmount(ste.getEmployerMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
-				}
-			}
-			
-		}
-		
-		// Check for EOR SUTA state logic - if eor employee has set up for  - specify SUTA state / SUI resident state  
-		if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")  || gtnData.getIsSuiResState() == 1) {
-			// Calculate SUTA/SUI/SDI/FLI taxes based on EOR employee SUTA state
-			
-			ste.clearPayrollCalculations();
-			
-			String stateCode = gtnData.getResState();
-			
-			if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  {
-				stateCode = gtnData.getSutaStateCode();
-			}
-		
-			
-			
-			ste.setTaxList(stateCode, true, null, null);
-			
-			boolean nonResCertificate = false;
-			
-			if (gtnData.getResStateCode().equals(stateCode)  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
-				nonResCertificate = true;
-			}
-			
-			ste.setStateParameters(stateCode + DEFAULT_TAX_CODE,
-					stateCode.equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
-					gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateCode), // is Exempt
-					StateRounding.DEFAULTROUNDING, // Rounding option
-					getStateAdditinalWh(gtnData, stateCode),  // Additional State Withholding 
-					getYtdStateTaxable(gtnData, stateCode + TAX_CODE_SIT),  // YTD
-					Money.zero(),  // Most Recent Withholding
-					nonResCertificate); //Has Non Res Certificate
-			
-			ste.setCalculationMethod(stateCode + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
-			//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
-			
-			// Load state miscellaneous parameter
-			loadStateMiscellaneousParams(ste, gtnData, stateCode);
-			
-			// Load SUTA wages for regular pay
-			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(gtnData.getYtdFitWages()));
-			ste.setUnemployment(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), gtnData.getIsExemptSuta() == 1);
-			
-			// FLI
-			ste.setFLI(stateCode + DEFAULT_TAX_CODE, 
-					getMoney(gtnData.getYtdFitWages()), 
-					null, 
-					null, 
-					gtnData.getIsExemptSdi() == 1);	
-			
-			// SDI
-			ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
-					getMoney(gtnData.getYtdFitWages()), 
-					new Money(0.00),
-					null, 
-					null, 
-					gtnData.getIsExemptSdi() == 1);	
-			ste.calculateTaxes();
-			
-			calculatedTaxes.addAll(retrieveEmployeeResSutaTaxes(ste, gtnData));
-		}
-		
-		// Check FUTA Supp taxes 
-		
-		if (gtnData.getHasFutaTaxes() == 1 && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && gtnData.getHasStateWithFutaCreditReduction() == 1) {
-			// Process FUTA -SUP Tax
-			adjustForFUTACreditReduction(gtnData, calculatedTaxes);	
-		}
-		
-		
 		return calculatedTaxes;
 	}
 	
