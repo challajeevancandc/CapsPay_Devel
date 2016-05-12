@@ -211,8 +211,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 							params : paramsObject,
 							success : function(response) {
 								try {
+									var result = Ext.decode(response.responseText);
 									viewController.reloadGrid(currentGrid,	currentForm);
-									Helper.showMessage('Info', "Batch(es) "+ response.batchIds +" are now Invoice Group "+ response.invoiceGroupId, null, Ext.MessageBox.ALERT);
+									Helper.showMessage('Info', "Batch(es) "+ result.batchList +" are now Invoice Group "+ result.invoiceGroupId, null, Ext.MessageBox.ALERT);
 								} catch (ex) {
 									//Hide the progress bar upon success of operation
 									Ext.MessageBox.hide();
