@@ -139,13 +139,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		for(var i = 0; i < noOfModifiedTax.length; i++) {
 			modifiedTaxes.push(noOfModifiedTax[i].data);
 			modifiedTaxes[i].changedAmount = noOfModifiedTax[i].previousValues.amount;
-			modifiedTaxes[i].updateDateTime = null;
+			modifiedTaxes[i].updateDatetime = null;
 		}
 		var invoiceGroupId = me.lookupReference('eorTaxesInvoiceGroup').getValue();
 		
 		var requestObject = {};
 		requestObject.invoiceGroupId = invoiceGroupId;
-		requestObject.eorTaxDtoList = modifiedTaxes
+		requestObject.eorTaxDtoList = modifiedTaxes;
 		
 		Ext.Ajax.request({
 		    url: 'adjustTaxesController/updateEorTaxes',
@@ -242,14 +242,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		currentGrid.getStore().removeAll();
 		// To remove the all filters from grid columns
 		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
-			currentGrid.clearFilters(true);
+			//currentGrid.clearFilters(true);
 			//enable refresh button
 			if(refreshBtn != undefined) {
 				refreshBtn.enable();
 			}
 			//Hide the progress bar upon success of operation
 		} else {
-			currentGrid.clearFilters(true);
+			//currentGrid.clearFilters(true);
 			//reload the store of grid
 			currentGrid.getStore().load(function() {
 				//enable refresh button
