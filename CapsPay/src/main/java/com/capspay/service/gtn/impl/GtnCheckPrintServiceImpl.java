@@ -151,6 +151,9 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		}
 
 		jobs.removeAll(processedJobs);
+		if(jobs.size() == 0) {
+			return processedJobs;
+		}
 		if (!isReprintChecks) {
 			try {
 				checkNumberDto = lockBankCheckNumber(jobs.get(0));
