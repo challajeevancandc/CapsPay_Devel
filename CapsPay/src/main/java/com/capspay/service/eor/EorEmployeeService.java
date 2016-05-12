@@ -80,4 +80,6 @@ public interface EorEmployeeService {
 	List<EorEmployeeI9DocumentCombo> getDocumentsList(String listType) throws Exception;
 	
 	EorEmployeeI9Dto getEmployeeI9List(Integer eorEmployeeId) throws Exception;
+
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId);
 }

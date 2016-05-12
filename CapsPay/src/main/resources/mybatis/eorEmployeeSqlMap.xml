@@ -74,6 +74,73 @@
                 OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY;
     </select>
     
+    <select id="getPossibleEorEmployeeMatchList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">        
+        SELECT  t1.eor_id AS eorId,
+                t1.eor_employee_id AS eorEmployeeId,
+                emp.last_name AS lastName,
+                emp.first_name AS firstName,
+                emp.ssn AS ssn,
+                emp.gender AS gender,
+                t1.employee_type_id AS employeeTypeId,
+                t2.employee_type AS employeeType,
+                t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
+                FORMAT(t1.eor_hire_date, 'yyyy-MM-dd') AS hireDate,
+                FORMAT(emp.birth_date, 'yyyy-MM-dd') AS birthDate,
+                emp.status AS status,
+                emp.citizen_status AS citizenStatus,
+                emp.ethnicity AS ethnicity,
+                t1.pay_frequency AS payFrequency,
+                emp.email AS email,
+                emp.phone1 AS phone1,
+                emp.phone2 AS phone2,
+                emp.home_venue AS homeVenue,
+                emp.home_division AS homeDivision,
+                emp.home_department AS homeDepartment,
+                COALESCE(t1.is_pay_to_agent, 0) AS isPayToAgent,
+                COALESCE(t1.is_expense_on_sep_check, 0) AS isExpenseOnSepCheck,
+                t1.agent_id AS agentId,
+                t1.term_date AS termDate,
+                t1.is_deleted AS isDeleted,
+                IIF(t2.employee_type_id = 2, t5.corp_name, '') AS corporationName,
+                ( SELECT    addr.state
+                  FROM      capspay.eo_eor_employee_address addr
+                  WHERE     addr.eor_employee_id = t1.eor_employee_id
+                            AND addr.is_deleted = 0
+                            AND addr.addr_type = 'P'
+                            AND <![CDATA[addr.effective_date < GETDATE()]]>
+                  ORDER BY  addr.effective_date DESC
+                            OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+                ) AS state,
+                ( SELECT    CONCAT(COALESCE(addr.addr_line_1, ''), ' ',
+                                   COALESCE(addr.addr_line_2, ''), ' ',
+                                   COALESCE(addr.city, ''), ' ',
+                                   COALESCE(addr.state, ''), ' ',
+                                   COALESCE(addr.zip, ''))
+                  FROM      capspay.eo_eor_employee_address addr
+                  WHERE     addr.eor_employee_id = t1.eor_employee_id
+                            AND addr.is_deleted = 0
+                            AND addr.addr_type = 'P'
+                            AND <![CDATA[addr.effective_date < GETDATE()]]>
+                  ORDER BY  addr.effective_date DESC
+                            OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
+                ) AS fullAddress
+        FROM    capspay.eo_eor_employee_master emp
+                INNER JOIN capspay.eo_eor_employee t1 ON t1.eor_employee_master_id = emp.eor_employee_master_id
+                LEFT JOIN capspay.aa_employee_type t2 ON t2.employee_type_id = t1.employee_type_id
+                LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+                LEFT JOIN capspay.ax_agent t4 ON t4.agent_id = t1.agent_id
+                                                 AND t4.is_deleted = 0
+                LEFT JOIN capspay.eo_eor_loan_out_corp t5 ON t5.eor_loan_out_corp_id = t1.eor_loan_out_corp_id
+                                                             AND t5.is_deleted = 0
+                                                             AND t5.eor_id = #{eorId}
+        WHERE   t1.is_deleted = 0
+                AND t1.eor_id = #{eorId}
+                AND emp.ssn LIKE #{ssn}
+                AND emp.firstName LIKE #{firstName}
+                AND emp.lastName LIKE #{lastName}
+        ORDER BY emp.ssn;
+    </select>
+    
     <select id="getEorEmployeeDataDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDataDto">
     	EXEC capspay.usp_get_eor_employee_details #{eorId}, #{eorEmployeeId} 
     </select>

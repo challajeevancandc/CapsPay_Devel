@@ -142,4 +142,27 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public ClientEmployeeDto getClientEmployeeByClientIdAndEorEmployeeId(Integer clientId, Integer eorEmployeeId) {
+		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeByClientIdAndEorEmployeeId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectOne("clientEmployeeSqlMap.getClientEmployeeByClientIdAndEorEmployeeId", params);
+	}
+
+	@Override
+	public boolean checkClientEmployeeInUse(Integer clientEmployeeId) {
+		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeByClientIdAndEorEmployeeId");
+		Integer numberOfProjectEmployees = sessionTemplate.selectOne("clientEmployeeSqlMap.checkClientEmployeeInUse", clientEmployeeId);
+		return numberOfProjectEmployees != null && numberOfProjectEmployees > 0;
+	}
+
+	@Override
+	public void deleteClientEmployeeById(Integer clientEmployeeId) {
+		logger.info("ClientEmployeeDaoImpl -> deleteClientEmployeeById");
+		sessionTemplate.update("clientEmployeeSqlMap.deleteClientEmployeeById", clientEmployeeId);
+		return;
+	}
+
 }

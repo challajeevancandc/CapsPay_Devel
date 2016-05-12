@@ -928,4 +928,18 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		this.eorEmployeeDao = eorEmployeeDao;
 	}
 
+	@Override
+	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId) {
+		logger.info("EorEmployeeServiceImpl -> getPossibleEorEmployeeMatchList");
+		try {
+			firstName = firstName != null ? firstName + "%" : "%";
+			lastName = lastName != null ? lastName + "%" : "%";
+			ssn = ssn != null ? ssn + "%" : "%";
+			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, ssn, eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
 }

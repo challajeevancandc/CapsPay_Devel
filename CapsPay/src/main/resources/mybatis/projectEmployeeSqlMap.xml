@@ -115,4 +115,35 @@
           AND t1.idProject_employee_expense != #idProjectEmployeeExpense:integer#;
 
     </select>
+    
+    <select id="getProjectEmployeeByProjectIdAndEorEmployeeId" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
+	 	 SELECT     projectEmployee.project_employee_id AS projectEmployeeId,
+	 	            projectEmployee.project_id AS projectId,
+	 	            clientEmployee.employee_id AS clientEmployeeId,
+	 	            clientEmployee.client_id AS clientId,
+	 	            clientEmployee.last_name AS lastName,
+	 	            clientEmployee.first_name AS firstName,
+	 	            clientEmployee.ssn AS ssn
+	 	 FROM       Capspay.Em_Project_Employee projectEmployee
+	 	 INNER JOIN Capspay.Em_Employee clientEmployee ON clientEmployee.employee_id = projectEmployee.employee_id
+	 	                                                  AND clientEmployee.is_deleted = 0
+	 	                                                  AND projectEmployee.is_deleted = 0
+	 	 WHERE      projectEmployee.project_id = #{projectId}
+	 	            AND clientEmployee.eor_employee_id = #{eorEmployeeId} 
+    </select>
+    
+    <select id="getProjectEmployeeById" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
+	 	 SELECT     projectEmployee.project_employee_id AS projectEmployeeId,
+	 	            projectEmployee.project_id AS projectId,
+	 	            clientEmployee.employee_id AS clientEmployeeId,
+	 	            clientEmployee.client_id AS clientId,
+	 	            clientEmployee.last_name AS lastName,
+	 	            clientEmployee.first_name AS firstName,
+	 	            clientEmployee.ssn AS ssn
+	 	 FROM       Capspay.Em_Project_Employee projectEmployee
+	 	 INNER JOIN Capspay.Em_Employee clientEmployee ON clientEmployee.employee_id = projectEmployee.employee_id
+	 	                                                  AND clientEmployee.is_deleted = 0
+	 	                                                  AND projectEmployee.is_deleted = 0
+	 	 WHERE      projectEmployee.project_employee_id = #{projecEmployeeId}
+    </select>
 </mapper>

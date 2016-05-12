@@ -175,4 +175,19 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public ProjectEmployeeDto getProjectEmployeeByProjectIdAndEorEmployeeId(Integer projectId, Integer eorEmployeeID) {
+		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeByProjectIdAndeorEmployeeId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("eorEmployeeID", eorEmployeeID);
+		return sessionTemplate.selectOne("projectEmployeeSqlMap.getProjectEmployeeByProjectIdAndEorEmployeeId", params);
+	}
+
+	@Override
+	public ProjectEmployeeDto getProjectEmployeeById(Integer projectEmployeeId) {
+		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeById");
+		return sessionTemplate.selectOne("projectEmployeeSqlMap.getProjectEmployeeById", projectEmployeeId);
+	}
+
 }

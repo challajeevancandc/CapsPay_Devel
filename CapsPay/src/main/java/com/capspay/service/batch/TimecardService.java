@@ -21,4 +21,6 @@ public interface TimecardService {
 	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser ) throws Exception;
 	
 	Map<String, String> generateTcReport(Map<String, String> parameters) throws Exception;
+
+	public TimecardDto matchEorEmployeeToTimecard(Long timecardHeaderId, Integer eorEmployeeID, Integer updateUser);
 }

@@ -127,6 +127,25 @@
 		        AND Is_Deleted = 0;        
     </select>
     
+    <select id="getClientEmployeeByClientIdAndEorEmployeeId" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
+	 	 SELECT t1.employee_id AS clientEmployeeId,
+	 	        t1.first_name AS firstName,
+	 	        t1.last_name AS lastName,
+	 	        t1.ssn AS ssn,
+	 	        t1.is_corp_ind AS isCorpInd,
+	 	        t1.suta_state AS sutaState,
+	 	        t1.client_id AS clientId,
+	 	        t1.am_employee_num AS amEmployeeNumber,
+	 	        COALESCE(t1.email, '') AS email,
+	 	        t1.is_deleted AS deleted,
+	 	        t1.update_count AS updateCount,
+	 	        t1.updated_by AS updateUser
+	 	 FROM   Capspay.Em_Employee t1
+	 	 WHERE  eor_employee_id = 0
+	 	        AND client_id = 0
+	 	        AND is_deleted = 0;     
+    </select>
+    
     <select id="getEmployeeKey" parameterType="java.util.Map" resultType="java.lang.Long">
     	SELECT  MAX(Employee_Id)
 		FROM    CapsPay.Em_Employee
@@ -144,4 +163,17 @@
 		        AND Am_Employee_Num = #{amEmployeeNumber}
 		        AND Is_Deleted = 0;
     </select>
+    
+    <select id="checkClientEmployeeInUse" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+    	 SELECT COUNT(project_employee_id)
+	 	 FROM   Capspay.Em_Project_Employee
+	 	 WHERE  is_deleted = 0
+	 	        AND employee_id = #{clientEmployeeId} 
+    </select>
+    
+    <update id="deleteClientEmployeeById" parameterType="java.lang.Integer">
+		UPDATE Capspay.Em_Employee
+        SET    is_deleted = 1
+        WHERE  employee_id = #{clientEmployeeId} 
+    </update>
 </mapper>
