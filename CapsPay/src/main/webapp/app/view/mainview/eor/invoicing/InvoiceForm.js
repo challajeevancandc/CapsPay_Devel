@@ -29,11 +29,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			fieldLabel : 'Invoice Date',
 			allowBlank : false,
 			width : '100%',
-			maxWidth : 210,
+			maxWidth : 220,
 			maxLength : 10,
 			format : Helper.getDefaultDateFormat(),// 'm/d/Y',
 			value : new Date(),
-			name : 'invoiceDate'
+			name : 'payDate'
 		} ]
 	}, {
 		columnWidth : 0.20,
@@ -76,6 +76,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			displayField : 'printerName',
 			forceSelection : true,
 			queryMode : 'local',
+			reference : 'cmbCheckPrinter',
 			bind : {
 				store : '{checkPrinterList}'
 			},
@@ -88,7 +89,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			displayField : 'description',
 			queryMode : 'local',
 			//forceSelection : true,
-			value : 'LastFirst',
+			value : 'Last, First',
 			reference : 'cmbCheckSortOrder',
 			bind : {
 				store : '{checkSortOrderList}'
@@ -119,7 +120,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			bind : {
 				store : '{bankAccountList}'
 			},
-			name : 'bankAccountId'
+			name : 'bankId'
 		} ]
 	}, {
 		columnWidth : 0.10,

@@ -369,6 +369,62 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	
 	onPrintChecksBtnClick : function(btn) {
 		// write Print checks code here 
+		var me = this;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var clientId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
+		var currentForm = me.lookupReference('invoiceGroupForm').getValues();
+		currentForm.eorId = eorId;
+		currentForm.userId = Helper.getLoginUserId();
+		currentForm.officeId = officeId;
+		currentForm.clientId = clientId;
+		currentForm.projectId = projectId;
+		delete currentForm.reportPrinterId;
+		delete currentForm.printerId;
+		
+		var printer = me.lookupReference('invoiceGroupForm').getValues();
+		printer.printerName = me.lookupReference('cmbCheckPrinter').getRawValue();
+		delete printer.checkSortOrder;
+		delete printer.payDate;
+		delete printer.bankId;
+		delete printer.reportPrinterId;
+		
+		currentForm.printer = printer;
+		var printJobs = [];
+
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		for(var i = 0; i <selectedRecord.length  ;i++) {
+			currentForm.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			printJobs.push(currentForm);
+		}
+
+		Ext.Ajax.request({
+			url : 'submitReportController/printChecks',
+			timeout: 360000,
+			method : 'POST',
+			headers:{
+				"Accept":"application/json"
+			},
+			jsonData : printJobs,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	onPrintReportsBtnClick : function(btn) {
 		// write print report code here 

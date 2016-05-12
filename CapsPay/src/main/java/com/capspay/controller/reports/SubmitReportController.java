@@ -24,6 +24,7 @@ import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.PrintType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -177,9 +178,15 @@ public class SubmitReportController extends ErrorHandlingController {
 	}
 	
 
-	@RequestMapping(value = "/submitReportController/printChecks", method = RequestMethod.GET)
-	public List<PrintJobDto> printChecks(List<PrintJobDto> printJobs){
+	@RequestMapping(value = "/submitReportController/printChecks", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs){
 		logger.info("SubmitReportController -> printChecks");
+		
+		for (PrintJobDto printJobDto : printJobs) {
+			printJobDto.setPrintType(PrintType.CHECK);
+		}
+		
 		/*List<PrintJobDto> printJobs = new ArrayList<PrintJobDto>();
 		PrintJobDto printJob = new PrintJobDto();
 		printJob.setPrintType(PrintType.CHECK);
@@ -199,7 +206,9 @@ public class SubmitReportController extends ErrorHandlingController {
 		printJob.setCopies(1);
 		printJob.setReprintChecks(false);
 		printJobs.add(printJob);*/
-		return checkPrintService.printChecks(printJobs);
+		
+		printJobs = checkPrintService.printChecks(printJobs);
+		return printJobs;
 	}
 	
 	public void setSubmitReportService(SubmitReportService submitReportService) {
