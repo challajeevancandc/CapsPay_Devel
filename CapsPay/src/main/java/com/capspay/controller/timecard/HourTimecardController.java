@@ -44,7 +44,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			timecardHeaderDto = hourTimecardService.getHourTimecardHeaderDetail(timecardHeaderId, false);
-			if (timecardHeaderDto != null) {
+			if (timecardHeaderDto != null && timecardHeaderDto.getBatchStatus().equalsIgnoreCase("Open")) {
 				// Re-Calculate Deductions  
 				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 				this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
