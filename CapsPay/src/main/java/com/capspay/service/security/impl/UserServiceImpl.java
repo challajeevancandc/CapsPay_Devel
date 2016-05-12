@@ -93,6 +93,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		Integer existingUser = 0;
 		String otp = null;
 		
+		
 		try {
 			if (securityUserDto.getUserId().length() > 0) {
 				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
@@ -103,6 +104,15 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
 				securityUserDto.setSalt(user.getSalt());
 				securityUserDto.setPasswordHash(user.getPasswordHash());
+				
+				securityUserDto.setSecurityQuestionId1(user.getSecurityQuestionId1());
+				securityUserDto.setSecurityQuestionId2(user.getSecurityQuestionId2());
+				securityUserDto.setSecurityQuestionId3(user.getSecurityQuestionId3());
+				
+				securityUserDto.setSecurityAnswer1(user.getSecurityAnswer1());
+				securityUserDto.setSecurityAnswer2(user.getSecurityAnswer2());
+				securityUserDto.setSecurityAnswer3(user.getSecurityAnswer3());
+				
 			}
 			if (securityUserDto.getIsResetPassword() == null) {
 				securityUserDto.setIsResetPassword(0);
@@ -152,11 +162,12 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 						user.setSalt(PasswordEncryptionService.getSalt());
 						user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
 					} else {
-						user.setUpdateCount(securityUserDto.getUpdateCount() + 1);
+						securityUserDto.setUpdateCount(securityUserDto.getUpdateCount() + 1);
+//						userDao.updateUser(securityUserDto);
 					}
 					user = userDao.saveOrUpdateUser(user);
 				}
-				if (user.getDeleted() == 1) {
+				if (user.getDeleted() != null &&user.getDeleted() == 1) {
 					userDao.deleteUserRoles(user.getSecurityUserId());
 				} else if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
 					for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
