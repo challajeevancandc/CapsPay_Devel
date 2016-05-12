@@ -4282,7 +4282,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if(crewTimecardData.timecardType == "CREW2" && crewTimecardData.rateUnit == "W") {
 			if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
 				me.lookupReference('allowPartialWorkWeekCheckBox').show();
-				Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Gty Days', null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Guaranteed Days', null, Ext.MessageBox.ERROR);
 				allowPartail = me.checkIsPllowPartial();
 				return allowPartail;
 			} else {
@@ -4293,7 +4293,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if((me.lookupReference('jobTitleCombo').getSelectedRecord().get('isExemptIndicator') == 1) && crewTimecardData.rateUnit == "W") {
 				if (crewTimecardData.guaranteeDays > numOfEnteredRows) {
 					me.lookupReference('allowPartialWorkWeekCheckBox').show();
-					Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Gty Days', null, Ext.MessageBox.ERROR);
+					Helper.showMessage('Error', 'Allow Partial Work should be Checked if No of days is less than Guaranteed Days', null, Ext.MessageBox.ERROR);
 					allowPartail = me.checkIsPllowPartial();
 					return allowPartail;
 //					me.lookupReference('allowPartialWorkWeekCheckBox').setValue(timecardHeaderRecord.get('isAllowPartialWorkWeek'));
