@@ -222,4 +222,11 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		}
 		return postGtnDto;
 	}
+
+	@Override
+	public void detachInvoiceGroup(InvoiceGroup invoiceGroup) {
+		logger.info("InvoiceDaoImpl -> detachInvoiceGroup");
+		entityManager.flush();
+		entityManager.detach(invoiceGroup);
+	}
 }

@@ -26,4 +26,6 @@ public interface InvoiceDao {
 	public int updateInvoiceGroupPayDate(long invoiceGroupId, String payDate, long userId);
 
 	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto);
+
+	public void detachInvoiceGroup(InvoiceGroup invoiceGroup);
 }
