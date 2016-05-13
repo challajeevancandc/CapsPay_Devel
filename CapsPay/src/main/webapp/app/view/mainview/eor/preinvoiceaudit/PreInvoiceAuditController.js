@@ -193,10 +193,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							fn : function(btn) {
 								if (btn === 'ok') {
 									me.onRefreshBtnClick();
-									var timecardController = Ext.ComponentQuery.query('batch-timecard')[0].getController();
-									timecardController.getTimecardList();
-									Ext.MessageBox.hide();
-									timecardController.setButtonsDisabled();
+									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+									if (timecardView != undefined) {
+										var timecardController = timecardView.getController();
+										timecardController.getTimecardList();
+										Ext.MessageBox.hide();
+										timecardController.setButtonsDisabled();
+									}
 								} else {
 									return;
 								}
@@ -546,10 +549,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				try {
 					var result = Ext.decode(response.responseText);
 					me.onRefreshBtnClick();
-					var timecardController = Ext.ComponentQuery.query('batch-timecard')[0].getController();
-					timecardController.getTimecardList();
-					Ext.MessageBox.hide();
-					timecardController.setButtonsDisabled();
+					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+					if (timecardView != undefined) {
+						var timecardController = timecardView.getController();
+						timecardController.getTimecardList();
+						Ext.MessageBox.hide();
+						timecardController.setButtonsDisabled();
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
