@@ -116,10 +116,11 @@ public class LoginServiceImpl implements LoginService {
 						user.setSecurityAnswer1(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer1(), user.getSecurityAnswerSalt()));
 						user.setSecurityAnswer2(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer2(), user.getSecurityAnswerSalt()));
 						user.setSecurityAnswer3(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer3(), user.getSecurityAnswerSalt()));
+						user.setSecurityQuestionId1(resetPasswordDetails.getSecurityQuestionId1());
+						user.setSecurityQuestionId2(resetPasswordDetails.getSecurityQuestionId2());
+						user.setSecurityQuestionId3(resetPasswordDetails.getSecurityQuestionId3());
 					}
-					user.setSecurityQuestionId1(resetPasswordDetails.getSecurityQuestionId1());
-					user.setSecurityQuestionId2(resetPasswordDetails.getSecurityQuestionId2());
-					user.setSecurityQuestionId3(resetPasswordDetails.getSecurityQuestionId3());
+					
 					user.setUpdateCount(user.getUpdateCount() + 1);
 					user.setUpdateDatetime(new Date());
 					user.setLastPasswordUpdatedDate(new Date());
@@ -200,7 +201,7 @@ public class LoginServiceImpl implements LoginService {
 				userData.setUpdateDatetime(new Date());
 				userData.setUpdateCount(0);
 				org.springframework.beans.BeanUtils.copyProperties(userData, user);
-				userDao.saveOrUpdateUser(user);
+				loginDao.forgetPassword(userData);
 				
 				// send one time password to user's email
 				userService.sendResetPassword(user.getEmail(), ApplicationConstants.EMPTY_STRING, user.getUserId(), otp);
@@ -243,6 +244,7 @@ public class LoginServiceImpl implements LoginService {
 				userDto.setSystemMessage(systemMessageDto.getSystemMessage());
 				userDto.setSystemDown(systemMessageDto.isSystemDown());
 			}
+			loginDao.updateFailedAttempt(userDto.getUserId(), 0, userDto.getIsLocked());
 
 		}  else {
 			userDto.setLoginSuccess(false);

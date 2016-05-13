@@ -15,4 +15,5 @@ public interface LoginDao {
 	List<SystemSecurityQuestionDto> getSystemSecurityQuestionList();
 	List<SystemSecurityQuestionDto> getSecurityQuestionsForUser(String userId);
 	UserDto forgotPassword(String userName);
+	Integer forgetPassword(UserDto userdto);
 }
