@@ -39,8 +39,8 @@ public class PrintJobDto implements Serializable {
 	private String sumNetAmount = null;
 	private String totalNetAmount = null;
 	private String checkSortOrder = null;
-	private boolean isReprintChecks;
-	private boolean checkReissue;
+	private int isReprintChecks;
+	private int checkReissue;
 
 	public long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -242,19 +242,19 @@ public class PrintJobDto implements Serializable {
 		this.checkSortOrder = checkSortOrder;
 	}
 
-	public boolean isReprintChecks() {
+	public int isReprintChecks() {
 		return isReprintChecks;
 	}
 
-	public void setReprintChecks(boolean isReprintChecks) {
+	public void setReprintChecks(int isReprintChecks) {
 		this.isReprintChecks = isReprintChecks;
 	}
 
-	public boolean isCheckReissue() {
+	public int isCheckReissue() {
 		return checkReissue;
 	}
 
-	public void setCheckReissue(boolean checkReissue) {
+	public void setCheckReissue(int checkReissue) {
 		this.checkReissue = checkReissue;
 	}
 

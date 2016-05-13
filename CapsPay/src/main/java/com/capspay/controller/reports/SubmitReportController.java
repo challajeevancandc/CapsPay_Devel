@@ -198,13 +198,13 @@ public class SubmitReportController extends ErrorHandlingController {
 		printJobs = checkPrintService.printChecks(printJobs);
 		logger.info("Re-generating Reports after checks printed");
 		for (PrintJobDto job : printJobs) {
-			if (!job.isReprintChecks() && (job.getErrorMessage() == null || job.getErrorMessage().trim().isEmpty())) {
+			if (job.isReprintChecks() != 1 && (job.getErrorMessage() == null || job.getErrorMessage().trim().isEmpty())) {
 				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
 				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
 				invoiceData.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
 				invoiceData.setReportGroupId((int) job.getReportGroupId());
 				invoiceData.setProjectId(job.getProjectId());
-				invoiceData.setIsCheckReissue(job.isCheckReissue() ? 1 : 0);
+				invoiceData.setIsCheckReissue(job.isCheckReissue());
 				invoiceData.setUserId(job.getUserId() + "");
 				invoiceData.setEorId((int) job.getEorId());
 				try {

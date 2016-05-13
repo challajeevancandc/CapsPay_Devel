@@ -421,7 +421,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		delete currentForm.printerId;
 		
 		var printer = me.lookupReference('invoiceGroupForm').getValues();
-		printer.printerName = me.lookupReference('cmbCheckPrinter').getRawValue();
+		var printerCombo = me.lookupReference('cmbCheckPrinter');
+		printer.printerName = printerCombo.getRawValue();
+		printer.printerId = printerCombo.getValue();
 		delete printer.checkSortOrder;
 		delete printer.payDate;
 		delete printer.bankId;
