@@ -5,13 +5,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.capspay.dao.rules.OtRuleDao;
@@ -21,9 +20,12 @@ import com.capspay.dto.rules.OtRuleDto;
 import com.capspay.dto.rules.OtRuleHeaderDetailDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
+import com.capspay.dto.rules.OtRuleMultiplierDto;
 import com.capspay.model.rules.OtRule;
 import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.rules.OtRuleHeaderDetail;
+import com.capspay.model.rules.OtRuleMultiplier;
+import com.capspay.model.rules.OtRuleMultiplierDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.OtRuleService;
 
@@ -148,11 +150,15 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 		logger.info("OtRuleServiceImpl -> saveOrUpdateOtRule");
 		try {
 			OtRule otRule = new OtRule();
+			
+			//Concurrency check 
 			if (otRuleDto.getOtRuleId() != null && otRuleDto.getOtRuleId() > 0) {
 				otRule = getEntityById(OtRule.class, otRuleDto.getOtRuleId());
 				checkConcurrencyControl(otRule.getUpdateCount(), otRuleDto.getUpdateCount());
 			}
+			
 			BeanUtils.copyProperties(otRuleDto, otRule);
+			// Saving Hg_Ot_rule
 			if (otRule.getOtRuleId() == null || otRule.getOtRuleId() <= 0) {
 				otRule.setOtRuleId(null);
 				otRule.setUpdateCount(0);
@@ -161,31 +167,38 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			otRule.setUpdateDatetime(new Date());
 			otRule = otRuleDao.saveOrUpdateOtRule(otRule);
-			if (otRuleDto.getOtRuleHeaderDto() != null) {
+			
+			// Saving Hg_Ot_Rule_Header
+			if (otRuleDto.getOtRuleHeaderDto() != null && otRule.getOtRuleId() != null) {
+				
 				OtRuleHeader otRuleHeader = new OtRuleHeader();
 				BeanUtils.copyProperties(otRuleDto.getOtRuleHeaderDto(), otRuleHeader);
+				
 				if (otRuleHeader.getOtRuleHeaderId() == null || otRuleHeader.getOtRuleHeaderId() <= 0) {
 					otRuleHeader.setOtRuleHeaderId(null);
 				}
+				
 				otRuleHeader.setUpdateCount(otRule.getUpdateCount());
 				otRuleHeader.setDeleted(otRule.getDeleted());
 
 				otRuleHeader.setOtRuleId(otRule.getOtRuleId());
 				otRuleHeader.setUpdateDatetime(new Date());
 				otRuleHeader.setUpdateUser(otRule.getUpdateUser());
-
+				otRuleHeader.setDeleted(otRuleDto.getDeleted());
 				otRuleHeader = otRuleDao.saveOrUpdateOtRuleHeader(otRuleHeader);
-
-				if (otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList() != null
-						&& !otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList().isEmpty()) {
-					for (OtRuleHeaderDetailDto otRuleHeaderDetailDto : otRuleDto.getOtRuleHeaderDto()
-							.getOtRuleHeaderDetailDtoList()) {
+				
+				//BeanUtils.copyProperties(otRuleHeader, otRuleDto.getOtRuleHeaderDto());
+				
+				//Saving Hg_Ot_Rule_Detail
+				if (otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList() != null && !otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList().isEmpty()) {
+					
+					for (OtRuleHeaderDetailDto otRuleHeaderDetailDto : otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList()) {
+						
 						OtRuleHeaderDetail otRuleHeaderDetail = new OtRuleHeaderDetail();
 
 						BeanUtils.copyProperties(otRuleHeaderDetailDto, otRuleHeaderDetail);
 
-						if (otRuleHeaderDetail.getOtRuleDetailId() == null
-								|| otRuleHeaderDetail.getOtRuleDetailId() <= 0) {
+						if (otRuleHeaderDetail.getOtRuleDetailId() == null || otRuleHeaderDetail.getOtRuleDetailId() <= 0) {
 							otRuleHeaderDetail.setOtRuleDetailId(null);
 						}
 						if (otRuleHeaderDetailDto.getIsMultiGoldTimeRule() == null) {
@@ -193,7 +206,43 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 						}
 						otRuleHeaderDetail.setDeleted(otRule.getDeleted());
 						otRuleHeaderDetail.setOtRuleHeaderId(otRuleHeader.getOtRuleHeaderId());
-						otRuleHeaderDetail = otRuleDao.saveOrUpdateOtRuleHeaderDetail(otRuleHeaderDetail);
+						otRuleHeaderDetail.setDeleted(otRuleDto.getDeleted());
+						otRuleHeaderDetail = saveOrUpdateOtRuleHeaderDetail(otRuleHeaderDetail);
+						
+						if (otRuleHeaderDetailDto.getOtRuleMultiplierDetailList() != null && !otRuleHeaderDetailDto.getOtRuleMultiplierDetailList().isEmpty()) {
+							
+							for (OtRuleMultiplierDetailDto otRuleMultiplierDetailDto : otRuleHeaderDetailDto.getOtRuleMultiplierDetailList()) {
+								
+								Integer ruleMultiplierId = otRuleDao.getRuleMultiplierIdBySortIndex(otRuleMultiplierDetailDto.getRuleSortIndex());
+								
+								if (ruleMultiplierId == null || ruleMultiplierId < 1) {
+									// if newly added Multiplier - insert 
+									OtRuleMultiplierDto otRuleMultiplier = new OtRuleMultiplierDto();
+									otRuleMultiplier.setCreateDatetime(new Date());
+									otRuleMultiplier.setDeleted(0);
+									otRuleMultiplier.setUpdateDatetime(new Date());
+									otRuleMultiplier.setUpdateUser(otRuleDto.getUpdateUser());
+									otRuleMultiplier.setRuleSortIndex(otRuleMultiplierDetailDto.getRuleSortIndex());
+
+									otRuleMultiplier = saveOrUpdateOtRuleMultiplier(otRuleMultiplier);
+									ruleMultiplierId = otRuleMultiplier.getOtRuleMultiplierId();
+								}
+								
+								OtRuleMultiplierDetail otRuleMultiplierDetail = new OtRuleMultiplierDetail();
+								BeanUtils.copyProperties(otRuleMultiplierDetailDto, otRuleMultiplierDetail);
+								
+								if (otRuleMultiplierDetail.getOtRuleMultiplierDetailId() == null || otRuleMultiplierDetail.getOtRuleMultiplierDetailId() < 1) {
+									otRuleMultiplierDetail.setOtRuleMultiplierDetailId(null);
+									otRuleMultiplierDetail.setCreateDatetime(new Date());
+								}
+								otRuleMultiplierDetail.setOtRuleMultiplierId(ruleMultiplierId);
+								otRuleMultiplierDetail.setOtRuleDetailId(otRuleHeaderDetail.getOtRuleDetailId());
+								otRuleMultiplierDetail.setDeleted(otRuleDto.getDeleted());
+								otRuleMultiplierDetail.setUpdateDatetime(new Date());
+								otRuleMultiplierDetail.setUpdateUser(otRuleDto.getUpdateUser());
+								otRuleDao.saveOrUpdateOtRuleMultiplierDetail(otRuleMultiplierDetail);
+							}
+						}
 					}
 				}
 			}
@@ -205,8 +254,27 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 	}
 
+	
+	private OtRuleHeaderDetail saveOrUpdateOtRuleHeaderDetail(OtRuleHeaderDetail otRuleHeaderDetail) {
+		logger.info("OtRuleServiceImpl -> saveOrUpdateOtRuleHeaderDetail");
+		return otRuleDao.saveOrUpdateOtRuleHeaderDetail(otRuleHeaderDetail);
+	}
+
+	private OtRuleMultiplierDto saveOrUpdateOtRuleMultiplier(OtRuleMultiplierDto otRuleMultiplierDto) throws Exception {
+		logger.info("OtRuleServiceImpl -> saveOrUpdateOtRuleMultiplier");
+		try {
+			OtRuleMultiplier otRuleMultiplier = new OtRuleMultiplier();
+			BeanUtils.copyProperties(otRuleMultiplierDto, otRuleMultiplier);
+			otRuleMultiplier = otRuleDao.saveOrUpdateOtRuleMultiplier(otRuleMultiplier);
+			BeanUtils.copyProperties(otRuleMultiplier, otRuleMultiplierDto);
+			return otRuleMultiplierDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setOtRuleDao(OtRuleDao otRuleDao) {
 		this.otRuleDao = otRuleDao;
 	}
-
 }

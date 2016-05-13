@@ -16,14 +16,12 @@ public class OtRuleHeaderDto implements Serializable {
 	
 	// week OT after
 	private BigDecimal weekTotal1x;
-	
 	private String weekTotalCalcMethod;
 	private String ruleCalcMethod;
-	private Integer otCalcElapsed;
-	private Integer goldCalcElapsed;
-	private Integer previousWorkConsecutiveDays;
-	private Integer weekTotalIncludeTravel;
-	// private Integer isSundayDay7;
+	private Integer otCalcElapsed; // add is
+	private Integer goldCalcElapsed; // add is
+	private Integer previousWorkConsecutiveDays; // add is
+	private Integer weekTotalIncludeTravel;// add is
 	private String weekTotalDaysToCount;
 	private BigDecimal dailyUnPaidTravel;
 	private BigDecimal default100x;

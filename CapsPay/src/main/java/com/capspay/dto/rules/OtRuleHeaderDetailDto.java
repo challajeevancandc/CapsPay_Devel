@@ -13,7 +13,6 @@ public class OtRuleHeaderDetailDto implements Serializable {
 	private String dayCode;
 	private BigDecimal goldTimeAfter;
 	private Integer isGoldTimeRound1stHour;
-
 	private Integer isApplyOtCeiling;
 	private BigDecimal pastMidNightPercent;
 	private Integer travelMinMultiplier;
@@ -22,7 +21,6 @@ public class OtRuleHeaderDetailDto implements Serializable {
 	private BigDecimal otPremium;
 	private Integer isTravelOutsideMcCountsToGold;
 	private BigDecimal shortWorkProrationPercent;
-
 	private Integer isMultiGoldTimeRule;
 	private Integer deleted;
 

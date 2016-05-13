@@ -38,7 +38,7 @@ Ext.define('CapsPay.model.rules.OtRuleDetail', {
 			name : 'travelMaxMultiplier',
 			type : 'int'
 		}, {
-			name : 'travelMinCall',
+			name : 'isTravelMinCall',
 			type : 'int'
 		}, {
 			name : 'otPremium',

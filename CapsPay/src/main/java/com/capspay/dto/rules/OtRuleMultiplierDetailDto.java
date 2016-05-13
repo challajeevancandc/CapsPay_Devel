@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class OtRuleMultiplierDetailDto implements Serializable {
+	
 	private static final long serialVersionUID = 6642638532440701859L;
 
 	private Integer ruleMultiplierDetailId;
