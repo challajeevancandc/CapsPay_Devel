@@ -24,20 +24,20 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store otRuleId
-			this.otRuleId = selectedRecord.get('otRuleId');
+			me.otRuleId = selectedRecord.get('otRuleId');
 			//Getting the current form object
-			this.currentForm = this.lookupReference('otRulesForm');
+			me.currentForm = this.lookupReference('otRulesForm');
 			// load record in form
-			this.currentForm.reset();
+			me.currentForm.reset();
 			console.log('selectedRecord', selectedRecord);
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.loadRecord(selectedRecord);
 			// TODO: Build a custom load method.
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
-			
+			me.enableButtonsOnRecordSelection(this.currentForm);
+			me.nextMultiplier = 8; // Reset it to 8
 			//Load effective dated rows combo store
-			var otRuleEffectiveDateComboStore = this.getStore('otRuleEffectiveDateComboList');
+			var otRuleEffectiveDateComboStore = me.getStore('otRuleEffectiveDateComboList');
 			otRuleEffectiveDateComboStore.getProxy().setExtraParams({
 				otRuleId : selectedRecord.get('otRuleId')
 			});
@@ -112,6 +112,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 						}
 						multiplierCount++;
 					});
+					me.nextMultiplier = multiplierCount;
 					console.log('Multipliers Used:', multiplierCount);
 					for (var i = 0; i < otRuleHeaderDetailData.length; i++) {
 						var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
@@ -133,41 +134,56 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 							}			
 						});
 					}
-					
+					//me.toggleOtMultiplierColumn(13);
 				}
 			}
 		});
 		
 	},
 	
-	toggleOtMultipliers: function(multiplierCount, dayCodeForm, otMultiplierForm) {
-		if (multiplierCount > 8) {
+	toggleOtMultipliers: function(multiplierCount, dayCodeForm, otMultiplierForm) {		
+		//if (multiplierCount > 8) {
 			//var otMultiplierForm = me.lookupReference('otMultiplierForm');
-			for (var i = 9; i <= multiplierCount; i++) {
+			for (var i = 9; i <= 13; i++) {
+				var isShow = i <= multiplierCount ? true : false;
 				var multiplierFieldId = 'r' + i + 'Multiplier';							
 				var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
-				if (rMultiplier) rMultiplier.setVisible(true);
+				if (rMultiplier) rMultiplier.setVisible(isShow);
 				
 				var hourFieldId = 'r' + i + 'Hours',
 				hourField = dayCodeForm.getForm().findField(hourFieldId);							
 				if (hourField) {
-					hourField.setVisible(true);
+					hourField.setVisible(isShow);
 				}
 			}
-		}
+		//} else 
 	},
 	
 	toggleOtMultiplierColumn: function(index) {
-		var multiplierFieldId = 'r' + index + 'Multiplier';
-		var hourFieldId = 'r' + index + 'Hours';
-		
-		if (me) {
-			var otMultiplierForm = me.lookupReference('otMultiplierForm');
+		if (r < 8 && r > 13) return;		
+		//if (me) {
+		var otMultiplierForm = this.lookupReference('otMultiplierForm');
+		for (var r = 8; r <= index; r++) {			
+			var multiplierFieldId = 'r' + r + 'Multiplier';
+			var hourFieldId = 'r' + r + 'Hours';
 			
-			/*
-			var dayCodeFormId = 'dayCode' + dayCode + 'Form';
-			var dayCodeForm = me.lookupReference(dayCodeFormId);
-			*/
+			if (otMultiplierForm) {
+				var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
+				if (rMultiplier) rMultiplier.setVisible(true);
+			}	
+			var dayCodes = ['5', '6', '7', 'H']
+			
+			for (var i = 0; i< dayCodes.length; i++) {
+				var dayCodeFormId = 'dayCode' + dayCodes[i] + 'Form';
+				var dayCodeForm = this.lookupReference(dayCodeFormId);
+				
+				if (dayCodeForm) {
+					hourField = dayCodeForm.getForm().findField(hourFieldId);							
+					if (hourField) {
+						hourField.setVisible(true);
+					}
+				}
+			}	
 		}
 	},
 	
@@ -288,10 +304,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			//headerDetailObj.otRuleMultiplierDetailList = [];
 			
 			// Check if there are more than 8 records
-			var maxCnt = !Ext.isEmpty(otMultiplierDetail.r12Multiplier) && otMultiplierDetail.r12Multiplier > 0  ? 12 : 
-							!Ext.isEmpty(otMultiplierDetail.r11Multiplier) && otMultiplierDetail.r11Multiplier > 0 ? 11 :
-								!Ext.isEmpty(otMultiplierDetail.r10Multiplier) && otMultiplierDetail.r10Multiplier > 0 ? 10 :
-									!Ext.isEmpty(otMultiplierDetail.r9Multiplier) && otMultiplierDetail.r9Multiplier > 0 ? 9 : 8;
+			var maxCnt = !Ext.isEmpty(otMultiplierDetail.r13Multiplier) && otMultiplierDetail.r13Multiplier > 0  ? 13 : 
+							!Ext.isEmpty(otMultiplierDetail.r12Multiplier) && otMultiplierDetail.r12Multiplier > 0  ? 12 : 
+								!Ext.isEmpty(otMultiplierDetail.r11Multiplier) && otMultiplierDetail.r11Multiplier > 0 ? 11 :
+									!Ext.isEmpty(otMultiplierDetail.r10Multiplier) && otMultiplierDetail.r10Multiplier > 0 ? 10 :
+										!Ext.isEmpty(otMultiplierDetail.r9Multiplier) && otMultiplierDetail.r9Multiplier > 0 ? 9 : 8;
 			
 			
 			for (var i = 0; i < otRuleDetails.length; i++) {
