@@ -5,118 +5,46 @@
 <mapper namespace="reportGroupDetailProjectSqlMap">
     
     <select id="getReportGroupDetailProjectList" parameterType ="java.util.Map" resultType="com.capspay.dto.projects.ReportGroupDetailProjectDto">
-	SELECT  COALESCE(t1.report_group_detail_project_id, 0) AS reportGroupDetailProjectId,
-	        t3.report_name AS reportName,
-	        t5.description AS reportGroupName,
-	        t2.report_id AS reportId,
-	        CASE WHEN COALESCE(t5.is_edit_copies, 0) > 0
-	             THEN COALESCE(t5.is_edit_copies, 0)
-	             ELSE 1
-	        END AS groupEditCopies,
-	        CASE WHEN COALESCE(t5.invoice_copies, 0) > 0
-	             THEN COALESCE(t5.invoice_copies, 0)
-	             ELSE 1
-	        END AS groupInvoiceCopies,
-	        COALESCE(t1.is_edit_copies, t2.is_edit_copies) AS editCopies,
-	        COALESCE(t1.invoice_copies, t2.invoice_copies) AS invoiceCopies,
-	        COALESCE(t1.is_batch_copies, t2.is_batch_copies) AS batchCopies,
-	        COALESCE(t1.report_order, t2.report_order) AS reportOrder,
-	        COALESCE(t1.is_break_cost_code, t2.is_break_cost_code) AS isBreakOnCostCode,
-	        t1.updated_on AS updateDatetime,
-	        COALESCE(t1.is_deleted, 0) AS deleted,
-	        COALESCE(t1.update_count, 0) AS updateCount,
-	        COALESCE(t4.user_id, '') AS userId
-	FROM    CapsPay.cl_project pr WITH ( NOLOCK )
-	        INNER JOIN CapsPay.cl_client cl WITH ( NOLOCK ) ON pr.client_id = cl.client_id
-	                                                           AND cl.is_deleted = 0
-	        INNER JOIN CapsPay.rp_report_group_detail t2 WITH ( NOLOCK ) ON t2.report_group_id = COALESCE(pr.report_group_id,
-	                                                              cl.report_group_id)
-	                                                              AND t2.is_deleted = 0
-	        INNER JOIN CapsPay.rp_report_group t5 WITH ( NOLOCK ) ON t5.report_group_id = t2.report_group_id
-	                                                              AND t5.is_deleted = 0
-	        INNER JOIN CapsPay.rp_report t3 WITH ( NOLOCK ) ON t2.report_id = t3.report_id
-	                                                           AND t3.is_deleted = 0
-	        LEFT OUTER JOIN CapsPay.rp_report_group_detail_project t1 WITH ( NOLOCK ) ON t1.project_id = pr.project_id
-	                                                              AND t1.report_group_id = t2.report_group_id
-	                                                              AND t1.report_id = t2.report_id
-	                                                              AND t1.is_deleted = 0
-	        LEFT OUTER JOIN CapsPay.sys_security_user t4 ON t1.updated_by = t4.security_user_id
-	WHERE   pr.project_id = #{projectId}
-	        AND pr.is_deleted = 0
-	ORDER BY COALESCE(t1.report_order, t2.report_order),
-	        t3.report_name;   
+		SELECT  COALESCE(t1.report_group_detail_project_id, 0) AS reportGroupDetailProjectId,
+		        t3.report_name AS reportName,
+		        t5.description AS reportGroupName,
+		        t2.report_id AS reportId,
+		        CASE WHEN COALESCE(t5.is_edit_copies, 0) > 0
+		             THEN COALESCE(t5.is_edit_copies, 0)
+		             ELSE 1
+		        END AS groupEditCopies,
+		        CASE WHEN COALESCE(t5.invoice_copies, 0) > 0
+		             THEN COALESCE(t5.invoice_copies, 0)
+		             ELSE 1
+		        END AS groupInvoiceCopies,
+		        COALESCE(t1.is_edit_copies, t2.is_edit_copies) AS editCopies,
+		        COALESCE(t1.invoice_copies, t2.invoice_copies) AS invoiceCopies,
+		        COALESCE(t1.is_batch_copies, t2.is_batch_copies) AS batchCopies,
+		        COALESCE(t1.report_order, t2.report_order) AS reportOrder,
+		        COALESCE(t1.is_break_cost_code, t2.is_break_cost_code) AS isBreakOnCostCode,
+		        t1.updated_on AS updateDatetime,
+		        COALESCE(t1.is_deleted, 0) AS deleted,
+		        COALESCE(t1.update_count, 0) AS updateCount,
+		        COALESCE(t4.user_id, '') AS userId
+		FROM    CapsPay.cl_project pr WITH ( NOLOCK )
+		        INNER JOIN CapsPay.cl_client cl WITH ( NOLOCK ) ON pr.client_id = cl.client_id
+		                                                           AND cl.is_deleted = 0
+		        INNER JOIN CapsPay.rp_report_group_detail t2 WITH ( NOLOCK ) ON t2.report_group_id = COALESCE(pr.report_group_id,
+		                                                              cl.report_group_id)
+		                                                              AND t2.is_deleted = 0
+		        INNER JOIN CapsPay.rp_report_group t5 WITH ( NOLOCK ) ON t5.report_group_id = t2.report_group_id
+		                                                              AND t5.is_deleted = 0
+		        INNER JOIN CapsPay.rp_report t3 WITH ( NOLOCK ) ON t2.report_id = t3.report_id
+		                                                           AND t3.is_deleted = 0
+		        LEFT OUTER JOIN CapsPay.rp_report_group_detail_project t1 WITH ( NOLOCK ) ON t1.project_id = pr.project_id
+		                                                              AND t1.report_group_id = t2.report_group_id
+		                                                              AND t1.report_id = t2.report_id
+		                                                              AND t1.is_deleted = 0
+		        LEFT OUTER JOIN CapsPay.sys_security_user t4 ON t1.updated_by = t4.security_user_id
+		WHERE   pr.project_id = #{projectId}
+		        AND pr.is_deleted = 0
+		ORDER BY COALESCE(t1.report_order, t2.report_order),
+		        t3.report_name;   
 	 </select>
 	 
-	 <select id="getReportGroupAutomationDetailList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
-	    SELECT     report.report_id AS reportId,
-	               report.report_name AS reportName,
-	               report.is_crystal AS isCrystal,
-	               report.file_name AS fileName,
-	               report.is_check AS isCheck,
-	               report.child_report_code AS childReportCode,
-	               report.is_generic_disk_export AS isGenericDiskExport,
-	               CASE
-	                 WHEN reportGroup.is_break_on_cpjn = 1 THEN
-	                   report.is_run_by_cpjn
-	                 ELSE
-	                   0
-	               END AS isRunByCPJN,
-	               CASE
-	                 WHEN reportGroup.is_break_on_cpjn = 0 THEN
-	                   report.is_run_by_invoice
-	                 ELSE
-	                   0
-	               END AS isRunByInvoice,
-	               groupDetail.report_group_id AS reportGroupId,
-	               #{projectId} AS projectId,
-	               CASE
-	                 WHEN COALESCE(reportGroup.is_edit_copies, 0) > 0 THEN
-	                   COALESCE(reportGroup.is_edit_copies, 0)
-	                 ELSE
-	                   1
-	               END AS groupEditCopies,
-	               CASE
-	                 WHEN COALESCE(reportGroup.invoice_copies, 0) > 0 THEN
-	                   COALESCE(reportGroup.invoice_copies, 0)
-	                 ELSE
-	                   1
-	               END AS groupInvoiceCopies,
-	               COALESCE(groupDetailProject.is_edit_copies, groupDetail.is_edit_copies) AS editCopies,
-	               COALESCE(groupDetailProject.invoice_copies, groupDetail.invoice_copies) AS invoiceCopies,
-	               COALESCE(groupDetailProject.is_batch_copies, groupDetail.is_batch_copies) AS batchCopies,
-	               COALESCE(groupDetailProject.report_order, groupDetail.report_order) AS reportOrder,
-	               (SELECT project.proj_name
-	                FROM   Capspay.Cl_Project project
-	                WHERE  project.project_id = #{projectId}
-	                       AND project.is_deleted = 0) AS projectName
-	    FROM       Capspay.Rp_Report_Group_Detail groupDetail
-	    INNER JOIN Capspay.Rp_Report_Group reportGroup ON groupDetail.report_group_id = reportGroup.report_group_id
-	    INNER JOIN Capspay.Rp_Report report ON report.report_id = groupDetail.report_id
-	    LEFT JOIN  Capspay.Rp_Report_Group_Detail_Project groupDetailProject ON report.report_id = groupDetailProject.report_id
-	                                                                            AND groupDetailProject.project_id = #{projectId}
-	                                                                            AND groupDetailProject.is_deleted = 0
-	    WHERE      groupDetail.report_group_id = #{reportGroupId}
-	               AND report.is_deleted = 0
-	               AND groupDetail.is_deleted = 0
-	    ORDER      BY
-	      reportOrder; 
-	 </select>
-	 
-	 <select id="fetchCPJNRowsForInvoiceGroup" parameterType="java.lang.Long" resultType="java.lang.String">
-        SELECT     DISTINCT
-                   cpjn.prod_job_num AS prodJobNum
-        FROM       Capspay.Ps_Pay_Sheet ps
-        INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                     AND tch.is_deleted = 0
-        INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                  AND tcd.is_deleted = 0
-        INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                                                    AND tcg.is_deleted = 0
-                                                    AND COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) IS NOT NULL
-        INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) = cpjn.client_prod_job_num_id
-        WHERE      Ps.invoice_group_id = #{invoiceGroupId}
-        ORDER      BY
-          cpjn.prod_job_num; 
-	 </select>
-	 
- 	</mapper>
+ </mapper>

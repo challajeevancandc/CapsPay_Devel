@@ -31,9 +31,11 @@ import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.Payment;
+import com.capspay.model.reports.ReportAudit;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {
@@ -348,6 +350,42 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("gtnCalculationSqlMap.saveOrUpdateMinorTrustFunds", params);
 		
+	}
+	
+	@Override
+	public List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(Integer projectId, Integer reportGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getReportGroupAutomationDetailList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("reportGroupId", reportGroupId);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getReportGroupAutomationDetailList", params);
+	}
+	
+	@Override
+	public List<String> fetchCpjnRowsForInvoiceGroup(final Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> fetchCPJNRowsForInvoiceGroup");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.fetchCpjnRowsForInvoiceGroup", invoiceGroupId);
+	}
+	
+	@Override
+	public ReportGroupAutomationDetailDto getAutomatedReportByName(final String automatedReportName) {
+		return sessionTemplate.selectOne("reportSqlMap.getReportGroupAutomationDetailByName", automatedReportName);
+	}
+	
+	@Override
+	public Integer getAuditRowIdByName(final String fileName, final String fileExt) {
+		logger.info("GtnCalculationDaoImpl -> getAuditRowIdByName");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("fileExt", fileExt);
+		params.put("fileName", fileName);
+		return sessionTemplate.selectOne("reportAuditSqlMap.getAuditRowIdByName", params);
+	}
+
+	@Override
+	public ReportAudit insertReportAuditRow(ReportAudit auditRow) {
+		auditRow = entityManager.merge(auditRow);
+		entityManager.flush();
+		return auditRow;
 	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {

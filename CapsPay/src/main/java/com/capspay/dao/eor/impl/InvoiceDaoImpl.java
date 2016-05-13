@@ -155,31 +155,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	@Override
 	public InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId) {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
-		InvoiceGroupDto invoiceGroup = null;
-		List<InvoiceGroupDto> resultList;
-		try {
-			resultList = sessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
-			if (resultList.size() > 0) {
-				invoiceGroup = resultList.get(0);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			logger.error(e.getLocalizedMessage());
-		}
-		return invoiceGroup;
+		return sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupById", invoiceGroupId);
 	}
 
 	@Override
-	public Long getReportGroupByProjectId(Integer projectId) {
+	public Integer getReportGroupByProjectId(Integer projectId) {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
-		Long reportGroupId = null;
-		try {
-			reportGroupId = sessionTemplate.selectOne("invoiceSqlMap.getReportGroupByProjectId", projectId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			logger.error(e.getLocalizedMessage());
-		}
-		return reportGroupId;
+		return sessionTemplate.selectOne("invoiceSqlMap.getReportGroupByProjectId", projectId);
 	}
 
 	@Override

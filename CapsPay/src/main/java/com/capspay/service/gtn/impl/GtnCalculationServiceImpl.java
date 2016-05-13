@@ -18,6 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,9 +29,11 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
@@ -47,9 +51,13 @@ import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
+import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.InvoiceMessage;
+import com.capspay.model.reports.ReportAudit;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
@@ -59,7 +67,7 @@ import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.FederalFilingStatus;
 
 @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
-@Service class GtnCalculationServiceImpl implements GtnCalculationService {
+@Service class GtnCalculationServiceImpl extends ConcurrencyControllServiceUtility implements GtnCalculationService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(GtnCalculationServiceImpl.class);
 	
@@ -74,6 +82,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Autowired
 	EorEmployeeDao eorEmployeeDao;
+	
+	@Autowired
+	InvoiceDao invoiceDao;
 	
 	@Override
 	public GtnBatchInfoDto getBatchInfo(Long batchId) {
@@ -846,5 +857,60 @@ import com.symmetry.ste.FederalFilingStatus;
 		}
 		logger.info("saveBillingTax - Completed");
 	}
+	
+	@Override
+	public InvoiceGroupDto getInvoiceGroupById(final Long invoiceGroupId) {
+		logger.info("getInvoiceGroupById - invoiceGroupId : " + invoiceGroupId);
+		return invoiceDao.getInvoiceGroupById(invoiceGroupId);	
+	}
+	
+	@Override
+	public Integer getReportGroupByProjectId(final Integer projectId) {
+		logger.info("getReportGroupByProjectId - projectId : " + projectId);
+		return invoiceDao.getReportGroupByProjectId(projectId);
+	}
+	
+	@Override
+	public List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(final Integer projectId, final Integer reportGroupId) {
+		logger.info("getReportGroupAutomationDetailList");
+		return gtnCalculationDao.getReportGroupAutomationDetailList(projectId, reportGroupId);
+	}
+	
+	@Override
+	public List<String> fetchCpjnRowsForInvoiceGroup(final Long invoiceGroupId) {
+		logger.info("fetchCPJNRowsForInvoiceGroup");
+		return gtnCalculationDao.fetchCpjnRowsForInvoiceGroup(invoiceGroupId);
+	}
+	
+	@Override
+	public ReportGroupAutomationDetailDto getAutomatedReportByName(final String automatedReportName) {
+		logger.info("getAutomatedReportByName");
+		return gtnCalculationDao.getAutomatedReportByName(automatedReportName);
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public ReportAuditDto saveReportAuditRow(ReportAuditDto auditRowDto) throws Exception {
+		ReportAudit reportAudit = new ReportAudit();
+		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+		BeanUtils.copyProperties(reportAudit, auditRowDto);
+		
+		if (reportAudit.getReportAuditId() == null || reportAudit.getReportAuditId() == 0) {
+			Integer reportAuditId = gtnCalculationDao.getAuditRowIdByName(auditRowDto.getFileName(), auditRowDto.getFileExt());
+		
+			if (reportAuditId != null && reportAuditId != 0) {
+				reportAudit.setReportAuditId(reportAuditId);
+			}
+		} else {
+			reportAudit = getEntityById(ReportAudit.class, reportAudit.getReportAuditId());
+		}
+		
+		BeanUtils.copyProperties(reportAudit, auditRowDto);
+		logger.info("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
+		reportAudit = gtnCalculationDao.insertReportAuditRow(reportAudit);
+		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
+		return auditRowDto;
+	}
+	
 }
 

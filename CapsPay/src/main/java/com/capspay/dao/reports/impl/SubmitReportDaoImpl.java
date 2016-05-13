@@ -179,13 +179,6 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 			}
 
 			auditRow = entityManager.merge(auditRow);
-
-			/*
-			 * System.out.println(row.getFileExt() + "-- " + row.getFileName());
-			 * Integer idAuditRow =
-			 * (Integer)sqlMapper.insert("ReportAuditSqlMap.insertReportAuditRow"
-			 * , row);
-			 */
 		} catch (Exception ex) {
 			logger.error(ex.getLocalizedMessage());
 			ex.printStackTrace();
@@ -198,15 +191,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	public ReportAudit updateReportAuditRow(ReportAudit auditRow) {
 		logger.info("SubmitReportDaoImpl -> updateReportAuditRow");
 		try {
-
 			auditRow = entityManager.merge(auditRow);
-
-			/*
-			 * System.out.println(row.getFileExt() + "-- " + row.getFileName());
-			 * Integer idAuditRow =
-			 * (Integer)sqlMapper.insert("ReportAuditSqlMap.insertReportAuditRow"
-			 * , row);
-			 */
 		} catch (Exception ex) {
 			logger.error(ex.getLocalizedMessage());
 			ex.printStackTrace();

@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import com.capspay.model.reports.ReportAudit;
+import com.capspay.dto.reports.ReportAuditDto;
 
 public class AuditReportUtil {
 	/***
@@ -23,9 +23,9 @@ public class AuditReportUtil {
 	 * Any changes must be correctly made in all references
 	 * @param parameters
 	 */
-	public static ReportAudit buildInitialAuditRow(Map<String,String> parameters) 
+	public static ReportAuditDto buildInitialAuditRow(Map<String,String> parameters) 
 	{	
-		ReportAudit auditRow = new ReportAudit();
+		ReportAuditDto auditRow = new ReportAuditDto();
 		auditRow.setFileName(parameters.get("uniqFilename"));
 		auditRow.setFileExt(parameters.get("fileExt"));
 		auditRow.setReportId(parseInt(parameters.get("reportId")));
@@ -51,7 +51,7 @@ public class AuditReportUtil {
 	 * Any changes must be correctly made in all references
 	 * @param parameters
 	 */
-	public static ReportAudit buildParametersArryToAuditRow(Map<String,String[]> parameters) 
+	public static ReportAuditDto buildParametersArryToAuditRow(Map<String,String[]> parameters) 
 	{	
 		Map<String,String> normalizedParameters = new HashMap<String,String>();
 		for(String key : parameters.keySet()){
@@ -59,52 +59,52 @@ public class AuditReportUtil {
 		}
 		return buildParametersToAuditRow(normalizedParameters);
 	}
-	public static ReportAudit buildParametersToAuditRow(Map<String,String> parameters) 
+	public static ReportAuditDto buildParametersToAuditRow(Map<String,String> parameters) 
 	{	
 		//parameters to be removed from the 'params' pipe separated field.
 		Set<String> keys = new HashSet<String>();
 		keys.addAll(parameters.keySet());
 
-		ReportAudit auditRow = new ReportAudit();
-		auditRow.setReportAuditId(parseInt(parameters.get("reportAuditId")));
+		ReportAuditDto auditRowDto = new ReportAuditDto();
+		auditRowDto.setReportAuditId(parseInt(parameters.get("reportAuditId")));
 		keys.remove("reportAuditId");
-		auditRow.setFileName(parameters.get("uniqFilename"));
+		auditRowDto.setFileName(parameters.get("uniqFilename"));
 		keys.remove("uniqFilename");
-		auditRow.setFileExt(parameters.get("fileExt"));
+		auditRowDto.setFileExt(parameters.get("fileExt"));
 		keys.remove("fileExt");
-		auditRow.setReportId(parseInt(parameters.get("reportId")));
+		auditRowDto.setReportId(parseInt(parameters.get("reportId")));
 		keys.remove("reportId");
-		auditRow.setReportNameId(parameters.get("reportName"));
+		auditRowDto.setReportNameId(parameters.get("reportName"));
 		keys.remove("reportName");
-		auditRow.setReportGroupId(parseInt(parameters.get("reportGroupId")));
+		auditRowDto.setReportGroupId(parseInt(parameters.get("reportGroupId")));
 		keys.remove("reportGroupId");
-		auditRow.setInvoiceGroupId(parseLong(parameters.get("idInvoiceGroup")));
+		auditRowDto.setInvoiceGroupId(parseLong(parameters.get("idInvoiceGroup")));
 		keys.remove("idInvoiceGroup");
-		auditRow.setBatchId(parseLong(parameters.get("idBatch")));
+		auditRowDto.setBatchId(parseLong(parameters.get("idBatch")));
 		keys.remove("idBatch");
-		auditRow.setProjectId(parseInt(parameters.get("idProject")));
+		auditRowDto.setProjectId(parseInt(parameters.get("idProject")));
 		keys.remove("idProject");
-		auditRow.setSecurityUserId(parseInt(parameters.get("pUserId")));
+		auditRowDto.setSecurityUserId(parseInt(parameters.get("pUserId")));
 		keys.remove("pUserId");
-		auditRow.setEorId(parseInt(parameters.get("peor")));
+		auditRowDto.setEorId(parseInt(parameters.get("peor")));
 		keys.remove("peor");
-		auditRow.setReportSubmitType(parameters.get("reportSubmitType"));
+		auditRowDto.setReportSubmitType(parameters.get("reportSubmitType"));
 		keys.remove("reportSubmitType");
-		auditRow.setCrystal(parameters.get("isCrystal").equals("1"));
+		auditRowDto.setCrystal(parameters.get("isCrystal").equals("1"));
 		keys.remove("isCrystal");
-		auditRow.setPdfOnly(parameters.get("pdfOnly").equals("1"));
+		auditRowDto.setPdfOnly(parameters.get("pdfOnly").equals("1"));
 		keys.remove("pdfOnly");
-		auditRow.setUserViewable(parameters.get("userViewable").equals("1"));
+		auditRowDto.setUserViewable(parameters.get("userViewable").equals("1"));
 		keys.remove("userViewable");
 		
 		keys.remove("idBatch");
 		
 		//All non-report params have been removed from keys
-		auditRow.setReportParams(buildParametersToSV(parameters,keys));
-		auditRow.setCreatedOn(new Date());
-		auditRow.setViewedCount(0);
+		auditRowDto.setReportParams(buildParametersToSV(parameters,keys));
+		auditRowDto.setCreatedOn(new Date());
+		auditRowDto.setViewedCount(0);
 		
-		return auditRow;
+		return auditRowDto;
 	}
 
 

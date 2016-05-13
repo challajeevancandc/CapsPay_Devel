@@ -9,7 +9,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Connection;
-import java.sql.SQLException;
 import java.sql.Time;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -23,23 +22,8 @@ import java.util.Map;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
-import javax.naming.NamingException;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
-
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExporterParameter;
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
-import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
-import net.sf.jasperreports.engine.util.JRLoader;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
@@ -65,9 +49,11 @@ import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
+import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.InvoiceGroupStatusEnum;
@@ -83,6 +69,20 @@ import com.lowagie.text.pdf.PdfName;
 import com.lowagie.text.pdf.PdfNumber;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
+
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -102,6 +102,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	EorDao eorDao;
+	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
 
 	@Autowired
 	ReportGroupDetailProjectDao reportGroupDetailProjectDao;
@@ -194,7 +197,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return reports;
 	}
 
-	public Map<String, String> buildReport(Map<String, String> parameters) {
+	public Map<String, String> buildReport(Map<String, String> parameters) throws Exception {
 		
 		if (logger.isDebugEnabled()) {
 			logger.debug("*********\n\t Received request for report '" + parameters.get("reportName") + "'");
@@ -332,7 +335,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return results;
 	}
 
-	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) {
+	private Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) throws Exception {
 
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -354,9 +357,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 													// "Invoice / Tax Wage Statement"
 
 		// Insert initial row in the database
-		ReportAudit auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
+		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
 		if (useOutPath && auditRow != null) {
-			auditRow = this.submitReportDao.insertReportAuditRow(auditRow);
+			auditRow = this.gtnCalculationService.saveReportAuditRow(auditRow);
 		}
 		// Update params with the newly created id
 		parameters.put("reportAuditId", auditRow.getReportAuditId() + "");
@@ -510,7 +513,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
-					this.submitReportDao.updateReportAuditRow(auditRow);
+					this.gtnCalculationService.saveReportAuditRow(auditRow);
 				}
 
 				// TODO: will need to handle user viewerable options.
@@ -1066,43 +1069,50 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) {
+	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
-		InvoiceGroupDto invoiceGroup = invoiceDao.getInvoiceGroupById(invoiceGroupId);
+		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		Integer eorId = preInvoiceAudit.getEorId();
 		eorId = eorId != null && eorId != 0 ? eorId : invoiceGroup.getEorId();
 		String invoiceGroupStatus = invoiceGroup.getStatus();
 		invoiceGroupStatus = isAutomated ? InvoiceGroupStatusEnum.Processed.name() : invoiceGroupStatus;
 		Integer projectId = preInvoiceAudit.getProjectId();
 		projectId = projectId != null ?  projectId : invoiceGroup.getProjectId();
-		Long reportGroupId = null;
+		Integer reportGroupId = null;
 		Map<String, String> parameters;
 		ArrayDeque<ReportEvent> reportEvents;
-		ReportAudit collatedAuditRow;
+		ReportAuditDto collatedAuditRow;
 		String collatedName;
 		boolean splitReportsByCPJN = false;
-		List<String> arrayOfCPJN = null;
+		List<String> cpjnList = null;
 		if (invoiceGroupStatus != null && !invoiceGroupStatus.isEmpty() && (InvoiceGroupStatusEnum.Running.name().equals(invoiceGroupStatus))) {
 			preInvoiceAudit.setErrorMessage("ERROR: Invoice group " + invoiceGroupId + " is " + invoiceGroupStatus + " and cannot be re-run.");
 			preInvoiceAudit.setInvoiceGroupStatus(invoiceGroupStatus);
 		} else {
 			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
 			if (projectId != null) {
-				if(preInvoiceAudit.getReportGroupId() == null) {
-				reportGroupId = invoiceDao.getReportGroupByProjectId(projectId);
+				// Fetch report group
+				if (preInvoiceAudit.getReportGroupId() == null) {
+					reportGroupId = gtnCalculationService.getReportGroupByProjectId(projectId);
+				} else {
+					reportGroupId = preInvoiceAudit.getReportGroupId();
 				}
-				else{
-					reportGroupId = new Long(preInvoiceAudit.getReportGroupId());
-				}
+				
 				if (reportGroupId == null) {
+					// No report group
 					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
 				} else {
-					List<ReportGroupAutomationDetailDto> automationDetail = reportGroupDetailProjectDao.getReportGroupAutomationDetailList(projectId, reportGroupId);
+					// Invoice has report group set up. Execute reports based on order.
+					
+					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
+					
 					if (automationDetail.size() == 0) {
+						// If not reports set up under report group
 						String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
 						preInvoiceAudit.setErrorMessage(errorMessage);
 						logger.error(errorMessage);
 					} else {
+						
 						parameters = new HashMap<String, String>();
 						parameters.put("reportGroupId", reportGroupId + "");
 						parameters.put("idProject", projectId + "");
@@ -1113,10 +1123,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						parameters.put("pUserId", preInvoiceAudit.getUserId() + "");
 						parameters.put("pPrintParams", "false");
 						parameters.put("pdfOnly", "1");
-						parameters.put("userViewable", "0"); // default for the
-																// reports to be
-																// built to
-																// collated
+						parameters.put("userViewable", "0"); // default for the reports to be built to collated
 						parameters.put("reportSubmitType", "Automatic");
 
 						String exportDirectory = preInvoiceAudit.getExportDirectory();
@@ -1125,26 +1132,21 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 						collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
 
-						// The unique name for Collated Automatic report type is
-						// the collated name
-
+						// The unique name for Collated Automatic report type is the collated name
 						parameters.put("uniqFilename", collatedName);
 						parameters.put("fileExt", "pdf");
 						parameters.put("reportName", collatedName);
 						parameters.put("idProject", projectId + "");
 						parameters.put("isCrystal", "0");
 
-						// use the first report to build collate filename to
-						// begin the ReportEvents
+						// use the first report to build collate filename to begin the ReportEvents
 						reportEvents = new ArrayDeque<ReportEvent>();
 						ReportEvent buildStartEvent = new ReportEvent("'" + collatedName + "' Build Start");
 						reportEvents.add(buildStartEvent);
 
 						collatedAuditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
 						collatedAuditRow.setCreatedOn(buildStartEvent.getStartTime().toDate());
-						collatedAuditRow.setUserViewable(true); // default for
-																// the collated
-																// report
+						collatedAuditRow.setUserViewable(true); // default for the collated report
 
 						for (ReportGroupAutomationDetailDto report : automationDetail) {
 							if (report.isRunByCPJN()) {
@@ -1152,43 +1154,42 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								break;
 							}
 						}
+						
+						// Get CPJN list
 						if (splitReportsByCPJN) {
-							arrayOfCPJN = reportGroupDetailProjectDao.fetchCPJNRowsForInvoiceGroup(invoiceGroupId);
+							cpjnList = gtnCalculationService.fetchCpjnRowsForInvoiceGroup(invoiceGroupId);
 						}
+						
 						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();
 						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new LinkedList<ReportGroupAutomationDetailDto>();
 						
 						int groupCopies = 1;
 
+						// Iterate through all reports
 						for (ReportGroupAutomationDetailDto report : automationDetail) {
 
-							if (!report.isEditCopies()) {
-								continue;
-							}
-
-							// If the invoice group is_check_reissue and the
-							// report is not a check - continue;
-							if (!report.isCheck() && preInvoiceAudit.getIsCheckReissue() == 1) {
+							// If the invoice group is_check_reissue and the report is not a check - continue;
+							if (!report.isEditCopies() || (!report.isCheck() && preInvoiceAudit.getIsCheckReissue() == 1)) {
 								continue;
 							}
 
 							// IsRunByInvoice reports
-
 							invoiceGroupReports.add(report);
 							
 							if (report.getReportName().contains("Batch Entry")) {
 								batchEntryAuditReports.add(report);
 							}
-
 						}
 						
-						if(batchEntryAuditReports.size() > 0){
+						if (batchEntryAuditReports.size() > 0) {
 							ReportGroupAutomationDetailDto report = batchEntryAuditReports.get(0);
 							String clientBatchEntryAuditName = "Client Batch Entry Audit";
-							if(report.getReportName().contains("Features")){
+							
+							if (report.getReportName().contains("Features")) {
 								clientBatchEntryAuditName = "Client Batch Entry Audit Features";
 							}
-							ReportGroupAutomationDetailDto clientBatchEntryAuditReport = submitReportDao.getAutomatedReportByName(clientBatchEntryAuditName);
+							
+							ReportGroupAutomationDetailDto clientBatchEntryAuditReport = gtnCalculationService.getAutomatedReportByName(clientBatchEntryAuditName);
 							clientBatchEntryAuditReport.setBatchCopies(report.isBatchCopies());
 							clientBatchEntryAuditReport.setEditCopies(report.isEditCopies());
 							clientBatchEntryAuditReport.setGroupEditCopies(report.isGroupEditCopies());
@@ -1201,6 +1202,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							clientBatchEntryAuditReport.setReportOrder(report.getReportOrder());
 							batchEntryAuditReports.add(clientBatchEntryAuditReport);
 						}
+						
 						// Sanity check
 						if (invoiceGroupReports.size() == 0) {
 							String msg = "No Edit copies are configured for idProject " + projectId + " - reportGroupId " + reportGroupId;
@@ -1263,8 +1265,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							 * 
 							 */
 							Map<String, String> cpjnParams = ReportUtil.cloneParams(parameters);
-							if (splitReportsByCPJN && arrayOfCPJN != null && arrayOfCPJN.size() > 0) {
-								for (String cpjn : arrayOfCPJN) {
+							if (splitReportsByCPJN && cpjnList != null && cpjnList.size() > 0) {
+								for (String cpjn : cpjnList) {
 
 									for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
 										report = invoiceGroupReport;
@@ -1453,7 +1455,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						collatedAuditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 						collatedAuditRow.setRemoveDatetime(null);
 						submitReportDao.setInvoiceStatus(invoiceGroupId, "RUNNING");
-						collatedAuditRow = submitReportDao.insertReportAuditRow(collatedAuditRow);
+						
+						logger.info("invoiceGroupId : " + invoiceGroupId);
+						collatedAuditRow = gtnCalculationService.saveReportAuditRow(collatedAuditRow);
+						
 						submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
 
@@ -1472,7 +1477,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return preInvoiceAudit;
 	}
 
-	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated) throws FileNotFoundException, JRException, NamingException, SQLException {
+	private String buildJasperPDF(ReportGroupAutomationDetailDto report, Map<String, String> parameters, String cpjNum, boolean isAutomated) throws Exception {
 		String fileName = report.getFileName(); // file system name xxxx.yyy
 		String uniqFilename = getGroupFilename(fileName, parameters.get("idInvoiceGroup"), cpjNum);
 		parameters.put("uniqFilename", uniqFilename);
@@ -1493,13 +1498,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.put("pIsGtnProcess", "true");
 		parameters.put("idCrystal", "0");
 		parameters.put("fileExt", "jprint");
-		ReportAudit auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
+		ReportAuditDto auditRowDto = AuditReportUtil.buildInitialAuditRow(parameters);
 		// This is an intermediate file not visible to the user so override the
 		// default setting
-		boolean userViewable = auditRow.isUserViewable();
-		auditRow.setUserViewable(false);
-		auditRow = submitReportDao.insertReportAuditRow(auditRow);
-		parameters.put("reportAuditId", auditRow.getReportAuditId() + "");
+		boolean userViewable = auditRowDto.isUserViewable();
+		auditRowDto.setUserViewable(false);
+		auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
+		parameters.put("reportAuditId", auditRowDto.getReportAuditId() + "");
 
 		File sourceFile = new File(environment.getProperty("FILESERVER_RPTPATH"), fileName);
 		if (!sourceFile.exists()) {
@@ -1566,26 +1571,26 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			Map<String, String> buildParams = new HashMap<String, String>();
 			buildParams.putAll(parameters);
-			auditRow = AuditReportUtil.buildParametersToAuditRow(buildParams);
+			auditRowDto = AuditReportUtil.buildParametersToAuditRow(buildParams);
 
 			// Parameters used to update the database when the jprint
 			// intermediate is deleted
 			Map<String, String> deleteParams = new HashMap<String, String>();
 			deleteParams.put("userId", parameters.get("pUserId"));
-			deleteParams.put("reportAuditId", auditRow.getReportAuditId() + "");
+			deleteParams.put("reportAuditId", auditRowDto.getReportAuditId() + "");
 
 			// ****Do the PDF
 			// Log the new PDF file
-			auditRow.setFileExt("pdf");
-			auditRow.setUserViewable(userViewable);
+			auditRowDto.setFileExt("pdf");
+			auditRowDto.setUserViewable(userViewable);
 			Integer reportAuditId = null;
-			auditRow.setReportAuditId(reportAuditId);
-			auditRow = submitReportDao.insertReportAuditRow(auditRow);
+			auditRowDto.setReportAuditId(reportAuditId);
+			auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 
 			ReportEvent startPdf = new ReportEvent("'" + reportName + "' Build JasperPDF Start");
 			jasperEvents.add(startPdf);
-			String inputFilename = auditRow.getFileName() + ".jprint";
-			File pdfFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
+			String inputFilename = auditRowDto.getFileName() + ".jprint";
+			File pdfFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRowDto.getFileName() + ".pdf");
 			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
 			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), pdfFile.getAbsolutePath());
 			startPdf.setEndTime();
@@ -1595,10 +1600,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			submitReportDao.removeAuditRowById(deleteParams);
 
 			// Log the new PDF file
-			auditRow.setCreatedOn(startPdf.getEndTime().toDate());
-			auditRow.setBuildElapTime(new Time(startPdf.elapsedMilliSeconds()));
+			auditRowDto.setCreatedOn(startPdf.getEndTime().toDate());
+			auditRowDto.setBuildElapTime(new Time(startPdf.elapsedMilliSeconds()));
 
-			auditRow = submitReportDao.updateReportAuditRow(auditRow);
+			auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		} finally {
@@ -1614,9 +1619,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			buildStart.setEndTime();
-			auditRow.setReportCompleteDatetime(jasperEvents.peekFirst().getEndTime().toDate());
-			auditRow.setBuildElapTime(new Time(jasperEvents.peekFirst().elapsedMilliSeconds()));
-			auditRow = submitReportDao.updateReportAuditRow(auditRow);
+			auditRowDto.setReportCompleteDatetime(jasperEvents.peekFirst().getEndTime().toDate());
+			auditRowDto.setBuildElapTime(new Time(jasperEvents.peekFirst().elapsedMilliSeconds()));
+			auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 
 			IOUtils.closeQuietly(is);
 			if (logger.isDebugEnabled()) {
@@ -1662,20 +1667,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return null;
 	}
 
-	@SuppressWarnings("unused")
-	private Long getLong(String valueToConvert) {
-		Long longValue = null;
-		try {
-			if (valueToConvert != null) {
-				longValue = Long.parseLong(valueToConvert);
-			}
-		} catch (NumberFormatException numberFormatException) {
-			numberFormatException.printStackTrace();
-			logger.error(numberFormatException.getLocalizedMessage());
-		}
-		return longValue;
-	}
-
 	public Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId){
 		logger.info("SubmitReportServiceImpl -> getSubmitReportParams");
 		String reportName =  ReportCollatedNameType.EDIT.name()+"_"+invoiceGroupId;
@@ -1690,5 +1681,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String fuzzyName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
 		fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
 		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
+	}
+
+	public GtnCalculationService getGtnCalculationService() {
+		return gtnCalculationService;
+	}
+
+	public void setGtnCalculationService(GtnCalculationService gtnCalculationService) {
+		this.gtnCalculationService = gtnCalculationService;
 	}
 }

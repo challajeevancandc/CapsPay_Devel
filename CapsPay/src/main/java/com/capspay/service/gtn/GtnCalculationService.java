@@ -1,9 +1,11 @@
 package com.capspay.service.gtn;
 
+import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
@@ -13,6 +15,8 @@ import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
+import com.capspay.dto.reports.ReportAuditDto;
 
 public interface GtnCalculationService {
 
@@ -69,5 +73,17 @@ public interface GtnCalculationService {
 	void saveEorTax(GtnGrossData gtnData);
 
 	void saveBillingTax(GtnGrossData gtnData);
+
+	InvoiceGroupDto getInvoiceGroupById(Long invoiceGroupId);
+
+	Integer getReportGroupByProjectId(Integer projectId);
+
+	List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(Integer projectId, Integer reportGroupId);
+
+	List<String> fetchCpjnRowsForInvoiceGroup(Long invoiceGroupId);
+
+	ReportGroupAutomationDetailDto getAutomatedReportByName(String automatedReportName);
+
+	ReportAuditDto saveReportAuditRow(ReportAuditDto auditRowDto) throws IllegalAccessException, InvocationTargetException, Exception;
 	
 }
