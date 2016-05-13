@@ -1287,61 +1287,61 @@ AS
                              concat(',', tcg.union_description)
                             FOR Xml Path ('')), 1, 1, ''), '&amp;', '&') AS Unionlocal,
              STUFF((SELECT DISTINCT
-                           tcg.loc_code AS Work_state
+                           concat(',', tcg.loc_code)
                     FROM   #tmp_gross_lines tcg
                     WHERE  tcg.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER  BY
-                     tcg.loc_code
+                     concat(',', tcg.loc_code)
                     FOR Xml Path('')), 1, 1, '') AS Work_states,
              STUFF((SELECT    DISTINCT
-                              CASE
+                              concat(',', CASE
                                 WHEN isnull(cl_billing_addr.production_company, '') != '' THEN
                                   cl_billing_addr.production_company
                                 ELSE
                                   tcg.client_name
-                              END
+                              END)
                     FROM      #tmp_gross_lines tcg
                     LEFT JOIN Capspay.Cl_Client_Billing_Contact cl_billing_addr ON tcg.client_id = cl_billing_addr.client_id
                                                                                    AND cl_billing_addr.addr_type = 'P'
                                                                                    AND cl_billing_addr.is_deleted = 0
                     WHERE     tcg.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER     BY
-                     CASE
-                       WHEN isnull(cl_billing_addr.production_company, '') != '' THEN
-                         cl_billing_addr.production_company
-                       ELSE
-                         tcg.client_name
-                     END
-                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Client_name,
+                     concat(',', CASE
+                                WHEN isnull(cl_billing_addr.production_company, '') != '' THEN
+                                  cl_billing_addr.production_company
+                                ELSE
+                                  tcg.client_name
+                              END)
+                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS Client_name,
              STUFF((SELECT DISTINCT
-                           tcg.proj_name
+                           concat(',', tcg.proj_name)
                     FROM   #tmp_gross_lines tcg
                     WHERE  tcg.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER  BY
-                     tcg.proj_name
-                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS proj_name,
+                     concat(',', tcg.proj_name)
+                    FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS proj_name,
              STUFF((SELECT DISTINCT
-                           tcg.contract_type
+                           concat(',', tcg.contract_type)
                     FROM   #tmp_gross_lines tcg
                     WHERE  tcg.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER  BY
-                     tcg.contract_type
+                     concat(',', tcg.contract_type)
                     FOR Xml Path('')), 1, 1, '') AS Client_type,
              STUFF((SELECT DISTINCT
-                           tcg.job_number
+                           concat(',', tcg.job_number)
                     FROM   #tmp_gross_lines tcg
                     WHERE  tcg.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER  BY
-                     tcg.job_number
+                     concat(',', tcg.job_number)
                     FOR Xml Path('')), 1, 1, '') AS Job_number,
              STUFF((SELECT     DISTINCT
-                               emp_addr.[state]
+                               concat(',', emp_addr.[state])
                     FROM       #tmp_iwr_keys i_iwr_keys
                     INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_id = i_iwr_keys.eor_employee_id
                                                                            AND emp_addr.is_deleted = 0
                     WHERE      I_iwr_keys.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER      BY
-                     emp_addr.[state]
+                     concat(',', emp_addr.[state])
                     FOR Xml Path('')), 1, 1, '') AS emp_addr_state,
              STUFF((SELECT     DISTINCT
                                isnull(w4_res.w4_parms, '')
@@ -1372,7 +1372,7 @@ AS
                      + isnull(W4_non_res2.w4_parms, '') + '<br>'
                     FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS res_state_W4_parms,
              STUFF((SELECT     DISTINCT
-                               inv.invoice_num
+                               concat(',',inv.invoice_num)
                     FROM       #tmp_iwr_keys i_iwr_keys
                     INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = i_iwr_keys.pay_sheet_id
                                                           AND ps.is_deleted = 0
@@ -1380,7 +1380,7 @@ AS
                                                          AND inv.is_deleted = 0
                     WHERE      I_iwr_keys.pay_sheet_id = O_iwr_keys.pay_sheet_id
                     ORDER      BY
-                     inv.invoice_num
+                     concat(',',inv.invoice_num)
                     FOR Xml Path('')), 1, 1, '') AS Invoices,
              STUFF((SELECT     DISTINCT
                                concat(',', Pb.batch_id)
