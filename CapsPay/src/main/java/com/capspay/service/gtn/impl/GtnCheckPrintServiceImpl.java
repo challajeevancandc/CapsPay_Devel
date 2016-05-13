@@ -19,12 +19,6 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
 
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.util.JRLoader;
-
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -47,6 +41,7 @@ import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.PrinterAudit;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintStatus;
@@ -54,6 +49,12 @@ import com.capspay.utils.PrintType;
 import com.capspay.utils.reports.InvalidPrinterException;
 import com.capspay.utils.reports.PrintJobber;
 import com.capspay.utils.reports.ReportUtil;
+
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.util.JRLoader;
 
 @Service(value = "gtnCheckPrintService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -75,6 +76,9 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	CheckPrintDao checkPrintDao;
 
 	Map<Long, InvoiceGroup> invoiceGroupMap;
+	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
 
 	@Override
 	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) {
@@ -103,7 +107,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				job.setProjectId(projectId);
 				if (lastProjectId != projectId) {
 					lastProjectId = projectId;
-					Long reportGroupId = invoiceDao.getReportGroupByProjectId(projectId);
+					Integer reportGroupId = gtnCalculationService.getReportGroupByProjectId(projectId);
 					if (reportGroupId == null) {
 						String errorMessage = "ERROR: Print Checks on Invoice Group " + invoiceGroupId + " has failed.  No Report Group found!";
 						job.setErrorMessage(errorMessage);
@@ -113,7 +117,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					} else {
 						job.setReportGroupId(reportGroupId);
 					}
-					List<ReportGroupAutomationDetailDto> automatedReports = reportGroupDetailProjectDao.getReportGroupAutomationDetailList(projectId, reportGroupId);
+					List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
 					checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
 					for (ReportGroupAutomationDetailDto report : automatedReports) {
 						if (report.isCheck()) {

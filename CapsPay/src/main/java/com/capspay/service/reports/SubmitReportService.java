@@ -19,11 +19,11 @@ public interface SubmitReportService {
 
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue) throws Exception;
 
-	Map<String, String> buildReport(Map<String, String> parameters);
+	Map<String, String> buildReport(Map<String, String> parameters) throws Exception;
 
 	File displayReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
 
-	PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated);
+	PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception;
 	
 	Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId);
 

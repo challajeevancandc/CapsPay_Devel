@@ -276,6 +276,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			HtgCdRule cdRule = getCdRule(tch, htgDetails, tcd, i, consecutiveDayNumber + 1, dayNumber + 1, firstDataEntryDay);
 			htgDetails.getCdRules().put(tcd.getGridDate(), cdRule);
 
+			tcd.setPensionHours(cdRule.getPensionHours());
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) && "Work".equalsIgnoreCase(tcd.getWorkStatus())) {
 
 				if (firstDataEntryDay != i) {

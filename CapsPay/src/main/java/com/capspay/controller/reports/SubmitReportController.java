@@ -217,7 +217,12 @@ public class SubmitReportController extends ErrorHandlingController {
 				invoiceData.setIsCheckReissue(job.isCheckReissue() ? 1 : 0);
 				invoiceData.setUserId(job.getUserId() + "");
 				invoiceData.setEorId((int) job.getEorId());
-				submitReportService.generateReports(invoiceData, false);
+				try {
+					submitReportService.generateReports(invoiceData, false);
+				} catch (Exception e) {
+					// TODO add proper error messages
+					e.printStackTrace();
+				}
 			}
 		}
 		return printJobs;

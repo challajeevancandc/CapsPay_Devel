@@ -18,9 +18,11 @@ import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.Payment;
+import com.capspay.model.reports.ReportAudit;
 
 public interface GtnCalculationDao {
 
@@ -91,5 +93,15 @@ public interface GtnCalculationDao {
 	void deleteEmployeeCheckPayments(Long invoiceGroupId);
 	
 	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser);
+
+	List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(Integer projectId, Integer reportGroupId);
+
+	List<String> fetchCpjnRowsForInvoiceGroup(Long invoiceGroupId);
+
+	ReportGroupAutomationDetailDto getAutomatedReportByName(String automatedReportName);
+
+	ReportAudit insertReportAuditRow(ReportAudit auditRow);
+
+	Integer getAuditRowIdByName(String fileName, String fileExt);
 	
 }
