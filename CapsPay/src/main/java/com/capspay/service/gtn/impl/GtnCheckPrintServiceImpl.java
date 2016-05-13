@@ -149,7 +149,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					processedJobs.add(job);
 					continue;
 				}
-				if (job.isReprintChecks()) {
+				if (job.isReprintChecks() == 1) {
 					isReprintChecks = true;
 				}
 			}
@@ -224,7 +224,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		logger.info("printCheckJob - Started");
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
 		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
-		if (!job.isReprintChecks()) {
+		if (job.isReprintChecks() != 1) {
 			if (skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y")) {
 				int updated = invoiceDao.updateInvoiceGroupPayDate(job.getInvoiceGroupId(), job.getPayDate(), job.getUserId());
 				if (updated < 1) {
@@ -245,7 +245,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		checkPrintParams.put("peor", job.getEorId() + "");
 		checkPrintParams.put("pUserId", job.getUserId() + "");
 		checkPrintParams.put("pOrderBy", job.getCheckSortOrder());
-		if (job.isReprintChecks()) {
+		if (job.isReprintChecks() == 1) {
 			checkPrintParams.put("pCheckNumber_from", job.getFirstCheckNumber() + "");
 			checkPrintParams.put("pCheckNumber_to", job.getLastCheckNumber() + "");
 		} else {
@@ -325,7 +325,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				}
 				// If isReprintchecks the status needs to be changed back to
 				// Processed
-				else if (job.isReprintChecks()) {
+				else if (job.isReprintChecks() == 1) {
 					try {
 						invoiceGroup.setStatus(InvoiceGroupStatusEnum.Processed.name());
 						invoiceDao.updateInvoiceGroup(invoiceGroup);
@@ -334,7 +334,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					}
 				}
 
-				if (job.isReprintChecks())
+				if (job.isReprintChecks() == 1)
 					printerAudit.setErrorMessage("REPRINT CHECKS : " + (new Date()).toString() + " " + printerAudit.getErrorMessage());
 				printerAudit.setPrinterName(job.getPrinter().getPrinterName());
 				printerAudit.setReportAuditId((int) job.getReportAuditId());
