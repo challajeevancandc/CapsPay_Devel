@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		viewConfig : {
             getRowClass :function(record, rowIndex, rowParams, store) {
                   if (record.get('batchType') == 'Adjustment' || record.get('batchType') == "Reissue-Checks") {
@@ -250,17 +251,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			text : 'Last Name',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'lastName'
+			dataIndex : 'lastName',
+			filterField : true
+			
 		}, {
 			text : 'First Name',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'firstName'
+			dataIndex : 'firstName',
+			filterField : true
 		} , {
 			text : 'SSN',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'ssn'
+			dataIndex : 'ssn',
+			filterField : true
 		}, {
 			text : 'Pay Freq',
 			minWidth : 100,
@@ -274,32 +279,38 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		}, {
 			text : 'Start of Week',
 			minWidth : 100,
-			dataIndex : 'startOfWeek'
+			dataIndex : 'startOfWeek',
+			filterField : true
 		},{
 			text : 'Union',
 			minWidth : 100,
-			dataIndex : 'unions'
+			dataIndex : 'unions',
+			filterField : true
 		}, {
 			text : 'Occ Code',
 			minWidth : 100,
-			dataIndex : 'occupationCode'
+			dataIndex : 'occupationCode',
+			filterField : true
 		}, {
 			text : 'Job Title',
 			minWidth : 150,
-			dataIndex : 'jobTitle'
+			dataIndex : 'jobTitle',
+			filterField : true
 		}, {
 			text : 'Total Gross',
 			minWidth : 150,
 			align : 'right',
 			dataIndex : 'totalGross',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			filterField : true
 		}, {
 			text : 'Estimated Gross',
 			minWidth : 150,
 			align : 'right',
 			dataIndex : 'estimatedGross',
 			reference : 'estimatedGrossColumn',
-			renderer:  Ext.util.Format.numberRenderer('0.00')
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			filterField : true
 		}, {
 			text : 'Timecard Type',
 			minWidth : 120,
@@ -310,7 +321,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 120,
 			flex : 1,
 			reference : 'notesColumn',
-			dataIndex : 'notes'
+			dataIndex : 'notes',
+			filterField : true
 		}, {
 			text : 'Check Memo',
 			minWidth : 100,
