@@ -816,7 +816,7 @@ SELECT idtimecard_header,
 	  union_id,
 	  idproject_location,
 	  Expense_Location,
-	  Occupation_Id
+	  idOccupation
 FROM   #tmp
 WHERE  (is_duplicate_tcg_id = 0 OR rownum>1)
        AND idtimecard_gross IS NULL

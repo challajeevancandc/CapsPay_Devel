@@ -46,4 +46,4 @@ JOIN #tmp_eor_tax tmp ON tmp.idPay_Card_Void = eor_tax.idPay_Card_Void
 
 
 
-ALTER TABLE dbo.Ps_Deduction ADD Pay_Sheet_Void_Id INT
+--ALTER TABLE dbo.Ps_Deduction ADD Pay_Sheet_Void_Id INT
