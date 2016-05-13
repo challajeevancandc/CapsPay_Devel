@@ -81,6 +81,12 @@ public class LoginDaoImpl implements LoginDao {
 		
 	}
 
+	@Override
+	public Integer forgetPassword(UserDto userdto) {
+		Integer result = 0;
+		result = sessionTemplate.update("userSqlMap.resetPassword", userdto);
+		return result;
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
