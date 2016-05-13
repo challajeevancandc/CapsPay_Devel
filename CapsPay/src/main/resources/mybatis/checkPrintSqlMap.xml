@@ -158,7 +158,8 @@
               ); 
 	</insert>
 	
-	<select id="getCheckPrinterListByOfficeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.system.SystemPrinterDto">
+	<select id="getCheckPrinterListByOfficeId" parameterType="java.util.Map" resultType="com.capspay.dto.system.SystemPrinterDto">
+	
 		SELECT printer_id AS printerId,
 		       printer_name AS printerName,
 		       office_id AS officeId,
@@ -171,8 +172,14 @@
 		       updated_on AS updateDateTime
 		FROM   Capspay.Sys_Printer
 		WHERE  is_deleted = 0
-		       AND is_check_printer = 1
-		       AND office_id = #{officeId}
+				<if test="reportPrinter != null">
+				  AND is_report_printer = #{reportPrinter}
+				</if>
+				<if test="checkPrinter != null">
+				  AND is_check_printer = #{checkPrinter}
+				</if>
+		
+		          AND office_id = #{officeId}
 		ORDER  BY
   		  printer_id 
  

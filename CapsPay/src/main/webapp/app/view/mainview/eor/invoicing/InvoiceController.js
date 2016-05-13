@@ -32,19 +32,35 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 					me.lookupReference('btnRecalcFees').disable();
 					me.lookupReference('btnAujustTaxes').disable();
 					me.lookupReference('btnAdjustBilling').disable();
-					me.lookupReference('btnNotes').disable();
+					me.lookupReference('btnNotes').enable();
+					me.lookupReference('holdFromGLBtn').disable();
+				}
+				
+				
+				if(invoiceGroupStatus == 'Processed-cp(H)') {
+					me.lookupReference('holdFromGLBtn').enable();
+				} else {
 					me.lookupReference('holdFromGLBtn').disable();
 				}
 				var officeId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().officeId;
 				var checkPrinterStore = me.getStore('checkPrinterList');
 				checkPrinterStore.getProxy().setExtraParams({
-					'officeId' : officeId
+					'officeId' : officeId,
+					'printerType' : 'checkPrinter'
 				});
 				checkPrinterStore.load();
+				
+				var reportPrinterStore = me.getStore('reportPrinterList');
+				reportPrinterStore.getProxy().setExtraParams({
+					'officeId' : officeId,
+					'printerType' : 'reportPrinter'
+				});
+				reportPrinterStore.load();
 			} else if (count == 0) {
 				me.enableDisablebuttons(null);
 			} else {
 				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
+				
 				if (invoiceGroupStatus == 'Sent to GL') {
 					me.lookupReference('btnUnFinalize').disable();
 					me.lookupReference('btnRecalcFees').disable();
@@ -52,6 +68,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 					me.lookupReference('btnUnFinalize').enable();
 					me.lookupReference('btnRecalcFees').enable();
 				}
+				
+				
 				me.lookupReference('btnRegenerateReports').enable();
 				me.lookupReference('btnAujustTaxes').disable();
 				me.lookupReference('btnAdjustBilling').disable();
@@ -60,7 +78,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 				me.lookupReference('btnPrintReports').enable();
 				me.lookupReference('btnExportReports').enable();
 				me.lookupReference('btnNotes').disable();
-				me.lookupReference('holdFromGLBtn').disable();
+				//me.lookupReference('holdFromGLBtn').disable();
 				me.lookupReference('btnShowErrorWarnings').disable();
 			}
 			
@@ -95,11 +113,22 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 //		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
 		var checkPrinterStore = me.getStore('checkPrinterList');
 		checkPrinterStore.getProxy().setExtraParams({
-			'officeId' : officeId
+			'officeId' : officeId,
+			'printerType' : 'checkPrinter'
 		});
 		checkPrinterStore.load();
 	},
 	
+	populateReportPrinter : function() {
+		var me = this;
+//		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
+		var reportPrinterStore = me.getStore('reportPrinterList');
+		reportPrinterStore.getProxy().setExtraParams({
+			'officeId' : officeId,
+			'printerType' : 'reportPrinter'
+		});
+		reportPrinterStore.load();
+	},
 	populateBankAccount : function() {
 		var me = this;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
@@ -234,6 +263,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		} 
 	},
 	unFinalizeInvoice : function(me) {
+		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 		if (selectedRecord.invoiceGroupId != null) {
 			var paramsObject = {
@@ -254,9 +284,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 					try {
 						var result = Ext.decode(response.responseText);
 						me.onRefreshBtnClick();
-						//preInvoice will Refresh
-						var preInvoiceController = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0].getController();
-						preInvoiceController.onRefreshBtnClick();
+						
 						//timeCard will Refresh
 						var timecardController = Ext.ComponentQuery.query('batch-timecard')[0].getController();
 						timecardController.getTimecardList();
@@ -351,7 +379,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
         var me = this;
         var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
         
-        Helper.showScreen("AdjustBilling", "AdjustBilling", '', 'main-eor-invoice-adjustBilling', me, '');
+        Helper.showScreen("AdjustBilling", "Billing Adjustment", '', 'main-eor-invoice-adjustBilling', me, '');
         var adjustBillingView = Ext.ComponentQuery.query('main-eor-invoice-adjustBilling')[0];
         var adjustBillingViewController = adjustBillingView.getController();
         adjustBillingViewController.lookupReference('eorBillingInvoiceGroup').setValue(selectedRecord.invoiceGroupId);

@@ -361,7 +361,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			text : 'Client',
 			minWidth : 200,
 			flex : 1,
-			hidden : true,
+			hidden : false,
 			dataIndex : 'clientName'
 		}, {
 			text : 'ClientId',
@@ -371,7 +371,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		}, {
 			text : 'Project',
 			minWidth : 200,
-			hidden : true,
+			hidden : false,
 			dataIndex : 'projectName'
 		}, {
 			text : 'ProjectId',

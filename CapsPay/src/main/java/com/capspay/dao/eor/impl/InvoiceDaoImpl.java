@@ -6,7 +6,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -73,34 +72,24 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return invoiceList;
 	}
 
-	public Integer unFinalizeInvoice(Integer invoiceGroupId, Integer userId, Integer procedureReturnCode, Integer isExecutivePay) {
-		/*
-		 * Map<String, Object> parameters = new HashMap<String, Object>();
-		 * parameters.put("invoiceGroupId", invoiceGroupId);
-		 * parameters.put("userId", userId);
-		 * parameters.put("procedureReturnCode", procedureReturnCode);
-		 */
-
+	public Integer unFinalizeInvoice(Integer invoiceGroupId, Integer userId, Integer isExecutivePay) {
+		int result;
+		 Map<String, Object> parameters = new HashMap<String, Object>();
+		 parameters.put("invoiceGroupId", invoiceGroupId);
+		 parameters.put("userId", userId);
+		 parameters.put("procedureReturnCode", null);
+		 
 		if ("1".equals(isExecutivePay)) {
-			Query query = entityManager.createNativeQuery("EXEC capspay.usp_unfinalize_executive_invoice_group :invoiceGroupId, :userId, :procedureReturnCode");
-			query.setParameter("invoiceGroupId", invoiceGroupId);
-			query.setParameter("userId", userId);
-			query.setParameter("procedureReturnCode", procedureReturnCode);
-			query.executeUpdate();
-			return query.getFirstResult();
-			// result =
-			// sessionTemplate.selectOne("invoiceSqlMap.unfinalizeInvoiceGroup",
-			// parameters);
+			 sessionTemplate.selectOne("invoiceSqlMap.unfinalizeExecutiveInvoiceGroup", parameters);
+			 result = Integer.parseInt(parameters.get("procedureReturnCode").toString());
+			 return result;
 		} else {
-			Query query = entityManager.createNativeQuery("EXEC capspay.usp_unfinalize_invoice_group :invoiceGroupId, :userId, :procedureReturnCode");
-			query.setParameter("invoiceGroupId", invoiceGroupId);
-			query.setParameter("userId", userId);
-			query.setParameter("procedureReturnCode", procedureReturnCode);
-			query.executeUpdate();
-			return query.getFirstResult();
-			// result =
-			// sessionTemplate.selectOne("invoiceSqlMap.unfinalizeExecutiveInvoiceGroup",
-			// parameters);
+			 parameters.put("invoiceGroupId", invoiceGroupId);
+			 parameters.put("userId", userId);
+			 parameters.put("procedureReturnCode", null);
+			 sessionTemplate.selectOne("invoiceSqlMap.unfinalizeInvoiceGroup", parameters);
+			 result = Integer.parseInt(parameters.get("procedureReturnCode").toString());
+			 return result;
 		}
 	}
 

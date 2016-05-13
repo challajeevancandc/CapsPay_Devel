@@ -93,11 +93,11 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<SystemPrinterDto> getCheckPrinterList(int officeId) throws Exception {
+	public List<SystemPrinterDto> getCheckPrinterList(int officeId, String printerType) throws Exception {
 		logger.info("SystemPrinterServiceImpl -> getCheckPrinterList");
 		List<SystemPrinterDto> checkPrinterList = null;
 		try {
-			checkPrinterList = systemPrinterDao.getCheckPrinterListByOfficeId(officeId);
+			checkPrinterList = systemPrinterDao.getCheckPrinterListByOfficeId(officeId, printerType);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

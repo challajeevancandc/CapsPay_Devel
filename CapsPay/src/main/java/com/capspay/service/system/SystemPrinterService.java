@@ -10,6 +10,6 @@ public interface SystemPrinterService {
 
 	SystemPrinterDto saveOrUpateSystemPrinters(SystemPrinterDto systemPrinterDto) throws Exception;
 
-	List<SystemPrinterDto> getCheckPrinterList(int officeId) throws Exception;
+	List<SystemPrinterDto> getCheckPrinterList(int officeId, String printerType) throws Exception;
 
 }

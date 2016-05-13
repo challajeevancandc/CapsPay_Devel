@@ -1,7 +1,9 @@
 package com.capspay.dao.system.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -60,11 +62,17 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 	}
 
 	@Override
-	public List<SystemPrinterDto> getCheckPrinterListByOfficeId(int officeId) throws Exception {
+	public List<SystemPrinterDto> getCheckPrinterListByOfficeId(int officeId, String printerType) throws Exception {
 		logger.info("SystemPrinterDaoImpl -> getCheckPrinterList");
 		List<SystemPrinterDto> checkPrinterList = null;
+		Map<String,Integer> params = new HashMap<String,Integer>();
+		if(printerType.equals("reportPrinter"))
+			params.put("reportPrinter",1);
+		else
+			params.put("checkPrinter",1);
+		params.put("officeId",officeId);
 		try {
-			checkPrinterList = this.sessionTemplate.selectList("checkPrintSqlMap.getCheckPrinterListByOfficeId", officeId);
+			checkPrinterList = this.sessionTemplate.selectList("checkPrintSqlMap.getCheckPrinterListByOfficeId", params);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

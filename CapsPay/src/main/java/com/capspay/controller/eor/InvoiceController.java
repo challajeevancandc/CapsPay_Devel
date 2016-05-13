@@ -37,9 +37,9 @@ public class InvoiceController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/invoiceController/unFinalizeInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer unFinalizeInvoice(@RequestParam Integer invoiceGroupId, @RequestParam Integer userId, @RequestParam Integer procedureReturnCode, @RequestParam Integer isExecutivePay) throws Exception {
+	Integer unFinalizeInvoice(@RequestParam Integer invoiceGroupId, @RequestParam Integer userId, @RequestParam Integer isExecutivePay) throws Exception {
 		logger.info("InvoiceController -> unFinalizeInvoice");
-		return invoiceService.unFinalizeInvoice(invoiceGroupId, userId, procedureReturnCode, isExecutivePay);
+		return invoiceService.unFinalizeInvoice(invoiceGroupId, userId, isExecutivePay);
 	}
 	
 	@RequestMapping(value = "/invoiceController/updateInvoiceGroupOnHold", method = RequestMethod.POST, headers = "Accept=application/json")

@@ -14,5 +14,5 @@ public interface SystemPrinterDao {
 
 	Office getOfficeById(final Integer officeId);
 
-	List<SystemPrinterDto> getCheckPrinterListByOfficeId(int officeId) throws Exception;
+	List<SystemPrinterDto> getCheckPrinterListByOfficeId(int officeId, String printerType) throws Exception;
 }

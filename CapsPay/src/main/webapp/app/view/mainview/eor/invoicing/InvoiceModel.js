@@ -121,6 +121,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			}
 		},
 		
+		reportPrinterList : {
+			model : 'CapsPay.model.system.SystemPrinter',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'systemPrinterController/getCheckPrinterList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		checkSortOrderList : {
 			fields : [ {
 				name : 'checkSortOrder'

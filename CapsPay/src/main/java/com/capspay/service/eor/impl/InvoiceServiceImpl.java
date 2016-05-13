@@ -33,11 +33,11 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		}
 	}
 	//UnFinalize button 
-	public Integer unFinalizeInvoice(Integer invoiceGroupId, Integer userId, Integer procedureReturnCode, Integer isExecutivePay) throws Exception {
+	public Integer unFinalizeInvoice(Integer invoiceGroupId, Integer userId, Integer isExecutivePay) throws Exception {
 		logger.info("InvoiceServiceImpl -> unFinalizeInvoice");
 		Integer result = 0;
 		try {
-			result = invoiceDao.unFinalizeInvoice(invoiceGroupId, userId, procedureReturnCode, isExecutivePay);
+			result = invoiceDao.unFinalizeInvoice(invoiceGroupId, userId, isExecutivePay);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
