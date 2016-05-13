@@ -4,8 +4,8 @@
 --       c.length size,
 --       c.xprec prec,
 --       c.xscale scl,
---	  --'Alter table '+t.name+' Alter Column '+c.name+' '
---'Alter table ' + t.NAME
+--	  --'Alter table CapsPay.'+t.name+' Alter Column '+c.name+' '
+--'Alter table CapsPay.' + t.NAME
 --       + ' Alter Column ' + c.NAME + ' '
 --       + tp.NAME + CASE WHEN tp.NAME IN ('varchar', 'char', 'nvarchar') THEN '('+IIF(CONVERT(VARCHAR, c.length)='-1','Max',CONVERT(VARCHAR, c.length))+')' WHEN tp.NAME = 'decimal' THEN '('+CONVERT(VARCHAR, c.xprec)+','+CONVERT(VARCHAR,
 --       c.xscale)+')'
@@ -25,211 +25,211 @@
 
 
 
-ALTER table Hg_Meal_Penalty_Assignment Alter Column Drop_Budget varchar(20) NULL
+ALTER table CapsPay.Hg_Meal_Penalty_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Hg_Union_Contract_Deduction Alter Column Drop_bank_account varchar(30) NULL
+Alter table CapsPay.Hg_Union_Contract_Deduction Alter Column Drop_bank_account varchar(30) NULL
 GO
-Alter table Hg_Union_Contract_Deduction Alter Column Drop_bank_route varchar(30) NULL
+Alter table CapsPay.Hg_Union_Contract_Deduction Alter Column Drop_bank_route varchar(30) NULL
 GO
-Alter table Hg_Union_Contract_Deduction Alter Column Drop_zz_cdedcode char(10) NULL
+Alter table CapsPay.Hg_Union_Contract_Deduction Alter Column Drop_zz_cdedcode char(10) NULL
 GO
-Alter table Hg_Union_Contract_Deduction Alter Column Drop_zz_cdedtype char(1) NULL
+Alter table CapsPay.Hg_Union_Contract_Deduction Alter Column Drop_zz_cdedtype char(1) NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_last_name varchar(45) NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_last_name varchar(45) NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_first_name varchar(45) NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_first_name varchar(45) NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_middle_initial varchar(2) NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_middle_initial varchar(2) NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_SSN varchar(10) NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_SSN varchar(10) NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_is_ssn_verified smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_is_ssn_verified smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_is_cfwt_exempt smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_is_cfwt_exempt smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_ssn_1 smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_ssn_1 smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_ssn_2 smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_ssn_2 smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_ssn_3 smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_ssn_3 smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_ssn_4 smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_ssn_4 smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_ssn_5 smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_ssn_5 smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_ssn_6 smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_ssn_6 smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_ssn_7 smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_ssn_7 smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_ssn_8 smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_ssn_8 smallint NULL
 GO
-Alter table Eo_Eor_Employee Alter Column Drop_ssn_9 smallint NULL
+Alter table CapsPay.Eo_Eor_Employee Alter Column Drop_ssn_9 smallint NULL
 GO
-Alter table Ps_Pay_Sheet Alter Column Drop_status varchar(20) NULL
+Alter table CapsPay.Ps_Pay_Sheet Alter Column Drop_status varchar(20) NULL
 GO
-Alter table Hg_Contract Alter Column Drop_Contract_Type varchar(20) NULL
+Alter table CapsPay.Hg_Contract Alter Column Drop_Contract_Type varchar(20) NULL
 GO
-Alter table Tc_Timecard_Header Alter Column Drop_calc_error varchar(5) NULL
+Alter table CapsPay.Tc_Timecard_Header Alter Column Drop_calc_error varchar(5) NULL
 GO
-Alter table Tc_Timecard_Header Alter Column Drop_contract_name varchar(50) NULL
+Alter table CapsPay.Tc_Timecard_Header Alter Column Drop_contract_name varchar(50) NULL
 GO
-Alter table Tc_Timecard_Header Alter Column Drop_idFringe bigint NULL
+Alter table CapsPay.Tc_Timecard_Header Alter Column Drop_idFringe bigint NULL
 GO
-Alter table Tc_Timecard_Header Alter Column Drop_fringe_name varchar(50) NULL
+Alter table CapsPay.Tc_Timecard_Header Alter Column Drop_fringe_name varchar(50) NULL
 GO
-Alter table Tc_Timecard_Header Alter Column Drop_occ_code varchar(20) NULL
+Alter table CapsPay.Tc_Timecard_Header Alter Column Drop_occ_code varchar(20) NULL
 GO
-Alter table Tc_Timecard_Header Alter Column Drop_occ_description varchar(128) NULL
+Alter table CapsPay.Tc_Timecard_Header Alter Column Drop_occ_description varchar(128) NULL
 GO
-Alter table Su_Work_Status Alter Column Drop_Contract_Type varchar(20) NULL
+Alter table CapsPay.Su_Work_Status Alter Column Drop_Contract_Type varchar(20) NULL
 GO
-Alter table Hg_Min_Call_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Hg_Min_Call_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Su_Work_Zone Alter Column Drop_Contract_Type varchar(20) NULL
+Alter table CapsPay.Su_Work_Zone Alter Column Drop_Contract_Type varchar(20) NULL
 GO
-Alter table Cl_Client_Billing_Contact Alter Column Drop_Client_Name varchar(40) NULL
+Alter table CapsPay.Cl_Client_Billing_Contact Alter Column Drop_Client_Name varchar(40) NULL
 GO
-Alter table Cl_Client_Billing_Contact Alter Column Drop_contact_dear varchar(30) NULL
+Alter table CapsPay.Cl_Client_Billing_Contact Alter Column Drop_contact_dear varchar(30) NULL
 GO
-Alter table Rp_Report_Audit Alter Column Drop_id_file_server varchar(45) NULL
+Alter table CapsPay.Rp_Report_Audit Alter Column Drop_id_file_server varchar(45) NULL
 GO
-Alter table Em_Project_Employee Alter Column Drop_Am_Dept varchar(15) NULL
+Alter table CapsPay.Em_Project_Employee Alter Column Drop_Am_Dept varchar(15) NULL
 GO
-Alter table Ax_Work_Comp_Def Alter Column Drop_Contract_Type varchar(20) NULL
+Alter table CapsPay.Ax_Work_Comp_Def Alter Column Drop_Contract_Type varchar(20) NULL
 GO
-Alter table Hg_Night_Premium_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Hg_Night_Premium_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Cc_Benefit_Group Alter Column Drop_phone2 varchar(20) NULL
+Alter table CapsPay.Cc_Benefit_Group Alter Column Drop_phone2 varchar(20) NULL
 GO
-Alter table Cc_Benefit_Group Alter Column Drop_fax varchar(20) NULL
+Alter table CapsPay.Cc_Benefit_Group Alter Column Drop_fax varchar(20) NULL
 GO
-Alter table Hg_Prod_Fee_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Hg_Prod_Fee_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Aa_Employee_Type Alter Column Drop_is_corp smallint NULL
+Alter table CapsPay.Aa_Employee_Type Alter Column Drop_is_corp smallint NULL
 GO
-Alter table Tc_Fringe Alter Column Drop_episode_val varchar(15) NULL
+Alter table CapsPay.Tc_Fringe Alter Column Drop_episode_val varchar(15) NULL
 GO
-Alter table Pr_Tax_Payment Alter Column Drop_Is_Send_To_Gl smallint NULL
+Alter table CapsPay.Pr_Tax_Payment Alter Column Drop_Is_Send_To_Gl smallint NULL
 GO
-Alter table Hg_Rest_Violation_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Hg_Rest_Violation_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Eo_Eor_Employee_Deduction Alter Column Drop_bank_account varchar(30) NULL
+Alter table CapsPay.Eo_Eor_Employee_Deduction Alter Column Drop_bank_account varchar(30) NULL
 GO
-Alter table Eo_Eor_Employee_Deduction Alter Column Drop_zz_cempno char(10) NULL
+Alter table CapsPay.Eo_Eor_Employee_Deduction Alter Column Drop_zz_cempno char(10) NULL
 GO
-Alter table Eo_Eor_Employee_Deduction Alter Column Drop_zz_cdedcode char(10) NULL
+Alter table CapsPay.Eo_Eor_Employee_Deduction Alter Column Drop_zz_cdedcode char(10) NULL
 GO
-Alter table Eo_Eor_Employee_Deduction Alter Column Drop_zz_cdedtype char(1) NULL
+Alter table CapsPay.Eo_Eor_Employee_Deduction Alter Column Drop_zz_cdedtype char(1) NULL
 GO
-Alter table Tc_Expense Alter Column Drop_Expense_Non_Taxable decimal(13,4) NULL
+Alter table CapsPay.Tc_Expense Alter Column Drop_Expense_Non_Taxable decimal(13,4) NULL
 GO
-Alter table Fr_Fringe_Line_Detail Alter Column Drop_Tk2_Val varchar(15) NULL
+Alter table CapsPay.Fr_Fringe_Line_Detail Alter Column Drop_Tk2_Val varchar(15) NULL
 GO
-Alter table Fr_Fringe_Line_Detail Alter Column Drop_Tk3_Val varchar(15) NULL
+Alter table CapsPay.Fr_Fringe_Line_Detail Alter Column Drop_Tk3_Val varchar(15) NULL
 GO
-Alter table Fr_Fringe_Line_Detail Alter Column Drop_Tk4_Val varchar(15) NULL
+Alter table CapsPay.Fr_Fringe_Line_Detail Alter Column Drop_Tk4_Val varchar(15) NULL
 GO
-Alter table Fr_Fringe_Line_Detail Alter Column Drop_Tk5_Val varchar(15) NULL
+Alter table CapsPay.Fr_Fringe_Line_Detail Alter Column Drop_Tk5_Val varchar(15) NULL
 GO
-Alter table Cc_Cost_Group_Detail Alter Column Drop_zz_ccostgrp varchar(10) NULL
+Alter table CapsPay.Cc_Cost_Group_Detail Alter Column Drop_zz_ccostgrp varchar(10) NULL
 GO
-Alter table Cc_Cost_Group_Detail Alter Column Drop_zz_ccostcode varchar(20) NULL
+Alter table CapsPay.Cc_Cost_Group_Detail Alter Column Drop_zz_ccostcode varchar(20) NULL
 GO
-Alter table Cc_Cost_Group_Detail Alter Column Drop_zz_ccattype varchar(10) NULL
+Alter table CapsPay.Cc_Cost_Group_Detail Alter Column Drop_zz_ccattype varchar(10) NULL
 GO
-Alter table As_Expense_Assignment Alter Column Drop_contract_type varchar(20) NULL
+Alter table CapsPay.As_Expense_Assignment Alter Column Drop_contract_type varchar(20) NULL
 GO
-Alter table As_Expense_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.As_Expense_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Fr_Fringe_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Fr_Fringe_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Tc_Timecard_Day Alter Column Drop_calc_error varchar(5) NULL
+Alter table CapsPay.Tc_Timecard_Day Alter Column Drop_calc_error varchar(5) NULL
 GO
-Alter table Tc_Timecard_Day Alter Column Drop_occ_code varchar(20) NULL
+Alter table CapsPay.Tc_Timecard_Day Alter Column Drop_occ_code varchar(20) NULL
 GO
-Alter table Tc_Timecard_Day Alter Column Drop_occ_description varchar(128) NULL
+Alter table CapsPay.Tc_Timecard_Day Alter Column Drop_occ_description varchar(128) NULL
 GO
-Alter table Pr_Invoice_Sheet Alter Column Drop_status varchar(20) NULL
+Alter table CapsPay.Pr_Invoice_Sheet Alter Column Drop_status varchar(20) NULL
 GO
-Alter table Hg_Change_Of_Day_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Hg_Change_Of_Day_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Eo_Eor_Employee_Garnishment Alter Column Drop_Garnishment_Type varchar(30) NULL
+Alter table CapsPay.Eo_Eor_Employee_Garnishment Alter Column Drop_Garnishment_Type varchar(30) NULL
 GO
-Alter table Hg_Ot_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Hg_Ot_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Pa_Batch_Expense_Costcode_Mapping Alter Column Drop_effective_date date NULL
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping Alter Column Drop_effective_date date NULL
 GO
-Alter table Pa_Batch_Expense_Costcode_Mapping Alter Column Drop_Contract_Type varchar(20) NULL
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping Alter Column Drop_Contract_Type varchar(20) NULL
 GO
-Alter table Pa_Batch_Expense_Costcode_Mapping Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Pa_Batch_Expense_Costcode_Mapping Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Ps_Eor_Tax Alter Column Drop_idpay_sheet bigint NULL
+Alter table CapsPay.Ps_Eor_Tax Alter Column Drop_idpay_sheet bigint NULL
 GO
-Alter table Ps_Eor_Tax Alter Column Drop_ideor_employee_deduction bigint NULL
+Alter table CapsPay.Ps_Eor_Tax Alter Column Drop_ideor_employee_deduction bigint NULL
 GO
-Alter table Cl_Project Alter Column Drop_Contract_Type varchar(25) NULL
+Alter table CapsPay.Cl_Project Alter Column Drop_Contract_Type varchar(25) NULL
 GO
-Alter table Cl_Project Alter Column Drop_Am_Dept varchar(15) NULL
+Alter table CapsPay.Cl_Project Alter Column Drop_Am_Dept varchar(15) NULL
 GO
-Alter table Cl_Project Alter Column Drop_is_zip_reports smallint NULL
+Alter table CapsPay.Cl_Project Alter Column Drop_is_zip_reports smallint NULL
 GO
-Alter table Cl_Project Alter Column Drop_is_calc_flat_percent smallint NULL
+Alter table CapsPay.Cl_Project Alter Column Drop_is_calc_flat_percent smallint NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R1_100X decimal(5,2) NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R1_100X decimal(5,2) NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R2_150X decimal(5,2) NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R2_150X decimal(5,2) NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R3_200X decimal(5,2) NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R3_200X decimal(5,2) NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R4_Mult int NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R4_Mult int NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R4_Hours decimal(5,2) NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R4_Hours decimal(5,2) NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R5_Mult int NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R5_Mult int NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R5_Hours decimal(5,2) NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R5_Hours decimal(5,2) NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R6_Mult int NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R6_Mult int NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R6_Hours decimal(5,2) NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R6_Hours decimal(5,2) NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R7_Mult int NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R7_Mult int NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R7_Hours decimal(5,2) NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R7_Hours decimal(5,2) NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R8_Mult int NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R8_Mult int NULL
 GO
-Alter table Hg_Ot_Rule_Detail Alter Column Drop_R8_Hours decimal(5,2) NULL
+Alter table CapsPay.Hg_Ot_Rule_Detail Alter Column Drop_R8_Hours decimal(5,2) NULL
 GO
-Alter table Hg_Consec_Day_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Hg_Consec_Day_Rule_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Cl_Project_Benefit_Grp Alter Column Drop_Benefit_Project varchar(5) NULL
+Alter table CapsPay.Cl_Project_Benefit_Grp Alter Column Drop_Benefit_Project varchar(5) NULL
 GO
-Alter table Cl_Project_Benefit_Grp Alter Column Drop_Benefit_Sub_Project varchar(5) NULL
+Alter table CapsPay.Cl_Project_Benefit_Grp Alter Column Drop_Benefit_Sub_Project varchar(5) NULL
 GO
-Alter table Cf_Fee_Gl Alter Column Drop_acct_id varchar(30) NULL
+Alter table CapsPay.Cf_Fee_Gl Alter Column Drop_acct_id varchar(30) NULL
 GO
-Alter table Sys_Security_User Alter Column Drop_phone varchar(20) NULL
+Alter table CapsPay.Sys_Security_User Alter Column Drop_phone varchar(20) NULL
 GO
-Alter table Pa_Batch_Other_Pay_Costcode_Mapping Alter Column Drop_Contract_Type varchar(20) NULL
+Alter table CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping Alter Column Drop_Contract_Type varchar(20) NULL
 GO
-Alter table Pa_Batch_Other_Pay_Costcode_Mapping Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.Pa_Batch_Other_Pay_Costcode_Mapping Alter Column Drop_Budget varchar(20) NULL
 GO
-Alter table Cl_Client Alter Column Drop_Client_Type varchar(20) NULL
+Alter table CapsPay.Cl_Client Alter Column Drop_Client_Type varchar(20) NULL
 GO
-Alter table Cl_Client Alter Column Drop_Am_Dept varchar(15) NULL
+Alter table CapsPay.Cl_Client Alter Column Drop_Am_Dept varchar(15) NULL
 GO
-Alter table Cl_Client Alter Column Drop_calc_fringes smallint NULL
+Alter table CapsPay.Cl_Client Alter Column Drop_calc_fringes smallint NULL
 GO
-Alter table Cl_Client Alter Column Drop_is_calc_flat_percent smallint NULL
+Alter table CapsPay.Cl_Client Alter Column Drop_is_calc_flat_percent smallint NULL
 GO
-Alter table Cl_Client Alter Column Drop_wage_base_per_project smallint NULL
+Alter table CapsPay.Cl_Client Alter Column Drop_wage_base_per_project smallint NULL
 GO
-Alter table Hg_Scale_Rate Alter Column Drop_Contract_Type varchar(20) NULL
+Alter table CapsPay.Hg_Scale_Rate Alter Column Drop_Contract_Type varchar(20) NULL
 GO
-Alter table As_Other_Pay_Assignment Alter Column Drop_contract_type varchar(20) NULL
+Alter table CapsPay.As_Other_Pay_Assignment Alter Column Drop_contract_type varchar(20) NULL
 GO
-Alter table As_Other_Pay_Assignment Alter Column Drop_Budget varchar(20) NULL
+Alter table CapsPay.As_Other_Pay_Assignment Alter Column Drop_Budget varchar(20) NULL
 GO
 
 
