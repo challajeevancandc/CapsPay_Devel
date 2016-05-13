@@ -869,7 +869,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			margin : '0 0 0 5px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelMinCall',
+			name:'isTravelMinCall',
 			fieldLabel : ''
 		}, {
 			columnWidth : .06,
@@ -1095,7 +1095,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			margin : '0 0 0 5px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelMinCall',
+			name:'isTravelMinCall',
 			fieldLabel : ''
 		}, {
 			columnWidth : .06,
@@ -1320,7 +1320,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			margin : '0 0 0 5px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelMinCall',
+			name:'isTravelMinCall',
 			fieldLabel : ''
 		}, {
 			columnWidth : .06,
@@ -1546,7 +1546,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			margin : '0 0 0 5px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelMinCall',
+			name:'isTravelMinCall',
 			fieldLabel : ''
 		}, {
 			columnWidth : .06,

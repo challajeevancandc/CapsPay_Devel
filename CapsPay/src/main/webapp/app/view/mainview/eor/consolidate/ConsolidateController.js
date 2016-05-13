@@ -234,8 +234,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						// renderer for batch status
 						var notes = "";
 						var status = "";
-						if (value != null && value != undefined
-								&& Helper.isOpen(value)) {
+						if (value != null && value != undefined && Helper.isOpen(value)) {
 							var note =  record.get('note');
 							if (note != null
 									&& note != undefined

@@ -9,6 +9,7 @@ import com.capspay.dto.rules.OtRuleHeaderDto;
 
 
 public interface OtRuleService {
+	
 	List<OtRuleComboDto> getOtRuleComboList() throws Exception;
 
 	List<OtRuleDto> getOtRuleList() throws Exception;
@@ -18,4 +19,6 @@ public interface OtRuleService {
 	OtRuleHeaderDto getOtHeaderDetailsList(Integer otRuleId, String effectiveDate) throws Exception;
 	
 	OtRuleDto saveOrUpdateOtRule(OtRuleDto otRuleDto) throws Exception;
+	
+//	OtRuleMultiplierDto saveOrUpdateOtRuleMultiplier(OtRuleMultiplierDto otRuleMultiplierDto) throws Exception;
 }

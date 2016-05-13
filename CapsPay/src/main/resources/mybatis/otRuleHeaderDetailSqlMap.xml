@@ -72,5 +72,14 @@
 		ORDER BY ot_mult.rule_sort_index		 	  
 		 	 
 	</select>
+	<select id="getRuleMultiplierIdBySortIndex" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT  DISTINCT
+		        ot_rule_multiplier_id AS otRuleMultiplierId
+		FROM    Capspay.Hg_Ot_Rule_Multiplier
+		WHERE   rule_sort_index = #{ruleSortIndex}
+		        AND Is_Deleted = 0;
+	
+	</select>
+	
 </mapper>
 

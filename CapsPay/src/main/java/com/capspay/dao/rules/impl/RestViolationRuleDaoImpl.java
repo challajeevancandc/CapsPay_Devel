@@ -21,7 +21,6 @@ import com.capspay.model.rules.RestViolationRule;
 import com.capspay.model.rules.RestViolationRuleDetail;
 
 @Repository
-@SuppressWarnings("unchecked")
 public class RestViolationRuleDaoImpl implements RestViolationRuleDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(RestViolationRuleDaoImpl.class);
