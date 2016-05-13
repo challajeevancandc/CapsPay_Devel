@@ -162,6 +162,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		if (newValue) {
 			me.lookupReference('cbInvoiceAllProjects').setValue(true);
 		}
+		me.fetchInvoiceList();
 	},
 	onInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;

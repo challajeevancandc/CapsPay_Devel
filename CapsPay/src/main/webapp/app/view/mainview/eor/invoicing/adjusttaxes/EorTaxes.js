@@ -12,7 +12,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 			'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesModel',
 			'CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm',
-			'CapsPay.view.common.CustomGrid' ],
+			'CapsPay.view.common.CustomGrid',
+			'Ext.grid.plugin.CellEditing'],
 	controller : 'main-eor-invoice-adjusttaxes-eortaxes-viewctrl',
 	viewModel : {
 		type : 'main-eor-invoice-adjusttaxes-eortaxes-viewmodel'
@@ -29,9 +30,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 	},
 	items : [ {
 		region : 'center',
-		xtype : 'customgrid',
-		selModel: 'cellmodel',
-		enableCellEditing : true,
+		xtype : 'grid',
+		selType: 'cellmodel',
+		plugins : [ {
+			ptype : 'cellediting',
+			clicksToEdit : 1,
+			pluginId : 'cellediting',
+			listeners : {
+				beforeedit : 'onGridEditorBeforeEdit'
+			}
+
+		} ],
 		reference : 'eorTaxesListGrid',
 		titleText : 'Taxes',
 		dockedItems : [ {
@@ -134,6 +143,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 				xtype : 'customnumberfield',
 				decimalPrecision : 2,
 				allowBlank : false,
+				name : 'amount',
 				minValue : 0,
 				listeners : {
 					blur : 'changeNetTotal'
