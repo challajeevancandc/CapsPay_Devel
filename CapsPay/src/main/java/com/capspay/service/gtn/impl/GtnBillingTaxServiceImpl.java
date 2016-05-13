@@ -23,6 +23,8 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
+import com.symmetry.ste.STEObjectPool;
+import com.symmetry.ste.STEPayrollCalculator;
 
 @Transactional
 @Service(value = "gtnBillingTaxService")
@@ -38,12 +40,20 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
+	
+	@Autowired
+	STEObjectPool steObjectPool;
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
 		logger.info("processEmployees Started");
+		
+		STEPayrollCalculator ste = null;
+		
 		try {
+			ste = steObjectPool.checkOut();
+			
 			String type = "BILL";
 			int prevPayPeriod = 0;
 			int prevWorkPeriod = 0;
@@ -313,7 +323,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							
 							isAlreadyTaken = true;
 							// START STE Process
-							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(gtnData, false));
+							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData, false));
 							
 							// Calculate non symmetry taxes
 							calculateNonSymmetryTaxes(gtnData);
@@ -327,6 +337,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+		} finally {
+			if (ste != null) {
+				steObjectPool.checkIn(ste);
+			}
 		}
 		logger.info("processEmployees Completed");
 	}

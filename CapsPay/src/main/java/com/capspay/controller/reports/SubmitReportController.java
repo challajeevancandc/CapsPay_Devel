@@ -152,16 +152,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public PreInvoiceAuditDto generateReports(@RequestBody PreInvoiceAuditDto preInvoiceAudit) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
-		/*
-		 * PreInvoiceAuditDto preInvoiceAuditTemp = new PreInvoiceAuditDto();
-		 * preInvoiceAuditTemp.setInvoiceGroupId(200690L);
-		 * preInvoiceAuditTemp.setProjectId("24620");
-		 * preInvoiceAuditTemp.setUserId("7003");
-		 * preInvoiceAuditTemp.setExportDirectory("C:/var/capspay/");
-		 * preInvoiceAuditTemp.setIsCheckReissue(0);
-		 * preInvoiceAuditTemp.setIsCheckReIssue(0);
-		 */
-
 		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
 		return preInvoiceAudit;
 	}

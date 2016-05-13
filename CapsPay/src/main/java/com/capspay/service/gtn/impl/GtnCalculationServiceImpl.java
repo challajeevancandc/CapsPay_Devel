@@ -895,7 +895,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
 		
-		if (reportAudit.getReportAuditId() == null || reportAudit.getReportAuditId() == 0) {
+		/*if (reportAudit.getReportAuditId() == null || reportAudit.getReportAuditId() == 0) {
 			Integer reportAuditId = gtnCalculationDao.getAuditRowIdByName(auditRowDto.getFileName(), auditRowDto.getFileExt());
 		
 			if (reportAuditId != null && reportAuditId != 0) {
@@ -903,7 +903,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			}
 		} else {
 			reportAudit = getEntityById(ReportAudit.class, reportAudit.getReportAuditId());
-		}
+		}*/
 		
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
 		logger.info("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
@@ -912,5 +912,11 @@ import com.symmetry.ste.FederalFilingStatus;
 		return auditRowDto;
 	}
 	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) throws Exception {
+		logger.info("GtnServiceImpl -> updateInvoiceGroupStatus");
+		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupId, status);
+	}
 }
 

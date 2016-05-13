@@ -103,5 +103,7 @@ public interface GtnCalculationDao {
 	ReportAudit insertReportAuditRow(ReportAudit auditRow);
 
 	Integer getAuditRowIdByName(String fileName, String fileExt);
+
+	void updateInvoiceGroupStatus(Long invoiceGroupId, String status);
 	
 }
