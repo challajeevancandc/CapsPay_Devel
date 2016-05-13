@@ -60,7 +60,11 @@ AS
                                           tcg.is_pensionable AS is_fringeable,
                                           tcg.geocode,
                                           ps.pay_sheet_id,
-                                          tcg.pay_type_id
+                                          tcg.pay_type_id,
+                                          tch.batch_id,
+                                          pb.project_id,
+                                          tch.eor_employee_id,
+                                          tch.timecard_header_adjusted_from_id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                          AND tcd.is_deleted = 0
@@ -72,7 +76,7 @@ AS
                                                                     AND inv.is_deleted = 0
                           LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                                          AND ig.is_deleted = 0
-                          INNER JOIN      Capspay.Em_Occupation occ ON occ.Occupation_Id = isnull(tcg.occupation_id, tch.occupation_id)
+                          INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = isnull(tcg.occupation_id, tch.occupation_id)
                                                                        AND occ.is_deleted = 0
                           INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                       AND sched_occ.is_deleted = 0
@@ -111,7 +115,11 @@ AS
                                           tcg.is_pensionable AS is_fringeable,
                                           tcg.geocode,
                                           ps.pay_sheet_id,
-                                          tcg.pay_type_id
+                                          tcg.pay_type_id,
+                                          tch.batch_id,
+                                          pb.project_id,
+                                          tch.eor_employee_id,
+                                          tch.timecard_header_adjusted_from_id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -120,7 +128,7 @@ AS
                                                                     AND inv.is_deleted = 0
                           LEFT JOIN       Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                                          AND ig.is_deleted = 0
-                          INNER JOIN      Capspay.Em_Occupation occ ON occ.Occupation_Id = isnull(tcg.occupation_id, tch.occupation_id)
+                          INNER JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = isnull(tcg.occupation_id, tch.occupation_id)
                                                                        AND occ.is_deleted = 0
                           INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
                                                                                       AND sched_occ.is_deleted = 0
@@ -160,7 +168,11 @@ AS
                                           tce.is_fringeable AS is_fringeable,
                                           loc.geocode,
                                           ps.pay_sheet_id,
-                                          tce.pay_type_id
+                                          tce.pay_type_id,
+                                          tch.batch_id,
+                                          pb.project_id,
+                                          tch.eor_employee_id,
+                                          tch.timecard_header_adjusted_from_id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                                     AND tce.is_deleted = 0
@@ -193,8 +205,8 @@ AS
                            SELECT          tch.timecard_header_id,
                                            NULL AS timecard_gross_id,
                                            NULL AS Timecard_Expense_Id,
-                                           cont.Contract_id,
-                                           un.Union_local_id,
+                                           cont.contract_id,
+                                           un.union_local_id,
                                            proj_loc.project_location_id,
                                            occ.occupation_id,
                                            sched_occ.schedule_occupation_id,
@@ -211,7 +223,11 @@ AS
                                            is_fringeable is_fringeable,
                                            loc.geocode,
                                            ps.pay_sheet_id,
-                                           tco.pay_type_id
+                                           tco.pay_type_id,
+                                           tch.batch_id,
+                                           pb.project_id,
+                                           tch.eor_employee_id,
+                                           tch.timecard_header_adjusted_from_id
                            FROM            Capspay.Tc_Timecard_Header tch
                            INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                                        AND tco.is_deleted = 0
@@ -1489,7 +1505,7 @@ AS
           INNER JOIN      Capspay.Ax_Union_Local ul ON tcg.union_local_id = ul.union_local_id
                                                        AND ul.is_non_union = 0
                                                        AND ul.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON tcg.contract_id = uc.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract uc ON tcg.contract_id = uc.contract_id
                                                           AND ul.union_local_id = uc.union_local_id
                                                           AND uc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Fr_Fringe_Rule_Assignment fra ON tcg.contract_id = fra.contract_id
@@ -1519,11 +1535,19 @@ AS
             ig.invoice_group_id,
             tch.timecard_header_id
           HAVING
-            MAX(COALESCE(fra.fr_fringe_rule_assignment_id, 0)) = 0
+            MAX(COALESCE(fra.fr_fringe_rule_assignment_id, 0)) = 0;
 
           --
           -- Check for no assigned Fringe
-          --
+          WITH Fringe_rate_amt(timecard_header_id, fringe_rate, fringe_amount)
+               AS (SELECT tcg.timecard_header_id,
+                          tcf.fringe_rate,
+                          SUM(tcf.fringe_amount) AS Fringe_Amount
+                   FROM   #tmp_gross_lines tcg
+                   JOIN   Capspay.Tc_Fringe tcf ON tcg.timecard_header_id = tcf.timecard_header_id
+                   GROUP  BY
+                    tcg.timecard_header_id,
+                    tcf.fringe_rate)
           INSERT INTO #tmp_invalid_timecards
                       (invoice_group_id,
                        batch_id,
@@ -1532,36 +1556,18 @@ AS
                        process_type,
                        severity,
                        err_message)
-          SELECT          ig.invoice_group_id,
+          SELECT          @P_Invoice_Group_Id,
                           0,
-                          tch.timecard_header_id,
+                          tcg.timecard_header_id,
                           emp.eor_employee_id,
                           'GTN',
                           'E',
                           ' has missing/zero Fringes'
-          FROM            Capspay.Pr_Invoice_Group ig
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
-                                                     AND ps.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                                    AND inv.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
-                                                          AND ps.eor_employee_id = ivs.eor_employee_id
-                                                          AND ivs.is_deleted = 0
-          INNER JOIN      Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                 AND pb.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
-                                                            AND ps.pay_sheet_id = tch.pay_sheet_id
-                                                            AND tch.is_deleted = 0
-                                                            AND tch.timecard_header_adjusted_from_id IS NULL
-          INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+          FROM            #tmp_gross_lines tcg
+          INNER JOIN      Capspay.Cl_Project proj ON tcg.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
-          INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = proj.client_id
-                                                  AND cl.is_deleted = 0
-          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                  AND tcg.is_fringeable = 1
-          LEFT OUTER JOIN Capspay.Tc_Fringe tf ON tch.timecard_header_id = tf.timecard_header_id
-                                                  AND tf.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+          LEFT OUTER JOIN Fringe_rate_amt tf ON tcg.timecard_header_id = tf.timecard_header_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
                                                          AND @V_Ig_Eor = emp.eor_id
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
@@ -1576,7 +1582,7 @@ AS
           INNER JOIN      Capspay.Ax_Union_Local ul ON tcg.union_local_id = ul.union_local_id
                                                        AND ul.is_non_union = 0
                                                        AND ul.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON tcg.contract_id = uc.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract uc ON tcg.contract_id = uc.contract_id
                                                           AND ul.union_local_id = uc.union_local_id
                                                           AND uc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Fr_Fringe_Rule_Assignment fra ON tcg.contract_id = fra.contract_id
@@ -1605,21 +1611,19 @@ AS
                                                         AND frl.is_deleted = 0
           LEFT OUTER JOIN Capspay.Fr_Fringe_Line_Detail frld ON frl.fr_fringe_line_id = frld.fr_fringe_line_id
                                                                 AND frld.is_deleted = 0
-          WHERE           ig.is_deleted = 0
-                          AND ig.invoice_group_id = @P_Invoice_Group_Id
+          WHERE           tcg.is_fringeable = 1
+                          AND tcg.timecard_header_adjusted_from_id IS NULL
                           AND fra.fr_fringe_rule_assignment_id IS NOT NULL
                           AND frr.fringe_code != 'NON - NO BENEFITS'
                           AND frr.fringe_code != 'NONE'
           GROUP           BY
             emp.eor_employee_id,
-            ig.invoice_group_id,
-            tch.timecard_header_id
+            tcg.timecard_header_id
           HAVING
             SUM(COALESCE(tf.fringe_amount, 0)) = 0
             AND SUM(tcg.pay_amount) > 0
             AND MAX(COALESCE(tf.fringe_rate, 99.99)) > 0.00
 
-          --
           -- Check for Fringes that require a Scale Rate, but none defined
           --
           INSERT INTO #tmp_invalid_timecards
@@ -1630,34 +1634,17 @@ AS
                        process_type,
                        severity,
                        err_message)
-          SELECT          ig.invoice_group_id,
+          SELECT          @P_Invoice_Group_Id,
                           0,
-                          tch.timecard_header_id,
+                          tcg.timecard_header_id,
                           emp.eor_employee_id,
                           'GTN',
                           'E',
                           concat(' has a Fringe(s) that requires a Scale Rate ', MAX(fr.fringe_code), '-', COALESCE(MAX(fl.overhead_type), ''))
-          FROM            Capspay.Pr_Invoice_Group ig
-          INNER JOIN      Capspay.Cl_Client cl ON ig.client_id = cl.client_id
-                                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
-                                                  AND cl.is_deleted = 0
-                                                  AND ig.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
-                                                     AND ps.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                                    AND inv.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                            AND tch.is_deleted = 0
-                                                            AND tch.timecard_header_adjusted_from_id IS NULL
-          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                  AND tcg.is_fringeable = 1
-                                                  AND COALESCE(tcg.benefit_hourly_scale_rate, 0) = 0
-                                                  AND COALESCE(tcg.hourly_scale_rate, 0) = 0
-          INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-                                                 AND pb.is_deleted = 0
-          INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+          FROM            #tmp_gross_lines tcg
+          INNER JOIN      Capspay.Cl_Project proj ON tcg.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tcg.eor_employee_id = emp.eor_employee_id
                                                          AND @V_Ig_Eor = emp.eor_id
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
@@ -1701,8 +1688,10 @@ AS
                                                        AND ft.is_deleted = 0
           INNER JOIN      Capspay.Hg_Scale_Rate sr ON sr.schedule_occupation_id = tcg.schedule_occupation_id
                                                       AND sr.is_deleted = 0
-          WHERE           ig.is_deleted = 0
-                          AND ig.invoice_group_id = @P_Invoice_Group_Id
+          WHERE           tcg.is_fringeable = 1
+                          AND tcg.timecard_header_adjusted_from_id IS NULL
+                          AND COALESCE(tcg.benefit_hourly_scale_rate, 0) = 0
+                          AND COALESCE(tcg.hourly_scale_rate, 0) = 0
                           AND (frd.multiplier_code = 'SCHWG'
                                 OR frd.multiplier_code = 'STSCHWG'
                                 OR frd.multiplier_code = '1XSCHWG'
@@ -1730,12 +1719,9 @@ AS
                                                     dr.effective_date DESC))
           GROUP           BY
             emp.eor_employee_id,
-            ig.invoice_group_id,
-            tch.timecard_header_id
+            tcg.timecard_header_id
 
-          --
           -- Check for Expired Fringe rows
-          --
           INSERT INTO #tmp_invalid_timecards
                       (invoice_group_id,
                        batch_id,
@@ -1744,34 +1730,17 @@ AS
                        process_type,
                        severity,
                        err_message)
-          SELECT          ig.invoice_group_id,
+          SELECT          @P_Invoice_Group_Id,
                           0,
-                          tch.timecard_header_id,
+                          tcg.timecard_header_id,
                           emp.eor_employee_id,
                           'GTN',
                           'E',
                           concat(' has expired Fringe ', MAX(fr.fringe_code), '-', MAX(fl.overhead_type))
-          FROM            Capspay.Pr_Invoice_Group ig
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
-                                                     AND ps.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                                    AND inv.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
-                                                          AND ps.eor_employee_id = ivs.eor_employee_id
-                                                          AND ivs.is_deleted = 0
-          INNER JOIN      Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
-                                                 AND pb.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
-                                                            AND ps.pay_sheet_id = tch.pay_sheet_id
-                                                            AND tch.is_deleted = 0
-                                                            AND tch.timecard_header_adjusted_from_id IS NULL
-          INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+          FROM            #tmp_gross_lines tcg
+          INNER JOIN      Capspay.Cl_Project proj ON tcg.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
-          INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
-                                                  AND cl.is_deleted = 0
-          INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                  AND tcg.is_fringeable = 1
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON tcg.eor_employee_id = emp.eor_employee_id
                                                          AND @V_Ig_Eor = emp.eor_id
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
@@ -1785,7 +1754,7 @@ AS
                                                     AND hc.is_deleted = 0
           INNER JOIN      Capspay.Ax_Union_Local ul ON tcg.union_local_id = ul.union_local_id
                                                        AND ul.is_non_union = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON tcg.contract_id = uc.contract_id
+          INNER JOIN      Capspay.Hg_Union_Contract uc ON tcg.contract_id = uc.contract_id
                                                           AND ul.union_local_id = uc.union_local_id
           INNER JOIN      Capspay.Fr_Fringe_Rule_Assignment fra ON tcg.contract_id = fra.contract_id
                                                                    AND (fra.union_contract_id = uc.union_contract_id
@@ -1816,8 +1785,8 @@ AS
                                                                AND frd.is_deleted = 0
           INNER JOIN      Capspay.Fr_Fringe_Type ft ON fl.fr_fringe_type_id = ft.fr_fringe_type_id
                                                        AND ft.is_deleted = 0
-          WHERE           ig.is_deleted = 0
-                          AND ig.invoice_group_id = @P_Invoice_Group_Id
+          WHERE           tcg.is_fringeable = 1
+                          AND tcg.timecard_header_adjusted_from_id IS NULL
                           AND frd.fr_fringe_line_detail_id = (SELECT TOP(1) uc.fr_fringe_line_detail_id
                                                               FROM   Capspay.Fr_Fringe_Line_Detail uc
                                                               WHERE  uc.fr_fringe_line_id = fl.fr_fringe_line_id
@@ -1835,8 +1804,7 @@ AS
                           AND COALESCE(frd.expiry_date, '2099-12-31') < tcg.work_end_date
           GROUP           BY
             emp.eor_employee_id,
-            ig.invoice_group_id,
-            tch.timecard_header_id
+            tcg.timecard_header_id
 
           --
           -- Check Occupations and Corporations
