@@ -19,35 +19,27 @@ public class InvoiceGroupDto implements Serializable {
 	Integer wcGroupId;
 	Date dueDate;
 	String payDate;
-	Integer payPeriodDaily;
-	Integer payPeriodWeekly;
-	Integer payPeriodBiWeekly;
-	Integer payPeriodSemiMonthly;
-	Integer payPeriodMonthly;
-	Integer payPeriodQuarterly;
-	Integer payPeriodSemiAnnually;
-	Integer payPeriodAnnually;
 	String status;
-	boolean isGtnRan;
-	boolean isError;
-	boolean isFinalized;
-	boolean isCheckReissue;
-	boolean isCheckNumbersAssigned;
-	boolean isChecksPrinted;
-	boolean isDdCreated;
-	boolean isSentToAccounting;
-	boolean isOnHold;
-	boolean isDeleted;
-	Integer updateCount;
+	int isGtnRan;
+	int isError;
+	int isFinalized;
+	int isCheckReissue;
+	int isCheckNumbersAssigned;
+	int isChecksPrinted;
+	int isDdCreated;
+	int isSentToAccounting;
+	int isOnHold;
+	int isDeleted;
+	int updateCount;
 	Date createdOn;
 	Date finalizedDate;
 	Date updatedOn;
-	Integer updatedBy;
+	int updatedBy;
 	Integer bankId;
 	Integer bankDdId;
-	boolean isExecutivePay;
-	boolean isPriorYearW2;
-	boolean isAdjustedPreCloseW2;
+	int isExecutivePay;
+	int isPriorYearW2;
+	int isAdjustedPreCloseW2;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -121,70 +113,6 @@ public class InvoiceGroupDto implements Serializable {
 		this.payDate = payDate;
 	}
 
-	public Integer getPayPeriodDaily() {
-		return payPeriodDaily;
-	}
-
-	public void setPayPeriodDaily(Integer payPeriodDaily) {
-		this.payPeriodDaily = payPeriodDaily;
-	}
-
-	public Integer getPayPeriodWeekly() {
-		return payPeriodWeekly;
-	}
-
-	public void setPayPeriodWeekly(Integer payPeriodWeekly) {
-		this.payPeriodWeekly = payPeriodWeekly;
-	}
-
-	public Integer getPayPeriodBiWeekly() {
-		return payPeriodBiWeekly;
-	}
-
-	public void setPayPeriodBiWeekly(Integer payPeriodBiWeekly) {
-		this.payPeriodBiWeekly = payPeriodBiWeekly;
-	}
-
-	public Integer getPayPeriodSemiMonthly() {
-		return payPeriodSemiMonthly;
-	}
-
-	public void setPayPeriodSemiMonthly(Integer payPeriodSemiMonthly) {
-		this.payPeriodSemiMonthly = payPeriodSemiMonthly;
-	}
-
-	public Integer getPayPeriodMonthly() {
-		return payPeriodMonthly;
-	}
-
-	public void setPayPeriodMonthly(Integer payPeriodMonthly) {
-		this.payPeriodMonthly = payPeriodMonthly;
-	}
-
-	public Integer getPayPeriodQuarterly() {
-		return payPeriodQuarterly;
-	}
-
-	public void setPayPeriodQuarterly(Integer payPeriodQuarterly) {
-		this.payPeriodQuarterly = payPeriodQuarterly;
-	}
-
-	public Integer getPayPeriodSemiAnnually() {
-		return payPeriodSemiAnnually;
-	}
-
-	public void setPayPeriodSemiAnnually(Integer payPeriodSemiAnnually) {
-		this.payPeriodSemiAnnually = payPeriodSemiAnnually;
-	}
-
-	public Integer getPayPeriodAnnually() {
-		return payPeriodAnnually;
-	}
-
-	public void setPayPeriodAnnually(Integer payPeriodAnnually) {
-		this.payPeriodAnnually = payPeriodAnnually;
-	}
-
 	public String getStatus() {
 		return status;
 	}
@@ -193,91 +121,91 @@ public class InvoiceGroupDto implements Serializable {
 		this.status = status;
 	}
 
-	public boolean isGtnRan() {
+	public int getIsGtnRan() {
 		return isGtnRan;
 	}
 
-	public void setGtnRan(boolean isGtnRan) {
+	public void setIsGtnRan(int isGtnRan) {
 		this.isGtnRan = isGtnRan;
 	}
 
-	public boolean isError() {
+	public int getIsError() {
 		return isError;
 	}
 
-	public void setError(boolean isError) {
+	public void setIsError(int isError) {
 		this.isError = isError;
 	}
 
-	public boolean isFinalized() {
+	public int getIsFinalized() {
 		return isFinalized;
 	}
 
-	public void setFinalized(boolean isFinalized) {
+	public void setIsFinalized(int isFinalized) {
 		this.isFinalized = isFinalized;
 	}
 
-	public boolean isCheckReissue() {
+	public int getIsCheckReissue() {
 		return isCheckReissue;
 	}
 
-	public void setCheckReissue(boolean isCheckReissue) {
+	public void setIsCheckReissue(int isCheckReissue) {
 		this.isCheckReissue = isCheckReissue;
 	}
 
-	public boolean isCheckNumbersAssigned() {
+	public int getIsCheckNumbersAssigned() {
 		return isCheckNumbersAssigned;
 	}
 
-	public void setCheckNumbersAssigned(boolean isCheckNumbersAssigned) {
+	public void setIsCheckNumbersAssigned(int isCheckNumbersAssigned) {
 		this.isCheckNumbersAssigned = isCheckNumbersAssigned;
 	}
 
-	public boolean isChecksPrinted() {
+	public int getIsChecksPrinted() {
 		return isChecksPrinted;
 	}
 
-	public void setChecksPrinted(boolean isChecksPrinted) {
+	public void setIsChecksPrinted(int isChecksPrinted) {
 		this.isChecksPrinted = isChecksPrinted;
 	}
 
-	public boolean isDdCreated() {
+	public int getIsDdCreated() {
 		return isDdCreated;
 	}
 
-	public void setDdCreated(boolean isDdCreated) {
+	public void setIsDdCreated(int isDdCreated) {
 		this.isDdCreated = isDdCreated;
 	}
 
-	public boolean isSentToAccounting() {
+	public int getIsSentToAccounting() {
 		return isSentToAccounting;
 	}
 
-	public void setSentToAccounting(boolean isSentToAccounting) {
+	public void setIsSentToAccounting(int isSentToAccounting) {
 		this.isSentToAccounting = isSentToAccounting;
 	}
 
-	public boolean isOnHold() {
+	public int getIsOnHold() {
 		return isOnHold;
 	}
 
-	public void setOnHold(boolean isOnHold) {
+	public void setIsOnHold(int isOnHold) {
 		this.isOnHold = isOnHold;
 	}
 
-	public boolean isDeleted() {
+	public int getIsDeleted() {
 		return isDeleted;
 	}
 
-	public void setDeleted(boolean isDeleted) {
+	public void setIsDeleted(int isDeleted) {
 		this.isDeleted = isDeleted;
 	}
 
-	public Integer getUpdateCount() {
+	public int getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(Integer updateCount) {
+	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
 	}
 
@@ -305,11 +233,11 @@ public class InvoiceGroupDto implements Serializable {
 		this.updatedOn = updatedOn;
 	}
 
-	public Integer getUpdatedBy() {
+	public int getUpdatedBy() {
 		return updatedBy;
 	}
 
-	public void setUpdatedBy(Integer updatedBy) {
+	public void setUpdatedBy(int updatedBy) {
 		this.updatedBy = updatedBy;
 	}
 
@@ -329,27 +257,27 @@ public class InvoiceGroupDto implements Serializable {
 		this.bankDdId = bankDdId;
 	}
 
-	public boolean isExecutivePay() {
+	public int getIsExecutivePay() {
 		return isExecutivePay;
 	}
 
-	public void setExecutivePay(boolean isExecutivePay) {
+	public void setIsExecutivePay(int isExecutivePay) {
 		this.isExecutivePay = isExecutivePay;
 	}
 
-	public boolean isPriorYearW2() {
+	public int getIsPriorYearW2() {
 		return isPriorYearW2;
 	}
 
-	public void setPriorYearW2(boolean isPriorYearW2) {
+	public void setIsPriorYearW2(int isPriorYearW2) {
 		this.isPriorYearW2 = isPriorYearW2;
 	}
 
-	public boolean isAdjustedPreCloseW2() {
+	public int getIsAdjustedPreCloseW2() {
 		return isAdjustedPreCloseW2;
 	}
 
-	public void setAdjustedPreCloseW2(boolean isAdjustedPreCloseW2) {
+	public void setIsAdjustedPreCloseW2(int isAdjustedPreCloseW2) {
 		this.isAdjustedPreCloseW2 = isAdjustedPreCloseW2;
 	}
 }

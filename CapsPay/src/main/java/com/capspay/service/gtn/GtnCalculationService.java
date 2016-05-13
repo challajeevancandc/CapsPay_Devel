@@ -85,5 +85,7 @@ public interface GtnCalculationService {
 	ReportGroupAutomationDetailDto getAutomatedReportByName(String automatedReportName);
 
 	ReportAuditDto saveReportAuditRow(ReportAuditDto auditRowDto) throws IllegalAccessException, InvocationTargetException, Exception;
+
+	void updateInvoiceGroupStatus(Long invoiceGroupId, String status) throws Exception;
 	
 }

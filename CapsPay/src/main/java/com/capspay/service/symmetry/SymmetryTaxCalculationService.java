@@ -5,7 +5,8 @@ import java.util.List;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.symmetry.ste.STEException;
+import com.symmetry.ste.STEPayrollCalculator;
 
 public interface SymmetryTaxCalculationService {
-	List<GtnCalculatedTaxData> calculateTaxes(GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException;
+	List<GtnCalculatedTaxData> calculateTaxes(STEPayrollCalculator ste, GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException;
 }

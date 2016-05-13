@@ -285,4 +285,10 @@
         ORDER      BY
           cpjn.prod_job_num; 
 	 </select>
+	 
+	 <update id="updateInvoiceGroupStatus" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Status = #{status}
+		WHERE Invoice_Group_Id = #{invoiceGroupId}
+	 </update>
 </mapper>

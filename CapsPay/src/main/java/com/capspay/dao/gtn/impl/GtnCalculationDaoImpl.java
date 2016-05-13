@@ -388,7 +388,18 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return auditRow;
 	}
 	
+	@Override
+	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) {
+		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("status", status);
+		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupStatus", params);
+	}
+
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	
+	
 }

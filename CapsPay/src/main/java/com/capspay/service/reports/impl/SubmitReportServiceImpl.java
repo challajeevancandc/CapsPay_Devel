@@ -42,7 +42,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
-import com.capspay.dao.projects.ReportGroupDetailProjectDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
@@ -105,9 +104,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
-
-	@Autowired
-	ReportGroupDetailProjectDao reportGroupDetailProjectDao;
 
 	@Override
 	public List<ReportComboDto> getSubmitReportComboList() throws Exception {
@@ -1073,6 +1069,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		Integer eorId = preInvoiceAudit.getEorId();
+		
+		// update invoice group status if it is generate report from the application
+		
+		if (!isAutomated) {
+			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, "Running");
+		}
+	
 		eorId = eorId != null && eorId != 0 ? eorId : invoiceGroup.getEorId();
 		String invoiceGroupStatus = invoiceGroup.getStatus();
 		invoiceGroupStatus = isAutomated ? InvoiceGroupStatusEnum.Processed.name() : invoiceGroupStatus;
@@ -1092,7 +1095,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
 			if (projectId != null) {
 				// Fetch report group
-				if (preInvoiceAudit.getReportGroupId() == null) {
+				if (preInvoiceAudit.getReportGroupId() == null || preInvoiceAudit.getReportGroupId() == 0) {
 					reportGroupId = gtnCalculationService.getReportGroupByProjectId(projectId);
 				} else {
 					reportGroupId = preInvoiceAudit.getReportGroupId();
@@ -1450,17 +1453,24 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							reportEvents.peekFirst().setEndTime();
 						}
 
+						
 						// Fillin the params
+						collatedAuditRow.setReportAuditId(null);
 						collatedAuditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
 						collatedAuditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 						collatedAuditRow.setRemoveDatetime(null);
-						submitReportDao.setInvoiceStatus(invoiceGroupId, "RUNNING");
+						// gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, "RUNNING");
 						
 						logger.info("invoiceGroupId : " + invoiceGroupId);
 						collatedAuditRow = gtnCalculationService.saveReportAuditRow(collatedAuditRow);
 						
-						submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
+						//submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
+						
+						if (!isAutomated) {
+							gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, "Processed");
+						}
+					
 
 						if (logger.isDebugEnabled()) {
 							logger.debug("******************* BWReportAutomatedService.buildReportGroupProject EVENTS");
@@ -1584,9 +1594,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			// Log the new PDF file
 			auditRowDto.setFileExt("pdf");
 			auditRowDto.setUserViewable(userViewable);
-			Integer reportAuditId = null;
-			auditRowDto.setReportAuditId(reportAuditId);
-			auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
+			auditRowDto.setReportAuditId(null);
+			// auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 
 			ReportEvent startPdf = new ReportEvent("'" + reportName + "' Build JasperPDF Start");
 			jasperEvents.add(startPdf);
@@ -1669,7 +1678,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return null;
 	}
 
-	public Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId){
+	public Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId) {
 		logger.info("SubmitReportServiceImpl -> getSubmitReportParams");
 		String reportName =  ReportCollatedNameType.EDIT.name()+"_"+invoiceGroupId;
 		String fuzzyName = "%"+reportName;

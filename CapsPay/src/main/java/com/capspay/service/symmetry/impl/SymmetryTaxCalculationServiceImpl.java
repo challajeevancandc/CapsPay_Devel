@@ -55,10 +55,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	STEObjectPool steObjectPool;
 	
 	@Override
-	public List<GtnCalculatedTaxData> calculateTaxes(GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
-		
-		
-		STEPayrollCalculator ste = steObjectPool.checkOut();
+	public List<GtnCalculatedTaxData> calculateTaxes(STEPayrollCalculator ste, GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 		
@@ -294,7 +291,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		} catch (Exception e) {
 			throw e;
 		} finally {
-			steObjectPool.checkIn(ste);
+			// steObjectPool.checkIn(ste);
 		}
 		return calculatedTaxes;
 	}
