@@ -70,8 +70,8 @@ AS
                                                                 AND tcg.is_deleted = 0
                     WHERE      tch.is_deleted = 0
                                AND isnull(tcg.work_start_date, tcd.g_date) BETWEEN @P_Work_Date_From AND @P_Work_Date_To
-				UNION ALL
-				SELECT     tch.pay_sheet_id,
+                    UNION ALL
+                    SELECT     tch.pay_sheet_id,
                                tch.timecard_header_id,
                                isnull(tcg.union_local_id, tch.union_local_id) AS union_local_id,
                                tcg.work_start_date AS Work_Start_Date,
@@ -79,7 +79,8 @@ AS
                     FROM       Capspay.Tc_Timecard_Header tch
                     INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
-                    WHERE      tch.is_deleted = 0 AND tcg.Timecard_Day_Id IS null
+                    WHERE      tch.is_deleted = 0
+                               AND tcg.timecard_day_id IS NULL
                                AND tcg.work_start_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To
                     UNION ALL
                     SELECT     tch.pay_sheet_id,
@@ -193,8 +194,8 @@ AS
                                                                 AND tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     WHERE      tch.is_deleted = 0
-				UNION ALL
-				SELECT     tch.pay_sheet_id,
+                    UNION ALL
+                    SELECT     tch.pay_sheet_id,
                                tch.timecard_header_id,
                                isnull(tcg.union_local_id, tch.union_local_id) AS union_local_id,
                                tcg.work_start_date AS Work_Start_Date,
@@ -203,7 +204,8 @@ AS
                     INNER JOIN #tmp_keys tk ON tk.pay_sheet_id = tch.pay_sheet_id
                     INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
-                    WHERE      tch.is_deleted = 0 AND tcg.Timecard_Day_Id IS NULL
+                    WHERE      tch.is_deleted = 0
+                               AND tcg.timecard_day_id IS NULL
                     UNION ALL
                     SELECT     tch.pay_sheet_id,
                                tch.timecard_header_id,
@@ -226,64 +228,89 @@ AS
                     INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                            AND tco.is_deleted = 0
                     WHERE      tch.is_deleted = 0) AS a
-        END
+        END;
 
+      WITH Ps_check_amount(pay_sheet_id, check_amount)
+           AS (SELECT payment.pay_sheet_id,
+                      SUM(isnull(payment.amount, 0))
+               FROM   Capspay.Ps_Payment payment
+               JOIN   #tmp_keys tk ON tk.pay_sheet_id = payment.pay_sheet_id
+               WHERE  payment.pay_sheet_id = tk.Pay_sheet_id
+                      AND payment.is_deleted = 0
+               GROUP  BY
+                payment.pay_sheet_id),
+           Ps_dd_amount(pay_sheet_id, dd_amount)
+           AS (SELECT payment.pay_sheet_id,
+                      SUM(isnull(payment.amount, 0))
+               FROM   Capspay.Ps_Payment payment
+               JOIN   #tmp_keys tk ON tk.pay_sheet_id = payment.pay_sheet_id
+               WHERE  payment.pay_sheet_id = tk.Pay_sheet_id
+                      AND payment.payment_type = 'DD'
+                      AND payment.is_deleted = 0
+               GROUP  BY
+                payment.pay_sheet_id),
+           Ps_min_max_work_dates(pay_sheet_id, min_work_date, max_work_date)
+           AS (SELECT tk.pay_sheet_id,
+                      MIN(tcg.work_start_date) AS min_work_date,
+                      MAX(tcg.work_end_date) AS max_work_date
+               FROM   #tmp_gross_lines tcg
+               JOIN   #tmp_keys tk ON tk.pay_sheet_id = tcg.pay_sheet_id
+               GROUP  BY
+                tk.pay_sheet_id)
       --  final resultset
-      SELECT          ps.pay_sheet_id,
+      SELECT        DISTINCT  ps.pay_sheet_id,
                       ofc.process_center_name,
                       ofc.addr_line_1,
                       ofc.addr_line_2,
                       ofc.addr_city,
                       ofc.addr_state,
                       ofc.addr_zip,
-                      CASE
-                        WHEN (isnull(MAX(ofc.addr_country), 'US') = 'US') THEN
-                          ''
-                        ELSE
-                          MAX(ofc.addr_country)
-                      END AS country,
-                      ofc.phone,
-                      cl.am_customer_num,
-                      cl.client_id,
-                      cl.client_name,
-                      cl_type.client_type,
-                      proj.proj_name,
-                      proj.job_number,
-                      proj_emp.project_id,
-                      proj_emp.project_employee_id,
-                      emp.eor_employee_id,
-                      emp_m.ssn,
-                      'xxx-xx-' + SUBSTRING(emp_m.ssn, 6, 4) AS SSN_masked,
-                      concat((isnull(concat(MAX(emp_m.last_name), ', '), '')), isnull(MAX(emp_m.first_name), ''), (isnull(concat(' ', MAX(emp_m.middle_initial)), ''))) AS EmployeeName,
-                      concat(isnull(CONVERT(VARCHAR, MAX(eor_emp_addr.addr_line_1)), ''), (CASE
-                                                                                             WHEN (isnull(CONVERT(VARCHAR, MAX(eor_emp_addr.addr_line_2)), '') = '') THEN
-                                                                                               ', '
-                                                                                             ELSE
-                                                                                               ' ' + MAX(eor_emp_addr.addr_line_2) + ', '
-                                                                                           END), isnull(MAX(eor_emp_addr.city), ''), ', ', isnull(MAX(eor_emp_addr.state), ''), ' ',
-                      isnull(MAX(
-                      eor_emp_addr.zip), ''), ' ',
-                      (
-                      CASE
-                      WHEN (isnull(MAX(eor_emp_addr.country), 'US') = 'US') THEN
-                        ''
-                      ELSE
-                        MAX(eor_emp_addr.country)
-                      END)) AS emp_address,
-                      loan_out.corp_name,
-                      loan_out.fed_id,
-                      concat(isnull(CONVERT(VARCHAR, MAX(loan_out.addr_line_1)), ''), (CASE
-                                                                                         WHEN (isnull(MAX(loan_out.addr_line_2), '') = '') THEN
-                                                                                           ', '
-                                                                                         ELSE
-                                                                                           concat(' ', MAX(loan_out.addr_line_2), ', ')
-                                                                                       END), isnull(MAX(loan_out.city), ''), ', ', isnull(MAX(loan_out.state), ''), ' ', isnull(MAX(loan_out.zip), ''),
-                      ' ', (
-                      CASE
-                      WHEN (isnull(MAX(loan_out.country), 'US') = 'US') THEN
-                        ''
-                      ELSE
-                        MAX(loan_out.country)
+                         CASE
+                           WHEN (isnull(ofc.addr_country, 'US') = 'US') THEN
+                             ''
+                           ELSE
+                             ofc.addr_country
+                         END AS country,
+                         ofc.phone,
+                         cl.am_customer_num,
+                         cl.client_id,
+                         cl.client_name,
+                         cl_type.client_type,
+                         proj.proj_name,
+                         proj.job_number,
+                         proj_emp.project_id,
+                         proj_emp.project_employee_id,
+                         emp.eor_employee_id,
+                         emp_m.ssn,
+                         'xxx-xx-' + SUBSTRING(emp_m.ssn, 6, 4) AS SSN_masked,
+                         concat((isnull(concat(emp_m.last_name, ', '), '')), isnull(emp_m.first_name, ''), (isnull(concat(' ', emp_m.middle_initial), ''))) AS EmployeeName,
+                         concat(isnull(CONVERT(VARCHAR, eor_emp_addr.addr_line_1), ''), (CASE
+                                                                                           WHEN (isnull(CONVERT(VARCHAR, eor_emp_addr.addr_line_2), '') = '') THEN
+                                                                                             ', '
+                                                                                           ELSE
+                                                                                             ' ' + eor_emp_addr.addr_line_2 + ', '
+                                                                                         END), isnull(eor_emp_addr.city, ''), ', ', isnull(eor_emp_addr.state, ''), ' ', isnull(eor_emp_addr.zip, ''), ' ',
+                         (
+                         CASE
+                         WHEN (isnull(eor_emp_addr.country, 'US') = 'US') THEN
+                           ''
+                         ELSE
+                           eor_emp_addr.country
+                         END)
+                         ) AS emp_address,
+                         loan_out.corp_name,
+                         loan_out.fed_id,
+                         concat(isnull(CONVERT(VARCHAR, loan_out.addr_line_1), ''), (CASE
+                                                                                       WHEN (isnull(loan_out.addr_line_2, '') = '') THEN
+                                                                                         ', '
+                                                                                       ELSE
+                                                                                         concat(' ', loan_out.addr_line_2, ', ')
+                                                                                     END), isnull(loan_out.city, ''), ', ', isnull(loan_out.state, ''), ' ', isnull(loan_out.zip, ''), ' ', (CASE
+                                                                                                                                                                                               WHEN (
+                         isnull(loan_out.country, 'US') = 'US') THEN
+                                                                                                                                                                                                 ''
+                                                                                                                                                                                               ELSE
+                      loan_out.country
                       END)) AS
                       corp_address,
                       CASE
@@ -304,22 +331,15 @@ AS
                       tch.pay_freq,
                       NULL AS unionLocal,
                       NULL AS work_state,
-                      MIN(tcg.work_start_date) AS min_work_date,
-                      MAX(tcg.work_end_date) AS max_work_date,
-                      CapsPay.fn_days_worked(MAX(tcg.timecard_header_id)) AS work_days,
+                      work_dates.min_work_date AS min_work_date,
+                      work_dates.max_work_date AS max_work_date,
+                      Capspay.fn_days_worked(tcg.timecard_header_id) AS work_days,
                       isnull((SELECT NULL
                               FROM   Capspay.Ps_Payment payment
                               WHERE  payment.pay_sheet_id = ps.pay_sheet_id
                                      AND payment.is_deleted = 0), 0) AS check_number,
-                      (SELECT SUM(isnull(payment.amount, 0))
-                       FROM   Capspay.Ps_Payment payment
-                       WHERE  payment.pay_sheet_id = ps.pay_sheet_id
-                              AND payment.is_deleted = 0) AS check_amount,
-                      (SELECT SUM(isnull(payment.amount, 0))
-                       FROM   Capspay.Ps_Payment payment
-                       WHERE  payment.pay_sheet_id = ps.pay_sheet_id
-                              AND payment.payment_type = 'DD'
-                              AND payment.is_deleted = 0) AS direct_deposit_amount,
+                      chk_amt.check_amount AS check_amount,
+                      dd_amt.dd_amount AS direct_deposit_amount,
                       CASE
                         WHEN isnull(@P_Aggregate_By, 'Invoice') = 'Invoice' THEN
                           CAST(ig.invoice_group_id AS CHAR)
@@ -328,7 +348,7 @@ AS
                         WHEN @P_Aggregate_By = 'Employee' THEN
                           emp_m.ssn
                         ELSE
-                          MAX(inv.invoice_num)
+                          inv.invoice_num
                       END AS aggregate_by,
                       CASE
                         WHEN isnull(@P_Aggregate_By, 'Invoice') = 'Invoice' THEN
@@ -336,13 +356,13 @@ AS
                         WHEN @P_Aggregate_By = 'Job' THEN
                           proj.job_number
                         WHEN @P_Aggregate_By = 'Employee' THEN
-                          (isnull(CONVERT(VARCHAR, MAX(emp_m.last_name) + ', '), '')) + isnull(CONVERT(VARCHAR, MAX(emp_m.first_name)), '') + isnull(emp_m.ssn, CAST(emp.eor_employee_id AS CHAR))
+                          (isnull(CONVERT(VARCHAR, emp_m.last_name + ', '), '')) + isnull(CONVERT(VARCHAR, emp_m.first_name), '') + isnull(emp_m.ssn, CAST(emp.eor_employee_id AS CHAR))
                         ELSE
                           'a1'
                       END AS order_by_1,
                       CASE
                         WHEN isnull(@P_Aggregate_By, 'Invoice') = 'Invoice' THEN
-                          (isnull(CONVERT(VARCHAR, MAX(emp_m.last_name) + ', '), '')) + isnull(CONVERT(VARCHAR, MAX(emp_m.first_name)), '') + isnull(emp_m.ssn, CAST(emp.eor_employee_id AS CHAR))
+                          (isnull(CONVERT(VARCHAR, emp_m.last_name + ', '), '')) + isnull(CONVERT(VARCHAR, emp_m.first_name), '') + isnull(emp_m.ssn, CAST(emp.eor_employee_id AS CHAR))
                         WHEN @P_Aggregate_By = 'Job' THEN
                           CAST(ig.invoice_group_id AS CHAR)
                         WHEN @P_Aggregate_By = 'Employee' THEN
@@ -351,9 +371,9 @@ AS
                           'a1'
                       END AS order_by_2,
                       eor.logo_path,
-                      isnull(CONVERT(VARCHAR, MAX([user].first_name)), '')
+                      isnull(CONVERT(VARCHAR, [user].first_name), '')
                       + ' '
-                      + isnull(CONVERT(VARCHAR, MAX([user].last_name)), '') AS UserName
+                      + isnull(CONVERT(VARCHAR, [user].last_name), '') AS UserName
       FROM            #tmp_keys
       INNER JOIN      Capspay.Ps_Pay_Sheet ps ON #tmp_Keys.pay_sheet_id = ps.pay_sheet_id
                                                  AND ps.is_deleted = 0
@@ -396,35 +416,10 @@ AS
       LEFT JOIN       Capspay.Sys_Security_User [user] ON [user].security_user_id = @P_User_Id
       LEFT OUTER JOIN Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
                                                         AND cl_type.is_deleted = 0
-      GROUP           BY
-        ps.pay_sheet_id,
-        ofc.process_center_name,
-        ofc.addr_line_1,
-        ofc.addr_line_2,
-        ofc.addr_city,
-        ofc.addr_state,
-        ofc.addr_zip,
-        ofc.phone,
-        cl.am_customer_num,
-        cl.client_id,
-        cl.client_name,
-        cl_type.client_type,
-        proj.proj_name,
-        proj.job_number,
-        proj_emp.project_id,
-        proj_emp.project_employee_id,
-        emp.eor_employee_id,
-        emp_m.ssn,
-        loan_out.corp_name,
-        loan_out.fed_id,
-        emp_type.description,
-        w4_fed.res_state,
-        w4lu.description,
-        w4_fed.num_allowances,
-        ps.pay_date,
-        ig.invoice_group_id,
-        tch.pay_freq,
-        eor.logo_path
+      LEFT JOIN       Ps_check_amount chk_amt ON chk_amt.pay_sheet_id = #tmp_Keys.pay_sheet_id
+      LEFT JOIN       Ps_dd_amount dd_amt ON dd_amt.pay_sheet_id = #tmp_Keys.pay_sheet_id
+      LEFT JOIN       Ps_min_max_work_dates work_dates ON work_dates.pay_sheet_id = #tmp_Keys.pay_sheet_id
+
 
       -- Drop Temp tables
       IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
