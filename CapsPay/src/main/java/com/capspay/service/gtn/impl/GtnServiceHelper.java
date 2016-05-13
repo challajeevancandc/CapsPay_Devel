@@ -1235,11 +1235,17 @@ public class GtnServiceHelper {
 		
 		BigDecimal mtd = BigDecimal.ZERO;
 		
-		for (int i = 0; i < gtnData.getMtdStateTaxGross().size(); i++) {
-			if (gtnData.getMtdStateTaxGross().get(i).getTaxCode().contains(locTaxCode)) {
-				return gtnData.getMtdStateTaxGross().get(i).getCalculatedOn(); 
+		Map<String, GtnGrossYtdData> mtdStateTaxes = gtnData.getMtdStateTaxGross();
+		for (Map.Entry<String, GtnGrossYtdData> mtdStateTax : mtdStateTaxes.entrySet()) {
+			if (mtdStateTax.getKey().equals(locTaxCode)) {
+				return mtdStateTax.getValue().getCalculatedOn();
 			}
 		}
+		/*for (int i = 0; i < gtnData.getMtdStateTaxGross().size(); i++) {
+			if (gtnData.getMtdStateTaxGross().containsKey(locTaxCode)) {
+				return gtnData.getMtdStateTaxGross().get(i).getCalculatedOn(); 
+			}
+		}*/
 		return mtd;
 	}
 	
@@ -1247,11 +1253,17 @@ public class GtnServiceHelper {
 		
 		BigDecimal qtd = BigDecimal.ZERO;
 		
-		for (int i = 0; i < gtnData.getQtdStateTaxGross().size(); i++) {
-			if (gtnData.getQtdStateTaxGross().get(i).getTaxCode().contains(locTaxCode)) {
-				return gtnData.getQtdStateTaxGross().get(i).getCalculatedOn(); 
+		Map<String, GtnGrossYtdData> qtdStateTaxes = gtnData.getQtdStateTaxGross();
+		for (Map.Entry<String, GtnGrossYtdData> qtdStateTax : qtdStateTaxes.entrySet()) {
+			if (qtdStateTax.getKey().equals(locTaxCode)) {
+				return qtdStateTax.getValue().getCalculatedOn();
 			}
 		}
+		/*for (int i = 0; i < gtnData.getQtdStateTaxGross().size(); i++) {
+			if (gtnData.getQtdStateTaxGross().containsKey(locTaxCode)) {
+				return gtnData.getQtdStateTaxGross().get(locTaxCode).getCalculatedOn();
+			}
+		}*/
 		return qtd;
 	}
 
@@ -1283,13 +1295,20 @@ public class GtnServiceHelper {
 				}
 			}
 		} else {
-			for (int i = 0; i < gtnData.getYtdStateTaxGross().size(); i++) {
+			Map<String, GtnGrossYtdData> ytdStateTaxes = gtnData.getYtdStateTaxGross();
+			for (Map.Entry<String, GtnGrossYtdData> ytdStateTax : ytdStateTaxes.entrySet()) {
+				if (ytdStateTax.getValue().getTaxCode().equals(taxType) && ytdStateTax.getValue().getTaxableSupplemental().compareTo(BigDecimal.ZERO) == 0) {
+					return ytdStateTax.getValue().getCalculatedOn();
+				}
+			}
+			/*for (int i = 0; i < gtnData.getYtdStateTaxGross().size(); i++) {
+				
 				GtnGrossYtdData gtnGrossYtdData = gtnData.getYtdStateTaxGross().get(i);
 				if (gtnGrossYtdData.getTaxCode().compareTo(taxType) == 0 && gtnGrossYtdData.getTaxableSupplemental().compareTo(BigDecimal.ZERO) == 0) {
 					//Tax Found
 					return gtnGrossYtdData.getCalculatedOn();
 				}
-			}
+			}*/
 		}
 		return ytd;
 	}
