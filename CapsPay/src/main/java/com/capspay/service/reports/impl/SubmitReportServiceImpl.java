@@ -1512,6 +1512,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			throw new FileNotFoundException(msg);
 		}
 
+		logger.info("Report Generation started for " + reportName);
 		Connection con = null;
 		InputStream is = null;
 		try {
@@ -1603,7 +1604,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			auditRowDto.setCreatedOn(startPdf.getEndTime().toDate());
 			auditRowDto.setBuildElapTime(new Time(startPdf.elapsedMilliSeconds()));
 
-			auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
+			logger.info("Report Generation completed for " + reportName);
+			// auditRowDto = gtnCalculationService.saveReportAuditRow(auditRowDto);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		} finally {
