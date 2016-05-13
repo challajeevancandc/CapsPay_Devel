@@ -474,7 +474,7 @@ public class HtgDeductionServiceImpl implements HtgDeductionService {
 		} else {
 			billingDeduction.setCalculateBy("?");
 		}
-		billingDeduction.setAmount(billingDeduction.getAmount().negate());
+		billingDeduction.setAmount(billingDeduction.getAmount() != null ? billingDeduction.getAmount().negate() : BigDecimal.ZERO);
 		this.adjustBillingDao.saveOrUpdateBillingDeduction(billingDeduction);
 	}
 	
