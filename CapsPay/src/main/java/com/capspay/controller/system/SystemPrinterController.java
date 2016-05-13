@@ -58,11 +58,11 @@ public class SystemPrinterController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/systemPrinterController/getCheckPrinterList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<SystemPrinterDto> getCheckPrinterList(int officeId) throws Exception {
+	List<SystemPrinterDto> getCheckPrinterList(int officeId, String printerType) throws Exception {
 		logger.info("SystemPrinterController -> getCheckPrinterList");
 		List<SystemPrinterDto> checkPrinterList = null;
 		try {
-			checkPrinterList = systemPrinterService.getCheckPrinterList(officeId);
+			checkPrinterList = systemPrinterService.getCheckPrinterList(officeId, printerType);
 		} catch (Exception e) {
 			throw e;
 		}
