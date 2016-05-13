@@ -4571,14 +4571,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 	},
 	onOverrideBtnClick : function (btn) {
-		
+		var me = this;
+		var timecardHeaderId = me.crewTimecardData.timecardHeaderId;		
+		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+        var timecardController = timecardView.getController();
+        timecardController.closeTimecardScreenIfExists();
+		// open hourcard view
+        timecardController.openTimecard(timecardHeaderId, timecardHeaderId,Helper.getBatchId(),"HRC", "", 0);
+        var hourcardView = Ext.ComponentQuery.query('batch-hourtimecard')[0];
+        var hourcardController = hourcardView.getController();
+        Helper.showProgressWin('Loading...','Please wait...');
+        hourcardController.loadHourcardOverrideDetails(timecardHeaderId, "Open", hourcardController);
 	},
+	
 	/*onSplitPercentBtnClick : function (btn) {
 		
 	},
 	onSplitUnitsBtnClick : function (btn) {
 		
 	},*/
+	
 	onFringesBtnClick : function (btn) {
 		var me = this;
 		if(me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId >= 0) {

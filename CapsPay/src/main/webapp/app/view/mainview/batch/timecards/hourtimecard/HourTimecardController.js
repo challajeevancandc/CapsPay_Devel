@@ -247,6 +247,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                    }
            });
 	},
+	loadHourcardOverrideDetails : function(timecardHeaderId, batchStatus, hourcardController) {
+		var me = hourcardController;
+		//hide the emplyee search panel if it is existing timecard
+		me.lookupReference('employeeDetailPanel').hide();
+		//resetting the modified gross records
+		me.timecardHeaderId = timecardHeaderId;
+		me.batchStatus = batchStatus;
+		me.modifiedRecords = [];
+		 var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardHeaderDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : timecardHeaderId}, false);
+         storeObject.load(function(records, operation, success) {
+                 if(success) {
+                	 Ext.MessageBox.hide();
+                     var hourcardDetail = Ext.decode(operation._response.responseText);
+                  
+                     if(hourcardDetail != undefined) {
+                     	if(hourcardDetail.hourTimecardGrossList != null) {
+                     		me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
+                     		me.setTotals(me.lookupReference('hourcardGrid').getStore());
+                     		me.renderColor();
+                           }
+                           me.loadDetail(hourcardDetail); 
+                           me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId); 
+                        }
+                   }
+           });
+	},
 	loadDetail : function(hourcardDetail) {
 		var me = this;
 	    me.hourcardHeaderDetail = Ext.create('CapsPay.model.timecard.HourTimecard');
@@ -779,7 +805,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				 hourcardGross.set('workZone' , me.lookupReference('workZoneCombo').getSelectedRecord().get('workZone'));
 			 }
 			 if(!Ext.isEmpty(me.lookupReference('workStatusCombo').getRawValue()) && me.lookupReference('workStatusCombo').getRawValue() != "") {
-				 hourcardGross.set('workStatus' , me.lookupReference('workStatusCombo').getSelectedRecord().get('workStatus'));
+				 if (me.lookupReference('workStatusCombo').getSelectedRecord() != null) {
+					 hourcardGross.set('workStatus' , me.lookupReference('workStatusCombo').getSelectedRecord().get('workStatus')); 
+				 }				 
 			 }
 			 hourcardGross.set('payRate',me.lookupReference('calculateRateField').getValue());
 			 hourcardGross.set('payAmount',me.lookupReference('payAmountField').getValue());
