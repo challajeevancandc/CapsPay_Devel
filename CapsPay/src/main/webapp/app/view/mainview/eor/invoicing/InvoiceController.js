@@ -284,12 +284,20 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 					try {
 						var result = Ext.decode(response.responseText);
 						me.onRefreshBtnClick();
-						
+						//preInvoice will Refresh
+						var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
+						if (preInvoiceView != undefined) {
+							var preInvoiceController = preInvoiceView.getController();
+							preInvoiceController.onRefreshBtnClick();
+						}
 						//timeCard will Refresh
-						var timecardController = Ext.ComponentQuery.query('batch-timecard')[0].getController();
-						timecardController.getTimecardList();
-						Ext.MessageBox.hide();
-						timecardController.setButtonsDisabled();
+						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+						if (timecardView != undefined) {
+							var timecardController = timecardView.getController();
+							timecardController.getTimecardList();
+							Ext.MessageBox.hide();
+							timecardController.setButtonsDisabled();
+						}						
 					} catch (ex) {
 						// Hide the progress bar upon
 						// success of operation
