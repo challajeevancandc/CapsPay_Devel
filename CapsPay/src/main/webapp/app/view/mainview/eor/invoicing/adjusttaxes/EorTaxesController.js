@@ -15,6 +15,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 	alias : 'controller.main-eor-invoice-adjusttaxes-eortaxes-viewctrl',
 	requires : [ 'CapsPay.model.eor.EorTaxes' ],
 		
+	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
+		var me = this;
+		me.currentRowIndex = ctx.rowIdx;
+		me.currentColIndex = ctx.colIdx;
+		if (ctx.record.getData().isOkToUpdate == 0) {
+			return false;
+		}		
+	},
+	
 	onEmployeeSelect : function(){
 		var me = this;
 		me.fetchAdujustTaxesList();
