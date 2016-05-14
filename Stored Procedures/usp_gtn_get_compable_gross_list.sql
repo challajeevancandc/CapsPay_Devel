@@ -548,7 +548,7 @@ AS
                                                                                              AND wccode.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Mapping wcmap2 ON wcstate2.[state] = wcmap2.[state]
                                                                                                        AND wcmap2.wc_code_id = wccode.wc_code_id
-																				   AND ISNULL(wcmap2.sub_wc_code,0) = ISNULL(wcstate2.sub_wc_code,0)
+																				   AND wcmap2.Am_Wcomp_Code=CONCAT(wccode.Wc_Code,ISNULL(wcstate2.sub_wc_code,''))
                                                                                                        AND wcmap2.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Def wcdef2 ON wcdef2.ax_work_comp_def_id = wcmap2.ax_work_comp_def_id
                                                                                                    AND wcdef2.is_deleted = 0
@@ -738,7 +738,6 @@ AS
                                                                              AND perm_addr.country = 'US'
                                                                              AND perm_addr.state != 'WA' THEN
                                                                           perm_addr.state
-                                                                        --                     WHEN cl.is_force_wc_on_res = 1 AND perm_addr.country != 'US' THEN 'XX'					-- Just ignore when Res not in US
                                                                         WHEN COALESCE(tcg.geocode, '') <= ' '
                                                                              AND COALESCE(w4fed.is_specify_sui_state, 0) = 1
                                                                              AND w4fed.sui_state != 'WA' THEN
@@ -766,7 +765,7 @@ AS
                                                            OR wcg.is_exclude_corp = 0)
                                                      AND wcg.is_active = 1
                                                      AND wcg.is_deleted = 0
-          INNER JOIN      Capspay.Cf_Wc_State wcstate --use index (ix2_cf_wc_state_wc_group2)  --(ix3_cf_wc_state)
+          INNER JOIN      Capspay.Cf_Wc_State wcstate
           ON wcg.wc_group_id = wcstate.wc_group_id
              AND st.state_code = wcstate.state
              AND wcstate.is_deleted = 0
@@ -779,8 +778,7 @@ AS
                                                      INNER JOIN Capspay.Cf_Wc_Code wccode ON wccode.wc_code_id = wcstate2.wc_code_id
                                                                                              AND wccode.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Mapping wcmap2 ON wcstate2.state = wcmap2.state
-                                                                                                       AND wcmap2.wc_code_id = wccode.wc_code_id
-																				   AND ISNULL(wcmap2.sub_wc_code,0) = ISNULL(wcstate2.sub_wc_code,0)
+										   AND wcmap2.Am_Wcomp_Code=CONCAT(wccode.Wc_Code,ISNULL(wcstate2.sub_wc_code,''))
                                                                                                        AND wcmap2.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Def wcdef2 ON wcdef2.ax_work_comp_def_id = wcmap2.ax_work_comp_def_id
                                                                                                    AND wcdef2.is_deleted = 0
