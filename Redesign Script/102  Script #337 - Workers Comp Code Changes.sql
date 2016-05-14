@@ -100,10 +100,15 @@ INTO   Capspay.Cf_Wc_Code_Bkp
 FROM   Capspay.Cf_Wc_Code
 
 
+SELECT *
+INTO   Capspay.Cf_Wc_State_Bkp
+FROM   Capspay.Cf_Wc_Code
+
+
 
 ALTER TABLE Capspay.Cf_Wc_State
   ADD sub_wc_code VARCHAR(20)
-  
+
 
 UPDATE Capspay.Cf_Wc_State
 SET    sub_wc_code = wc.sub_wc_code
@@ -203,11 +208,19 @@ JOIN #tmp_wc_state_wc_code_id wsfin ON wsfin.Wc_State_Id = ws.Wc_State_Id
 Alter table CapsPay.Cf_Wc_State WITH NOCHECK ADD Constraint FK_Cf_Wc_State_Wc_Code_Id_Cf_Wc_Code FOREIGN KEY (Wc_Code_Id) REFERENCES CapsPay.Cf_Wc_Code(Wc_Code_Id)
 
 
-ALTER TABLE CapsPay.Ax_Work_Comp_Mapping ADD Wc_Code_Id SMALLINT
+--ALTER TABLE CapsPay.Ax_Work_Comp_Mapping ADD Wc_Code_Id SMALLINT
+
+--ALTER TABLE CapsPay.Ax_Work_Comp_Mapping
+--  ADD Sub_Wc_Code VARCHAR(20)
+
+--UPDATE CapsPay.Ax_Work_Comp_Mapping
+--SET Wc_Code_Id=wsfin.wc_code_new_id
+--FROM CapsPay.Ax_Work_Comp_Mapping wcm
+--JOIN CapsPay.Cf_Wc_Code_Bkp wcb ON wcm.Am_Wcomp_Code=wcb.Wc_Code
+--JOIN #tmp_wc_state_wc_code_id wsfin ON wsfin.Wc_Code_Id = wcb.Wc_Code_Id
 
 
-UPDATE CapsPay.Ax_Work_Comp_Mapping
-SET Wc_Code_Id=wsfin.wc_code_new_id
-FROM CapsPay.Ax_Work_Comp_Mapping wcm
-JOIN CapsPay.Cf_Wc_Code_Bkp wcb ON wcm.Am_Wcomp_Code=wcb.Wc_Code
-JOIN #tmp_wc_state_wc_code_id wsfin ON wsfin.Wc_Code_Id = wcb.Wc_Code_Id
+--UPDATE Capspay.Ax_Work_Comp_Mapping
+--SET    Sub_Wc_Code = wc.sub_wc_code
+--FROM   Capspay.Ax_Work_Comp_Mapping ws
+--       JOIN #tmp_cf_wc_code wc ON wc.orig_wc_code = ws.Am_Wcomp_Code
