@@ -1,9 +1,11 @@
 package com.capspay.service.batch.Impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,16 +14,23 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
+import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
-import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.HourTimecardService;
 
 @Service("timecardService")
 @Transactional
@@ -31,15 +40,21 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	TimecardDao timecardDao;
-
-	@Autowired
-	private SubmitReportService submitReportService;
 	
 	@Autowired
 	private ProjectEmployeeDao projectEmployeeDao;
 	
 	@Autowired
 	private ClientEmployeeDao clientEmployeeDao;
+	
+	@Autowired
+	private CrewTimecardService crewTimecardService;
+	
+	@Autowired
+	private HourTimecardService hourTimecardService;
+	
+	@Autowired
+	private EorEmployeeDao eorEmployeeDao;
 		
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
@@ -204,49 +219,52 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public TimecardDto matchEorEmployeeToTimecard(Long timecardHeaderId, Integer newEorEmployeeID, Integer updateUser) {
+	public TimecardDto matchEorEmployeeToTimecard(int eorId, Long timecardHeaderId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> matchEorEmployeeToTimecard");
 		TimecardDto timecardDto = null;
 		try {
 			TimecardHeader timecardHeader = timecardDao.getTimecardHeaderById(timecardHeaderId);
 			Integer oldProjectEmployeeId = timecardHeader.getProjectEmployeeId();
 			Integer oldEorEmployeeId = timecardHeader.getEorEmployeeId();
+			ProjectEmployeeDto oldProjectEmployeeDto = null;
+			Integer oldClientEmployeeId = null;
 			Integer projectId = null;
 			Integer clientId = null;
 			Integer newProjectEmployeeId = null;
-			Integer oldClientEmployeeId = null;
 			Integer newClientEmployeeId = null;
-			ProjectEmployeeDto oldProjectEmployee = null;
-			ProjectEmployeeDto newProjectEmployee = null;
-			ClientEmployeeDto newClientEmployee = null;
-			if (newEorEmployeeID != null && !oldEorEmployeeId.equals(newEorEmployeeID)) {
-				oldProjectEmployee = projectEmployeeDao.getProjectEmployeeById(oldProjectEmployeeId);
-				oldClientEmployeeId = oldProjectEmployee.getClientEmployeeId();
-				projectId = oldProjectEmployee.getProjectId();
-				clientId = oldProjectEmployee.getClientId();
-				newProjectEmployee = projectEmployeeDao.getProjectEmployeeByProjectIdAndEorEmployeeId(projectId, newEorEmployeeID);
-				if(newProjectEmployee != null) {
-					newProjectEmployeeId = newProjectEmployee.getProjectEmployeeId();
-					newClientEmployeeId = newProjectEmployee.getClientEmployeeId();				
-				} else {
-					newClientEmployee = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(clientId, newEorEmployeeID);
-					if(newClientEmployee != null) {
-						newClientEmployeeId = newClientEmployee.getClientEmployeeId();
-						//Create Project Employee
-					} else {
-						//Create Client Employee
-						//Create Project Employee
-					}
+			ClientEmployeeDto newClientEmployeeDto = null;
+			EorEmployeeDataDto newEorEmployeeDto = null;
+			if (newEorEmployeeId != null && !oldEorEmployeeId.equals(newEorEmployeeId)) {
+				oldProjectEmployeeDto = projectEmployeeDao.getProjectEmployeeById(oldProjectEmployeeId);
+				oldClientEmployeeId = oldProjectEmployeeDto.getClientEmployeeId();
+				projectId = oldProjectEmployeeDto.getProjectId();
+				clientId = oldProjectEmployeeDto.getClientId();
+				newClientEmployeeDto = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(clientId, newEorEmployeeId);
+				if(newClientEmployeeDto == null) {
+					newEorEmployeeDto = eorEmployeeDao.getEorEmployeeDataDetails(eorId, newEorEmployeeId).get(0);
+					newClientEmployeeDto = new ClientEmployeeDto();
+					newClientEmployeeDto.setAmEmployeeNumber(newEorEmployeeDto.getSsn());
+					newClientEmployeeDto.setClientId(clientId);
+					newClientEmployeeDto.setDeleted(0);
+					newClientEmployeeDto.setEmail(newEorEmployeeDto.getEmail());
+					newClientEmployeeDto.setEorEmployeeId(newEorEmployeeId);
+					newClientEmployeeDto.setFirstName(newEorEmployeeDto.getFirstName());
+					newClientEmployeeDto.setIsCorpInd(newEorEmployeeDto.getEorEmployeeCorporationId() != null ? 1 : 0);
+					newClientEmployeeDto.setLastName(newEorEmployeeDto.getLastName());
+					newClientEmployeeDto.setSsn(newEorEmployeeDto.getSsn());
+					newClientEmployeeDto.setSutaState(newEorEmployeeDto.getW4FederalSuiState());
+					newClientEmployeeDto.setUpdateCount(0);
+					newClientEmployeeDto.setUpdateDatetime(new Date());
+					newClientEmployeeDto.setUpdateUser(updateUser);
+					newClientEmployeeDto.setUserId(updateUser.toString());
+					ClientEmployee newClientEmployee = new ClientEmployee();
+					BeanUtils.copyProperties(newClientEmployee, newEorEmployeeDto);
+					newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
+					newClientEmployeeId = newClientEmployee.getClientEmployeeId();
+					newClientEmployeeDto.setClientEmployeeId(newClientEmployeeId);
 				}
-				timecardHeader.setProjectEmployeeId(newProjectEmployeeId);
-				timecardDao.saveOrUpdateTimecardHeader(timecardHeader);	
-				String projectEmployeeBatches = projectEmployeeDao.checkEmployeeInUse(oldProjectEmployeeId);
-				if(projectEmployeeBatches.trim().isEmpty()){
-					projectEmployeeDao.deleteEmProjectEmployeeByPrimaryKey(oldProjectEmployeeId, updateUser);
-					if(!clientEmployeeDao.checkClientEmployeeInUse(oldClientEmployeeId)) {
-						clientEmployeeDao.deleteClientEmployeeById(oldClientEmployeeId);
-					}
-				}
+				newProjectEmployeeId = createProjectEmployeeBasedOnClientEmployeeId(timecardHeader, newEorEmployeeDto, newClientEmployeeDto);
+				checkAndRemoveUnusedClientAndProjectEmployee(updateUser, oldProjectEmployeeId, oldClientEmployeeId);
 			}
 		} catch (Exception e){
 			e.printStackTrace();
@@ -254,5 +272,56 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			throw e;
 		}
 		return timecardDto;
+	}
+
+	public void checkAndRemoveUnusedClientAndProjectEmployee(Integer updateUser, Integer oldProjectEmployeeId, Integer oldClientEmployeeId) {
+		String projectEmployeeBatches = projectEmployeeDao.checkEmployeeInUse(oldProjectEmployeeId);
+		if(projectEmployeeBatches.trim().isEmpty()){
+			projectEmployeeDao.deleteEmProjectEmployeeByPrimaryKey(oldProjectEmployeeId, updateUser);
+			if(!clientEmployeeDao.checkClientEmployeeInUse(oldClientEmployeeId)) {
+				clientEmployeeDao.deleteClientEmployeeById(oldClientEmployeeId);
+			}
+		}
+	}
+
+	private Integer createProjectEmployeeBasedOnClientEmployeeId(TimecardHeader timecardHeader, EorEmployeeDataDto eorEmployeeDto, ClientEmployeeDto clientEmployee) {
+		int timecardType = timecardHeader.getTimecardTypeId();
+		if(timecardType == 3) {
+			try {
+				CrewTimecardHeaderDto timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), "");
+				timecardHeaderDto.setEmployeeId(clientEmployee.getClientEmployeeId());
+				timecardHeaderDto.setLastName(clientEmployee.getLastName());
+				timecardHeaderDto.setFirstName(clientEmployee.getFirstName());
+				timecardHeaderDto.setSsn(clientEmployee.getSsn());
+				timecardHeaderDto.setEorEmployeeId(clientEmployee.getEorEmployeeId());
+				timecardHeaderDto.setEmployeeTypeName(eorEmployeeDto.getEmployeeType());
+				timecardHeaderDto.setErrorMessage(null);
+				timecardHeaderDto.setFullAddress(eorEmployeeDto.getpAddressLine1() + " " + eorEmployeeDto.getpAddressLine2() + " " + eorEmployeeDto.getpCity() + " " + eorEmployeeDto.getpState() + " " + eorEmployeeDto.getpZip());
+				timecardHeaderDto.setProjectEmployeeId(0);
+				timecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(timecardHeaderDto);
+				return timecardHeaderDto.getProjectEmployeeId();
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		} else if (timecardType == 5) {
+			try {
+				TimecardHeaderDto timecardHeaderDetail = hourTimecardService.getHourTimecardHeaderDetail(timecardHeader.getTimecardHeaderId(), false);
+				HourTimecardDto hourTimecardHeaderDto = new HourTimecardDto();
+				BeanUtils.copyProperties(hourTimecardHeaderDto, timecardHeaderDetail);
+				hourTimecardHeaderDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
+				hourTimecardHeaderDto.setLastName(clientEmployee.getLastName());
+				hourTimecardHeaderDto.setFirstName(clientEmployee.getFirstName());
+				hourTimecardHeaderDto.setSsn(clientEmployee.getSsn());
+				hourTimecardHeaderDto.setEorEmployeeId(clientEmployee.getEorEmployeeId());
+				hourTimecardHeaderDto.setEmployeeTypeName(eorEmployeeDto.getEmployeeType());
+				hourTimecardHeaderDto.setFullAddress(eorEmployeeDto.getpAddressLine1() + " " + eorEmployeeDto.getpAddressLine2() + " " + eorEmployeeDto.getpCity() + " " + eorEmployeeDto.getpState() + " " + eorEmployeeDto.getpZip());
+				hourTimecardHeaderDto.setProjectEmployeeId(null);
+				hourTimecardHeaderDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardHeaderDto);
+				return hourTimecardHeaderDto.getProjectEmployeeId();
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
+		return null;
 	}
 }

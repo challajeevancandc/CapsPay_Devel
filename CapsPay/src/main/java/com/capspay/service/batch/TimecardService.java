@@ -22,5 +22,5 @@ public interface TimecardService {
 	
 	Map<String, String> generateTcReport(Map<String, String> parameters) throws Exception;
 
-	public TimecardDto matchEorEmployeeToTimecard(Long timecardHeaderId, Integer eorEmployeeID, Integer updateUser);
+	public TimecardDto matchEorEmployeeToTimecard(int eorId, Long timecardHeaderId, Integer eorEmployeeID, Integer updateUser) throws Exception;
 }
