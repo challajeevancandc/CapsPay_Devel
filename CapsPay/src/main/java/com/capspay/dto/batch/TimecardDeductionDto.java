@@ -53,7 +53,7 @@ public class TimecardDeductionDto implements Serializable {
     private String vendorNumber;
     private String vendorName;
     private String deductionType;
-    private Integer preTax;
+    private Integer isPreTax;
 	private Integer priority;
 	private String description;
 	private String batchType;
@@ -397,12 +397,12 @@ public class TimecardDeductionDto implements Serializable {
 		this.deductionType = deductionType;
 	}
 
-	public Integer getPreTax() {
-		return preTax;
+	public Integer getIsPreTax() {
+		return isPreTax;
 	}
 
-	public void setPreTax(Integer preTax) {
-		this.preTax = preTax;
+	public void setIsPreTax(Integer isPreTax) {
+		this.isPreTax = isPreTax;
 	}
 
 	public Integer getPriority() {

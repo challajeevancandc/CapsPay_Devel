@@ -62,7 +62,6 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		List<GtnDeductionDto> gtnSavedDeduction = new ArrayList<GtnDeductionDto>();
 		 
 		GtnDeductionDto gtnDeduction = new GtnDeductionDto();
-		//TODO: Delete Billable Deductions
 		List<HtgDeductionDto> gtnDeductionList = this.gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate);
 
 		if (gtnDeductionList != null && !gtnDeductionList.isEmpty()) {
@@ -148,7 +147,19 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 					}
 
 					BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
-					// Copy from sqlRow to deduction 1854-1876
+					
+					/*deductionDto.setEorEmployeeId(gtnDeductionDto.getEorEmployeeId());
+					deductionDto.setTimecardDeductionId(gtnDeductionDto.getTimecardDeductionId());
+					deductionDto.setDeductionTypeId(gtnDeductionDto.getDeductionTypeId());
+					deductionDto.setPriority(gtnDeductionDto.getPriority());
+					deductionDto.setWorkPeriod(gtnDeductionDto.getWorkPeriod());
+					deductionDto.setWorkMonth(gtnDeductionDto.getWorkMonth());
+					deductionDto.setIsOneTimeDeduction(gtnDeductionDto.getIsOneTimeDeduction());
+					deductionDto.setIsBillableDeduction(gtnDeductionDto.getIsBillableDeduction());
+					deductionDto.setIsActive(gtnDeductionDto.getIsActive());
+					deductionDto.setInActiveReason(gtnDeductionDto.getInActiveReason());
+					deductionDto.setIsPreTax(gtnDeductionDto.getIsPreTax());
+					deductionDto.setSymmetryTaxId(gtnDeductionDto.getSymmetryTaxId());*/
 
 					switch (gtnDeductionDto.getSymmetryTaxId()) {
 					case 1:
@@ -258,7 +269,8 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 									}
 								}
 							}
-
+							
+					///========================================================================================================================///
 							if ((deductionDto.getPayCycle().equals("AP") || deductionDto.getPayCycle().equals("PC") || deductionDto.getPayCycle().equals("OT") || deductionDto.getPayCycle().equals("BD")) && (deductionDto.getAmountCalculatedOn().compareTo(new BigDecimal("0.00")) > 0)) {
 
 								if ((deductionDto.getCapMonthAmount().compareTo(new BigDecimal("0.00")) > 0)) {
@@ -413,7 +425,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 						deductionDto.setCalculatedDeductionAmount(new BigDecimal("0.00"));
 						deductionDto.setAmountCalculatedOn(new BigDecimal("0.00"));
 					}
-					if (gtnDeductionDto.getSymmetryTaxId() == 1) {
+					if (gtnDeductionDto.getIsPreTax() == 1) {
 						deductionDto.setSequence(preTaxSequence);
 						paycardDataDto.preTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + preTaxSequence , deductionDto);
 						preTaxSequence++;
@@ -514,14 +526,14 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 			if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
 				// Flat
 				if (deductionDto.getCalcOn().equalsIgnoreCase("F")) {
-					deductionDto.setCalculateRate(deductionDto.getCalculateRate());
+					deductionDto.setCalculatedDeductionAmount(deductionDto.getCalculateRate());
 				} else {
 					//Flat Amount per Hour or Day
-					deductionDto.setCalculateRate(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate().setScale(2, RoundingMode.HALF_UP)));
+					deductionDto.setCalculatedDeductionAmount(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate().setScale(2, RoundingMode.HALF_UP)));
 				}
 			} else if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
 				// Percent
-				deductionDto.setCalculateRate(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
+				deductionDto.setCalculatedDeductionAmount(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
 			}
 		}
 	}
