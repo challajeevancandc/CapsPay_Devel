@@ -295,8 +295,8 @@ AS
                                        ded.eor_employee_garnishment_id,
                                        SUM(ded.amount) AS Garnishment_amount
                        FROM            Capspay.Ps_Deduction ded
-                       INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_void_id
-                       INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                       --INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_void_id
+                       INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ded.pay_sheet_id
                                                                          AND tch.is_deleted = 0
                        LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                                      AND tcha.is_deleted = 0
@@ -381,8 +381,8 @@ AS
                             ded.Eor_employee_minor_trust_fund_id,
                             SUM(ded.Amount) AS Trust_fund_amount
                   FROM      Capspay.Ps_Deduction ded
-			   LEFT OUTER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = ded.pay_sheet_void_id AND sheet.Is_Deleted=0
-			   LEFT OUTER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = sheet.Pay_Sheet_Id AND tch.Is_Deleted=0
+			   --LEFT OUTER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = ded.pay_sheet_void_id AND sheet.Is_Deleted=0
+			   LEFT OUTER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ded.Pay_Sheet_Id AND tch.Is_Deleted=0
 			   LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Adjustment_Id=tch.Timecard_Header_Id AND tcha.Is_Deleted=0
                   WHERE     ded.Is_deleted = 0
                             AND (isnull(@P_Pay_Sheet_Id, '') = ''
