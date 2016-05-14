@@ -171,10 +171,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 		if (isUpdate) {
 			//Showing the progress bar
-			me.showProgressWindow('Updating, please wait...', 'Updating...');
+			//me.showProgressWindow('Updating, please wait...', 'Updating...');
 		} else {
 			//Showing the progress bar
-			me.showProgressWindow('Saving, please wait...', 'Saving...');
+			//me.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
 		//code to save record(create/update operation)
 		me.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh, isNew);
@@ -276,8 +276,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			'projectId' : null
 		});
 		store.load();
-		//me.reloadGrid(me.lookupReference('projectsGrid'), me.lookupReference('projectsForm'));
+		me.lookupReference('projectsGrid').getStore().clearFilter(); 
 		me.clearFields();
+		me.resetFormFields(me.lookupReference('projectsForm'));
 	},
 	
 	isValidate : function() {
