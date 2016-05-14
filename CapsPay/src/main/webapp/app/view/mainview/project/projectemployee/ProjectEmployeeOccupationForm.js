@@ -206,7 +206,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 														forceSelection : true,
 														width : 55,
 														bind : {
-															store : '{payFreqList}'
+															store : '{rateUnitList}'
 														},
 														valueField : 'rateUnits',
 														displayField : 'rateUnits',

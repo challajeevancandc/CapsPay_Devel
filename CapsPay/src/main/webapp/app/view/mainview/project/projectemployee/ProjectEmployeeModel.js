@@ -145,18 +145,34 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeModel',
 		},
 		
 		payFreqList : {
-			fields : [ 'rateUnits', 'payFreqDesc' ],
+			fields : [ 'payFreq', 'rateUnitsDesc' ],
 			data : [ {
-				"rateUnits" : "H",
-				"payFreqDesc" : "Hourly"
+				"payFreq" : "H",
+				"rateUnitsDesc" : "Hourly"
 			}, {
-				"rateUnits" : "D",
-				"payFreqDesc" : "Daily"
+				"payFreq" : "D",
+				"rateUnitsDesc" : "Daily"
 			}, {
-				"rateUnits" : "W",
-				"payFreqDesc" : "Weekly"
+				"payFreq" : "W",
+				"rateUnitsDesc" : "Weekly"
 			}
 			// ...
+			]
+		},
+		
+		rateUnitList: {
+			fields : [ 'rateUnits', 'rateUnitsDesc' ],
+			data : [ 
+			        {
+			        	"rateUnits" : "H",
+			        	"rateUnitsDesc" : "Hourly"
+			        }, {
+			        	"rateUnits" : "D",
+			        	"rateUnitsDesc" : "Daily"
+			        }, {
+			        	"rateUnits" : "W",
+			        	"rateUnitsDesc" : "Weekly"
+			        }
 			]
 		}
 	/* declaration end */
