@@ -8,7 +8,7 @@ public interface CheckPrintDao {
 
 	public BankCheckNumberDto getNextBankCheckNumber(BankCheckNumberDto checkNumberDto);
 
-	public int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto);
+	public int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto) throws Exception;
 
 	public BankCheckNumberDto countChecks(BankCheckNumberDto checkNumberDto);
 
@@ -18,17 +18,17 @@ public interface CheckPrintDao {
 
 	public int applyCheckNumbersToPaySheet(BankCheckNumberDto checkNumberDto);
 
-	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumberDto);
+	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception;
 
-	public String checkMissingPayments(BankCheckNumberDto checkNumberDto);
+	public String checkMissingPayments(BankCheckNumberDto checkNumberDto) throws Exception;
 
 	public int applyCheckNumbersToPayments(BankCheckNumberDto checkNumberDto);
 
-	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumberDto);
+	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumberDto) throws Exception;
 
 	public int updateInvoiceGroupBank(BankCheckNumberDto checkNumberDto);
 
-	public void createCheckNumberAudit(BankCheckNumberDto checkNumberDto);
+	public void createCheckNumberAudit(BankCheckNumberDto checkNumberDto) throws Exception;
 
 	public PrinterAudit insertPrinterAudit(PrinterAudit printerAudit);
 
