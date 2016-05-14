@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			width : '100%',
 			maxWidth : 220,
 			maxLength : 10,
-			//format : Helper.getDefaultDateFormat(),// 'm/d/Y',
+			format : Helper.getDefaultDateFormat(),// 'm/d/Y',
 			value : Ext.util.Format.date(new Date(),'m-d-Y'),
 			name : 'payDate'
 		} ]
@@ -49,14 +49,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Report Printer',
-			valueField : 'idPrinter',
+			valueField : 'printerId',
 			displayField : 'printerName',
 			queryMode : 'local',
 			forceSelection : true,
 			bind : {
 				store : '{reportPrinterList}'
 			},
-			name : 'printerId'
+			name : 'reportPrinterId'
 		} ]
 	}, {
 		columnWidth : 0.20,
@@ -114,6 +114,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			displayField : 'bankName',
 			queryMode : 'local',
 			forceSelection : true,
+			reference : 'cmbBankName',
 			listConfig : {
 				minWidth : 500
 			},
