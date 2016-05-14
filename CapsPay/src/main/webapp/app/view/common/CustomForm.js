@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isAddAllLocationsBtn : false,
 	isResetDefaultBtn : false,
 	isNotesBtn : false,
-	isClearFilterBtn : true ,
+	isClearFilterBtn : false ,
 	// variable is passed from custom form declaration
 	// is used to show toolbar button or not
 	permissionType : '',
