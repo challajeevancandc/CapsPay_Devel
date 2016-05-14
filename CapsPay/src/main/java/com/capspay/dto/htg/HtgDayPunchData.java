@@ -37,8 +37,10 @@ public class HtgDayPunchData implements Serializable {
 	
 	private int otGridRowIndex;
 	
+	private String payType = "REG";
+	
 	private BigDecimal amount = BigDecimal.ZERO;
-
+	
 	public BigDecimal getPunchTime() {
 		return punchTime;
 	}
@@ -165,5 +167,13 @@ public class HtgDayPunchData implements Serializable {
 
 	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
+	}
+
+	public String getPayType() {
+		return payType;
+	}
+
+	public void setPayType(String payType) {
+		this.payType = payType;
 	}
 }

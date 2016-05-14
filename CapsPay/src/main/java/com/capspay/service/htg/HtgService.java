@@ -1,7 +1,5 @@
 package com.capspay.service.htg;
 
-import java.lang.reflect.InvocationTargetException;
-
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgNpRule;
@@ -15,5 +13,5 @@ public interface HtgService {
 
 	void applyHtgRules(CrewTimecardHeaderDto tch, CrewTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails,
 			HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex)
-			throws IllegalAccessException, InvocationTargetException;
+			throws Exception;
 }
