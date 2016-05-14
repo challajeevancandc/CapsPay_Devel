@@ -57,6 +57,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Line Type',
+				fieldCls : 'displayfield-AdjustBilling',
 				width : 150,
 				name : 'lineTypeDescription'
 //				reference : 'lineTypeField'
@@ -64,6 +65,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Fee Type',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'feeType',
 				reference : 'feeTypeField'
 			}, {
@@ -87,6 +89,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Amt. Taxable',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'taxableAmount',
 				reference : 'taxableAmountField',
 				renderer:  Ext.util.Format.numberRenderer('0.00')
@@ -94,6 +97,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'WC Code',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'wcCode',
 				reference : 'wcCodeField'
 			}, {
@@ -133,12 +137,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Description',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'description',
 				reference : 'descriptionField'
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Tax Type',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'taxType',
 				reference : 'taxTypeField'
 			}, {
@@ -161,11 +167,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Job Title',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'scheduleOccupation',
 				reference : 'jobTitleField'
 			}, {
 				xtype : 'fieldcontainer',
 				fieldLabel : 'CPJN',
+				reference : 'adjustBillingCPJN',
+				disabled : true,
 				layout : {
 					type : 'hbox',
 					pack : 'start',
@@ -220,12 +229,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'DeductionType',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'deductionType',
 				reference : 'DeductionTypeField'
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Billed On',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'amountBilledOn',
 				reference : 'billedOnField',
 				renderer:  Ext.util.Format.numberRenderer('0.00')
@@ -233,6 +244,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Work Country',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'workCountry',
 				reference : 'workCountryField'
 			}]
@@ -255,15 +267,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				xtype : 'displayfield',
 				fieldLabel : 'Fringe Line',
 				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
 				name : 'fringeType',
 				reference : 'fringeLineField'
 			}, {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				fieldLabel : 'Amount',
 				width : 50,
 				name : 'amount',
 				reference : 'amountField',
-				renderer:  Ext.util.Format.numberRenderer('0.00'),
+				decimalPrecision : 2,
 				listeners: {
 					blur: 'onAmountValChange'
 				}
@@ -374,6 +387,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			width : '60%',
 			height : '20',
 			name : 'note',
+			reference : 'adjustBillingNote',
 			allowBlank : false
 		}, {
 			xtype : 'container',

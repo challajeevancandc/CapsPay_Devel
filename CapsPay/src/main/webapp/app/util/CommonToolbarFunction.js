@@ -168,7 +168,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		// To remove the all filters from grid columns
 		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
 //			currentGrid.clearFilters(true);
-			currentGrid.getStore().clearFilter()
+			currentGrid.getStore().clearFilter();
 			//enable refresh button
 			if(refreshBtn != undefined) {
 				refreshBtn.enable();
@@ -177,7 +177,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			//Ext.MessageBox.hide();
 		} else {
 //			currentGrid.clearFilters(true);
-			currentGrid.getStore().clearFilter()
+			currentGrid.getStore().clearFilter();
 			//reload the store of grid
 			currentGrid.getStore().load(function() {
 				//Hide the progress bar upon success of operation

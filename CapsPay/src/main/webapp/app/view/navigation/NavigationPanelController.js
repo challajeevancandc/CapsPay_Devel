@@ -46,19 +46,19 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		// show message if client header combo is not selected
 		if (record.get('isClientHeaderDependent')) {
 			if (Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue() == undefined ) {
-				Helper.showMessage('Information','You must select a client in the header.',null,Ext.MessageBox.INFO);
+				Helper.showMessage('','You must select a client in the header.',null,Ext.MessageBox.ALERT);
 				return ;
 			}
 		}
 		if (record.get('isProjectHeaderDependent')) {
 			if (Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue() == undefined ) {
-				Helper.showMessage('Information','You must select a project in the header.',null,Ext.MessageBox.INFO);
+				Helper.showMessage('','You must select a project in the header.',null,Ext.MessageBox.ALERT);
 				return ;
 			}
 		}
 		if (record.get('isBatchHeaderDependent')) {
 			if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue() == undefined ) {
-				Helper.showMessage('Information','You must select a batch in the header.',null,Ext.MessageBox.INFO);
+				Helper.showMessage('','You must select a batch in the header.',null,Ext.MessageBox.ALERT);
 				return ;
 			}
 		}
