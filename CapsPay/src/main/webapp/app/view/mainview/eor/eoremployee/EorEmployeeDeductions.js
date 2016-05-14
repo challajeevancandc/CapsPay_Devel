@@ -406,7 +406,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						checked : true,
 						reference : 'rfDeductionActive',
 						// margin : '0 0 0 10',
-						name : 'isActive'
+						name : 'isActive',
+						listeners : {
+							change : 'deductionActiveCheckOrNot'
+						}
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
@@ -498,12 +501,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
 						forceSelection : true,
+						disabled : true,
 						anchor : '30%',
 						maxWidth : 300,
 						margin : '0 0 0 10',
 						bind : {
-							store : '{deductionInactiveReasonList}',
-							disabled : '{rfDeductionActive.checked}'
+							store : '{deductionInactiveReasonList}'
 						},
 						reference : 'deductionInActiveReasonCmb',
 						name : 'inActiveReason'

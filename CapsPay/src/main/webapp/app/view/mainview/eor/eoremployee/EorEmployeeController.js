@@ -2158,7 +2158,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		
 		return true;
 	},
-	
+
+	deductionActiveCheckOrNot : function(field, newValue, oldValue, eOpts) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('deductionInActiveReasonCmb').disable();
+			me.lookupReference('deductionInActiveReasonCmb').setValue('');
+		} else {
+			me.lookupReference('deductionInActiveReasonCmb').enable();
+		}
+	},
 	//To get note list in deduction tab
 	loadEorEmployeeDeductionNoteTabList : function() {
 		var me = this;
