@@ -4540,26 +4540,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if(timecardDayList.getCount() > 0) {
 					timecardDayList.each(function(record) {
 						if(record.get('cdRuleName') != null && !Ext.isEmpty(record.get('cdRuleName')) && record.get('cdRuleName').toUpperCase() != 'NONE') {
-							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - CD Rule - ' + record.get('cdRuleName')});
+							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') + ' ', 'm-d') + ' - CD Rule - ' + record.get('cdRuleName')});
 						}
 						if(record.get('otRuleName') != null && !Ext.isEmpty(record.get('otRuleName')) && record.get('otRuleName').toUpperCase() != 'NONE') {
 							var dayCode = record.get('gridDayNumber');
 							if(record.get('isHoliday')) {
 								dayCode = 'H';
 							}
-							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + '(' + dayCode +') - OT Rule - ' + record.get('otRuleName')});
+							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') + ' ', 'm-d') + '(' + dayCode +') - OT Rule - ' + record.get('otRuleName')});
 						}
 						if(record.get('mpRuleName') != null && !Ext.isEmpty(record.get('mpRuleName')) ) {
-							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - MP Rule - ' + record.get('mpRuleName')});
+							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') + ' ', 'm-d') + ' - MP Rule - ' + record.get('mpRuleName')});
 						}
 						if(record.get('npRuleName') != null && !Ext.isEmpty(record.get('npRuleName')) ) {
-							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - NP Rule - ' + record.get('npRuleName')});
+							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') + ' ', 'm-d') + ' - NP Rule - ' + record.get('npRuleName')});
 						}
 						if(record.get('rvRuleName') != null && !Ext.isEmpty(record.get('rvRuleName')) && record.get('rvRuleName').toUpperCase() != 'NONE' && record.get('rvRuleName').toUpperCase() != 'N/A') {
-							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - RV Rule - ' + record.get('rvRuleName')});
+							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') + ' ', 'm-d') + ' - RV Rule - ' + record.get('rvRuleName')});
 						}
 						if(record.get('codRuleName') != null && !Ext.isEmpty(record.get('codRuleName')) && record.get('codRuleName').toUpperCase() != 'NONE' && record.get('codRuleName').toUpperCase() != 'N/A') {
-							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - COD Rule - ' + record.get('codRuleName')});
+							rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') + ' ', 'm-d') + ' - COD Rule - ' + record.get('codRuleName')});
 						}
 						
 					});
