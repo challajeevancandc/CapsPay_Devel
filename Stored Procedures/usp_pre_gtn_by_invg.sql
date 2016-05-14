@@ -502,8 +502,7 @@ AS
                        update_count,
                        created_on,
                        updated_on,
-                       updated_by,
-                       pay_sheet_void_id)
+                       updated_by)
           SELECT          sel.pay_sheet_id,
                           pd.eor_employee_garnishment_id,
                           pd.eor_employee_minor_trust_fund_id,
@@ -516,8 +515,8 @@ AS
                           0 AS update_count,
                           GETDATE() AS create_datetime,
                           GETDATE() AS update_datetime,
-                          @P_User_Id AS update_user,
-                          sel.pay_sheet_id_old AS Pay_Sheet_Void_Id
+                          @P_User_Id AS update_user
+                          --sel.pay_sheet_id_old AS Pay_Sheet_Void_Id
           FROM            Capspay.Ps_Deduction pd
           INNER JOIN      (SELECT     DISTINCT
                                       ps.invoice_group_id,
@@ -815,7 +814,7 @@ AS
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
           INNER JOIN      Capspay.Ps_Deduction pd ON ps.pay_sheet_id = pd.pay_sheet_id
-                                                     AND pd.pay_sheet_void_id IS NOT NULL
+                                                     --AND pd.pay_sheet_void_id IS NOT NULL
                                                      AND pd.amount < 0.00
                                                      AND pd.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
@@ -3088,4 +3087,4 @@ AS
       END Catch
   END
 
-Go 
+Go
