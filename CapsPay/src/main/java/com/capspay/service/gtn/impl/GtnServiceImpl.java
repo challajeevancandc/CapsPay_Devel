@@ -229,14 +229,14 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		preInvoiceAuditDao.updateTimecardsWithPaySheetByInvoiceGroup(invoiceGroupId, updateUser);
 	}
 	
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	@Override
 	public void deleteFeesTaxesByInvg(final Long invoiceGroupId, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> deleteFeesTaxesByInvg");
 		gtnBillingService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
 	}
 	
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	@Override
 	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate) throws Exception {
 		logger.info("GtnServiceImpl -> calculateGtnDeductions");
@@ -244,21 +244,21 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	@Transactional (propagation = Propagation.REQUIRED) 
 	public void calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedEorTaxes");
 		eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	@Transactional (propagation = Propagation.REQUIRED) 
 	public void calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedBillingTaxes");
 		billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	@Transactional (propagation = Propagation.REQUIRED) 
 	public void calculatedWorkersComp(final Integer eorId, final Long invoiceGroupId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedWorkersComp");
 		workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
@@ -292,7 +292,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	@Transactional (propagation = Propagation.REQUIRED) 
 	public GtnBatchInfoDto getBatchInfo(final Long batchId) throws Exception {
 		logger.info("GtnServiceImpl -> getBatchInfo");
 		return gtnCalculationService.getBatchInfo(batchId);
@@ -319,35 +319,35 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void processFeeOnTaxes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnTaxes");
 		gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void processFeesOnWComp(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeesOnWComp");
 		gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void processFeeOnGross(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnGross");
 		gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void processFeeOnFringes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnFringes");
 		gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRED)
 	public void processBatchLevelFee(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processBatchLevelFee");
 		gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);

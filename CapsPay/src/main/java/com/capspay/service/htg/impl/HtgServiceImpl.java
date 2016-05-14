@@ -314,7 +314,9 @@ public class HtgServiceImpl implements HtgService
 		checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList);
 		
 		// check for OREG
-		modifiedPunchList = checkOreg(modifiedPunchList);
+		if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
+			modifiedPunchList = checkOreg(modifiedPunchList);
+		}
 		
 		writeToTcg(htgDetails, timecardDay, modifiedPunchList);
 	}
@@ -364,10 +366,6 @@ public class HtgServiceImpl implements HtgService
 				modifiedPunchList.add(punchData);
 			}
 		}
-		
-		/*for (HtgDayPunchData punchData : modifiedPunchList) {
-			System.out.println("start time : " + punchData.getStartTime() + " end time : " + punchData.getEndTime() + " punch time : " + punchData.getPunchTime() + " type : " + punchData.getPayType());
-		}*/
 		
 		return modifiedPunchList;
 	}
@@ -519,7 +517,6 @@ public class HtgServiceImpl implements HtgService
 				prevMultiplier = punchData.getMultiplier();
 				
 			}
-			System.out.println(punchData.getPunchTime() + "  " + punchData.getMultiplier() + " -- " + punchData.getPunchType());
 		}
 		
 		timecardDay.setLastUsedMultiplier(new BigDecimal(tcg.getMultiplier()));
@@ -2090,7 +2087,6 @@ public class HtgServiceImpl implements HtgService
 		// All real data.
 		for (HtgDayPunchData htgDayPunchData2 : correctPunchList) {
 			htgDayPunchData2.setIsCalculated(0);
-			System.out.println(htgDayPunchData2.getStartTime() + " -- " + htgDayPunchData2.getEndTime() + "--" +  htgDayPunchData2.getPunchType() + " :::: -- Hours " + htgDayPunchData2.getPunchTime() + " allocated in " + htgDayPunchData2.getMultiplier());
 		}
 		
 		// Check weekly OT Limit
