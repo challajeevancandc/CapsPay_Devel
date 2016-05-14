@@ -421,9 +421,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		delete currentForm.printerId;
 		
 		var printer = me.lookupReference('invoiceGroupForm').getValues();
-		var printerCombo = me.lookupReference('cmbCheckPrinter');
-		printer.printerName = printerCombo.getRawValue();
-		printer.printerId = printerCombo.getValue();
+		printer.printerName = me.lookupReference('cmbCheckPrinter').getRawValue();
 		delete printer.checkSortOrder;
 		delete printer.payDate;
 		delete printer.bankId;
@@ -432,39 +430,127 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		currentForm.printer = printer;
 		var printJobs = [];
 
-		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
-		for(var i = 0; i <selectedRecord.length  ;i++) {
-			currentForm.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
-			printJobs.push(currentForm);
+		if (me.lookupReference('cmbCheckPrinter').getValue() == null) {
+			Helper.showMessage('Alert','A Check Printer must be selected.',null,Ext.MessageBox.ALERT);
+			me.lookupReference('cmbCheckPrinter').focus();
+			return;
 		}
-
-		Ext.Ajax.request({
-			url : 'submitReportController/printChecks',
-			timeout: 360000,
-			method : 'POST',
-			headers:{
-				"Accept":"application/json"
-			},
-			jsonData : printJobs,
-			success : function(response) {
-				try {
-					var record = Ext.decode(response.responseText);
-					
-				} catch (ex) {
-					//Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-				}
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
+		if (me.lookupReference('cmbBankName').getValue() == null) {
+			Helper.showMessage('Alert','A Bank Account must be selected.',null,Ext.MessageBox.ALERT);
+			me.lookupReference('cmbBankName').focus();
+			return;
+		}
+		var reprintChecks = false;
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var count = selectedRecord.length;
+		
+		for(var i = 0; i <selectedRecord.length  ;i++) {
+			if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED'))
+					&& (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'SENT TO GL')) {
+				Helper.showMessage('Alert','Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print checks.',null,Ext.MessageBox.ALERT);
+				return;
+			}
+			if (selectedRecord[i].get('isChecksPrinted') == '1') {
+				if (!Permission.isUserAuthorized("InvoiceReprintChecks",null)) {
+					Helper.showMessage('Alert','Checks have already been printed for Invoice Group ' + selectedRecord[i].get('invoiceGroupId') + ' and you are not authorized to re-print checks.',null,Ext.MessageBox.ALERT);
+					return;
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					if (count > 1) {
+						Helper.showMessage('Alert','To re-print checks, you must select only one invoice group.',null,Ext.MessageBox.ALERT);
+						return;
+					} else {
+						reprintChecks = true;
+					}
 				}
 			}
-		});
+		}
+		
+		if (!reprintChecks) { //get sort order if first-time 
+			if ((me.lookupReference('cmbCheckSortOrder').getValue() == null) || (Ext.isEmpty(me.lookupReference('cmbCheckSortOrder').getValue()))) {
+				Helper.showMessage('Alert','A Check sort order must be selected.',null,Ext.MessageBox.ALERT);
+				me.lookupReference('cmbCheckSortOrder').focus();
+				return;
+			}
+		}
+		if( reprintChecks ) {  //only one IG if reprinting checks
+//			me.lookupReference('cmbBankName').setValue(selectedRecord[0].get('bankId'));
+			Ext.Msg.show({
+				title : 'Confirm',
+				msg : 'Checks have already been printed for Invoice Group ' + selectedRecord[0].get('invoiceGroupId') + '.  Are you sure you want to re-print checks?.',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						//me.showCheckNumWin(selectedRecord, me.lookupReference('cmbCheckSortOrder').getValue());
+					} else {
+						return;
+					}
+				}
+
+			});
+		} else {
+			var selectionRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+			for(var i = 0; i <selectionRecord.length  ;i++) {
+				currentForm.invoiceGroupId = selectionRecord[i].get('invoiceGroupId');
+				printJobs.push(currentForm);
+			}
+			// for update status to RUNNING
+			for(var i = 0; i <selectionRecord.length  ;i++) {
+				var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectionRecord[i]);
+				var invoiceStore = me.getStore('invoiceList').getAt(selectionIndex); 
+				invoiceStore.set('invoiceGroupStatus', 'RUNNING');
+				invoiceStore.commit();
+			}
+			
+			Helper.showMessage('Info','These Checks have been submitted for printing.',null,Ext.MessageBox.ALERT);
+			me.enableDisablebuttons();
+			Ext.Ajax.request({
+				url : 'submitReportController/printChecks',
+				timeout: 360000,
+				method : 'POST',
+				headers:{
+					"Accept":"application/json"
+				},
+				jsonData : printJobs,
+				success : function(response) {
+					try {
+						var record = Ext.decode(response.responseText);
+						me.onRefreshBtnClick();
+						var msg = 'Check Print has beed submitted for ' + record[0].countOfChecks + ' Check(s): ' + record[0].firstCheckNumber + ' through ' + record[0].lastCheckNumber + ' for Invoice Group #' + record[0].invoiceGroupId;
+						msg = msg + '. A total of ' + record[0].countOfChecks + 'Checks have been printed for ' + record[0].copies + ' Invoice Groups, check numbers ' + record[0].firstCheckNumber + ' through ' + record[0].lastCheckNumber + ' for a total value of ' + record[0].totalNetAmount;
+						Helper.showMessage('Printing',msg,null,Ext.MessageBox.ALERT);
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
+			});
+		}
 	},
+	
+	isCheckPrintValid : function() {
+		var me = this;
+		if (me.lookupReference('cmbCheckPrinter').getValue() == null) {
+			Helper.showMessage('Alert','A Check Printer must be selected.',null,Ext.MessageBox.ALERT);
+			me.lookupReference('cmbCheckPrinter').focus();
+			return false;
+		}
+		if (me.lookupReference('cmbBankName').getValue() == null) {
+			Helper.showMessage('Alert','A Bank Account must be selected.',null,Ext.MessageBox.ALERT);
+			me.lookupReference('cmbBankName').focus();
+			return false;
+		}
+		return true;
+	},
+	
 	onPrintReportsBtnClick : function(btn) {
 		// write print report code here 
 	},
