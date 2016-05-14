@@ -566,6 +566,10 @@ img.logoImg {
 .displayfield-hourcard {
 	text-transform:uppercase; color:blue;
 }
+
+.displayfield-AdjustBilling {
+	color:blue;
+}
 /* .x-form-text-default {
     font: 12px/12px 'Open Sans', 'Helvetica Neue', helvetica, arial, verdana, sans-serif !important;
     color: black !important;
