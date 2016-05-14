@@ -19,6 +19,12 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
 
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.util.JRLoader;
+
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
@@ -49,12 +55,6 @@ import com.capspay.utils.PrintType;
 import com.capspay.utils.reports.InvalidPrinterException;
 import com.capspay.utils.reports.PrintJobber;
 import com.capspay.utils.reports.ReportUtil;
-
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.util.JRLoader;
 
 @Service(value = "gtnCheckPrintService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -165,37 +165,51 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				if (!checkNumberDto.isOk()) {
 					logger.error(checkNumberDto.getErrorMessage());
 					jobs.get(0).setErrorMessage(checkNumberDto.getErrorMessage());
-					setJobStatusToProcessed(jobs);
+					setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
 					processedJobs.add(jobs.get(0));
 					return processedJobs;
 				} else {
 					checkNumberDto = getNextBankCheckNumber(checkNumberDto);
 					if (checkNumberDto.getErrorMessage() != null) {
 						jobs.get(0).setErrorMessage(checkNumberDto.getErrorMessage());
+						setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
 						processedJobs.add(jobs.get(0));
 						return processedJobs;
 					}
 				}
 				for (PrintJobDto job : jobs) {
-					checkNumberDto.setInvoiceGroupId(job.getInvoiceGroupId());
-					if (countChecks(checkNumberDto)) {
-						job.setCountOfChecks(checkNumberDto.getChecksCount());
-						job.setFirstCheckNumber(checkNumberDto.getNextCheckNumber());
-						checkNumberDto.setNextCheckNumber(checkNumberDto.getNextCheckNumber() + checkNumberDto.getChecksCount());
-						job.setLastCheckNumber(checkNumberDto.getNextCheckNumber() - 1);
-						job.setSumNetAmount(checkNumberDto.getSumNetAmount());
-						totalNetAmount = totalNetAmount.add(new BigDecimal(checkNumberDto.getSumNetAmount()));
-					} else {
-						job.setErrorMessage(checkNumberDto.getErrorMessage());
-						logger.error("Error for Invoice Group " + job.getInvoiceGroupId() + ". " + checkNumberDto.getErrorMessage());
+					try {
+						checkNumberDto.setInvoiceGroupId(job.getInvoiceGroupId());
+						if (countChecks(checkNumberDto)) {
+							job.setCountOfChecks(checkNumberDto.getChecksCount());
+							job.setFirstCheckNumber(checkNumberDto.getNextCheckNumber());
+							checkNumberDto.setNextCheckNumber(checkNumberDto.getNextCheckNumber() + checkNumberDto.getChecksCount());
+							job.setLastCheckNumber(checkNumberDto.getNextCheckNumber() - 1);
+							job.setSumNetAmount(checkNumberDto.getSumNetAmount());
+							totalNetAmount = totalNetAmount.add(new BigDecimal(checkNumberDto.getSumNetAmount()));
+						} else {
+							job.setErrorMessage(checkNumberDto.getErrorMessage());
+							logger.error("Error for Invoice Group " + job.getInvoiceGroupId() + ". " + checkNumberDto.getErrorMessage());
+							setInvoiceGroupStatus(job.getInvoiceGroupId(), InvoiceGroupStatusEnum.Errored);
+							processedJobs.add(job);
+						}
+					} catch (Exception e) {
+						e.printStackTrace();
+						logger.error(e.getLocalizedMessage());
+						job.setErrorMessage("Error: " + e.getLocalizedMessage());
+						setInvoiceGroupStatus(job.getInvoiceGroupId(), InvoiceGroupStatusEnum.Errored);
 						processedJobs.add(job);
-						return processedJobs;
 					}
+				}
+				jobs.removeAll(processedJobs);
+				if(jobs.size() == 0) {
+					return processedJobs;
 				}
 				if (checkPrintDao.updateBankNextCheckNumber(checkNumberDto) != 1) {
 					String errorMessage = "Cannot update the Next Check number for the Bank";
 					jobs.get(0).setErrorMessage(errorMessage);
 					logger.error(errorMessage);
+					setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
 					processedJobs.add(jobs.get(0));
 					return processedJobs;
 				}
@@ -203,24 +217,42 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				e.printStackTrace();
 				logger.error(e.getLocalizedMessage());
 				jobs.get(0).setErrorMessage("Error: " + e.getLocalizedMessage());
+				setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
 				processedJobs.add(jobs.get(0));
 				return processedJobs;
 			} finally {
 				if (checkNumberDto != null && checkNumberDto.getLockNumber() != 0) {
-					checkPrintDao.unLockBankCheckNumber(checkNumberDto);
+					try {
+						checkPrintDao.unLockBankCheckNumber(checkNumberDto);
+					} catch (Exception e) {
+						e.printStackTrace();
+						logger.error(e.getLocalizedMessage());
+						jobs.get(0).setErrorMessage("Error: " + e.getLocalizedMessage());
+						setJobStatus(jobs, InvoiceGroupStatusEnum.Processed);
+						processedJobs.add(jobs.get(0));
+						return processedJobs;
+					}
 				}
 			}
 		}
 		for (PrintJobDto job : jobs) {
-			job.setTotalNetAmount(NumberFormat.getCurrencyInstance().format(totalNetAmount));
-			printCheckJob(job, checkNumberDto);
-			processedJobs.add(job);
+			try {
+				job.setTotalNetAmount(NumberFormat.getCurrencyInstance().format(totalNetAmount));
+				printCheckJob(job, checkNumberDto);
+				processedJobs.add(job);
+			} catch (Exception e) {
+				e.printStackTrace();
+				logger.error(e.getLocalizedMessage());
+				job.setErrorMessage("Error: " + e.getLocalizedMessage());
+				setInvoiceGroupStatus(job.getInvoiceGroupId(), InvoiceGroupStatusEnum.Errored);
+				processedJobs.add(job);
+			}
 		}
 		logger.info("printChecks - Completed");
 		return processedJobs;
 	}
 
-	private void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) {
+	private void printCheckJob(PrintJobDto job, BankCheckNumberDto checkNumberDto) throws Exception{
 		logger.info("printCheckJob - Started");
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
 		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
@@ -236,6 +268,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 						invoiceDao.updateInvoiceGroup(invoiceGroup);
 					} catch (Exception e) {
 						e.printStackTrace();
+						throw e;
 					}
 					return;
 				}
@@ -267,6 +300,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					invoiceDao.updateInvoiceGroup(invoiceGroup);
 				} catch (Exception e) {
 					e.printStackTrace();
+					throw e;
 				}
 				return;
 			}
@@ -275,7 +309,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		logger.info("printCheckJob - Completed");
 	}
 
-	private void printCheckReport(PrintJobDto job, Map<String, String> checkPrintParams, BankCheckNumberDto checkNumberDto) {
+	private void printCheckReport(PrintJobDto job, Map<String, String> checkPrintParams, BankCheckNumberDto checkNumberDto) throws Exception {
 		logger.info("printCheckReport - Started");
 		boolean isErrored = true;
 		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
@@ -355,9 +389,11 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		invoiceGroup.setIsChecksPrinted(1);
 		invoiceGroup.setUpdatedBy((int) job.getUserId());
 		invoiceGroup.setUpdatedOn(new Date());
-		invoiceGroup.setStatus(InvoiceGroupStatusEnum.Processed.name());
+		String currentStatus = invoiceGroup.getStatus();
+		if (currentStatus != null && !currentStatus.isEmpty() && currentStatus.equals(InvoiceGroupStatusEnum.Running.name())) {
+			invoiceGroup.setStatus(InvoiceGroupStatusEnum.Processed.name());
+		}
 		invoiceDao.updateInvoiceGroup(invoiceGroup);
-		invoiceDao.detachInvoiceGroup(invoiceGroup);
 	}
 
 	private File buildJasperCheckPDF(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath) throws FileNotFoundException {
@@ -430,7 +466,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		return outputFile;
 	}
 
-	private BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) {
+	private BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception{
 		logger.info("assignCheckNumbers - Started");
 		PostGtnDto postGtnDto = new PostGtnDto();
 		postGtnDto.setInvoiceGroupId(checkNumberDto.getInvoiceGroupId());
@@ -511,18 +547,18 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		return bankCheckNumberDto;
 	}
 
-	private void setJobStatusToProcessed(List<PrintJobDto> jobs) {
+	private void setJobStatus(List<PrintJobDto> jobs, InvoiceGroupStatusEnum status) {
 		for (PrintJobDto job : jobs) {
 			long invoiceGroupId = job.getInvoiceGroupId();
-			setInvoiceGroupStatusToProcessed(invoiceGroupId);
+			setInvoiceGroupStatus(invoiceGroupId, status);
 		}
 	}
 
-	private void setInvoiceGroupStatusToProcessed(long invoiceGroupId) {
+	private void setInvoiceGroupStatus(long invoiceGroupId, InvoiceGroupStatusEnum status) {
 		InvoiceGroup invoiceGroup = invoiceGroupMap.get(invoiceGroupId);
-		String status = invoiceGroup.getStatus();
-		if (status != null && !status.isEmpty() && status.equals(InvoiceGroupStatusEnum.Running.name())) {
-			invoiceGroup.setStatus(InvoiceGroupStatusEnum.Processed.name());
+		String currentStatus = invoiceGroup.getStatus();
+		if (currentStatus != null && !currentStatus.isEmpty() && currentStatus.equals(InvoiceGroupStatusEnum.Running.name())) {
+			invoiceGroup.setStatus(status.name());
 			try {
 				invoiceGroup = invoiceDao.updateInvoiceGroup(invoiceGroup);
 			} catch (Exception e) {

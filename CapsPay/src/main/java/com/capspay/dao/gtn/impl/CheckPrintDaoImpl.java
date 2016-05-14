@@ -50,7 +50,7 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 
 	@Override
-	public int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto) {
+	public int unLockBankCheckNumber(BankCheckNumberDto checkNumberDto) throws Exception {
 		logger.info("CheckPrintDaoImpl -> unLockBankCheckNumber");
 		int updated = 0;
 		try {
@@ -58,6 +58,7 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
+			throw e;
 		}
 		return updated;
 	}
@@ -114,7 +115,7 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 
 	@Override
-	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumberDto) {
+	public String checkMissingPaySheetCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception {
 		logger.info("CheckPrintDaoImpl -> checkMissingPaySheetCheckNumbers");
 		String result = null;
 		try {
@@ -122,12 +123,13 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
+			throw e;
 		}
 		return result;
 	}
 
 	@Override
-	public String checkMissingPayments(BankCheckNumberDto checkNumberDto) {
+	public String checkMissingPayments(BankCheckNumberDto checkNumberDto) throws Exception {
 		logger.info("CheckPrintDaoImpl -> checkMissingPayments");
 		String result = null;
 		try {
@@ -135,6 +137,7 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
+			throw e;
 		}
 		return result;
 	}
@@ -153,13 +156,14 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 
 	@Override
-	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumberDto) {
+	public void applyMemoLinesToChecks(BankCheckNumberDto checkNumberDto) throws Exception {
 		logger.info("CheckPrintDaoImpl -> applyMemoLinesToChecks");
 		try {
 			sessionTemplate.update("checkPrintSqlMap.applyMemoLinesToChecks", checkNumberDto);
 		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
+			throw e;
 		}
 		return;
 	}
@@ -178,13 +182,14 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	}
 
 	@Override
-	public void createCheckNumberAudit(BankCheckNumberDto checkNumberDto) {
+	public void createCheckNumberAudit(BankCheckNumberDto checkNumberDto) throws Exception {
 		logger.info("CheckPrintDaoImpl -> createCheckNumberAudit");
 		try {
 			sessionTemplate.insert("checkPrintSqlMap.createCheckNumberAudit", checkNumberDto);
 		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
+			throw e;
 		}
 	}
 
