@@ -548,6 +548,7 @@ AS
                                                                                              AND wccode.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Mapping wcmap2 ON wcstate2.[state] = wcmap2.[state]
                                                                                                        AND wcmap2.wc_code_id = wccode.wc_code_id
+																				   AND ISNULL(wcmap2.sub_wc_code,0) = ISNULL(wcstate2.sub_wc_code,0)
                                                                                                        AND wcmap2.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Def wcdef2 ON wcdef2.ax_work_comp_def_id = wcmap2.ax_work_comp_def_id
                                                                                                    AND wcdef2.is_deleted = 0
@@ -779,6 +780,7 @@ AS
                                                                                              AND wccode.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Mapping wcmap2 ON wcstate2.state = wcmap2.state
                                                                                                        AND wcmap2.wc_code_id = wccode.wc_code_id
+																				   AND ISNULL(wcmap2.sub_wc_code,0) = ISNULL(wcstate2.sub_wc_code,0)
                                                                                                        AND wcmap2.is_deleted = 0
                                                      INNER JOIN Capspay.Ax_Work_Comp_Def wcdef2 ON wcdef2.ax_work_comp_def_id = wcmap2.ax_work_comp_def_id
                                                                                                    AND wcdef2.is_deleted = 0
