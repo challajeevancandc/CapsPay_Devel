@@ -1398,6 +1398,69 @@ AS
       INTO   #tmp_concated_fields
       FROM   #tmp_iwr_keys O_iwr_keys
 
+      --Insert Into #generic_dates_stuff
+      SELECT DISTINCT
+             pay_sheet_id,
+		   eor_employee_id,
+             work_start_date,
+             DATENAME(Day, work_start_date) AS dt,
+             MONTH(work_start_date) AS dm,
+             YEAR(work_start_date) AS dy
+      INTO   #generic_dates_stuff
+      FROM   #tmp_gross_lines
+
+      SELECT DISTINCT
+             t2.pay_sheet_id,
+             t2.eor_employee_id,
+             dense_rank()
+               OVER(
+                 ORDER BY dy, dm) AS rk,
+             dy,
+             concat(' ', dm, '/', STUFF((SELECT concat(', ', dt)
+                                         FROM   #generic_dates_stuff AS t1
+                                         WHERE  t1.pay_sheet_id = t2.pay_sheet_id
+                                                AND t1.eor_employee_id = t2.eor_employee_id
+                                                AND t1.dm = t2.dm
+                                                AND t1.dy = t2.dy
+                                         GROUP  BY
+                                          dt
+                                         ORDER  BY
+                                          CONVERT(INT, dt)
+                                         FOR XML Path('')), 1, 1, '')) AS returnval
+      INTO   #generic_dates_stuff2
+      FROM   #generic_dates_stuff AS t2
+
+    SELECT DISTINCT
+		  pay_sheet_id,
+		  eor_employee_id,
+		  dense_rank()
+			 OVER(
+			 ORDER BY dy) AS rk,
+		  concat(STUFF((SELECT concat(',', t1.returnval)
+					   FROM   #generic_dates_stuff2 t1
+					   WHERE  t1.pay_sheet_id = t2.pay_sheet_id
+						  AND t1.eor_employee_id = t2.eor_employee_id
+						  AND t1.dy = t2.dy
+					   ORDER  BY
+					   rk
+					   FOR Xml Path('')), 1, 1, ''), '/', dy) AS returnval
+    INTO   #generic_dates_stuff3
+    FROM   #generic_dates_stuff2 t2
+
+
+      SELECT DISTINCT
+             t2.pay_sheet_id,
+             t2.eor_employee_id,
+             STUFF((SELECT concat(',', t1.returnval)
+                    FROM   #generic_dates_stuff3 t1
+					   WHERE  t1.pay_sheet_id = t2.pay_sheet_id
+						  AND t1.eor_employee_id = t2.eor_employee_id
+                    ORDER  BY
+                     rk
+                    FOR XML PATH('')), 1, 1, '') AS returnval
+      INTO   #generic_dates_stuff4
+      FROM   #generic_dates_stuff3 t2
+
       SELECT     iwr_keys.pay_sheet_id,
                  SUM(iif(pp.payment_type = 'C', isnull(pp.amount, 0), 0)) AS Check_amount,
                  SUM(iif(pp.payment_type = 'D', isnull(pp.amount, 0), 0)) AS Dd_amount
@@ -1414,7 +1477,7 @@ AS
       INTO       #tmp_ps_work_dates
       FROM       #tmp_iwr_keys iwr_keys
       INNER JOIN #tmp_gross_lines tcg ON tcg.pay_sheet_id = iwr_keys.pay_sheet_id
-      INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tcg.timecard_header_id
+      LEFT JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tcg.timecard_header_id
                                                                AND tcha.is_deleted = 0
       GROUP      BY
         iwr_keys.pay_sheet_id
@@ -1558,8 +1621,7 @@ AS
                  conc_fields.work_states,
                  ps_work_dates.min_work_date AS Min_work_date,
                  ps_work_dates.max_work_date AS Max_work_date,
-                 NULL AS work_days,
-                 --Dbo.fn_paysheet_days_worked(Ps.pay_sheet_id) AS Work_days,
+                 work_days.returnval AS Work_days,
                  NULL AS Ps_payment_id,
                  NULL AS Payment_type,
                  NULL AS Check_number,
@@ -1657,6 +1719,7 @@ AS
       LEFT JOIN  #tmp_concated_fields conc_fields ON conc_fields.pay_sheet_id = Ps.pay_sheet_id
       LEFT JOIN  #tmp_check_dd_amount cd_amount ON cd_amount.pay_sheet_id = #tmp_Iwr_Keys.pay_sheet_id
       LEFT JOIN  #tmp_ps_work_dates ps_work_dates ON ps_work_dates.pay_sheet_id = #tmp_Iwr_Keys.pay_sheet_id
+	 LEFT JOIN #generic_dates_stuff4 work_days ON work_days.eor_employee_id = #tmp_iwr_keys.eor_employee_id AND work_days.pay_sheet_id = #tmp_iwr_keys.pay_sheet_id
 
       --  payments (much better perf. as a separate update)
       --  find first payment for each pay_sheet (incl reissue)
