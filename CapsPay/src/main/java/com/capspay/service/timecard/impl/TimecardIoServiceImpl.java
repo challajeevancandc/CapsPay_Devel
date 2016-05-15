@@ -278,6 +278,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						}
 						tcg.setPayTypeId(tcg.getPayTypeId() < 1 ? null : tcg.getPayTypeId());
 						tcg.setBenefitHourlyScaleRate(ZERO);
+						
+						// Pension hour calculation
+						
+						if ("WORK".equalsIgnoreCase(timecardDay.getWorkStatus()) && tcg.getPensionHours().compareTo(BigDecimal.ZERO) == 0) {
+							tcg.setPensionHours(tcg.getHours());
+						}
 
 						tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
 
