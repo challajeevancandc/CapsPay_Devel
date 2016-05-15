@@ -19,7 +19,7 @@ AS
           FROM   Capspay.Vw_Gross_Lines
           WHERE  invoice_group_id = @P_Invoice_Group_Id
                  AND is_deleted = 0
-                 AND is_taxable = 1
+                 --AND is_taxable = 1
 
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)
