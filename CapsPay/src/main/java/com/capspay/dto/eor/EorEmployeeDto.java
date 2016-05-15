@@ -10,6 +10,7 @@ public class EorEmployeeDto implements Serializable {
 	private Integer eorEmployeeId;
 	private String lastName;
 	private String firstName;
+	private String middleInitial;
 	private String title;
 	private String ssn;
 	private String gender;
@@ -72,6 +73,12 @@ public class EorEmployeeDto implements Serializable {
 	}
 	public void setFirstName(String firstName) {
 		this.firstName = firstName;
+	}
+	public String getMiddleInitial() {
+		return middleInitial;
+	}
+	public void setMiddleInitial(String middleInitial) {
+		this.middleInitial = middleInitial;
 	}
 	public String getTitle() {
 		return title;
