@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -133,6 +134,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("startOfWeek", startOfWeek);
 		params.put("endOfWeek", endOfWeek);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getWorkWeeksHolidayList", params);
+	}
+	
+	@Override
+	public List<KeyValuePairDto> getTotalWindowData(Long timecardHeaderId) {
+		logger.info("CrewTimecardDaoImpl -> getTotalWindowData");
+		return sessionTemplate.selectList("crewTimecardSqlMap.getTotalWindowData", timecardHeaderId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
