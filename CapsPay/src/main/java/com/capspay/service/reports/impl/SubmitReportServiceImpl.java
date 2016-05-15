@@ -963,7 +963,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				// for TC report
 				isTcReport = true;
 				auditRow.setFileName(tcReportName.substring(0, tcReportName.indexOf(ApplicationConstants.STR_PERIOD)));
-				auditRow.setFileExt("pdf");
+				auditRow.setFileExt("jprint");
 			}
 			
 			inputFilename = auditRow.getFileName() + ApplicationConstants.STR_PERIOD + auditRow.getFileExt();
