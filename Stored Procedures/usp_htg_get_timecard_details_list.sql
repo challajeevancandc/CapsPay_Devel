@@ -300,7 +300,9 @@ AS
                               tch.is_sick_time_accrual AS isSickTimeAccrual,
                               proj.is_sick_time_accrual AS isSickTimeAccrualForProject,
                               sysUsr.[user_id] AS userId,
-						ISNULL(proj_emp.Is_Allow_Pay_Below_Scale,proj.Is_Allow_Pay_Below_Scale) AS Is_Allow_Pay_Below_Scale
+							  ISNULL(proj_emp.Is_Allow_Pay_Below_Scale,proj.Is_Allow_Pay_Below_Scale) AS Is_Allow_Pay_Below_Scale,
+							  un.Union_Local_Id AS unionLocalId,
+							  un.Description AS unionLocal
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
