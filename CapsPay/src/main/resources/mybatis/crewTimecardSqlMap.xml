@@ -1109,5 +1109,39 @@
 			ORDER BY sched_occ.occ_code;
     
     </select>
-    
-    </mapper>
+
+	<select id="getTotalWindowData" parameterType="java.lang.Long" resultType="com.capspay.dto.common.KeyValuePairDto">
+		
+		SELECT     1 AS sortOrder,
+           concat(SUM(tcg.g_hours), ' Hours X ', format((tcg.g_mult / 100.00), '0.00'), ' @ ', tcg.Hourly_Pay_Rate, ' (', tcg.pay_type_code, ')') AS keyField,
+           SUM(tcg.g_gross) AS valueField
+		FROM       CapsPay.Tc_Timecard_Day tcd
+		INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+		WHERE      tcd.Is_Deleted = 0
+		           AND tcg.Is_Deleted = 0
+		           AND tcd.Timecard_Header_Id = #{timecardHeaderId}
+		GROUP      BY
+		  tcd.Work_status,
+		  tcg.Pay_type_code,
+		  tcg.G_mult,
+		  tcg.Hourly_Pay_Rate
+		
+		UNION ALL
+		
+		SELECT     2 AS sortOrder,
+		           'Total' AS keyField,
+		           SUM(tcg.g_gross) AS valueField
+		FROM       CapsPay.Tc_Timecard_Day tcd
+		INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+		WHERE      tcd.Is_Deleted = 0
+		           AND tcg.Is_Deleted = 0
+		           AND tcd.Timecard_Header_Id = #{timecardHeaderId}
+		UNION ALL
+		
+		SELECT 3 AS sortOrder, 'Employer Fringes' AS keyField,
+		 SUM(fringe_amount) As gValue FROM CapsPay.Tc_Fringe AS valueField  
+		WHERE Is_Deleted = 0 AND Timecard_Header_Id = #{timecardHeaderId}
+		;
+	
+	</select>    
+</mapper>

@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 
 public class CrewTimecardHeaderDto implements Serializable {
@@ -429,6 +430,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private List<CrewTimecardDayDto> timecardDayList;
 
 	private List<MessageDto> messageList = new ArrayList<MessageDto>();
+	
+	private List<KeyValuePairDto> totalList = new ArrayList<KeyValuePairDto>();
 	
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -2066,6 +2069,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setMessageList(List<MessageDto> messageList) {
 		this.messageList = messageList;
+	}
+
+	public List<KeyValuePairDto> getTotalList() {
+		return totalList;
+	}
+
+	public void setTotalList(List<KeyValuePairDto> totalList) {
+		this.totalList = totalList;
 	}
 
 }

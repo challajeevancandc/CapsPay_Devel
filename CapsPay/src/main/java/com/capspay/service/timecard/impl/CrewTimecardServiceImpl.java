@@ -563,6 +563,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			timecardHeaderDto = updateHolidays(timecardHeaderDto);
 			//Get grid buttons and columns information
 			timecardHeaderDto = getGridButtonsInformation(timecardHeaderDto);
+			
+			// get Total list
+			timecardHeaderDto.setTotalList(crewTimecardDao.getTotalWindowData(timecardHeaderId));
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			e.printStackTrace();

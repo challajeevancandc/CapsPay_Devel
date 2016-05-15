@@ -2,6 +2,7 @@ package com.capspay.dao.timecard;
 
 import java.util.List;
 
+import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -35,4 +36,6 @@ public interface CrewTimecardDao {
 	List<GrossDto> getTimecardGrossList(Long timecardHeaderId);
 
 	List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard( Long projectEmployeeId);
+
+	List<KeyValuePairDto> getTotalWindowData(Long timecardHeaderId);
 }
