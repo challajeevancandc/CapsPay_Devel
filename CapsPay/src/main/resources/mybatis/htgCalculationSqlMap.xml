@@ -375,7 +375,7 @@
 	</select>
 	
 	<select id="getMpRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgMpRule">
-		SELECT     
+		SELECT  TOP(1)
 			mp.mp_name AS ruleName,
 			mp.meal_penalty_id AS mpRuleId,
 			mpd.meal_penalty_detail_id AS mpRuleDetailId,
@@ -480,7 +480,8 @@
 	</select>
 	
 	<select id="getNpRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgNpRule">
-		SELECT     np.night_premium_id AS nightPremiumId,
+		SELECT TOP(1)     
+			np.night_premium_id AS nightPremiumId,
            np.description AS description
 		FROM       Capspay.Hg_night_premium_assignment hnpa
 		INNER JOIN Capspay.Hg_night_premium np ON np.night_premium_id = hnpa.night_premium_id
@@ -536,7 +537,7 @@
 	</select>
 	
 	<select id="getCodRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgCodRule">
-		SELECT     
+		SELECT  TOP(1)
 			cod.hg_change_of_day_rule_id AS changeOfDayRuleId,
 			cod.rule_name AS ruleName,
 			codd.effective_date AS ruleName,
