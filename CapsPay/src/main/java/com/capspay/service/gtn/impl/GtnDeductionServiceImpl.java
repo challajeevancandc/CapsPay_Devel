@@ -443,10 +443,10 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 					deductionDto.setUpdateUser(updateUser);
 					gtnDeduction = this.htgDeductionService.saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
 				} 
-				if (gtnDeduction.getDeductionTypeId() != null) {
+				if (gtnDeduction.getDeductionTypeId() != null && gtnDeductionDto.getIsPreTax() == 1) {
 					gtnSavedDeduction.add(gtnDeduction);
+					gtnDeductions.put(gtnDeductionDto.getEorEmployeeId(), gtnSavedDeduction);
 				}
-				gtnDeductions.put(gtnDeductionDto.getEorEmployeeId(), gtnSavedDeduction);
 			}
 		}
 		return gtnDeductions;

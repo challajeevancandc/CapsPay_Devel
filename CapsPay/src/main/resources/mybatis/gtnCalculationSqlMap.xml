@@ -173,10 +173,10 @@
 	        eop.Bank_Acct AS bankAccount,
 	        eop.Limit_Amount AS limitAmount,
 	        eop.Sequence AS sequence
-		FROM    CapsPay.Pr_Invoice_Group ig
-		        INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Invoice_Group_Id = ig.Invoice_Group_Id
-		        INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
-		        INNER JOIN CapsPay.Eo_Eor_Employee_Payment eop  ON eop.Eor_Employee_Id = eo.Eor_Employee_Id AND eo.Is_Direct_Deposit = 1
+		FROM    CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+		        INNER JOIN CapsPay.Ps_Pay_Sheet sheet WITH (NOLOCK) ON sheet.Invoice_Group_Id = ig.Invoice_Group_Id
+		        INNER JOIN CapsPay.Eo_Eor_Employee eo WITH (NOLOCK) ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
+		        INNER JOIN CapsPay.Eo_Eor_Employee_Payment eop WITH (NOLOCK) ON eop.Eor_Employee_Id = eo.Eor_Employee_Id AND eo.Is_Direct_Deposit = 1
 		WHERE   ig.Is_Deleted = 0
 		        AND sheet.Is_Deleted = 0
 		        AND eo.Is_Deleted = 0
