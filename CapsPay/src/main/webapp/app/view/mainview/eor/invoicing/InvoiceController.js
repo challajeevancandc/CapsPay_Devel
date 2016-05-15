@@ -17,7 +17,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			'CapsPay.view.common.note.NoteWindow',
 			'CapsPay.view.mainview.eor.errorwin.ErrorWin',
 			'CapsPay.model.eor.GtnMessage',
-			'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow'],
+			'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow',
+			'CapsPay.view.mainview.eor.invoicing.CheckNumberWindow'],
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if(selectedRecord != undefined) {
@@ -444,7 +445,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var count = selectedRecord.length;
 		
-		for(var i = 0; i <selectedRecord.length  ;i++) {
+		for(var i = 0; i <selectedRecord.length; i++) {
+			currentForm.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			printJobs.push(currentForm);
 			if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED'))
 					&& (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'SENT TO GL')) {
 				Helper.showMessage('Alert','Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print checks.',null,Ext.MessageBox.ALERT);
@@ -481,7 +484,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn) {
 					if (btn === 'yes') {
-						//me.showCheckNumWin(selectedRecord, me.lookupReference('cmbCheckSortOrder').getValue());
+						me.showCheckNumWin(printJobs, selectedRecord, me.lookupReference('cmbCheckSortOrder').getValue());
 					} else {
 						return;
 					}
@@ -490,10 +493,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			});
 		} else {
 			var selectionRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
-			for(var i = 0; i <selectionRecord.length  ;i++) {
+			/*for(var i = 0; i <selectionRecord.length  ;i++) {
 				currentForm.invoiceGroupId = selectionRecord[i].get('invoiceGroupId');
 				printJobs.push(currentForm);
-			}
+			}*/
 			// for update status to RUNNING
 			for(var i = 0; i <selectionRecord.length  ;i++) {
 				var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectionRecord[i]);
@@ -536,19 +539,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		}
 	},
 	
-	isCheckPrintValid : function() {
+	showCheckNumWin : function(printJobs, selectedRecord, cmbCheckSortOrder) {
 		var me = this;
-		if (me.lookupReference('cmbCheckPrinter').getValue() == null) {
-			Helper.showMessage('Alert','A Check Printer must be selected.',null,Ext.MessageBox.ALERT);
-			me.lookupReference('cmbCheckPrinter').focus();
-			return false;
-		}
-		if (me.lookupReference('cmbBankName').getValue() == null) {
-			Helper.showMessage('Alert','A Bank Account must be selected.',null,Ext.MessageBox.ALERT);
-			me.lookupReference('cmbBankName').focus();
-			return false;
-		}
-		return true;
+		var checkNumberWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.CheckNumberWindow');
+		var checkNumberController = checkNumberWindow.getController();
+		checkNumberController.printJobs = printJobs;
+		checkNumberController.selectedRecord = selectedRecord;
+		checkNumberController.cmbCheckSortOrder = cmbCheckSortOrder;
+		
+		checkNumberController.parentViewController = me;
 	},
 	
 	onPrintReportsBtnClick : function(btn) {

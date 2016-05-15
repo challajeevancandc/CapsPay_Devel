@@ -242,20 +242,22 @@ public class PrintJobDto implements Serializable {
 		this.checkSortOrder = checkSortOrder;
 	}
 
-	public int isReprintChecks() {
+	public int getIsReprintChecks() {
 		return isReprintChecks;
 	}
 
-	public void setReprintChecks(int isReprintChecks) {
+	public void setIsReprintChecks(int isReprintChecks) {
 		this.isReprintChecks = isReprintChecks;
 	}
 
-	public int isCheckReissue() {
+	public int getCheckReissue() {
 		return checkReissue;
 	}
 
 	public void setCheckReissue(int checkReissue) {
 		this.checkReissue = checkReissue;
 	}
+
+	
 
 }
