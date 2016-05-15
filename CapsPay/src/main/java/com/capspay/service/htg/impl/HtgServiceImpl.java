@@ -303,8 +303,11 @@ public class HtgServiceImpl implements HtgService
 		int maximumMealPenalties = 0;
 		
 		// Calculate Meal penalties only if they satisfy set up @ schedule
-		if (mpRule != null && !"None".equals(mpRule.getRuleName()) && (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayMp() == 1)
-				&& htgDetails.getIsBatchWaiveMp() == 0 && TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()) 
+		if (mpRule != null && !"None".equals(mpRule.getRuleName()) 
+				&& (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayMp() == 1)
+				&& htgDetails.getIsBatchWaiveMp() == 0 
+				&& TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()) 
+				&& !(timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) == 0 || timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) == 0)
 				&& !("VACATION".equalsIgnoreCase(timecardDay.getWorkStatusDescription())  || "SICK PAY".equalsIgnoreCase(timecardDay.getWorkStatusDescription()))) {
 			applyMealPenaltyRule(tch, mpRule, modifiedPunchList, timecardDay, htgDetails);
 		}
