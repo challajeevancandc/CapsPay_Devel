@@ -86,7 +86,7 @@
                 t1.eor_loan_out_corp_id AS eorLoanOutCorpId,
                 FORMAT(t1.eor_hire_date, 'yyyy-MM-dd') AS hireDate,
                 FORMAT(emp.birth_date, 'yyyy-MM-dd') AS birthDate,
-                emp.status AS status,
+                t1.status AS status,
                 emp.citizen_status AS citizenStatus,
                 emp.ethnicity AS ethnicity,
                 t1.pay_frequency AS payFrequency,
