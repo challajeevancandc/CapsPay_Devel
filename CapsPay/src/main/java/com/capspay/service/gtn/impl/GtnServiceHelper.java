@@ -4,8 +4,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -960,16 +962,10 @@ public class GtnServiceHelper {
 		gtnData.setMtdMediWages(BigDecimal.ZERO);
 		gtnData.setMtdMediCalculatedOn(BigDecimal.ZERO);
 		
-		if (gtnData.getMtdStateTaxGross() != null && !gtnData.getMtdStateTaxGross().isEmpty()) {
-			
-			Map<String, GtnGrossYtdData> mtdStateTaxGross = gtnData.getMtdStateTaxGross();
-			for (int i = 0 ; i < mtdStateTaxGross.size(); i++) {
-				mtdStateTaxGross.get(i).setCalculatedOn(BigDecimal.ZERO);
-				mtdStateTaxGross.get(i).setTaxable(BigDecimal.ZERO);
-				mtdStateTaxGross.get(i).setTaxes(BigDecimal.ZERO);
-				mtdStateTaxGross.get(i).setTaxCode(ApplicationConstants.EMPTY_STRING);
-			}
+		if (gtnData.getMtdStateTaxGross() != null) {
+			gtnData.setMtdStateTaxGross(new HashMap<String, GtnGrossYtdData>());
 		}
+		
 		logger.info("clearMtdTaxes - Completed");
 	}
 	
@@ -1000,14 +996,7 @@ public class GtnServiceHelper {
 		
 		
 		if (gtnData.getQtdStateTaxGross() != null && !gtnData.getQtdStateTaxGross().isEmpty()) {
-			
-			Map<String, GtnGrossYtdData> qtdStateTaxGross = gtnData.getQtdStateTaxGross();
-			for (int i = 0 ; i < qtdStateTaxGross.size(); i++) {
-				qtdStateTaxGross.get(i).setCalculatedOn(BigDecimal.ZERO);
-				qtdStateTaxGross.get(i).setTaxable(BigDecimal.ZERO);
-				qtdStateTaxGross.get(i).setTaxes(BigDecimal.ZERO);
-				qtdStateTaxGross.get(i).setTaxCode(ApplicationConstants.EMPTY_STRING);
-			}
+			gtnData.setQtdStateTaxGross(new HashMap<String, GtnGrossYtdData>());
 		}
 	}
 	
@@ -1050,25 +1039,35 @@ public class GtnServiceHelper {
 				}
 			} else {
 				
-				Map<String, GtnGrossYtdData> mtdStateTaxGross = gtnData.getMtdStateTaxGross();
+				Map<String, GtnGrossYtdData> mtdStateTaxGrosses = gtnData.getMtdStateTaxGross();
 				
-				if (mtdStateTaxGross != null && !mtdStateTaxGross.isEmpty()) {
-					int i = 0;
-					for (i = 0; i < mtdStateTaxGross.size(); i++) {
+				if (mtdStateTaxGrosses != null) {
+					Iterator<Entry<String, GtnGrossYtdData>> mapIterator = mtdStateTaxGrosses.entrySet().iterator();
+					boolean isTaxFound = false;
+					
+					// Iterate through all state mtd taxes
+					while (mapIterator.hasNext()) {
+						Entry<String, GtnGrossYtdData> stateTax = mapIterator.next();
 						
-						if (mtdStateTaxGross.get(i).getTaxCode().equals(gtnCalculatedTaxData.getTaxId())) {
-							
-							mtdStateTaxGross.get(i).setCalculatedOn(mtdStateTaxGross.get(i).getCalculatedOn().add(gtnCalculatedTaxData.getTaxSubjectWages()));
-							mtdStateTaxGross.get(i).setTaxable(mtdStateTaxGross.get(i).getTaxable().add(gtnCalculatedTaxData.getTaxGrossWages()));
-							mtdStateTaxGross.get(i).setTaxes(mtdStateTaxGross.get(i).getTaxes().add(gtnCalculatedTaxData.getTaxAmount()));
+						if (stateTax.getKey().equalsIgnoreCase(gtnCalculatedTaxData.getTaxId())) {
+							GtnGrossYtdData mtdStateGrossData = mtdStateTaxGrosses.get(stateTax.getKey());
+							isTaxFound = true;
+							// If tax found, update the tax
+							mtdStateGrossData.setCalculatedOn(mtdStateGrossData.getCalculatedOn().add(gtnCalculatedTaxData.getTaxSubjectWages()));
+							mtdStateGrossData.setTaxable(mtdStateGrossData.getTaxable().add(gtnCalculatedTaxData.getTaxGrossWages()));
+							mtdStateGrossData.setTaxes(mtdStateGrossData.getTaxes().add(gtnCalculatedTaxData.getTaxAmount()));
 							break;
 						}
 					}
-					if (i > mtdStateTaxGross.size() /*&& mtdStateTaxGross.size() + 1 < 100*/) { // TODO :Check this if condition line # 3713 in PaycardData
-						mtdStateTaxGross.get(i).setCalculatedOn(gtnCalculatedTaxData.getTaxSubjectWages());
-						mtdStateTaxGross.get(i).setTaxable(gtnCalculatedTaxData.getTaxGrossWages());
-						mtdStateTaxGross.get(i).setTaxes(gtnCalculatedTaxData.getTaxAmount());
-						mtdStateTaxGross.get(i).setTaxCode(gtnCalculatedTaxData.getTaxId());
+					
+					if (!isTaxFound) {
+						// If tax not found, new tax add to list
+						GtnGrossYtdData mtdStateGrossData = new GtnGrossYtdData();
+						mtdStateGrossData.setCalculatedOn(gtnCalculatedTaxData.getTaxSubjectWages());
+						mtdStateGrossData.setTaxable(gtnCalculatedTaxData.getTaxGrossWages());
+						mtdStateGrossData.setTaxes(gtnCalculatedTaxData.getTaxAmount());
+						mtdStateGrossData.setTaxCode(gtnCalculatedTaxData.getTaxId());
+						mtdStateTaxGrosses.put(mtdStateGrossData.getTaxCode(), mtdStateGrossData);
 					}
 				}
 			}
@@ -1114,23 +1113,36 @@ public class GtnServiceHelper {
 				}
 			} else {
 				
-				Map<String, GtnGrossYtdData> qtdStateTaxGross = gtnData.getQtdStateTaxGross();
-				if (qtdStateTaxGross != null && !qtdStateTaxGross.isEmpty()) {
-					int i = 0;
-					for (i = 0; i < qtdStateTaxGross.size(); i++) {
-						if (qtdStateTaxGross.get(i).getTaxCode().equals(gtnCalculatedTaxData.getTaxId())) {
-							
-							qtdStateTaxGross.get(i).setCalculatedOn(qtdStateTaxGross.get(i).getCalculatedOn().add(gtnCalculatedTaxData.getTaxSubjectWages()));
-							qtdStateTaxGross.get(i).setTaxable(qtdStateTaxGross.get(i).getTaxable().add(gtnCalculatedTaxData.getTaxGrossWages()));
-							qtdStateTaxGross.get(i).setTaxes(qtdStateTaxGross.get(i).getTaxes().add(gtnCalculatedTaxData.getTaxAmount()));
+				Map<String, GtnGrossYtdData> qtdStateTaxGrosses = gtnData.getQtdStateTaxGross();
+				
+				if (qtdStateTaxGrosses != null) {
+					Iterator<Entry<String, GtnGrossYtdData>> mapIterator = qtdStateTaxGrosses.entrySet().iterator();
+					boolean isTaxFound = false;
+					
+					// Iterate through all state mtd taxes
+					while (mapIterator.hasNext()) {
+						Entry<String, GtnGrossYtdData> stateTax = mapIterator.next();
+						
+						if (stateTax.getKey().equalsIgnoreCase(gtnCalculatedTaxData.getTaxId())) {
+							GtnGrossYtdData qtdStateGrossData = qtdStateTaxGrosses.get(stateTax.getKey());
+							isTaxFound = true;
+							// If tax found, update the tax
+							qtdStateGrossData.setCalculatedOn(qtdStateGrossData.getCalculatedOn().add(gtnCalculatedTaxData.getTaxSubjectWages()));
+							qtdStateGrossData.setTaxable(qtdStateGrossData.getTaxable().add(gtnCalculatedTaxData.getTaxGrossWages()));
+							qtdStateGrossData.setTaxes(qtdStateGrossData.getTaxes().add(gtnCalculatedTaxData.getTaxAmount()));
 							break;
 						}
 					}
-					if (i > qtdStateTaxGross.size() /*&& mtdStateTaxGross.size() + 1 < 100*/) { // TODO :Check this if condition line # 3713 in PaycardData
-						qtdStateTaxGross.get(i).setCalculatedOn(gtnCalculatedTaxData.getTaxSubjectWages());
-						qtdStateTaxGross.get(i).setTaxable(gtnCalculatedTaxData.getTaxGrossWages());
-						qtdStateTaxGross.get(i).setTaxes(gtnCalculatedTaxData.getTaxAmount());
-						qtdStateTaxGross.get(i).setTaxCode(gtnCalculatedTaxData.getTaxId());
+					
+					if (!isTaxFound) {
+						// If tax not found, new tax add to list
+						GtnGrossYtdData qtdStateGrossData = new GtnGrossYtdData();
+						qtdStateGrossData.setCalculatedOn(gtnCalculatedTaxData.getTaxSubjectWages());
+						qtdStateGrossData.setTaxable(gtnCalculatedTaxData.getTaxGrossWages());
+						qtdStateGrossData.setTaxes(gtnCalculatedTaxData.getTaxAmount());
+						qtdStateGrossData.setTaxCode(gtnCalculatedTaxData.getTaxId());
+						
+						qtdStateTaxGrosses.put(qtdStateGrossData.getTaxCode(), qtdStateGrossData);
 					}
 				}
 			} 
@@ -1176,24 +1188,39 @@ public class GtnServiceHelper {
 					}
 				}
 			} else {
-				Map<String, GtnGrossYtdData> ytdStateTaxGross = gtnData.getYtdStateTaxGross();
-				if (ytdStateTaxGross != null && !ytdStateTaxGross.isEmpty()) {
-					int i = 0;
-					for (i = 0; i < ytdStateTaxGross.size(); i++) {
-						if (ytdStateTaxGross.get(i).getTaxCode().equals(gtnCalculatedTaxData.getTaxId())) {
-							ytdStateTaxGross.get(i).setCalculatedOn(ytdStateTaxGross.get(i).getCalculatedOn().add(gtnCalculatedTaxData.getTaxSubjectWages()));
-							ytdStateTaxGross.get(i).setTaxable(ytdStateTaxGross.get(i).getTaxable().add(gtnCalculatedTaxData.getTaxGrossWages()));
-							ytdStateTaxGross.get(i).setTaxes(ytdStateTaxGross.get(i).getTaxes().add(gtnCalculatedTaxData.getTaxAmount()));
+				
+				Map<String, GtnGrossYtdData> ytdStateTaxGrosses = gtnData.getYtdStateTaxGross();
+				
+				if (ytdStateTaxGrosses != null) {
+					Iterator<Entry<String, GtnGrossYtdData>> mapIterator = ytdStateTaxGrosses.entrySet().iterator();
+					boolean isTaxFound = false;
+					
+					// Iterate through all state mtd taxes
+					while (mapIterator.hasNext()) {
+						Entry<String, GtnGrossYtdData> stateTax = mapIterator.next();
+						
+						if (stateTax.getKey().equalsIgnoreCase(gtnCalculatedTaxData.getTaxId())) {
+							GtnGrossYtdData ytdStateGrossData = ytdStateTaxGrosses.get(stateTax.getKey());
+							isTaxFound = true;
+							// If tax found, update the tax
+							ytdStateGrossData.setCalculatedOn(ytdStateGrossData.getCalculatedOn().add(gtnCalculatedTaxData.getTaxSubjectWages()));
+							ytdStateGrossData.setTaxable(ytdStateGrossData.getTaxable().add(gtnCalculatedTaxData.getTaxGrossWages()));
+							ytdStateGrossData.setTaxes(ytdStateGrossData.getTaxes().add(gtnCalculatedTaxData.getTaxAmount()));
 							break;
 						}
 					}
-					if (i > ytdStateTaxGross.size() /*&& mtdStateTaxGross.size() + 1 < 100*/) { // TODO :Check this if condition line # 3713 in PaycardData
-						ytdStateTaxGross.get(i).setCalculatedOn(gtnCalculatedTaxData.getTaxSubjectWages());
-						ytdStateTaxGross.get(i).setTaxable(gtnCalculatedTaxData.getTaxGrossWages());
-						ytdStateTaxGross.get(i).setTaxes(gtnCalculatedTaxData.getTaxAmount());
-						ytdStateTaxGross.get(i).setTaxCode(gtnCalculatedTaxData.getTaxId());
+					
+					if (!isTaxFound) {
+						// If tax not found, new tax add to list
+						GtnGrossYtdData ytdStateGrossData = new GtnGrossYtdData();
+						ytdStateGrossData.setCalculatedOn(gtnCalculatedTaxData.getTaxSubjectWages());
+						ytdStateGrossData.setTaxable(gtnCalculatedTaxData.getTaxGrossWages());
+						ytdStateGrossData.setTaxes(gtnCalculatedTaxData.getTaxAmount());
+						ytdStateGrossData.setTaxCode(gtnCalculatedTaxData.getTaxId());
+						ytdStateTaxGrosses.put(ytdStateGrossData.getTaxCode(), ytdStateGrossData);
 					}
 				}
+			
 			} 
 		}
 	}
