@@ -79,6 +79,7 @@
                 t1.eor_employee_id AS eorEmployeeId,
                 emp.last_name AS lastName,
                 emp.first_name AS firstName,
+                emp.middle_initial AS middleInitial,
                 emp.ssn AS ssn,
                 emp.gender AS gender,
                 t1.employee_type_id AS employeeTypeId,
