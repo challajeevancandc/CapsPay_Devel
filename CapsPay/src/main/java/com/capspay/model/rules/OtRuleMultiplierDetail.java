@@ -20,7 +20,7 @@ public class OtRuleMultiplierDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "Ot_Rule_Multiplier_Detail_Id")
-	private Long otRuleMultiplierDetailId;
+	private Long ruleMultiplierDetailId;
 	
 	@Column(name = "Rule_Multiplier")
 	private Integer ruleMultiplier;
@@ -46,12 +46,13 @@ public class OtRuleMultiplierDetail implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
-	public Long getOtRuleMultiplierDetailId() {
-		return otRuleMultiplierDetailId;
+
+	public Long getRuleMultiplierDetailId() {
+		return ruleMultiplierDetailId;
 	}
 
-	public void setOtRuleMultiplierDetailId(Long otRuleMultiplierDetailId) {
-		this.otRuleMultiplierDetailId = otRuleMultiplierDetailId;
+	public void setRuleMultiplierDetailId(Long ruleMultiplierDetailId) {
+		this.ruleMultiplierDetailId = ruleMultiplierDetailId;
 	}
 
 	public Integer getRuleMultiplier() {

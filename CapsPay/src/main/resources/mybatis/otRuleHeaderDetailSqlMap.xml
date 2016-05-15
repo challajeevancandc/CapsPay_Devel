@@ -59,7 +59,7 @@
 		  otrd.day_code 
     </select>
     
-    <select id="getOtDetailMultipliers" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.OtRuleMultiplierDetailDto">
+    <select id="getOtDetailMultipliers" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.OtRuleMultiplierDetailDto">
 		SELECT ot_mult_det.Ot_Rule_Multiplier_Detail_Id AS ruleMultiplierDetailId,
 			ot_mult.rule_sort_index AS ruleSortIndex,
 			ot_mult_det.rule_multiplier AS ruleMultiplier,

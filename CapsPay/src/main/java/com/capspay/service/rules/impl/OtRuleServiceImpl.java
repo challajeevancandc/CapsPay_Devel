@@ -194,20 +194,21 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 					
 					for (OtRuleHeaderDetailDto otRuleHeaderDetailDto : otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList()) {
 						
+						OtRuleHeaderDetail otRuleDetail = new OtRuleHeaderDetail();
 						OtRuleHeaderDetail otRuleHeaderDetail = new OtRuleHeaderDetail();
 
-						BeanUtils.copyProperties(otRuleHeaderDetailDto, otRuleHeaderDetail);
+						BeanUtils.copyProperties(otRuleHeaderDetailDto, otRuleDetail);
 
-						if (otRuleHeaderDetail.getOtRuleDetailId() == null || otRuleHeaderDetail.getOtRuleDetailId() <= 0) {
-							otRuleHeaderDetail.setOtRuleDetailId(null);
+						if (otRuleDetail.getOtRuleDetailId() == null || otRuleDetail.getOtRuleDetailId() <= 0) {
+							otRuleDetail.setOtRuleDetailId(null);
 						}
 						if (otRuleHeaderDetailDto.getIsMultiGoldTimeRule() == null) {
-							otRuleHeaderDetail.setIsMultiGoldTimeRule(0);
+							otRuleDetail.setIsMultiGoldTimeRule(0);
 						}
-						otRuleHeaderDetail.setDeleted(otRule.getDeleted());
-						otRuleHeaderDetail.setOtRuleHeaderId(otRuleHeader.getOtRuleHeaderId());
-						otRuleHeaderDetail.setDeleted(otRuleDto.getDeleted());
-						otRuleHeaderDetail = saveOrUpdateOtRuleHeaderDetail(otRuleHeaderDetail);
+						otRuleDetail.setDeleted(otRule.getDeleted());
+						otRuleDetail.setOtRuleHeaderId(otRuleHeader.getOtRuleHeaderId());
+						otRuleDetail.setDeleted(otRuleDto.getDeleted());
+						otRuleHeaderDetail = saveOrUpdateOtRuleHeaderDetail(otRuleDetail);
 						
 						if (otRuleHeaderDetailDto.getOtRuleMultiplierDetailList() != null && !otRuleHeaderDetailDto.getOtRuleMultiplierDetailList().isEmpty()) {
 							
@@ -231,8 +232,8 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 								OtRuleMultiplierDetail otRuleMultiplierDetail = new OtRuleMultiplierDetail();
 								BeanUtils.copyProperties(otRuleMultiplierDetailDto, otRuleMultiplierDetail);
 								
-								if (otRuleMultiplierDetail.getOtRuleMultiplierDetailId() == null || otRuleMultiplierDetail.getOtRuleMultiplierDetailId() < 1) {
-									otRuleMultiplierDetail.setOtRuleMultiplierDetailId(null);
+								if (otRuleMultiplierDetail.getRuleMultiplierDetailId() == null || otRuleMultiplierDetail.getRuleMultiplierDetailId() < 1) {
+									otRuleMultiplierDetail.setRuleMultiplierDetailId(null);
 									otRuleMultiplierDetail.setCreateDatetime(new Date());
 								}
 								otRuleMultiplierDetail.setOtRuleMultiplierId(ruleMultiplierId);

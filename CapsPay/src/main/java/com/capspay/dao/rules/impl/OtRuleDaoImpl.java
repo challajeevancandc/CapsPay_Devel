@@ -73,7 +73,7 @@ public class OtRuleDaoImpl implements OtRuleDao {
 	}
 	
 	@Override
-	public List<OtRuleMultiplierDetailDto> getOtDetailMultipliers(final Integer otRuleDetailId) {
+	public List<OtRuleMultiplierDetailDto> getOtDetailMultipliers(final Long otRuleDetailId) {
 		logger.info("OtRuleDaoImpl -> getOtDetailMultipliers");
 		return sessionTemplate.selectList("otRuleHeaderDetailSqlMap.getOtDetailMultipliers", otRuleDetailId);
 	}
