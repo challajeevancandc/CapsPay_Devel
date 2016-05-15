@@ -32,6 +32,8 @@ public interface TimecardDao {
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader);
 
 	public TimecardHeader getTimecardHeaderById(Long timecardHeaderId);
+
+	public void updateTimecardHeaderProjectEmployeeId(Long timecardHeaderId, int projectEmployeeId, int updateUser);
 	
 	
 

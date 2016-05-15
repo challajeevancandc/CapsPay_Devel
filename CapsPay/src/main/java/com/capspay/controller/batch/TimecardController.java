@@ -62,7 +62,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
@@ -75,7 +75,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "timecardController/matchEorEmployee", method = RequestMethod.GET)
+	@RequestMapping(value = "/timecardController/matchEorEmployee", method = RequestMethod.GET)
 	public @ResponseBody
 	TimecardDto matchEorEmployee(int eorId, Long timecardHeaderId, Integer eorEmployeeID, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> matchEorEmployee");

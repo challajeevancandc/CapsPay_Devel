@@ -269,4 +269,14 @@
 		FROM   Capspay.Tc_Timecard_Header
 		WHERE  timecard_header_id = #{timecardHeaderId}
 	</select>
+	
+	<update id="updateTimecardHeaderProjectEmployeeId" parameterType="java.util.Map">
+				UPDATE Capspay.Tc_Timecard_Header
+        SET    project_employee_id = #{projectEmployeeId},
+               update_count = update_count + 1,
+               updated_on = GETDATE(),
+               updated_by = #{updateUser}
+        WHERE  timecard_header_id = #{timecardHeaderId}  
+	</update>
+    
     </mapper>

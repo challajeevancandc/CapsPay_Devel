@@ -176,4 +176,15 @@ public class TimecardDaoImpl implements TimecardDao {
 		return entityManager.find(TimecardHeader.class, timecardHeaderId);
 	}
 
+	@Override
+	public void updateTimecardHeaderProjectEmployeeId(Long timecardHeaderId, int projectEmployeeId, int updateUser) {
+		logger.info("TimecardDaoImpl -> updateTimecardHeaderProjectEmployeeId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderProjectEmployeeId", params);
+		return;
+	}
+
 }
