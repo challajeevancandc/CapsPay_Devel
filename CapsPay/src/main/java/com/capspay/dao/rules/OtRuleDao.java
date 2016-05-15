@@ -27,7 +27,7 @@ public interface OtRuleDao {
 	
 	OtRuleHeaderDetail saveOrUpdateOtRuleHeaderDetail(OtRuleHeaderDetail otRuleHeaderDetail);
 	
-	List<OtRuleMultiplierDetailDto> getOtDetailMultipliers(Integer otRuleDetailId);
+	List<OtRuleMultiplierDetailDto> getOtDetailMultipliers(Long otRuleDetailId);
 	
 	OtRuleMultiplierDetail saveOrUpdateOtRuleMultiplierDetail(OtRuleMultiplierDetail otRuleMultiplierDetail);
 
