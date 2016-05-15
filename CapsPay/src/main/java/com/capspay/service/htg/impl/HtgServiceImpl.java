@@ -119,7 +119,7 @@ public class HtgServiceImpl implements HtgService
 			punchData.setPunchTime(guaranteeHours);
 			punchData.setIsActualWork(1);
 			punchData.setIsGuaranteedWork(1);
-			punchData.setIsTravel(0);
+			punchData.setIsTravel("TRVD".equalsIgnoreCase(timecardDay.getWorkStatus()) ? 1 : 0);
 			punchData.setIsOnGoldTime(0);
 			punchData.setIsCalculated(1);
 			punchData.setMultiplier(ZERO);
@@ -172,6 +172,7 @@ public class HtgServiceImpl implements HtgService
 				HtgDayPunchData punchData = new HtgDayPunchData();
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
+				punchData.setIsTravel("TRVD".equalsIgnoreCase(timecardDay.getWorkStatus()) ? 1 : 0);
 				punchData.setStartTime(timecardDay.getTimeIn());
 				punchData.setEndTime(timecardDay.getTimeOut());
 				punchData.setPunchType(PUNCH_TYPE_WORK);
@@ -448,7 +449,7 @@ public class HtgServiceImpl implements HtgService
 			htgDayPunchData.setPunchTime(hoursPerDay.subtract(paidHours));
 			htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
 			htgDayPunchData.setIsGuaranteedWork(1);
-			htgDayPunchData.setIsTravel(0);
+			htgDayPunchData.setIsTravel("TRVD".equalsIgnoreCase(timecardDay.getWorkStatus()) ? 1 : 0);
 
 			
 			HtgOtRule otRule =  htgDetails.getOtRules().get(timecardDay.getGridDate());
@@ -543,7 +544,11 @@ public class HtgServiceImpl implements HtgService
 					}
 					
 					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
-					tcg.setPayTypeCode(punchData.getPayType());
+					if (punchData.getIsTravel() == 1) {
+						tcg.setPayTypeCode("TRVD");
+					} else {
+						tcg.setPayTypeCode(punchData.getPayType());
+					}
 					tcg.setMp1Units(0);
 					tcg.setMp2Units(0);
 					tcg.setActualWorkHours(tcg.getHours());
