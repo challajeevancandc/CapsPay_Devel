@@ -322,7 +322,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					addTax(calculatedTaxes, calculatedTax.getTaxId().substring(0, 2) + "-000-0000-ER_FUTA-SUP",
 							"00-000-0000", calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
-							gtnData.getAdditionalFuta().subtract(gtnData.getAdditionalSutaWages()), gtnData.getAdditionalFuta(), taxDesc, "", BigDecimal.ZERO, "%",
+							gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalSutaWages()), gtnData.getAdditionalFuta(), taxDesc, "", BigDecimal.ZERO, "%",
 							gtnData.getTimecardHeaderId());
 				} else {
 					// Already Maxed Out
