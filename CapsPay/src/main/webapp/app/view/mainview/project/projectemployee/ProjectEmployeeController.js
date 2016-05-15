@@ -1363,7 +1363,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	
 	setTrackingKeys : function() {
 		var me = this;
-		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+		/*var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
 		if(trackingKeyRecord != undefined) {
 			
 			if(trackingKeyRecord.tk1Allow == 1) {
@@ -1566,5 +1566,68 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.lookupReference('distantTk10DefaultColumn').hide();
 			}
 		}
+*/	
+		var trackingKeyRecord = Helper.getCurrentProjectData();
+		if (trackingKeyRecord.tk1Allow == 1) {
+			me.lookupReference('tk1ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk1Name != null)) {
+				me.lookupReference('tk1ValueCol').setText(trackingKeyRecord.tk1Name);
+			}
+		}
+		if (trackingKeyRecord.tk2Allow == 1) {
+			me.lookupReference('tk2ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk2Name != null)) {
+				me.lookupReference('tk2ValueCol').setText(trackingKeyRecord.tk2Name);
+			}
+		}
+		if (trackingKeyRecord.tk3Allow == 1) {
+			me.lookupReference('tk3ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk3Name != null)) {
+				me.lookupReference('tk3ValueCol').setText(trackingKeyRecord.tk3Name);
+			}
+		}
+		if (trackingKeyRecord.tk4Allow == 1) {
+			me.lookupReference('tk4ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk4Name != null)) {
+				me.lookupReference('tk4ValueCol').setText(trackingKeyRecord.tk4Name);
+			}
+		}
+		if (trackingKeyRecord.tk5Allow == 1) {
+			me.lookupReference('tk5ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk5Name != null)) {
+				me.lookupReference('tk5ValueCol').setText(trackingKeyRecord.tk5Name);
+			}
+		}
+		if (trackingKeyRecord.tk6Allow == 1) {
+			me.lookupReference('tk6ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk6Name != null)) {
+				me.lookupReference('tk6ValueCol').setText(trackingKeyRecord.tk6Name);
+			}
+		}
+		if (trackingKeyRecord.tk7Allow == 1) {
+			me.lookupReference('tk7ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk7Name != null)) {
+				me.lookupReference('tk7ValueCol').setText(trackingKeyRecord.tk7Name);
+			}
+		}
+		if (trackingKeyRecord.tk8Allow == 1) {
+			me.lookupReference('tk8ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk8Name != null)) {
+				me.lookupReference('tk8ValueCol').setText(trackingKeyRecord.tk8Name);
+			}
+		}
+		if (trackingKeyRecord.tk9Allow == 1) {
+			me.lookupReference('tk9ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk9Name != null)) {
+				me.lookupReference('tk9ValueCol').setText(trackingKeyRecord.tk9Name);
+			}
+		}
+		if (trackingKeyRecord.tk10Allow == 1) {
+			me.lookupReference('tk10ValueCol').show();
+			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk10Name != null)) {
+				me.lookupReference('tk10ValueCol').setText(trackingKeyRecord.tk10Name);
+			}
+		}
 	}
+	
 });
