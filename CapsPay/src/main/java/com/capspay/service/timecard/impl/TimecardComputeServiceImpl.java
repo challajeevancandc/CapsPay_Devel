@@ -86,7 +86,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				//timecardDay.setPriorityDay(workDay.getDay() != 0 ? workDay.getDay() : 7);
 				
-				if (StringUtils.isNotBlank(timecardDay.getWorkStatus())) {
+				if (StringUtils.isNotBlank(timecardDay.getWorkStatus()) && timecardDay.getDeleted() == 0) {
 					totalWorkDays++;
 					Date gridDate = sdf.parse(timecardDay.getGridDate());
 					String dow = sdfDow.format(gridDate);
@@ -117,7 +117,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		for (CrewTimecardDayDto timecardDay : timecardDayList) {
 			String workStatus = timecardDay.getWorkStatus();
-			if (StringUtils.isBlank(workStatus)) {
+			if (StringUtils.isBlank(workStatus) && timecardDay.getDeleted() == 1) {
 				continue;
 			}
 
