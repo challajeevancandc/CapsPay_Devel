@@ -296,6 +296,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	
 	processDetailGridObject: function(otMultiplierDetail) {
 		var otRuleHeaderForm = this.lookupReference('otRuleHeaderForm');
+		var otMultiplierDetailForm = this.lookupReference('otMultiplierForm').getForm();
 		//var otMultiplierDetail = this.lookupReference('otMultiplierForm');
 			
 		var otRuleDetails = otRuleHeaderForm.detailRecord;
@@ -337,16 +338,16 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				if (maxCnt > multiplierList.length) {
 					var newMultiplierCount = maxCnt - multiplierList.length;
 					
-					for (var cnt = multiplierList.length; cnt <= newMultiplierCount; cnt++) {
+					for (var cnt = multiplierList.length + 1; cnt <= maxCnt; cnt++) {
 						var rMultiplierId = 'r' + cnt + 'Multiplier';
-						var rMultiplier = dayCodeForm.getForm().findField(rMultiplierId);
+						var rMultiplier = otMultiplierDetailForm.findField(rMultiplierId);
 					
 						var rHoursId = 'r' + cnt + 'Hours';
 						var rHours = dayCodeForm.getForm().findField(rHoursId);
 						
 						var newMultiplier = {
-							otRuleDetailId: headerDetailObj.otRuleDetailId,
-							ruleMultiplierDetailId: '',
+							//otRuleDetailId: ruleDetail.otRuleDetailId,
+							ruleMultiplierDetailId: 0,
 							ruleMultiplier: rMultiplier.getValue(),
 							ruleHours: rHours.getValue(),
 							ruleSortIndex: cnt							
