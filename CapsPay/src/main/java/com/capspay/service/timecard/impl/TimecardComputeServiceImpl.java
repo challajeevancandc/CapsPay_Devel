@@ -130,9 +130,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// Never happen
 			}
 			
-			if ((totalWorkDays == 7 && ("SUN".equalsIgnoreCase(dow) || "SAT".equalsIgnoreCase(dow)))
+			if (RATE_UNIT_WEEK.equals(tch.getRateUnit()) && ((totalWorkDays == 7 && ("SUN".equalsIgnoreCase(dow) || "SAT".equalsIgnoreCase(dow)))
 					|| (totalWorkDays == 6 && "SAT".equalsIgnoreCase(dow))
-					|| (totalWorkDays == 6 && monToFridayCount == 5 && "SUN".equalsIgnoreCase(dow))) {
+					|| (totalWorkDays == 6 && monToFridayCount == 5 && "SUN".equalsIgnoreCase(dow)))) {
 				System.out.println(dow);
 				continue;
 			}
