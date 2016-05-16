@@ -84,8 +84,6 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 			try {
 
 				PaySheetDto paySheet = this.adjustTaxesDao.getPaysheetDetailsById(paySheetId);
-				if (paySheet == null)
-					throw new Exception("Unable to locate PsPaySheet " + paySheetId);
 				// Fetch the paysheet net and recoup amount
 				Long invoiceGroupId = paySheet.getInvoiceGroupId();
 				Map<String, Long> params = new HashMap<String, Long>();
@@ -93,8 +91,6 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 				params.put("paySheetId", paySheetId);
 
 				EorNetRecoupDto paySheetNetRecoup = this.adjustTaxesDao.getEorNetRecoupDetails(invoiceGroupId, paySheetId);
-				if ((paySheetNetRecoup == null) || (paySheetNetRecoup.getNetAmount().compareTo(paySheet.getNetAmount()) != 0))
-					throw new Exception("Unable to locate net for PsPaySheet " + paySheetId);
 
 				netAmount = paySheet.getNetAmount().add(BigDecimal.ZERO); // make a copy
 
@@ -107,10 +103,8 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 					taxRow.setAmount(taxRow.getAmount());
 				    taxRow.setUpdateUser(updateUser);
 					BeanUtils.copyProperties(taxRow, eorTax);
-					int updated = adjustTaxesDao.updateEorTaxes(eorTax);
-					if (updated != 1) {
-						throw new Exception("Unable to update PsEorTax row " + taxRow.getEorTaxId() + " for PsPaySheet " + paySheetId);
-					}
+					adjustTaxesDao.updateEorTaxes(eorTax);
+
 				}
 				if (deltaAmount.compareTo(BigDecimal.ZERO) > 0) {
 					// tax diff is pos, so decrease net && maybe add to recoup
@@ -160,28 +154,18 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						// timecard-deduction
 						paySheetNetRecoup.setAmount(recoupAmount);
 						// paySheetNetRecoup.setUpdateUser(updateUser);
-						int updated = adjustTaxesDao.updateEorEmployeeDeduction(paySheetNetRecoup);
-						if (updated != 1) {
-							throw new Exception("Unable to update Eor-Employee recoup deduction: " + paySheetNetRecoup.getTimecardDeductionId());
-						}
-						int updatedO = adjustTaxesDao.updateRecoupOffsettingDeduction(paySheetNetRecoup);
-						if (updatedO != 1) {
-							throw new Exception("Unable to update timecard deduction for recoup offset: " + paySheetNetRecoup.getTimecardDeductionId());
-						}
+						 adjustTaxesDao.updateEorEmployeeDeduction(paySheetNetRecoup);
+
+						 adjustTaxesDao.updateRecoupOffsettingDeduction(paySheetNetRecoup);
+
 					} else {
 						if (paySheetNetRecoup.getIsAdjustmentBatch() == 1) {
-							if (paySheetNetRecoup.getTimecardHeaderId() == 0) {
-								throw new Exception("Unable to insert recoup rows - no positive timecard_header for offset on paysheet " + paySheetId);
-							}
-
+							if (paySheetNetRecoup.getTimecardHeaderId() != 0) {
 							Boolean result = adjustTaxesDao.insertRecoupAndOffsettingDeductions(invoiceGroupId, updateUser, paySheet.getEorEmployeeId(),
 											paySheet.getSsn(), paySheet.getPayee(),
 											paySheetNetRecoup.getTimecardHeaderId(),
 											paySheetId, recoupAmount.abs().toString());
-							if (!result) {
-								throw new Exception("Unable to insert recoup rows for paysheet " + paySheetId);
 							}
-
 						}
 					}
 				}
@@ -189,8 +173,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 					// Get a list of payments to apply the deltaAmt to.
 
 					List<PaymentDto> paymentRows = adjustTaxesDao.getPaymentForPaySheet(paySheetId);
-					if (paymentRows.isEmpty())
-						throw new Exception("Unable to locate PsPaymentRows for PsPaySheet " + paySheetId);
+					if (!paymentRows.isEmpty()){
 					for (PaymentDto paymentRow : paymentRows) {
 						paymentRow.setAmount(paymentRow.getAmount().subtract(deltaAmount));
 						if (paymentRow.getAmount().compareTo(BigDecimal.ZERO) < 0) {
@@ -203,16 +186,13 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						Payment payment = new Payment();
 						BeanUtils.copyProperties(paymentRow, payment);
 						int updated = adjustTaxesDao.updatePayment(payment);
-						if (updated != 1) {
-							throw new Exception("Unable to update PsPayment for PsPaySheet " + paySheetId);
-						}
 
 						// If deltaAmt is zero we're done
 						if (deltaAmount.compareTo(BigDecimal.ZERO) == 0)
 							break;
 					}
-
 				}
+			}
 			 catch (BeansException e) {
 				e.printStackTrace();
 				throw e;
