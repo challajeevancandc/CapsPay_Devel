@@ -3929,7 +3929,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	//feature buttons handler
 	onPrintBtnClick : function (btn) {
 		var me = this;
-		var cardType = 'COMM';
+		/*var cardType = 'COMM';
 		if ('COMMERCIAL' != Helper.getCurrentClientData().clientType.toUpperCase()) {
 			if ('7DSAG' == me.crewTimecardData.timecardType) {
 				cardType = 'SAG';
@@ -3942,7 +3942,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		}
 
-		/*var reportName = "caps_tc_batch.jasper";
+		var reportName = "caps_tc_batch.jasper";
 		if ((cardType == null) || (cardType.length() < 1)) {
 			cardType = "COMM";
 		}
@@ -3961,7 +3961,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 
 		var reportDir = "/var/reports/";
-		var reportFileName = reportDir+reportName;*/
+		var reportFileName = reportDir+reportName;
 		
 		var batchId = me.crewTimecardData.batchId;
 		var key = me.crewTimecardData.timecardHeaderId;
@@ -3975,8 +3975,137 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
  		   	    hideGross : hideGross
  		   	 //   SUBREPORT_DIR : reportDir
 // 		   	    reportFileName : reportFileName
-        };
-		
+        };*/
+
+		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
+		if(batchInformation != null) {
+			me.crewTimecardData
+//			var selectedTimecard = me.crewTimecardData;
+			var batchType = batchInformation.get('batchType');
+			var reportName = "caps_tc_batch";
+			var timecardHeaderId = null;
+			var hideGross = Helper.isHideGross() ? 1 : 0;
+			
+			if (me.crewTimecardData != undefined && me.crewTimecardData.timecardHeaderId != 0) {
+				timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+			}
+			
+			if(batchType.toUpperCase() == "Extras".toUpperCase()) {
+				reportName = "caps_tc_1day";
+			} else {
+				if(!Helper.isCommercialClient()) {
+					if(selectedTimecard != null && selectedTimecard.get('timecardType').toUpperCase() == "7DSAG") {
+						reportName = "caps_tc_batch_sag";
+					} else {
+						if(Helper.isVenueClient()) {
+							reportName = "caps_tc_batch_venue";
+						} else {
+							reportName = "caps_tc_batch_crew";
+						}
+					}
+				}
+			}
+			me.showBatchReport(reportName, Helper.getBatchId(), hideGross, timecardHeaderId);
+		}
+	
+	},
+	
+	showBatchReport : function(reportName, batchId, hideGross, timecardHeaderId) {
+		var me = this;
+		var paramsObject = {
+			reportName : reportName,
+			batch_key : batchId,
+			header_key : timecardHeaderId,
+			only_flagged : 0,
+			only_having_notes : 0,
+			hide_gross : hideGross
+		};
+		var params = {
+				params : Ext.encode(paramsObject)
+		};
+		me.sendAjaxRequestForReport('timecardController/generateTcReport', params);
+	},
+	
+	sendAjaxRequestForReport : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 360000,
+			method : 'POST',
+			headers:{
+				"Accept":"application/json"
+			},
+			//jsonData:paramsObject,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					//Ext.Msg.alert('Status', 'Success');
+					var result = Ext.decode(response.responseText);
+					if (result.reportName) {
+						var param = {
+								reportName : result.reportName,
+								userId : Helper.getLoginUserId()
+						};
+						me.sendAjaxRequestforDisplayReport('timecardController/displayReport', param);
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
+	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
+		var me = this;
+		window.open(serviceUrl+"?reportName="+paramsObject.reportName+"&userId="+paramsObject.userId,"_blank");
+		return;
+		var win = Ext.create('Ext.window.Window', {
+            title: 'Reports',
+            items: [{
+                xtype: 'panel',
+                layout: 'fit',
+                id: 'reportPanel',
+                height: '100%',
+                width: '100%',
+                html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'			                   
+            }]
+        });
+        win.show();
+        me.PostToTarget(paramsObject, "pdfiframe", serviceUrl); 
+		return;
+	},
+	
+	PostToTarget : function (data, target, url) {
+	    /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
+	    /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
+	    /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
+	    //Reuse the Form also
+	    try {
+	        var pForm = $j('#formPost');
+	        pForm.remove();
+	        pForm = $j('<Form />').attr('id', 'formPost');
+	        $j('body').append(pForm);
+
+	        pForm.attr('action', url).attr('method', 'GET').attr('target', target);
+	        if (data.batches) pForm.batches = JSON.stringify(data.batches);
+	        for (var key in data) {
+	            var hdnVar = $j('<input />').attr('name', key).attr('value', data[key]).attr('type', 'hidden');
+	            pForm.append(hdnVar);
+	        }
+	        setTimeout(function () { pForm[0].submit(); }, 100);
+	    } catch (err) {
+	        console.log(err);
+	    }
 	},
 	
 	onComputeAndSaveClick : function (btn) {

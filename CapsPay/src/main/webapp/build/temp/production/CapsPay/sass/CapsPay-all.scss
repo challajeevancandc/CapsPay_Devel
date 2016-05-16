@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/Caps/MyProjects/CapsPayRedesign/DEV/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$image-search-path: 'C:/CAPS/MyProjects/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -55,6 +55,7 @@ $include-capspay-model-eor-eoremployeededuction: dynamic(true);;
 $include-capspay-model-eor-eoremployeedirectdeposit: dynamic(true);;
 $include-capspay-model-eor-eoremployeegarnishment: dynamic(true);;
 $include-capspay-model-eor-eoremployeei9: dynamic(true);;
+$include-capspay-model-eor-eoremployeematch: dynamic(true);;
 $include-capspay-model-eor-eoremployeeminortrustfund: dynamic(true);;
 $include-capspay-model-eor-eorstatus: dynamic(true);;
 $include-capspay-model-eor-eorsui: dynamic(true);;
@@ -658,8 +659,9 @@ $include-capspay-view-mainview-batch-batchotherpaycostcodes-batchotherpaycostcod
 $include-capspay-view-mainview-batch-batchotherpaycostcodes-batchotherpaycostcodemodel: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-changelocationwin: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-changelocationwinmodel: dynamic(true);;
-$include-capspay-view-mainview-batch-timecards-eoremployeematchwin: dynamic(true);;
-$include-capspay-view-mainview-batch-timecards-eoremployeematchwinmodel: dynamic(true);;
+$include-capspay-view-mainview-batch-timecards-eoremployeematchwindow: dynamic(true);;
+$include-capspay-view-mainview-batch-timecards-eoremployeematchwindowcontroller: dynamic(true);;
+$include-capspay-view-mainview-batch-timecards-eoremployeematchwindowmodel: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-movetimecardwin: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-movetimecardwinmodel: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-notewin: dynamic(true);;
