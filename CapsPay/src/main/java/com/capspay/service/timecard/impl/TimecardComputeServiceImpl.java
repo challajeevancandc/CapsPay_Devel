@@ -76,13 +76,24 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// iterate each time card day
 
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
-		int days = 0;
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat sdfDow = new SimpleDateFormat("EEE");
+		
+		int totalWorkDays = 0;
+		int monToFridayCount = 0;
 		for (CrewTimecardDayDto timecardDay : timecardDayList) {
 			try {
-				Date workDay = new SimpleDateFormat("yyyy-mm-dd").parse(timecardDay.getGridDate());
-				timecardDay.setPriorityDay(workDay.getDay() != 0 ? workDay.getDay() : 7);
-				if (timecardDay.getWorkStatus() != null && !timecardDay.getWorkStatus().trim().isEmpty()) {
-					days++;
+				
+				//timecardDay.setPriorityDay(workDay.getDay() != 0 ? workDay.getDay() : 7);
+				
+				if (StringUtils.isNotBlank(timecardDay.getWorkStatus())) {
+					totalWorkDays++;
+					Date gridDate = sdf.parse(timecardDay.getGridDate());
+					String dow = sdfDow.format(gridDate);
+							
+					if (!("SUN".equalsIgnoreCase(dow) || "SAT".equalsIgnoreCase(dow))) {
+						monToFridayCount++;
+					}
 				}
 			} catch (ParseException e) {
 				e.printStackTrace();
@@ -94,7 +105,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		boolean allowSaturdayGross = true;
 
 		if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
-			if (days > guaranteeDays) {
+			if (totalWorkDays > guaranteeDays) {
 				if (guaranteeDays <= 5) {
 					allowSaturdayGross = false;
 					allowSundayGross = false;
@@ -104,22 +115,35 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 
 		}
-		int processedDays = 0;
 		for (CrewTimecardDayDto timecardDay : timecardDayList) {
 			String workStatus = timecardDay.getWorkStatus();
-			if (!(workStatus != null && !workStatus.trim().isEmpty())) {
+			if (StringUtils.isBlank(workStatus)) {
 				continue;
 			}
 
-			if ((!allowSaturdayGross && timecardDay.getPriorityDay() == 6) || (!allowSundayGross && timecardDay.getPriorityDay() == 7)) {
+			String dow = "";
+			Calendar cal = Calendar.getInstance();
+			try {
+				Date gridDate = sdf.parse(timecardDay.getGridDate());
+				dow = sdfDow.format(gridDate);
+			} catch (Exception e) {
+				// Never happen
+			}
+			
+			if ((totalWorkDays == 7 && ("SUN".equalsIgnoreCase(dow) || "SAT".equalsIgnoreCase(dow)))
+					|| (totalWorkDays == 6 && "SAT".equalsIgnoreCase(dow))
+					|| (totalWorkDays == 6 && monToFridayCount == 5 && "SUN".equalsIgnoreCase(dow))) {
+				System.out.println(dow);
 				continue;
 			}
-			processedDays++;
-			if(RATE_UNIT_WEEK.equals(tch.getRateUnit())){
+			
+			System.out.println(dow + "---" +timecardDay.getGridDate());
+			
+			/*if(RATE_UNIT_WEEK.equals(tch.getRateUnit())){
 				if(processedDays > guaranteeDays){
 					continue;
 				}
-			}
+			}*/
 
 			BigDecimal hourlyRate = ZERO;
 			BigDecimal workedHours = ZERO;
