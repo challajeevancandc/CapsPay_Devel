@@ -1139,7 +1139,7 @@
 		UNION ALL
 		
 		SELECT 3 AS sortOrder, 'Employer Fringes' AS keyField,
-		 SUM(fringe_amount) As gValue FROM CapsPay.Tc_Fringe AS valueField  
+		 COALESCE(SUM(fringe_amount), 0) As gValue FROM CapsPay.Tc_Fringe AS valueField  
 		WHERE Is_Deleted = 0 AND Timecard_Header_Id = #{timecardHeaderId}
 		;
 	
