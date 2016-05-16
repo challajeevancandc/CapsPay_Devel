@@ -23,7 +23,7 @@ public class OtRuleMultiplierDetail implements Serializable {
 	private Long ruleMultiplierDetailId;
 	
 	@Column(name = "Rule_Multiplier")
-	private Integer ruleMultiplier;
+	private BigDecimal ruleMultiplier;
 	
 	@Column(name = "Rule_Hours", precision = 5, scale = 5)
 	private BigDecimal ruleHours;
@@ -55,11 +55,11 @@ public class OtRuleMultiplierDetail implements Serializable {
 		this.ruleMultiplierDetailId = ruleMultiplierDetailId;
 	}
 
-	public Integer getRuleMultiplier() {
+	public BigDecimal getRuleMultiplier() {
 		return ruleMultiplier;
 	}
 
-	public void setRuleMultiplier(Integer ruleMultiplier) {
+	public void setRuleMultiplier(BigDecimal ruleMultiplier) {
 		this.ruleMultiplier = ruleMultiplier;
 	}
 
