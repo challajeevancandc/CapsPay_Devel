@@ -16,6 +16,7 @@ import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
 
 public interface HourTimecardDao {
 	
@@ -32,6 +33,8 @@ public interface HourTimecardDao {
 	public ProjectEmployeeOccupation saveOrUpdateProjectEmployeeOccupation(ProjectEmployeeOccupation projectEmployeeOccupation);
 	
 	public TimecardHeader saveOrUpdateTimecardHeader(TimecardHeader timecardHeader);
+	
+	public TimecardHeaderTrackingKeys saveOrUpdateTimecardHeaderTrackingkeys(TimecardHeaderTrackingKeys timecardHeaderTrackingKeys);
 	
 	public TimecardHeaderDto getTimecardHeaderDetail(Long timecardHeaderId);
 	

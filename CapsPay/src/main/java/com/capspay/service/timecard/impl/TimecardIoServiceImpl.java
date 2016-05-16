@@ -22,12 +22,14 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.dto.timecard.TimecardHeaderTrackingKeysDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
@@ -47,7 +49,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDayList");
 		TimecardHeader timecardHeader = new TimecardHeader();
-
+		TimecardHeaderTrackingKeys timecardHeaderTrackingKeys = new TimecardHeaderTrackingKeys();
+        TimecardHeaderTrackingKeysDto timecardHeaderTrackingKeysDto = new TimecardHeaderTrackingKeysDto(); 
 		if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
 			// Load stored time card header
 			timecardHeader = getEntityById(TimecardHeader.class, crewTimecardDto.getTimecardHeaderId());
@@ -116,7 +119,23 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		BigDecimal totalEmployeeGross = ZERO;
 
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
-
+		timecardHeaderTrackingKeysDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+		timecardHeaderTrackingKeysDto.setTk1Value(crewTimecardDto.getTk1Value());
+		timecardHeaderTrackingKeysDto.setTk2Value(crewTimecardDto.getTk2Value());
+		timecardHeaderTrackingKeysDto.setTk3Value(crewTimecardDto.getTk3Value());
+		timecardHeaderTrackingKeysDto.setTk4Value(crewTimecardDto.getTk4Value());
+		timecardHeaderTrackingKeysDto.setTk5Value(crewTimecardDto.getTk5Value());
+		timecardHeaderTrackingKeysDto.setTk6Value(crewTimecardDto.getTk6Value());
+		timecardHeaderTrackingKeysDto.setTk7Value(crewTimecardDto.getTk7Value());
+		timecardHeaderTrackingKeysDto.setTk8Value(crewTimecardDto.getTk8Value());
+		timecardHeaderTrackingKeysDto.setTk9Value(crewTimecardDto.getTk9Value());
+		timecardHeaderTrackingKeysDto.setTk10Value(crewTimecardDto.getTk10Value());
+		timecardHeaderTrackingKeysDto.setUpdateDatetime(new Date());
+		timecardHeaderTrackingKeysDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+		BeanUtils.copyProperties(timecardHeaderTrackingKeys, timecardHeaderTrackingKeysDto);
+		
+		
+		timecardHeaderTrackingKeys = timecardDao.saveOrUpdateTimecardHeaderTrackingkeys(timecardHeaderTrackingKeys);
 		crewTimecardDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 
 		// Save Day information

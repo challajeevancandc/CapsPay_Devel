@@ -29,6 +29,7 @@ import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
 
 @Repository
 public class HourTimecardDaoImpl implements HourTimecardDao {
@@ -132,6 +133,13 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardHeader");
 		timecardHeader = entityManager.merge(timecardHeader);
 		return timecardHeader;
+	}
+	
+	@Override
+	public TimecardHeaderTrackingKeys saveOrUpdateTimecardHeaderTrackingkeys(TimecardHeaderTrackingKeys timecardHeaderTrackingKeys) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardHeader");
+		timecardHeaderTrackingKeys = entityManager.merge(timecardHeaderTrackingKeys);
+		return timecardHeaderTrackingKeys;
 	}
 	
 	@Override
