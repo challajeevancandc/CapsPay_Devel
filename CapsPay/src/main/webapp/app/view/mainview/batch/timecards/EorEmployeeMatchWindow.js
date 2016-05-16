@@ -23,38 +23,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ /*{
-		xtype : 'grid',
-		reference : 'employeeWithNoEorEmployeeMatchGrid',
-		flex : 1,
-		autoScroll : true,
-		title : 'Employees with no EorEmployee match',
-		columns : [ {
-			text : 'Last Name',
-			dataIndex : 'lastName',
-			minWidth : 150,
-			flex : 1
-		}, {
-			text : 'First Name',
-			dataIndex : 'firstName',
-			flex : 1,
-			minWidth : 150
-		}, {
-			text : 'SSN',
-			dataIndex : 'ssn',
-			flex : 1,
-			minWidth : 150
-		} ],
-		bind : {
-			store : '{employeesWithNoEorEmployeeMatchList}'
-		}
-	},*/ {
+	items : [ {
 		xtype : 'grid',
 		reference : 'possibleEorEmployeeMatchGrid',
 		flex : 1,
 		autoScroll : true,
 		title : 'Possible EorEmployee matches',
 		tbar : [ {
+			xtype : 'hiddenfield',
+			fieldLabel : 'Timecard Header Id',
+			name : 'timecardHeaderId',
+			reference : 'tfTimecardHeaderId'
+		}, {
 			xtype : 'checkbox',
 			width : 18,
 			name : 'eorEmployeeMatch',
@@ -66,9 +46,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow', {
 			labelWidth : 70,
 			width : '25%',
 			maxWidth : 180,
-			/*bind : {
-				disabled : '{!cbFirstName.checked}'
-			},*/
 			reference : 'tfFirstName'
 		}, {
 			xtype : 'tbseparator'
@@ -84,9 +61,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow', {
 			labelWidth : 70,
 			width : '25%',
 			maxWidth : 180,
-			/*bind : {
-				disabled : '{!cbLastName.checked}'
-			},*/
 			reference : 'tfLastName'
 		}, {
 			xtype : 'tbseparator'
@@ -103,9 +77,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow', {
 			labelWidth : 30,
 			width : '22%',
 			maxWidth : 180,
-			/*bind : {
-				disabled : '{!cbSsn.checked}'
-			},*/
 			reference : 'tfSsn'
 		}, {
 			xtype : 'tbseparator'
@@ -151,6 +122,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow', {
 		bodyPadding : 5,
 		buttons : [ {
 			text : 'Match',
+			disabled : true,
+			reference : 'eorEmployeeMatchBtn',
 			handler : 'onEorEmployeeMatchBtnClick'
 		} ],
 		items : [ {
@@ -161,10 +134,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow', {
 			},
 			items : [ {
 				xtype : 'displayfield',
+				reference : 'eorEmployeeId',
 				name : 'eorEmployeeId'
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'SSN',
+				reference : 'dfSSN',
 				name : 'ssn'
 			}, {
 				xtype : 'displayfield',
