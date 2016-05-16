@@ -4,13 +4,13 @@
  * @author kamal
  */
 
-Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
+Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow', {
 	extend : 'Ext.window.Window',
-	requires : [ 'CapsPay.view.mainview.batch.timecards.PopupWinController',
-			'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWinModel' ],
-	controller : 'batch-popupwin-viewctrl',
+	requires : [ 'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindowController',
+			'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindowModel' ],
+	controller : 'batch-employeematchwindow-viewctrl',
 	viewModel : {
-		type : 'batch-employeematchwin-viewmodel'
+		type : 'batch-employeematchwindow-viewmodel'
 	},
 	modal : true,
 	autoShow : true,
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [ /*{
 		xtype : 'grid',
 		reference : 'employeeWithNoEorEmployeeMatchGrid',
 		flex : 1,
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 		bind : {
 			store : '{employeesWithNoEorEmployeeMatchList}'
 		}
-	}, {
+	},*/ {
 		xtype : 'grid',
 		reference : 'possibleEorEmployeeMatchGrid',
 		flex : 1,
@@ -66,9 +66,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 			labelWidth : 70,
 			width : '25%',
 			maxWidth : 180,
-			bind : {
+			/*bind : {
 				disabled : '{!cbFirstName.checked}'
-			},
+			},*/
 			reference : 'tfFirstName'
 		}, {
 			xtype : 'tbseparator'
@@ -84,9 +84,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 			labelWidth : 70,
 			width : '25%',
 			maxWidth : 180,
-			bind : {
+			/*bind : {
 				disabled : '{!cbLastName.checked}'
-			},
+			},*/
 			reference : 'tfLastName'
 		}, {
 			xtype : 'tbseparator'
@@ -103,15 +103,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 			labelWidth : 30,
 			width : '22%',
 			maxWidth : 180,
-			bind : {
+			/*bind : {
 				disabled : '{!cbSsn.checked}'
-			},
+			},*/
 			reference : 'tfSsn'
 		}, {
 			xtype : 'tbseparator'
 		}, {
 			xtype : 'button',
 			text : 'Refresh',
+			reference : 'refreshBtn',
 			iconCls : 'refresh-icon',
 			handler : 'onEorEmployeeRefreshBtnClick'
 		} ],
@@ -160,6 +161,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 			},
 			items : [ {
 				xtype : 'displayfield',
+				name : 'eorEmployeeId'
+			}, {
+				xtype : 'displayfield',
 				fieldLabel : 'SSN',
 				name : 'ssn'
 			}, {
@@ -169,7 +173,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Address',
-				name : 'address'
+				name : 'fullAddress'
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'City',
@@ -180,7 +184,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 				name : 'birthDate'
 			} ]
 		}, {
-			columnWidth : 0.3,
+			columnWidth : 0.35,
 			xtype : 'container',
 			defaults : {
 				labelSeparator : ''
