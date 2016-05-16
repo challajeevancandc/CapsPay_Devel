@@ -839,7 +839,11 @@ import com.symmetry.ste.FederalFilingStatus;
 					tax.setUpdateDatetime(DateUtil.getFullDate());
 					tax.setCreateDatetime(DateUtil.getFullDate());
 					
-					tax.setDescription(billingTax.getTaxDescription());
+					if (billingTax.getTaxDescription().length() > 50) {
+						tax.setDescription(billingTax.getTaxDescription().substring(0, 50));
+					} else {
+						tax.setDescription(billingTax.getTaxDescription());
+					}
 					
 					if (billingTax.getTaxPercentage().compareTo(BigDecimal.ZERO) > 0) {
 						tax.setTaxRate(billingTax.getTaxPercentage());
