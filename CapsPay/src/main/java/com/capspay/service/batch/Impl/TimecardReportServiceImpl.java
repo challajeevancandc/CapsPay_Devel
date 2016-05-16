@@ -28,7 +28,7 @@ public class TimecardReportServiceImpl {
 	protected Map<String, String> buildJasperReport(ReportComboDto report, Map<String, String> params) throws JRException {
 
 		String reportName = report.getReportName() + ".jasper";
-		String reportDir = "/var/reports/";
+		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
 		String reportFileName = reportDir + reportName;
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
 		String printFile = uniqueFilename + ".jprint";
@@ -68,6 +68,9 @@ public class TimecardReportServiceImpl {
 			parameters.put("batch_key", Long.valueOf(params.get("batch_key")).longValue());
 			parameters.put("only_flagged", Integer.parseInt(params.get("only_flagged")));
 			parameters.put("only_having_notes", Integer.parseInt(params.get("only_having_notes")));
+			if(params.containsKey("hide_gross") && params.get("hide_gross") != null) {
+				parameters.put("hide_gross", Integer.parseInt(params.get("hide_gross")));
+			}
 
 			DataSource dataSource = (DataSource) contextConnection;
 			connection = dataSource.getConnection();
