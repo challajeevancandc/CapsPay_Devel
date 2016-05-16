@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 //				width : '100%',
 //				maxWidth : 210,
 				maxLength : 10,
-				format : Helper.getDefaultDateFormat(),
+				value : Ext.util.Format.date(new Date(),'m-d-Y'),
 				name : 'workDate'
 			}, {
 				xtype : 'container',
@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				fieldLabel : 'Work Country',
 				width : 150,
 				fieldCls : 'displayfield-AdjustBilling',
-				name : 'workCountry',
+				name : 'country',
 				reference : 'workCountryField'
 			}]
 		},
@@ -280,6 +280,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 				listeners: {
 					blur: 'onAmountValChange'
 				}
+			},{
+				xtype : 'displayfield',
+				fieldLabel : 'Work State',
+				width : 150,
+				fieldCls : 'displayfield-AdjustBilling',
+				name : 'state',
+				reference : 'workStateField'
 			}]
 		} ]
 	},
