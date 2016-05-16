@@ -6,7 +6,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-timecard-viewctrl',
 	requires : [
-			'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin',
+			'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow',
 			'CapsPay.view.common.note.NoteWindow',
 			'CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
 			'CapsPay.view.mainview.batch.timecards.ChangeLocationWin'],
@@ -256,7 +256,32 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	onMatchBtnClick : function(btn) {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
-			Ext.create('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin');
+			var matchView = Ext.create('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow');
+			var matchViewController = matchView.getController();
+			var firstName = me.lookupReference('firstName').getValue();
+			var lastName = me.lookupReference('lastName').getValue();
+			var ssn = me.lookupReference('ssn').getValue();
+			matchViewController.lookupReference('tfFirstName').setValue(firstName);
+			matchViewController.lookupReference('tfLastName').setValue(lastName);
+			matchViewController.lookupReference('tfSsn').setValue(ssn);
+			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			
+			//write ajax request to get eor employee details
+			var eorEmployeeSearchStore = matchViewController.getStore('possibleEorEmployeeMatchList');
+			eorEmployeeSearchStore.getProxy().setExtraParams({
+				'firstName' : firstName,
+				'lastName' : lastName,
+				'ssn' : ssn,
+				'eorId' : eorCmb.getValue()
+			});
+			eorEmployeeSearchStore.load(function(records,operation,success){
+				if(success){
+					if(eorEmployeeSearchStore.getCount() == 0){
+						Helper.showMessage('Error','No Employee found for this criteria.',me.getView(),Ext.MessageBox.ERROR);
+					}
+				}
+			});
+			matchViewController.parentViewController = me;
 		} 
 	},
 	onComputeBatchBtnClick : function(btn) {

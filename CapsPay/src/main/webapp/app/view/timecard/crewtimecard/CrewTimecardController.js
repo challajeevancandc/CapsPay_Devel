@@ -3970,7 +3970,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var params = {
 				batchId : batchId,
 				key : key,
- 		   		projectId : selectedRecord.projectId,
+// 		   		projectId : selectedRecord.projectId,
  		   		cardType : cardType,
  		   	    hideGross : hideGross
  		   	 //   SUBREPORT_DIR : reportDir

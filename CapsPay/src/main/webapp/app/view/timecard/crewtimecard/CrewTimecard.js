@@ -578,7 +578,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												
 												{
 													xtype : 'fieldcontainer',
-													margin : '5 5 5 5',
+													margin : '0 5 0 5',
 													layout : {
 														type : 'hbox'
 													},
@@ -642,7 +642,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												{
 													xtype : 'fieldcontainer',
 													reference : 'trackingKeysFieldSet',
-													//margin : '5 5 5 5',
+//													margin : '5 0 0 0',
 													layout : {
 														type : 'hbox'
 													},
@@ -701,7 +701,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												}
 												]
 									},
-									
 									{
 										//region : 'center', // center region is required, no width/height specified
 										xtype : 'grid',
@@ -712,7 +711,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											store : '{timecardDayList}'
 										},
 //										autoHeight : true,
-										height : 445,
+										height : 435,
 										selModel: 'cellmodel',
 									    plugins: {
 									        ptype: 'cellediting',
