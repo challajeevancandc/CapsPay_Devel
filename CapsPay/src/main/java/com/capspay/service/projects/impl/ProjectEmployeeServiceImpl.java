@@ -30,6 +30,7 @@ import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectEmployeeService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
 
@@ -312,7 +313,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								projectEmployeeOccupation.setUpdateCount(0);
 								projectEmployeeOccupation.setUpdateDatetime(new Date());
 								projectEmployeeOccupation.setUpdateUser(projectEmployeeDto.getUpdateUser());
-								projectEmployeeOccupation.setEffectiveDate(null);
+								projectEmployeeOccupation.setEffectiveDate(DateUtil.getCurrentDate());
 								projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 
 								BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
@@ -334,7 +335,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 									projectEmployeeOccupation.setUpdateCount(occupationDto.getUpdateCount() + 1);
 									projectEmployeeOccupation.setUpdateDatetime(new Date());
 									projectEmployeeOccupation.setUpdateUser(projectEmployeeDto.getUpdateUser());
-									projectEmployeeOccupation.setEffectiveDate(null);
+									projectEmployeeOccupation.setEffectiveDate(DateUtil.getCurrentDate());
 									projectEmployeeOccupation = this.projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 									BeanUtils.copyProperties(projectEmployeeOccupation, occupationDto);
 								}
