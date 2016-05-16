@@ -25,15 +25,15 @@ Ext.define('CapsPay.view.timecard.total.TimecardTotal', {
 		flex : 1,
 		scrollable : true,
 		columns : [{
-			text : '',
-			dataIndex : 'total',
+			text : 'Total',
+			dataIndex : 'keyField',
 			minWidth : 80,
 			hideable : false,
 			sortable : false,
 			flex : 1
 		},{
-			text : '',
-			dataIndex : 'amount',
+			text : 'Amount',
+			dataIndex : 'valueField',
 			minWidth : 70,
 			align : 'right',
 			hideable : false,
@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.timecard.total.TimecardTotal', {
 			flex : 1
 		}],
 		store : {
-			fields : ['total', 'amount'],
+			fields : ['keyField', 'valueField'],
 			data : []
 		}
 	}
