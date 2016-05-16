@@ -3929,58 +3929,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	//feature buttons handler
 	onPrintBtnClick : function (btn) {
 		var me = this;
-		/*var cardType = 'COMM';
-		if ('COMMERCIAL' != Helper.getCurrentClientData().clientType.toUpperCase()) {
-			if ('7DSAG' == me.crewTimecardData.timecardType) {
-				cardType = 'SAG';
-			} else {
-				if ('VENUE' == me.crewTimecardData.timecardType) {
-					cardType == 'VENUE';
-				} else {
-					cardType == 'CREW';
-				}
-			}
-		}
-
-		var reportName = "caps_tc_batch.jasper";
-		if ((cardType == null) || (cardType.length() < 1)) {
-			cardType = "COMM";
-		}
-		if ("SAG" == cardType) {
-			reportName = "caps_tc_batch_sag.jasper";
-		}
-		if ("CREW" == cardType) {
-			reportName = "caps_tc_batch_crew.jasper";
-		}
-		if ("VENUE" == cardType) {
-			reportName = "caps_tc_batch_venue.jasper";
-		}
-		if("COMMALLOC" == cardType){
-			reportName = "caps_tc_batch_Alloc.jasper";
-		}
-
-
-		var reportDir = "/var/reports/";
-		var reportFileName = reportDir+reportName;
-		
-		var batchId = me.crewTimecardData.batchId;
-		var key = me.crewTimecardData.timecardHeaderId;
-		var hideGross = Helper.isHideGross() ? 1 : 0;
-		
-		var params = {
-				batchId : batchId,
-				key : key,
-// 		   		projectId : selectedRecord.projectId,
- 		   		cardType : cardType,
- 		   	    hideGross : hideGross
- 		   	 //   SUBREPORT_DIR : reportDir
-// 		   	    reportFileName : reportFileName
-        };*/
-
 		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
 		if(batchInformation != null) {
-			me.crewTimecardData
-//			var selectedTimecard = me.crewTimecardData;
 			var batchType = batchInformation.get('batchType');
 			var reportName = "caps_tc_batch";
 			var timecardHeaderId = null;
@@ -3994,7 +3944,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				reportName = "caps_tc_1day";
 			} else {
 				if(!Helper.isCommercialClient()) {
-					if(selectedTimecard != null && selectedTimecard.get('timecardType').toUpperCase() == "7DSAG") {
+					if(me.crewTimecardData.timecardType != null && me.crewTimecardData.timecardType.toUpperCase() == "7DSAG") {
 						reportName = "caps_tc_batch_sag";
 					} else {
 						if(Helper.isVenueClient()) {
