@@ -545,7 +545,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 		me.openTimecardScreen();
                 	}
             	} else {
-            		me.getBatchDetailByBatchNumber(field.getRawValue(), me.lookupReference('headerEorCombo').getValue(), 0);
+            		me.getBatchDetailByBatchNumber(field.getRawValue().trim(), me.lookupReference('headerEorCombo').getValue(), 0);
             	}
             
 			},

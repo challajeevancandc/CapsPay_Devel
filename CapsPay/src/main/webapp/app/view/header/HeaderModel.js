@@ -3,7 +3,7 @@
  */
 Ext.define('CapsPay.view.header.HeaderModel', {
     extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.eor.Eor','CapsPay.model.client.Clients','CapsPay.model.project.Batches','CapsPay.model.client.Projects','CapsPay.model.ComboModel'],
+    requires:['CapsPay.model.eor.Eor','CapsPay.model.client.Clients','CapsPay.model.project.Batches','CapsPay.model.client.ProjectHeader','CapsPay.model.ComboModel'],
     alias: 'viewmodel.headerviewmodel',
 	stores:{
 		/*Header section combo  store declaration*/
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			}
 		},
 		projectComboList:{
-			model:'CapsPay.model.client.Projects',
+			model:'CapsPay.model.client.ProjectHeader',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
