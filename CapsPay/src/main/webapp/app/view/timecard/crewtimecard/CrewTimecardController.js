@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	errorList : null,
 	requestType : null,
 	deleteTimecardData : [],
+	showTotalFlag : [],
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -1579,6 +1580,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 			}
+			//setting totals
+			if (me.showTotalFlag == 1) {
+				me.showTotalFlag = 0;
+				me.showTotals();
+			}
+//			me.totalCrewTimecardList = crewTimecardData.totalList;
 			//setting timecard type
 			me.timecardType = crewTimecardData.timecardType;
 			me.prevTimecardType = crewTimecardData.prevTimecardType;
@@ -4372,6 +4379,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					if(responseObj.isSucces == 1) {
 						//set compute flag to auto refresh timecard screen
 						Helper.setComputeFlag(true);
+						me.showTotalFlag = 1;
 						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
 						/*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
 						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
@@ -4497,10 +4505,28 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		me.showTotals();
 	},
+	
 	showTotals : function() {
 		var me = this;
-		var detailsWindow = Ext.create('CapsPay.view.timecard.total.TimecardTotal');
+		try {
+			var totalsWindow = Ext.create('CapsPay.view.timecard.total.TimecardTotal');
+			if (me.crewTimecardData.totalList.length > 0) {
+				var crewTimecardTotal = me.crewTimecardData.totalList;
+				var totalsGrid = Ext.ComponentQuery.query('#totalsGrid', totalsWindow)[0];
+				var totalsStore = totalsGrid.getStore();
+				totalsStore.removeAll();
+				for (var i = 0; i < crewTimecardTotal.length; i++) {
+					if (crewTimecardTotal[i].valueField != null) {
+						totalsStore.add({'keyField' : crewTimecardTotal[i].keyField, 'valueField' : crewTimecardTotal[i].valueField});
+					}
+				}
+			}
+		} catch (e) {
+			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
+		}
 	},
+	
 	onDetailsBtnClick : function (btn) {
 		var me = this;
 		me.showDetails();
