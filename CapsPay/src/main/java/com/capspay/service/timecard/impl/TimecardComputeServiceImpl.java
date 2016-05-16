@@ -643,8 +643,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				htgDetails.setHourlyOtRate(originalTch.getHourlyPayRate());
 			}
 		} else {
-			tch.setHourlyPayRate(originalTch.getHourlyPayRate());
-			tch.setHourlyOTRate(originalTch.getHourlyPayRate());
+			if (originalTch.getHourlyPayRate().compareTo(BigDecimal.ZERO) != 0) {
+				tch.setHourlyPayRate(originalTch.getHourlyPayRate());
+				tch.setHourlyOTRate(originalTch.getHourlyPayRate());
+			}
 		}
 
 		boolean firstScaleRateChange = true;
