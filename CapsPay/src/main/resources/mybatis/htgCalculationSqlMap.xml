@@ -417,7 +417,7 @@
 		FROM       Capspay.Hg_Meal_Penalty_Assignment mpa WITH (NOLOCK)
 		INNER JOIN Capspay.Hg_Meal_Penalty mp WITH (NOLOCK) ON Mp.meal_penalty_id = mpa.meal_penalty_id
 		                                         AND mpa.is_deleted = 0
-		INNER JOIN Capspay.Hg_Meal_Penalty_Detail WITH (NOLOCK) Mpd ON Mpd.meal_penalty_id = Mp.meal_penalty_id
+		INNER JOIN Capspay.Hg_Meal_Penalty_Detail Mpd WITH (NOLOCK) ON Mpd.meal_penalty_id = Mp.meal_penalty_id
 		                                                 AND Mp.is_deleted = 0
 		                                                 AND Mpd.is_deleted = 0
 		LEFT JOIN  Capspay.Cl_budget_type bt WITH (NOLOCK) ON bt.budget_type_id = mpa.budget_type_id
@@ -666,7 +666,7 @@
 			otd.ot_premium AS premiumDay,
 			otd.is_travel_outside_mc_counts_to_gold AS isTravelCountsToGold,
 			otd.is_multi_gold_time_rule isMultiGoldTimeRule
-		FROM       Capspay.Hg_ot_rule_assignment otaWITH (NOLOCK) 
+		FROM       Capspay.Hg_ot_rule_assignment ota WITH (NOLOCK) 
 		INNER JOIN Capspay.Hg_ot_rule ot WITH (NOLOCK) ON ot.ot_rule_id = ota.ot_rule_id
 		INNER JOIN Capspay.Hg_ot_rule_header oth WITH (NOLOCK) ON oth.ot_rule_id = ot.ot_rule_id
 		INNER JOIN Capspay.Hg_ot_rule_detail otd WITH (NOLOCK) ON otd.ot_rule_header_id = oth.ot_rule_header_id

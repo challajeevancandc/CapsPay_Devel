@@ -411,9 +411,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				
 			}
 			
-			// Delete existing Gross lines			
+			// Delete existing Gross lines and TK values		
 			if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
 				timecardIoService.deleteTimecardGross(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
+				timecardIoService.deleteTrackingKeysetValues(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
 			}
 			
 			// Save time card header, day and gross information

@@ -591,11 +591,16 @@
     		   AND is_deleted = 0;
     </update>
     
-    <select id="">
+   <update id="deleteTrackingKeysetValues" parameterType="java.util.Map">
+   
+		UPDATE  Capspay.Tc_Timecard_Header_Tk
+		SET     is_deleted = 1,
+		        updated_on = GETDATE(),
+		        updated_by = #{updateUser}
+		WHERE   timecard_header_id = #{timecardHeaderId} 
+
+    </update>
     
     
-    
-    
-    </select>
     
     </mapper>

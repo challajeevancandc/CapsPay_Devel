@@ -214,6 +214,22 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		sessionTemplate.update("hourTimecardSqlMap.updatePayCodes", params);
 	}
 	
+	@Override
+	public void deleteOverridenExpenseOtherPay(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> overrideTimecard");
+		this.sessionTemplate.update("hourTimecardSqlMap.deleteOverridenExpenseOtherPayByTimecardHeaderId", timecardHeaderId);
+		
+	}
+	
+	@Override
+	public void deleteTrackingKeysetValues(Long timecardHeaderId, Integer updateUser) {
+		logger.info("HourTimecardDaoImpl -> deleteTrackingKeysetValues");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updateUser", updateUser);
+		this.sessionTemplate.update("hourTimecardSqlMap.deleteTrackingKeysetValues", params);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -221,11 +237,5 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-	@Override
-	public void deleteOverridenExpenseOtherPay(Long timecardHeaderId) {
-		logger.info("HourTimecardDaoImpl -> overrideTimecard");
-		this.sessionTemplate.update("hourTimecardSqlMap.deleteOverridenExpenseOtherPayByTimecardHeaderId", timecardHeaderId);
-		
-	}
+	
 }
