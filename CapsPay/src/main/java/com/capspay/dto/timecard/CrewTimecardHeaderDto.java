@@ -34,7 +34,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String occupationCode;
 
-	private int contractUnionScheduleOccupationId; // later we will remove
+	private Integer contractUnionScheduleOccupationId; // later we will remove
 
 	private String jobTitle;
 
@@ -521,11 +521,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.occupationCode = occupationCode;
 	}
 
-	public int getContractUnionScheduleOccupationId() {
+	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(int contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 

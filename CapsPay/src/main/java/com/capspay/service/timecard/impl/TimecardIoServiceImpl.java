@@ -460,4 +460,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 
 	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void deleteTrackingKeysetValues(Long timecardHeaderId, Integer updateUser) {
+		timecardDao.deleteTrackingKeysetValues(timecardHeaderId, updateUser);
+	}
 }

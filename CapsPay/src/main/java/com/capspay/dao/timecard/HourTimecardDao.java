@@ -65,6 +65,8 @@ public interface HourTimecardDao {
 	public void refreshTimecardHeader(TimecardHeader timecardHeader);
 
 	public void deleteOverridenExpenseOtherPay(Long timecardHeaderId);
+	
+	void deleteTrackingKeysetValues(Long timecardHeaderId, Integer updateUser);
 
 }
  
