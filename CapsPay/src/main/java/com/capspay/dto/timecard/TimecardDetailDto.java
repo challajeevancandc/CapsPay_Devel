@@ -25,7 +25,7 @@ public class TimecardDetailDto implements Serializable {
 
 	private String jobTitle;
 
-	private Integer sortOrder;
+	private String sortOrder;
 	
 	private Integer isColor;
 
@@ -101,11 +101,11 @@ public class TimecardDetailDto implements Serializable {
 		this.jobTitle = jobTitle;
 	}
 
-	public Integer getSortOrder() {
+	public String getSortOrder() {
 		return sortOrder;
 	}
 
-	public void setSortOrder(Integer sortOrder) {
+	public void setSortOrder(String sortOrder) {
 		this.sortOrder = sortOrder;
 	}
 
