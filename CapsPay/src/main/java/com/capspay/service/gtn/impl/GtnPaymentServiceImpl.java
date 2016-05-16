@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
@@ -32,6 +33,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	GtnService gtnService;
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void processEmployeePayments(Long invoiceGroupId, Integer updateUser) throws Exception {
 		logger.info("processEmployeePayments - Started");
 		List<GtnPaymentDto> paymentList = gtnCalculationService.getPaymentList(invoiceGroupId);
