@@ -84,6 +84,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			}*/]
 		} ],
 		columns : [{
+			xtype : 'rownumberer'
+		},{
 			text : 'Last Name',
 			minWidth : 200,
 			hidden : false,
