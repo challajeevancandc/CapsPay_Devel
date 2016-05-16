@@ -55,9 +55,6 @@ public class TaxPayment implements Serializable {
 	@Column(name = "Payment_Comment")
 	private String paymentComment;
 
-	@Column(name = "Is_Send_To_Gl")
-	private Integer sendToGl;
-
 	@Column(name = "Is_Sent_To_Gl")
 	private Integer sentToGl;
 
@@ -66,9 +63,6 @@ public class TaxPayment implements Serializable {
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
-
-	@Column(name = "Created_On", updatable = false)
-	private Date createDatetime;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -164,14 +158,6 @@ public class TaxPayment implements Serializable {
 		this.paymentComment = paymentComment;
 	}
 
-	public Integer getSendToGl() {
-		return sendToGl;
-	}
-
-	public void setSendToGl(Integer sendToGl) {
-		this.sendToGl = sendToGl;
-	}
-
 	public Integer getSentToGl() {
 		return sentToGl;
 	}
@@ -218,14 +204,6 @@ public class TaxPayment implements Serializable {
 
 	public void setTaxDue(BigDecimal taxDue) {
 		this.taxDue = taxDue;
-	}
-
-	public Date getCreateDatetime() {
-		return createDatetime;
-	}
-
-	public void setCreateDatetime(Date createDatetime) {
-		this.createDatetime = createDatetime;
 	}
 
 }

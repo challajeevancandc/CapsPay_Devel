@@ -217,15 +217,15 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		reference : 'cmbBank',
 		forceSelection : true
 	}, {
-		xtype : 'customnumberfield',
+		xtype : 'customnegitivenumberfield',
 		fieldLabel : 'Amount',
 		decimalPrecision : 2,
-		minValue : 0,
 		maxWidth : 240,
 		width : '100%',
 		readOnly : true,
 		maxLength : 10,
 		disabled : true,
+		allowNegative : true,
 		reference : 'nfAmount',
 		name : 'taxDue'
 	}, {
