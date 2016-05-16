@@ -216,7 +216,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						gtnData.setWorkEndDate(grossRow.getWorkEndDate());
 						
 						// Load YTD for employee
-						gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData);
+						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnData);
 						
 						// Load QTD for employee
 						gtnCalculationService.loadEorEmployeeBillingQtdGross(gtnData); 
