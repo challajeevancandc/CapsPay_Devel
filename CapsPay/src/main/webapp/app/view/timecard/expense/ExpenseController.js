@@ -403,7 +403,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 								me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
 								me.resetToDefaults();
 								me.lookupReference('deleteButton').disable();
-								me.calculateTimecardGross(record);
+								if (record.timecardHeaderId != 0) {
+									me.calculateTimecardGross(record);
+								}
 							}
 							else{
 								//Hide the progress bar upon success of operation
