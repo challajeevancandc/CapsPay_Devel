@@ -163,6 +163,7 @@ public class GtnServiceHelper {
 		stateSuppGrossDetails.add(stateSuppGross);
 	}
 	
+		
 	public static String getStateByCode(String stateCode) {
 		switch (stateCode) {
 			case "01":
@@ -1422,4 +1423,14 @@ public class GtnServiceHelper {
 		return taxRate;
 	}
 
+	public static BigDecimal getStateGrossWages(GtnGrossData gtnData, String state) {
+		
+		for (GtnStateGrossDataDetails stateGrossDto : gtnData.getStateGrossDetails()) {
+			if (state.equals(stateGrossDto.getStateCode())) {
+				return stateGrossDto.getStateWages();
+			}
+		}
+		
+		return BigDecimal.ZERO;
+	}
 }

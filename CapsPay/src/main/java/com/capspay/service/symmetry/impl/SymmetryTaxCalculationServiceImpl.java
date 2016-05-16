@@ -35,6 +35,7 @@ import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.Hours;
 import com.symmetry.ste.Money;
+import com.symmetry.ste.PercentOfPayrollTax;
 import com.symmetry.ste.Rate;
 import com.symmetry.ste.SDITaxType;
 import com.symmetry.ste.STEException;
@@ -116,9 +117,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				System.out.println(tx.getUniqueTaxID());
 			}
 			
-			
-					
-	
 			if (isSwtState(gtnData.getResStateCode()) && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
 				//Add entry for State Resident Location
 				ste.setNexus(gtnData.getResStateCode(), true); 				
@@ -188,7 +186,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Calculate Head and POP Taxes			
 			if (gtnData.getHasPopTaxes() == 1 || gtnData.getHasHeadTaxes() == 1) {
 				// Calculate employer taxes separately
-				ste.clearPayrollCalculations();
+				//ste.clearPayrollCalculations();
 				ste.calculateEmployerTaxes();
 				calculatedTaxes.addAll(retrievePopAndHeadTaxes(ste, gtnData));
 			}
@@ -431,8 +429,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						taxId = taxId.substring(0, pos);
 					}
 				
-					System.out.println(taxId);
-					
 					if (taxCalculation.getLocationCode().length() > 11) {
 
 						int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
@@ -490,7 +486,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private List<GtnCalculatedTaxData> retrievePopAndHeadTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
-		
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
@@ -549,14 +544,30 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						calcBy = "H";
 					}
 					
+					// Recalculate Wages and Taxes
+					BigDecimal actualTaxableWages = taxCalculation.getSubjectWages().asBigDecimal();
+					BigDecimal taxAmount = taxCalculation.getTaxAmt().toBigDecimal();
+					
+					if (taxCalculation.getUniqueTaxID().contains("ER_POP-")
+						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) {
+						actualTaxableWages = GtnServiceHelper.getStateGrossWages(gtnData, taxCalculation.getLocationCode().substring(0, 2));
+						taxAmount = taxCalculation.getTaxAmt().toBigDecimal();
+						
+						if (taxAmount.compareTo(BigDecimal.ZERO) != 0) {
+							taxAmount = ((taxAmount.setScale(2, RoundingMode.HALF_UP).multiply(actualTaxableWages.setScale(2, RoundingMode.HALF_UP))).divide(taxCalculation.getSubjectWages().asBigDecimal(), 2, RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
+						}
+					}
+					
+					
+					
 					GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
 					
 					taxData.setTaxId(taxId);
 					taxData.setTaxGeoCode(taxCalculation.getLocationCode());
-					taxData.setTaxGrossWages(taxCalculation.getGrossWages().toBigDecimal());
-					taxData.setTaxGrossSubjectWages(taxCalculation.getGrossSubjectWages().toBigDecimal());
-					taxData.setTaxSubjectWages(taxCalculation.getSubjectWages().toBigDecimal());
-					taxData.setTaxAmount(taxCalculation.getTaxAmt().toBigDecimal());
+					taxData.setTaxGrossWages(actualTaxableWages);
+					taxData.setTaxGrossSubjectWages(actualTaxableWages);
+					taxData.setTaxSubjectWages(actualTaxableWages);
+					taxData.setTaxAmount(taxAmount);
 					taxData.setTaxDescription(taxDescription);
 					taxData.setTaxPayType(payType);
 					taxData.setTaxPercentage(percent);
@@ -617,8 +628,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					taxId = taxId.substring(0, pos);
 				}
 			
-				System.out.println(taxId);
-				
 				if (taxCalculation.getLocationCode().length() > 11) {
 
 					int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
@@ -1117,6 +1126,46 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (localTaxCode.contains("ER_EHT-")) {
 						// Employer head count
 					} else if (localTaxCode.contains("ER_POP-")) {
+						
+						// get state taxable wages;
+						
+						BigDecimal popWages = GtnServiceHelper.getStateGrossWages(gtnData, stateCode);
+						
+						// Pop taxes will be calculated on total employer payroll. So hard coding big amount and later we will be recalculating based on state taxable wages.
+						if (stateCode.equals("32")) {
+							popWages = popWages.add(new BigDecimal(62500));
+						} else {
+							popWages = popWages.add(new BigDecimal(1000000));
+						}
+						
+						if (fullLocation.substring(0, 2).equals("36")) { 
+							// NY
+							if (tax.getUniqueTaxID().equals("36-000-0000-ER_POP-008")) {
+								ste.setPercentTotalPayrollTax(stateCode + "-000-000000", PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);	
+							}
+						} else if (stateCode.equals("34")) {
+							// NJ
+							if (tax.getUniqueTaxID().equals("34-000-878762-ER_POP-007")) {
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false);	
+							} else {
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.NJ_NY_WATERFRONT_TAX, new Money(popWages), false);	
+							}
+						} else if (stateCode.equals("06")) {
+							// CA
+							ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);	
+						} else if (stateCode.equals("29")) {
+							// St Louis
+							ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.ST_LOUIS_PAYROLL_EXPENSE_TAX, new Money(popWages), false);	
+						} else if (stateCode.equals("32")) {
+							// Nevada
+							if (tax.getUniqueTaxID().equals("32-000-0000-ER_POP-002")) {
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.NEVADA_MBT_FINANCIAL_INSTITUTION_TAX, new Money(popWages), false);	
+							} else {
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.NEVADA_MBT_GENERAL_BUSINESS_TAX, new Money(popWages), false);	
+							}
+						} else if (stateCode.equals("42")) {
+							ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false);	
+						} 
 						
 					} else if (localTaxCode.contains("CITY")) {
 						// City Taxes
