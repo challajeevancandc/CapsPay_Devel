@@ -1,121 +1,133 @@
-DROP PROCEDURE CapsPay.[usp_delete_timecard]
+DROP PROCEDURE Capspay.[usp_delete_timecard]
 
-GO
+Go
 
-CREATE PROCEDURE CapsPay.[usp_delete_timecard] (@p_tch_id VARCHAR(1000),@p_user_id INT,
-                                                @return   INT OUTPUT
-									   )
+CREATE PROCEDURE Capspay.[usp_delete_timecard] (@P_Tch_Id  VARCHAR(1000),
+                                                @P_User_Id INT,
+                                                @Return    INT Output)
 AS
   BEGIN
-      DECLARE @v_error INT
-      DECLARE @v_error_msg NVARCHAR(4000)
-      DECLARE @v_tch_id_sql VARCHAR(1200)
-      
-	 IF OBJECT_ID('tempdb..#v_tch_id_List') IS NOT NULL
-	 DROP TABLE #v_tch_id_List
-	 
-	 CREATE TABLE #v_tch_id_List
+      DECLARE @V_Error INT
+      DECLARE @V_Error_Msg NVARCHAR(4000)
+      DECLARE @V_Tch_Id_Sql VARCHAR(8000)
+
+      IF OBJECT_ID('tempdb..#v_tch_id_List') IS NOT NULL
+        DROP TABLE #v_tch_id_list
+
+      CREATE TABLE #v_tch_id_list
         (
            timecard_header_id BIGINT
         )
 
-      SET @v_tch_id_sql='Insert Into #v_tch_id_List Select '''
-                        + REPLACE(@p_tch_id, ',', ''' Union ALL SELECT ''')
+      SET @V_Tch_Id_Sql='Insert Into #v_tch_id_List Select '''
+                        + REPLACE(@P_Tch_Id, ',', ''' Union ALL SELECT ''')
                         + ''''
 
-      EXEC(@v_tch_id_sql)
+      EXEC(@V_Tch_Id_Sql)
 
-      BEGIN TRY
-          IF @p_tch_id IS NULL
+      BEGIN Try
+          IF @P_Tch_Id IS NULL
             RETURN
 
-          UPDATE CapsPay.tc_timecard_header
-          SET    is_deleted = 1, Updated_By=@p_user_id,Updated_On=GETDATE()
-          FROM   CapsPay.tc_timecard_header tch
-                 JOIN #v_tch_id_List tchid ON tch.timecard_header_id = tchid.timecard_header_id
+          UPDATE Capspay.Tc_Timecard_Header
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Timecard_Header tch
+                 JOIN #v_tch_id_list tchid ON tch.timecard_header_id = tchid.timecard_header_id
                                               AND tch.is_deleted = 0
 
-          UPDATE CapsPay.tc_timecard_gross
-          SET    is_deleted = 1, Updated_By=@p_user_id,Updated_On=GETDATE()
-          FROM   CapsPay.tc_timecard_gross tcg
-                 JOIN #v_tch_id_List tchid ON tcg.timecard_header_id = tchid.timecard_header_id
+          UPDATE Capspay.Tc_Timecard_Gross
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Timecard_Gross tcg
+                 JOIN #v_tch_id_list tchid ON tcg.timecard_header_id = tchid.timecard_header_id
                                               AND tcg.is_deleted = 0
 
-          UPDATE CapsPay.tc_timecard_deduction
-          SET    is_deleted = 1, Updated_By=@p_user_id,Updated_On=GETDATE()
-          FROM   CapsPay.tc_timecard_deduction tc_ded
-                 JOIN #v_tch_id_List tchid ON tc_ded.timecard_header_id = tchid.timecard_header_id
+          UPDATE Capspay.Tc_Timecard_Deduction
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Timecard_Deduction tc_ded
+                 JOIN #v_tch_id_list tchid ON tc_ded.timecard_header_id = tchid.timecard_header_id
                                               AND tc_ded.is_deleted = 0
 
-          UPDATE CapsPay.Tc_Timecard_Billing_Deduction
+          UPDATE Capspay.Tc_Timecard_Billing_Deduction
           SET    is_deleted = 1
-          FROM   CapsPay.Tc_Timecard_Billing_Deduction tcb
-                 JOIN #v_tch_id_List tchid ON tcb.timecard_header_id = tchid.timecard_header_id
+          FROM   Capspay.Tc_Timecard_Billing_Deduction tcb
+                 JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
-          UPDATE CapsPay.Tc_Timecard_Billing_Fee
+          UPDATE Capspay.Tc_Timecard_Billing_Fee
           SET    is_deleted = 1
-          FROM   CapsPay.Tc_Timecard_Billing_Fee tcb
-                 JOIN #v_tch_id_List tchid ON tcb.timecard_header_id = tchid.timecard_header_id
+          FROM   Capspay.Tc_Timecard_Billing_Fee tcb
+                 JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
-
-          UPDATE CapsPay.Tc_Timecard_Billing_Fringe
+          UPDATE Capspay.Tc_Timecard_Billing_Fringe
           SET    is_deleted = 1
-          FROM   CapsPay.Tc_Timecard_Billing_Fringe tcb
-                 JOIN #v_tch_id_List tchid ON tcb.timecard_header_id = tchid.timecard_header_id
+          FROM   Capspay.Tc_Timecard_Billing_Fringe tcb
+                 JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
-
-          UPDATE CapsPay.Tc_Timecard_Billing_Tax
+          UPDATE Capspay.Tc_Timecard_Billing_Tax
           SET    is_deleted = 1
-          FROM   CapsPay.Tc_Timecard_Billing_Tax tcb
-                 JOIN #v_tch_id_List tchid ON tcb.timecard_header_id = tchid.timecard_header_id
+          FROM   Capspay.Tc_Timecard_Billing_Tax tcb
+                 JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
-          UPDATE CapsPay.Tc_Timecard_Billing_Workers_Comp
+          UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
           SET    is_deleted = 1
-          FROM   CapsPay.Tc_Timecard_Billing_Workers_Comp tcb
-                 JOIN #v_tch_id_List tchid ON tcb.timecard_header_id = tchid.timecard_header_id
+          FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcb
+                 JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
-          UPDATE CapsPay.tc_expense
-          SET    is_deleted = 1, Updated_By=@p_user_id,Updated_On=GETDATE()
-          FROM   CapsPay.tc_expense tce
-                 JOIN #v_tch_id_List tchid ON tce.timecard_header_id = tchid.timecard_header_id
+          UPDATE Capspay.Tc_Expense
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Expense tce
+                 JOIN #v_tch_id_list tchid ON tce.timecard_header_id = tchid.timecard_header_id
                                               AND tce.is_deleted = 0
 
-          UPDATE CapsPay.tc_fringe
-          SET    is_deleted = 1, Updated_By=@p_user_id,Updated_On=GETDATE()
-          FROM   CapsPay.tc_fringe tcf
-                 JOIN #v_tch_id_List tchid ON tcf.timecard_header_id = tchid.timecard_header_id
+          UPDATE Capspay.Tc_Fringe
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Fringe tcf
+                 JOIN #v_tch_id_list tchid ON tcf.timecard_header_id = tchid.timecard_header_id
                                               AND tcf.is_deleted = 0
 
-          UPDATE CapsPay.tc_timecard_day
-          SET    is_deleted = 1, Updated_By=@p_user_id,Updated_On=GETDATE()
-          FROM   CapsPay.tc_timecard_day tcd
-                 JOIN #v_tch_id_List tchid ON tcd.timecard_header_id = tchid.timecard_header_id
+          UPDATE Capspay.Tc_Timecard_Day
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Timecard_Day tcd
+                 JOIN #v_tch_id_list tchid ON tcd.timecard_header_id = tchid.timecard_header_id
                                               AND tcd.is_deleted = 0
 
-          UPDATE CapsPay.tc_other_pay
-          SET    is_deleted = 1, Updated_By=@p_user_id,Updated_On=GETDATE()
-          FROM   CapsPay.tc_other_pay tco
-                 JOIN #v_tch_id_List tchid ON tco.timecard_header_id = tchid.timecard_header_id
+          UPDATE Capspay.Tc_Other_Pay
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Other_Pay tco
+                 JOIN #v_tch_id_list tchid ON tco.timecard_header_id = tchid.timecard_header_id
                                               AND tco.is_deleted = 0
 
-          SET @return = 1
-      END TRY
+          SET @Return = 1
+      END Try
 
-      BEGIN CATCH
-          SET @return=0
-          SET @v_error = error_number()
-          SET @v_error_msg = error_message()
+      BEGIN Catch
+          SET @Return=0
+          SET @V_Error = error_number()
+          SET @V_Error_Msg = error_message()
 
-          RAISERROR('Error Code: %d. %s',16,1,@v_error,@v_error_msg)
-      END CATCH
+          RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
+      END Catch
 
-	 IF OBJECT_ID('TEMPDB..#v_tch_id_List') IS NOT NULL
-	 DROP TABLE #v_tch_id_List
+      IF OBJECT_ID('TEMPDB..#v_tch_id_List') IS NOT NULL
+        DROP TABLE #v_tch_id_list
   END
 
-GO
+Go 
