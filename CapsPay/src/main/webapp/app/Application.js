@@ -81,6 +81,7 @@ Ext.define('CapsPay.Application', {
 				//'CapsPay.util.Overrides',
 				/*Common views*/
               'CapsPay.view.common.CustomNumberField',
+              'CapsPay.view.common.CustomNegitiveNumberField',
               'CapsPay.view.common.CustomForm',
               'CapsPay.view.common.CustomGrid',
               'CapsPay.view.common.CustomCombo',
