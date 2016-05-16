@@ -44,6 +44,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindowControll
 		
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		me.lookupReference('eorEmployeeDetail').reset();
+		me.lookupReference('eorEmployeeMatchBtn').setDisabled(true);
 		var eorEmployeeSearchStore = me.getStore('possibleEorEmployeeMatchList');
 		eorEmployeeSearchStore.getProxy().setExtraParams({
 			'firstName' : firstName,
@@ -74,22 +75,58 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindowControll
 		}
 	},
 	
-	onEorEmployeeMatchBtnClick : function(btn) {
-		alert('onEorEmployeeMatchBtnClick');
-	},
-	
-	onEmployeeWithNoEorEmployeeSelection : function(view, selectedRecord, item, index, event) {
-		var me = this;
-		if (selectedRecord != undefined) {
-			me.getStore('possibleEorEmployeeMatchList').load();
-		}
-	},
-	
 	onPossibleEorEmployeeSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
 			me.lookupReference('eorEmployeeDetail').loadRecord(selectedRecord);
+			me.lookupReference('eorEmployeeMatchBtn').setDisabled(false);
 		}
+	},
+	
+	onEorEmployeeMatchBtnClick : function(btn) {
+		var me = this;
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var timecardHeaderId = me.lookupReference('tfTimecardHeaderId').getValue();
+		var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
+		
+		var paramsObject = {
+			eorId : eorCmb.getValue(),
+			timecardHeaderId : timecardHeaderId,
+			eorEmployeeID : eorEmployeeId,
+			updateUser : Helper.getLoginUserId()
+		};
+		me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
+	},
+	
+	sendAjaxRequestForEorEmployeeMatch : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 360000,
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					me.getView().destroy();
+					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+					if (timecardView != undefined) {
+						var timecardController = timecardView.getController();
+						timecardController.onRefreshBtnClick();
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	}
-				
 });

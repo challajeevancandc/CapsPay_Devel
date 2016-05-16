@@ -261,6 +261,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var firstName = me.lookupReference('firstName').getValue();
 			var lastName = me.lookupReference('lastName').getValue();
 			var ssn = me.lookupReference('ssn').getValue();
+			var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
+			var timecardHeaderId = null;			
+			if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
+				timecardHeaderId = selectedTimecard.get('timecardHeaderId');
+			}
+			matchViewController.lookupReference('tfTimecardHeaderId').setValue(timecardHeaderId);
 			matchViewController.lookupReference('tfFirstName').setValue(firstName);
 			matchViewController.lookupReference('tfLastName').setValue(lastName);
 			matchViewController.lookupReference('tfSsn').setValue(ssn);
