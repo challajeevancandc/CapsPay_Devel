@@ -394,7 +394,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 	
 	@Override
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
-		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDayList");
+		logger.info("CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard");
 		crewTimecardDto.setIsSucces(1);
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
 		
