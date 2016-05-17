@@ -1536,6 +1536,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			jasperEvents.add(paramFill);
 			JRParameter[] inputParams = jasperReport.getParameters();
 			Map<String, Object> fillParams = new HashMap<String, Object>();
+			
+			logger.info("inputParams : " + inputParams.length);
 			for (JRParameter param : inputParams) {
 				if (param.isSystemDefined()) {
 					continue;
@@ -1551,7 +1553,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 
+			logger.info("Jasper started for " + reportName);
+			
 			fillParams.put("SUBREPORT_DIR", environment.getProperty("FILESERVER_RPTPATH"));
+			
 			fillParams.put(JRParameter.REPORT_VIRTUALIZER, new JRFileVirtualizer(100, environment.getProperty("FILESERVER_TMPPATH")));
 			paramFill.setEndTime();
 
@@ -1579,6 +1584,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			fillReport.setEndTime();
+			
+			logger.info("Jasper completed for " + reportName);
 
 			Map<String, String> buildParams = new HashMap<String, String>();
 			buildParams.putAll(parameters);
