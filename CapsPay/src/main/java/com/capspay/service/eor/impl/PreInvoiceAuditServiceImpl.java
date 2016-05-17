@@ -208,7 +208,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setClientId(clientId);
 		result.setEorId(eorId);
 		result.setPayDate(payDate);
-		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 0);
+		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 1);
 		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), "Processed".equalsIgnoreCase(result.getStatus()) ? 1 : 0);
 		return result;
