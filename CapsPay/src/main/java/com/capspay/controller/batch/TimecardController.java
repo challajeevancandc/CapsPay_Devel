@@ -200,7 +200,7 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/changeLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Long targetProjectLocationId, Integer updateUser) throws Exception {
+	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> changeLocation");
 		try {
 			timecardService.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, updateUser);

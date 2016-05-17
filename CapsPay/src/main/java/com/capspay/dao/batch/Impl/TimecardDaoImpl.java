@@ -220,7 +220,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public void changeLocation(String timecardHeaderIds, Integer targetLocationId , Long targetProjectLocationId, Integer updateUser) {
+	public void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> changeLocation");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderIds", timecardHeaderIds);
