@@ -42,4 +42,7 @@ public interface TimecardDao {
 	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception;
 	
 	SagTypeDto checkHavingSagtimecards(Long targetBatchId, Long sourceBatchId);
+	
+	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Long targetProjectLocationId, Integer updateUser);
+	
 }

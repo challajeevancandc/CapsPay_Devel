@@ -600,7 +600,4 @@
 		WHERE   timecard_header_id = #{timecardHeaderId} 
 
     </update>
-    
-    
-    
     </mapper>

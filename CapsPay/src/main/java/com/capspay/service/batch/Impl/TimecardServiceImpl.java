@@ -529,4 +529,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> getTargetBatchList");
 		return timecardDao.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
 	}
+
+	@Override
+	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Long targetProjectLocationId, Integer updateUser) throws Exception {
+		logger.info("TimecardServiceImpl -> changeLocation");
+		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, updateUser);
+	}
 }

@@ -307,6 +307,42 @@
      
      </select>
      
-
+     <update id="changeLocationForTimecardHeader" parameterType = "java.util.Map">
+     
+		UPDATE Capspay.Tc_Timecard_Header
+		SET    location_id = #{targetLocationId},
+		       project_location_id = #{targetProjectLocationId},
+		       update_count = update_count + 1,
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser}
+		WHERE  timecard_header_id IN (#{timecardHeaderIds}) 
+			   AND Is_Deleted = 0
+     
+     </update>
+     
+     <update id="changeLocationForTimecardDay" parameterType = "java.util.Map">
+     
+		UPDATE Capspay.tc_timecard_day
+		SET    location_id = #{targetLocationId},
+		       project_location_id = #{targetProjectLocationId},
+		       update_count = update_count + 1,
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser}
+		WHERE  timecard_header_id IN (#{timecardHeaderIds}) 
+			   AND Is_Deleted = 0
+     
+     </update>
+     
+     <update id="changeLocationForTimecardGross" parameterType = "java.util.Map">
+     
+		UPDATE  Capspay.tc_timecard_gross
+		SET     project_location_id = #{targetProjectLocationId},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE(),
+		        updated_by = #{updateUser}
+		WHERE   timecard_header_id IN ( #{timecardHeaderIds} )
+		        AND is_deleted = 0; 
+     
+     </update>
     
     </mapper>
