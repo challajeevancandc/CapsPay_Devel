@@ -1125,6 +1125,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					if (localTaxCode.contains("ER_EHT-")) {
 						// Employer head count
+						ste.setHeadTax(fullLocation, 1, false);
 					} else if (localTaxCode.contains("ER_POP-")) {
 						
 						// get state taxable wages;
