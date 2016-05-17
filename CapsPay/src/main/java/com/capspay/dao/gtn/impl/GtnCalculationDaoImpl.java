@@ -270,7 +270,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public List<GtnFcrData> getBillingFcrList(Long invoiceGroupId, String payDate) {
-		logger.info("GtnCalculationDaoImpl -> getEorStateUnemploymentList");
+		logger.info("GtnCalculationDaoImpl -> getBillingFcrList");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
