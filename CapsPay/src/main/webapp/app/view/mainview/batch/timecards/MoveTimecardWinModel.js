@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWinModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'timecardController/getTargetedBatchListList',
+				url : 'batchController/getBatchHeaderComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

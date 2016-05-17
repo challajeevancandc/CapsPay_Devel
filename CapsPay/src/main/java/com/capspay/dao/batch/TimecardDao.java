@@ -35,6 +35,6 @@ public interface TimecardDao {
 
 	public void updateTimecardHeaderProjectEmployeeId(Long timecardHeaderId, int projectEmployeeId, int updateUser);
 	
+	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser);
 	
-
 }

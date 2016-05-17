@@ -43,8 +43,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
 									xtype : 'combo',
 									selectOnFocus : true,
 									fieldLabel : 'Target batch',
-									valueField : 'id',
-									displayField : 'value',
+									valueField : 'batchId',
+									displayField : 'batchId',
 									queryMode : 'local',
 									anchor : '90%',
 									listConfig : {
@@ -52,7 +52,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
 									},
 									bind : {
 										store : '{targetedBatchList}'
-									}
+									},
+									name : 'batchId',
+									reference : 'targetBatchCombo'
 								},
 								{
 									xtype : 'label',

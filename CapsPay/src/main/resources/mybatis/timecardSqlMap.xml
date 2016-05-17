@@ -271,12 +271,18 @@
 	</select>
 	
 	<update id="updateTimecardHeaderProjectEmployeeId" parameterType="java.util.Map">
-				UPDATE Capspay.Tc_Timecard_Header
+		UPDATE Capspay.Tc_Timecard_Header
         SET    project_employee_id = #{projectEmployeeId},
                update_count = update_count + 1,
                updated_on = GETDATE(),
                updated_by = #{updateUser}
         WHERE  timecard_header_id = #{timecardHeaderId}  
 	</update>
+	
+	 <update id="moveTimecardsToOtherBatch" parameterType = "java.util.Map">
+     
+	     EXEC CAPSPAY.usp_move_timecards  #{timecardHeaderIds}, #{targetBatchId}, #{updateUser};
+	     
+     </update> 
     
     </mapper>

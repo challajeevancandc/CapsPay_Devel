@@ -38,7 +38,6 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
-import com.fasterxml.jackson.databind.util.BeanUtil;
 
 @Service("timecardService")
 @Transactional
@@ -490,13 +489,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				}
 			}
 		} catch (IllegalAccessException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		} catch (InvocationTargetException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		} catch (Exception exception) {
 			exception.printStackTrace();
 		}
+	}
+
+	@Override
+	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser) throws Exception {
+		logger.info("TimecardServiceImpl -> moveTimecardsToOtherBatch");
+		return timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
 	}
 }
