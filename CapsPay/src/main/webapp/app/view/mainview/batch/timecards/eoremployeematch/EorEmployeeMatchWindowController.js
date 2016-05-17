@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindowController', {
+Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindowController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-employeematchwindow-viewctrl',
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],

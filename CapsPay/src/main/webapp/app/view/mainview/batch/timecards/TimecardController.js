@@ -6,9 +6,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-timecard-viewctrl',
 	requires : [
-			'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow',
+			'CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow',
 			'CapsPay.view.common.note.NoteWindow',
-			'CapsPay.view.mainview.batch.timecards.MoveTimecardWindow',
+			'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow',
 			'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow'],
 			processStatus : null,
 			batchStatus : null,
@@ -256,7 +256,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	onMatchBtnClick : function(btn) {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
-			var matchView = Ext.create('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow');
+			var matchView = Ext.create('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow');
 			var matchViewController = matchView.getController();
 			var firstName = me.lookupReference('firstName').getValue();
 			var lastName = me.lookupReference('lastName').getValue();
@@ -1296,7 +1296,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 				}
 			}
-			var moveTimecardView = Ext.create('CapsPay.view.mainview.batch.timecards.MoveTimecardWindow');
+			var moveTimecardView = Ext.create('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow');
 			var moveTimecardViewController = moveTimecardView.getController();
 			
 			if (selectedIds != null && selectedIds != "") {
