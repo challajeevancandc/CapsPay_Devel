@@ -511,7 +511,7 @@ AS
                    amount)
       SELECT batch.Invoice_Id,
              'Workers Compensation'                                                                           AS category_name,
-             5                                                                                                AS category,
+             4                                                                                                AS category,
              2                                                                                                AS category_order,
              Iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation') AS item_description,
              comp.work_state,
