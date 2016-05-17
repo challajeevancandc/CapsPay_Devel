@@ -8,8 +8,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	requires : [
 			'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow',
 			'CapsPay.view.common.note.NoteWindow',
-			'CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
-			'CapsPay.view.mainview.batch.timecards.ChangeLocationWin'],
+			'CapsPay.view.mainview.batch.timecards.MoveTimecardWindow',
+			'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow'],
 			processStatus : null,
 			batchStatus : null,
 	
@@ -1251,6 +1251,134 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		
 	},
+	
+	onNotesBtnClick : function(btn) {
+		// write code for notes
+		var me  = this;
+		if(me.checkBatchSelectedOrNot()) {
+			var me = this ;
+			var timeCardNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
+			var timeCardNoteController = timeCardNoteWindow.getController();
+			var parentKey = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].getData().timecardHeaderId;
+			var parentTable = 'TCH';
+			timeCardNoteController.lookupReference('txtParentKey').setValue(parentKey);
+			timeCardNoteController.lookupReference('txtParentTable').setValue(parentTable);
+			timeCardNoteController.lookupReference('isShowOnInvoiceColumn').hide();
+			timeCardNoteController.lookupReference('isShowOnInvoiceCb').hide();
+			var noteStore = timeCardNoteController.getStore('noteWindowList');
+			noteStore.getProxy().setExtraParams({
+				'parentKey' : parentKey,
+				'parentTable' : parentTable
+			});
+			noteStore.load();
+	    	// pass parent controller to pop up window
+			timeCardNoteController.parentViewController = me;
+		}
+	},
+	
+	onMoveCardsBtnClick : function(btn) {
+		// write code for move cards
+		var me = this;
+		try {
+			var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+			var batchId = batchCmb.getValue();
+			var batchType = batchCmb.getSelectedRecord().get('batchType');
+
+			var timecardGrid = me.lookupReference('timecardGrid');
+			var selectedIds = "";
+			var count = 0;
+			if (timecardGrid.getSelection() != undefined && timecardGrid.getSelection().length > 0) {
+				for (var i = 0; i < timecardGrid.getSelection().length; i++) {
+					if (timecardGrid.getSelection()[i].get('timecardHeaderId')) {
+						if (selectedIds.length > 0)	selectedIds += ',';
+						selectedIds += "'" + timecardGrid.getSelection()[i].get('timecardHeaderId') + "'";
+						count++;
+					}
+				}
+			}
+			var moveTimecardView = Ext.create('CapsPay.view.mainview.batch.timecards.MoveTimecardWindow');
+			var moveTimecardViewController = moveTimecardView.getController();
+			
+			if (selectedIds != null && selectedIds != "") {
+				moveTimecardViewController.timecardHeaderIds = selectedIds;
+			}
+			var selectedCardMsg = 'You Have selected ' + count + ' cards to move to another batch';
+			var batchTypeMsg = 'The drop-down list shows open batches in this project with batch-type = ' + batchType;
+			moveTimecardViewController.lookupReference('dspNoOfSelectedTimecard').setText(selectedCardMsg);
+			moveTimecardViewController.lookupReference('dspBatchTypeOfTimecard').setText(batchTypeMsg);
+			
+			var targetBatchStore = moveTimecardViewController.getStore('targetedBatchComboList');
+			targetBatchStore.getProxy().setExtraParams({
+				'projectId' :  Helper.getProjectId(),
+				'batchId' : batchId,
+				'batchType' : batchType,
+				'lockedClientId' : 0
+			});
+			targetBatchStore.load();
+			
+			moveTimecardViewController.timecardController = me;
+		} catch (e) {
+			 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			 throw e;
+		}
+	},
+	
+	onChangeLocationBtnClick : function(btn) {
+		// write code for change location
+		var me = this;
+		try {
+			if(me.checkBatchSelectedOrNot()) {
+				var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+				var batchId = batchCmb.getValue();
+				var batchType = batchCmb.getSelectedRecord().get('batchType');
+
+				var timecardGrid = me.lookupReference('timecardGrid');
+				var selectedIds = "";
+				var count = 0;
+				if (timecardGrid.getSelection() != undefined && timecardGrid.getSelection().length > 0) {
+					for (var i = 0; i < timecardGrid.getSelection().length; i++) {
+						if (timecardGrid.getSelection()[i].get('timecardHeaderId')) {
+							if (selectedIds.length > 0)	selectedIds += ',';
+							selectedIds += "'" + timecardGrid.getSelection()[i].get('timecardHeaderId') + "'";
+							count++;
+						}
+					}
+				}
+				var changeLocationView = Ext.create('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow');
+				var changeLocationViewController = changeLocationView.getController();
+				
+				if (selectedIds != null && selectedIds != "") {
+					changeLocationViewController.timecardHeaderIds = selectedIds;
+				}
+				var selectedCardMsg = 'You have selected to change the location on ' + count + ' card.';
+				changeLocationViewController.lookupReference('dspNoOfSelectedTimecardToChangeLocation').setText(selectedCardMsg);
+				
+				var targetBatchStore = changeLocationViewController.getStore('targetedLocationComboList');
+				targetBatchStore.getProxy().setExtraParams({
+					'projectId' :  Helper.getProjectId()
+				});
+				targetBatchStore.load();
+				
+				changeLocationViewController.timecardController = me;
+			}
+		} catch (e) {
+			 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			 throw e;
+		}
+		
+	},
+	
+	onSearchBtnClick : function(btn) {
+		var me = this;
+		if(me.checkBatchSelectedOrNot()) {
+			me.getTimecardList();
+			me.setButtonsDisabled();
+			if(me.lookupReference('lookupEmployeeBtn')) {
+				me.lookupReference('lookupEmployeeBtn').enable();
+			}
+		}
+	},
+	
 	onDeleteTimecardBtnClick : function(btn) {
 		// write code for delete time card
 		var me = this;
@@ -1310,83 +1438,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}*/
 	},
 	
-						
-	onNotesBtnClick : function(btn) {
-		// write code for notes
-		var me  = this;
-		if(me.checkBatchSelectedOrNot()) {
-			var me = this ;
-			var timeCardNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
-			var timeCardNoteController = timeCardNoteWindow.getController();
-			var parentKey = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].getData().timecardHeaderId;
-			var parentTable = 'TCH';
-			timeCardNoteController.lookupReference('txtParentKey').setValue(parentKey);
-			timeCardNoteController.lookupReference('txtParentTable').setValue(parentTable);
-			timeCardNoteController.lookupReference('isShowOnInvoiceColumn').hide();
-			timeCardNoteController.lookupReference('isShowOnInvoiceCb').hide();
-			var noteStore = timeCardNoteController.getStore('noteWindowList');
-			noteStore.getProxy().setExtraParams({
-				'parentKey' : parentKey,
-				'parentTable' : parentTable
-			});
-			noteStore.load();
-	    	// pass parent controller to pop up window
-			timeCardNoteController.parentViewController = me;
-		}
-	},
-	
-	onMoveCardsBtnClick : function(btn) {
-		// write code for move cards
-		var me = this;
-		try {
-			var moveTimecardsView = null;
-//			var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-			moveTimecardsView = Ext.create('CapsPay.view.mainview.batch.timecards.MoveTimecardWin');
-			var moveTimecardsViewController = moveTimecardsView.getController();
-			moveTimecardsViewController.timecardController = me;
-//			moveTimecardsViewController.batchId = batchCmb.getValue();
-//			moveTimecardsViewController.batchType = batchCmb.getSelectedRecord().get('batchType');
-			var timecards = me.lookupReference('timecardGrid');
-			var json = [];
-			var selectedIds = "";
-			if (timecards.getSelection() != undefined && timecards.getSelection() > 0) {
-
-				for (var i = 0; i < timecards.getSelection().length; i++) {
-					if (timecards.getSelection()[i].get('timecardHeaderId')) {
-						if (selectedIds.length > 0)
-							selectedIds += ',';
-						selectedIds += timecards.getSelection()[i].get('timecardHeaderId');
-						json[i] = timecards.getSelection()[i].get('timecardHeaderId');
-					}
-				}
-
-				if (selectedIds != null && selectedIds != "") {
-					moveTimecardsViewController.timecardHeaderIds = selectedIds;
-				}
-			}
-		} catch (e) {
-			 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
-			 throw e;
-		}
-	},
-	onChangeLocationBtnClick : function(btn) {
-		// write code for change location
-		var me = this;
-		if(me.checkBatchSelectedOrNot()) {
-			Ext.create('CapsPay.view.mainview.batch.timecards.ChangeLocationWin');
-		}
-		
-	},
-	onSearchBtnClick : function(btn) {
-		var me = this;
-		if(me.checkBatchSelectedOrNot()) {
-			me.getTimecardList();
-			me.setButtonsDisabled();
-			if(me.lookupReference('lookupEmployeeBtn')) {
-				me.lookupReference('lookupEmployeeBtn').enable();
-			}
-		}
-	},
 	deleteTimecard : function(btn) {
 		var me = this;
 		var timecards = me.lookupReference('timecardGrid');

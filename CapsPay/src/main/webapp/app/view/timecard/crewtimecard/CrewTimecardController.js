@@ -4590,6 +4590,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		try {
 			var totalsWindow = Ext.create('CapsPay.view.timecard.total.TimecardTotal');
+//			totalsWindow.setPosition(100, 200, true);
 			if (me.crewTimecardData.totalList.length > 0) {
 				var crewTimecardTotal = me.crewTimecardData.totalList;
 				var totalsGrid = Ext.ComponentQuery.query('#totalsGrid', totalsWindow)[0];

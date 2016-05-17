@@ -434,12 +434,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															        allowDecimals : true,
 																	maxValue : 999999999,
 																	decimalSeparator : '.',
-																	decimalPrecision : 4,
+																	decimalPrecision : 6,
 																	maxLength : 14,
 																	value : '',
 																	name : 'negotiationRate',
 																	reference : 'negotiatedRateField',
-																	renderer : Ext.util.Format.numberRenderer('0.00')
+																	renderer : Ext.util.Format.numberRenderer('0.000000')
 															}, {
 																	xtype : 'combo',
 																	width : 70,
@@ -471,7 +471,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															        allowNegative: false,
 															        allowDecimals : true,
 															        decimalSeparator : '.',
-																	decimalPrecision : 4,
+																	decimalPrecision : 6,
 																	value : '',
 																	name : 'guaranteeHours',
 																	reference : 'guaranteedHoursField'

@@ -313,7 +313,7 @@
 		UPDATE  CapsPay.Tc_Timecard_Header
 		SET     batch_id = #{targetBatchId},
 				updated_by = #{updateUser}
-		WHERE   timecard_header_id IN ( #{timecardHeaderIds} )
+		WHERE   timecard_header_id IN ( ${timecardHeaderIds} )
 		    	AND is_deleted = 0;
 	     
      </update> 
@@ -344,7 +344,7 @@
 		       update_count = update_count + 1,
 		       updated_on = GETDATE(),
 		       updated_by = #{updateUser}
-		WHERE  timecard_header_id IN (#{timecardHeaderIds}) 
+		WHERE  timecard_header_id IN (${timecardHeaderIds}) 
 			   AND Is_Deleted = 0
      
      </update>
@@ -357,7 +357,7 @@
 		       update_count = update_count + 1,
 		       updated_on = GETDATE(),
 		       updated_by = #{updateUser}
-		WHERE  timecard_header_id IN (#{timecardHeaderIds}) 
+		WHERE  timecard_header_id IN (${timecardHeaderIds}) 
 			   AND Is_Deleted = 0
      
      </update>
@@ -369,7 +369,7 @@
 		        update_count = update_count + 1,
 		        updated_on = GETDATE(),
 		        updated_by = #{updateUser}
-		WHERE   timecard_header_id IN ( #{timecardHeaderIds} )
+		WHERE   timecard_header_id IN ( ${timecardHeaderIds} )
 		        AND is_deleted = 0; 
      
      </update>
