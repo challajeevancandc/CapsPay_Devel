@@ -508,7 +508,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		
 		try {
 			// Checking whether SAG or not - Cannot copy SAG to CREW or vice virsa
-			sagType = timecardDao.checkHavingSagtimecards(targetBatchId, sourceBatchId);
+			sagType = timecardDao.checkHavingSagTimecards(targetBatchId, sourceBatchId);
 			
 			if (sagType.getIsSourceSag() != sagType.getIsTargetSag()) {
 				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";

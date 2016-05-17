@@ -211,12 +211,12 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public SagTypeDto checkHavingSagtimecards(Long targetBatchId, Long sourceBatchId) {
-		logger.info("TimecardDaoImpl -> checkHavingSagtimecards");
+	public SagTypeDto checkHavingSagTimecards(Long targetBatchId, Long sourceBatchId) {
+		logger.info("TimecardDaoImpl -> checkHavingSagTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("targetBatchId", targetBatchId);
 		params.put("sourceBatchId", sourceBatchId);
-		return sessionTemplate.selectOne("timecardSqlMap.checkHavingSagtimecards", params);
+		return sessionTemplate.selectOne("timecardSqlMap.checkHavingSagTimecards", params);
 	}
 
 	@Override
