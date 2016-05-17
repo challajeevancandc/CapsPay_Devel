@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/CapsPay_New/trunk/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$image-search-path: 'C:/Caps/MyProjects/CapsPayRedesign/DEV/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -665,6 +665,7 @@ $include-capspay-view-mainview-batch-timecards-eoremployeematchwindow: dynamic(t
 $include-capspay-view-mainview-batch-timecards-eoremployeematchwindowcontroller: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-eoremployeematchwindowmodel: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-movetimecardwin: dynamic(true);;
+$include-capspay-view-mainview-batch-timecards-movetimecardwincontroller: dynamic(false);;
 $include-capspay-view-mainview-batch-timecards-movetimecardwinmodel: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-notewin: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-notewinmodel: dynamic(true);;
