@@ -218,4 +218,17 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("sourceBatchId", sourceBatchId);
 		return sessionTemplate.selectOne("timecardSqlMap.checkHavingSagtimecards", params);
 	}
+
+	@Override
+	public void changeLocation(String timecardHeaderIds, Integer targetLocationId , Long targetProjectLocationId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> changeLocation");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderIds", timecardHeaderIds);
+		params.put("targetLocationId", targetLocationId);
+		params.put("targetProjectLocationId", targetProjectLocationId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("timecardSqlMap.changeLocationForTimecardHeader", params);
+		sessionTemplate.update("timecardSqlMap.changeLocationForTimecardDay", params);
+		sessionTemplate.update("timecardSqlMap.changeLocationForTimecardGross", params);
+	}
 }
