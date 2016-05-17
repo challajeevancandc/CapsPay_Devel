@@ -3,19 +3,19 @@
  * 
  * @author kshahu
  */
-Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWinModel', {
+Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWindowModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.ComboModel'],
-	alias : 'viewmodel.batch-movetimecardwin-viewmodel',
+	alias : 'viewmodel.batch-movetimecardwindow-viewmodel',
 	stores : {
 		/* Move Timecard store declaration */
-		targetedBatchList : {
-			model : 'CapsPay.model.ComboModel',
+		targetedBatchComboList : {
+			fields : [{name:'batchId',type : 'int'},{name : 'batchDescription',type:'string'}],
 			autoDestroy : true,
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'batchController/getBatchHeaderComboList',
+				url : 'timecardController/getTargetBatchList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
