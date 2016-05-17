@@ -1120,25 +1120,31 @@
 		WHERE      tcd.Is_Deleted = 0
 		           AND tcg.Is_Deleted = 0
 		           AND tcd.Timecard_Header_Id = #{timecardHeaderId}
-		GROUP      BY
-		  tcd.Work_status,
+		GROUP      BY		 
 		  tcg.Pay_type_code,
 		  tcg.G_mult,
 		  tcg.Hourly_Pay_Rate
 		
 		UNION ALL
 		
-		SELECT     2 AS sortOrder,
-		           'Total' AS keyField,
-		           SUM(tcg.g_gross) AS valueField
-		FROM       CapsPay.Tc_Timecard_Day tcd
+		SELECT 2 AS sortOrder, 'Expenses' AS keyField, SUM(tce.expense_amount) AS valueField 
+		FROM CapsPay.Tc_Expense tce
+		WHERE tce.Is_Deleted = 0
+		      AND tce.Timecard_Header_Id = #{timecardHeaderId}
+		
+		UNION
+		
+		SELECT  3 AS sortOrder,
+		        'Total' AS keyField,
+		        SUM(tcg.g_gross) AS valueField
+		FROM    CapsPay.Tc_Timecard_Day tcd
 		INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
 		WHERE      tcd.Is_Deleted = 0
 		           AND tcg.Is_Deleted = 0
 		           AND tcd.Timecard_Header_Id = #{timecardHeaderId}
 		UNION ALL
 		
-		SELECT 3 AS sortOrder, 'Employer Fringes' AS keyField,
+		SELECT 4 AS sortOrder, 'Employer Fringes' AS keyField,
 		 COALESCE(SUM(fringe_amount), 0) As gValue FROM CapsPay.Tc_Fringe AS valueField  
 		WHERE Is_Deleted = 0 AND Timecard_Header_Id = #{timecardHeaderId}
 		;
