@@ -50,7 +50,7 @@ AS
                                                        AND pp.is_deleted = 0
                                                        AND pp.is_sep_expense = 1
                                                        AND pp.amount >= 0
-                                                       AND pp.payment_status != 'V'
+                                                       AND COALESCE(pp.payment_status, '') != 'V'
               INNER JOIN      (SELECT     DISTINCT
                                           ps.pay_sheet_id,
                                           tch.batch_id AS Batch_Id,

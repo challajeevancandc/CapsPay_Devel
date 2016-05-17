@@ -42,7 +42,7 @@
 	                                              AND pp.is_deleted = 0
 	                                              AND ps.is_deleted = 0
 	                                              AND pp.amount >= 0
-	                                              AND pp.payment_status != 'V'
+	                                              AND COALESCE(pp.payment_status, '') != 'V'
 	  WHERE   ps.invoice_group_id = #{invoiceGroupId}
 	          AND ps.net_amount >= 0
 	          AND ps.is_deleted = 0 
@@ -93,7 +93,7 @@
                 Capspay.Ps_Pay_Sheet ps
       WHERE     ps.invoice_group_id = #{invoiceGroupId}
                 AND pay.pay_sheet_id = ps.pay_sheet_id
-                AND pay.payment_status != 'V'
+                AND COALESCE(pay.payment_status, '') != 'V'
                 AND pay.amount >= 0
                 AND pay.is_deleted = 0
                 AND ps.is_deleted = 0 
