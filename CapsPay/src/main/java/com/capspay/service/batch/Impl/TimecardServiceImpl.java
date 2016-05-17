@@ -25,6 +25,7 @@ import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -39,6 +40,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service("timecardService")
 @Transactional
@@ -499,10 +501,27 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception {
+	public String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> moveTimecardsToOtherBatch");
+		SagTypeDto sagType = new SagTypeDto();
+		String message = ApplicationConstants.EMPTY_STRING;
 		
-		return timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
+		try {
+			// Checking whether SAG or not - Cannot copy SAG to CREW or vice virsa
+			sagType = timecardDao.checkHavingSagtimecards(targetBatchId, sourceBatchId);
+			
+			if (sagType.getIsSourceSag() != sagType.getIsTargetSag()) {
+				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";
+				String batch = (sagType.getIsTargetSag() == 1) ? "SAG" : "CREW";
+				message = "You cannot move "+cards+" cards to a "+batch+" batch.";
+			} else {
+				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
+			}
+			return message;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	@Override

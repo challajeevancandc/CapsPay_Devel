@@ -280,8 +280,12 @@
 	</update>
 	
 	 <update id="moveTimecardsToOtherBatch" parameterType = "java.util.Map">
-     
-	     EXEC CAPSPAY.usp_move_timecards  #{timecardHeaderIds}, #{targetBatchId}, #{updateUser};
+	 
+		UPDATE  CapsPay.Tc_Timecard_Header
+		SET     batch_id = #{targetBatchId},
+				updated_by = #{updateUser}
+		WHERE   timecard_header_id IN ( #{timecardHeaderIds} )
+		    	AND is_deleted = 0;
 	     
      </update> 
      
