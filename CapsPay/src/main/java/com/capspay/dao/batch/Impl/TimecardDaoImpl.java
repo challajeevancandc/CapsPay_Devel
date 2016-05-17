@@ -19,6 +19,7 @@ import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
+import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
 
@@ -200,14 +201,21 @@ public class TimecardDaoImpl implements TimecardDao {
 
 	@Override
 	public List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) {
-		logger.info("TimecardDaoImpl -> checkValidBatches");
+		logger.info("TimecardDaoImpl -> getTargetBatchList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("lockedClientId", lockedClientId);
 		params.put("batchType", batchType);
 		params.put("batchId", batchId);
-		return sessionTemplate.selectOne("timecardSqlMap.getTargetBatchList", params);
+		return sessionTemplate.selectList("timecardSqlMap.getTargetBatchList", params);
 	}
 
-
+	@Override
+	public SagTypeDto checkHavingSagtimecards(Long targetBatchId, Long sourceBatchId) {
+		logger.info("TimecardDaoImpl -> checkHavingSagtimecards");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("targetBatchId", targetBatchId);
+		params.put("sourceBatchId", sourceBatchId);
+		return sessionTemplate.selectOne("timecardSqlMap.checkHavingSagtimecards", params);
+	}
 }
