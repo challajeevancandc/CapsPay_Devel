@@ -1338,8 +1338,35 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	onMoveCardsBtnClick : function(btn) {
 		// write code for move cards
 		var me = this;
-		if(me.checkBatchSelectedOrNot()) {
-			Ext.create('CapsPay.view.mainview.batch.timecards.MoveTimecardWin');
+		try {
+			var moveTimecardsView = null;
+//			var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+			moveTimecardsView = Ext.create('CapsPay.view.mainview.batch.timecards.MoveTimecardWin');
+			var moveTimecardsViewController = moveTimecardsView.getController();
+			moveTimecardsViewController.timecardController = me;
+//			moveTimecardsViewController.batchId = batchCmb.getValue();
+//			moveTimecardsViewController.batchType = batchCmb.getSelectedRecord().get('batchType');
+			var timecards = me.lookupReference('timecardGrid');
+			var json = [];
+			var selectedIds = "";
+			if (timecards.getSelection() != undefined && timecards.getSelection() > 0) {
+
+				for (var i = 0; i < timecards.getSelection().length; i++) {
+					if (timecards.getSelection()[i].get('timecardHeaderId')) {
+						if (selectedIds.length > 0)
+							selectedIds += ',';
+						selectedIds += timecards.getSelection()[i].get('timecardHeaderId');
+						json[i] = timecards.getSelection()[i].get('timecardHeaderId');
+					}
+				}
+
+				if (selectedIds != null && selectedIds != "") {
+					moveTimecardsViewController.timecardHeaderIds = selectedIds;
+				}
+			}
+		} catch (e) {
+			 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			 throw e;
 		}
 	},
 	onChangeLocationBtnClick : function(btn) {

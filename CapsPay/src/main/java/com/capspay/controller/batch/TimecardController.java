@@ -171,4 +171,16 @@ public class TimecardController extends ErrorHandlingController {
 		File report = submitReportService.displayReport(reportName, null, userId, response);
 		return new FileSystemResource(report);
 	}
+	
+	@RequestMapping(value = "/timecardController/moveTimecardsToOtherBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser) throws Exception {
+		logger.info("TimecardController -> moveTimecardsToOtherBatch");
+		try {
+			return this.timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 }

@@ -187,4 +187,14 @@ public class TimecardDaoImpl implements TimecardDao {
 		return;
 	}
 
+	@Override
+	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> moveTimecardsToOtherBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("timecardHeaderIds", timecardHeaderIds);
+		params.put("targetBatchId", targetBatchId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("timecardSqlMap.moveTimecardsToOtherBatch", params);
+	}
+
 }
