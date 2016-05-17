@@ -4,10 +4,10 @@
  * @author kamal
  */
 
-Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow', {
+Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow', {
 	extend : 'Ext.window.Window',
-	requires : [ 'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindowController',
-			'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindowModel' ],
+	requires : [ 'CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindowController',
+			'CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindowModel' ],
 	controller : 'batch-employeematchwindow-viewctrl',
 	viewModel : {
 		type : 'batch-employeematchwindow-viewmodel'
@@ -88,6 +88,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWindow', {
 			handler : 'onEorEmployeeRefreshBtnClick'
 		} ],
 		columns : [ {
+			xtype : 'rownumberer',
+			width : 40,
+			resizable : true
+		}, {
 			text : 'Last Name',
 			dataIndex : 'lastName',
 			minWidth : 150,

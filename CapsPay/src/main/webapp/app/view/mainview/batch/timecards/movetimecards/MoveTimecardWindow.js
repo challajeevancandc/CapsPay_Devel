@@ -4,12 +4,12 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWindow',
+Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow',
 {
 	extend : 'Ext.window.Window',
 	requires : [
-			'CapsPay.view.mainview.batch.timecards.MoveTimecardWindowController',
-			'CapsPay.view.mainview.batch.timecards.MoveTimecardWindowModel' ],
+			'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindowController',
+			'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindowModel' ],
 	controller : 'batch-movetimecardwindow-viewctrl',
 	viewModel : {
 		type : 'batch-movetimecardwindow-viewmodel'

@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWindowController', {
+Ext.define('CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindowController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-movetimecardwindow-viewctrl',
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
