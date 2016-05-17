@@ -284,5 +284,25 @@
 	     EXEC CAPSPAY.usp_move_timecards  #{timecardHeaderIds}, #{targetBatchId}, #{updateUser};
 	     
      </update> 
+     
+     <select id="getTargetBatchList" parameterType = "java.util.Map" resultType="com.capspay.dto.combo.BatchComboDto">
+     
+		SELECT  pb.batch_id AS batchId,
+		        CONCAT(pb.batch_id, ' - ', FORMAT(pb.work_start_date, 'MM/dd'), ' - ', LEFT(pb.batch_description, 10)) AS batchDescription
+		FROM    Capspay.Pa_Batch pb
+		        INNER JOIN Capspay.Cl_Project cp ON cp.project_id = pb.project_id
+		WHERE   pb.is_deleted = 0
+		        AND pb.project_id = #{projectId}
+		        AND pb.batch_status IN ( 'Open', 'submitted' )
+		        AND pb.batch_type = #{batchType}
+		        AND pb.Batch_Id != #{batchId}
+		        AND ( cp.Client_Id = #{lockedClientId} OR 0 = #{lockedClientId})
+		        AND ( cp.is_active = 1 OR 0 = #{lockedClientId})
+		        AND ( pb.is_internal_use = 0 OR 0 = #{lockedClientId} )
+		ORDER BY pb.batch_id DESC;    
+     
+     </select>
+     
+
     
     </mapper>

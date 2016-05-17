@@ -23,6 +23,7 @@ import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
@@ -501,5 +502,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> moveTimecardsToOtherBatch");
 		return timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
+	}
+
+	@Override
+	public List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception {
+		logger.info("TimecardServiceImpl -> getTargetBatchList");
+		return timecardDao.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
 	}
 }

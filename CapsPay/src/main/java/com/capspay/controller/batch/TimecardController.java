@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
@@ -172,12 +173,25 @@ public class TimecardController extends ErrorHandlingController {
 		return new FileSystemResource(report);
 	}
 	
+	
+	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception {
+		logger.info("TimecardController -> getTargetBatchList");
+		try {
+			return timecardService.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	@RequestMapping(value = "/timecardController/moveTimecardsToOtherBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> moveTimecardsToOtherBatch");
 		try {
-			return this.timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
+			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

@@ -18,6 +18,7 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
+import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
 
@@ -196,5 +197,17 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("updateUser", updateUser);
 		return sessionTemplate.update("timecardSqlMap.moveTimecardsToOtherBatch", params);
 	}
+
+	@Override
+	public List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) {
+		logger.info("TimecardDaoImpl -> checkValidBatches");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("lockedClientId", lockedClientId);
+		params.put("batchType", batchType);
+		params.put("batchId", batchId);
+		return sessionTemplate.selectOne("timecardSqlMap.getTargetBatchList", params);
+	}
+
 
 }
