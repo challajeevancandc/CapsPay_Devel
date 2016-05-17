@@ -141,7 +141,8 @@ AS
                  exp_mask = Pt.exp_mask,
                  exp_mask_corp = Pt.exp_mask_corp,
                  rev_mask = Pt.rev_mask,
-                 rev_mask_corp = Pt.rev_mask_corp
+                 rev_mask_corp = Pt.rev_mask_corp,
+			  Pay_Type_Id=pt.Pay_Type_Id
           FROM   Capspay.Tc_Expense tce
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tce.timecard_header_id
                                                               AND Tch.is_deleted = 0
@@ -172,7 +173,8 @@ AS
                  exp_mask = Pt.exp_mask,
                  exp_mask_corp = Pt.exp_mask_corp,
                  rev_mask = Pt.rev_mask,
-                 rev_mask_corp = Pt.rev_mask_corp
+                 rev_mask_corp = Pt.rev_mask_corp,
+			  Pay_Type_Id=pt.Pay_Type_Id
           FROM   Capspay.Tc_Other_Pay tco
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tco.timecard_header_id
                                                               AND Tch.is_deleted = 0
