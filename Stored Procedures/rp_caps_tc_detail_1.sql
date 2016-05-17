@@ -47,7 +47,7 @@ AS
                                   tcd.timecard_day_id,
                                   g_grid_index,
                                   day_date AS g_date,
-                                  tcd.pay_rate,
+                                  IIF((tcd.pay_rate IS NULL OR tcd.pay_rate=0),tch.pay_rate,tcd.pay_rate) AS pay_rate,
                                   tcd.g_is_waive_mp1 AS g_waivemp1,
                                   tcd.g_is_waive_mp2 AS g_waivemp2,
                                   tcd.g_is_work AS g_work,
