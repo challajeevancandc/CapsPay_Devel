@@ -1112,42 +1112,37 @@
 
 	<select id="getTotalWindowData" parameterType="java.lang.Long" resultType="com.capspay.dto.common.KeyValuePairDto">
 		
-		SELECT     1 AS sortOrder,
-           concat(SUM(tcg.g_hours), ' Hours X ', format((tcg.g_mult / 100.00), '0.00'), ' @ ', tcg.Hourly_Pay_Rate, ' (', tcg.pay_type_code, ')') AS keyField,
-           SUM(tcg.g_gross) AS valueField
-		FROM       CapsPay.Tc_Timecard_Day tcd
-		INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
-		WHERE      tcd.Is_Deleted = 0
-		           AND tcg.Is_Deleted = 0
-		           AND tcd.Timecard_Header_Id = #{timecardHeaderId}
-		GROUP      BY		 
-		  tcg.Pay_type_code,
-		  tcg.G_mult,
-		  tcg.Hourly_Pay_Rate
-		
+		SELECT  1 + CONVERT(DECIMAL(10, 2), ROW_NUMBER() OVER ( ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
+		        CONCAT(SUM(tcg.g_hours), ' Hours X ', FORMAT(( tcg.g_mult / 100.00 ), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (', tcg.pay_type_code, ')') AS keyField,
+		        SUM(tcg.g_gross) AS valueField
+		FROM    Capspay.Tc_Timecard_Gross tcg
+		WHERE   tcg.is_deleted = 0
+		        AND tcg.timecard_header_id = #{timecardHeaderId}
+		GROUP BY tcg.pay_type_code,
+		        tcg.g_mult,
+		        tcg.hourly_pay_rate
 		UNION ALL
-		
-		SELECT 2 AS sortOrder, 'Expenses' AS keyField, SUM(tce.expense_amount) AS valueField 
-		FROM CapsPay.Tc_Expense tce
-		WHERE tce.Is_Deleted = 0
-		      AND tce.Timecard_Header_Id = #{timecardHeaderId}
-		
+		SELECT  2 AS sortOrder,
+		        'Expenses' AS keyField,
+		        SUM(tce.expense_amount) AS valueField
+		FROM    Capspay.Tc_Expense tce
+		WHERE   tce.is_deleted = 0
+		        AND tce.timecard_header_id = #{timecardHeaderId}
 		UNION
-		
 		SELECT  3 AS sortOrder,
 		        'Total' AS keyField,
-		        SUM(tcg.g_gross) AS valueField
-		FROM    CapsPay.Tc_Timecard_Day tcd
-		INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
-		WHERE      tcd.Is_Deleted = 0
-		           AND tcg.Is_Deleted = 0
-		           AND tcd.Timecard_Header_Id = #{timecardHeaderId}
+		        SUM(tcg.pay_amount) AS valueField
+		FROM    Capspay.Vw_Gross_Lines tcg
+		WHERE   tcg.is_deleted = 0
+		        AND tcg.timecard_header_id = #{timecardHeaderId}
 		UNION ALL
-		
-		SELECT 4 AS sortOrder, 'Employer Fringes' AS keyField,
-		 COALESCE(SUM(fringe_amount), 0) As gValue FROM CapsPay.Tc_Fringe AS valueField  
-		WHERE Is_Deleted = 0 AND Timecard_Header_Id = #{timecardHeaderId}
-		;
+		SELECT  4 AS sortOrder,
+		        'Employer Fringes' AS keyField,
+		        COALESCE(SUM(fringe_amount), 0) AS gValue
+		FROM    Capspay.Tc_Fringe AS valueField
+		WHERE   is_deleted = 0
+		        AND timecard_header_id = #{timecardHeaderId}; 
+
 	
 	</select>    
 </mapper>
