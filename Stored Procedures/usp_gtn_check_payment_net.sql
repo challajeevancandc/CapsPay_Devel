@@ -59,7 +59,7 @@ AS
                            GROUP      BY
                             pm.pay_sheet_id,
                             pm.payment_status) pp ON pp.pay_sheet_id = ps.pay_sheet_id
-                                                     AND (pp.payment_status != 'V'
+                                                     AND (COALESCE(pp.payment_status, '') != 'V'
                                                            OR ps.net_amount < 0)
           WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
                           AND ps.net_amount != 0
