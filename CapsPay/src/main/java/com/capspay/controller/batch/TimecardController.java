@@ -188,10 +188,11 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/moveTimecardsToOtherBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser) throws Exception {
+	String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> moveTimecardsToOtherBatch");
 		try {
-			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
+			timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
+			return null;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

@@ -25,7 +25,7 @@ public interface TimecardService {
 
 	public TimecardDto matchEorEmployeeToTimecard(int eorId, Long timecardHeaderId, Integer eorEmployeeID, Integer updateUser) throws Exception;
 	
-	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long targetBatchId, Integer updateUser) throws Exception;
+	public Integer moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception;
 	
 	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception;
 	
