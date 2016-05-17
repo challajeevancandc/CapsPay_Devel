@@ -507,7 +507,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 //								Helper.showConfirmation('Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
 				Ext.Msg.show({
 					title :'Confirm',
-					msg : 'Invoice Group has Warnings - Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?',
+					msg : 'Are you sure you want to finalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?',
 					buttons : Ext.Msg.YESNO,
 					icon : Ext.Msg.QUESTION,
 					fn :  function(btn) {
