@@ -113,7 +113,7 @@ AS
 
           SELECT DISTINCT
                  tch.timecard_header_id,
-                 ps.pay_sheet_id
+                 ps.pay_sheet_id,ps.eor_employee_id
           INTO   #tmp_tc_timecard_header_ids
           FROM   Capspay.Pr_Invoice_Group ig,
                  Capspay.Ps_Pay_Sheet ps,
@@ -143,7 +143,7 @@ AS
                  AND COALESCE(tch.pay_sheet_id, 0) != ps.pay_sheet_id
 
           UPDATE Capspay.Tc_Timecard_Header
-          SET    pay_sheet_id = zz.pay_sheet_id
+          SET    pay_sheet_id = zz.pay_sheet_id,eor_employee_id=ISNULL(tch.eor_employee_id,zz.eor_employee_id)
           FROM   Capspay.Tc_Timecard_Header tch,
                  #tmp_tc_timecard_header_ids zz
           WHERE  tch.timecard_header_id = zz.timecard_header_id
