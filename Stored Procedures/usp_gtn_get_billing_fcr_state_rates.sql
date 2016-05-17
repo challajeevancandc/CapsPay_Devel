@@ -36,7 +36,7 @@ AS
           SELECT     state_num AS [state],
                      rate AS rateFCR
           FROM       Capspay.Pr_Futa_Credit_Reduction_Billing futa_cr_bill
-          INNER JOIN Capspay.Pr_Tax_States tax_states ON futa_cr_bill.[state] = tax_states.State_Num
+          INNER JOIN Capspay.Pr_Tax_States tax_states ON futa_cr_bill.[state] = tax_states.state_code
                                                          AND tax_states.is_deleted = 0
           WHERE      [year] = YEAR(@Pay_Date)
                      AND rate > 0.00
