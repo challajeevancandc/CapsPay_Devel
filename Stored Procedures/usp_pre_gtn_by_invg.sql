@@ -70,6 +70,7 @@ AS
                                                                          AND tcd.is_deleted = 0
                           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                            AND tcg.timecard_day_id = tcd.timecard_day_id
+															AND tcg.Is_Deleted=0
                           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                                  AND pb.is_deleted = 0
                           LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
@@ -121,7 +122,7 @@ AS
                                           tch.eor_employee_id,
                                           tch.timecard_header_adjusted_from_id
                           FROM            Capspay.Tc_Timecard_Header tch
-                          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                          INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id AND tcg.Is_Deleted=0
                           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                                  AND pb.is_deleted = 0
                           LEFT JOIN       Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
