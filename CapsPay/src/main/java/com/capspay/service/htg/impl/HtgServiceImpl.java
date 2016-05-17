@@ -406,11 +406,13 @@ public class HtgServiceImpl implements HtgService
 					oregPunchData.setStartTime(oregPunchData.getEndTime().subtract(workedHours.subtract(hoursPerDay)));
 					oregPunchData.setPayType("OREG");
 					
-					punchData.setPayType("REG");
-					punchData.setPunchTime(punchData.getPunchTime().subtract(workedHours.subtract(hoursPerDay)));
-					punchData.setEndTime(oregPunchData.getStartTime());
+					if (punchData.getPunchTime().subtract(workedHours.subtract(hoursPerDay)).compareTo(BigDecimal.ZERO) != 0) {
+						punchData.setPayType("REG");
+						punchData.setPunchTime(punchData.getPunchTime().subtract(workedHours.subtract(hoursPerDay)));
+						punchData.setEndTime(oregPunchData.getStartTime());
+						modifiedPunchList.add(punchData);
+					}
 					
-					modifiedPunchList.add(punchData);
 					modifiedPunchList.add(oregPunchData);
 					
 				} else {

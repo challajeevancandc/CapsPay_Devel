@@ -477,6 +477,7 @@
 			meal_interval_x_max AS intervalXMax
 		FROM   Capspay.Hg_meal_penalty_meal WITH (NOLOCK)
 		WHERE  meal_penalty_detail_id = #{mpRuleDetailId} 
+		ORDER BY meal_number
 	</select>
 	
 	<select id="getNpRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgNpRule">
