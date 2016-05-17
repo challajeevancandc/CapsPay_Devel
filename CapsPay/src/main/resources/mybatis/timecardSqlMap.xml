@@ -279,6 +279,35 @@
         WHERE  timecard_header_id = #{timecardHeaderId}  
 	</update>
 	
+	<select id="checkHavingSagTimecards" parameterType="java.util.Map" resultType = "com.capspay.dto.combo.SagTypeDto">
+		SELECT  IIF(Sched.timecard_type_id = 2, 1, 0) AS isSourceSag,
+		        ISNULL(Trgt.issag, 0) isTargetSag
+		FROM    Capspay.Tc_Timecard_Header tch WITH ( NOLOCK )
+		        INNER JOIN Capspay.Em_Project_Employee proj_emp WITH ( NOLOCK ) ON tch.project_employee_id = Proj_emp.project_employee_id
+		                                                              AND Proj_emp.is_deleted = 0
+		        INNER JOIN Capspay.Hg_Schedule sched WITH ( NOLOCK ) ON Sched.schedule_id = Proj_emp.schedule_id
+		                                                              AND Sched.is_deleted = 0
+		        LEFT OUTER JOIN ( SELECT    tch.batch_id,
+		                                    IIF(Sched.timecard_type_id = 2, 1, 0) AS Issag
+		                          FROM      Capspay.Tc_Timecard_Header Tch WITH ( NOLOCK )
+		                                    INNER JOIN Capspay.Em_Project_Employee Proj_emp
+		                                    WITH ( NOLOCK ) ON tch.project_employee_id = Proj_emp.project_employee_id
+		                                                       AND Proj_emp.is_deleted = 0
+		                                    INNER JOIN Capspay.Hg_Schedule Sched WITH ( NOLOCK ) ON Sched.schedule_id = Proj_emp.schedule_id
+		                                                              AND Sched.is_deleted = 0
+		                          WHERE     tch.batch_id = #{targetBatchId}
+		                                    AND tch.is_deleted = 0
+		                          ORDER BY  tch.batch_id
+		                                    OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+		                        ) Trgt ON ( Trgt.issag IS NULL
+		                                    OR Trgt.issag = IIF(Sched.timecard_type_id = 2, 1, 0)
+		                                  )
+		WHERE   tch.batch_id = #{sourceBatchId}
+		        AND tch.is_deleted = 0
+		ORDER BY tch.batch_id
+		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
+	</select>
+	
 	 <update id="moveTimecardsToOtherBatch" parameterType = "java.util.Map">
 	 
 		UPDATE  CapsPay.Tc_Timecard_Header
