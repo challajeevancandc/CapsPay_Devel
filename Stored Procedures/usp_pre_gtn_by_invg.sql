@@ -1968,17 +1968,20 @@ AS
           LEFT OUTER JOIN Capspay.Ax_Work_Comp_Mapping wcmap ON st.state_code = wcmap.state
                                                                 AND wcdef.ax_work_comp_def_id = wcmap.ax_work_comp_def_id
                                                                 AND wcmap.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cf_Wc_Code wccode ON wcmap.wc_code_id = wccode.wc_code_id
-                                                       AND wccode.is_deleted = 0
+          --LEFT OUTER JOIN Capspay.Cf_Wc_Code wccode ON wcmap.wc_code_id = wccode.wc_code_id
+          --                                             AND wccode.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cf_Wc_Group wcg ON COALESCE(proj.wc_group_id, cl.wc_group_id) = wcg.wc_group_id
                                                      AND (etype.employee_type != 'CORP'
                                                            OR wcg.is_exclude_corp = 0)
                                                      AND wcg.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cf_Wc_State wcstate ON wcg.wc_group_id = wcstate.wc_group_id
                                                          AND st.state_code = wcstate.state
-                                                         AND wccode.wc_code_id = wcstate.wc_code_id
+                                                         --AND wccode.wc_code_id = wcstate.wc_code_id
                                                          AND COALESCE(wcstate.effective_date, '2099-12-31') <= COALESCE(tcg.work_start_date, pb.work_start_date)
                                                          AND wcstate.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Cf_Wc_Code wccode ON --wcmap.wc_code_id = wccode.wc_code_id
+		wcmap.Am_Wcomp_Code=CONCAT(wccode.Wc_Code,ISNULL(wcstate.sub_wc_code,''))
+                                                       AND wccode.is_deleted = 0
           WHERE           ig.is_sent_to_accounting = 0
                           AND tcg.work_state != 'WA' -- Don't raise errors for WA work, WAII will be calculated instead  
                           AND COALESCE(wcstate.rate, 0.00) > 0.00
