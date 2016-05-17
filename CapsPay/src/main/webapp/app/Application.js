@@ -414,6 +414,9 @@ Ext.define('CapsPay.Application', {
 	    				if (mainView) {
 	    					mainView.destroy();
 	    				}
+	    				Ext.WindowManager.each(function(cmp) {
+	    					cmp.destroy(); 
+	    				});
 	    				// clear the session storage
 	    				sessionStorage.removeItem("CapsPayLoggedIn");
 	    				//resetting the params on error
