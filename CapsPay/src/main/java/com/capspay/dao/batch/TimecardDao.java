@@ -43,6 +43,6 @@ public interface TimecardDao {
 	
 	SagTypeDto checkHavingSagTimecards(Long targetBatchId, Long sourceBatchId);
 	
-	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Long targetProjectLocationId, Integer updateUser);
+	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, Integer updateUser);
 	
 }
