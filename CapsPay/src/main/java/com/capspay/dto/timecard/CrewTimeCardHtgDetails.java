@@ -93,6 +93,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	// Previous Week details
 	private BigDecimal previousWeekHours = BigDecimal.ZERO;
+	private BigDecimal previous1xWeekHours = BigDecimal.ZERO;
 
 	// Batch Level settings
 	private int isBatchWaiveMp;
@@ -989,5 +990,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setOtRoundingMinutes(int otRoundingMinutes) {
 		this.otRoundingMinutes = otRoundingMinutes;
+	}
+
+	public BigDecimal getPrevious1xWeekHours() {
+		return previous1xWeekHours;
+	}
+
+	public void setPrevious1xWeekHours(BigDecimal previous1xWeekHours) {
+		this.previous1xWeekHours = previous1xWeekHours;
 	}
 }
