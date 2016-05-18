@@ -19,6 +19,9 @@ AS
       IF Object_id('tempdb..#wc_State_effective') IS NOT NULL
         DROP TABLE #wc_State_effective;
 
+      IF Object_id('tempdb..#sub1') IS NOT NULL
+        DROP TABLE #sub1;
+
       CREATE TABLE #tmpTx
         (
            idInvoice          BIGINT,
@@ -489,7 +492,7 @@ AS
                         AND inv.Is_Deleted = 0
              INNER JOIN CapsPay.Cf_Wc_State ws
                      ON COALESCE(inv_grp.Wc_Group_Id, proj.Wc_Group_Id, clc.Wc_Group_Id) = ws.Wc_Group_Id
-                        AND ws.Is_Employee_Workers_Comp = 0
+                        AND ISNULL(ws.Is_Employee_Workers_Comp,0) = 0
       WHERE  inv.Invoice_Id = @P_idInvoice
              AND inv_grp.Is_Deleted = 0
              AND CONVERT(DATE, ws.Effective_date) <= inv_grp.Pay_Date
@@ -553,7 +556,7 @@ AS
                        AND #wc_State_effective.Wc_Code_Id = wcState.Wc_Code_Id
                        AND #wc_State_effective.effective_date = wcState.Effective_Date
                        AND wcState.Is_Deleted = 0
-                       AND wcState.Is_Employee_Workers_Comp = 0
+                       AND ISNULL(wcState.Is_Employee_Workers_Comp,0) = 0
       WHERE  batch.Invoice_Id = @P_idInvoice
              AND batch.Is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
@@ -1001,5 +1004,8 @@ AS
 
       IF Object_id('tempdb..#wc_State_effective') IS NOT NULL
         DROP TABLE #wc_State_effective;
+
+      IF Object_id('tempdb..#sub1') IS NOT NULL
+        DROP TABLE #sub1;
   ----------------------------------------------------------------------------------------------------
   END; 
