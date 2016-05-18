@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 				me.lookupReference('btnRegenerateReports').enable();
 				me.lookupReference('btnAujustTaxes').disable();
 				me.lookupReference('btnAdjustBilling').disable();
-				me.lookupReference('btnDisplayReports').disable();
+				me.lookupReference('btnInvoiceDisplayReports').disable();
 				me.lookupReference('btnPrintChecks').enable();
 				me.lookupReference('btnPrintReports').enable();
 				me.lookupReference('btnExportReports').enable();
@@ -153,7 +153,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			me.lookupReference('btnRegenerateReports').enable();
 			me.lookupReference('btnAujustTaxes').enable();
 			me.lookupReference('btnAdjustBilling').enable();
-			me.lookupReference('btnDisplayReports').enable();
+			me.lookupReference('btnInvoiceDisplayReports').enable();
 			me.lookupReference('btnPrintChecks').enable();
 			me.lookupReference('btnPrintReports').enable();
 			me.lookupReference('btnExportReports').enable();
@@ -166,7 +166,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			me.lookupReference('btnRegenerateReports').disable();
 			me.lookupReference('btnAujustTaxes').disable();
 			me.lookupReference('btnAdjustBilling').disable();
-			me.lookupReference('btnDisplayReports').disable();
+			me.lookupReference('btnInvoiceDisplayReports').disable();
 			me.lookupReference('btnPrintChecks').disable();
 			me.lookupReference('btnPrintReports').disable();
 			me.lookupReference('btnExportReports').disable();

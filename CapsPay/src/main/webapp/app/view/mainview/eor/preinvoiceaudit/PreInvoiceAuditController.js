@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnUnConsolidate').enable();
 			me.lookupReference('btnReRunInvoicing').enable();
 			me.lookupReference('btnRegenerateReports').enable();
-			me.lookupReference('btnDisplayReports').enable();
+			me.lookupReference('btnPreInvoiceDisplayReports').enable();
 			me.lookupReference('btnFinalize').enable();
 			me.lookupReference('btnNotes').enable();
 		} else {
@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnUnConsolidate').disable();
 			me.lookupReference('btnReRunInvoicing').disable();
 			me.lookupReference('btnRegenerateReports').disable();
-			me.lookupReference('btnDisplayReports').disable();
+			me.lookupReference('btnPreInvoiceDisplayReports').disable();
 			me.lookupReference('btnFinalize').disable();
 			me.lookupReference('btnNotes').disable();
 		}
