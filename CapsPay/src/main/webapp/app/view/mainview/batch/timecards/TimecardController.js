@@ -91,7 +91,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if(me.checkBatchSelectedOrNot()) {
 			if (me.isValidContent()) {
 //								var selectedRecord  = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0];
-				me.updateBatch(me, "reviewBatch");
+//				me.updateBatch(me, "reviewBatch");
+				me.batchStatusUpdate(process);
 			}
 		}
 		
@@ -860,8 +861,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					icon : Ext.Msg.QUESTION,
 					fn :  function(btn) {
 						if (btn === 'yes') {
-							me.updateBatch(me, process);
-							me.getTimecardList();
+							/*me.updateBatch(me, process);
+							me.getTimecardList();*/
+							me.batchStatusUpdate(process);
 						} else {
 							return;
 						}
