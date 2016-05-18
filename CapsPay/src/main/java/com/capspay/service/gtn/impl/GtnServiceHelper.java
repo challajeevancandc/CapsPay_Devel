@@ -557,7 +557,7 @@ public class GtnServiceHelper {
 						} else if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_PERCENT)) {
 							// Percent
 							if (taxRate.compareTo(BigDecimal.ZERO) != 0) {
-								tax = calculatedOn.multiply(nonSymmetryTax.getTaxRate().divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
+								tax = calculatedOn.multiply(nonSymmetryTax.getTaxRate().divide(new BigDecimal("100.00"), 6, RoundingMode.HALF_UP));
 								calcPercent = nonSymmetryTax.getTaxRate();
 							} else {
 								tax = BigDecimal.ZERO;
@@ -844,7 +844,8 @@ public class GtnServiceHelper {
 		
 		if (gtnData.getPayFrequncey().equals(GtnConstants.PAY_FREQUENCY_DAY)) {
 			
-			if (gtnNonSymmetryTaxData.getWageBaseDay().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseDay().compareTo(calcOn) < 0) {
+			if (gtnNonSymmetryTaxData.getWageBaseDay().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageBaseDay().compareTo(calcOn) < 0) {
 				calcOn = gtnNonSymmetryTaxData.getWageBaseDay();
 			}
 			calcOn = getCalculatedOnMtd(gtnData, gtnNonSymmetryTaxData, calcOn);
@@ -853,10 +854,13 @@ public class GtnServiceHelper {
 			
 		} else if (gtnData.getPayFrequncey().equals(GtnConstants.PAY_FREQUENCY_WEEKLY)) {
 			
-			if (gtnNonSymmetryTaxData.getWageMinimumWeek().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageMinimumWeek().compareTo(calcOn) > 0) {
+			if (gtnNonSymmetryTaxData.getWageMinimumWeek().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageMinimumWeek().compareTo(calcOn) > 0) {
 				return BigDecimal.ZERO;
 			} 
-			if (gtnNonSymmetryTaxData.getWageBaseWeek().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseWeek().compareTo(calcOn) < 0) {
+			
+			if (gtnNonSymmetryTaxData.getWageBaseWeek().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageBaseWeek().compareTo(calcOn) < 0) {
 				calcOn = gtnNonSymmetryTaxData.getWageBaseWeek();
 			}
 			calcOn = getCalculatedOnMtd(gtnData, gtnNonSymmetryTaxData, calcOn);
@@ -864,10 +868,12 @@ public class GtnServiceHelper {
 			calcOn = getCalculatedOnYtd(gtnData, gtnNonSymmetryTaxData, calcOn);
 		} else if (gtnData.getPayFrequncey().equals(GtnConstants.PAY_FREQUENCY_BIWEEKLY)) {
 			
-			if (gtnNonSymmetryTaxData.getWageMinimumByWeekly().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageMinimumByWeekly().compareTo(calcOn) > 0) {
+			if (gtnNonSymmetryTaxData.getWageMinimumByWeekly().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageMinimumByWeekly().compareTo(calcOn) > 0) {
 				return BigDecimal.ZERO;
 			}
-			if (gtnNonSymmetryTaxData.getWageBaseByWeekly().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseByWeekly().compareTo(calcOn) < 0) {
+			if (gtnNonSymmetryTaxData.getWageBaseByWeekly().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageBaseByWeekly().compareTo(calcOn) < 0) {
 				calcOn = gtnNonSymmetryTaxData.getWageBaseByWeekly();
 			}
 			calcOn = getCalculatedOnMtd(gtnData, gtnNonSymmetryTaxData, calcOn);
@@ -875,10 +881,12 @@ public class GtnServiceHelper {
 			calcOn = getCalculatedOnYtd(gtnData, gtnNonSymmetryTaxData, calcOn);
 		} else if (gtnData.getPayFrequncey().equals(GtnConstants.PAY_FREQUENCY_SEMI_MONTHLY)) {
 			
-			if (gtnNonSymmetryTaxData.getWageMinimumSemiMonthly().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageMinimumSemiMonthly().compareTo(calcOn) > 0) {
+			if (gtnNonSymmetryTaxData.getWageMinimumSemiMonthly().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageMinimumSemiMonthly().compareTo(calcOn) > 0) {
 				return BigDecimal.ZERO;
 			}
-			if (gtnNonSymmetryTaxData.getWageBaseSemiMonthly().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseSemiMonthly().compareTo(calcOn) < 0) {
+			if (gtnNonSymmetryTaxData.getWageBaseSemiMonthly().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageBaseSemiMonthly().compareTo(calcOn) < 0) {
 				calcOn = gtnNonSymmetryTaxData.getWageBaseSemiMonthly();
 			}
 			calcOn = getCalculatedOnMtd(gtnData, gtnNonSymmetryTaxData, calcOn);
@@ -886,7 +894,8 @@ public class GtnServiceHelper {
 			calcOn = getCalculatedOnYtd(gtnData, gtnNonSymmetryTaxData, calcOn);
 		} else if (gtnData.getPayFrequncey().equals(GtnConstants.PAY_FREQUENCY_MONTHLY)) {
 			
-			if (gtnNonSymmetryTaxData.getWageMinimumMonthly().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageMinimumMonthly().compareTo(calcOn) > 0) {
+			if (gtnNonSymmetryTaxData.getWageMinimumMonthly().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageMinimumMonthly().compareTo(calcOn) > 0) {
 				return BigDecimal.ZERO;
 			}
 			calcOn = getCalculatedOnMtd(gtnData, gtnNonSymmetryTaxData, calcOn);
@@ -894,25 +903,30 @@ public class GtnServiceHelper {
 			calcOn = getCalculatedOnYtd(gtnData, gtnNonSymmetryTaxData, calcOn);
 		} else if (gtnData.getPayFrequncey().equals(GtnConstants.PAY_FREQUENCY_QUERTERLY)) {
 			
-			if (gtnNonSymmetryTaxData.getWageMinimumQuarterly().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageMinimumQuarterly().compareTo(calcOn) > 0) {
+			if (gtnNonSymmetryTaxData.getWageMinimumQuarterly().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageMinimumQuarterly().compareTo(calcOn) > 0) {
 				return BigDecimal.ZERO;
 			}
-			if (gtnNonSymmetryTaxData.getWageBaseQuarterly().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseQuarterly().compareTo(calcOn) < 0) {
+			if (gtnNonSymmetryTaxData.getWageBaseQuarterly().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageBaseQuarterly().compareTo(calcOn) < 0) {
 				calcOn = gtnNonSymmetryTaxData.getWageBaseQuarterly();
 			}
 			calcOn = getCalculatedOnQtd(gtnData, gtnNonSymmetryTaxData, calcOn);
 			calcOn = getCalculatedOnYtd(gtnData, gtnNonSymmetryTaxData, calcOn);
 		} else if (gtnData.getPayFrequncey().equals(GtnConstants.PAY_FREQUENCY_SEMI_ANNUALLY)) {
 			
-			if (gtnNonSymmetryTaxData.getWageMinimumSemiAnnual().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageMinimumSemiAnnual().compareTo(calcOn) > 0) {
+			if (gtnNonSymmetryTaxData.getWageMinimumSemiAnnual().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageMinimumSemiAnnual().compareTo(calcOn) > 0) {
 				return BigDecimal.ZERO;
 			}
-			if (gtnNonSymmetryTaxData.getWageBaseSemiAnnual().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseSemiAnnual().compareTo(calcOn) < 0) {
+			if (gtnNonSymmetryTaxData.getWageBaseSemiAnnual().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageBaseSemiAnnual().compareTo(calcOn) < 0) {
 				calcOn = gtnNonSymmetryTaxData.getWageBaseSemiAnnual();
 			}
 			calcOn = getCalculatedOnYtd(gtnData, gtnNonSymmetryTaxData, calcOn);
 		} else {
-			if (gtnNonSymmetryTaxData.getWageMinimumAnnual().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageMinimumAnnual().compareTo(calcOn) > 0) {
+			if (gtnNonSymmetryTaxData.getWageMinimumAnnual().compareTo(BigDecimal.ZERO) > 0 
+					&& gtnNonSymmetryTaxData.getWageMinimumAnnual().compareTo(calcOn) > 0) {
 				return BigDecimal.ZERO;
 			}
 			calcOn = getCalculatedOnYtd(gtnData, gtnNonSymmetryTaxData, calcOn);
@@ -924,7 +938,8 @@ public class GtnServiceHelper {
 	private static BigDecimal getCalculatedOnYtd(GtnGrossData gtnData, GtnNonSymmetryTaxDataDto gtnNonSymmetryTaxData, BigDecimal calcOn) {
 		logger.info("getCalculatedOnYtd - Started");
 		
-		if (gtnNonSymmetryTaxData.getWageBaseAnnual().compareTo(BigDecimal.ZERO) > 0 && gtnNonSymmetryTaxData.getWageBaseAnnual().compareTo(calcOn.add(getYtdCalculatedOn(gtnNonSymmetryTaxData.getTaxType(), gtnData))) > 0) {
+		if (gtnNonSymmetryTaxData.getWageBaseAnnual().compareTo(BigDecimal.ZERO) > 0 
+				&& gtnNonSymmetryTaxData.getWageBaseAnnual().compareTo(calcOn.add(getYtdCalculatedOn(gtnNonSymmetryTaxData.getTaxType(), gtnData))) < 0) {
 			if (gtnNonSymmetryTaxData.getWageBaseAnnual().compareTo(getYtdCalculatedOn(gtnNonSymmetryTaxData.getTaxType(), gtnData)) <= 0) {
 				calcOn = BigDecimal.ZERO;
 			} else {
