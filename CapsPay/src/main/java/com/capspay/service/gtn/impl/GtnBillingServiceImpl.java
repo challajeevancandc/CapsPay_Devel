@@ -131,7 +131,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					
 					if (gtnTimecardBillingDto.getEorEmployeeId() == previousEorEmployeeId) {
 						
-						if (previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
+						if (!previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId())) {
 							
 							logger.info("===================================================");
 							logger.info("Gross Fees - Fee Type ID: " + gtnTimecardBillingListDto.getFeeTypeId());
