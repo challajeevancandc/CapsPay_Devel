@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			text : 'Billing Type',
 			minWidth : 350,
 			hidden : false,
-			dataIndex : 'description'
+			dataIndex : 'taxTypeDescription'
 		}, {
 			text : 'Tax Rate',
 			minWidth : 90,
