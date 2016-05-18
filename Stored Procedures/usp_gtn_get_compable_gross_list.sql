@@ -860,7 +860,7 @@ AS
                  tk9value,
                  tk10value,
                  wccodeid,
-			  wc_state_id,
+			     wc_state_id AS wcStateId,
                  isbasedonhours,
                  isexcludeotpremium,
                  isexcludecorpgroup,

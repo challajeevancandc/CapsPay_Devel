@@ -124,6 +124,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 
 						billingDto.setTimecardHeaderId(compableGrossDto.getTimecardHeaderId());
 						billingDto.setWcCodeId(compableGrossDto.getWcCodeId());
+						billingDto.setWcStateId(compableGrossDto.getWcStateId());
 						billingDto.setContractUnionScheduleOccupationId(compableGrossDto.getScheduleOccupationId());
 						billingDto.setCountry("US");
 						billingDto.setIsFlat(0);

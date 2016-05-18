@@ -49,6 +49,7 @@ public class CompableGrossDto implements Serializable {
 	private Integer wcGroupId;
 	private BigDecimal wcRate;
 	private BigDecimal wcLimit;
+	private Integer wcStateId;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -384,6 +385,14 @@ public class CompableGrossDto implements Serializable {
 
 	public void setWcLimit(BigDecimal wcLimit) {
 		this.wcLimit = wcLimit;
+	}
+
+	public Integer getWcStateId() {
+		return wcStateId;
+	}
+
+	public void setWcStateId(Integer wcStateId) {
+		this.wcStateId = wcStateId;
 	}
 
 }
