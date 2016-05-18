@@ -145,10 +145,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				} else {
 					this.timecardDao.approveBatch(batchId, updateUser);
 				}
-			}
-
-			// Submit to CAPS (Received by CAPS)
-			if (action.equalsIgnoreCase("SubmitToCaps")) {
+			} else if (action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
+				// Submit to CAPS (Received by CAPS)
 				if (isErrored == 1) {
 					timecardDto.setErrorMessage("Cannot submit batch - there are cards with errors ");
 					timecardDto.setUpdateCount(-1);
@@ -156,18 +154,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDto.setErrorMessage("Cannot submit batch - there are cards with zero gross ");
 					timecardDto.setUpdateCount(-1);
 				} else {
-					this.timecardDao.approveBatch(batchId, updateUser);
+					this.timecardDao.submitBatch(batchId, updateUser);
+					//TODO : send email
 				}
-			}
-			if (action.equalsIgnoreCase("reviewBatch")) {
+			} else if (action.equalsIgnoreCase("reviewBatch")) {
 				this.timecardDao.reviewBatch(batchId, updateUser);
-			}
-
-			// Reopen Approved Batch
-			if (action.equalsIgnoreCase("ReOpen")) {
+			} else if (action.equalsIgnoreCase("ReOpen")) {
+				// Reopen Approved Batch
 				this.timecardDao.reOpenBatch(batchId, updateUser);
 			}
-
 			return timecardDto;
 		} catch (Exception e) {
 			e.printStackTrace();
