@@ -489,6 +489,7 @@ AS
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0
                           INNER JOIN Capspay.Pr_Pay_Type payType ON tcgross.pay_type_id = payType.pay_type_id
+						  WHERE tcgross.is_misc = 0 and tcgross.is_taxable = 1
                           GROUP      BY
                             #tmpkeys3.invoice_id,
                             iif(eor.employee_type_id = 2, 1, 0),
@@ -515,6 +516,7 @@ AS
                                                                AND tce.is_deleted = 0
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0
+						  WHERE tce.is_misc = 0 and tce.is_taxable = 1	
                           GROUP      BY
                             #tmpkeys3.invoice_id,
                             iif(eor.employee_type_id = 2, 1, 0),
@@ -541,6 +543,7 @@ AS
                                                                  AND tco.is_deleted = 0
                           INNER JOIN Capspay.Eo_Eor_Employee eor ON tched.eor_employee_id = eor.eor_employee_id
                                                                     AND eor.is_deleted = 0
+						  WHERE tco.is_misc = 0 and tco.is_taxable = 1
                           GROUP      BY
                             #tmpkeys3.invoice_id,
                             iif(eor.employee_type_id = 2, 1, 0),
@@ -687,4 +690,4 @@ AS
   ----------------------------------------------------------------------------------------------------	  
   END
 
-Go 
+
