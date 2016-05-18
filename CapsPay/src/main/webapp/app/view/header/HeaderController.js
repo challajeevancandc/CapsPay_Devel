@@ -554,7 +554,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			onBatchEnter : function(field, e) {
 				var me = this;
                 if (e.getKey() == e.ENTER) {
-                	me.loadClientAndProject(field);/*
+                	me.loadClientAndProject(field);
+                	
+                	/*
                 	// store reset batch id
 					localStorage.setItem('batchId', '0');
                 	// add code here on enter button click 
@@ -664,6 +666,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 			me.lookupReference('headerEorCombo').setValue(eorId);
                 			//storing eor value
                 			localStorage.setItem('eorId', eorId);
+                			Helper.removeDependentTabItem('isClientHeaderDependent');
                 			//set header combo detail
                 			me.setAllHeaderComboDetail(clientId,projectId,batchId);
             			} else {
