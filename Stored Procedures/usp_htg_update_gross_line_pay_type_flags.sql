@@ -9,7 +9,7 @@ AS
       SET Nocount ON;
 
       IF @P_Timecard_Header_Id IS NULL
-          OR @P_Batch_Id IS NULL
+          AND @P_Batch_Id IS NULL
         BEGIN
             RETURN;
         END;
