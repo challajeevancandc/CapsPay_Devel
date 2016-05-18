@@ -58,10 +58,7 @@ Ext.define('CapsPay.model.eor.Invoice', {
 			},
 			{
 				name : 'payDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.payDate),Helper.getDefaultDateFormat());
-				}
+				type : 'string'
 			},
 			{
 				name : 'numberOfInvoices',
