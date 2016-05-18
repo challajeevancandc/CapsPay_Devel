@@ -2701,6 +2701,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			me.lookupReference('estimatedGrossField').setValue(timecardHeaderRecord.get('estimatedGross') != null ? timecardHeaderRecord.get('estimatedGross') : '0.00');
 			me.lookupReference('employeeGrossField').setValue(timecardHeaderRecord.get('totalEmployeeGross') != null ? timecardHeaderRecord.get('totalEmployeeGross') : '0.00');
+			
+			if (timecardHeaderRecord.get('estimatedGross') > 0) {
+				if ((timecardHeaderRecord.get('estimatedGross') > timecardHeaderRecord.get('totalEmployeeGross'))
+						|| (timecardHeaderRecord.get('estimatedGross') < timecardHeaderRecord.get('totalEmployeeGross'))) {
+					me.lookupReference('flaggedCheckBox').setValue(true);
+					me.lookupReference('flaggedCheckBox').setDisabled(true);
+				} else {
+					me.lookupReference('flaggedCheckBox').setValue(false);
+					me.lookupReference('flaggedCheckBox').setDisabled(true);
+				}
+			} else {
+				me.lookupReference('flaggedCheckBox').setValue(false);
+				me.lookupReference('flaggedCheckBox').setDisabled(true);
+			}
+			
 			Ext.MessageBox.hide();
 		} catch (e) {
 			 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -4131,11 +4146,30 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			//logged in user info
 			crewTimecardData.updateUser = Helper.getLoginUserId();
-			crewTimecardData.startOfWeek = Ext.Date.format(new Date(crewTimecardData.startOfWeek), 'Y-m-d')
+			crewTimecardData.startOfWeek = Ext.Date.format(new Date(crewTimecardData.startOfWeek), 'Y-m-d');
+			crewTimecardData.estimatedGross = me.lookupReference('estimatedGrossField').getValue();
 			if(me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				for(var i = 0 ; i < timecardDayGridStore.getCount(); i++) {
 					var timecardDay = timecardDayGridStore.getAt(i).getData();
+					
+					/*if (timecardDay.workStatusDescription == ""	&& timecardDay.tk1Value == "") {
+						if (timecardDay.timecardDayId > 0) {
+							if (timecardDay.timecardDayId == me.crewTimecardData.timecardDayList[i].timecardDayId) {
+								var gridDate = timecardDay.gridDate;
+								timecardDay.deleted = 1;
+								var deleteTimecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+								Ext.apply(deleteTimecardDay.data, timecardDay);
+								me.deleteTimecardData.push(deleteTimecardDay.data);
+								
+								var newTimecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+								Ext.apply(timecardDay, newTimecardDay.data);
+								timecardDay.gridDate =  gridDate;
+								timecardDay.gridDayNumber = 0;
+							}
+						}
+					}*/
+					
 					delete timecardDay['id'];
 					//timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
 					timecardDay.isAdditionalSpot = (timecardDay.isAdditionalSpot ? 1 : 0); 
@@ -4188,6 +4222,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					timecardDay.unionId = crewTimecardData.unionId;
 					timecardDay.timecardHeaderId = crewTimecardData.timecardHeaderId;
 					//timecardDay.clientProductionJobNumberId
+					
 					timecardDayList.push(timecardDay);
 				}
 				
