@@ -372,6 +372,7 @@ AS
           SELECT          ig.client_id AS clientId,
                           emp.pay_frequency AS payFrequency,
                           wcstate.[state] AS statewc,
+					 wcstate.wc_state_id,
                           wcstate.wc_group_id AS wcGroupId,
                           wcstate.rate AS rate,
                           emp.eor_employee_id AS eorEmployeeId,
@@ -564,7 +565,7 @@ AS
                                                       wcstate2.updated_on DESC)
           GROUP           BY
             ig.client_id,
-            emp.eor_employee_id,
+            emp.eor_employee_id,wcstate.wc_state_id,
             emp_m.ssn,
             emp.pay_frequency,
             emp_type.employee_type,
@@ -603,6 +604,7 @@ AS
           SELECT          ig.client_id AS clientId,
                           emp.pay_frequency AS payFrequency,
                           wcstate.state AS statewc,
+					 wcstate.wc_state_id,
                           wcstate.wc_group_id AS wcGroupId,
                           wcstate.rate AS rate,
                           emp.eor_employee_id AS eorEmployeeId,
@@ -794,7 +796,7 @@ AS
                                                       wcstate2.updated_on DESC)
           GROUP           BY
             ig.client_id,
-            emp.eor_employee_id,
+            emp.eor_employee_id,wcstate.wc_state_id,
             emp_m.ssn,
             emp.pay_frequency,
             emp_type.employee_type,
@@ -858,6 +860,7 @@ AS
                  tk9value,
                  tk10value,
                  wccodeid,
+			  wc_state_id,
                  isbasedonhours,
                  isexcludeotpremium,
                  isexcludecorpgroup,
