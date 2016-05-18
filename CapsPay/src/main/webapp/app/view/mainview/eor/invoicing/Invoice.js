@@ -596,7 +596,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			}, {
 				xtype : 'button',
 				text : 'Display Reports',
-				reference : 'btnDisplayReports',
+				reference : 'btnInvoiceDisplayReports',
 				handler : 'onDisplayReportBtnClick'
 			}, {
 				xtype : 'button',
