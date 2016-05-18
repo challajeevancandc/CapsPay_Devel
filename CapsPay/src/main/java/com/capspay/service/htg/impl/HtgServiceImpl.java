@@ -606,6 +606,11 @@ public class HtgServiceImpl implements HtgService
 		timecardDay.setLastUsedMultiplier(new BigDecimal(tcg.getMultiplier()));
 		timecardDay.setLastUsedRate(tcg.getCalcPayRate());
 		
+		// check for contract rounding.
+		
+		if (!timecardGrossList.isEmpty() && htgDetails.getOtRoundingMinutes() > 0) {
+			checkForOtRoundings(timecardGrossList, htgDetails.getOtRoundingMinutes());
+		}
 		// Meal penalties if any
 		if (timecardDay.getMpAmount().compareTo(ZERO) > 0) {
 			tcg = new TimecardGrossDto();
@@ -643,6 +648,30 @@ public class HtgServiceImpl implements HtgService
 		timecardDay.setTimecardGrossList(timecardGrossList);
 	}
 	
+	private void checkForOtRoundings(List<TimecardGrossDto> timecardGrossList, int otRoundingMinutes) {
+
+		int size = timecardGrossList.size() - 1;
+		
+		for (int i = size; i > 0; i--) {
+			TimecardGrossDto tcg = timecardGrossList.get(i);
+			
+			if (tcg.getMultiplier() > 100 && tcg.getHours().compareTo(BigDecimal.ZERO) > 0) {
+				BigDecimal rounded = roundHoursByPunchTime(tcg.getHours(), otRoundingMinutes);
+				
+				if (rounded.compareTo(tcg.getHours()) != 0) {
+					tcg.setHours(rounded);
+					tcg.setActualWorkHours(rounded);
+					tcg.setGross(tcg.getHours().multiply(new BigDecimal(tcg.getMultiplier())));
+				}
+				
+				break;
+			}
+			
+			
+		}
+		
+		
+	}
 	private List<HtgDayPunchData> applyCdRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
 		Date gDate = null;
 		try {

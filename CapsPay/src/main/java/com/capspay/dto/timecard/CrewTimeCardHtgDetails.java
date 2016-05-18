@@ -22,6 +22,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private String contractName;
 	private int timeRoundingPunchMinutes;
 	private int timeRoundingDayMinutes;
+	private int otRoundingMinutes;
 	private int isGoldTimeSupported;
 	private int isConsecutiveDayFromPreviousWeek;
 	private int isSundayDay7;
@@ -980,5 +981,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsIgnorePremiumOt(int isIgnorePremiumOt) {
 		this.isIgnorePremiumOt = isIgnorePremiumOt;
+	}
+
+	public int getOtRoundingMinutes() {
+		return otRoundingMinutes;
+	}
+
+	public void setOtRoundingMinutes(int otRoundingMinutes) {
+		this.otRoundingMinutes = otRoundingMinutes;
 	}
 }

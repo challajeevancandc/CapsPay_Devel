@@ -258,6 +258,7 @@
 			hc.contract_name AS contractName,
 		    hc.Time_Rounding_Punch_Mins AS timeRoundingPunchMinutes,
 		    hc.Time_Rounding_Day_Mins AS timeRoundingDayMinutes,
+		    hc.ot_rounding_mins AS otRoundingMinutes,
 		    hc.Is_Gold_Time_Supported AS isGoldTimeSupported,
 		    hc.Is_Prev_Wk_Consec_Days AS isConsecutiveDayFromPreviousWeek,
 		    hc.Is_Sunday_Is_Day_7 AS isSundayDay7,
