@@ -157,8 +157,8 @@ AS
              INNER JOIN CapsPay.As_Expense_Definition expense
                      ON tcExpense.Expense_Definition_Id = expense.Expense_Definition_Id
       WHERE  batch.Invoice_Id = @P_idInvoice
-             AND tcExpense.is_misc = 1
-             AND tcExpense.is_taxable = 0
+             AND (tcExpense.is_misc = 1
+             or tcExpense.is_taxable = 0)
              AND batch.Is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
                 expense.Expense_Description,
@@ -194,8 +194,8 @@ AS
              INNER JOIN CapsPay.As_Other_Pay_Definition other_pay
                      ON other.Other_Pay_Definition_Id = other_pay.Other_Pay_Definition_Id
       WHERE  batch.Invoice_Id = @P_idInvoice
-             AND other.is_misc = 1
-             AND other.is_taxable = 0
+             AND (other.is_misc = 1
+             or other.is_taxable = 0)
              AND batch.Is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
                 other_pay.Description,
