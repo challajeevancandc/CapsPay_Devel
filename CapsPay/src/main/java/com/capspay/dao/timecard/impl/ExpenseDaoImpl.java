@@ -120,6 +120,11 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		expense.setUpdateDatetime(new Date());
 		expense = entityManager.merge(expense);
 		BeanUtils.copyProperties(expense, expenseDto);
+		Map<String, Object> parameters  = new HashMap<String, Object>();
+		parameters.put("timecardHeaderId", expenseDto.getTimecardHeaderId());
+		parameters.put("batchId", null);
+		sessionTemplate.update("expenseSqlMap.htgUpdateGrossLinePayType", parameters);
+	
 		
 		/*if(expense != null) {
 			insertTimecardGross(expenseDto.getBatchId(), expenseDto.getTimecardHeaderId(), expenseDto.getUpdateUser());
