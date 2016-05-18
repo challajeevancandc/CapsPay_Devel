@@ -60,7 +60,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 				me.clearStoreData(false, true, true);
 				//remove the dependent pages based upon client selection from tabpanel
 				Helper.removeDependentTabItem('isClientHeaderDependent');
-				Helper.setClientId(record.get('clientId'));
+//				Helper.setClientId(record.get('clientId'));
+				Helper.setClientId(me.lookupReference('headerClientCombo').getValue());
 				Helper.setProjectId(0);
 				if (!Helper.getIsAdminApp()) {
 					if (Helper.isClientUser()) {
