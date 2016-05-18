@@ -396,5 +396,13 @@ public class BillingWorkersComp implements Serializable {
 	public void setTempId(Integer tempId) {
 		this.tempId = tempId;
 	}
+
+	public Integer getWcStateId() {
+		return wcStateId;
+	}
+
+	public void setWcStateId(Integer wcStateId) {
+		this.wcStateId = wcStateId;
+	}
 	
 }
