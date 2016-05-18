@@ -117,7 +117,7 @@ FROM   Capspay.Cf_Wc_State ws
 
 
 
-Alter table CapsPay.Cf_Wc_State DROP Constraint FK_Cf_Wc_State_Wc_Code_Id_Cf_Wc_Code
+--Alter table CapsPay.Cf_Wc_State DROP Constraint FK_Cf_Wc_State_Wc_Code_Id_Cf_Wc_Code
 
 
 SELECT *,NULL AS new_wc_code_id
@@ -205,7 +205,7 @@ JOIN #tmp_wc_state_wc_code_id wsfin ON wsfin.Wc_State_Id = ws.Wc_State_Id
 --INNER JOIN CapsPay.Cf_Wc_State st ON st.Wc_State_Id=ws.Wc_State_Id
 
 
-Alter table CapsPay.Cf_Wc_State WITH NOCHECK ADD Constraint FK_Cf_Wc_State_Wc_Code_Id_Cf_Wc_Code FOREIGN KEY (Wc_Code_Id) REFERENCES CapsPay.Cf_Wc_Code(Wc_Code_Id)
+--Alter table CapsPay.Cf_Wc_State WITH NOCHECK ADD Constraint FK_Cf_Wc_State_Wc_Code_Id_Cf_Wc_Code FOREIGN KEY (Wc_Code_Id) REFERENCES CapsPay.Cf_Wc_Code(Wc_Code_Id)
 
 
 --ALTER TABLE CapsPay.Ax_Work_Comp_Mapping ADD Wc_Code_Id SMALLINT
