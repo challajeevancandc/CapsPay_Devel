@@ -1120,7 +1120,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			//Final check if the date is required and if so is valid
 			var requireExpiryDate = false;
 			if (!Ext.isEmpty(me.lookupReference('listADocumentCombo').getValue())) {
-				requireExpiryDate = me.lookupReference('listADocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+				if (me.lookupReference('listADocumentCombo').getSelectedRecord() != null) {
+					requireExpiryDate = me.lookupReference('listADocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+				}
 			}
 			var expDate = me.lookupReference('listAExpiryDate').getValue();
 			var expireDate = Ext.util.Format.date(expDate,'Y-m-d');
@@ -1154,7 +1156,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			//Final check if the date is required and if so is valid
 			var requireExpiryDate = false;
 			if (!Ext.isEmpty(me.lookupReference('listBDocumentCombo').getValue())) {
-				requireExpiryDate = me.lookupReference('listBDocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+				if (me.lookupReference('listBDocumentCombo').getSelectedRecord() != null) {
+					requireExpiryDate = me.lookupReference('listBDocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+				}
 			}
 			var expDate = me.lookupReference('listBExpiryDate').getValue();
 			var expireDate = Ext.util.Format.date(expDate,'Y-m-d');
@@ -1188,7 +1192,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			//Final check if the date is required and if so is valid
 			var requireExpiryDate = false;
 			if (!Ext.isEmpty(me.lookupReference('listCDocumentCombo').getValue())) {
-				requireExpiryDate = me.lookupReference('listCDocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+				if (me.lookupReference('listCDocumentCombo').getSelectedRecord() != null) {
+					requireExpiryDate = me.lookupReference('listCDocumentCombo').getSelectedRecord().get('isExpiryDateRequired') ? true : false;
+				}
 			}
 			var expDate = me.lookupReference('listCExpiryDate').getValue();
 			var expireDate = Ext.util.Format.date(expDate,'Y-m-d');
