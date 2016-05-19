@@ -4153,22 +4153,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				for(var i = 0 ; i < timecardDayGridStore.getCount(); i++) {
 					var timecardDay = timecardDayGridStore.getAt(i).getData();
 					
-					/*if (timecardDay.workStatusDescription == ""	&& timecardDay.tk1Value == "") {
+					if (timecardDay.workStatusDescription == ""	&& timecardDay.tk1Value == "") {
 						if (timecardDay.timecardDayId > 0) {
-							if (timecardDay.timecardDayId == me.crewTimecardData.timecardDayList[i].timecardDayId) {
-								var gridDate = timecardDay.gridDate;
-								timecardDay.deleted = 1;
-								var deleteTimecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
-								Ext.apply(deleteTimecardDay.data, timecardDay);
-								me.deleteTimecardData.push(deleteTimecardDay.data);
-								
-								var newTimecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
-								Ext.apply(timecardDay, newTimecardDay.data);
-								timecardDay.gridDate =  gridDate;
-								timecardDay.gridDayNumber = 0;
-							}
+							var gridDate = timecardDay.gridDate;
+							timecardDay.deleted = 1;
+							var deleteTimecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+							Ext.apply(deleteTimecardDay.data, timecardDay);
+							me.deleteTimecardData.push(deleteTimecardDay.data);
+							
+							var newTimecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+							Ext.apply(timecardDay, newTimecardDay.data);
+							timecardDay.gridDate =  gridDate;
+							timecardDay.gridDayNumber = 0;
 						}
-					}*/
+					}
 					
 					delete timecardDay['id'];
 					//timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
