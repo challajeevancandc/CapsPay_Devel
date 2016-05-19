@@ -385,10 +385,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							} else {
 								rateType = "?";
 							} 
+							gtnTimecardBillingDto.setDescription(gtnTimecardBillingListDto.getDescription());
 							
 							// To avoid Data truncation - change 
-							if (gtnTimecardBillingDto.getDescription() != null && gtnTimecardBillingDto.getDescription().length() > 50) {
-								billingFee.setDescription(gtnTimecardBillingDto.getDescription().substring(0, 49));
+							if (gtnTimecardBillingListDto.getDescription() != null && gtnTimecardBillingListDto.getDescription().length() > 50) {
+								billingFee.setDescription(gtnTimecardBillingListDto.getDescription().substring(0, 49));
 							}
 							
 							billingFee.setAmountBilledOn(gtnTimecardBillingDto.getCalculatedOn());
