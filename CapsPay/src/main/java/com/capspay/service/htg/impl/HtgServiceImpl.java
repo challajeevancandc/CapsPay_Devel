@@ -609,7 +609,7 @@ public class HtgServiceImpl implements HtgService
 		// check for contract rounding.
 		
 		if (!timecardGrossList.isEmpty() && htgDetails.getOtRoundingMinutes() > 0) {
-			checkForOtRoundings(timecardGrossList, htgDetails.getOtRoundingMinutes());
+			checkForOtRoundings(timecardDay, timecardGrossList, htgDetails.getOtRoundingMinutes());
 		}
 		// Meal penalties if any
 		if (timecardDay.getMpAmount().compareTo(ZERO) > 0) {
@@ -648,7 +648,7 @@ public class HtgServiceImpl implements HtgService
 		timecardDay.setTimecardGrossList(timecardGrossList);
 	}
 	
-	private void checkForOtRoundings(List<TimecardGrossDto> timecardGrossList, int otRoundingMinutes) {
+	private void checkForOtRoundings(CrewTimecardDayDto timecardDay, List<TimecardGrossDto> timecardGrossList, int otRoundingMinutes) {
 
 		int size = timecardGrossList.size() - 1;
 		
@@ -661,7 +661,9 @@ public class HtgServiceImpl implements HtgService
 				if (rounded.compareTo(tcg.getHours()) != 0) {
 					tcg.setHours(rounded);
 					tcg.setActualWorkHours(rounded);
-					tcg.setGross(tcg.getHours().multiply(new BigDecimal(tcg.getMultiplier())));
+					BigDecimal punchPayAmount = new BigDecimal(tcg.getMultiplier()).divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(tcg.getHours()).multiply(timecardDay.getHourlyPayRate());
+					
+					tcg.setGross(punchPayAmount);
 				}
 				
 				break;
