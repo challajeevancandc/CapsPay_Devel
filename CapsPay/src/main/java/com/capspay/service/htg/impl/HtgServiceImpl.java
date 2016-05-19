@@ -115,13 +115,13 @@ public class HtgServiceImpl implements HtgService
 			HtgDayPunchData punchData = new HtgDayPunchData();
 			punchData.setPunchType(PUNCH_TYPE_WORK);
 			punchData.setStartTime(ZERO);
-			punchData.setEndTime(guaranteeHours);
+			punchData.setEndTime(ZERO);
 			punchData.setPunchTime(guaranteeHours);
 			punchData.setIsActualWork(1);
 			punchData.setIsGuaranteedWork(1);
 			punchData.setIsTravel("TRVD".equalsIgnoreCase(timecardDay.getWorkStatus()) ? 1 : 0);
 			punchData.setIsOnGoldTime(0);
-			punchData.setIsCalculated(1);
+			punchData.setIsCalculated(0);
 			punchData.setMultiplier(ZERO);
 			punchData.setIsWorkOnGoldTime(0);
 			actualPunchList.add(punchData);
