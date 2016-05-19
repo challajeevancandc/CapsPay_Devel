@@ -311,18 +311,18 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		
 		if (employeeBankAccounts != null && !employeeBankAccounts.isEmpty()) {
 			// Eor employee has Payment set up 
-			for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeCheckInfo) {
+			for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeBankAccounts) {
 				
 				if (net.compareTo(BigDecimal.ZERO) > 0) {
 					
 					if (gtnEmployeePaymentDto.getLimitAmount().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getLimitAmount()) >= 0) {
 						employeeCheckInfo.add(saveToPaymentDto(paymentNumber++, paySheetId, "D", gtnEmployeePaymentDto.getLimitAmount(), gtnEmployeePaymentDto.getLimitAmount(), 
-								gtnEmployeePaymentDto.getIsSepExpense(), gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
+								isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
 						
 						net = net.subtract(gtnEmployeePaymentDto.getLimitAmount());
 					} else {
 						employeeCheckInfo.add(saveToPaymentDto(paymentNumber++, paySheetId, "D", net, gtnEmployeePaymentDto.getLimitAmount(), 
-								gtnEmployeePaymentDto.getIsSepExpense(), gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
+								isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
 						net = BigDecimal.ZERO;
 					}
 					
