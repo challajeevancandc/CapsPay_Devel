@@ -1260,7 +1260,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     if(crewTimecardDetail != undefined) {
                     	me.crewTimecardData = crewTimecardDetail;
                     	//load crew timecard
-						me.loadTimecard(crewTimecardDetail, request);	
+						me.loadTimecard(crewTimecardDetail, request);
+						me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
                      }
                 }
            });
@@ -4098,6 +4099,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
 			crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
 			crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
+			crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
 			if(Helper.isInternalUser()) {
 				crewTimecardData.isDeductionCalculated = 1;
 			} else {

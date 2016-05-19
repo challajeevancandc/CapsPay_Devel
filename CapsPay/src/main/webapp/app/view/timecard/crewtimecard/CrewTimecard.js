@@ -2436,7 +2436,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											        labelClsExtra : 'timecardCls',
 											        reference : 'notesField',
 											        fieldLabel : 'Notes'
-										        },
+										        },{
+										        	xtype : 'hiddenfield',
+										        	name : 'textId',
+										        	reference : 'textIdReference'
+												},
 												{
 													xtype : 'customnumberfield',
 													labelClsExtra : 'timecardCls',
