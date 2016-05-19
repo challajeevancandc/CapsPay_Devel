@@ -24,6 +24,7 @@ import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.Note;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
@@ -228,6 +229,12 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("updateUser", updateUser);
 		this.sessionTemplate.update("hourTimecardSqlMap.deleteTrackingKeysetValues", params);
+	}
+	
+	@Override
+	public void saveOrUpdateTimecardNotes(Note note) {
+		logger.info("HourTimecardDaoImpl -> saveOrUpdateTimecardNotes");
+		entityManager.merge(note);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

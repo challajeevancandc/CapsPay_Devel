@@ -11,6 +11,7 @@ import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.Note;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
@@ -68,5 +69,6 @@ public interface HourTimecardDao {
 	
 	void deleteTrackingKeysetValues(Long timecardHeaderId, Integer updateUser);
 
+	void saveOrUpdateTimecardNotes(Note note);
 }
  

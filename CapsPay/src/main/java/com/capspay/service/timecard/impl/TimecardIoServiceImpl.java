@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -24,6 +25,7 @@ import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderTrackingKeysDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.Note;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
@@ -49,6 +51,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDayList");
 		TimecardHeader timecardHeader = new TimecardHeader();
+		NoteDto noteDto = new NoteDto(); 
+		noteDto.setNote(crewTimecardDto.getNotes());
 		TimecardHeaderTrackingKeys timecardHeaderTrackingKeys = new TimecardHeaderTrackingKeys();
         TimecardHeaderTrackingKeysDto timecardHeaderTrackingKeysDto = new TimecardHeaderTrackingKeysDto(); 
 		if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
@@ -119,6 +123,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		BigDecimal totalEmployeeGross = ZERO;
 
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+		
 		timecardHeaderTrackingKeysDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 		timecardHeaderTrackingKeysDto.setTk1Value(crewTimecardDto.getTk1Value());
 		timecardHeaderTrackingKeysDto.setTk2Value(crewTimecardDto.getTk2Value());
@@ -133,7 +138,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardHeaderTrackingKeysDto.setUpdateDatetime(new Date());
 		timecardHeaderTrackingKeysDto.setUpdateUser(crewTimecardDto.getUpdateUser());
 		BeanUtils.copyProperties(timecardHeaderTrackingKeys, timecardHeaderTrackingKeysDto);
-		
 		
 		timecardHeaderTrackingKeys = timecardDao.saveOrUpdateTimecardHeaderTrackingkeys(timecardHeaderTrackingKeys);
 		crewTimecardDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
@@ -309,9 +313,15 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
 
 						totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
+						
+						// insert notes
+						if (noteDto.getNote() != null && noteDto.getNote().length() > 0) {
+							noteDto.setParentKey((int) (long)crewTimecardDto.getTimecardHeaderId()); // change Data type
+							noteDto.setUpdateCount(timecardHeader.getUpdateCount());
+							saveOrUpdateTimecardNotes(noteDto);
+						}
 					}
 				}
-
 			}
 		}
 		timecardHeader.setTotalGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
@@ -458,12 +468,27 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				crewTimecardDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
 			}
 		}
-
 	}
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void deleteTrackingKeysetValues(Long timecardHeaderId, Integer updateUser) {
 		timecardDao.deleteTrackingKeysetValues(timecardHeaderId, updateUser);
+	}
+	
+	private void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception {
+		logger.info("CrewTimecardServiceImpl -> saveOrUpdateTimecardNotes");
+		Note note = new Note();
+		BeanUtils.copyProperties(note, noteDto);
+		
+		if (note.getTextId() == null || note.getTextId() < 1) {
+			note.setTextId(null);
+			note.setUpdateCount(0);
+		} else {
+			note.setUpdateCount(noteDto.getUpdateCount() + 1);
+		}
+		note.setUpdateDatetime(new Date());
+		note.setParentTable("TCH");
+		timecardDao.saveOrUpdateTimecardNotes(note);
 	}
 }
