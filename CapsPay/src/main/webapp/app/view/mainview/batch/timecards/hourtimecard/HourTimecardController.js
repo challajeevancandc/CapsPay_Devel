@@ -894,6 +894,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				 	hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());
 				 	hourcardGross.set('payTypeCodeDescription', me.lookupReference('payTypeTxtField').getValue() + ' - ' +me.lookupReference('payTypeDescription').getValue());
 			 }
+			 if (me.lookupReference('formPayTypeCodeDescription').getValue() != null) {
+				 hourcardGross.set('payTypeCodeDescription', me.lookupReference('formPayTypeCodeDescription').getValue());
+			 }
 			 Ext.apply(hourcardGross.data, form.getValues());
 			 
 			 if (me.timecardHeaderId != null && me.timecardHeaderId > 0) {
@@ -1263,6 +1266,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		hourTimecardDto = me.hourcardHeaderDetail.getData();
 		delete hourTimecardDto['id'];
+		delete hourTimecardDto['id']; 
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
 //						hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
 		//reseting the modified records on save

@@ -588,6 +588,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														fieldCls : 'displayfield-hourcard',
 														reference : 'payTypeDescription',
 														name : 'payTypeDescription'
+													},{
+														xtype : 'hiddenfield',
+														name : 'payTypeCodeDescription',//'payTypeCode',
+														reference : 'formPayTypeCodeDescription'
+														//width : 140
 													}
 													
 													/*{
@@ -927,18 +932,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											dataIndex : 'workStartDate',
 											width : 125,
 											renderer : function(value, cellMetadata, record) {
-//																/*if(value==null) return null;
-//																value = Ext.util.Format.date(value + ' ', 'D m/d/Y');
-//																var val;
-//																if(record.get("isEnableFringes")){
-//																	val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
-//																}
-//																else if(!record.get("isEnableFringes")){
-//																	val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
-//																}
-//																else
-//																	val = value.toString();
-//																return val;*/
 												if(value != null)
 												return Ext.util.Format.date(value + ' ', 'D m/d/Y');
 											}
@@ -949,17 +942,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											reference : 'workEndDate',
 											width : 125,
 											renderer : function(value, cellMetadata, record) {
-																/*if(value==null) return null;
-																var val;
-																if(record.get("isFringe") ){
-																	val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
-																}
-																else if(!record.get("isFringe")){
-																	val = "<span class=\"bw-TextField-Disabled\">"+value+"</span>";
-																}
-																else
-																	val = value.toString();
-																return val;*/
 												if(value != null)
 													return Ext.util.Format.date(value + ' ', 'D m/d/Y');
 											}
