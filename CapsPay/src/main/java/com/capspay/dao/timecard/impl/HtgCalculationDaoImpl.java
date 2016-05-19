@@ -47,8 +47,8 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 	
 	@Override
-	public CrewTimeCardHtgDetails getContractInformation(Map<String, Object> params) {
-		return sessionTemplate.selectOne("htgCalculationSqlMap.getContractInformation", params);
+	public List<CrewTimeCardHtgDetails> getContractInformation(Map<String, Object> params) {
+		return sessionTemplate.selectList("htgCalculationSqlMap.getContractInformation", params);
 	}
 
 	@Override
@@ -147,5 +147,10 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public HtgSpecialRuleDto getHtgSpecialRules(final Long batchId) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getHtgSpecialRules", batchId);
+	}
+	
+	@Override
+	public CrewTimeCardHtgDetails getFeatureContractInformation(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getFeatureContractInformation", params);
 	}
 }
