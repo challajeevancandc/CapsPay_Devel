@@ -121,7 +121,7 @@
 		                                                            AND sched_occ.is_deleted = 0
 		INNER JOIN      Capspay.Hg_contract_work_location cont_work_loc WITH (NOLOCK) ON cont_work_loc.contract_id = cont.contract_id
 		                                                                   AND cont_work_loc.is_deleted = 0
-		INNER JOIN Capspay.Cl_client_contract cl_cont WITH (NOLOCK) ON cl_cont.contract_id = cont.contract_id
+		LEFT JOIN Capspay.Cl_client_contract cl_cont WITH (NOLOCK) ON cl_cont.contract_id = cont.contract_id
 		                                                      AND cl_cont.is_deleted = 0
 		                                                      AND cl_cont.client_id = #{clientId}
 		LEFT OUTER JOIN Capspay.Cl_project_contract proj_cont WITH (NOLOCK) ON proj_cont.contract_id = cont.contract_id
