@@ -2,7 +2,7 @@ DROP PROCEDURE [CapsPay].[rp_invoice_details]
 
 Go
 
-CREATE PROCEDURE CapsPay.[rp_invoice_details] @P_idInvoice    BIGINT,
+CREATE PROCEDURE CapsPay.[rp_invoice_details] @P_Invoice_Id    BIGINT,
                                              @P_Is_feeDetail SMALLINT,
                                              @P_is_BMP       SMALLINT
 AS
@@ -15,9 +15,6 @@ AS
 
       IF Object_id('tempdb..#tmpPenGross') IS NOT NULL
         DROP TABLE #tmpPenGross;
-
-      IF Object_id('tempdb..#wc_State_effective') IS NOT NULL
-        DROP TABLE #wc_State_effective;
 
       IF Object_id('tempdb..#sub1') IS NOT NULL
         DROP TABLE #sub1;
@@ -84,7 +81,7 @@ AS
              INNER JOIN CapsPay.Pr_Deduction_Type dedType
                      ON deduct.Deduction_Type_Id = dedType.Deduction_Type_Id
                         AND dedType.Is_Deleted = 0
-      WHERE  batch.Invoice_Id = @P_idInvoice
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND deduct.Is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
                 Isnull(( dedType.description ), ''),
@@ -119,7 +116,7 @@ AS
                         AND tcGross.Is_Deleted = 0
              INNER JOIN CapsPay.Pr_Pay_Type payType
                      ON tcGross.Pay_Type_Id = payType.Pay_Type_Id
-      WHERE  batch.Invoice_Id = @P_idInvoice
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND payType.Is_Misc = 1
              AND payType.Is_Taxable = 0
              AND batch.Is_Deleted = 0
@@ -156,7 +153,7 @@ AS
                         AND tcExpense.Is_Deleted = 0
              INNER JOIN CapsPay.As_Expense_Definition expense
                      ON tcExpense.Expense_Definition_Id = expense.Expense_Definition_Id
-      WHERE  batch.Invoice_Id = @P_idInvoice
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND (tcExpense.is_misc = 1
              or tcExpense.is_taxable = 0)
              AND batch.Is_Deleted = 0
@@ -193,7 +190,7 @@ AS
                         AND other.Is_Deleted = 0
              INNER JOIN CapsPay.As_Other_Pay_Definition other_pay
                      ON other.Other_Pay_Definition_Id = other_pay.Other_Pay_Definition_Id
-      WHERE  batch.Invoice_Id = @P_idInvoice
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND (other.is_misc = 1
              or other.is_taxable = 0)
              AND batch.Is_Deleted = 0
@@ -287,7 +284,7 @@ AS
              LEFT JOIN CapsPay.Su_Lookup lu
                     ON lu.lookup_name = 'RATE_TYPE'
                        AND lu.value = fringe.calc_by
-      WHERE  batch.Invoice_Id = @P_idInvoice
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND frType.Is_Holiday = 0
              AND frType.Is_Vacation = 0
              AND batch.Is_Deleted = 0
@@ -335,7 +332,7 @@ AS
                              ON hg.Union_Contract_Id = unCont.Union_Contract_Id
                      INNER JOIN CapsPay.Ax_Union_Local unLocal
                              ON unCont.Union_Local_Id = unLocal.Union_Local_Id
-              WHERE  batch.Invoice_Id = @P_idInvoice
+              WHERE  batch.Invoice_Id = @P_Invoice_Id
                      AND batch.Is_Deleted = 0
                      AND payType.Is_Fringeable = 1
               GROUP  BY batch.Invoice_Id,
@@ -356,7 +353,7 @@ AS
                      INNER JOIN CapsPay.Ps_Pay_Sheet sheet
                              ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
                                 AND sheet.Is_Deleted = 0
-              WHERE  batch.Invoice_Id = @P_idInvoice
+              WHERE  batch.Invoice_Id = @P_Invoice_Id
                      AND batch.Is_Deleted = 0
                      AND expense.Is_Fringeable = 1
               GROUP  BY batch.Invoice_Id
@@ -375,7 +372,7 @@ AS
                      INNER JOIN CapsPay.Ps_Pay_Sheet sheet
                              ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
                                 AND sheet.Is_Deleted = 0
-              WHERE  batch.Invoice_Id = @P_idInvoice
+              WHERE  batch.Invoice_Id = @P_Invoice_Id
                      AND batch.Is_Deleted = 0
                      AND other.Is_Fringeable = 1
               GROUP  BY batch.Invoice_Id)zz
@@ -419,7 +416,7 @@ AS
                         AND sheet.Is_Deleted = 0
              INNER JOIN CapsPay.Pr_Tax_Type taxType
                      ON taxes.Tax_Type_Id = taxType.Tax_Type_Id
-      WHERE  batch.Invoice_Id = @P_idInvoice
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND batch.is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
                 taxType.Description,
@@ -465,40 +462,12 @@ AS
                         AND sheet.Is_Deleted = 0
              INNER JOIN CapsPay.Cf_Fee_Type feeType
                      ON fees.Fee_Type_Id = feeType.Fee_Type_Id
-      WHERE  batch.Invoice_Id = @P_idInvoice
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND batch.is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
                 feeType.Description,
                 fees.Work_State,
                 feeType.Rate_Type
-
-      --
-      -- W/C
-      --
-      -- Effective Dated WC Rates
-      -- select * from capspay.cf_wc_state
-      SELECT ws.Wc_Group_Id,
-             ws.Wc_Code_Id,
-             ws.State,
-             Max(ws.Effective_Date) AS effective_date
-      INTO   #wc_State_effective
-      FROM   CapsPay.Pr_Invoice_Group inv_grp
-             INNER JOIN CapsPay.Cl_Client clc
-                     ON inv_grp.Client_Id = clc.Client_Id
-             INNER JOIN CapsPay.Cl_Project proj
-                     ON inv_grp.Project_Id = proj.Project_Id
-             INNER JOIN CapsPay.Pr_Invoice inv
-                     ON inv_grp.Invoice_Group_Id = inv.Invoice_Group_Id
-                        AND inv.Is_Deleted = 0
-             INNER JOIN CapsPay.Cf_Wc_State ws
-                     ON COALESCE(inv_grp.Wc_Group_Id, proj.Wc_Group_Id, clc.Wc_Group_Id) = ws.Wc_Group_Id
-                        AND ISNULL(ws.Is_Employee_Workers_Comp,0) = 0
-      WHERE  inv.Invoice_Id = @P_idInvoice
-             AND inv_grp.Is_Deleted = 0
-             AND CONVERT(DATE, ws.Effective_date) <= inv_grp.Pay_Date
-      GROUP  BY ws.Wc_Group_Id,
-                ws.Wc_Code_Id,
-                ws.State;
 
       INSERT INTO #tmpTx
                   (idInvoice,
@@ -546,18 +515,11 @@ AS
              INNER JOIN CapsPay.Cf_Wc_Code wcType
                      ON comp.Wc_Code_Id = wcType.Wc_Code_Id
                         AND wcType.Is_Deleted = 0
-             LEFT JOIN #wc_State_effective
-                    ON COALESCE(inv_grp.Wc_Group_Id, clc.Wc_Group_Id) = #wc_State_effective.Wc_Group_Id
-                       AND comp.Wc_Code_Id = #wc_State_effective.Wc_Code_Id
-                       AND comp.Work_State = #wc_State_effective.State
              LEFT JOIN CapsPay.Cf_Wc_State wcState
-                    ON #wc_State_effective.Wc_Group_Id = wcState.Wc_Group_Id
-                       AND #wc_State_effective.State = wcState.State
-                       AND #wc_State_effective.Wc_Code_Id = wcState.Wc_Code_Id
-                       AND #wc_State_effective.effective_date = wcState.Effective_Date
+                    ON wcstate.Wc_State_Id=comp.Wc_State_Id
                        AND wcState.Is_Deleted = 0
                        AND ISNULL(wcState.Is_Employee_Workers_Comp,0) = 0
-      WHERE  batch.Invoice_Id = @P_idInvoice
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND batch.Is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
                 Iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),
@@ -611,7 +573,7 @@ AS
              LEFT JOIN CapsPay.Cl_Client_Fee clientFee
                     ON billing.Fee_type_Id = clientFee.Fee_Type_Id
                        AND clientFee.Is_Deleted = 0
-      WHERE  batch.Invoice_Id = @P_idInvoice
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND batch.Is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
                 CASE
@@ -1001,9 +963,6 @@ AS
 
       IF Object_id('tempdb..#tmpPenGross') IS NOT NULL
         DROP TABLE #tmpPenGross;
-
-      IF Object_id('tempdb..#wc_State_effective') IS NOT NULL
-        DROP TABLE #wc_State_effective;
 
       IF Object_id('tempdb..#sub1') IS NOT NULL
         DROP TABLE #sub1;
