@@ -255,7 +255,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.timecardHeaderId = timecardHeaderId;
 		me.batchStatus = batchStatus;
 		me.modifiedRecords = [];
-		 var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardHeaderDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : timecardHeaderId}, false);
+		 var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardHeaderOverrideDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : timecardHeaderId}, false);
          storeObject.load(function(records, operation, success) {
                  if(success) {
                 	 Ext.MessageBox.hide();
@@ -894,9 +894,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				 	hourcardGross.set('payTypeCode', me.lookupReference('payTypeDescription').getValue());
 				 	hourcardGross.set('payTypeCodeDescription', me.lookupReference('payTypeTxtField').getValue() + ' - ' +me.lookupReference('payTypeDescription').getValue());
 			 }
-			 if (me.lookupReference('formPayTypeCodeDescription').getValue() != null) {
-				 hourcardGross.set('payTypeCodeDescription', me.lookupReference('formPayTypeCodeDescription').getValue());
-			 }
 			 Ext.apply(hourcardGross.data, form.getValues());
 			 
 			 if (me.timecardHeaderId != null && me.timecardHeaderId > 0) {
@@ -1266,7 +1263,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		hourTimecardDto = me.hourcardHeaderDetail.getData();
 		delete hourTimecardDto['id'];
-		delete hourTimecardDto['id']; 
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
 //						hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
 		//reseting the modified records on save
