@@ -1400,7 +1400,18 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		tch.setIsSucces(1);
 		
 		params.put("contractId", contractIds.get(0));
-		crewTimeCardHtgDetails = htgCalculationDao.getContractInformation(params);
+
+		List<CrewTimeCardHtgDetails> contractInfoList = htgCalculationDao.getContractInformation(params);
+		
+		if (contractInfoList.size() > 1) {
+			// This happens for Feature clients, get contract information by loading project employee's schedule Id
+			params.put("projectEmployeeId", tch.getProjectEmployeeId());
+			crewTimeCardHtgDetails = htgCalculationDao.getFeatureContractInformation(params);
+		} else {
+			crewTimeCardHtgDetails = contractInfoList.get(0);
+		}
+		
+		
 		tch.setContractId(contractIds.get(0));
 		tch.setScheduleId(crewTimeCardHtgDetails.getScheduleId());
 		tch.setContractUnionScheduleOccupationId(crewTimeCardHtgDetails.getScheduleOccupationId());

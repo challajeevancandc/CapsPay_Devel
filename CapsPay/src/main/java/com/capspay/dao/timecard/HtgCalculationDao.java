@@ -28,7 +28,7 @@ public interface HtgCalculationDao {
 	
 	CrewTimeCardHtgDetails getBatchInformation(long batchId);
 
-	CrewTimeCardHtgDetails getContractInformation(Map<String, Object> params);
+	List<CrewTimeCardHtgDetails> getContractInformation(Map<String, Object> params);
 	
 	HtgMinCallDto getMinimumCallSetup(Map<String, Object> params);
 
@@ -64,4 +64,6 @@ public interface HtgCalculationDao {
 			Long batchId, String startOfWeek, int dayRange);
 
 	HtgSpecialRuleDto getHtgSpecialRules(Long batchId);
+
+	CrewTimeCardHtgDetails getFeatureContractInformation(Map<String, Object> params);
 }
