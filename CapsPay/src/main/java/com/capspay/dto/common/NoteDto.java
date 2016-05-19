@@ -9,7 +9,7 @@ public class NoteDto implements Serializable {
 
 	private Integer textId;
 	private String parentTable;
-	private Integer parentKey;
+	private Long parentKey;
 	private Date updateDatetime;
 	private String note;
 	private Integer isShowOnInvoice;
@@ -34,11 +34,11 @@ public class NoteDto implements Serializable {
 		this.parentTable = parentTable;
 	}
 
-	public Integer getParentKey() {
+	public Long getParentKey() {
 		return parentKey;
 	}
 
-	public void setParentKey(Integer parentKey) {
+	public void setParentKey(Long parentKey) {
 		this.parentKey = parentKey;
 	}
 

@@ -313,17 +313,20 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
 
 						totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
-						
-						// insert notes
-						if (noteDto.getNote() != null && noteDto.getNote().length() > 0) {
-							noteDto.setParentKey((int) (long)crewTimecardDto.getTimecardHeaderId()); // change Data type
-							noteDto.setUpdateCount(timecardHeader.getUpdateCount());
-							saveOrUpdateTimecardNotes(noteDto);
-						}
 					}
 				}
 			}
 		}
+		// insert notes
+		if (noteDto.getNote() != null) {
+			BeanUtils.copyProperties(noteDto, crewTimecardDto);
+			noteDto.setParentKey(crewTimecardDto.getTimecardHeaderId()); 
+			noteDto.setUpdateCount(timecardHeader.getUpdateCount());
+			noteDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+			noteDto.setDeleted(timecardHeader.getDeleted());
+			saveOrUpdateTimecardNotes(noteDto);
+		}
+		
 		timecardHeader.setTotalGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 		crewTimecardDto.setTotalEmployeeGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 	}

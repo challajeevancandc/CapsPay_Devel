@@ -25,7 +25,7 @@ public class Note implements Serializable {
 	private String parentTable;
 
 	@Column(name = "Parent_Key")
-	private Integer parentKey;
+	private Long parentKey;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -61,11 +61,11 @@ public class Note implements Serializable {
 		this.parentTable = parentTable;
 	}
 
-	public Integer getParentKey() {
+	public Long getParentKey() {
 		return parentKey;
 	}
 
-	public void setParentKey(Integer parentKey) {
+	public void setParentKey(Long parentKey) {
 		this.parentKey = parentKey;
 	}
 
