@@ -239,6 +239,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 						if (btn === 'yes') {
 							Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in PreInvoicing.');
 							me.unFinalizeInvoice(me);
+							me.enableDisablebuttons(null);
 						} else {
 							return;
 						}
@@ -255,6 +256,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 						if (btn === 'yes') {
 							Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in Invoicing.');
 							me.unFinalizeInvoice(me);
+							me.enableDisablebuttons(null);
 						} else {
 							return;
 						}
@@ -506,7 +508,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			}
 			
 			Helper.showMessage('Info','These Checks have been submitted for printing.',null,Ext.MessageBox.ALERT);
-			me.enableDisablebuttons();
+			me.enableDisablebuttons(null);
 			Ext.Ajax.request({
 				url : 'submitReportController/printChecks',
 				timeout: 360000,
@@ -576,6 +578,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
             };
             // update the due date
             me.sendAjaxRequest(me, 'invoiceController/updateInvoiceGroupOnHold', paramsObject, me.lookupReference('invoiceGroupForm'), me.lookupReference('invoiceGroupListGrid'),true, '', true);
+            me.enableDisablebuttons(null);
 		 }
 	},
 	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message){
@@ -797,17 +800,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	},
 
 		
-		onShowErrorWarningsBtnClick : function(btn) {
-			var me = this;
-			var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-			var errorStore = Helper.getStoreObject('preInvoiceAuditController/getMessagesOrWarnings', 'CapsPay.model.eor.GtnMessage', {invoiceGroupId : selectedRecord.invoiceGroupId}, false);
-			errorStore.load(function(records,operation,success) {
-				if(success) {
-					var errorGrid = Ext.create('CapsPay.view.mainview.eor.errorwin.ErrorWin');
-					var data = Ext.decode(operation._response.responseText);
-					errorGrid.down('grid').getStore().loadData(data);
-				}
-			});
+	onShowErrorWarningsBtnClick : function(btn) {
+		var me = this;
+		var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		var errorStore = Helper.getStoreObject('preInvoiceAuditController/getMessagesOrWarnings', 'CapsPay.model.eor.GtnMessage', {invoiceGroupId : selectedRecord.invoiceGroupId}, false);
+		errorStore.load(function(records,operation,success) {
+			if(success) {
+				var errorGrid = Ext.create('CapsPay.view.mainview.eor.errorwin.ErrorWin');
+				var data = Ext.decode(operation._response.responseText);
+				errorGrid.down('grid').getStore().loadData(data);
+			}
+		});
 		
 		// Add code here for showing the error and warnings
 		// Get the error store and pass that into error window

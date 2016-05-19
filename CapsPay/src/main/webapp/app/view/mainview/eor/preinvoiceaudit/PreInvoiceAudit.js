@@ -458,6 +458,20 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 											},
 											{
 												xtype : 'button',
+												text : 'Batch Audit Entry Report',
+//												iconCls : 'btnDisplayReports',
+												reference : 'btnBatchAuditEntryReport',
+												handler : 'onBatchEntryAuditReportBtnClick'
+											},
+											{
+												xtype : 'button',
+												text : 'Client Batch Audit Entry Report',
+												reference : 'btnClientBatchAuditEntryReport',
+//												iconCls : 'btnDisplayReports',
+												handler : 'onBatchEntryAuditReportBtnClick'
+											},
+											{
+												xtype : 'button',
 												text : 'Finalize',
 												reference : 'btnFinalize',
 //												hidden : Permission.isUserAuthorized("PreInvAudit", null),
@@ -475,19 +489,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 												text : 'Refresh',
 												iconCls : 'refresh-icon',
 												handler : 'onRefreshBtnClick'
-											},
-											{
-												xtype : 'button',
-												text : 'Batch Audit Entry Report',
-												iconCls : 'btnDisplayReports',
-												handler : 'onBatchEntryAuditReportBtnClick'
-											},
-											{
-												xtype : 'button',
-												text : 'Client Batch Audit Entry Report',
-												iconCls : 'btnDisplayReports',
-												handler : 'onBatchEntryAuditReportBtnClick'
-											}/*,
+											}
+											/*,
 											{
 												xtype : 'button',
 												text : 'Clear Filter',

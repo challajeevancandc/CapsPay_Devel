@@ -354,28 +354,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'updateCount'
 		}, {
 			text : 'Office',
-			minWidth : 100,
+			minWidth : 80,
 			hidden : false,
 			dataIndex : 'officeName'
 		}, {
 			text : 'Client',
-			minWidth : 200,
+			minWidth : 180,
 			flex : 1,
 			hidden : false,
 			dataIndex : 'clientName'
 		}, {
 			text : 'ClientId',
-			minWidth : 100,
+			minWidth : 70,
 			hidden : true,
 			dataIndex : 'clientId'
 		}, {
 			text : 'Project',
-			minWidth : 200,
+			minWidth : 180,
 			hidden : false,
 			dataIndex : 'projectName'
 		}, {
 			text : 'ProjectId',
-			minWidth : 120,
+			minWidth : 70,
 			hidden : true,
 			dataIndex : 'projectId'
 		}, {
@@ -390,7 +390,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'invoiceList'
 		}, {
 			text : 'Batches',
-			minWidth : 120,
+			minWidth : 100,
 			hidden : false,
 			dataIndex : 'batchList'
 		}, {
@@ -411,7 +411,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'payDate'
 		}, {
 			text : 'Invoices',
-			minWidth : 200,
+			minWidth : 100,
 			hidden : false,
 			dataIndex : 'numberOfInvoices'
 		}, {

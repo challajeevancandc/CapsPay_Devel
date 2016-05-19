@@ -55,6 +55,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnPreInvoiceDisplayReports').enable();
 			me.lookupReference('btnFinalize').enable();
 			me.lookupReference('btnNotes').enable();
+			me.lookupReference('btnBatchAuditEntryReport').enable();
+			me.lookupReference('btnClientBatchAuditEntryReport').enable();
 		} else {
 			me.lookupReference('btnShowErrorWarnings').disable();
 			me.lookupReference('btnUpdateDueDate').disable();
@@ -64,6 +66,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnPreInvoiceDisplayReports').disable();
 			me.lookupReference('btnFinalize').disable();
 			me.lookupReference('btnNotes').disable();
+			me.lookupReference('btnBatchAuditEntryReport').disable();
+			me.lookupReference('btnClientBatchAuditEntryReport').disable();
 		}
 	},
 	onPreInvoiceOfficeSelect : function(combo, record, eOpts) {
@@ -236,6 +240,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			} else {
 				Helper.showMessage(' ', "Invoice Group " + selectedInvoiceGrp[0].data.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
 				me.reRunInvoiceGrp(btn);
+				me.enableDisablebuttons(null);
 			}
 		}
 	},
@@ -498,6 +503,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						if (btn === 'yes') {
 							Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
 							me.finalizeInvoice();
+							me.enableDisablebuttons(null);
 						} else {
 							return;
 						}
@@ -514,6 +520,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						if (btn === 'yes') {
 							Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.');
 							me.finalizeInvoice();
+							me.enableDisablebuttons(null);
 						} else {
 							return;
 						}
@@ -549,6 +556,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				try {
 					var result = Ext.decode(response.responseText);
 					me.onRefreshBtnClick();
+					var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
+					if (invoiceView != undefined) {
+						var invoiceController = invoiceView.getController();
+						invoiceController.onRefreshBtnClick();
+					}
 					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 					if (timecardView != undefined) {
 						var timecardController = timecardView.getController();
