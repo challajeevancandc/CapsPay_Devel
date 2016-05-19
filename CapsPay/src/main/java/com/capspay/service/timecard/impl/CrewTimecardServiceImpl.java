@@ -40,7 +40,6 @@ import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
-import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
