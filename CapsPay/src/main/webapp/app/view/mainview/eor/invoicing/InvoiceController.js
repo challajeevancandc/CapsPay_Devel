@@ -36,7 +36,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 					me.lookupReference('btnNotes').enable();
 					me.lookupReference('holdFromGLBtn').disable();
 				}
-				
+				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
+					me.enableDisablebuttons(null);
+				}
 				
 				if(invoiceGroupStatus == 'Processed-cp(H)') {
 					me.lookupReference('holdFromGLBtn').enable();
