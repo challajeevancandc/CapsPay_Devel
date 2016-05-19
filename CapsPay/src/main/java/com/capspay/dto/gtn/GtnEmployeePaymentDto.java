@@ -22,7 +22,7 @@ public class GtnEmployeePaymentDto implements Serializable {
 
 	private String paymentType;
 
-	private Integer isSepExpense;
+	private int isSepExpense;
 
 	private String paymentStatus;
 
@@ -116,11 +116,11 @@ public class GtnEmployeePaymentDto implements Serializable {
 		this.paymentType = paymentType;
 	}
 
-	public Integer getIsSepExpense() {
+	public int getIsSepExpense() {
 		return isSepExpense;
 	}
 
-	public void setIsSepExpense(Integer isSepExpense) {
+	public void setIsSepExpense(int isSepExpense) {
 		this.isSepExpense = isSepExpense;
 	}
 
