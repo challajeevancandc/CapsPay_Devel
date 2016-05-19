@@ -4150,23 +4150,32 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			crewTimecardData.estimatedGross = me.lookupReference('estimatedGrossField').getValue();
 			if(me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
-				for(var i = 0 ; i < timecardDayGridStore.getCount(); i++) {
-					var timecardDay = timecardDayGridStore.getAt(i).getData();
+				// Check for manual delete 
+				var store = me.lookupReference('crewTimecardGrid').getStore();
+				for(var i = 0 ; i < store.getCount(); i++) {
+					var record = store.getAt(i);
+					var gridDate = record.get('gridDate');
 					
-					if (timecardDay.workStatusDescription == ""	&& timecardDay.tk1Value == "") {
-						if (timecardDay.timecardDayId > 0) {
-							var gridDate = timecardDay.gridDate;
-							timecardDay.deleted = 1;
+					if (record.get('workStatusDescription') == "" && record.get('tk1Value') == "") {
+						if (record.get('timecardDayId') > 0) {
+							
+							record.set('deleted', 1);
 							var deleteTimecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
-							Ext.apply(deleteTimecardDay.data, timecardDay);
+							Ext.apply(deleteTimecardDay.data, record.data);
 							me.deleteTimecardData.push(deleteTimecardDay.data);
 							
 							var newTimecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
-							Ext.apply(timecardDay, newTimecardDay.data);
-							timecardDay.gridDate =  gridDate;
-							timecardDay.gridDayNumber = 0;
+							Ext.apply(record.data, newTimecardDay.data);
+							record.set('gridDate', gridDate);
+							record.set('gridDayNumber', 0);
+							record.commit();		
 						}
 					}
+				}
+				
+				
+				for(var i = 0 ; i < timecardDayGridStore.getCount(); i++) {
+					var timecardDay = timecardDayGridStore.getAt(i).getData();
 					
 					delete timecardDay['id'];
 					//timecardDay.gridDate = Ext.util.Format.date(timecardDay.gridDate, 'Y-m-d');
