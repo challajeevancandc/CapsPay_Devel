@@ -450,8 +450,27 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		var count = selectedRecord.length;
 		
 		for(var i = 0; i <selectedRecord.length; i++) {
-			currentForm.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
-			printJobs.push(currentForm);
+			
+			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
+			currentForm.eorId = eorId;
+			currentForm.userId = Helper.getLoginUserId();
+			currentForm.officeId = officeId;
+			currentForm.clientId = clientId;
+			currentForm.projectId = projectId;
+			var printer = {
+				printerId : currentForm.printerId,
+				printerName : me.lookupReference('cmbCheckPrinter').getRawValue()
+			};
+			delete currentForm.reportPrinterId;
+			delete currentForm.printerId;
+			
+			currentForm.printer = printer;
+			
+			var jobs = {};
+			jobs = currentForm;
+			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			printJobs.push(jobs);
+			
 			if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED'))
 					&& (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'SENT TO GL')) {
 				Helper.showMessage('Alert','Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print checks.',null,Ext.MessageBox.ALERT);
@@ -521,10 +540,26 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 				jsonData : printJobs,
 				success : function(response) {
 					try {
-						var record = Ext.decode(response.responseText);
+						var result = Ext.decode(response.responseText);
 						me.onRefreshBtnClick();
-						var msg = 'Check Print has beed submitted for ' + record[0].countOfChecks + ' Check(s): ' + record[0].firstCheckNumber + ' through ' + record[0].lastCheckNumber + ' for Invoice Group #' + record[0].invoiceGroupId;
-						msg = msg + '. A total of ' + record[0].countOfChecks + 'Checks have been printed for ' + record[0].copies + ' Invoice Groups, check numbers ' + record[0].firstCheckNumber + ' through ' + record[0].lastCheckNumber + ' for a total value of ' + record[0].totalNetAmount;
+						var count = 0;
+						var copies = 0;
+						var msg = "";
+						var lastCheck = null;
+						var firstCheck = null;
+						var totalNetAmount = null
+						var len1 = result.length - 1;
+						for (var i = 0; i < result.length; i++) {
+							if (result[i].errorMessage == null) {
+								msg += 'Check Print has beed submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
+								count += result[i].countOfChecks;
+								copies += result[i].copies;
+								totalNetAmount = result[i].totalNetAmount;
+								firstCheck = result[0].firstCheckNumber;
+								lastCheck = result[len1].lastCheckNumber;
+							}
+						}
+						msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
 						Helper.showMessage('Printing',msg,null,Ext.MessageBox.ALERT);
 					} catch (ex) {
 						//Hide the progress bar upon success of operation
@@ -542,7 +577,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			});
 		}
 	},
-	
+		
 	showCheckNumWin : function(printJobs, selectedRecord, cmbCheckSortOrder) {
 		var me = this;
 		var checkNumberWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.CheckNumberWindow');
