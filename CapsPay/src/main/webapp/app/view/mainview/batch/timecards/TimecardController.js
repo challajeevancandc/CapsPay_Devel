@@ -1652,7 +1652,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		reOpenBatchBtn.hide();
 		rejectBatchBtn.hide();
 		//calcBillingBtn.hide();
-		displayReportBtn.hide();
+		//displayReportBtn.hide();
 		preInvoiceBtn.hide();
 		if(me.isAllowedAuditReport()) {
 			auditRptBtn.show();
