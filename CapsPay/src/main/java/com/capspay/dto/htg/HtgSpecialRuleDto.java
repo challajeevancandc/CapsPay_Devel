@@ -1,0 +1,69 @@
+package com.capspay.dto.htg;
+
+import java.io.Serializable;
+
+public class HtgSpecialRuleDto implements Serializable {
+
+	private static final long serialVersionUID = 1L;
+
+	private Integer projectSpecialRuleId;
+
+	private String projectSpecialRule;
+
+	private String budgetId;
+
+	private String budgetType;
+
+	private Integer projectCategoryId;
+
+	private String projectCategory;
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
+	}
+
+	public String getProjectSpecialRule() {
+		return projectSpecialRule;
+	}
+
+	public void setProjectSpecialRule(String projectSpecialRule) {
+		this.projectSpecialRule = projectSpecialRule;
+	}
+
+	public String getBudgetId() {
+		return budgetId;
+	}
+
+	public void setBudgetId(String budgetId) {
+		this.budgetId = budgetId;
+	}
+
+	public String getBudgetType() {
+		return budgetType;
+	}
+
+	public void setBudgetType(String budgetType) {
+		this.budgetType = budgetType;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
+	}
+
+	public String getProjectCategory() {
+		return projectCategory;
+	}
+
+	public void setProjectCategory(String projectCategory) {
+		this.projectCategory = projectCategory;
+	}
+
+}

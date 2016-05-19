@@ -104,87 +104,6 @@
 				
 	</select>
 	
-	<select id="getHtgCdRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgCdRule">
-		SELECT    TOP(1)      
-			cd.hg_consec_day_rule_id AS cdRuleId,
-            cd.rule_name AS ruleName,
-            cdra.unworked_day_type AS unWorkedDayType,
-            cdra.work_zone AS workZone,
-            cdd.effective_date AS effectiveDate,
-            cdd.is_counts_to_2_consec_idle AS countsTo2ConsecIdle,
-            cd.is_any_2_idle_days_break_wk AS isAnyIdleDayBreakWeek,
-            COALESCE(cd.must_work_before, '0') AS mustWorkBefore,
-            COALESCE(cd.must_work_after, '0') AS mustWorkAfter,
-            COALESCE(cd.is_idle_before_after_ok, '0') AS isIdleBeforeOrAfter,
-            COALESCE(cd.is_must_be_day_1_5, '0') AS isDay1To5,
-            COALESCE(cd.rounding_mins, '0') AS roundingMinutes,
-            COALESCE(cdd.consec_day_pay_band_id, '-1') AS consecutiveDayPayBandId,
-            cd.is_work AS isWork,
-            cdd.is_counts_to_consec AS isCountsToConsec,
-            cdd.is_counts_to_workweek AS isCountsToWorkWeek,
-            cdd.is_counts_to_2_consec_idle AS isCountsToConsecIdle,
-            COALESCE(cdd.pay_code, '') AS payCode,
-            COALESCE(cdd.pay_rate_src, '') AS payRateSource,
-            COALESCE(cdd.pay_hours, '0') AS payHours,
-            COALESCE(cdd.pension_code, '') AS pensionCode,
-            COALESCE(cdd.pension_hours, '0') AS pensionHours,
-            COALESCE(cdd.ot_premium, '1') AS otPremium,
-            COALESCE(cdd.is_include_in_wkly_ot_total, '0') AS isIncludeInWeeklyOt,
-            COALESCE(cdd.is_include_day_in_wkly_guar, '0') AS isIncludeDayInWeeklyGuar
-		FROM            Capspay.Hg_consec_day_rule_assignment cdra WITH (NOLOCK) 
-		JOIN            Capspay.Hg_consec_day_rule cd WITH (NOLOCK) ON cd.hg_consec_day_rule_id = cdra.hg_consec_day_rule_id
-		                                                 AND cd.is_active = 1
-		                                                 AND cd.is_deleted = 0
-		JOIN            Capspay.Hg_consec_day_rule_detail cdd WITH (NOLOCK) ON cd.hg_consec_day_rule_id = cdd.hg_consec_day_rule_id
-		                                                         AND cdd.is_deleted = 0
-		JOIN            Capspay.Hg_contract hc WITH (NOLOCK) ON hc.contract_id = cdra.contract_id
-		                                          AND hc.is_deleted = 0
-		LEFT OUTER JOIN Capspay.Hg_union_contract huc WITH (NOLOCK) ON huc.contract_id = hc.contract_id
-		                                                 AND cdra.union_contract_id = huc.union_contract_id
-		LEFT OUTER JOIN Capspay.Ax_union_local unl WITH (NOLOCK) ON unl.union_local_id = huc.union_local_id
-		LEFT JOIN       Capspay.Cl_budget_type bt WITH (NOLOCK) ON bt.budget_type_id = cdra.budget_type_id
-		LEFT JOIN       Capspay.Cl_project_category cpc WITH (NOLOCK) ON cpc.project_category_id = cdra.project_category_id
-		LEFT JOIN       Capspay.Cl_project_special_rule cpsr WITH (NOLOCK) ON cpsr.project_special_rule_id = cdra.project_special_rule_id
-		WHERE           cdra.contract_id = #{contractId}
-		                AND (cdra.union_contract_id = #{unionContractId}
-		                      OR COALESCE(cdra.union_contract_id, '') = '')
-		                AND (cdra.schedule_id = #{scheduleId}
-		                      OR COALESCE(cdra.schedule_id, '') = '')
-
-		                AND (cdra.schedule_occupation_id = #{scheduleOccupationId}
-		                      OR COALESCE(cdra.schedule_occupation_id, '') = '')
-		                AND (cdra.work_zone = #{workZone} OR COALESCE(cdra.work_zone, '') = '')
-		                AND cdra.is_prod IN (#{prod}, '')
-		                AND ((cd.is_work = 1 AND cdd.day_type = '1')
-		                      OR cdd.day_type = #{dayType})  
-		                AND (cdra.unworked_day_type = #{unWorkedDayType} OR COALESCE(cdra.unworked_day_type, '') = '')
-		                AND COALESCE(cdra.work_status_desc, '') IN (#{workStatusDesc}, '')
-		                AND cdra.day_number IN (#{dayNumber}, '')
-		                AND (cdra.day_of_week = #{dayOfWeek} OR COALESCE(cdra.day_of_week, '') = '')
-		                AND cdra.is_deleted = 0
-		                <![CDATA[
-		                AND cdd.effective_date = (SELECT MAX(t6.effective_date)
-		                                          FROM   Capspay.Hg_consec_day_rule_detail t6
-		                                          WHERE  t6.hg_consec_day_rule_id = cd.hg_consec_day_rule_id
-		                                                 AND t6.is_deleted = 0
-		                                                 AND t6.effective_date <= #{effectiveDate}  
-		                                         )
-		                 ]]>     
-		ORDER           BY
-		  COALESCE(cdra.schedule_occupation_id, -1) DESC,
-		  COALESCE(cdra.schedule_id, -1) DESC,
-		  COALESCE(cdra.union_contract_id, -1) DESC,
-		  bt.budget_type DESC,
-		  COALESCE(cpsr.project_special_rule, '') DESC,
-		  COALESCE(cpc.project_category, '') DESC,
-		  cdra.work_zone DESC,
-		  cdra.is_prod DESC,
-		  cdra.unworked_day_type DESC,
-		  cdra.day_number DESC,
-		  cdra.day_of_week DESC 
-		
-	</select>
-	
 	<select id="getUniqueContractId" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT          
 			DISTINCT cont.contract_id AS contractId                
@@ -327,6 +246,88 @@
             AND hsr.effective_date = (SELECT MAX(hsr2.effective_date) FROM   Capspay.Hg_scale_rate hsr2 WHERE  hsr2.is_deleted = 0 AND hsr2.schedule_occupation_id = hsr.schedule_occupation_id) 
 	</select>
 	
+	<select id="getHtgCdRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgCdRule">
+		SELECT    TOP(1)      
+			cd.hg_consec_day_rule_id AS cdRuleId,
+            cd.rule_name AS ruleName,
+            cdra.unworked_day_type AS unWorkedDayType,
+            cdra.work_zone AS workZone,
+            cdd.effective_date AS effectiveDate,
+            cdd.is_counts_to_2_consec_idle AS countsTo2ConsecIdle,
+            cd.is_any_2_idle_days_break_wk AS isAnyIdleDayBreakWeek,
+            COALESCE(cd.must_work_before, '0') AS mustWorkBefore,
+            COALESCE(cd.must_work_after, '0') AS mustWorkAfter,
+            COALESCE(cd.is_idle_before_after_ok, '0') AS isIdleBeforeOrAfter,
+            COALESCE(cd.is_must_be_day_1_5, '0') AS isDay1To5,
+            COALESCE(cd.rounding_mins, '0') AS roundingMinutes,
+            COALESCE(cdd.consec_day_pay_band_id, '-1') AS consecutiveDayPayBandId,
+            cd.is_work AS isWork,
+            cdd.is_counts_to_consec AS isCountsToConsec,
+            cdd.is_counts_to_workweek AS isCountsToWorkWeek,
+            cdd.is_counts_to_2_consec_idle AS isCountsToConsecIdle,
+            COALESCE(cdd.pay_code, '') AS payCode,
+            COALESCE(cdd.pay_rate_src, '') AS payRateSource,
+            COALESCE(cdd.pay_hours, '0') AS payHours,
+            COALESCE(cdd.pension_code, '') AS pensionCode,
+            COALESCE(cdd.pension_hours, '0') AS pensionHours,
+            COALESCE(cdd.ot_premium, '1') AS otPremium,
+            COALESCE(cdd.is_include_in_wkly_ot_total, '0') AS isIncludeInWeeklyOt,
+            COALESCE(cdd.is_include_day_in_wkly_guar, '0') AS isIncludeDayInWeeklyGuar
+		FROM            Capspay.Hg_consec_day_rule_assignment cdra WITH (NOLOCK) 
+		JOIN            Capspay.Hg_consec_day_rule cd WITH (NOLOCK) ON cd.hg_consec_day_rule_id = cdra.hg_consec_day_rule_id
+		                                                 AND cd.is_active = 1
+		                                                 AND cd.is_deleted = 0
+		JOIN            Capspay.Hg_consec_day_rule_detail cdd WITH (NOLOCK) ON cd.hg_consec_day_rule_id = cdd.hg_consec_day_rule_id
+		                                                         AND cdd.is_deleted = 0
+		JOIN            Capspay.Hg_contract hc WITH (NOLOCK) ON hc.contract_id = cdra.contract_id
+		                                          AND hc.is_deleted = 0
+		LEFT OUTER JOIN Capspay.Hg_union_contract huc WITH (NOLOCK) ON huc.contract_id = hc.contract_id
+		                                                 AND cdra.union_contract_id = huc.union_contract_id
+		LEFT OUTER JOIN Capspay.Ax_union_local unl WITH (NOLOCK) ON unl.union_local_id = huc.union_local_id
+		LEFT JOIN       Capspay.Cl_budget_type bt WITH (NOLOCK) ON bt.budget_type_id = cdra.budget_type_id
+		LEFT JOIN       Capspay.Cl_project_category cpc WITH (NOLOCK) ON cpc.project_category_id = cdra.project_category_id
+		LEFT JOIN       Capspay.Cl_project_special_rule cpsr WITH (NOLOCK) ON cpsr.project_special_rule_id = cdra.project_special_rule_id
+		WHERE           cdra.contract_id = #{contractId}
+		                AND (cdra.union_contract_id = #{unionContractId}
+		                      OR COALESCE(cdra.union_contract_id, '') = '')
+		                AND (cdra.schedule_id = #{scheduleId}
+		                      OR COALESCE(cdra.schedule_id, '') = '')
+						AND (cdra.budget_type_id = #{budgetId}  OR cdra.budget_type_id IS NULL)
+		                AND (cdra.schedule_occupation_id = #{scheduleOccupationId}
+		                      OR COALESCE(cdra.schedule_occupation_id, '') = '')
+						AND (cdra.project_category_id = #{projectCategoryId} OR COALESCE(cdra.project_category_id, '') = '')		                      
+		                AND (cdra.work_zone = #{workZone} OR COALESCE(cdra.work_zone, '') = '')
+		                AND cdra.is_prod IN (#{prod}, '')
+		                AND ((cd.is_work = 1 AND cdd.day_type = '1')
+		                      OR cdd.day_type = #{dayType})  
+		                AND (cdra.unworked_day_type = #{unWorkedDayType} OR COALESCE(cdra.unworked_day_type, '') = '')
+		                AND COALESCE(cdra.work_status_desc, '') IN (#{workStatusDesc}, '')
+		                AND cdra.day_number IN (#{dayNumber}, '')
+		                AND (cdra.day_of_week = #{dayOfWeek} OR COALESCE(cdra.day_of_week, '') = '')
+		                AND cdra.is_deleted = 0
+		                <![CDATA[
+		                AND cdd.effective_date = (SELECT MAX(t6.effective_date)
+		                                          FROM   Capspay.Hg_consec_day_rule_detail t6
+		                                          WHERE  t6.hg_consec_day_rule_id = cd.hg_consec_day_rule_id
+		                                                 AND t6.is_deleted = 0
+		                                                 AND t6.effective_date <= #{effectiveDate}  
+		                                         )
+		                 ]]>     
+		ORDER           BY
+		  COALESCE(cdra.schedule_occupation_id, -1) DESC,
+		  COALESCE(cdra.schedule_id, -1) DESC,
+		  COALESCE(cdra.union_contract_id, -1) DESC,
+		  bt.budget_type DESC,
+		  COALESCE(cpsr.project_special_rule, '') DESC,
+		  COALESCE(cpc.project_category, '') DESC,
+		  cdra.work_zone DESC,
+		  cdra.is_prod DESC,
+		  cdra.unworked_day_type DESC,
+		  cdra.day_number DESC,
+		  cdra.day_of_week DESC 
+		
+	</select>
+	
 	<select id="getMinimumCallSetup" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgMinCallDto">
 		SELECT 
 			TOP(1)
@@ -345,6 +346,8 @@
 				                      OR hmca.union_contract_id IS NULL)
 				                AND (hmca.schedule_id = #{scheduleId}
 				                      OR hmca.schedule_id IS NULL)
+								AND (hmca.budget_type_id = #{budgetId}  OR hmca.budget_type_id IS NULL)
+		                		AND (hmca.schedule_occupation_id = #{scheduleOccupationId} OR COALESCE(hmca.schedule_occupation_id, '') = '')				                      
 				                AND (hmca.project_category_id = #{projectCategoryId} 
 				                      OR COALESCE(hmca.project_category_id, '') = '')
 				                AND (hmca.project_special_rule_id = #{projectSpecialRuleId} 
@@ -427,10 +430,10 @@
 		WHERE mpa.contract_id = #{contractId}
 			AND (mpa.union_contract_id = #{unionContractId} OR mpa.union_contract_id IS NULL)
 			AND (mpa.schedule_id = #{scheduleId} OR mpa.schedule_id IS NULL)
+			AND (mpa.schedule_occupation_id = #{scheduleOccupationId} OR mpa.schedule_occupation_id IS NULL)
 			AND (mpa.project_category_id = #{projectCategoryId} OR COALESCE(mpa.project_category_id, '') = '')
 			AND (mpa.project_special_rule_id = #{projectSpecialRuleId} OR mpa.project_special_rule_id IS NULL)
 			AND (mpa.budget_type_id = #{budgetId}  OR mpa.budget_type_id IS NULL)
-			AND (mpa.schedule_occupation_id = #{scheduleOccupationId} OR mpa.schedule_occupation_id IS NULL)
 			AND mpa.work_zone IN (#{workZone}, '')
 			AND mpa.is_prod IN (#{prod}, '')
 			AND (mpa.work_state = #{workState} OR mpa.work_state = '') 
@@ -445,9 +448,9 @@
 			  COALESCE(mpa.schedule_occupation_id, -1) DESC,
 			  COALESCE(mpa.schedule_id, -1) DESC,
 			  COALESCE(mpa.union_contract_id, -1) DESC,
-			  mpa.work_state DESC,
-			  bt.budget_type DESC,
+			  COALESCE(bt.budget_type, '') DESC,
 			  COALESCE(cpsr.project_special_rule, '') DESC,
+			  mpa.work_state DESC,
 			  COALESCE(cpc.project_category, '') DESC,
 			  mpa.work_zone DESC,
 			  mpa.is_prod DESC
@@ -506,8 +509,7 @@
 		ORDER BY
 			  COALESCE(hnpa.schedule_occupation_id, -1) DESC,
 			  COALESCE(hnpa.schedule_id, -1) DESC,
-			  COALESCE(hnpa.union_contract_id, -1) DESC,
-			  hnpa.work_state DESC,
+			  COALESCE(hnpa.union_contract_id, -1) DESC,			 
 			  bt.budget_type DESC,
 			  COALESCE(cpsr.project_special_rule, '') DESC,
 			  COALESCE(cpc.project_category, '') DESC,
@@ -716,15 +718,17 @@
 			COALESCE(ota.union_contract_id, -1) DESC,
 			bt.budget_type DESC,
 			COALESCE(cpsr.project_special_rule, '') DESC,
+			COALESCE(ota.work_state, '') DESC,
 			COALESCE(cpc.project_category, '') DESC,
 			ota.work_zone DESC,
 			ota.is_prod DESC,    
 			COALESCE(ota.holiday_code, '') DESC,
 			COALESCE(ota.number_of_days_worked, 0) DESC,
 			COALESCE(ota.day_type, '') DESC,
-			ota.day_number DESC,
-			ota.day_of_week DESC,
-			COALESCE(ota.work_state, '') DESC
+			COALESCE(ota.work_status_desc, '0') DESC,
+			COALESCE(ota.day_number, '0') DESC,
+			COALESCE(ota.day_of_week, '0') DESC
+			
 	</select>
 	
 	<select id="getRvRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgRvRule">
@@ -924,4 +928,23 @@
 		AND tch.Project_Employee_Id = #{projectEmployeeId}
 		AND DATEDIFF(DAY, '2014-01-01', tcd.G_Date) - DATEDIFF(DAY, '2014-01-01', #{startOfWeek}) BETWEEN 0 AND #{dayRange}
 	</select>
+	
+	<select id="getHtgSpecialRules" parameterType="java.lang.Long" resultType="com.capspay.dto.htg.HtgSpecialRuleDto">
+		SELECT 
+		    pb.Project_Special_Rule_Id AS projectSpecialRuleId,
+		    cpsr.Project_Special_Rule AS projectSpecialRule,
+		    cp.Project_Category_Id AS projectCategoryId,
+		    COALESCE(cpc.Project_Category, '') AS projectCategory,
+		    cp.Budget_Type_Id AS budgetId,
+		    COALESCE(cbt.Budget_Type, '') AS budgetType
+		FROM CapsPay.Pa_Batch pb
+		INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = pb.Project_Id
+		LEFT JOIN CapsPay.Cl_Project_Special_Rule cpsr ON cpsr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id AND cpsr.Is_Deleted = 0
+		LEFT JOIN CapsPay.Cl_Project_Category cpc ON cpc.Project_Category_Id = cp.Project_Category_Id AND cpc.Is_Deleted = 0
+		LEFT JOIN CapsPay.Cl_Budget_Type cbt ON cbt.Budget_Type_Id = cp.Budget_Type_Id AND cbt.Is_Deleted = 0
+		WHERE pb.Is_Deleted = 0 
+		AND cp.Is_Deleted = 0
+		AND pb.Batch_Id = #{batchId} 
+	</select>
+	
 </mapper>
