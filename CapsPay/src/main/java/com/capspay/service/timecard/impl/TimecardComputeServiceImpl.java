@@ -851,8 +851,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// params.put("unionJurisdictionId",
 		// crewTimecardDto.getHireLocationId());
 		// params.put("contractType", crewTimecardDto.getContractType());
-		params.put("projectCategoryId", 0);
-		params.put("projectSpecialRuleId", 0);
+		params.put("projectCategoryId", htgDetails.getProjectCategoryId());
+		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRuleId());
 		params.put("workZone", tcd.getWorkZone());
 
 		params.put("numberOfDaysWorked", htgDetails.getNumberOfDaysWorked());
@@ -863,7 +863,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("prod", "OFF");
 		}
 
-		params.put("budgetId", 0);
+		params.put("budgetId", htgDetails.getBudgetId());
 		params.put("effectiveDate", tcd.getGridDate());
 		params.put("holidayName", tcd.getHolidayName());
 		params.put("workStatusDesc", tcd.getWorkStatusDescription());
@@ -923,8 +923,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// params.put("unionJurisdictionId",
 		// crewTimecardDto.getHireLocationId());
 		// params.put("contractType", crewTimecardDto.getContractType());
-		params.put("projectCategoryId", 0);
-		params.put("projectSpecialRuleId", 0);
+		params.put("projectCategoryId", htgDetails.getProjectCategoryId());
+		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRuleId());
 		params.put("workZone", tcd.getWorkZone());
 
 		params.put("workStatusDesc", tcd.getWorkStatusDescription());
@@ -935,7 +935,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} else {
 			params.put("prod", "OFF");
 		}
-		params.put("budgetId", 0);
+		params.put("budgetId", htgDetails.getBudgetId());
 
 		Integer isPayProdFee = htgCalculationDao.verifyProdFee(params);
 
@@ -995,8 +995,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// params.put("unionJurisdictionId",
 		// crewTimecardDto.getHireLocationId());
 		// params.put("contractType", crewTimecardDto.getContractType());
-		params.put("projectCategoryId", 0);
-		params.put("projectSpecialRuleId", 0);
+		params.put("projectCategoryId", htgDetails.getProjectCategoryId());
+		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRuleId());
 		params.put("workZone", tcd.getWorkZone());
 
 		params.put("workStatusDesc", workStatusDesc);
@@ -1008,7 +1008,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("prod", "OFF");
 		}
 
-		params.put("budgetId", 0);
+		params.put("budgetId", htgDetails.getBudgetId());
 		params.put("effectiveDate", tcd.getGridDate());
 
 		return htgCalculationDao.getCodRule(params);
@@ -1071,8 +1071,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// params.put("unionJurisdictionId",
 			// crewTimecardDto.getHireLocationId());
 			// params.put("contractType", crewTimecardDto.getContractType());
-			params.put("projectCategoryId", 0);
-			params.put("projectSpecialRuleId", 0);
+			params.put("projectCategoryId", htgDetails.getProjectCategoryId());
+			params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRuleId());
 			params.put("workZone", tcd.getWorkZone());
 
 			if (tcd.getIsProduction() == 1) {
@@ -1081,7 +1081,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				params.put("prod", "OFF");
 			}
 
-			params.put("budgetId", 0);
+			params.put("budgetId", htgDetails.getBudgetId());
 
 			params.put("elapsedHours", elapsedHours);
 			params.put("effectiveDate", tcd.getGridDate());
@@ -1161,8 +1161,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		params.put("unionJurisdictionId", tch.getHireLocationId());
 		params.put("contractType", tch.getContractType());
-		params.put("projectCategoryId", htgDetails.getProjectCategory());
-		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRule());
+		params.put("projectCategoryId", htgDetails.getProjectCategoryId());
+		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRuleId());
 		params.put("workZone", tcd.getWorkZone());
 
 		params.put("numberOfDaysWorked", htgDetails.getNumberOfDaysWorked());
@@ -1179,7 +1179,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("workState", tch.getWorkState());
 		}
 
-		params.put("budgetId", htgDetails.getBudget());
+		params.put("budgetId", htgDetails.getBudgetId());
 		params.put("effectiveDate", tcd.getGridDate());
 
 		HtgNpRule npRule = htgCalculationDao.getNpRule(params);
@@ -1208,8 +1208,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		params.put("unionJurisdictionId", tch.getHireLocationId());
 		params.put("contractType", tch.getContractType());
-		params.put("projectCategoryId", htgDetails.getProjectCategory());
-		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRule());
+		params.put("projectCategoryId", htgDetails.getProjectCategoryId());
+		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRuleId());
+		params.put("budgetId", htgDetails.getBudgetId());
 		params.put("workZone", tcd.getWorkZone());
 
 		params.put("numberOfDaysWorked", htgDetails.getNumberOfDaysWorked());
@@ -1226,7 +1227,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("workState", tch.getWorkState());
 		}
 
-		params.put("budgetId", htgDetails.getBudget());
+		
 		params.put("effectiveDate", tcd.getGridDate());
 		mpRule = htgCalculationDao.getMpRule(params);
 
@@ -1523,8 +1524,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// params.put("unionJurisdictionId",
 		// crewTimecardDto.getHireLocationId());
 		// params.put("contractType", crewTimecardDto.getContractType());
-		params.put("projectCategoryId", htgDetails.getProjectCategory());
-		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRule());
+		params.put("projectCategoryId", htgDetails.getProjectCategoryId());
+		params.put("projectSpecialRuleId", htgDetails.getProjectSpecialRuleId());
 		params.put("workZone", tcd.getWorkZone());
 
 		if (tcd.getIsProduction() == 1) {
@@ -1533,7 +1534,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			params.put("prod", "OFF");
 		}
 
-		params.put("budgetId", htgDetails.getBudget());
+		params.put("budgetId", htgDetails.getBudgetId());
 		params.put("effectiveDate", tcd.getGridDate());
 
 		HtgCdRule cdRule = htgCalculationDao.getCdRule(params);

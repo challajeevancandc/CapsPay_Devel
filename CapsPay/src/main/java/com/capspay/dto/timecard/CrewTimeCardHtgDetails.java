@@ -148,9 +148,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int resetWorkWeekForIdleDays = 0;
 	
 	// Project related data
-	private String projectCategory;
+	private Integer projectSpecialRuleId;
 	private String projectSpecialRule;
-	private String budget;
+	private String budgetId;
+	private String budgetType;
+	private Integer projectCategoryId;
+	private String projectCategory;
 	
 	private int daysInWeek = 7;
 	private int numberOfDaysWorked = 0;
@@ -566,14 +569,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setProjectSpecialRule(String projectSpecialRule) {
 		this.projectSpecialRule = projectSpecialRule;
-	}
-
-	public String getBudget() {
-		return budget;
-	}
-
-	public void setBudget(String budget) {
-		this.budget = budget;
 	}
 
 	public int getIsHalfDayAllowed() {
@@ -998,5 +993,37 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setPrevious1xWeekHours(BigDecimal previous1xWeekHours) {
 		this.previous1xWeekHours = previous1xWeekHours;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
+	}
+
+	public String getBudgetId() {
+		return budgetId;
+	}
+
+	public void setBudgetId(String budgetId) {
+		this.budgetId = budgetId;
+	}
+
+	public String getBudgetType() {
+		return budgetType;
+	}
+
+	public void setBudgetType(String budgetType) {
+		this.budgetType = budgetType;
+	}
+
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
+	}
+
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 }

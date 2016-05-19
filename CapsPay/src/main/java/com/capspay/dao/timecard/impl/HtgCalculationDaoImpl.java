@@ -21,6 +21,7 @@ import com.capspay.dto.htg.HtgNpRuleDetail;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
@@ -141,5 +142,10 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("startOfWeek", startOfWeek);
 		params.put("dayRange", dayRange);
 		return sessionTemplate.selectList("htgCalculationSqlMap.getOverlappingDays", params);
+	}
+	
+	@Override
+	public HtgSpecialRuleDto getHtgSpecialRules(final Long batchId) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getHtgSpecialRules", batchId);
 	}
 }

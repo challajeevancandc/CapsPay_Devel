@@ -30,6 +30,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
+import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
@@ -39,6 +40,7 @@ import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -1238,7 +1240,17 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			return null;
 		}
 		
-		// Read contract information. 
+		//Load special rule details
+		
+		HtgSpecialRuleDto htgSpecialRuleDto = htgCalculationDao.getHtgSpecialRules(tch.getBatchId());
+		
+		crewTimeCardHtgDetails.setProjectCategory(htgSpecialRuleDto.getProjectCategory());
+		crewTimeCardHtgDetails.setProjectCategoryId(htgSpecialRuleDto.getProjectCategoryId());
+		crewTimeCardHtgDetails.setProjectSpecialRule(htgSpecialRuleDto.getProjectSpecialRule());
+		crewTimeCardHtgDetails.setProjectSpecialRuleId(htgSpecialRuleDto.getProjectSpecialRuleId());
+		crewTimeCardHtgDetails.setBudgetType(htgSpecialRuleDto.getBudgetType());
+		crewTimeCardHtgDetails.setBudgetId(htgSpecialRuleDto.getBudgetId());
+		
 		Map<String, Object> params = new HashMap<String, Object>();
 		
 		if (tch.getTimecardHeaderId() != null  && tch.getTimecardHeaderId() != 0) {
@@ -1574,6 +1586,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			}
 		}
 		tch.setMessageList(errorMessageList);
+		
 		return crewTimeCardHtgDetails;
 	}
 	

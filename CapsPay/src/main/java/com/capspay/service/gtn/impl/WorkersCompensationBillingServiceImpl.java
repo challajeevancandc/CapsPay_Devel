@@ -145,11 +145,13 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						billingDto.setTk10Value(compableGrossDto.getTk10Value());
 						billingDto.setAmount(compable);
 						billingDto.setAmountBilledOn(calculatedOn);
+						billingDto.setAmountBilledOn(calculatedOn);
 						billingDto.setCalculateBy(calcBy);
 						billingDto.setUpdateUser(updateUser);
 						billingDto.setDeleted(0);
 						billingDto.setCreateDatetime(new Date());
 						billingDto.setUpdateDatetime(new Date());
+						billingDto.setTaxRate(compableGrossDto.getRate());
 						BillingWorkersComp billingWorkersComp = new BillingWorkersComp();
 						BeanUtils.copyProperties(billingDto, billingWorkersComp);
 						billingWorkersComp.setUpdateCount(0);
