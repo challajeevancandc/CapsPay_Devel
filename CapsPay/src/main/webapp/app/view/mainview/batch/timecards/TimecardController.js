@@ -92,7 +92,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (me.isValidContent()) {
 //								var selectedRecord  = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0];
 //				me.updateBatch(me, "reviewBatch");
-				me.batchStatusUpdate(process);
+				me.batchStatusUpdate("reviewBatch");
 			}
 		}
 		
