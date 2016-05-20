@@ -46,13 +46,13 @@ public class EorTax implements Serializable {
 	@Column(name = "State")
 	private String state;
 	
-	@Column(name = "Amount")
+	@Column(name = "Amount", precision = 18, scale = 2)
 	private BigDecimal amount;
 	
-	@Column(name = "Amount_Calculated_On")
+	@Column(name = "Amount_Calculated_On", precision = 18, scale = 2)
 	private BigDecimal amountCalculatedOn;
 	
-	@Column(name = "Taxable_Amount")
+	@Column(name = "Taxable_Amount", precision = 18, scale = 2)
 	private BigDecimal taxableAmount;
 	
 	@Column(name = "Tax_Rate")

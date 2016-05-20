@@ -24,6 +24,7 @@ import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
+import com.symmetry.ste.OptionType;
 import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
 
@@ -54,6 +55,13 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		
 		try {
 			ste = steObjectPool.checkOut();
+			
+			String arch = System.getProperty("os.name", "");
+			if (arch.toLowerCase().contains("win")) {
+	   			ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
+	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, "C:\\SymmetryLogs");    
+			}
+			
 			String type = "EOR";
 			
 			int prevWorkPeriod = 0;

@@ -40,10 +40,10 @@ public class BillingTax implements Serializable {
 	@Column(name = "Is_Flat")
 	private Integer isFlat;
 	
-	@Column(name = "Amount_Billed_On")
+	@Column(name = "Amount_Billed_On", precision = 18, scale = 2)
 	private BigDecimal amountBilledOn;
 	
-	@Column(name = "Taxable_Amount")
+	@Column(name = "Taxable_Amount", precision = 18, scale = 2)
 	private BigDecimal taxableAmount;
 	
 	@Column(name = "Tax_Rate")
@@ -52,7 +52,7 @@ public class BillingTax implements Serializable {
 	@Column(name = "Calc_By")
 	private String calculateBy;
 	
-	@Column(name = "Amount")
+	@Column(name = "Amount", precision = 18, scale = 2)
 	private BigDecimal amount;
 	
 	@Column(name = "Description")
