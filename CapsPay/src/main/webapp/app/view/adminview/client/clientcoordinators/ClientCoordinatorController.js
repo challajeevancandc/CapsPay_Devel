@@ -21,6 +21,17 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 		Helper.getStoreRecordsBasedUponId(clientCoordinatorListStore, clientCmb);
 	},
     
+	initViewModel : function(viewModel) { 
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.getView())[0];
+		if (Helper.getIsAdminApp() == false) {
+			if (saveBtn != undefined)
+				saveBtn.setDisabled(true);
+			if (deleteBtn != undefined)
+				deleteBtn.setDisabled(true);
+		}
+	},
+	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('clientCoordinatorForm');
