@@ -201,7 +201,7 @@ AS
                                     loc.loc_state AS work_state,
                                     tce.expense_quantity AS pay_units,
                                     tce.expense_amount AS pay_amount,
-                                    tce.expense_definition_id,
+                                    tce.Pay_Type_Id,
                                     tce.is_taxable,
                                     tch.pay_sheet_id,
                                     iif((tcha.is_void_check) = 1
@@ -240,7 +240,7 @@ AS
                                     loc.loc_state AS work_state,
                                     tco.other_pay_quantity AS pay_units,
                                     tco.other_pay_total_gross AS pay_amount,
-                                    tco.other_pay_definition_id,
+                                    tco.Pay_Type_Id,
                                     is_taxable AS is_taxable,
                                     tch.pay_sheet_id,
                                     iif((tcha.is_void_check) = 1
@@ -390,7 +390,7 @@ AS
                                     loc.loc_state AS work_state,
                                     tce.expense_quantity AS pay_units,
                                     tce.expense_amount AS pay_amount,
-                                    tce.expense_definition_id,
+                                    tce.Pay_Type_Id,
                                     tce.is_taxable,
                                     tch.pay_sheet_id,
                                     iif((tcha.is_void_check) = 1
@@ -416,7 +416,7 @@ AS
                                     loc.loc_state AS work_state,
                                     tco.other_pay_quantity AS pay_units,
                                     tco.other_pay_total_gross AS pay_amount,
-                                    tco.other_pay_definition_id,
+                                    tco.Pay_Type_Id,
                                     is_taxable AS is_taxable,
                                     tch.pay_sheet_id,
                                     iif((tcha.is_void_check) = 1
