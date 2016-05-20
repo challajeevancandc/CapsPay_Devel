@@ -1,4 +1,6 @@
-DROP PROCEDURE [CapsPay].[rp_stt_billings]
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_stt_billings] @P_Eor_Id                   TINYINT,
                                                 @P_Invoice_Group_Id_From    INT,
@@ -983,7 +985,7 @@ AS
                  --   ELSE
                  --     0
                  -- END) 
-				  0.00 AS wc_amount,
+				  COALESCE(bwc.amount, 0) AS wc_amount,
                  --(CASE
                  --   WHEN btcd.deduction_type_id IS NOT NULL THEN
                  --     isnull(btcd.amount, 0)
@@ -1420,7 +1422,7 @@ AS
                  --   ELSE
                  --     0
                  -- END) 
-				  0.00 AS deduction_amount,
+				  COALESCE(ded.amount, 0) AS deduction_amount,
                  --(CASE
                  --   WHEN btax.tax_type_id IS NOT NULL
                  --        AND Pr_Tax_Type.is_employer = 1
@@ -1638,4 +1640,4 @@ AS
         DROP TABLE #tmpbillingwccostcodes
   END
 
-Go
+GO
