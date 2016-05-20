@@ -6520,7 +6520,7 @@ Alter table Su_Text Alter Column Is_Deleted bit
 GO
 Alter table Su_Text Alter Column Is_Show_On_Invoice bit
 GO
-Alter table Su_Text Alter Column Parent_Key int
+Alter table Su_Text Alter Column Parent_Key BIGINT
 GO
 Alter table Su_Text Alter Column Parent_Table varchar(5)
 GO
