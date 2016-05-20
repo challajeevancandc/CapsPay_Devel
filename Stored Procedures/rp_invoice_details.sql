@@ -401,7 +401,7 @@ AS
              taxes.Work_State,
              taxType.Sort_Order                     AS sort_order,
              Sum(Isnull(taxes.Amount_Billed_On, 0)) AS billed_on,
-             Sum(Isnull(taxes.Tax_Rate, 0.0000))    AS actual_rate,
+             Isnull(taxes.Tax_Rate, 0.0000)    AS actual_rate,
              COALESCE(taxes.Calc_By, '%')           AS rate_type,
              Sum(Isnull(taxes.Amount, 0))           AS amount
       FROM   CapsPay.Pa_Batch batch
@@ -422,7 +422,8 @@ AS
                 taxType.Description,
                 taxes.Work_State,
                 taxType.Sort_Order,
-                COALESCE(taxes.Calc_By, '%')
+                COALESCE(taxes.Calc_By, '%'),
+				Isnull(taxes.Tax_Rate, 0.0000) 
 
       --
       -- FEES
@@ -447,7 +448,7 @@ AS
              fees.Work_State,
              0                                     AS sort_order,
              Sum(Isnull(fees.Amount_Billed_On, 0)) AS billed_on,
-             Sum(Isnull(feeType.Rate, 0.0000))     AS actual_rate,
+             IIF(Isnull(feeType.Rate,0) = 0, clientfee.rate, feeType.Rate)     AS actual_rate,
              feeType.Rate_Type                     AS rate_type,
              Sum(Isnull(fees.Amount, 0))           AS amount
       FROM   CapsPay.Pa_Batch batch
@@ -462,12 +463,26 @@ AS
                         AND sheet.Is_Deleted = 0
              INNER JOIN CapsPay.Cf_Fee_Type feeType
                      ON fees.Fee_Type_Id = feeType.Fee_Type_Id
+<<<<<<< .mine
+			 INNER JOIN CapsPay.Cl_Project clp	
+					ON batch.Project_Id = clp.Project_Id
+					and clp.Is_Deleted = 0
+			 INNER JOIN CapsPay.Cl_Client clc	
+					ON clp.Client_Id = clc.Client_Id
+					and clc.Is_Deleted = 0
+			 LEFT JOIN CapsPay.Cl_Client_Fee clientfee	
+					ON fees.Fee_Type_Id = clientfee.Fee_Type_Id
+					and clc.Client_id = clientfee.Client_Id
       WHERE  batch.Invoice_Id = @P_Invoice_Id
+=======
+      WHERE  batch.Invoice_Id = @P_Invoice_Id
+>>>>>>> .r4574
              AND batch.is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
                 feeType.Description,
                 fees.Work_State,
-                feeType.Rate_Type
+                feeType.Rate_Type,
+				IIF(Isnull(feeType.Rate,0) = 0, clientfee.rate, feeType.Rate)
 
       INSERT INTO #tmpTx
                   (idInvoice,
