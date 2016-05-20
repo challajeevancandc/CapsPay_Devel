@@ -1429,7 +1429,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			record.set("scaleRate", "");
 			record.set("payRate", "");
 			//record.set("e_PremBasedOnHours", "");
-			record.set("payRate", "");
 			record.set("guaranteeHours", "");
 			record.set("tk1Value", "");
 			record.set("tk2Value", "");
@@ -1453,7 +1452,36 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			record.set("worked1xHours", "");
 			record.set("workedAllHours", "");
 			record.set("paid1xHours", "");
-			record.set("paidAllHours", "");
+			record.set("paidAllHours", "");			
+			record.set("pensionHours", "");
+			record.set("priorityDay", 0);
+			record.set("prodFee", 0);
+			record.set("prodFeeCap", 0);
+			record.set("prodFeeUnits", "");
+			record.set("rvCalculatedGross", 0);
+			record.set("rvCalculatedHours", 0);
+			
+			record.set("cdRule", null);
+			record.set("cdRuleId", 0);
+			record.set("cdRuleName", null);
+			record.set("codRuleId", null);
+			record.set("codRuleName", null);
+			record.set("hourlyOtRate", "");
+			record.set("hourlyPayRate", "");
+			record.set("hourlyScaleRate", "");
+			record.set("mpRuleId", 0);
+			record.set("mpRuleName", null);
+			record.set("npRuleId", 0);
+			record.set("npRuleName", null);
+			record.set("otPremiumBasedOn", "");
+			record.set("otRuleId", 0);
+			record.set("otRuleName", null);
+			record.set("rvRuleId", 0);
+			record.set("rvRuleName", null);
+			
+			record.set("timecardHeaderId", 0);
+			record.set("timecardDayId", 0);
+			
 			record.commit();
 
 		}
@@ -2904,7 +2932,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var holidayFound = false;
 		var timecardDayList = timecardHeaderRecord.get('timecardDayList');
 		for(var i= 0 ; i < timecardDayList.length; i++) {
-			if(timecardDayList[i].isHoliday == 1) {
+			if(timecardDayList[i].isContractUnionHoliday == 1) {
 				holidayFound = true;
 				break;
 			}
@@ -2912,6 +2940,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		 //If any Holidays found in Grid, then un-hide columns
         if (holidayFound) {
         	me.lookupReference('holidayColumn').show();
+        	return true;
         }
         else {
         	me.lookupReference('holidayColumn').hide();
