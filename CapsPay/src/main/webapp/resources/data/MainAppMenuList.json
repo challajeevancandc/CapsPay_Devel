@@ -24,7 +24,8 @@
 	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":'client-projects',securableName : "ClProject", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
 	{'text':"Client Employees",'leaf':true,'iconCls':"table-icon","xtype":'client-clientemployee',securableName : "EmEmployee", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
 	{'text':"Truck Loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clienttruckloadingdate',securableName : "VenueLoadDate", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
-	{'text':"Accrued Fringes",'leaf':true,'iconCls':"table-icon","xtype":'client-accruedfringes',securableName : "TcFringeAccrual", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true}
+	{'text':"Accrued Fringes",'leaf':true,'iconCls':"table-icon","xtype":'client-accruedfringes',securableName : "TcFringeAccrual", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
+	{'text':"Client Coordinators",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcoordinator',securableName : "ClClientCoOrdinator", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true}
 	]
 },
 {'text':"Project",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'project-category',
