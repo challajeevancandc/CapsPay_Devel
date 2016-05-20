@@ -879,7 +879,7 @@ AS
                         tce.expense_quantity AS pay_units,
                         tce.expense_amount AS pay_amount,
                         iif(tce.is_fringeable = 1, iif(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0) AS pension_hours,
-                        tce.expense_definition_id,
+                        tce.Pay_Type_Id,
                         tce.is_expense AS is_expense,
                         tce.is_taxable
              FROM       #tmp_filter_pr_invoice_group filt_ig
@@ -917,7 +917,7 @@ AS
                          tco.other_pay_quantity AS pay_units,
                          tco.other_pay_total_gross AS pay_amount,
                          iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS pension_hours,
-                         tco.other_pay_definition_id,
+                         tco.Pay_Type_Id,
                          is_expense AS is_expense,
                          is_taxable AS is_taxable
               FROM       #tmp_filter_pr_invoice_group filt_ig
