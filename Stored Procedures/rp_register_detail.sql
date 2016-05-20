@@ -40,7 +40,7 @@ AS
                      tch.pay_sheet_id,
                      tce.is_taxable,
                      tce.expense_rate AS calc_rate,
-                     tce.expense_definition_id
+                     tce.pay_type_id
               FROM   Capspay.Tc_Timecard_Header tch
               JOIN   Capspay.Tc_Expense tce ON tch.timecard_header_id = tce.timecard_header_id
                                                AND tce.is_deleted = 0
@@ -52,7 +52,7 @@ AS
                      tch.pay_sheet_id,
                      tco.is_taxable,
                      tco.other_pay_rate AS calc_rate,
-                     tco.other_pay_definition_id
+                     tco.pay_type_id
               FROM   Capspay.Tc_Timecard_Header tch
               JOIN   Capspay.Tc_Other_Pay tco ON tch.timecard_header_id = tco.timecard_header_id
                                                  AND tco.is_deleted = 0
