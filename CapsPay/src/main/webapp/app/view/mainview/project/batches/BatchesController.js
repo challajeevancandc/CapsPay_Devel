@@ -874,19 +874,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
 									me.reloadGrid(currentGrid,	currentForm);
 									//call here to update the current client detail information
+									var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 									if(isNew) {
-										var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-										var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-										var batchType = record.batchType;
-										var batchNumber = null;
-										batchNumber = record.batchId;
-										headerBatchCombo.setValue(batchNumber);
-										localStorage.setItem('batchId', batchNumber);
+										localStorage.setItem('batchId', 0);
+										headerController.getBatchComboList(headerProjectCombo.getValue(), null, null);
+									} else if (record.deleted = 1) {
+										headerController.getBatchComboList(headerProjectCombo.getValue(), null, null);
 										Helper.removeDependentTabItem('isBatchHeaderDependent');
-										Helper.setBatchId(batchNumber);
-										Helper.setBatchType(batchType);
-										var field = headerBatchCombo;
-										headerController.loadClientAndProject(field);
 									}
 								} else {
 									// reload grid data if isGridListRefresh = true
