@@ -55,11 +55,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		try {
 			ste = steObjectPool.checkOut();
 			
-			/*String arch = System.getProperty("os.name", "");
+			String arch = System.getProperty("os.name", "");
 			if (arch.toLowerCase().contains("win")) {
 	   			ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
 	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, "C:\\SymmetryLogs");    
-			}*/
+			}
 			
 			String type = "BILL";
 			int prevPayPeriod = 0;
