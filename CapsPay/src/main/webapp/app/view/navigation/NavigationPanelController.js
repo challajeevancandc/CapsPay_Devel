@@ -79,6 +79,21 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 				if (Ext.ComponentQuery.query(itemSelector,tabPanel)[0] != undefined) {
 					// updating the url for routing
 					this.redirectTo(hash);
+					
+					// to refresh only for invoice and pre-invoice screen
+					if (nodeText == 'Pre-InvoiceAudit') {
+						var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
+						if (preInvoiceView != undefined) {
+							var preInvoiceController = preInvoiceView.getController();
+							preInvoiceController.onRefreshBtnClick();
+						}
+					} else if (nodeText == 'Invoicing') {
+						var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
+						if (invoiceView != undefined) {
+							var invoiceController = invoiceView.getController();
+							invoiceController.onRefreshBtnClick();
+						}
+					}
 				} else {
 					var xtypeOfView = record.get('xtype');
 					if (xtypeOfView != '' && xtypeOfView != undefined && record.get('isWin') == undefined) {
