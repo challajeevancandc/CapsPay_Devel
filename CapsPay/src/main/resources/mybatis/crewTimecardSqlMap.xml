@@ -1111,8 +1111,10 @@
     </select>
 
 	<select id="getTotalWindowData" parameterType="java.lang.Long" resultType="com.capspay.dto.common.KeyValuePairDto">
+	
+		EXEC Capspay.usp_get_timecard_totals #{timecardHeaderId};
 		
-		SELECT  1 + CONVERT(DECIMAL(10, 2), ROW_NUMBER() OVER ( ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
+		<!-- SELECT  1 + CONVERT(DECIMAL(10, 2), ROW_NUMBER() OVER ( ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
 		        CONCAT(SUM(tcg.g_hours), ' Hours X ', FORMAT(( tcg.g_mult / 100.00 ), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (', tcg.pay_type_code, ')') AS keyField,
 		        SUM(tcg.g_gross) AS valueField
 		FROM    Capspay.Tc_Timecard_Gross tcg
@@ -1141,7 +1143,7 @@
 		        COALESCE(SUM(fringe_amount), 0) AS gValue
 		FROM    Capspay.Tc_Fringe AS valueField
 		WHERE   is_deleted = 0
-		        AND timecard_header_id = #{timecardHeaderId}; 
+		        AND timecard_header_id = #{timecardHeaderId}; --> 
 
 	
 	</select>    
