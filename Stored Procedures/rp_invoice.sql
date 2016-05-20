@@ -474,7 +474,8 @@ AS
                                      payType.is_holiday,
                                      payType.is_vacation,
                                      payType.is_taxable,
-                                     SUM(tcgross.g_gross) pay_amount
+									 tcgross.Pay_Type_Id,
+                                     ROUND(SUM(tcgross.g_gross),2) pay_amount
                           FROM       #tmpkeys3
                           INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys3.invoice_id = inv.invoice_id
                                                                AND inv.is_deleted = 0
@@ -495,14 +496,16 @@ AS
                             iif(eor.employee_type_id = 2, 1, 0),
                             payType.is_holiday,
                             payType.is_vacation,
-                            payType.is_taxable
+                            payType.is_taxable,
+							tcgross.Pay_Type_Id
                           UNION ALL
                           SELECT     #tmpkeys3.invoice_id,
                                      iif(eor.employee_type_id = 2, 1, 0) AS is_corp,
                                      tce.is_holiday,
                                      tce.is_vacation,
                                      tce.is_taxable,
-                                     SUM(tce.expense_amount) pay_amount
+									 tce.Pay_Type_Id,
+                                     ROUND(SUM(tce.expense_amount),2) pay_amount
                           FROM       #tmpkeys3
                           INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys3.invoice_id = inv.invoice_id
                                                                AND inv.is_deleted = 0
@@ -522,14 +525,16 @@ AS
                             iif(eor.employee_type_id = 2, 1, 0),
                             tce.is_holiday,
                             tce.is_vacation,
-                            tce.is_taxable
+                            tce.is_taxable,
+							tce.Pay_Type_Id
                           UNION ALL
                           SELECT     #tmpkeys3.invoice_id,
                                      iif(eor.employee_type_id = 2, 1, 0) AS is_corp,
                                      tco.is_holiday,
                                      tco.is_vacation,
                                      tco.is_taxable,
-                                     SUM(tco.other_pay_total_gross) pay_amount
+									 tco.Pay_Type_Id,
+                                     Round(SUM(tco.other_pay_total_gross),2) pay_amount
                           FROM       #tmpkeys3
                           INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys3.invoice_id = inv.invoice_id
                                                                AND inv.is_deleted = 0
@@ -549,7 +554,8 @@ AS
                             iif(eor.employee_type_id = 2, 1, 0),
                             tco.is_holiday,
                             tco.is_vacation,
-                            tco.is_taxable)zz
+                            tco.is_taxable,
+							tco.Pay_Type_Id)zz
                   GROUP  BY
                    invoice_id) gross ON inv.invoice_id = gross.invoice_id
       INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
