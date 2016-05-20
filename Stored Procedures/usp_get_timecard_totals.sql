@@ -27,13 +27,31 @@ AS
           FROM   Capspay.Tc_Timecard_Gross tcg
           WHERE  tcg.is_deleted = 0
                  AND tcg.pay_type_code NOT LIKE 'FR%'
-                 AND tcg.timecard_header_id = 3359670
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
             tcg.pay_type_code,
             tcg.g_mult,
             tcg.hourly_pay_rate
 
-          SELECT 2 + CONVERT(DECIMAL(10, 2), row_number()
+          INSERT INTO #tch_totals
+          SELECT *
+          FROM   (SELECT 2 AS sortOrder,
+                         'Expenses' AS keyField,
+                         SUM(tce.expense_amount) AS valueField
+                  FROM   Capspay.Tc_Expense tce
+                  WHERE  tce.is_deleted = 0
+                         AND tce.timecard_header_id = @P_Timecard_Header_Id) AS a
+          WHERE  isnull(a.valuefield, 0) > 0
+
+          INSERT INTO #tch_totals
+          SELECT 3 AS sortOrder,
+                 'Total' AS keyField,
+                 SUM(tcg.pay_amount) AS valueField
+          FROM   Capspay.Vw_Gross_Lines tcg
+          WHERE  tcg.is_deleted = 0
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+
+          SELECT 4 + CONVERT(DECIMAL(10, 2), row_number()
                                                OVER (
                                                  ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
                  concat(SUM(tcg.g_hours), ' Hours X ', format((tcg.g_mult / 100.00), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (', tcg.pay_type_code, ')') AS keyField,
@@ -42,7 +60,7 @@ AS
           FROM   Capspay.Tc_Timecard_Gross tcg
           WHERE  tcg.is_deleted = 0
                  AND tcg.pay_type_code LIKE 'FR%'
-                 AND tcg.timecard_header_id = 3359670
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
             tcg.pay_type_code,
             tcg.g_mult,
@@ -54,10 +72,11 @@ AS
           IF @V_Fringe_Line_Count > 1
             BEGIN
                 INSERT INTO #tch_totals
-                SELECT 2,
+                SELECT 4,
                        'Employee Fringes',
                        SUM(valuefield)
                 FROM   #tmp_fringe_totals
+                WHERE  isnull(valuefield, 0) > 0
             END
           ELSE
             BEGIN
@@ -66,33 +85,18 @@ AS
                        keyfield,
                        valuefield
                 FROM   #tmp_fringe_totals
+                WHERE  isnull(valuefield, 0) > 0
             END
 
           INSERT INTO #tch_totals
-          SELECT 3 AS sortOrder,
-                 'Expenses' AS keyField,
-                 SUM(tce.expense_amount) AS valueField
-          FROM   Capspay.Tc_Expense tce
-          WHERE  tce.is_deleted = 0
-                 AND tce.timecard_header_id = 3359670
-
-          INSERT INTO #tch_totals
-          SELECT 4 AS sortOrder,
-                 'Total' AS keyField,
-                 SUM(tcg.pay_amount) AS valueField
-          FROM   Capspay.Vw_Gross_Lines tcg
-          WHERE  tcg.is_deleted = 0
-                 AND tcg.timecard_header_id = 3359670
-
-          INSERT INTO #tch_totals
           SELECT *
-          FROM   (SELECT 4.1 AS sortOrder,
+          FROM   (SELECT 5 AS sortOrder,
                          'Employer Fringes' AS keyField,
                          COALESCE(SUM(fringe_amount), 0) AS valueField
                   FROM   Capspay.Tc_Fringe AS tcf
                   WHERE  is_deleted = 0
-                         AND timecard_header_id = 3359670) AS a
-          WHERE  valuefield > 0
+                         AND timecard_header_id = @P_Timecard_Header_Id) AS a
+          WHERE  isnull(a.valuefield, 0) > 0
 
           SELECT sortorder AS sortOrder,
                  keyfield AS keyField,
