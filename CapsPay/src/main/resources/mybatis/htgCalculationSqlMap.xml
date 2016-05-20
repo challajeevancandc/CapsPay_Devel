@@ -238,6 +238,8 @@
 		WHERE hc.Is_Deleted = 0 
 			AND huc.Is_Deleted = 0
 			AND hs.Is_Deleted = 0 
+			AND hso.Is_Deleted = 0
+			AND hso.Is_Active = 1
 			AND un.union_local_id = #{unionLocalId}
 	        AND cont_work_loc.location_id = #{locationId}
 	        AND hso.occ_code = #{scheduleOccCode}        
@@ -314,6 +316,8 @@
 			AND huc.Is_Deleted = 0
 			AND hs.Is_Deleted = 0
 			AND un.is_deleted = 0 
+			AND hso.Is_Deleted = 0
+			AND hso.Is_Active = 1
 			AND un.union_local_id = #{unionLocalId}
 	        AND cont_work_loc.location_id = #{locationId}
 	        AND hso.occ_code = #{scheduleOccCode}        
