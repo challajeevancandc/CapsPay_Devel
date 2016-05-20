@@ -549,7 +549,8 @@ AS
                                        Isnull(tcAdj.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
                                        Min(tcGross.Work_Start_Date)            AS min_work_date,
                                        Max(tcGross.Work_End_Date)              AS max_work_date,
-                                       Sum(Isnull(tcGross.G_Gross, 0))         AS pay_amount
+									   tcgross.Pay_Type_Id,
+                                       ROUND(Sum(Isnull(tcGross.G_Gross, 0)),2)         AS pay_amount
                                 FROM   #tmpKeys
                                        INNER JOIN CapsPay.Pr_Invoice inv
                                                ON #tmpKeys.idInvoice = inv.Invoice_Id
@@ -581,7 +582,8 @@ AS
                                           Iif(eor.Employee_Type_Id = 2, 1, 0),
                                           payType.Is_Holiday,
                                           payType.Is_Vacation,
-                                          Isnull(tcAdj.Is_Negative_Adjustment, 0)
+                                          Isnull(tcAdj.Is_Negative_Adjustment, 0),
+										  tcgross.Pay_Type_Id
                                 UNION ALL
                                 SELECT inv.Invoice_Id,
                                        Iif(eor.Employee_Type_Id = 2, 1, 0)     AS is_corp,
@@ -590,7 +592,8 @@ AS
                                        Isnull(tcAdj.Is_Negative_Adjustment, 0) AS Is_Negative_Adjustment,
                                        Min(tce.Expense_Date)                   AS min_work_date,
                                        Max(tce.Expense_Date)                   AS max_work_date,
-                                       Sum(Isnull(tce.Expense_Amount, 0))      AS pay_amount
+									   tce.Pay_Type_Id,
+                                       ROUND(Sum(Isnull(tce.Expense_Amount, 0)),2)      AS pay_amount
                                 FROM   #tmpKeys
                                        INNER JOIN CapsPay.Pr_Invoice inv
                                                ON #tmpKeys.idInvoice = inv.Invoice_Id
@@ -619,7 +622,8 @@ AS
                                           Iif(eor.Employee_Type_Id = 2, 1, 0),
                                           tce.Is_Holiday,
                                           tce.Is_Vacation,
-                                          Isnull(tcAdj.Is_Negative_Adjustment, 0)
+                                          Isnull(tcAdj.Is_Negative_Adjustment, 0),
+										  tce.Pay_Type_Id
                                 UNION ALL
                                 SELECT inv.Invoice_Id,
                                        Iif(eor.Employee_Type_Id = 2, 1, 0)           AS is_corp,
@@ -628,7 +632,8 @@ AS
                                        Isnull(tcAdj.Is_Negative_Adjustment, 0)       AS Is_Negative_Adjustment,
                                        Min(tcOther.Other_Pay_Date)                   AS min_work_date,
                                        Max(tcOther.Other_Pay_Date)                   AS max_work_date,
-                                       Sum(Isnull(tcOther.Other_Pay_Total_Gross, 0)) AS pay_amount
+									   tcOther.Pay_Type_Id,
+                                       ROUND(Sum(Isnull(tcOther.Other_Pay_Total_Gross, 0)),2) AS pay_amount
                                 FROM   #tmpKeys
                                        INNER JOIN CapsPay.Pr_Invoice inv
                                                ON #tmpKeys.idInvoice = inv.Invoice_Id
@@ -657,7 +662,8 @@ AS
                                           Iif(eor.Employee_Type_Id = 2, 1, 0),
                                           tcOther.Is_Holiday,
                                           tcOther.Is_Vacation,
-                                          Isnull(tcAdj.Is_Negative_Adjustment, 0))zz
+                                          Isnull(tcAdj.Is_Negative_Adjustment, 0),
+										  tcOther.Pay_Type_Id)zz
                         GROUP  BY Invoice_Id) gross
                     ON inv.Invoice_Id = gross.idInvoice
              INNER JOIN CapsPay.Aa_Eor aeor
@@ -709,3 +715,5 @@ AS
         DROP TABLE #tmpKeys3;
   ----------------------------------------------------------------------------------------------------
   END 
+
+
