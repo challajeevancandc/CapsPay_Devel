@@ -302,7 +302,9 @@ AS
                               sysUsr.[user_id] AS userId,
 							  ISNULL(proj_emp.Is_Allow_Pay_Below_Scale,proj.Is_Allow_Pay_Below_Scale) AS Is_Allow_Pay_Below_Scale,
 							  un.Union_Local_Id AS unionLocalId,
-							  un.Description AS unionLocal
+							  un.Description AS unionLocal,
+							  tch_txt.text_id AS textId,
+							  tch.Eor_Employee_Id
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
