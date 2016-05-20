@@ -3,6 +3,7 @@ package com.capspay.controller.timecard;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +17,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
+import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.utils.ApplicationConstants;
 
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
@@ -32,13 +36,23 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	@Autowired
 	FringeService fringeService;
 	
+	@Autowired
+	HtgDeductionService htgDeductionService;
+	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardHeaderDetail");
 		CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, timecardType);
+			if (timecardHeaderDto != null && timecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
+				// Re-Calculate Deductions  
+				BeanUtils.copyProperties(hourTimecardDto, timecardHeaderDto);
+				hourTimecardDto.setTotalGross(timecardHeaderDto.getTotalEmployeeGross());
+				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			throw e;
@@ -49,8 +63,14 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	public @ResponseBody
 	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
+		
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+			// Calculate Deductions  
+			BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
+			hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
+			htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 			
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
@@ -66,7 +86,6 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					}
 				}
 			}
-			
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			throw e;
