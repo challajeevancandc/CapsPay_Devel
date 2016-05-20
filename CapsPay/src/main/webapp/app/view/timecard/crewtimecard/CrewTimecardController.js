@@ -4180,6 +4180,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			crewTimecardData.startOfWeek = Ext.Date.format(new Date(crewTimecardData.startOfWeek), 'Y-m-d');
 			crewTimecardData.notes = me.lookupReference('notesField').getValue();
 			crewTimecardData.estimatedGross = me.lookupReference('estimatedGrossField').getValue();
+			
 			if(me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				// Check for manual delete 

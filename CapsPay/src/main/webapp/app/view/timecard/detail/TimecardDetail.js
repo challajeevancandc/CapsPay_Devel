@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.timecard.detail.TimecardDetail', {
 			text : 'Gross $',
 			dataIndex : 'gross',
 			align : 'right',
-			renderer : Ext.util.Format.numberRenderer('0.000000'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 100,
 			hideable : false,
 			sortable : false,
