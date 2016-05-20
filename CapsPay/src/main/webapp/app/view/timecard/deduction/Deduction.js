@@ -165,7 +165,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 											text : 'Calculated On',
 											minWidth : 100,
 											flex : 1,
-											renderer : Ext.util.Format.numberRenderer('0.0000'),
+											renderer : Ext.util.Format.numberRenderer('0.00'),
 											dataIndex : 'amountCalculatedOn'
 										},
 										{
@@ -484,7 +484,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 														xtype : 'customnumberfield',
 														fieldLabel : 'Calculated On',
 														margin : '0 0 0 10',
-														decimalPrecision : 4,
+														decimalPrecision : 2,
 														width : '25%',
 														maxWidth : 150,
 														labelWidth : 80,
