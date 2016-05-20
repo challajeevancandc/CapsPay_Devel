@@ -49,10 +49,10 @@ public class TimecardGross implements Serializable {
 	@Column(name = "G_Mult")
 	private Integer multiplier;
 
-	@Column(name = "G_Hours")
+	@Column(name = "G_Hours", precision = 9, scale = 2)
 	private BigDecimal hours;
 
-	@Column(name = "G_Gross")
+	@Column(name = "G_Gross", precision = 18, scale = 2)
 	private BigDecimal gross;
 
 	@Column(name = "Is_Actual_Work")
@@ -76,7 +76,7 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Is_Taxable")
 	private Integer isTaxable;
 
-	@Column(name = "G_Pension_Hours")
+	@Column(name = "G_Pension_Hours", precision = 9, scale = 2)
 	private BigDecimal pensionHours;
 
 	@Column(name = "Is_From_Calc")
@@ -173,7 +173,7 @@ public class TimecardGross implements Serializable {
 	@Column(name = "Work_State")
 	private String workState;
 	
-	@Column(name = "Actual_Work_Hours")
+	@Column(name = "Actual_Work_Hours", precision = 9, scale = 2)
 	private BigDecimal actualWorkHours;
 	
 	@Column(name = "Sort_Order")

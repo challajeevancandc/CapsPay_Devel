@@ -23,6 +23,7 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
+import com.symmetry.ste.OptionType;
 import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
 
@@ -53,6 +54,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		
 		try {
 			ste = steObjectPool.checkOut();
+			
+			/*String arch = System.getProperty("os.name", "");
+			if (arch.toLowerCase().contains("win")) {
+	   			ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
+	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, "C:\\SymmetryLogs");    
+			}*/
 			
 			String type = "BILL";
 			int prevPayPeriod = 0;
