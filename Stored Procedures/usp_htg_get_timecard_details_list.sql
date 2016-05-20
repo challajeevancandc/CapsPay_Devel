@@ -304,7 +304,7 @@ AS
 							  un.Union_Local_Id AS unionLocalId,
 							  un.Description AS unionLocal,
 							  tch_txt.text_id AS textId,
-							  tch.Eor_Employee_Id
+							  tch.Eor_Employee_Id AS eorEmployeeId
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
