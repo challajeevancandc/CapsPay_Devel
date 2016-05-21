@@ -558,21 +558,6 @@ public class HtgServiceImpl implements HtgService
 					tcg.setMp2Units(0);
 					tcg.setActualWorkHours(tcg.getHours());
 					
-					if ("PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
-						tcg.setPensionHours(tcg.getHours());
-					} else if ("HALF".equalsIgnoreCase(cdRule.getPensionCode())) {
-						tcg.setHours(tcg.getHours().divide(new BigDecimal("2.00"), 2, RoundingMode.HALF_UP));
-						tcg.setPensionHours(tcg.getHours());
-					} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode())) {
-						if (modifiedPunchList.size() > 1 && tcg.getHours().compareTo(pensionHours) <= 0) {
-							tcg.setPensionHours(tcg.getHours());
-							pensionHours = pensionHours.subtract(tcg.getHours());
-						} else {
-							tcg.setPensionHours(pensionHours);	
-						}
-						
-					}
-					
 					timecardGrossList.add(tcg);
 				} else {
 					if (htgDetails.getIsScaleOtIndicator() == 1 && punchData.getMultiplier().intValue() > 100) {
@@ -591,6 +576,21 @@ public class HtgServiceImpl implements HtgService
 					
 					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
 					tcg.setActualWorkHours(tcg.getHours());
+				}
+				
+				if ("PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
+					tcg.setPensionHours(tcg.getHours());
+				} else if ("HALF".equalsIgnoreCase(cdRule.getPensionCode())) {
+					tcg.setHours(tcg.getHours().divide(new BigDecimal("2.00"), 2, RoundingMode.HALF_UP));
+					tcg.setPensionHours(tcg.getHours());
+				} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode())) {
+					if (modifiedPunchList.size() > 1 && punchData.getPunchTime().compareTo(pensionHours) <= 0) {
+						tcg.setPensionHours(tcg.getPensionHours().add(punchData.getPunchTime()));
+						pensionHours = pensionHours.subtract(punchData.getPunchTime());
+					} else {
+						tcg.setPensionHours(tcg.getPensionHours().add(pensionHours));
+					}
+					
 				}
 				
 				if (tcg.getMultiplier() == 100) {
