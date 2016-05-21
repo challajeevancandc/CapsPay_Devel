@@ -24,6 +24,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		if(selectedRecord != undefined) {
 			var me = this;	
 			var count = me.lookupReference('invoiceGroupListGrid').getSelection().length;
+			if (selectedRecord.getData().isOnHold == 1) {
+				me.lookupReference('holdFromGLBtn').setText('Release Hold');
+			} else {
+				me.lookupReference('holdFromGLBtn').setText('Hold from GL');
+			}
 			if(count == 1) {
 				// to enable buttons on record selection 
 				me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
@@ -40,7 +45,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 					me.enableDisablebuttons(null);
 				}
 				
-				if(invoiceGroupStatus == 'Processed-cp(H)') {
+				if(invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
 					me.lookupReference('holdFromGLBtn').enable();
 				} else {
 					me.lookupReference('holdFromGLBtn').disable();
@@ -71,8 +76,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 					me.lookupReference('btnUnFinalize').enable();
 					me.lookupReference('btnRecalcFees').enable();
 				}
-				
-				
 				me.lookupReference('btnRegenerateReports').enable();
 				me.lookupReference('btnAujustTaxes').disable();
 				me.lookupReference('btnAdjustBilling').disable();
@@ -599,7 +602,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		// write hold from gl code here 
 		// write unfinalize code here 
 		var me = this;
-		
+		var isOnHold = 0;
 		// var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 		 var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		 var countInvoiceGroupsInSet = 0;
@@ -608,9 +611,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			 invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + selectedRecord[i].get('invoiceGroupId');
 			countInvoiceGroupsInSet++;
 		 }
-		 if(invoiceGroups.length > 0){
+		 if(invoiceGroups.length > 0) {
+			 if (me.lookupReference('holdFromGLBtn').getText() == 'Release Hold') {
+			 		isOnHold = 0;
+			 	} else {
+			 		isOnHold = 1;
+			 	}
 			 var paramsObject = {
-     		   		isOnHold : 1,
+     		   		isOnHold : isOnHold,
      		   		invoiceGroupIds : invoiceGroups
             };
             // update the due date
