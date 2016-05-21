@@ -170,16 +170,116 @@ public class GtnServiceHelper {
 				return "AL";
 			case "02":
 				return "AK";
-			case "03":
-				return "AZ";
 			case "04":
 				return "AZ";
 			case "05":
-				return "AZ";
+				return "AR";
 			case "06":
 				return "CA";
+			case "08":
+				return "CO";
+			case "09":
+				return "CT";
+			case "10":
+				return "DE";
+			case "11":
+				return "DC";
+			case "12":
+				return "FL";
+			case "13":
+				return "GA";
+			case "15":
+				return "HI";
+			case "16":
+				return "ID";
+			case "17":
+				return "IL";
+			case "18":
+				return "IN";
+			case "19":
+				return "IA";
+			case "20":
+				return "KS";
+			case "21":
+				return "KY";
+			case "22":
+				return "LA";
+			case "23":
+				return "ME";
+			case "24":
+				return "MD";
+			case "25":
+				return "MA";
+			case "26":
+				return "MI";
+			case "27":
+				return "MN";
+			case "28":
+				return "MS";
+			case "29":
+				return "MO";
+			case "30":
+				return "MT";
+			case "31":
+				return "NE";
+			case "32":
+				return "NV";
+			case "33":
+				return "NH";
+			case "34":
+				return "NJ";
+			case "35":
+				return "NM";
+			case "36":
+				return "NY";
+			case "37":
+				return "NC";
+			case "38":
+				return "ND";
+			case "39":
+				return "OH";
+			case "40":
+				return "OK";
+			case "41":
+				return "OR";
 			case "42":
 				return "PA";
+			case "44":
+				return "RI";
+			case "45":
+				return "SC";
+			case "46":
+				return "SD";
+			case "47":
+				return "TN";
+			case "48":
+				return "TX";
+			case "49":
+				return "UT";
+			case "50":
+				return "VT";
+			case "51":
+				return "VA";
+			case "53":
+				return "WA";
+			case "54":
+				return "WV";
+			case "55":
+				return "WI";
+			case "56":
+				return "WY";
+			case "60":
+				return "AS";
+			case "66":
+				return "GU";
+			case "69":
+				return "MP";
+			case "70":
+				return "PW";
+			case "72":
+				return "PR";
+			case "78":
+				return "VI";
 			default:
 				return null;
 		}
@@ -978,9 +1078,7 @@ public class GtnServiceHelper {
 		gtnData.setMtdMediWages(BigDecimal.ZERO);
 		gtnData.setMtdMediCalculatedOn(BigDecimal.ZERO);
 		
-		if (gtnData.getMtdStateTaxGross() != null) {
-			gtnData.setMtdStateTaxGross(new HashMap<String, GtnGrossYtdData>());
-		}
+		gtnData.setMtdStateTaxGross(new HashMap<String, GtnGrossYtdData>());
 		
 		logger.info("clearMtdTaxes - Completed");
 	}
@@ -1284,11 +1382,6 @@ public class GtnServiceHelper {
 				return mtdStateTax.getValue().getCalculatedOn();
 			}
 		}
-		/*for (int i = 0; i < gtnData.getMtdStateTaxGross().size(); i++) {
-			if (gtnData.getMtdStateTaxGross().containsKey(locTaxCode)) {
-				return gtnData.getMtdStateTaxGross().get(i).getCalculatedOn(); 
-			}
-		}*/
 		return mtd;
 	}
 	
