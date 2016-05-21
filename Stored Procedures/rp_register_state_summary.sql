@@ -35,7 +35,6 @@ AS
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys
 
-
       CREATE TABLE #tmpkeys
         (
            pay_sheet_id       BIGINT,
@@ -431,24 +430,24 @@ AS
                  SUM(CASE
                        WHEN iif(emp.employee_type_id = 2, 1, 0) = 0
                             AND isnull(tcg.is_taxable, 1) = 1 THEN
-                         isnull(tcg.pay_amount, 0)
+                         isnull(ROUND(tcg.pay_amount, 2), 0)
                        ELSE
                          0
                      END) AS taxable_gross,
                  SUM(CASE
                        WHEN isnull(tcg.is_taxable, 1) = 0 THEN
-                         isnull(tcg.pay_amount, 0)
+                         isnull(ROUND(tcg.pay_amount, 2), 0)
                        ELSE
                          0
                      END) AS nontaxable_gross,
                  SUM(CASE
                        WHEN iif(emp.employee_type_id = 2, 1, 0) = 1
                             AND isnull(tcg.is_taxable, 1) = 1 THEN
-                         isnull(tcg.pay_amount, 0)
+                         isnull(ROUND(tcg.pay_amount, 2), 0)
                        ELSE
                          0
                      END) AS corporate_gross,
-                 SUM(isnull(tcg.pay_amount, 0)) AS total_gross
+                 SUM(isnull(ROUND(tcg.pay_amount, 2), 0)) AS total_gross
       FROM       #tmpkeys
       INNER JOIN #tmp_gross_lines tcg ON #tmpkeys.timecard_header_id = tcg.timecard_header_id
       LEFT JOIN  Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
