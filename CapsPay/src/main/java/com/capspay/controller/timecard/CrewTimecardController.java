@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +50,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, timecardType);
 			if (timecardHeaderDto != null && timecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
 				// Re-Calculate Deductions  
+				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 				BeanUtils.copyProperties(hourTimecardDto, timecardHeaderDto);
 				hourTimecardDto.setTotalGross(timecardHeaderDto.getTotalEmployeeGross());
 				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
