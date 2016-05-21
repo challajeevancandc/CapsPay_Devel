@@ -93,7 +93,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		Integer existingUser = 0;
 		String otp = null;
 		
-		
 		try {
 			if (securityUserDto.getUserId().length() > 0) {
 				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
@@ -104,6 +103,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
 				securityUserDto.setSalt(user.getSalt());
 				securityUserDto.setPasswordHash(user.getPasswordHash());
+				securityUserDto.setLastPasswordUpdatedDate(user.getLastPasswordUpdatedDate());
 				
 				securityUserDto.setSecurityQuestionId1(user.getSecurityQuestionId1());
 				securityUserDto.setSecurityQuestionId2(user.getSecurityQuestionId2());
@@ -113,7 +113,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				securityUserDto.setSecurityAnswer1(user.getSecurityAnswer1());
 				securityUserDto.setSecurityAnswer2(user.getSecurityAnswer2());
 				securityUserDto.setSecurityAnswer3(user.getSecurityAnswer3());
-				
 			}
 			if (securityUserDto.getIsResetPassword() == null) {
 				securityUserDto.setIsResetPassword(0);
