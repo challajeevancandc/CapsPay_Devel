@@ -1,0 +1,211 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+
+-- =============================================
+-- Author:		Patil
+-- Create date: <4/27/2016
+-- Description:	Insert PS_PAY_SHEET AND PR_INVOICE_SHEET
+-- =============================================
+CREATE PROCEDURE [CapsPay].[usp_gtn_insert_pay_sheet]
+  -- Add the parameters for the stored procedure here
+  @P_Invoice_Group_Id BIGINT,
+  @P_Pay_Date         DATE,
+  @P_User_Id          INT
+AS
+  BEGIN
+      SET Nocount ON;
+
+      INSERT INTO Capspay.Ps_Pay_Sheet
+                  (invoice_group_id,
+                   eor_employee_id,
+                   pay_date,
+                   pay_year,
+                   pay_year_month,
+                   pay_period_d,
+                   pay_period_w,
+                   pay_period_bw,
+                   pay_period_sm,
+                   pay_period_m,
+                   pay_period_q,
+                   pay_period_sa,
+                   project_employee_id,
+                   is_deleted,
+                   update_count,
+                   created_on,
+                   updated_on,
+                   updated_by)
+      SELECT     ig.invoice_group_id AS invoiceGroupId,
+                 COALESCE(tch.eor_employee_id, em.eor_employee_id) AS eorEmployeeId,
+                 @P_Pay_Date,
+                 DATEPART(Yyyy, @P_Pay_Date) AS pay_year,
+                 concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(Month, @P_Pay_Date), '00')) AS payYearMonth,
+                 DATEPART(Yyyy, @P_Pay_Date) * 1000 + DATEPART(Dd, @P_Pay_Date) AS payPeriodDay,
+                 DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Wk, @P_Pay_Date) AS payPeriodWeek,
+                 DATEPART(Yyyy, @P_Pay_Date) * 100 + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2 AS payPeriodBw,
+                 DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
+                                                       WHEN DATEPART(Dd, @P_Pay_Date) <= 15 THEN
+                                                         ((DATEPART(Mm, @P_Pay_Date) * 2) - 1)
+                                                       ELSE
+                                                         (DATEPART(Mm, @P_Pay_Date) * 2)
+                                                     END AS payPeriodSm,
+                 concat(DATEPART(Yyyy, @P_Pay_Date), DATEPART(Month, @P_Pay_Date)) AS payPeriodMonth,
+                 DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Qq, @P_Pay_Date) AS payPeriodQ,
+                 DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
+                                                       WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN
+                                                         1
+                                                       ELSE
+                                                         2
+                                                     END AS payPeriodSa,
+                 MIN(tch.project_employee_id) AS projectEmployeeId,
+                 0,
+                 0,
+                 GETDATE(),
+                 GETDATE(),
+                 @P_User_Id
+      FROM       Capspay.Pr_Invoice_Group ig
+      INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                           AND inv.is_deleted = 0
+      INNER JOIN Capspay.Pa_Batch bat ON bat.invoice_id = inv.invoice_id
+                                         AND bat.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = bat.batch_id
+                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
+                                                    AND epe.is_deleted = 0
+      INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
+                                           AND em.is_deleted = 0
+      WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
+                 AND COALESCE(tch.eor_employee_id, em.eor_employee_id) IS NOT NULL
+      GROUP      BY
+        ig.invoice_group_id,
+        COALESCE(tch.eor_employee_id, em.eor_employee_id)
+
+      -- Insert PR_INVOICE_SHEET
+      INSERT INTO Capspay.Pr_Invoice_Sheet
+                  (invoice_id,
+                   pay_date,
+                   pay_year,
+                   pay_year_month,
+                   project_employee_id,
+                   eor_employee_id,
+                   is_error,
+                   is_deleted,
+                   update_count,
+                   created_on,
+                   updated_on,
+                   updated_by)
+      SELECT     inv.invoice_id AS invoiceId,
+                 @P_Pay_Date,
+                 DATEPART(Yyyy, @P_Pay_Date) AS pay_year,
+                 concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(Month, @P_Pay_Date), '00')) AS payYearMonth,
+                 MIN(tch.project_employee_id) AS projectEmployeeId,
+                 COALESCE(tch.eor_employee_id, em.eor_employee_id) AS eorEmployeeId,
+                 0,
+                 0,
+                 0,
+                 GETDATE(),
+                 GETDATE(),
+                 @P_User_Id
+      FROM       Capspay.Pr_Invoice_Group ig
+      INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                           AND inv.is_deleted = 0
+      INNER JOIN Capspay.Pa_Batch bat ON bat.invoice_id = inv.invoice_id
+                                         AND bat.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = bat.batch_id
+                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
+                                                    AND epe.is_deleted = 0
+      INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
+                                           AND em.is_deleted = 0
+      WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
+                 AND em.eor_employee_id IS NOT NULL
+      GROUP      BY
+        inv.invoice_id,
+        COALESCE(tch.eor_employee_id, em.eor_employee_id)
+
+      -- Update TC_HEADER TABLE 
+      UPDATE Capspay.Tc_Timecard_Header
+      SET    pay_sheet_id = sheet.pay_sheet_id
+      FROM   Capspay.Pr_Invoice_Group ig
+             INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.invoice_group_id = ig.invoice_group_id
+             INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+             INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+             INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
+             INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
+      WHERE  ig.is_deleted = 0
+             AND sheet.is_deleted = 0
+             AND inv.is_deleted = 0
+             AND pb.is_deleted = 0
+             AND tch.is_deleted = 0
+             AND epe.is_deleted = 0
+             AND em.is_deleted = 0
+             AND ig.invoice_group_id = @P_Invoice_Group_Id
+
+      --Update tc_expense pay_type flags;
+      UPDATE Capspay.Tc_Expense
+      SET    is_vacation = Pt.is_vacation,
+             is_taxable = Pt.is_taxable,
+             is_expense = Pt.is_expense,
+             is_multiple = Pt.is_multiple,
+             is_holiday = Pt.is_holiday,
+             is_fringeable = Pt.is_fringeable,
+             is_compable = Pt.is_compable,
+             is_usage = Pt.is_usage,
+             is_misc = Pt.is_misc,
+             is_feesable = Pt.is_feesable,
+             is_commissionable = Pt.is_commissionable,
+             is_supplemental_pay = Pt.is_supplemental_pay,
+             exp_mask = Pt.exp_mask,
+             exp_mask_corp = Pt.exp_mask_corp,
+             rev_mask = Pt.rev_mask,
+             rev_mask_corp = Pt.rev_mask_corp,
+             pay_type_id = pt.pay_type_id
+      FROM   Capspay.Pr_Invoice_Group ig
+             INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+             INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+             INNER JOIN Capspay.Tc_Expense tce ON Tch.timecard_header_id = Tce.timecard_header_id
+                                                  AND Tce.is_deleted = 0
+             INNER JOIN Capspay.As_Expense_Definition expense_def ON Tce.expense_definition_id = Expense_def.expense_definition_id
+                                                                     AND Expense_def.is_deleted = 0
+             INNER JOIN Capspay.Pr_Pay_Type pt ON Expense_def.am_pay_code = Pt.pay_type
+                                                  AND Pt.is_deleted = 0
+      WHERE  ig.is_deleted = 0
+             AND ig.invoice_group_id = @P_Invoice_Group_Id
+
+      --Update tc_otherpay pay_type flags;
+      UPDATE Capspay.Tc_Other_Pay
+      SET    is_vacation = Pt.is_vacation,
+             is_taxable = Pt.is_taxable,
+             is_expense = Pt.is_expense,
+             is_multiple = Pt.is_multiple,
+             is_holiday = Pt.is_holiday,
+             is_fringeable = Pt.is_fringeable,
+             is_compable = Pt.is_compable,
+             is_usage = Pt.is_usage,
+             is_misc = Pt.is_misc,
+             is_feesable = Pt.is_feesable,
+             is_commissionable = Pt.is_commissionable,
+             is_supplemental_pay = Pt.is_supplemental_pay,
+             exp_mask = Pt.exp_mask,
+             exp_mask_corp = Pt.exp_mask_corp,
+             rev_mask = Pt.rev_mask,
+             rev_mask_corp = Pt.rev_mask_corp,
+             pay_type_id = pt.pay_type_id
+      FROM   Capspay.Pr_Invoice_Group ig
+             INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+             INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+             INNER JOIN Capspay.Tc_Other_Pay tco ON Tch.timecard_header_id = tco.timecard_header_id
+                                                    AND tco.Is_deleted = 0
+             INNER JOIN Capspay.As_other_pay_definition other_pay_def ON tco.other_pay_definition_id = other_pay_def.other_pay_definition_id
+                                                                         AND other_pay_def.is_deleted = 0
+             INNER JOIN Capspay.Pr_Pay_Type pt ON other_pay_def.am_pay_code = Pt.pay_type
+                                                  AND Pt.is_deleted = 0
+      WHERE  ig.is_deleted = 0
+             AND ig.invoice_group_id = @P_Invoice_Group_Id
+  END
+
+GO

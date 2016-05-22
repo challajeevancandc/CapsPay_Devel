@@ -1,0 +1,112 @@
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
+GO
+
+CREATE PROCEDURE [CapsPay].[usp_get_timecard_totals](@P_Timecard_Header_Id BIGINT)
+AS
+    SET TRANSACTION Isolation Level READ Uncommitted;
+    SET Nocount ON;
+
+  BEGIN
+      DECLARE @V_Fringe_Line_Count INT
+
+      CREATE TABLE #tch_totals
+        (
+           sortorder  DECIMAL(10, 2),
+           keyfield   VARCHAR(4000),
+           valuefield DECIMAL(18, 2)
+        )
+
+      BEGIN Try
+          INSERT INTO #tch_totals
+          SELECT 1 + CONVERT(DECIMAL(10, 2), row_number()
+                                               OVER (
+                                                 ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
+                 concat(SUM(tcg.g_hours), ' Hours X ', format((tcg.g_mult / 100.00), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (', tcg.pay_type_code, ')') AS keyField,
+                 SUM(tcg.g_gross) AS valueField
+          FROM   Capspay.Tc_Timecard_Gross tcg
+          WHERE  tcg.is_deleted = 0
+                 AND tcg.pay_type_code NOT LIKE 'FR%'
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+          GROUP  BY
+            tcg.pay_type_code,
+            tcg.g_mult,
+            tcg.hourly_pay_rate
+
+          INSERT INTO #tch_totals
+          SELECT *
+          FROM   (SELECT 2 AS sortOrder,
+                         'Expenses' AS keyField,
+                         SUM(tce.expense_amount) AS valueField
+                  FROM   Capspay.Tc_Expense tce
+                  WHERE  tce.is_deleted = 0
+                         AND tce.timecard_header_id = @P_Timecard_Header_Id) AS a
+          WHERE  isnull(a.valuefield, 0) > 0
+
+          INSERT INTO #tch_totals
+          SELECT 3 AS sortOrder,
+                 'Total' AS keyField,
+                 SUM(tcg.pay_amount) AS valueField
+          FROM   Capspay.Vw_Gross_Lines tcg
+          WHERE  tcg.is_deleted = 0
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+
+          SELECT 4 + CONVERT(DECIMAL(10, 2), row_number()
+                                               OVER (
+                                                 ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
+                 concat(SUM(tcg.g_hours), ' Hours X ', format((tcg.g_mult / 100.00), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (', tcg.pay_type_code, ')') AS keyField,
+                 SUM(tcg.g_gross) AS valueField
+          INTO   #tmp_fringe_totals
+          FROM   Capspay.Tc_Timecard_Gross tcg
+          WHERE  tcg.is_deleted = 0
+                 AND tcg.pay_type_code LIKE 'FR%'
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+          GROUP  BY
+            tcg.pay_type_code,
+            tcg.g_mult,
+            tcg.hourly_pay_rate
+
+          SET @V_Fringe_Line_Count=(SELECT COUNT(*)
+                                    FROM   #tmp_fringe_totals)
+
+          IF @V_Fringe_Line_Count > 1
+            BEGIN
+                INSERT INTO #tch_totals
+                SELECT 4,
+                       'Employee Fringes',
+                       SUM(valuefield)
+                FROM   #tmp_fringe_totals
+                WHERE  isnull(valuefield, 0) > 0
+            END
+          ELSE
+            BEGIN
+                INSERT INTO #tch_totals
+                SELECT sortorder,
+                       keyfield,
+                       valuefield
+                FROM   #tmp_fringe_totals
+                WHERE  isnull(valuefield, 0) > 0
+            END
+
+          INSERT INTO #tch_totals
+          SELECT *
+          FROM   (SELECT 5 AS sortOrder,
+                         'Employer Fringes' AS keyField,
+                         COALESCE(SUM(fringe_amount), 0) AS valueField
+                  FROM   Capspay.Tc_Fringe AS tcf
+                  WHERE  is_deleted = 0
+                         AND timecard_header_id = @P_Timecard_Header_Id) AS a
+          WHERE  isnull(a.valuefield, 0) > 0
+
+          SELECT sortorder AS sortOrder,
+                 keyfield AS keyField,
+                 valuefield AS valueField
+          FROM   #tch_totals
+      END Try
+
+      BEGIN Catch
+          THROW;
+      END Catch
+  END 
+GO
