@@ -90,7 +90,7 @@ public class TimecardGross implements Serializable {
 
 	// HNW = Holiday Not worked
 	@Column(name = "Tc_Timecard_Day_Hnw_Payout_Id")
-	private Integer idTcTimecardDayHnwPayout;
+	private Integer timecardDayHnwPayoutId;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -457,12 +457,12 @@ public class TimecardGross implements Serializable {
 		this.tcFringePayoutId = tcFringePayoutId;
 	}
 
-	public Integer getIdTcTimecardDayHnwPayout() {
-		return idTcTimecardDayHnwPayout;
+	public Integer getTimecardDayHnwPayoutId() {
+		return timecardDayHnwPayoutId;
 	}
 
-	public void setIdTcTimecardDayHnwPayout(Integer idTcTimecardDayHnwPayout) {
-		this.idTcTimecardDayHnwPayout = idTcTimecardDayHnwPayout;
+	public void setTimecardDayHnwPayoutId(Integer timecardDayHnwPayoutId) {
+		this.timecardDayHnwPayoutId = timecardDayHnwPayoutId;
 	}
 
 	public Integer getDeleted() {

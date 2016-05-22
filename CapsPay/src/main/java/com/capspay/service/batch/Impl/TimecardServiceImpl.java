@@ -22,6 +22,7 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
+import com.capspay.dto.batch.lookupEmployeeDataDto;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.ReportComboDto;
@@ -529,5 +530,18 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public void changeLocation(String timecardHeaderIds, Integer targetLocationId, Integer targetProjectLocationId, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> changeLocation");
 		timecardDao.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, updateUser);
+	}
+
+	@Override
+	public List<lookupEmployeeDataDto> getLookupEmployeeSearchList(final String ssn, String lastName, String firstName, final Integer projectId, int isVenue) throws Exception {
+		logger.info("TimecardServiceImpl -> getLookupEmployeeSearchList");
+		try {
+			firstName = (firstName == null || firstName.length() < 1) ? ApplicationConstants.PERCENT : firstName;
+			lastName = (lastName == null || lastName.length() < 1) ? ApplicationConstants.PERCENT : lastName;
+			return timecardDao.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 }

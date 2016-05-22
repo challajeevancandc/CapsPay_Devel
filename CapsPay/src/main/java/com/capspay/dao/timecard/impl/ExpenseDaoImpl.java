@@ -64,6 +64,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 	
 	@Override
 	public ExpenseDto saveOrUpdateExpense(ExpenseDto expenseDto) {
+		
 		ExpenseAsignmentDto expenseAsignmentDto = new ExpenseAsignmentDto();
 		expenseAsignmentDto.setExpenseCode(expenseDto.getExpenseCode());
 		expenseAsignmentDto.setWorkZone(ApplicationConstants.EMPTY_STRING);
@@ -93,6 +94,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		
 		Long timecardExpenseIdExists = null;
 		if(expenseDto.getDeleted().equals(0)) {
+			
 			Map<String, Object> params  = new HashMap<String, Object>();
 			params.put("timecardHeaderId", expenseDto.getTimecardHeaderId());
 			params.put("expenseDefinitionId", expenseDto.getExpenseDefinitionId());
@@ -117,6 +119,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		} else {
 			expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
 		}
+		
 		expense.setUpdateDatetime(new Date());
 		expense = entityManager.merge(expense);
 		BeanUtils.copyProperties(expense, expenseDto);

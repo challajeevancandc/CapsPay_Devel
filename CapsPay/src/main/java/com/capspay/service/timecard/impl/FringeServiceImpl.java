@@ -157,8 +157,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					
 					processResultSet(1, timecardHeaderId, userId, previousFringeRuleDetails, employeeTotal, 0);
 					
-					if ((result)
-							  && (isFringeWritten)) {
+					if (result && isFringeWritten) {
 
 								TimecardFringeDto fringeDetails = new TimecardFringeDto();
 								fringeDetails.setBatchId(batchId);
@@ -270,7 +269,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	public boolean processResultSet(int pass, long timecardHeaderId, int userId, FringeRuleDetailDto previousFringeRuleDetails, BigDecimal currentEmployeeFringeTotal, int calculateAccruals) {
-		
+		logger.info("FringeServiceImpl -> processResultSet");
 		boolean result = true;
 
 		List<FringeRuleDetailDto> fringeDetailList = null;
@@ -284,36 +283,24 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			listIterator = fringeDetailList.iterator();
 
 			if (listIterator.hasNext()) {
-
 				fringeDetails = (FringeRuleDetailDto) listIterator.next();
 				batchId = fringeDetails.getBatchId();
-
 			} else {
-
 				fringeDetails = null;
 				previousFringeRuleDetails = null;
-
 			}
-
-		}
-
-		else {
+		} else {
 			fringeDetails = null;
 			previousFringeRuleDetails = null;
 		}
 
 		if (pass != 1) {
-
 			int noPension = 1;
-
 			if (fringeDetails != null) {
-
 				noPension = 0;
-
 			}
 			// Update TimecardHeader No Pension Flag
 			updateTimecardHeaderNoPensionFlag(timecardHeaderId, noPension);
-
 		}
 
 		while (fringeDetails != null) {
@@ -391,30 +378,20 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						 previousJobTittle = fringeDetails.getJobTitle();
 
 						if (fringeDetails.getScheduleOccupationId() != previoudScheduleOccupationId) {
-
 							previoudScheduleOccupationId = fringeDetails.getScheduleOccupationId();
 							previousFringeRuleAssignmentId = fringeDetails.getFringeRuleAssignmentId();
 							previousFringeRuleId = fringeDetails.getFringeRuleId();
-
 						}
 						
 						if (previousFringeRuleAssignmentId == fringeDetails.getFringeRuleAssignmentId() && (previousFringeRuleId == fringeDetails.getFringeRuleId())) {
-	
 							// duplicate Rules from different assignments 
 							saveFringes(previousFringeRuleDetails, fringeDetails);
-
 						}
 						if (listIterator.hasNext()) {
-	        				
 							fringeDetails = (FringeRuleDetailDto)listIterator.next();
-	    					
-	        			}	
-	        			else {
-
+	        			} else {
 	        				fringeDetails = null;
-		        				
 	        			}
-
 					}
 					
 					if ((fringeDetails != null) && (fringeDetails.getTimecardDayId() == 0)) {
@@ -435,9 +412,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	        			//Insert Fringe
 		        		if (!saveTCFringe(previousFringeRuleDetails)) {
-		        			
 		        			result = false;
-		        			
 		        		}
 
 		        		if (previousFringeRuleDetails.getPayToEmployee() == 1) {
@@ -519,8 +494,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    	
 	    	if (fringeDetails.getTimecardDayId() > 0) {
 	        	tcf.setTimecardDayId(fringeDetails.getTimecardDayId());
-	    	}
-	    	else {
+	    	} else {
 	        	fringeDetails.setTimecardDayId(previousTimecardDayId);
 	        	tcf.setTimecardDayId(previousTimecardDayId);
 	    	}
@@ -557,38 +531,26 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	        isFringeWritten = true;
 	    	
 	        if (result) {
-	        	
 	    		if (fringeDetails.getPayToEmployee() == 1) {
-	    			
 	    			//Also write to TC_Gross
 	    			result = saveGross(fringeDetails);
-	    			
 	    		}
-
 	        }
 
 	        if (result) {
-	    		
 	    		//update tracking keys using client fringe-mapping
 	    		tcf.setClientId(fringeDetails.getClientId());
 	    		//result = tcfIO.updateTKValsOnTcFringeData(tcf);
-	    	
-	    	}
-	        
-	        else {
+	    	} else {
 	        	
 	        	//Update/Insert failed
 	        	timecardMessage.setSeverity("E");
 				timecardMessage.setComputeMessage("aving TC_Fringe for TCH " + fringeDetails.getTimecardHeaderId() + ", contact System Support");
 				timecardMessageDao.insertTimecardMessageData(timecardMessage);
 				result = false;
-	        	
 	        }
-			
 		}
-		
 	    return result;
-	    
 	}
 	
 	public boolean saveGross(FringeRuleDetailDto fringeDetails) {
@@ -645,16 +607,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setWorkState(fringeDetails.getWorkState());
 		tcg.setProjectEmployeeId(fringeDetails.getProjectEmployeeId());
 		
-		if ((fringeDetails.getTimecardType().equalsIgnoreCase("VENUE"))  
-		  || (fringeDetails.getTimecardType().equalsIgnoreCase("HRC"))) { 
-			
+		if (fringeDetails.getTimecardType().equalsIgnoreCase("VENUE") || fringeDetails.getTimecardType().equalsIgnoreCase("HRC")) { 
 			tcg.setContractUnionScheduleOccupationId(fringeDetails.getScheduleOccupationId());
-			
-		}
-		else {
-			
+		} else {
 			tcg.setContractUnionScheduleOccupationId(null);
-			
 		}
 		
 	    tcg.setDeleted(0);
@@ -662,14 +618,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    tcg.setUpdateUser(fringeDetails.getUpdateUser());
 		
 		boolean oneDay = false;
-	    if ((fringeDetails.getTimecardType() != null) 
-	    && ("1DSAG".equalsIgnoreCase(fringeDetails.getTimecardType()))) {
+	    if ((fringeDetails.getTimecardType() != null) && ("1DSAG".equalsIgnoreCase(fringeDetails.getTimecardType()))) {
 	    	oneDay = true;
 	    }
 
 		boolean venue = false;
-	    if ((fringeDetails.getTimecardType() != null) 
-	    && ("VENUE".equalsIgnoreCase(fringeDetails.getTimecardType()))) {
+	    if ((fringeDetails.getTimecardType() != null) && ("VENUE".equalsIgnoreCase(fringeDetails.getTimecardType()))) {
 	    	venue = true;
 	    }
 
@@ -684,7 +638,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			try {
 				OneDayPayAssignmentDto odpResult = null;
 				OneDayPayAssignmentDto odpfringeDetails = null;
-;
 				odpfringeDetails = new OneDayPayAssignmentDto();
 				odpfringeDetails.setClientId(fringeDetails.getClientId());
 				odpfringeDetails.setBatchId(fringeDetails.getBatchId());
@@ -778,11 +731,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    }
 		
 	    return result;
-	    
-
-		
-		
-		
 	}
 	
 	/**
@@ -894,21 +842,17 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
 		  || (previousFringeDetails.getHourlyOTRate() == null) || (previousFringeDetails.getHourlyOTRate() != null && previousFringeDetails.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0)) 
 		&& (fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0)) {		
-
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
 			previousFringeDetails.setHourlyOTRate(fringeDetails.getHourlyOTRate());
-
 		}
 
-		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
-		  || (previousFringeDetails.getHourlyScaleRate() == null) || (previousFringeDetails.getHourlyScaleRate() != null && previousFringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0))) { 
+		if (!fringeDetails.getFringePayTypeCode().startsWith("FR-")
+		  || (previousFringeDetails.getHourlyScaleRate() == null) || (previousFringeDetails.getHourlyScaleRate() != null && previousFringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0)) { 
 		//&& (fringeDetails.getFringeableAmountBD().compareTo(BigDecimal.ZERO) > 0)) {						//Ticket #1943
 
 			//Don't save Fringe Hourly rate unless previously saved amount is zero
 			previousFringeDetails.setHourlyScaleRate(fringeDetails.getHourlyScaleRate());
-
 		}
-		
 
 		//previousFringeDetails.setPensionHours(fringeDetails.getPensionHours());
 		previousFringeDetails.setGuaranteeHours(fringeDetails.getGuaranteeHours());

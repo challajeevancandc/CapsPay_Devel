@@ -51,8 +51,6 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		return crewTimecardList;
 	}
 
-	
-
 	@Override
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard( CrewTimecardHeaderDto crewTimecardHeaderDto) {
 		logger.info("CrewTimecardDaoImpl -> saveOrUpdateCrewTimecard");
@@ -113,8 +111,6 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		return sessionTemplate.selectList("crewTimecardSqlMap.getTimecardProjectEmployeeOccupationList", projectEmployeeId);
 	}
 	
-	
-	
 	@Override
 	public List<HolidayDateDto> getWorkWeeksHolidayListForContractUnion(Integer contractId, String unionId, String startOfWeek, String endOfWeek) {
 		logger.info("CrewTimecardDaoImpl -> getWorkWeeksHolidayListForContractUnion");
@@ -149,7 +145,5 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-	
 
 }
