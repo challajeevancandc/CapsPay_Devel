@@ -309,6 +309,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 							tcg.setPensionHours(tcg.getHours());
 						}
 
+						tcg.setGross(tcg.getGross().setScale(2, RoundingMode.HALF_UP));
 						tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
 
 						tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
