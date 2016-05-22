@@ -28,7 +28,7 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isVacation;
 	private Integer isTaxable;
 	private Integer isPensionable;
-	private BigDecimal pensionHours;
+	private BigDecimal pensionHours = BigDecimal.ZERO;
 	private Integer isFromCalculation;
 	private Integer contractUnionScheduleOccupationId;
 	private Integer tcFringePayoutId;
@@ -49,8 +49,8 @@ public class TimecardGrossDto implements Serializable {
 	private String tk8Value;
 	private String tk9Value;
 	private String tk10Value;
-	private BigDecimal hourlyScaleRate;
-	private BigDecimal benefitHourlyScaleRate;
+	private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
+	private BigDecimal benefitHourlyScaleRate = BigDecimal.ZERO;
 	private Integer payTypeId;
 	private BigDecimal scale;
 	private String jobGl;
@@ -59,7 +59,7 @@ public class TimecardGrossDto implements Serializable {
 	private String workDepartment;
 	private Integer isHideRate;
 	private Integer isOverrideSickTimeHours;
-	private BigDecimal sickTimeHours;
+	private BigDecimal sickTimeHours = BigDecimal.ZERO;
 	private Integer isOverridePayAmount;
 	private String workState;
 	private BigDecimal actualWorkHours;
@@ -94,8 +94,8 @@ public class TimecardGrossDto implements Serializable {
 	private String workStatus;
 	private Integer dayNumber; //day
 	private Integer isProduction; //isProduction
-	private BigDecimal hourlyOtRate;
-	private BigDecimal hourlyPayRate;
+	private BigDecimal hourlyOtRate = BigDecimal.ZERO;
+	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
 	
 	
 	public Long getTimecardGrossId() {
