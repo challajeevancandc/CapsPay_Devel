@@ -1,2 +1,0 @@
-CREATE USER [bpoaccess] WITHOUT LOGIN
-GO
