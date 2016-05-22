@@ -355,6 +355,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception {
 		deductionService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 	}
