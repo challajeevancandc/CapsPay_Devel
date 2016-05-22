@@ -202,6 +202,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			timecardHeader.setTimecardHeaderId(timecardHeaderId);
 			timecardHeader.setCheckMemo(checkMemo);
 			timecardHeader.setUpdateUser(updateUser);
+			timecardHeader.setUpdateDatetime(new Date());
+			timecardHeader.setIsFlagged(0); // check it
 			this.timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		} catch (Exception e) {
 			e.printStackTrace();
