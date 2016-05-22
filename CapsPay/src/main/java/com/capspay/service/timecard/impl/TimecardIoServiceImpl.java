@@ -331,7 +331,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		timecardHeader.setTotalGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 		
-		if (crewTimecardDto.getEstimatedGross().compareTo(ZERO) > 0 && crewTimecardDto.getEstimatedGross().compareTo(totalEmployeeGross) == 0) {
+		if (crewTimecardDto.getEstimatedGross().compareTo(ZERO) > 0 && crewTimecardDto.getEstimatedGross().compareTo(totalEmployeeGross) != 0) {
 			timecardHeader.setIsFlagged(1);
 		} else {
 			timecardHeader.setIsFlagged(0);
