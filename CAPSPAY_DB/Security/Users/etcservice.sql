@@ -1,0 +1,2 @@
+CREATE USER [etcservice] WITHOUT LOGIN
+GO
