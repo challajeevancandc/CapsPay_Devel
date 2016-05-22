@@ -53,8 +53,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	Integer previousContractUnionScheduleOccupationId = -1;
 	
 	String previousStartOfWeek = ApplicationConstants.EMPTY_STRING;
-	/*String previousWorkStartDate = ApplicationConstants.EMPTY_STRING;
-	String previousWorkState   = ApplicationConstants.EMPTY_STRING;*/
 	String previousState       = ApplicationConstants.EMPTY_STRING;
 	String previousTk1         = ApplicationConstants.EMPTY_STRING;
 	String previousTk2         = ApplicationConstants.EMPTY_STRING;
@@ -122,7 +120,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnTimecardBillingDto.setAmountBilledOnFees(gtnBillingFeeDto.getAmountBilledOn()); // setCalculatedOnFees
 						}
 					}
-					
 					gtnTimecardBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
 					gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
 					gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
@@ -386,9 +383,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								rateType = "?";
 							} 
 							
-							// To avoid Data truncation - change 
-							if (gtnTimecardBillingListDto != null && gtnTimecardBillingListDto.getDescription() != null && gtnTimecardBillingListDto.getDescription().length() > 50) {
-								billingFee.setDescription(gtnTimecardBillingListDto.getDescription().substring(0, 49));
+							
+							if (gtnTimecardBillingListDto != null && gtnTimecardBillingDto.getPreviousDescription() != null) {
+								if (gtnTimecardBillingDto.getPreviousDescription().length() > 50) {
+									// To avoid Data truncation - change 
+									billingFee.setDescription(gtnTimecardBillingDto.getPreviousDescription().substring(0, 49));
+								} else {
+									billingFee.setDescription(gtnTimecardBillingDto.getPreviousDescription());
+								}
 							}
 							
 							billingFee.setAmountBilledOn(gtnTimecardBillingDto.getCalculatedOn());
