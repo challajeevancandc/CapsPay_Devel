@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
+import com.capspay.dto.batch.lookupEmployeeDataDto;
 import com.capspay.dto.combo.BatchComboDto;
 
 public interface TimecardService {
@@ -30,5 +31,7 @@ public interface TimecardService {
 	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception;
 	
 	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, Integer updateUser) throws Exception;
+	
+	List<lookupEmployeeDataDto> getLookupEmployeeSearchList(String ssn, String lastName, String firstName, Integer projectId, int isVenue) throws Exception;
 	
 }

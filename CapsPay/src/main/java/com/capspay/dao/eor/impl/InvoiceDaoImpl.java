@@ -98,7 +98,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroups", invoiceGroups);
 		parameters.put("isOnHold", isOnHold);
-		result = sessionTemplate.selectOne("invoiceSqlMap.updateInvoiceGroupOnHold", parameters);
+		result = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupOnHold", parameters);
 		return result;
 	}
 

@@ -373,5 +373,112 @@
 		        AND is_deleted = 0; 
      
      </update>
+     
+     <select id="getLookupEmployeeSearchList" parameterType = "java.util.Map" resultType="com.capspay.dto.batch.lookupEmployeeDataDto" > 
+
+		SELECT  temp.projectId,
+		        temp.sorter,
+		        temp.lastName,
+		        temp.firstName,
+		        temp.ssn,
+		        temp.contractName,
+		        temp.unionId,
+		        temp.scheduleCode,
+		        temp.clientEmployeeId,
+		        temp.projectEmployeeId,
+		        temp.contractUnionId,
+		        temp.contractUnionScheduleId,
+		        temp.occupationCode,
+		        temp.occupationId
+		FROM    ( SELECT DISTINCT
+		                    projem.project_id AS projectId,
+		                    CASE WHEN projem.project_id = #{projectId} THEN 1
+		                         ELSE 0
+		                    END AS sorter,
+		                    emEm.last_name AS lastName,
+		                    emEm.first_name AS firstName,
+		                    emEm.ssn AS ssn,
+		                    con.contract_name AS contractName,
+		                    unloc.union_id AS unionId,
+		                    sch.schedule_code AS scheduleCode,
+		                    projem.employee_id AS clientEmployeeId,
+		                    projem.project_employee_id AS projectEmployeeId,
+		                    projem.union_contract_id AS contractUnionId,
+		                    projem.schedule_id AS contractUnionScheduleId,
+		                    hso.occ_code AS occupationCode,
+		                    eo.occupation_id AS occupationId,
+		                    projem.updated_on AS updateDatetime
+		          FROM      CapsPay.Em_Project_Employee projem
+		                    INNER JOIN CapsPay.Em_Employee emEm ON projem.employee_id = emEm.employee_id
+		                                                           AND emEm.is_deleted = 0
+		                    INNER JOIN CapsPay.Hg_Union_Contract uncon ON projem.union_contract_id = uncon.union_contract_id
+		                                                              AND uncon.is_deleted = 0
+		                    INNER JOIN CapsPay.Hg_Contract con ON uncon.contract_id = con.contract_id
+		                                                          AND con.is_deleted = 0
+		                    INNER JOIN CapsPay.Ax_Union_Local unloc ON unloc.union_local_id = uncon.union_local_id
+		                                                              AND unloc.is_deleted = 0
+		                    INNER JOIN CapsPay.Em_Occupation eo ON eo.project_employee_id = projem.project_employee_id
+		                                                           AND eo.is_deleted = 0
+		                    INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON eo.schedule_occupation_id = hso.schedule_occupation_id
+		                                                              AND hso.is_deleted = 0
+		                    LEFT OUTER JOIN CapsPay.Hg_Schedule sch ON sch.schedule_id = projem.schedule_id
+		                                                              AND sch.is_deleted = 0
+		          WHERE     projem.is_deleted = 0
+		                    AND emEm.last_name LIKE #{lastName}
+		                    AND emEm.first_name LIKE #{firstName}
+		                    AND emEm.ssn = #{ssn}
+		          ORDER BY  sorter DESC,
+		                    projem.updated_on DESC,
+		                    emEm.last_name,
+		                    emEm.first_name,
+		                    emEm.ssn,
+		                    projem.project_employee_id
+		                    OFFSET 0 ROWS FETCH NEXT 200 ROWS ONLY
+		        ) temp;     
+     
+     </select>
+     
+     <select id="getLookupEmployeeSearchListForVenue" parameterType = "java.util.Map" resultType="com.capspay.dto.batch.lookupEmployeeDataDto" > 
+
+		SELECT  projem.project_id AS projectId,
+		        emem.last_name AS lastName,
+		        emem.first_name AS firstName,
+		        emem.ssn AS ssn,
+		        con.contract_name AS contractName,
+		        unloc.union_id AS unionId,
+		        sch.schedule_code AS scheduleCode,
+		        projem.employee_id AS clientEmployeeId,
+		        projem.project_employee_id AS projectEmployeeId,
+		        projem.union_contract_id AS contractUnionId,
+		        projem.schedule_id AS contractUnionScheduleId,
+		        hso.occ_code AS occupationCode,
+		        eo.occupation_id AS occupationId
+		FROM    Capspay.Em_Project_Employee projem
+		        INNER JOIN Capspay.Em_Employee emem ON projem.employee_id = emem.employee_id
+		                                               AND emem.is_deleted = 0
+		        INNER JOIN Capspay.Hg_Union_Contract uncon ON projem.union_contract_id = uncon.union_contract_id
+		                                                      AND uncon.is_deleted = 0
+		        INNER JOIN Capspay.Hg_Contract con ON uncon.contract_id = con.contract_id
+		                                             AND con.is_deleted = 0
+		        INNER JOIN Capspay.Ax_Union_Local unloc ON unloc.union_local_id = uncon.union_local_id
+		                                                   AND unloc.is_deleted = 0
+		        INNER JOIN Capspay.Em_Occupation eo ON eo.project_employee_id = projem.project_employee_id
+		                                               AND eo.is_deleted = 0
+		        INNER JOIN Capspay.Hg_Schedule_Occupation hso ON eo.schedule_occupation_id = hso.schedule_occupation_id
+		                                                         AND hso.is_deleted = 0
+		        LEFT OUTER JOIN Capspay.Hg_Schedule sch ON sch.schedule_id = projem.schedule_id
+		                                                   AND sch.is_deleted = 0
+		WHERE   projem.is_deleted = 0
+		        AND projem.project_id = #{projectId}
+		        AND emem.last_name LIKE #{lastName}
+		        AND emem.first_name LIKE #{firstName}
+		        AND emem.ssn LIKE #{ssn}
+		ORDER BY emem.last_name,
+		        emem.first_name,
+		        emem.ssn,
+		        projem.project_employee_id
+		        OFFSET 0 ROWS FETCH NEXT 400 ROWS ONLY;
+		        
+     </select>
     
     </mapper>

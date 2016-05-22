@@ -34,7 +34,7 @@ public class TimecardGrossDto implements Serializable {
 	private Integer tcFringePayoutId;
 	
 	// HNW = Holiday Not worked
-	private Integer tcTimecardDayHnwPayoutId;
+	private Integer timecardDayHnwPayoutId;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -282,12 +282,12 @@ public class TimecardGrossDto implements Serializable {
 		this.tcFringePayoutId = tcFringePayoutId;
 	}
 
-	public Integer getTcTimecardDayHnwPayoutId() {
-		return tcTimecardDayHnwPayoutId;
+	public Integer getTimecardDayHnwPayoutId() {
+		return timecardDayHnwPayoutId;
 	}
 
-	public void setTcTimecardDayHnwPayoutId(Integer tcTimecardDayHnwPayoutId) {
-		this.tcTimecardDayHnwPayoutId = tcTimecardDayHnwPayoutId;
+	public void setTimecardDayHnwPayoutId(Integer timecardDayHnwPayoutId) {
+		this.timecardDayHnwPayoutId = timecardDayHnwPayoutId;
 	}
 
 	public Integer getDeleted() {

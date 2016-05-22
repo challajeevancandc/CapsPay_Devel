@@ -91,6 +91,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		BankCheckNumberDto checkNumberDto = null;
 		BigDecimal totalNetAmount = new BigDecimal("0.00");
 		totalNetAmount.setScale(2, RoundingMode.HALF_UP);
+		
 		for (PrintJobDto job : jobs) {
 			if (job.getPrintType().equals(PrintType.CHECK)) {
 				long invoiceGroupId = job.getInvoiceGroupId();

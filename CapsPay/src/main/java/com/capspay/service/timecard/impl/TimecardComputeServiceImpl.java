@@ -200,7 +200,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setPensionHours(ZERO);
 			timecardGross.setContractUnionScheduleOccupationId(timecardDay.getContractUnionScheduleOccupationId());
 			timecardGross.setTcFringePayoutId(null);
-			timecardGross.setTcTimecardDayHnwPayoutId(null);
+			timecardGross.setTimecardDayHnwPayoutId(null);
 			timecardGross.setDeleted(0);
 			timecardGross.setUpdateCount(0);
 			timecardGross.setHourlyScaleRate(ZERO);

@@ -183,7 +183,6 @@ public class FringeDaoImpl implements FringeDao {
 	}
 	
 	public TimecardHeaderDto fetchTimecardHeaderDataById(long timecardHeaderId) {
-		
 		return sessionTemplate.selectOne("fringeSqlMap.fetchTimecardHeaderDataById", timecardHeaderId);
 	}
 	
@@ -193,10 +192,9 @@ public class FringeDaoImpl implements FringeDao {
 		result = sessionTemplate.selectOne("fringeSqlMap.getBatchOneDayPayAssignmentList", oneDayPayAssignmentDto);
 		
 		if (result == null) {
-			
 			result = sessionTemplate.selectOne("fringeSqlMap.getOneDayPayAssignmentList", oneDayPayAssignmentDto);
 		}
-		if(result != null){
+		if (result != null) {
 			oneDayPayAssignmentDto.setTk1Value(result.getTk1Value());
 			oneDayPayAssignmentDto.setTk2Value(result.getTk2Value());
 			oneDayPayAssignmentDto.setTk3Value(result.getTk3Value());
@@ -208,7 +206,6 @@ public class FringeDaoImpl implements FringeDao {
 			oneDayPayAssignmentDto.setTk9Value(result.getTk9Value());
 			oneDayPayAssignmentDto.setTk10Value(result.getTk10Value());
 		}
-		
 		return oneDayPayAssignmentDto;
 	}
 	

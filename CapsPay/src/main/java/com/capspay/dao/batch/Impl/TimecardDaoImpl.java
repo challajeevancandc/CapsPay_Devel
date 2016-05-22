@@ -18,6 +18,7 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
+import com.capspay.dto.batch.lookupEmployeeDataDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.model.timecard.TimecardHeader;
@@ -230,5 +231,23 @@ public class TimecardDaoImpl implements TimecardDao {
 		sessionTemplate.update("timecardSqlMap.changeLocationForTimecardHeader", params);
 		sessionTemplate.update("timecardSqlMap.changeLocationForTimecardDay", params);
 		sessionTemplate.update("timecardSqlMap.changeLocationForTimecardGross", params);
+	}
+
+	@Override
+	public List<lookupEmployeeDataDto> getLookupEmployeeSearchList(final String ssn, final String lastName, final String firstName, final Integer projectId, final int isVenue) {
+		logger.info("TimecardDaoImpl -> getLookupEmployeeSearchList");
+		List<lookupEmployeeDataDto> employeeSearchList = new ArrayList<lookupEmployeeDataDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ssn", ssn);
+		params.put("lastName", lastName);
+		params.put("firstName", firstName);
+		params.put("projectId", projectId);
+		
+		if (isVenue == 1) {
+			employeeSearchList = sessionTemplate.selectList("timecardSqlMap.getLookupEmployeeSearchListForVenue", params);
+		} else {
+			employeeSearchList = sessionTemplate.selectList("timecardSqlMap.getLookupEmployeeSearchList", params);
+		}
+		return employeeSearchList;
 	}
 }
