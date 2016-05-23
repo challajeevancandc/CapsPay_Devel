@@ -21,13 +21,13 @@ AS
 
       WITH Tcd_union_id(timecard_header_id, union_local_id)
            AS (SELECT DISTINCT
-                      tcg.timecard_header_id,
-                      tcg.union_local_id
+                      itch.timecard_header_id,
+                      ISNULL(tcg.union_local_id,itch.union_local_id) AS union_local_id
                FROM   Capspay.Tc_Timecard_Header itch
-               JOIN   Capspay.Tc_Timecard_Gross tcg ON itch.timecard_header_id = tcg.timecard_header_id
-                                                       AND itch.batch_id = @P_Batch_Id
-                                                       AND itch.is_deleted = 0
-               WHERE  tcg.is_deleted = 0),
+               LEFT JOIN   Capspay.Tc_Timecard_Gross tcg ON itch.timecard_header_id = tcg.timecard_header_id
+                                                       AND tcg.is_deleted = 0
+               WHERE  itch.is_deleted = 0
+			AND itch.batch_id = @P_Batch_Id),
            Tc_unions(timecard_header_id, unions)
            AS (SELECT DISTINCT
                       tcdu.timecard_header_id,
