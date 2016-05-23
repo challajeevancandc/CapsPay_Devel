@@ -136,7 +136,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		TimecardDto timecardDto = new TimecardDto();
 		try {
 			// Approve Batch
-			if (action.equalsIgnoreCase("Approve")) {
+			if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
 				if (isErrored == 1) {
 					timecardDto.setErrorMessage("Cannot approve batch - there are cards with errors ");
 					timecardDto.setUpdateCount(-1);
