@@ -572,6 +572,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardHeader.setBatchId(batchId);
 		timecardHeader.setProjectEmployeeId(projectEmployeeId);
 		timecardHeader.setOccupationId(occupationId);
+		timecardHeader.setTimecardTypeId(3); // CREW
 //		timecardHeader.setTimecardHeaderId(timecardHeaderId);
 		timecardHeader.setCheckMemo(checkMemo);
 		timecardHeader.setUpdateUser(updateUser);

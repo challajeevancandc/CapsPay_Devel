@@ -1154,6 +1154,54 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 	},
 	
+	loadAllDependentComboStore : function(selectedRecord, window){
+		var me = this;
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+		if(selectedRecord.get('contractId')) {
+		unionLocalStore.getProxy().setExtraParams({'contractId' : selectedRecord.get('contractId')});
+		unionLocalStore.load(function(records,operation,success){
+			if(success){
+				if (window != undefined) {
+					window.destroy();
+				}
+				if(selectedRecord.get('contractUnionId')){
+					var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+					contractUnionScheduleStore.getProxy().setExtraParams({'contractUnionId' : selectedRecord.get('contractUnionId')});
+					contractUnionScheduleStore.load(function(records,operation,success){
+						if(success){
+							if(selectedRecord.get('contractUnionScheduleId')){
+								var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+								contractUnionScheduleOccStore.getProxy().setExtraParams({'contractUnionScheduleId' : selectedRecord.get('contractUnionScheduleId')});
+								contractUnionScheduleOccStore.load( function(records,operation,success){
+									if(success){
+										// load form data
+										me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
+										me.setOTFields();
+										Ext.MessageBox.hide();
+									}
+								});
+							
+							} else {
+								// load form data
+								me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
+								Ext.MessageBox.hide();
+							}
+						}
+					});
+				} else {
+					// load form data
+					me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
+					Ext.MessageBox.hide();
+				}
+			}  
+		});
+		} else {
+			// load form data
+			me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
+			Ext.MessageBox.hide();
+		}
+	},
+	
 	onEnterKeyPressed : function(field, e) {
 		var me = this;
 		if (e.getKey() == e.ENTER) {

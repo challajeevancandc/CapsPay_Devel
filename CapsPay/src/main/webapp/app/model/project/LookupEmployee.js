@@ -8,10 +8,6 @@ Ext.define('CapsPay.model.project.LookupEmployee', {
 				type : 'int'
 			},
 			{
-				name : 'clientId',
-				type : 'int'
-			},
-			{
 				name : 'projectId',
 				type : 'int'
 			},
@@ -32,29 +28,9 @@ Ext.define('CapsPay.model.project.LookupEmployee', {
 				type : 'int'
 			},
 			{
-				name : 'deleted',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
-			},
-			{
-				name : 'updateCount',
-				type : 'int'
-			},
-			{
-				name : 'updateUser',
-				type : 'int'
-			},
-			{
-				name : 'userId',
-				type : 'string'
-			},
-			{
-				name : 'updateDatetime',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
-				}
-			},
-			
+			},			
 			{
 				name : 'unionId',
 				type : 'string'
@@ -66,6 +42,30 @@ Ext.define('CapsPay.model.project.LookupEmployee', {
 			{
 				name : 'occupationCode',
 				type : 'string'
+			},			
+			{
+				name : 'contractName',
+				type : 'string'
+			},
+			{
+				name : 'ssn',
+				type : 'string'
+			},
+			{
+				name : 'firstName',
+				type : 'string'
+			},			
+			{
+				name : 'lastName',
+				type : 'string'
+			},
+			{
+				name : 'sorter',
+				type : 'int'
+			},
+			{
+				name : 'isDifferentProject',
+				type : 'int'
 			}
 	]
 });

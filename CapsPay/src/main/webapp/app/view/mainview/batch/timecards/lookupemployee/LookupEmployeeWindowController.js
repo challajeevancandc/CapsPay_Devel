@@ -81,21 +81,40 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 			});
 			lookupEmployeeSearchStore.load(function(records,operation,success){
 				if(success){
-					if(lookupEmployeeSearchStore.getCount() == 1){
+					if (lookupEmployeeSearchStore.getCount() == 1) {
 						var selectedRecord = lookupEmployeeSearchStore.getAt(0);
-						var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-						var paramsObject = {
-								batchId : batchId,
-								updateUser : Helper.getLoginUserId(),
-								projectEmployeeId : selectedRecord.get('projectEmployeeId'),
-								occupationId : selectedRecord.get('occupationId'),
-								timecardHeaderId : null,
-								checkMemo : ''
-						};
-						
-						// close the window
+						if (selectedRecord.get('isDifferentProject') == 0) {
+							var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+							var paramsObject = {
+									batchId : batchId,
+									updateUser : Helper.getLoginUserId(),
+									projectEmployeeId : selectedRecord.get('projectEmployeeId'),
+									occupationId : selectedRecord.get('occupationId'),
+									timecardHeaderId : null,
+									checkMemo : ''
+							};
+							
+							// close the window
+							me.getView().destroy();
+							me.saveTCLookupEmployeeAjaxRequest(paramsObject);
+						} else {
+							var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+							var projectEmployeeTab = Ext.ComponentQuery.query('project-projectemployee',tabPanel)[0];
+							if (projectEmployeeTab != undefined) {
+								tabPanel.remove(projectEmployeeTab);
+							}
+							
+							Helper.showScreen("Project Employees ","Project Employees ", "table-icon",'project-projectemployee', me);
+							var projectEmployeeView = Ext.ComponentQuery.query('project-projectemployee')[0];
+							if (projectEmployeeView != undefined) {
+								var projectEmployeeViewController = projectEmployeeView.getController();
+								projectEmployeeViewController.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
+								projectEmployeeViewController.loadAllDependentComboStore(selectedRecord, me.getView());
+							}
+						}
+					} else if(lookupEmployeeSearchStore.getCount() == 0){
 						me.getView().destroy();
-						me.saveTCLookupEmployeeAjaxRequest(paramsObject);
+						Helper.showMessage('','No matches found - please try again.',null,Ext.MessageBox.ALERT);
 					}
 				}
 			});
