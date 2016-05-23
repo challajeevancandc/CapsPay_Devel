@@ -3021,7 +3021,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 									//me.loadHeaderDetail(crewTimecardData);
 									// this line is used to set the union id if union id is not there in unionlocalcombo
 									var unionExists = unionLocalStore.findRecord('unionId', crewTimecardData.unionId);
-									if(unionLocalStore.getCount() == 1 && unionExists == null) {
+									if(unionLocalStore.getCount() == 1 && unionExists != null) {
 										var selectedRecord = unionLocalStore.getAt(0);
 										crewTimecardData.unionId = selectedRecord.get('unionId');
 									} 
