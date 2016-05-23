@@ -332,22 +332,25 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	onRegenerateReportBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-		var paramsObject = {
- 		   		invoiceGroupId : selectedRecord.invoiceGroupId,
- 		   		invoiceGroupStatus : selectedRecord.invoiceGroupStatus,
- 		   		projectId : selectedRecord.projectId,
- 		   	    isCheckReissue : selectedRecord.isCheckReissue,
- 		   		userId : Helper.getLoginUserId()
-        };
-		var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
-		var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex); 
-		me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
-		me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
-		var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-		Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has beed submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
-		me.enableDisablebuttons(null);
-		me.sendAjaxRequest('submitReportController/generateReports', paramsObject, preInvoiceStore);
-		
+		if (selectedRecord.invoiceGroupStatus == "Running") {
+			Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
+		} else {
+			var paramsObject = {
+	 		   		invoiceGroupId : selectedRecord.invoiceGroupId,
+	 		   		invoiceGroupStatus : selectedRecord.invoiceGroupStatus,
+	 		   		projectId : selectedRecord.projectId,
+	 		   	    isCheckReissue : selectedRecord.isCheckReissue,
+	 		   		userId : Helper.getLoginUserId()
+	        };
+			var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
+			var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex); 
+			me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
+			me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
+			var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+			Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has beed submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
+			me.enableDisablebuttons(null);
+			me.sendAjaxRequestForRegenerateReport('submitReportController/generateReports', paramsObject, preInvoiceStore);
+		}
 		/*if (selectedRecord.length > 0) {
 			if (selectedRecord.invoiceGroupStatus == "Running") {
 				Helper.showMessage('ERROR', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ERROR);
@@ -357,6 +360,42 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			}
 		}*/
 	},
+	
+	sendAjaxRequestForRegenerateReport : function(serviceUrl, paramsObject, preInvoiceStore) {
+		var me = this;
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 360000, //120 seconds
+			method : 'POST',
+			jsonData : paramsObject,
+			//jsonData : formValues,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+					if (result) {
+						me.onRefreshBtnClick();
+						/*var status = result.invoiceGroupStatus;
+						preInvoiceStore.set("invoiceGroupStatus", status);
+						preInvoiceStore.commit();*/
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	onBatchEntryAuditReportBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
