@@ -22,6 +22,8 @@ AS
                  total_expenses = @Expense_Gross,
                  total_otherpay = @Otherpay_Gross
           WHERE  timecard_header_id = @P_Timecard_Header_Id
+		  
+		EXEC CapsPay.usp_htg_update_expense_line_pay_type_flags @P_Timecard_Header_Id		  
       END Try
 
       BEGIN Catch
