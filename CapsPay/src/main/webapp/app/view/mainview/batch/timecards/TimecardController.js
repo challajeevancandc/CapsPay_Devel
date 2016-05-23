@@ -1475,6 +1475,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						if (btn === 'yes') {
 							me.deleteTimecard();
 							me.setButtonsDisabled();
+							me.onClearBtnClick();
 						} else {
 							return;
 						}
@@ -1482,34 +1483,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				});
 			}
 		}
-		
-		
-		/*var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
-		var numOfTimecards = me.lookupReference('timecardGrid').getSelection().length;
-		var msg = "Are you sure you want to delete";
-		
-		if (numOfTimecards > 1) {
-			msg = msg + " these "+numOfTimecards+" timecards from the batch?";
-		} else {
-			msg = msg + " this timecard from the batch?";
-		}
-		
-		if (batchStatus == 'Open') {
-			Helper.showConfirmation(msg, 'Confirm', me.deleteTimecard);
-			Ext.Msg.show({
-				title :'Confirm',
-				msg : msg,
-				buttons : Ext.Msg.YESNO,
-				icon : Ext.Msg.QUESTION,
-				fn :  function(btn) {
-					if (btn === 'yes') {
-						me.deleteTimecard();
-					} else {
-						return;
-					}
-				}
-			});
-		}*/
 	},
 	
 	deleteTimecard : function(btn) {
