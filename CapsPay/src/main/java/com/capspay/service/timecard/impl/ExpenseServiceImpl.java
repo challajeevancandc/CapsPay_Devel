@@ -2,10 +2,13 @@ package com.capspay.service.timecard.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,18 +65,53 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 				checkConcurrencyControl(expense.getUpdateCount(), expenseDto.getUpdateCount());
 			}
 			//Save/Update/Delete
-			expenseDto = this.expenseDao.saveOrUpdateExpense(expenseDto);
-			/*//Save/Update/Delete
-			BeanUtils.copyProperties(expenseDto, expense);
-			if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
-				expense.setTimecardExpenseId(null);
-				expense.setUpdateCount(0);
-			} else {
-				expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
+			
+			
+			// TODO: verify this functionality
+			/*ExpenseAsignmentDto expenseAsignmentDto = new ExpenseAsignmentDto();
+			expenseAsignmentDto.setExpenseCode(expenseDto.getExpenseCode());
+			expenseAsignmentDto.setWorkZone(ApplicationConstants.EMPTY_STRING);
+			expenseAsignmentDto.setProd("On");
+			expenseAsignmentDto.setBudget("");
+			expenseAsignmentDto.setTimecardHeaderId(expenseDto.getTimecardHeaderId());
+			//first, get the expense definition and tracking key mapping
+			if(expenseDto.getTk1Allow() == 0) {
+				expenseAsignmentDto = getExpenseAssignmentInfo(expenseAsignmentDto);
+				if(expenseAsignmentDto != null) {
+					expenseDto.setTk1Value(expenseAsignmentDto.getTk1Value());
+					expenseDto.setTk2Value(expenseAsignmentDto.getTk2Value());
+					expenseDto.setTk3Value(expenseAsignmentDto.getTk3Value());
+					expenseDto.setTk4Value(expenseAsignmentDto.getTk4Value());
+					expenseDto.setTk5Value(expenseAsignmentDto.getTk5Value());
+					expenseDto.setTk6Value(expenseAsignmentDto.getTk6Value());
+					expenseDto.setTk7Value(expenseAsignmentDto.getTk7Value());
+					expenseDto.setTk8Value(expenseAsignmentDto.getTk8Value());
+					expenseDto.setTk9Value(expenseAsignmentDto.getTk9Value());
+					expenseDto.setTk10Value(expenseAsignmentDto.getTk10Value());
+				}
+			}*/
+			
+			// Check for duplicate expense 
+			expenseDto = expenseDao.checkForDuplicateTimecardExpense(expenseDto);
+			
+			if (StringUtils.isNotBlank(expenseDto.getMessage())) {
+				//Save/Update/Delete
+				BeanUtils.copyProperties(expenseDto, expense);
+				
+				if(expenseDto.getProjectLocationId() != null)  {
+					expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
+				}
+				
+				if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
+					expense.setTimecardExpenseId(null);
+					expense.setUpdateCount(0);
+				} else {
+					expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
+				}
+				
+				expense.setUpdateDatetime(new Date());
+				expense = this.expenseDao.saveOrUpdateExpense(expense);
 			}
-			expense.setUpdateDatetime(new Date());
-			expense = this.expenseDao.saveOrUpdateExpense(expense);
-			BeanUtils.copyProperties(expense, expenseDto);*/
 			return expenseDto;
 		} catch (Exception e) {
 			e.printStackTrace();

@@ -222,78 +222,77 @@
 		OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
 	</select>
 	<select id="getExpenseDefAndAssignmentList" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.ExpenseAsignmentDto" >
-	SELECT 	
-	aex.expense_Definition_id AS expenseDefinitionId,
-	aex.am_pay_code AS amPayCode, 
-	coalesce(scale.scale_rate, aex.scale_rate) AS scaleRate,
-	COALESCE(aexa.expense_assignment_id,0) AS expenseAssignmentId,
-	COALESCE(aexa.client_id,0) AS clientId,
-	COALESCE(aexa.tk1_val,'') AS tk1Value,
-	COALESCE(aexa.tk2_val,'') AS tk2Value,
-	COALESCE(aexa.tk3_val,'') AS tk3Value,
-	COALESCE(aexa.tk4_val,'') AS tk4Value,
-	COALESCE(aexa.tk5_val,'') AS tk5Value,
-	COALESCE(aexa.tk6_val,'') AS tk6Value,
-	COALESCE(aexa.tk7_val,'') AS tk7Value,
-	COALESCE(aexa.tk8_val,'') AS tk8Value,
-	COALESCE(aexa.tk9_val,'') AS tk9Value,
-	COALESCE(aexa.tk10_val,'') AS tk10Value
-
-	FROM 
-        CapsPay.as_expense_definition aex
-	LEFT OUTER JOIN CapsPay.as_expense_scale_rate scale
-          ON scale.Expense_Definition_Id = aex.Expense_Definition_Id
-          AND scale.Is_Deleted = 0
-          AND scale.Contract_Id = #{contractId}
-	LEFT OUTER JOIN CapsPay.as_expense_assignment aexa
-          ON aexa.Expense_Definition_Id = aex.Expense_Definition_Id
-          AND aexa.Is_Deleted = 0
-          AND aexa.Contract_Id = #{contractId}
-          AND aexa.client_id = #{clientId} 
-          AND (aexa.union_contract_id = #{contractUnionId} 
-                OR aexa.union_contract_id IS NULL)
-          AND (aexa.schedule_id = #{scheduleId}
-                OR aexa.schedule_id IS NULL)
-          AND (aexa.schedule_Occupation_id = #{scheduleOccupationId}
-                OR aexa.schedule_Occupation_id IS NULL)
-          AND (aexa.contract_type = #{contractType}
-                OR aexa.contract_type = '') 
-          AND (aexa.budget = #{budget}
-                OR aexa.budget = '') 
-          AND (aexa.hire_location_id = #{hireLocationId}
-                OR aexa.hire_location_id IS NULL)
-          AND (aexa.work_zone = #{workZone}
-                OR aexa.work_zone = '') 
-          AND (aexa.prod = #{prod}
-                OR aexa.prod = '') 
-          AND aexa.effective_date =  
-		  <![CDATA[
-			(SELECT MAX(aexa2.effective_date)
-			FROM Capspay.as_expense_assignment aexa2
-			WHERE aexa.expense_assignment_id = aexa2.expense_assignment_id
-			AND aexa2.is_Deleted = 0
-			AND aexa2.effective_date <= GETDATE()
-			) 
-			]]>     
-	WHERE          
-	  aex.Expense_Code = #{expenseCode} 
-	  AND aex.is_Deleted = 0
-    ORDER BY COALESCE(aexa.schedule_Occupation_id, -1) DESC
-        ,COALESCE(aexa.schedule_id, -1) DESC
-        ,COALESCE(aexa.union_contract_id, -1) DESC
-        ,aexa.contract_type DESC  
-        ,aexa.budget DESC  
-        ,COALESCE(aexa.hire_location_id, -1) DESC
-        ,aexa.work_zone DESC  
-        ,aexa.prod DESC  
-        ,aex.expense_code
-    OFFSET 0 ROWS 
-	FETCH NEXT 1 ROWS ONLY       
-	;
+		SELECT 	
+			aex.expense_Definition_id AS expenseDefinitionId,
+			aex.am_pay_code AS amPayCode, 
+			coalesce(scale.scale_rate, aex.scale_rate) AS scaleRate,
+			COALESCE(aexa.expense_assignment_id,0) AS expenseAssignmentId,
+			COALESCE(aexa.client_id,0) AS clientId,
+			COALESCE(aexa.tk1_val,'') AS tk1Value,
+			COALESCE(aexa.tk2_val,'') AS tk2Value,
+			COALESCE(aexa.tk3_val,'') AS tk3Value,
+			COALESCE(aexa.tk4_val,'') AS tk4Value,
+			COALESCE(aexa.tk5_val,'') AS tk5Value,
+			COALESCE(aexa.tk6_val,'') AS tk6Value,
+			COALESCE(aexa.tk7_val,'') AS tk7Value,
+			COALESCE(aexa.tk8_val,'') AS tk8Value,
+			COALESCE(aexa.tk9_val,'') AS tk9Value,
+			COALESCE(aexa.tk10_val,'') AS tk10Value
+		FROM 
+	        CapsPay.as_expense_definition aex
+		LEFT OUTER JOIN CapsPay.as_expense_scale_rate scale
+	          ON scale.Expense_Definition_Id = aex.Expense_Definition_Id
+	          AND scale.Is_Deleted = 0
+	          AND scale.Contract_Id = #{contractId}
+		LEFT OUTER JOIN CapsPay.as_expense_assignment aexa
+	          ON aexa.Expense_Definition_Id = aex.Expense_Definition_Id
+	          AND aexa.Is_Deleted = 0
+	          AND aexa.Contract_Id = #{contractId}
+	          AND aexa.client_id = #{clientId} 
+	          AND (aexa.union_contract_id = #{contractUnionId} 
+	                OR aexa.union_contract_id IS NULL)
+	          AND (aexa.schedule_id = #{scheduleId}
+	                OR aexa.schedule_id IS NULL)
+	          AND (aexa.schedule_Occupation_id = #{scheduleOccupationId}
+	                OR aexa.schedule_Occupation_id IS NULL)
+	          AND (aexa.contract_type = #{contractType}
+	                OR aexa.contract_type = '') 
+	          AND (aexa.budget = #{budget}
+	                OR aexa.budget = '') 
+	          AND (aexa.hire_location_id = #{hireLocationId}
+	                OR aexa.hire_location_id IS NULL)
+	          AND (aexa.work_zone = #{workZone}
+	                OR aexa.work_zone = '') 
+	          AND (aexa.prod = #{prod}
+	                OR aexa.prod = '') 
+	          AND aexa.effective_date =  
+			  <![CDATA[
+				(SELECT MAX(aexa2.effective_date)
+				FROM Capspay.as_expense_assignment aexa2
+				WHERE aexa.expense_assignment_id = aexa2.expense_assignment_id
+				AND aexa2.is_Deleted = 0
+				AND aexa2.effective_date <= GETDATE()
+				) 
+				]]>     
+		WHERE          
+		  aex.Expense_Code = #{expenseCode} 
+		  AND aex.is_Deleted = 0
+	    ORDER BY COALESCE(aexa.schedule_Occupation_id, -1) DESC
+	        ,COALESCE(aexa.schedule_id, -1) DESC
+	        ,COALESCE(aexa.union_contract_id, -1) DESC
+	        ,aexa.contract_type DESC  
+	        ,aexa.budget DESC  
+	        ,COALESCE(aexa.hire_location_id, -1) DESC
+	        ,aexa.work_zone DESC  
+	        ,aexa.prod DESC  
+	        ,aex.expense_code
+	    OFFSET 0 ROWS 
+		FETCH NEXT 1 ROWS ONLY       
+		;
 	</select>
 	
-	<select id="htgUpdateGrossLinePayType" parameterType="java.util.Map">
-	EXEC CapsPay.usp_htg_update_gross_line_pay_type_flags  #{timecardHeaderId}, #{batchId}; 
+	<select id="htgUpdateExpenseLinePayTypeByTiemcard" parameterType="java.lang.Long">
+		EXEC CapsPay.usp_htg_update_expense_line_pay_type_flags  #{timecardHeaderId}
     </select>
 	
 </mapper>
