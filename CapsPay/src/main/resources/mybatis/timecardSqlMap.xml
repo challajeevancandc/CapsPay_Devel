@@ -430,7 +430,7 @@
 		          WHERE     projem.is_deleted = 0
 		                    AND emEm.last_name LIKE #{lastName}
 		                    AND emEm.first_name LIKE #{firstName}
-		                    AND emEm.ssn = #{ssn}
+		                    AND (#{ssn} = '' OR emEm.ssn = #{ssn})
 		          ORDER BY  sorter DESC,
 		                    projem.updated_on DESC,
 		                    emEm.last_name,
@@ -478,7 +478,7 @@
 		        AND projem.project_id = #{projectId}
 		        AND emem.last_name LIKE #{lastName}
 		        AND emem.first_name LIKE #{firstName}
-		        AND emem.ssn LIKE #{ssn}
+		        AND (#{ssn} = '' OR emEm.ssn = #{ssn})
 		ORDER BY emem.last_name,
 		        emem.first_name,
 		        emem.ssn,
