@@ -13,21 +13,22 @@
 		        t1.updated_on AS updateDatetime,
 		        t5.user_id AS userId
 		FROM    capspay.cl_client_coordinators t1
-		        LEFT JOIN capspay.sys_security_user t2 ON t1.coordinator_user_id = t2.security_user_id
+		        INNER JOIN capspay.sys_security_user t2 ON t1.coordinator_user_id = t2.security_user_id
 		                                                  AND t2.is_deleted = 0
 		        LEFT JOIN CapsPay.sys_security_user t5 ON t1.updated_by = t5.security_user_id
 		        INNER JOIN capspay.cl_client t3 ON t1.client_id = t3.client_id
 		                                           AND t3.is_deleted = 0
 		                                           AND t1.is_deleted = 0
 		WHERE   t3.client_id = #{clientId};
-    </select>
+   </select>
+   
    <select id="checkDuplicateCoOrdinator" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT  COUNT(cc.coordinator_id)
 		FROM    capspay.cl_client_coordinators cc
 		WHERE   cc.coordinator_user_id = #{securityUserId} 
 		        AND cc.client_id = #{clientId} 
 		        AND cc.is_deleted = 0; 
-     </select>
+   </select>
     
 </mapper>
 
