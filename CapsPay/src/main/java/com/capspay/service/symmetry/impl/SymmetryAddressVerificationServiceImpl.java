@@ -1,5 +1,6 @@
 package com.capspay.service.symmetry.impl;
 
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -41,12 +42,42 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 
 			if (addressVerificationData.getOriginalLatitude() == null) {
 
-				addressVerificationData.setNormalizedAddress(serviceLocationCodeV2.getAddressNormalized());
+				if (StringUtils.isNotBlank(serviceLocationCodeV2.getAddressNormalized())) {
+					addressVerificationData.setNormalizedAddress(serviceLocationCodeV2.getAddressNormalized().toUpperCase());
+				} else {
+					addressVerificationData.setNormalizedAddress(serviceLocationCodeV2.getAddressNormalized());
+				}
 				//splitAddress(addressVerificationData, getInt(serviceLocationCodeV2.getAddressPrecision()));
-				addressVerificationData.setNormalizedAddress1(serviceLocationCodeV2.getAddressNormalized());
-				addressVerificationData.setNormalizedCity(serviceLocationCodeV2.getCityName());
-				addressVerificationData.setNormalizedState(serviceLocationCodeV2.getStateAbbreviation());
-				addressVerificationData.setNormalizedZip(serviceLocationCodeV2.getZipCode());
+				if (StringUtils.isNotBlank(serviceLocationCodeV2.getAddressNormalized())) {
+					
+				} else {
+					
+				}
+				
+				if (StringUtils.isNotBlank(serviceLocationCodeV2.getAddressNormalized())) {
+					addressVerificationData.setNormalizedAddress1(serviceLocationCodeV2.getAddressNormalized().toUpperCase());			
+				} else {
+					addressVerificationData.setNormalizedAddress1(serviceLocationCodeV2.getAddressNormalized());
+				}
+				
+				
+				if (StringUtils.isNotBlank(serviceLocationCodeV2.getCityName())) {
+					addressVerificationData.setNormalizedCity(serviceLocationCodeV2.getCityName().toUpperCase());
+				} else {
+					addressVerificationData.setNormalizedCity(serviceLocationCodeV2.getCityName());
+				}
+				
+				if (StringUtils.isNotBlank(serviceLocationCodeV2.getStateAbbreviation())) {
+					addressVerificationData.setNormalizedState(serviceLocationCodeV2.getStateAbbreviation().toUpperCase());
+				} else {
+					addressVerificationData.setNormalizedState(serviceLocationCodeV2.getStateAbbreviation());
+				}
+				
+				if (StringUtils.isNotBlank(serviceLocationCodeV2.getZipCode())) {
+					addressVerificationData.setNormalizedZip(serviceLocationCodeV2.getZipCode().toUpperCase());
+				} else {
+					addressVerificationData.setNormalizedZip(serviceLocationCodeV2.getZipCode());
+				}
 				
 				addressVerificationData.setNormalizedLatitude(serviceLocationCodeV2.getLatitude());
 				addressVerificationData.setNormalizedLongitude(serviceLocationCodeV2.getLongitude());
