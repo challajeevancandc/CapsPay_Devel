@@ -36,9 +36,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
     },
     
     saveTCLookupEmployeeAjaxRequest : function(paramsObject) {
+    	var me = this;
     	Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
-			url : 'timecardController/saveOrUpdateProjectEmployeeDetails',
+			url : 'timecardController/saveOrUpdateLookupEmployeeDetails',
 			timeout: 360000,
 			method : 'POST',
 			params : paramsObject,

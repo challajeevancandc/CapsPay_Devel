@@ -511,7 +511,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			if (sagType.getIsSourceSag() != sagType.getIsTargetSag()) {
 				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";
 				String batch = (sagType.getIsTargetSag() == 1) ? "SAG" : "CREW";
-				message = "You cannot move "+cards+" cards to a "+batch+" batch.";
+				message = "You cannot move " + cards + " cards to a " + batch + " batch.";
 			} else {
 				timecardDao.moveTimecardsToOtherBatch(timecardHeaderIds, targetBatchId, updateUser);
 			}
@@ -538,12 +538,32 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public List<lookupEmployeeDataDto> getLookupEmployeeSearchList(final String ssn, String lastName, String firstName, final Integer projectId, int isVenue) throws Exception {
 		logger.info("TimecardServiceImpl -> getLookupEmployeeSearchList");
 		try {
-			firstName = (firstName == null || firstName.length() < 1) ? ApplicationConstants.PERCENT : firstName;
-			lastName = (lastName == null || lastName.length() < 1) ? ApplicationConstants.PERCENT : lastName;
+			firstName = firstName + ApplicationConstants.PERCENT;
+			lastName = lastName + ApplicationConstants.PERCENT;
 			return timecardDao.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+
+	@Override
+	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
+		logger.info("TimecardServiceImpl -> saveOrUpdateLookupEmployeeDetails");
+
+		TimecardHeader timecardHeader = new TimecardHeader();
+		timecardHeader.setBatchId(batchId);
+		timecardHeader.setProjectEmployeeId(projectEmployeeId);
+		timecardHeader.setOccupationId(occupationId);
+//		timecardHeader.setTimecardHeaderId(timecardHeaderId);
+		timecardHeader.setCheckMemo(checkMemo);
+		timecardHeader.setUpdateUser(updateUser);
+		timecardHeader.setUpdateDatetime(new Date());
+		timecardHeader.setIsFlagged(0); 
+		timecardHeader.setDeleted(0);
+		timecardHeader.setUpdateCount(0);
+		timecardHeader.setCreatedBy(updateUser);
+		
+		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
 }
