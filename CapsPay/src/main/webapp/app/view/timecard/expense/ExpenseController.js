@@ -391,9 +391,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						if(record.message != null && record.message != "") {
+						/*if(record.message != null && record.message != "") {
 							Helper.showMessage('Error', record.message, null, Ext.MessageBox.ERROR);
-						} else {
+						} else {*/
 							if(currentGrid.modelName != undefined ) {
 								var modelObj = Ext.create(currentGrid.modelName);
 								// copy all record data to model object
@@ -406,12 +406,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 								if (record.timecardHeaderId != 0) {
 									me.calculateTimecardGross(record);
 								}
+								Helper.showMessage('Warning', record.message, null, Ext.MessageBox.ALERT);
 							}
 							else{
 								//Hide the progress bar upon success of operation
 								Ext.MessageBox.hide();
 							}
-						}
+//						}
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
