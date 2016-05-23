@@ -96,6 +96,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 			if (job.getPrintType().equals(PrintType.CHECK)) {
 				long invoiceGroupId = job.getInvoiceGroupId();
 				InvoiceGroupDto invoiceGroupDto = invoiceDao.getInvoiceGroupById(invoiceGroupId);
+				invoiceGroupDto.setPayDate(job.getPayDate());
 				String status = invoiceGroupDto.getStatus();
 				if (status != null && !status.isEmpty() && (status.equals(InvoiceGroupStatusEnum.Running.name()) || status.equals(InvoiceGroupStatusEnum.Errored.name()))) {
 					String errorMessage = "Invoice Group is " + status + " and Checks can not be printed at this time.";
