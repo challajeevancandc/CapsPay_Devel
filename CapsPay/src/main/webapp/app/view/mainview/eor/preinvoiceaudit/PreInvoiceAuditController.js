@@ -150,23 +150,30 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	
 	onUnConsolidateBtnClick : function(btn) {
 		var me = this;
-		Helper.showConfirmation('Are you sure you want to unconsolidate this row?', 'Confirm', me.consolidateInvoice);
-		Ext.Msg.show({
-			title :'Confirm',
-			msg : 'Are you sure you want to unconsolidate this row?',
-			buttons : Ext.Msg.YESNO,
-			icon : Ext.Msg.QUESTION,
-			fn :  function(btn) {
-				if (btn === 'yes') {
-					// progress code
-					// consolidate invoice
-					me.unConsolidateInvoiceGroup(me);
-				} else {
-					return;
+		var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING") {
+			Helper.showMessage('', "Invoice Group status is Running and unable to unconsolidate.", btn, Ext.Msg.ALERT);
+			return;
+		} else {
+//			Helper.showConfirmation('Are you sure you want to unconsolidate this row?', 'Confirm', me.consolidateInvoice);
+			Ext.Msg.show({
+				title :'Confirm',
+				msg : 'Are you sure you want to unconsolidate this row?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn :  function(btn) {
+					if (btn === 'yes') {
+						// progress code
+						// consolidate invoice
+						me.unConsolidateInvoiceGroup(me);
+					} else {
+						return;
+					}
 				}
-			}
 
-		});
+			});
+		}
+		
 	},
 	unConsolidateInvoiceGroup : function(me) {
 		var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
