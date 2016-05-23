@@ -891,6 +891,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 	},
 	
+	onLookupEmployeeEnterClick : function(button, e, options) {
+    	if(e.getKey() == e.ENTER) { 
+    		this.onLookupEmployeeBtnClick(button, e, options);
+    	}
+    },
+    
 	onLookupEmployeeBtnClick : function(btn) {
 		var me = this;
 		var firstName = me.lookupReference('firstName');
@@ -928,6 +934,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							var paramsObject = {
 									batchId : batchId,
 									updateUser : Helper.getLoginUserId(),
+									contractId : selectedRecord.get('contractId'),
 									projectEmployeeId : selectedRecord.get('projectEmployeeId'),
 									occupationId : selectedRecord.get('occupationId'),
 									timecardHeaderId : null,

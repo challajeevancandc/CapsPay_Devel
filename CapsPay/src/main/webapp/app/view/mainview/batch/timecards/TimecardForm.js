@@ -27,21 +27,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		maxWidth : 150,
 		width : '20%',
 		name : 'lastName',
-		reference : 'lastName'
+		reference : 'lastName',
+		listeners : {
+			specialkey : 'onLookupEmployeeEnterClick'
+		}
 	}, {
 		fieldLabel : 'First Name',
 		maxLength : 45,
 		maxWidth : 150,
 		width : '20%',
 		name : 'firstName',
-		reference : 'firstName'
+		reference : 'firstName',
+		listeners : {
+			specialkey : 'onLookupEmployeeEnterClick'
+		}
 	}, {
 		fieldLabel : 'SSN',
 		maxLength : 9,
 		maxWidth : 100,
 		width : '20%',
 		name : 'ssn',
-		reference : 'ssn'
+		reference : 'ssn',
+		listeners : {
+			specialkey : 'onLookupEmployeeEnterClick'
+		}
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'vbox',

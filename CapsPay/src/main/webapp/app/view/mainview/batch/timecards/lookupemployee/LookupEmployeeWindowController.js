@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 			var paramsObject = {
 					batchId : batchId,
 					updateUser : Helper.getLoginUserId(),
+					contractId : selectedRecord.get('contractId'),
 					projectEmployeeId : selectedRecord.get('projectEmployeeId'),
 					occupationId : selectedRecord.get('occupationId'),
 					timecardHeaderId : null,
@@ -88,6 +89,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 							var paramsObject = {
 									batchId : batchId,
 									updateUser : Helper.getLoginUserId(),
+									contractId : selectedRecord.get('contractId'),
 									projectEmployeeId : selectedRecord.get('projectEmployeeId'),
 									occupationId : selectedRecord.get('occupationId'),
 									timecardHeaderId : null,
