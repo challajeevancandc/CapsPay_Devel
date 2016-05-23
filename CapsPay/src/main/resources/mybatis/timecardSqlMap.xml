@@ -424,6 +424,7 @@
 		                    LEFT OUTER JOIN CapsPay.Hg_Schedule sch ON sch.schedule_id = projem.schedule_id
 		                                                              AND sch.is_deleted = 0
 		          WHERE     projem.is_deleted = 0
+		          			AND projem.project_id = #{projectId}
 		                    AND emEm.last_name LIKE #{lastName}
 		                    AND emEm.first_name LIKE #{firstName}
 		                    AND emEm.ssn = #{ssn}

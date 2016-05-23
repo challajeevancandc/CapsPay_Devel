@@ -9,7 +9,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			'CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMatchWindow',
 			'CapsPay.view.common.note.NoteWindow',
 			'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow',
-			'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow'],
+			'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow',
+			'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow'],
 			processStatus : null,
 			batchStatus : null,
 	
@@ -889,6 +890,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		}
 	},
+	
 	onLookupEmployeeBtnClick : function(btn) {
 		var me = this;
 		var firstName = me.lookupReference('firstName');
@@ -897,7 +899,52 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (firstName == undefined && lastName == undefined && ssn == undefined) {
 			Helper.showMessage("", "To search for an employee, you must enter a partial name or SSN", btn, Ext.MessageBox.ERROR);
 		} else{
-			Helper.showScreen("Project Employees ","Project Employees ", "table-icon",'project-projectemployee', me); 
+//			Helper.showScreen("Project Employees ","Project Employees ", "table-icon",'project-projectemployee', me);
+
+			//To Open the Employee search window
+			var me = this ;
+			var lookupEmployeeSearchWindow = Ext.create('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow');
+			var lookupEmployeeSearchViewController = lookupEmployeeSearchWindow.getController();
+//			var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+			var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+			
+			lookupEmployeeSearchViewController.lookupReference('txtLastName').setValue(lastName.getValue());
+			lookupEmployeeSearchViewController.lookupReference('txtFirstName').setValue(firstName.getValue());
+			lookupEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn.getValue());
+			var lookupEmployeeSearchStore = lookupEmployeeSearchViewController.getStore('lookupEmployeeList');
+			lookupEmployeeSearchStore.getProxy().setExtraParams({
+				'projectId' : projectCmb.getValue(),
+				'lastName' : lastName.getValue(),
+				'firstName' : firstName.getValue(),
+				'ssn' : ssn.getValue(),
+				'isVenue' : Helper.isVenue(Helper.getClientType(), 'CREW') ? 1 : 0
+			});
+			lookupEmployeeSearchStore.load(function(records,operation,success){
+				if(success){
+					if(lookupEmployeeSearchStore.getCount() == 1){
+						var selectedRecord = lookupEmployeeSearchStore.getAt(0);
+						var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+						var paramsObject = {
+								batchId : batchId,
+								updateUser : Helper.getLoginUserId(),
+								projectEmployeeId : selectedRecord.get('projectEmployeeId'),
+								occupationId : selectedRecord.get('occupationId'),
+								timecardHeaderId : null,
+								checkMemo : ''
+						};
+						
+						// close the window
+						lookupEmployeeSearchWindow.destroy();
+						lookupEmployeeSearchViewController.saveTCLookupEmployeeAjaxRequest(paramsObject);
+						
+					}
+				}
+			});
+//				}
+//			}
+	    	// pass parent controller to pop up window
+			lookupEmployeeSearchViewController.parentViewController = me;
+		
 		}
 	},
 	

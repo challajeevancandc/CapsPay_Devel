@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/CapsPay_New/trunk/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
+$image-search-path: 'C:/CAPS/MyProjects/CapsPay/src/main/webapp/build/production/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -83,6 +83,7 @@ $include-capspay-model-inquiry-statetax: dynamic(true);;
 $include-capspay-model-project-batchcombo: dynamic(true);;
 $include-capspay-model-project-batchdefault: dynamic(true);;
 $include-capspay-model-project-batches: dynamic(true);;
+$include-capspay-model-project-lookupemployee: dynamic(true);;
 $include-capspay-model-project-note: dynamic(false);;
 $include-capspay-model-project-projectaccrued: dynamic(true);;
 $include-capspay-model-project-projectbatchfee: dynamic(true);;
@@ -679,6 +680,9 @@ $include-capspay-view-mainview-batch-timecards-hourtimecard-paytypesearchwindow:
 $include-capspay-view-mainview-batch-timecards-hourtimecard-paytypesearchwindowcontroller: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-hourtimecard-paytypesearchwindowmodel: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-hourtimecard-totalwindow: dynamic(true);;
+$include-capspay-view-mainview-batch-timecards-lookupemployee-lookupemployeewindow: dynamic(true);;
+$include-capspay-view-mainview-batch-timecards-lookupemployee-lookupemployeewindowcontroller: dynamic(true);;
+$include-capspay-view-mainview-batch-timecards-lookupemployee-lookupemployeewindowmodel: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-movetimecards-movetimecardwindow: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-movetimecards-movetimecardwindowcontroller: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-movetimecards-movetimecardwindowmodel: dynamic(true);;
