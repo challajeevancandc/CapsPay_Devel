@@ -656,14 +656,21 @@ public class HtgServiceImpl implements HtgService
 			TimecardGrossDto tcg = timecardGrossList.get(i);
 			
 			if (tcg.getMultiplier() > 100 && tcg.getHours().compareTo(BigDecimal.ZERO) > 0) {
-				BigDecimal rounded = roundHoursByPunchTime(tcg.getHours(), otRoundingMinutes);
+				BigDecimal roundedHours = roundHoursByPunchTime(tcg.getHours(), otRoundingMinutes);
 				
-				if (rounded.compareTo(tcg.getHours()) != 0) {
-					tcg.setHours(rounded);
-					tcg.setActualWorkHours(rounded);
+				if (roundedHours.compareTo(tcg.getHours()) != 0) {
+					tcg.setHours(roundedHours);
+					
+					tcg.setActualWorkHours(roundedHours);
 					BigDecimal punchPayAmount = new BigDecimal(tcg.getMultiplier()).divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP).multiply(tcg.getHours()).multiply(timecardDay.getHourlyPayRate());
 					
 					tcg.setGross(punchPayAmount.setScale(2, RoundingMode.HALF_UP));
+				}
+				
+				BigDecimal roundedPensionHours = roundHoursByPunchTime(tcg.getPensionHours(), otRoundingMinutes);
+				
+				if (roundedPensionHours.compareTo(tcg.getPensionHours()) != 0) {
+					tcg.setPensionHours(roundedPensionHours);
 				}
 				
 				break;
@@ -1662,6 +1669,7 @@ public class HtgServiceImpl implements HtgService
 				punchData.setStartTime(tcd.getMeal1TimeOut());
 				punchData.setEndTime(tcd.getMeal1TimeIn());
 				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+				
 				if (mpRule.getMealsNd() == 0  && (!TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType()) || tcd.getIsVenueMealPaid() == 0))  {
 					punchData.setPunchType(PUNCH_TYPE_MEAL);
 					punchData.setIsActualWork(0);	
