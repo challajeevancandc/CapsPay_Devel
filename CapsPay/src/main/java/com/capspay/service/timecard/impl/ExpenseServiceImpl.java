@@ -92,9 +92,10 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			}*/
 			
 			// Check for duplicate expense 
-			expenseDto = expenseDao.checkForDuplicateTimecardExpense(expenseDto);
+			if (expenseDto.getDeleted() == 0) {
+				expenseDto = expenseDao.checkForDuplicateTimecardExpense(expenseDto);
+			}
 			
-			if (StringUtils.isNotBlank(expenseDto.getMessage())) {
 				//Save/Update/Delete
 				BeanUtils.copyProperties(expenseDto, expense);
 				
@@ -111,7 +112,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 				
 				expense.setUpdateDatetime(new Date());
 				expense = this.expenseDao.saveOrUpdateExpense(expense);
-			}
+				BeanUtils.copyProperties(expense, expenseDto);
 			return expenseDto;
 		} catch (Exception e) {
 			e.printStackTrace();
