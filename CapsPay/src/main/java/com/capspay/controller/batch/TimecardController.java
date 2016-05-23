@@ -18,9 +18,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
-import com.capspay.dto.batch.LookupEmployeeDataDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.service.batch.TimecardService;
@@ -213,7 +213,7 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getLookupEmployeeSearchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<LookupEmployeeDataDto> getLookupEmployeeSearchList(final String ssn, String lastName, String firstName, final Integer projectId, final int isVenue) throws Exception {
+	List<LookupEmployeeData> getLookupEmployeeSearchList(final String ssn, String lastName, String firstName, final Integer projectId, final int isVenue) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
 		return timecardService.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
 	}

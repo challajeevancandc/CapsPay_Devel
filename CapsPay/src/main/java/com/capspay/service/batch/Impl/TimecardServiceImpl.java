@@ -19,7 +19,7 @@ import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
-import com.capspay.dto.batch.LookupEmployeeDataDto;
+import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
@@ -535,18 +535,18 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public List<LookupEmployeeDataDto> getLookupEmployeeSearchList(final String ssn, String lastName, String firstName, final Integer projectId, int isVenue) throws Exception {
+	public List<LookupEmployeeData> getLookupEmployeeSearchList(final String ssn, String lastName, String firstName, final Integer projectId, int isVenue) throws Exception {
 		logger.info("TimecardServiceImpl -> getLookupEmployeeSearchList");
 		try {
-			List<LookupEmployeeDataDto> lookupEmployeeList = new ArrayList<LookupEmployeeDataDto>();
-			List<LookupEmployeeDataDto> resultLookupEmployeeList = new ArrayList<LookupEmployeeDataDto>();
+			List<LookupEmployeeData> lookupEmployeeList = new ArrayList<LookupEmployeeData>();
+			List<LookupEmployeeData> resultLookupEmployeeList = new ArrayList<LookupEmployeeData>();
 			int returnedRows = 0;
 			firstName = firstName + ApplicationConstants.PERCENT;
 			lastName = lastName + ApplicationConstants.PERCENT;
 			lookupEmployeeList = timecardDao.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
 			
 			if (lookupEmployeeList != null) {
-				for (LookupEmployeeDataDto lookupEmployeeDto : lookupEmployeeList) {
+				for (LookupEmployeeData lookupEmployeeDto : lookupEmployeeList) {
 					if (returnedRows > 0 && !projectId.equals(lookupEmployeeDto.getProjectId()) && lookupEmployeeDto.getIsDifferentProject() == 0) {
 						break;
 					}

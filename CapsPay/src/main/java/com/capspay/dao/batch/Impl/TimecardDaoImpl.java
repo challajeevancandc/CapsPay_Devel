@@ -15,10 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
-import com.capspay.dto.batch.LookupEmployeeDataDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.model.timecard.TimecardHeader;
@@ -234,9 +234,9 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<LookupEmployeeDataDto> getLookupEmployeeSearchList(final String ssn, final String lastName, final String firstName, final Integer projectId, final int isVenue) {
+	public List<LookupEmployeeData> getLookupEmployeeSearchList(final String ssn, final String lastName, final String firstName, final Integer projectId, final int isVenue) {
 		logger.info("TimecardDaoImpl -> getLookupEmployeeSearchList");
-		List<LookupEmployeeDataDto> employeeSearchList = new ArrayList<LookupEmployeeDataDto>();
+		List<LookupEmployeeData> employeeSearchList = new ArrayList<LookupEmployeeData>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("lastName", lastName);
 		params.put("firstName", firstName);

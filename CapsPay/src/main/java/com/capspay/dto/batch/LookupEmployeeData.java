@@ -1,0 +1,164 @@
+package com.capspay.dto.batch;
+
+import java.io.Serializable;
+
+public class LookupEmployeeData implements Serializable {
+
+	private static final long serialVersionUID = -4515473897016395468L;
+	
+	private Integer projectId;
+	private int sorter;
+	private String lastName;
+	private String firstName;
+	private String ssn;
+	private String contractName;
+	private String unionId;
+	private String scheduleCode;
+	private Integer clientEmployeeId;
+	private Integer projectEmployeeId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private String occupationCode;
+	private Integer occupationId;
+	private int isDifferentProject;
+	private Integer contractId;
+	private Integer contractUnionScheduleOccupationId;
+	
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public int getSorter() {
+		return sorter;
+	}
+
+	public void setSorter(int sorter) {
+		this.sorter = sorter;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getContractName() {
+		return contractName;
+	}
+
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+
+	public String getScheduleCode() {
+		return scheduleCode;
+	}
+
+	public void setScheduleCode(String scheduleCode) {
+		this.scheduleCode = scheduleCode;
+	}
+
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
+	}
+
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
+	}
+
+	public Integer getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public Integer getContractUnionId() {
+		return contractUnionId;
+	}
+
+	public void setContractUnionId(Integer contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+
+	public Integer getContractUnionScheduleId() {
+		return contractUnionScheduleId;
+	}
+
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
+	}
+
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
+	}
+
+	public int getIsDifferentProject() {
+		return isDifferentProject;
+	}
+
+	public void setIsDifferentProject(int isDifferentProject) {
+		this.isDifferentProject = isDifferentProject;
+	}
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
+
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+}

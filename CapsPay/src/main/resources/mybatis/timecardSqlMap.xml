@@ -374,7 +374,7 @@
      
      </update>
      
-     <select id="getLookupEmployeeSearchList" parameterType = "java.util.Map" resultType="com.capspay.dto.batch.LookupEmployeeDataDto" > 
+     <select id="getLookupEmployeeSearchList" parameterType = "java.util.Map" resultType="com.capspay.dto.batch.LookupEmployeeData" > 
 
 		SELECT  temp.projectId,
 		        temp.sorter,
@@ -442,7 +442,7 @@
      
      </select>
      
-     <select id="getLookupEmployeeSearchListForVenue" parameterType = "java.util.Map" resultType="com.capspay.dto.batch.LookupEmployeeDataDto" > 
+     <select id="getLookupEmployeeSearchListForVenue" parameterType = "java.util.Map" resultType="com.capspay.dto.batch.LookupEmployeeData" > 
 
 		SELECT  projem.project_id AS projectId,
 		        emem.last_name AS lastName,
