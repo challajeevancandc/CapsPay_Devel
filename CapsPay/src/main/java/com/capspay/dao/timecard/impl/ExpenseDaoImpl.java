@@ -2,7 +2,6 @@ package com.capspay.dao.timecard.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +12,6 @@ import javax.persistence.PersistenceContext;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -60,81 +58,29 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderTotals", expenseDto.getTimecardHeaderId());
 		return expenseDto;
 	}
+	
+	@Override
+	public ExpenseDto checkForDuplicateTimecardExpense(ExpenseDto expenseDto) {
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", expenseDto.getTimecardHeaderId());
+		params.put("expenseDefinitionId", expenseDto.getExpenseDefinitionId());
+		params.put("timecardExpenseId", expenseDto.getTimecardExpenseId());
+		Long timecardExpenseIdExists = sessionTemplate.selectOne("expenseSqlMap.checkForDuplicateTimecardExpense", params);
+		if(timecardExpenseIdExists != null) {
+			expenseDto.setMessage("Expense name has been used on another row.");
+		}
+		return expenseDto; 
+	}
+	
+	@Override
+	public void htgUpdateExpenseLinePayTypeByTiemcard(final Long timecardHeaderId) {
+		sessionTemplate.update("expenseSqlMap.htgUpdateExpenseLinePayTypeByTiemcard", timecardHeaderId);
+	}
 
 	
 	@Override
-	public ExpenseDto saveOrUpdateExpense(ExpenseDto expenseDto) {
-		
-		ExpenseAsignmentDto expenseAsignmentDto = new ExpenseAsignmentDto();
-		expenseAsignmentDto.setExpenseCode(expenseDto.getExpenseCode());
-		expenseAsignmentDto.setWorkZone(ApplicationConstants.EMPTY_STRING);
-		expenseAsignmentDto.setProd("On");
-		expenseAsignmentDto.setBudget("");
-		expenseAsignmentDto.setTimecardHeaderId(expenseDto.getTimecardHeaderId());
-		//first, get the expense definition and tracking key mapping
-		if((new Integer(0)).equals(expenseDto.getTk1Allow())) {
-			expenseAsignmentDto = getExpenseAssignmentInfo(expenseAsignmentDto);
-			if(expenseAsignmentDto != null) {
-				expenseDto.setTk1Value(expenseAsignmentDto.getTk1Value());
-				expenseDto.setTk2Value(expenseAsignmentDto.getTk2Value());
-				expenseDto.setTk3Value(expenseAsignmentDto.getTk3Value());
-				expenseDto.setTk4Value(expenseAsignmentDto.getTk4Value());
-				expenseDto.setTk5Value(expenseAsignmentDto.getTk5Value());
-				expenseDto.setTk6Value(expenseAsignmentDto.getTk6Value());
-				expenseDto.setTk7Value(expenseAsignmentDto.getTk7Value());
-				expenseDto.setTk8Value(expenseAsignmentDto.getTk8Value());
-				expenseDto.setTk9Value(expenseAsignmentDto.getTk9Value());
-				expenseDto.setTk10Value(expenseAsignmentDto.getTk10Value());
-			}
-		}
-		/*if(expenseDto.getProjectLocationId() != null && ((new Integer(0)).equals(expenseDto.getProjectLocationId()))) {
-			expenseDto.setProjectLocationId(null);
-			expenseDto.setLocationId(null);
-		}*/
-		
-		Long timecardExpenseIdExists = null;
-		if(expenseDto.getDeleted().equals(0)) {
-			
-			Map<String, Object> params  = new HashMap<String, Object>();
-			params.put("timecardHeaderId", expenseDto.getTimecardHeaderId());
-			params.put("expenseDefinitionId", expenseDto.getExpenseDefinitionId());
-			params.put("timecardExpenseId", expenseDto.getTimecardExpenseId());
-			timecardExpenseIdExists = sessionTemplate.selectOne("expenseSqlMap.checkForDuplicateTimecardExpense", params);
-			if(timecardExpenseIdExists != null) {
-				expenseDto.setMessage("Expense name has been used on another row.");
-			}
-		}
-		
-		if(expenseDto.getProjectLocationId() != null)  {
-			Integer locationId = sessionTemplate.selectOne("expenseSqlMap.getLocationId", expenseDto.getProjectLocationId());
-			expenseDto.setLocationId(locationId);
-		}
-		
-		Expense expense = new Expense();
-		//Save/Update/Delete
-		BeanUtils.copyProperties(expenseDto, expense);
-		if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
-			expense.setTimecardExpenseId(null);
-			expense.setUpdateCount(0);
-		} else {
-			expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
-		}
-		
-		expense.setUpdateDatetime(new Date());
-		expense = entityManager.merge(expense);
-		BeanUtils.copyProperties(expense, expenseDto);
-		Map<String, Object> parameters  = new HashMap<String, Object>();
-		parameters.put("timecardHeaderId", expenseDto.getTimecardHeaderId());
-		parameters.put("batchId", null);
-		sessionTemplate.update("expenseSqlMap.htgUpdateGrossLinePayType", parameters);
-	
-		
-		/*if(expense != null) {
-			insertTimecardGross(expenseDto.getBatchId(), expenseDto.getTimecardHeaderId(), expenseDto.getUpdateUser());
-		}*/
-		// update total expense
-//		expenseDto = updateTimecardHeaderExpenseTotals(expenseDto);
-		return expenseDto;
+	public Expense saveOrUpdateExpense(Expense expense) {
+		return entityManager.merge(expense);
 	}
 	
 	@Override
@@ -185,6 +131,12 @@ public class ExpenseDaoImpl implements ExpenseDao {
 			expenseAsignmentDto = sessionTemplate.selectOne("expenseSqlMap.getExpenseDefAndAssignmentList", params);
 		}
 		return expenseAsignmentDto;
+	}
+	
+	@Override
+	public Integer getLocationId(final Integer projectLocationId) {
+		return sessionTemplate.selectOne("expenseSqlMap.getLocationId",  projectLocationId);
+		
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

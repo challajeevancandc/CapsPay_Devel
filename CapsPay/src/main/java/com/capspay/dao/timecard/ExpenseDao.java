@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.capspay.dto.timecard.ExpenseAsignmentDto;
 import com.capspay.dto.timecard.ExpenseDto;
+import com.capspay.model.timecard.Expense;
 
 public interface ExpenseDao {
 
@@ -16,9 +17,15 @@ public interface ExpenseDao {
 	
 	public ExpenseDto updateTimecardHeaderExpenseTotals(ExpenseDto expenseDto);
 	
-	public ExpenseDto saveOrUpdateExpense(ExpenseDto expenseDto);
+	public Expense saveOrUpdateExpense(Expense expense);
 	
 	public ExpenseAsignmentDto getExpenseAssignmentInfo(ExpenseAsignmentDto expenseAsignmentDto);
 	
 	public BigDecimal getTotalGross(Long timecardHeaderId);
+
+	ExpenseDto checkForDuplicateTimecardExpense(ExpenseDto expenseDto);
+
+	void htgUpdateExpenseLinePayTypeByTiemcard(Long timecardHeaderId);
+
+	Integer getLocationId(Integer projectLocationId);
 }
