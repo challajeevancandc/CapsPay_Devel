@@ -22,6 +22,7 @@ public class LookupEmployeeDataDto implements Serializable {
 	private Integer occupationId;
 	private int isDifferentProject;
 	private Integer contractId;
+	private Integer contractUnionScheduleOccupationId;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -150,4 +151,13 @@ public class LookupEmployeeDataDto implements Serializable {
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
+
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+	
 }
