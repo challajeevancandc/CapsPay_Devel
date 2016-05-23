@@ -160,6 +160,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				checkConcurrencyControl(projectEmployee.getUpdateCount(), projectEmployeeDto.getUpdateCount());
 			}
 			// Save/Update/Delete
+			projectEmployeeDto.setHireLocationId((projectEmployeeDto.getHireLocationId() == null || projectEmployeeDto.getHireLocationId() == 0) ? null : projectEmployeeDto.getHireLocationId());
 			BeanUtils.copyProperties(projectEmployeeDto, projectEmployee);
 
 			String employeeId = null;
@@ -174,10 +175,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					clientEmployeeDto = (ClientEmployeeDto) this.clientEmployeeDao.getOneEmEmployee(Integer.parseInt(employeeId));
 					if (clientEmployeeDto == null) {
 						// emp not found, insert new em_employee
-						employeeId = "";
+						employeeId = ApplicationConstants.EMPTY_STRING;
 					} else {
 						if (clientEmployeeDto.getClientId() != projectEmployeeDto.getClientId()) {
-							employeeId = "";
+							employeeId = ApplicationConstants.EMPTY_STRING;
 						}
 					}
 				}
@@ -197,7 +198,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					projectEmployee.setClientEmployeeId(Integer.parseInt(employeeId));
 				} else {
 					// try to insert using name & SSN
-					employeeId = "";
+					employeeId = ApplicationConstants.EMPTY_STRING;
 					clientEmployeeDto.setLastName(projectEmployeeDto.getLastName());
 					clientEmployeeDto.setFirstName(projectEmployeeDto.getFirstName());
 					clientEmployeeDto.setSsn(projectEmployeeDto.getSsn());
@@ -219,7 +220,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					} else {
 						projectEmployeeDto.setUpdateCount(-1);
 						projectEmployeeDto.setMessage("Error: That SSN is already assigned to " + name);
-						employeeId = "";
+						employeeId = ApplicationConstants.EMPTY_STRING;
 						return projectEmployeeDto;
 					}
 				}
@@ -264,7 +265,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							okToUpdate = true;
 						} else {
 							okToUpdate = false;
-							if ((inUse.length() == 10) && (inUse.contains("-"))) {
+							if ((inUse.length() == 10) && (inUse.contains(ApplicationConstants.HYPHEN))) {
 								projectEmployeeDto.setUpdateCount(-6);
 								projectEmployeeDto.setMessage("Cannot delete employee - it has card-swipe punches on this date: " + inUse);
 								return projectEmployeeDto;
@@ -398,7 +399,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				timecardHeader.setUpdateUser(projectEmployeeDto.getUpdateUser());
 				timecardHeader.setUpdateCount(0);
 				timecardHeader.setDeleted(0);
-				
+				timecardHeader.setIsFlagged(0);
 				timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 			}
 		} catch (Exception e) {
