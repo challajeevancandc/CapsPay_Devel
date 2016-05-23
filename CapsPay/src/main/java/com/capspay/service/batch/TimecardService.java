@@ -34,4 +34,6 @@ public interface TimecardService {
 	
 	List<lookupEmployeeDataDto> getLookupEmployeeSearchList(String ssn, String lastName, String firstName, Integer projectId, int isVenue) throws Exception;
 	
+	void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception;
+	
 }

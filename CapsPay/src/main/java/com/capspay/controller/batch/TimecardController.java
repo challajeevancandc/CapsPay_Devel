@@ -217,4 +217,14 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> getTargetBatchList");
 		return timecardService.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
 	}
+	
+	@RequestMapping(value = "/timecardController/saveOrUpdateLookupEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
+		logger.info("TimecardController -> saveOrUpdateLookupEmployeeDetails");
+		try {
+			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 }
