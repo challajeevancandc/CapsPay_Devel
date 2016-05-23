@@ -203,7 +203,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
-			if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != '') { // update the record
+			if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
 				me.showProgressWindow('Updating, please wait...', 'Updating...');
 				me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
 			} else { // new record saving
@@ -391,28 +391,27 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						/*if(record.message != null && record.message != "") {
-							Helper.showMessage('Error', record.message, null, Ext.MessageBox.ERROR);
-						} else {*/
-							if(currentGrid.modelName != undefined ) {
-								var modelObj = Ext.create(currentGrid.modelName);
-								// copy all record data to model object
-								Ext.apply(modelObj.data,record);
-								var uniqueFieldNameToSearch = modelObj.getIdProperty();
-								var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-								me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
-								me.resetToDefaults();
-								me.lookupReference('deleteButton').disable();
-								if (record.timecardHeaderId != 0) {
-									me.calculateTimecardGross(record);
-								}
-								Helper.showMessage('Warning', record.message, null, Ext.MessageBox.ALERT);
+						if(currentGrid.modelName != undefined ) {
+							var modelObj = Ext.create(currentGrid.modelName);
+							// copy all record data to model object
+							Ext.apply(modelObj.data,record);
+							var uniqueFieldNameToSearch = modelObj.getIdProperty();
+							var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+							me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+							me.resetToDefaults();
+							me.reloadGrid(currentGrid,	currentForm);
+							me.lookupReference('deleteButton').disable();
+							if (record.timecardHeaderId != 0) {
+								me.calculateTimecardGross(record);
 							}
-							else{
-								//Hide the progress bar upon success of operation
-								Ext.MessageBox.hide();
+							if(record.message != null && record.message != "") {
+								Helper.showMessage('Warning', record.message, me.getView(), Ext.MessageBox.ALERT);
 							}
-//						}
+						}
+						else{
+							//Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+						}
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation

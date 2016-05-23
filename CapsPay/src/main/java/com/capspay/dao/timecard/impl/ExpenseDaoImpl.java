@@ -64,7 +64,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", expenseDto.getTimecardHeaderId());
 		params.put("expenseDefinitionId", expenseDto.getExpenseDefinitionId());
-		params.put("timecardExpenseId", expenseDto.getTimecardExpenseId());
+		params.put("timecardExpenseId", expenseDto.getTimecardExpenseId() == null ? 0 : expenseDto.getTimecardExpenseId());
 		Long timecardExpenseIdExists = sessionTemplate.selectOne("expenseSqlMap.checkForDuplicateTimecardExpense", params);
 		if(timecardExpenseIdExists != null) {
 			expenseDto.setMessage("Expense name has been used on another row.");
