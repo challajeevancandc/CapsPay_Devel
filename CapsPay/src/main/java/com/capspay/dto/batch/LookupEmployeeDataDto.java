@@ -2,7 +2,7 @@ package com.capspay.dto.batch;
 
 import java.io.Serializable;
 
-public class lookupEmployeeDataDto implements Serializable {
+public class LookupEmployeeDataDto implements Serializable {
 
 	private static final long serialVersionUID = 2249351043967556925L;
 
@@ -20,6 +20,8 @@ public class lookupEmployeeDataDto implements Serializable {
 	private Integer contractUnionScheduleId;
 	private String occupationCode;
 	private Integer occupationId;
+	private int isDifferentProject;
+	private Integer contractId;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -131,5 +133,21 @@ public class lookupEmployeeDataDto implements Serializable {
 
 	public void setOccupationId(Integer occupationId) {
 		this.occupationId = occupationId;
+	}
+
+	public int getIsDifferentProject() {
+		return isDifferentProject;
+	}
+
+	public void setIsDifferentProject(int isDifferentProject) {
+		this.isDifferentProject = isDifferentProject;
+	}
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
 	}
 }

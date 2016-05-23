@@ -5,7 +5,7 @@ import java.util.List;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
-import com.capspay.dto.batch.lookupEmployeeDataDto;
+import com.capspay.dto.batch.LookupEmployeeDataDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.model.timecard.TimecardHeader;
@@ -46,6 +46,6 @@ public interface TimecardDao {
 	
 	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, Integer updateUser);
 	
-	List<lookupEmployeeDataDto> getLookupEmployeeSearchList(String ssn, String lastName, String firstName, Integer projectId, int isVenue);
+	List<LookupEmployeeDataDto> getLookupEmployeeSearchList(String ssn, String lastName, String firstName, Integer projectId, int isVenue);
 	
 }
