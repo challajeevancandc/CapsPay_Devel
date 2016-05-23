@@ -166,6 +166,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						// progress code
 						// consolidate invoice
 						me.unConsolidateInvoiceGroup(me);
+						me.enableDisablebuttons(null);
 					} else {
 						return;
 					}
@@ -342,6 +343,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex); 
 		me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
 		me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
+		var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has beed submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
+		me.enableDisablebuttons(null);
 		me.sendAjaxRequest('submitReportController/generateReports', paramsObject, preInvoiceStore);
 		
 		/*if (selectedRecord.length > 0) {
