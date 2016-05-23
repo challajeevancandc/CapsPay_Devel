@@ -437,6 +437,13 @@ public class HtgServiceImpl implements HtgService
 	void checkForGuaranteeHours(CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList) {
 		// find worked hours
 		
+		BigDecimal dailyMaxHours = hoursPerDay;
+		
+		if (dailyMaxHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
+			dailyMaxHours = timecardDay.getMinimumCallHours();
+			timecardDay.getMinimumCallHours();
+		}
+		
 		BigDecimal paidHours = BigDecimal.ZERO;
 		for (HtgDayPunchData punchData : modifiedPunchList) {
 			if (PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType())) {
@@ -444,14 +451,14 @@ public class HtgServiceImpl implements HtgService
 			}
 		}
 		
-		if (hoursPerDay.compareTo(paidHours) > 0) {
+		if (dailyMaxHours.compareTo(paidHours) > 0) {
 			// Add extra hours as REG and apply OT Rule.
 			
 			HtgDayPunchData lastPunchData = modifiedPunchList.get(modifiedPunchList.size() - 1);
 			HtgDayPunchData htgDayPunchData = new HtgDayPunchData();
 			htgDayPunchData.setStartTime(lastPunchData.getEndTime());
-			htgDayPunchData.setEndTime(lastPunchData.getEndTime().add(hoursPerDay.subtract(paidHours)));
-			htgDayPunchData.setPunchTime(hoursPerDay.subtract(paidHours));
+			htgDayPunchData.setEndTime(lastPunchData.getEndTime().add(dailyMaxHours.subtract(paidHours)));
+			htgDayPunchData.setPunchTime(dailyMaxHours.subtract(paidHours));
 			htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
 			htgDayPunchData.setIsGuaranteedWork(1);
 			htgDayPunchData.setIsTravel("TRVD".equalsIgnoreCase(timecardDay.getWorkStatus()) ? 1 : 0);
