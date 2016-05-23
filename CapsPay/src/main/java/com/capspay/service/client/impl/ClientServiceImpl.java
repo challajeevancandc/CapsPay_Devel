@@ -3,6 +3,7 @@ package com.capspay.service.client.impl;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -62,6 +63,10 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 		try {
 			
+			if (StringUtils.isNotBlank(filterParam)) {
+				clientId = null;
+			}
+			
 			if (sortColumn == null || sortOrder.isEmpty()) {
 				sortColumn = "t1.client_name";
 			}
@@ -97,6 +102,10 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public Integer getTotalClients(final Integer eorId, Integer clientId, final String filterParam) throws Exception {
 		logger.info("ClientServiceImpl -> getTotalClients");
 		try {
+			if (StringUtils.isNotBlank(filterParam)) {
+				clientId = null;
+			}
+			
 			StringBuilder filterParams = getFilterParams(filterParam);
 			
 			return clientDao.getTotalClients(eorId, clientId, filterParams.toString());
