@@ -23,6 +23,7 @@ public class LookupEmployeeDataDto implements Serializable {
 	private int isDifferentProject;
 	private Integer contractId;
 	private Integer contractUnionScheduleOccupationId;
+	
 
 	public Integer getProjectId() {
 		return projectId;
