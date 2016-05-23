@@ -19,10 +19,10 @@ import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.batch.LookupEmployeeDataDto;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
-import com.capspay.dto.batch.lookupEmployeeDataDto;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.ReportComboDto;
@@ -535,12 +535,29 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public List<lookupEmployeeDataDto> getLookupEmployeeSearchList(final String ssn, String lastName, String firstName, final Integer projectId, int isVenue) throws Exception {
+	public List<LookupEmployeeDataDto> getLookupEmployeeSearchList(final String ssn, String lastName, String firstName, final Integer projectId, int isVenue) throws Exception {
 		logger.info("TimecardServiceImpl -> getLookupEmployeeSearchList");
 		try {
+			List<LookupEmployeeDataDto> lookupEmployeeList = new ArrayList<LookupEmployeeDataDto>();
+			List<LookupEmployeeDataDto> resultLookupEmployeeList = new ArrayList<LookupEmployeeDataDto>();
+			int returnedRows = 0;
 			firstName = firstName + ApplicationConstants.PERCENT;
 			lastName = lastName + ApplicationConstants.PERCENT;
-			return timecardDao.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
+			lookupEmployeeList = timecardDao.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
+			
+			if (lookupEmployeeList != null) {
+				for (LookupEmployeeDataDto lookupEmployeeDto : lookupEmployeeList) {
+					if (returnedRows > 0 && !projectId.equals(lookupEmployeeDto.getProjectId()) && lookupEmployeeDto.getIsDifferentProject() == 0) {
+						break;
+					}
+					if (!projectId.equals(lookupEmployeeDto.getProjectId()) && returnedRows == 0) {
+						lookupEmployeeDto.setIsDifferentProject(1);
+					}
+					resultLookupEmployeeList.add(lookupEmployeeDto);
+					returnedRows++;
+				}
+			}
+			return resultLookupEmployeeList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
