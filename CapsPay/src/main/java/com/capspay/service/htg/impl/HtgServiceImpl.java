@@ -1676,15 +1676,26 @@ public class HtgServiceImpl implements HtgService
 				punchData.setStartTime(tcd.getMeal1TimeOut());
 				punchData.setEndTime(tcd.getMeal1TimeIn());
 				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+				HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(0);
 				
-				if (mpRule.getMealsNd() == 0  && (!TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType()) || tcd.getIsVenueMealPaid() == 0))  {
-					punchData.setPunchType(PUNCH_TYPE_MEAL);
-					punchData.setIsActualWork(0);	
-					punchData.setIsGuaranteedWork(0);	
+				if ((tcd.getMeal1TimeOut().subtract(tcd.getTimeIn())).compareTo(mealDetail.getElapsedMinHours()) >= 0) {
+					if (mpRule.getMealsNd() == 0  && (!TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType()) || tcd.getIsVenueMealPaid() == 0))  {
+						punchData.setPunchType(PUNCH_TYPE_MEAL);
+						punchData.setIsActualWork(0);	
+						punchData.setIsGuaranteedWork(0);	
+					} else {
+						punchData.setPunchType(PUNCH_TYPE_WORK_MEAL);
+						punchData.setIsActualWork(1);	
+						punchData.setIsGuaranteedWork(1);
+						runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+					}
+					if (mpRule.getIsMeal2SameAsMeal1() == 0) {
+						mealDetail = mpRule.getMealDetailList().get(1);
+					}
 				} else {
-					punchData.setPunchType(PUNCH_TYPE_WORK_MEAL);
 					punchData.setIsActualWork(1);	
 					punchData.setIsGuaranteedWork(1);
+					punchData.setPunchType(punchType);
 					runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 				}
 				
@@ -1711,16 +1722,25 @@ public class HtgServiceImpl implements HtgService
 					punchData.setEndTime(tcd.getMeal2TimeIn());
 					dayPunchDataList.add(punchData);
 					runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-					if (mpRule.getMealsNd() == 0 && tcd.getIsVenueMealPaid() == 0) {
-						punchData.setPunchType(PUNCH_TYPE_MEAL);
-						punchData.setIsActualWork(0);	
-						punchData.setIsGuaranteedWork(0);	
+					
+					if ((tcd.getTimeOut().subtract(tcd.getMeal2TimeOut())).compareTo(mealDetail.getElapsedMinHours()) >=0 ) {
+						if (mpRule.getMealsNd() == 0 && tcd.getIsVenueMealPaid() == 0) {
+							punchData.setPunchType(PUNCH_TYPE_MEAL);
+							punchData.setIsActualWork(0);	
+							punchData.setIsGuaranteedWork(0);	
+						} else {
+							punchData.setPunchType(PUNCH_TYPE_WORK_MEAL);
+							punchData.setIsActualWork(1);	
+							punchData.setIsGuaranteedWork(1);
+							runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+						}
 					} else {
-						punchData.setPunchType(PUNCH_TYPE_WORK_MEAL);
+						punchData.setPunchType(punchType);
 						punchData.setIsActualWork(1);	
 						punchData.setIsGuaranteedWork(1);
 						runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 					}
+					
 					
 					punchData = new HtgDayPunchData();
 					mealInTime = tcd.getMeal2TimeIn(); 
