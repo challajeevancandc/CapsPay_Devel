@@ -193,7 +193,7 @@ public class HtgServiceImpl implements HtgService
 				
 				actualPunchList.add(punchData);
 			} else {
-				actualPunchList = calculatePunchTime(timecardDay, htgDetails, otRule, mpRule, codRule);
+				actualPunchList = calculatePunchTime(tch, timecardDay, htgDetails, otRule, mpRule, codRule);
 			}
 			
 			
@@ -1606,7 +1606,7 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	// Calculate punch time, type of punch and total worked hours 
-	private List<HtgDayPunchData> calculatePunchTime(CrewTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule) throws IllegalAccessException, InvocationTargetException {
+	private List<HtgDayPunchData> calculatePunchTime(CrewTimecardHeaderDto tch, CrewTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule) throws IllegalAccessException, InvocationTargetException {
 		List<HtgDayPunchData> dayPunchDataList = new ArrayList<HtgDayPunchData>();
 		BigDecimal temp = ZERO;
 		BigDecimal runningWorkTime = ZERO;
@@ -1693,6 +1693,9 @@ public class HtgServiceImpl implements HtgService
 						mealDetail = mpRule.getMealDetailList().get(1);
 					}
 				} else {
+					errorMessage = new MessageDto(1, "Meal 1 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate());
+					tch.getMessageList().add(errorMessage);
+
 					punchData.setIsActualWork(1);	
 					punchData.setIsGuaranteedWork(1);
 					punchData.setPunchType(punchType);
@@ -1735,6 +1738,9 @@ public class HtgServiceImpl implements HtgService
 							runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 						}
 					} else {
+						errorMessage = new MessageDto(1, "Meal 2 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate());
+						tch.getMessageList().add(errorMessage);
+
 						punchData.setPunchType(punchType);
 						punchData.setIsActualWork(1);	
 						punchData.setIsGuaranteedWork(1);
