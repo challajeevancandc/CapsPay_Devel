@@ -1373,9 +1373,8 @@ BEGIN
            STUFF((SELECT     DISTINCT
                              concat(',', emp_addr.[state])
                   FROM       #tmp_iwr_keys i_iwr_keys
-                  INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_id = i_iwr_keys.eor_employee_id
-                                                                         AND emp_addr.is_deleted = 0
-														   AND emp_addr.Is_Latest=1
+			   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = i_iwr_keys.pay_sheet_id AND ps.Is_Deleted=0
+                  INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id
                   WHERE      I_iwr_keys.pay_sheet_id = O_iwr_keys.pay_sheet_id
                   ORDER      BY
                    concat(',', emp_addr.[state])
