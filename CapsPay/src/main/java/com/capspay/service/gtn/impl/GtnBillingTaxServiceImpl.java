@@ -239,12 +239,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						gtnData.setAdditionalSutaWages(BigDecimal.ZERO);
 						
 						boolean isAlreadyTaken = false;
-					
+						
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 							prevPayPeriod = grossRow.getPayPeriod();
 							prevWorkPeriod = grossRow.getWorkPeriod();
 							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							resetData(gtnData);
+							
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
 									&& prevWorkPeriod == grossRow.getWorkPeriod() 																//Perform Calculations on a "Period" basis, e.g. Weekly, Monthly, etc. 
 									&& (prevTimecardHeaderId == grossRow.getTimecardHeaderId() 													//Break on TCH if 1 Invoice per Batch
@@ -307,6 +308,19 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								workEndDate = gtnData.getPayDate();
 							}
 							
+							// update state and federal wages
+							updateFederalandStateWages(gtnData);
+							
+							isAlreadyTaken = true;
+							// START STE Process
+							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData, false));
+							
+							// Calculate non symmetry taxes
+							calculateNonSymmetryTaxes(gtnData);
+							
+							// Insert into Tc_Timecard_Billing_Tax
+							gtnCalculationService.saveBillingTax(gtnData);
+//							
 							//Change of Work/Pay Period
 							if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
 								//next card is for same employee
@@ -324,20 +338,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								updateYtdTaxes(gtnData);
 							}
 							
-							
-							// update state and federal wages
-							updateFederalandStateWages(gtnData);
-							
-							isAlreadyTaken = true;
-							// START STE Process
-							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData, false));
-							
-							// Calculate non symmetry taxes
-							calculateNonSymmetryTaxes(gtnData);
-							
-							// Insert into Tc_Timecard_Billing_Tax
-							gtnCalculationService.saveBillingTax(gtnData);
-//							gtnData = null;
 						}
 					}
 				}
