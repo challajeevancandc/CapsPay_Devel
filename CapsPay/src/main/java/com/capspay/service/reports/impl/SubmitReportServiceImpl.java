@@ -25,6 +25,20 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
+
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
@@ -68,20 +82,6 @@ import com.lowagie.text.pdf.PdfName;
 import com.lowagie.text.pdf.PdfNumber;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
-
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExporterParameter;
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
-import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
-import net.sf.jasperreports.engine.util.JRLoader;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -1066,6 +1066,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {
+		boolean isEdit = false; // TODO : isConsolidate 
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		Integer eorId = preInvoiceAudit.getEorId();
@@ -1172,7 +1173,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						for (ReportGroupAutomationDetailDto report : automationDetail) {
 
 							// If the invoice group is_check_reissue and the report is not a check - continue;
-							if (!report.isEditCopies() || (!report.isCheck() && preInvoiceAudit.getIsCheckReissue() == 1)) {
+							if ((isEdit ? report.isEditCopies() : report.getInvoiceCopies() == 0) /*!report.isEditCopies()*/ || (!report.isCheck() && preInvoiceAudit.getIsCheckReissue() == 1)) {
 								continue;
 							}
 
@@ -1417,7 +1418,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									String rptFileName = keyName.substring(4);
 									fis = new FileInputStream(environment.getProperty("FILESERVER_TMPPATH") + rptFileName);
 									PdfReader pdfReader = new PdfReader(new BufferedInputStream(fis));
-									int copies = autoRpt.isEditCopies() ? 1 : 0;
+									Integer copies = (isEdit ? (autoRpt.isEditCopies() ? 1 : 0) : autoRpt.getInvoiceCopies());
 									boolean isCheck = autoRpt.isCheck();
 									for (int copy = 0; copy < copies; copy++) {
 										int numPages = pdfReader.getNumberOfPages();
