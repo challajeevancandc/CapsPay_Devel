@@ -1460,7 +1460,7 @@ public class GtnServiceHelper {
 		} else if (taxId.endsWith("-000-0000-ER_FUTA-SUP")) {
 			taxRate = getFcrRate(gtnData, taxId.substring(0, 2)).multiply(new BigDecimal("100"));
 		} else if (taxId.endsWith("-000-0000-ER_SUTA-000")) {
-			taxRate = getSutaRate(gtnData, taxId.substring(0, 2));
+			taxRate = getSutaRate(gtnData, taxId.substring(0, 2)).multiply(new BigDecimal("100"));
 		} else if ((taxId.endsWith("-000-0000-FIT-000") || taxId.endsWith("-000-0000-SIT-000")) &&  payType.equals("SUPPLEMENTAL")) {
 
 			// TODO: Get SUPPLEMENTAL rate line #1863 TaxIOserviceImpl
