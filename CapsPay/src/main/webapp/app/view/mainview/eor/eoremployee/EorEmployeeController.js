@@ -453,7 +453,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    	mailingCountry : record.mailingCountry,
 	    	mailingZip : record.mailingZip,
 	    	mailingAddressGeocode : record.mailingAddressGeocode,
-	    	mailingIsMailingActive : record.mailingIsMailingActive,
+	    	mailingIsMailingActive : record.mailingIsMailingActive
 		};
 	    
 	    me.prevW4Federal = {
@@ -466,7 +466,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    	w4FederalIsSuiResState : record.w4FederalIsSuiResState,
 	    	w4FederalIsSpecifySuiState : record.w4FederalIsSpecifySuiState,
 	    	w4FederalSuiState : record.w4FederalSuiState,
-	    	w4FederalIsIrsStatusLock : record.w4FederalIsIrsStatusLock,
+	    	w4FederalIsIrsStatusLock : record.w4FederalIsIrsStatusLock
 		};
 	},
 	
