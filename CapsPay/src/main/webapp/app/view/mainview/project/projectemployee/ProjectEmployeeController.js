@@ -1354,7 +1354,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		this.currentForm = me.lookupReference('projectEmployeeForm');
 		this.currentGrid = me.lookupReference('projectEmployeeGrid');
-		
+		var batchHeaderCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var projectEmployeeForm = me.lookupReference('projectemployeesform').getValues();
 		var formValues = projectEmployeeForm;
 		formValues.contractId = me.lookupReference('contractNameCmb').getValue();
@@ -1367,7 +1367,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		formValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
 		formValues.projectId = headerProjectCombo.getValue();
 		formValues.clientId = Helper.getCurrentClientData().clientId;
-
+		formValues.batchId = batchHeaderCmb.getValue();
 		var projectEmployeeOccupationDtoList = [];
 		if(me.prevOccupationButton != null && me.modifiedRecords[me.prevOccupationButton] == undefined) {
 			me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
