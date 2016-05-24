@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_register] @P_Office             VARCHAR(45),
+alter PROCEDURE [CapsPay].[rp_register] @P_Office             VARCHAR(45),
                                          @P_Client_From        VARCHAR(50),
                                          @P_Client_To          VARCHAR(50),
                                          @P_Project_From       VARCHAR(45),
@@ -1434,18 +1434,16 @@ BEGIN
     INTO   #tmp_concated_fields
     FROM   #tmp_iwr_keys O_iwr_keys
 
-    SELECT pay_sheet_id,timecard_header_id,
-           MIN(work_start_date) AS min_work_date,
-           MAX(work_end_date) AS max_work_date,
+    SELECT pay_sheet_id,
+           work_start_date AS min_work_date,
+           work_end_date AS max_work_date,
            row_number()
              OVER(
                ORDER BY pay_sheet_id) AS rownum
     INTO   #tmp_pay_sheet_emp_work_dates
     FROM   #tmp_gross_lines
-    GROUP  BY
-      pay_sheet_id,timecard_header_id
 
-    CREATE TABLE #generic_dates_stuff
+    CREATE TABLE #generic_gross_dates_stuff
       (
          pay_sheet_id    BIGINT,
          work_start_date DATE,
@@ -1468,7 +1466,7 @@ BEGIN
 
           WHILE @I <= @V_Date_Diff
             BEGIN
-                INSERT INTO #generic_dates_stuff
+                INSERT INTO #generic_gross_dates_stuff
                 SELECT DISTINCT
                        pay_sheet_id,
                        DATEADD(Day, @I, @V_Min_Work_Date),
@@ -1485,6 +1483,11 @@ BEGIN
           SET @J=@J + 1
       END
 
+
+	 SELECT DISTINCT *
+	 INTO #generic_dates_stuff
+	 FROM #generic_gross_dates_stuff
+	 
 
     SELECT DISTINCT
            t2.pay_sheet_id,
