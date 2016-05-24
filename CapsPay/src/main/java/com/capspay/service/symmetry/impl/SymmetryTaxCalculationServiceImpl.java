@@ -304,7 +304,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				String taxDesc =  gtnData.getApplicableTaxList().get("00-000-0000-ER_FUTA-SUP") + " - " + calculatedTax.getTaxId().substring(0, 2);
 				
-				if (gtnData.getAdditionalFuta().add(calculatedTax.getTaxGrossSubjectWages()).compareTo(gtnData.getFutaSubjectWages()) < 0) {
+				if (gtnData.getAdditionalSutaWages().add(calculatedTax.getTaxGrossSubjectWages()).compareTo(gtnData.getFutaSubjectWages()) < 0) {
 					
 					gtnData.setAdditionalSutaWages(gtnData.getAdditionalSutaWages().add(calculatedTax.getTaxGrossSubjectWages()));
 					gtnData.setAdditionalFuta(calculatedTax.getTaxGrossSubjectWages().multiply(getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).setScale(6, RoundingMode.HALF_UP)));
@@ -314,7 +314,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							calculatedTax.getTaxSubjectWages(), gtnData.getAdditionalFuta(), taxDesc, "", BigDecimal.ZERO, "%",
 							gtnData.getTimecardHeaderId());
 					
-				} else if (gtnData.getAdditionalFuta().compareTo(gtnData.getFutaSubjectWages()) < 0) {
+				} else if (gtnData.getAdditionalSutaWages().compareTo(gtnData.getFutaSubjectWages()) < 0) {
 					
 					gtnData.setAdditionalFuta(gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalSutaWages()).multiply(getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).setScale(6, RoundingMode.HALF_UP)));
 					
@@ -322,6 +322,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							"00-000-0000", calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
 							gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalSutaWages()), gtnData.getAdditionalFuta(), taxDesc, "", BigDecimal.ZERO, "%",
 							gtnData.getTimecardHeaderId());
+					
+					gtnData.setAdditionalSutaWages(gtnData.getFutaSubjectWages());
 				} else {
 					// Already Maxed Out
 					
