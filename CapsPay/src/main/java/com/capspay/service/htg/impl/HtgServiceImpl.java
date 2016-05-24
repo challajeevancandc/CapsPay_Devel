@@ -1733,7 +1733,7 @@ public class HtgServiceImpl implements HtgService
 					dayPunchDataList.add(punchData);
 					runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
 					
-					if ((tcd.getTimeOut().subtract(tcd.getMeal2TimeOut())).compareTo(elapsedMinHours) >=0 ) {
+					if ((tcd.getMeal2TimeOut().subtract(tcd.getMeal1TimeIn())).compareTo(elapsedMinHours) >=0 ) {
 						if (mpRule.getMealsNd() == 0 && tcd.getIsVenueMealPaid() == 0) {
 							punchData.setPunchType(PUNCH_TYPE_MEAL);
 							punchData.setIsActualWork(0);	
