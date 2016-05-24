@@ -24,6 +24,10 @@ Ext.define('CapsPay.model.project.LookupEmployee', {
 				type : 'int'
 			},
 			{
+				name : 'unionLocalId',
+				type : 'int'
+			},
+			{
 				name : 'contractUnionScheduleId',
 				type : 'int'
 			},

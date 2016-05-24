@@ -391,7 +391,8 @@
 		        temp.occupationCode,
 		        temp.occupationId,
 		        temp.contractId,
-		        temp.contractUnionScheduleOccupationId
+		        temp.contractUnionScheduleOccupationId,
+			    temp.unionLocalId
 		FROM    ( SELECT DISTINCT
 		                    projem.project_id AS projectId,
 		                    CASE WHEN projem.project_id = #{projectId} THEN 1
@@ -411,7 +412,8 @@
 		                    eo.occupation_id AS occupationId,
 		                    projem.updated_on AS updateDatetime,
 		                    con.contract_id AS contractId,
-		                    hso.schedule_occupation_id AS contractUnionScheduleOccupationId
+		                    hso.schedule_occupation_id AS contractUnionScheduleOccupationId,
+						    unloc.union_local_id AS unionLocalId
 		          FROM      CapsPay.Em_Project_Employee projem
 		                    INNER JOIN CapsPay.Em_Employee emEm ON projem.employee_id = emEm.employee_id
 		                                                           AND emEm.is_deleted = 0
@@ -458,7 +460,8 @@
 		        hso.occ_code AS occupationCode,
 		        eo.occupation_id AS occupationId,
 		        con.contract_id AS contractId,
-		        hso.schedule_occupation_id AS contractUnionScheduleOccupationId
+		        hso.schedule_occupation_id AS contractUnionScheduleOccupationId,
+			    unloc.union_local_id AS unionLocalId
 		FROM    Capspay.Em_Project_Employee projem
 		        INNER JOIN Capspay.Em_Employee emem ON projem.employee_id = emem.employee_id
 		                                               AND emem.is_deleted = 0
