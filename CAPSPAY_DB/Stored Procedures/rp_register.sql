@@ -1434,7 +1434,7 @@ BEGIN
     INTO   #tmp_concated_fields
     FROM   #tmp_iwr_keys O_iwr_keys
 
-    SELECT pay_sheet_id,
+    SELECT pay_sheet_id,timecard_header_id,
            MIN(work_start_date) AS min_work_date,
            MAX(work_end_date) AS max_work_date,
            row_number()
@@ -1443,7 +1443,7 @@ BEGIN
     INTO   #tmp_pay_sheet_emp_work_dates
     FROM   #tmp_gross_lines
     GROUP  BY
-      pay_sheet_id
+      pay_sheet_id,timecard_header_id
 
     CREATE TABLE #generic_dates_stuff
       (
