@@ -648,7 +648,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				//
 
 				if (tch.getIsPayPremiumOt() == 1 && tch.getPayPremiumOtType() == 0) {
-					if (tch.getRateUnit().equals("D")) {
+					if (tch.getRateUnit().equals("D") && tch.getPayPremiumOTBasedOn().compareTo(ZERO) > 0) {
 						tch.setHourlyOTRate(tch.getNegotiationRate().divide(tch.getPayPremiumOTBasedOn(), 6, RoundingMode.HALF_UP));
 					} else {
 						tch.setHourlyOTRate(tch.getHourlyPayRate());
