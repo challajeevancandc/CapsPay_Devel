@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 					contractId : selectedRecord.get('contractId'),
 					projectEmployeeId : selectedRecord.get('projectEmployeeId'),
 					occupationId : selectedRecord.get('occupationId'),
+					unionLocalId : selectedRecord.get('unionLocalId'),
 					timecardHeaderId : null,
 					checkMemo : ''
 			};
@@ -92,6 +93,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 									contractId : selectedRecord.get('contractId'),
 									projectEmployeeId : selectedRecord.get('projectEmployeeId'),
 									occupationId : selectedRecord.get('occupationId'),
+									unionLocalId : selectedRecord.get('unionLocalId'),
 									timecardHeaderId : null,
 									checkMemo : ''
 							};
