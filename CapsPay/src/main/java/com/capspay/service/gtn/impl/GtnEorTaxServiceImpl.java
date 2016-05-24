@@ -295,23 +295,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								}
 								
 							} 
-							// Change in Period or Employee or EOD
-							if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
-								
-								//next card is for same employee
-								if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
-									clearMtdTaxes(gtnData);
-								} else {
-									updateMtdTaxes(gtnData);
-								} 
-								
-								if (gtnData.getWorkQuarter() != grossRow.getWorkQuarter()) {
-									clearQtdTaxes(gtnData);
-								} else {
-									updateQtdTaxes(gtnData);
-								} 
-								updateYtdTaxes(gtnData);
-							}
 							
 							// Clear employee level fields
 							//STE.clearPayrollCalculations();
@@ -331,6 +314,24 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							
 							// Insert into PS_EOR_TAX
 							gtnCalculationService.saveEorTax(gtnData);
+							
+							// Change in Period or Employee or EOD
+							if (grossRow != null && grossRow.getEorEmployeeId() == previousEorEmployeeId) {
+								
+								//next card is for same employee
+								if (gtnData.getWorkMonth() != grossRow.getWorkMonth()) {
+									clearMtdTaxes(gtnData);
+								} else {
+									updateMtdTaxes(gtnData);
+								} 
+								
+								if (gtnData.getWorkQuarter() != grossRow.getWorkQuarter()) {
+									clearQtdTaxes(gtnData);
+								} else {
+									updateQtdTaxes(gtnData);
+								} 
+								updateYtdTaxes(gtnData);
+							}
 						}
 					}
 				}

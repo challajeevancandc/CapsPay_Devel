@@ -1246,7 +1246,7 @@ public class GtnServiceHelper {
 			
 			if (gtnCalculatedTaxData.getTaxId().substring(0, 2).equals(GtnConstants.STR_ZERO)) {
 				//Federal Taxes
-				if (gtnCalculatedTaxData.getTaxId().equals(GtnConstants.TAX_CODE_CA_FIT)) {
+				if (gtnCalculatedTaxData.getTaxId().equals(GtnConstants.TAX_CODE_FIT)) {
 					gtnData.setYtdFitTaxes(gtnData.getYtdFitTaxes().add(gtnCalculatedTaxData.getTaxAmount()));
 					gtnData.setYtdFitWages(gtnData.getYtdFitWages().add(gtnCalculatedTaxData.getTaxGrossWages()));
 					
@@ -1278,7 +1278,7 @@ public class GtnServiceHelper {
 				}
 			} else {
 				
-				Map<String, GtnGrossYtdData> ytdStateTaxGrosses = gtnData.getQtdStateTaxGross();
+				Map<String, GtnGrossYtdData> ytdStateTaxGrosses = gtnData.getYtdStateTaxGross();
 				
 				if (ytdStateTaxGrosses != null && ytdStateTaxGrosses.containsKey(gtnCalculatedTaxData.getTaxId())) {
 					// If tax found, update the tax					
