@@ -128,16 +128,16 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		if (crewTimecardDto.getClientType().equals("FEATURE")) {
 
 			timecardHeaderTrackingKeysDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-			timecardHeaderTrackingKeysDto.setTk1Value(crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk2Value(crewTimecardDto.getTk2Value());
-			timecardHeaderTrackingKeysDto.setTk3Value(crewTimecardDto.getTk3Value());
-			timecardHeaderTrackingKeysDto.setTk4Value(crewTimecardDto.getTk4Value());
-			timecardHeaderTrackingKeysDto.setTk5Value(crewTimecardDto.getTk5Value());
-			timecardHeaderTrackingKeysDto.setTk6Value(crewTimecardDto.getTk6Value());
-			timecardHeaderTrackingKeysDto.setTk7Value(crewTimecardDto.getTk7Value());
-			timecardHeaderTrackingKeysDto.setTk8Value(crewTimecardDto.getTk8Value());
-			timecardHeaderTrackingKeysDto.setTk9Value(crewTimecardDto.getTk9Value());
-			timecardHeaderTrackingKeysDto.setTk10Value(crewTimecardDto.getTk10Value());
+			timecardHeaderTrackingKeysDto.setTk1Value(crewTimecardDto.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk2Value(crewTimecardDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk3Value(crewTimecardDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk4Value(crewTimecardDto.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk5Value(crewTimecardDto.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk6Value(crewTimecardDto.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk7Value(crewTimecardDto.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk8Value(crewTimecardDto.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk9Value(crewTimecardDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk10Value(crewTimecardDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
 			timecardHeaderTrackingKeysDto.setUpdateDatetime(new Date());
 			timecardHeaderTrackingKeysDto.setUpdateUser(crewTimecardDto.getUpdateUser());
 			BeanUtils.copyProperties(timecardHeaderTrackingKeys, timecardHeaderTrackingKeysDto);
@@ -194,7 +194,16 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				} else {
 					timecardDay.setTimecardDayId(timecardDayDto.getTimecardDayId());
 				}
-
+				timecardDay.setTk1Value(timecardDay.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk2Value(timecardDay.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk3Value(timecardDay.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk4Value(timecardDay.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk5Value(timecardDay.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk6Value(timecardDay.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk7Value(timecardDay.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk8Value(timecardDay.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk9Value(timecardDay.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk10Value(timecardDay.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
