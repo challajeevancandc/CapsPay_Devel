@@ -89,6 +89,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private String message;
 	private Integer occupationInUse;
 	private Integer totalCount;
+	private Long batchId;
 	
 	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
 	
@@ -706,6 +707,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setTotalCount(Integer totalCount) {
 		this.totalCount = totalCount;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
 	}
 
 	public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationDtoList() {

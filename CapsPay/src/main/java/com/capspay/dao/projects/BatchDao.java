@@ -35,5 +35,5 @@ public interface BatchDao {
 	
 	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject);
 
-	Long getOpenBatchForProjectId(Integer projectId);
+	//Long getOpenBatchForProjectId(Integer projectId);
 }

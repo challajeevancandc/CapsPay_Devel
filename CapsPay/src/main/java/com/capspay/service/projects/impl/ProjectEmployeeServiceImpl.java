@@ -346,7 +346,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				// To do batch status
 			}
-			createTimeCardHeader(projectEmployeeDto);
+			// Create New timecard
+			if (projectEmployeeDto.getBatchId() != null && projectEmployeeDto.getBatchId() > 0 && projectEmployeeDto.getDeleted() == 0) {
+				createTimeCardHeader(projectEmployeeDto);
+			}
 			return projectEmployeeDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -355,52 +358,53 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
 	private void createTimeCardHeader(ProjectEmployeeDto projectEmployeeDto) {
-		Long batchId = batchDao.getOpenBatchForProjectId(projectEmployeeDto.getProjectId());
+		//Long batchId = batchDao.getOpenBatchForProjectId(projectEmployeeDto.getProjectId());
 		try {
-			if (batchId != null) {
-				Batch batch = getEntityById(Batch.class, batchId);
-				TimecardHeader timecardHeader = new TimecardHeader();
-				timecardHeader.setBatchId(batchId);
-				timecardHeader.setCreatedBy(projectEmployeeDto.getUpdateUser());
-				ClientEmployee clientEmployee = getEntityById(ClientEmployee.class, projectEmployeeDto.getClientEmployeeId());
-				timecardHeader.setEorEmployeeId(clientEmployee.getEorEmployeeId());
-				if (projectEmployeeDto.getHireLocationId() == null || projectEmployeeDto.getHireLocationId() == 0) {
-					timecardHeader.setHireLocationId(null);
-				} else {
-					timecardHeader.setHireLocationId(projectEmployeeDto.getHireLocationId());
-				}
-				timecardHeader.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
-				timecardHeader.setTimecardTypeId(3); // Hardcoded to Crew time card
-				timecardHeader.setLocationId(batch.getLocationId());
-				timecardHeader.setProjectLocationId(batch.getProjectLocationId());
-				timecardHeader.setClientProductionJobNumberId(batch.getClientProductionJobNumberId());
-				timecardHeader.setIsCfwtExempt(batch.getIsCfwtExempt());
-				timecardHeader.setIsPayPremiumOT(projectEmployeeDto.getIsPayPremiumOT());
-				timecardHeader.setStartOfWeek(batch.getWorkStartDate());
-				timecardHeader.setContractId(projectEmployeeDto.getContractId());
+			if (projectEmployeeDto.getBatchId() != null) {
 				
-				if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
-					
-					ProjectEmployeeOccupationDto occupationDto = projectEmployeeDto.getProjectEmployeeOccupationDtoList().get(0);
-					
-					ContractUnion contractUnion = getEntityById(ContractUnion.class, projectEmployeeDto.getContractUnionId());
-					timecardHeader.setGuaranteeDays(occupationDto.getGuaranteeDays());
-					timecardHeader.setGuaranteeHours(occupationDto.getGuaranteeHours());
-					timecardHeader.setHourlyPayRate(occupationDto.getHourlyPayRate());
-					timecardHeader.setHourlyOTRate(occupationDto.getHourlyOTRate());
-					timecardHeader.setOccupationId(occupationDto.getOccupationId());
-					timecardHeader.setOtPremiumBasedOn(occupationDto.getPayPremiumOTBasedOn());
-					timecardHeader.setUnionLocalId(contractUnion.getUnionLocalId());
-					timecardHeader.setPayRate(occupationDto.getPayRate());
-					timecardHeader.setRateUnit(occupationDto.getRateUnits());
-				}
+				// Read Batch details
+				Batch batch = getEntityById(Batch.class, projectEmployeeDto.getBatchId());
 				
-				timecardHeader.setUpdateDatetime(new Date());
-				timecardHeader.setUpdateUser(projectEmployeeDto.getUpdateUser());
-				timecardHeader.setUpdateCount(0);
-				timecardHeader.setDeleted(0);
-				timecardHeader.setIsFlagged(0);
-				timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+				if (batch != null && batch.getBatchStatus().equalsIgnoreCase("Open")) {
+					TimecardHeader timecardHeader = new TimecardHeader();
+					timecardHeader.setBatchId(projectEmployeeDto.getBatchId());
+					timecardHeader.setCreatedBy(projectEmployeeDto.getUpdateUser());
+					ClientEmployee clientEmployee = getEntityById(ClientEmployee.class, projectEmployeeDto.getClientEmployeeId());
+					timecardHeader.setEorEmployeeId(clientEmployee.getEorEmployeeId());
+					timecardHeader.setHireLocationId(projectEmployeeDto.getHireLocationId() == null || projectEmployeeDto.getHireLocationId() == 0 ? null : projectEmployeeDto.getHireLocationId());
+					timecardHeader.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
+					timecardHeader.setTimecardTypeId(3); // Hardcoded to Crew time card
+					timecardHeader.setLocationId(batch.getLocationId());
+					timecardHeader.setProjectLocationId(batch.getProjectLocationId());
+					timecardHeader.setClientProductionJobNumberId(batch.getClientProductionJobNumberId());
+					timecardHeader.setIsCfwtExempt(batch.getIsCfwtExempt());
+					timecardHeader.setIsPayPremiumOT(projectEmployeeDto.getIsPayPremiumOT());
+					timecardHeader.setStartOfWeek(batch.getWorkStartDate());
+					timecardHeader.setContractId(projectEmployeeDto.getContractId());
+					
+					if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
+						
+						ProjectEmployeeOccupationDto occupationDto = projectEmployeeDto.getProjectEmployeeOccupationDtoList().get(0);
+						ContractUnion contractUnion = getEntityById(ContractUnion.class, projectEmployeeDto.getContractUnionId());
+						timecardHeader.setGuaranteeDays(occupationDto.getGuaranteeDays());
+						timecardHeader.setGuaranteeHours(occupationDto.getGuaranteeHours());
+						timecardHeader.setHourlyPayRate(occupationDto.getHourlyPayRate());
+						timecardHeader.setHourlyOTRate(occupationDto.getHourlyOTRate());
+						timecardHeader.setOccupationId(occupationDto.getOccupationId());
+						timecardHeader.setOtPremiumBasedOn(occupationDto.getPayPremiumOTBasedOn());
+						timecardHeader.setUnionLocalId(contractUnion.getUnionLocalId());
+						timecardHeader.setPayRate(occupationDto.getPayRate());
+						timecardHeader.setRateUnit(occupationDto.getRateUnits());
+					}
+					
+					timecardHeader.setUpdateDatetime(new Date());
+					timecardHeader.setUpdateUser(projectEmployeeDto.getUpdateUser());
+					timecardHeader.setUpdateCount(0);
+					timecardHeader.setDeleted(0);
+					timecardHeader.setIsFlagged(0);
+					timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+				}
+				// do nothing
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
