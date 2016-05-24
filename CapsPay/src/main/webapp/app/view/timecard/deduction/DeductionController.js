@@ -195,8 +195,8 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
 			}	
-			me.getDeductionList(me.timecardHeaderId);
 		}
+		me.getDeductionList(me.timecardHeaderId);
 	},
 	
 	isRateValid : function() {
