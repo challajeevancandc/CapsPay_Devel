@@ -1676,9 +1676,15 @@ public class HtgServiceImpl implements HtgService
 				punchData.setStartTime(tcd.getMeal1TimeOut());
 				punchData.setEndTime(tcd.getMeal1TimeIn());
 				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-				HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(0);
+				BigDecimal elapsedMinHours = BigDecimal.ZERO;
 				
-				if ((tcd.getMeal1TimeOut().subtract(tcd.getTimeIn())).compareTo(mealDetail.getElapsedMinHours()) >= 0) {
+				// Get meal 1 elapsed min hours
+				if (mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty()) {
+					elapsedMinHours = mpRule.getMealDetailList().get(0).getElapsedMinHours();
+				}
+			
+				
+				if ((tcd.getMeal1TimeOut().subtract(tcd.getTimeIn())).compareTo(elapsedMinHours) >= 0) {
 					if (mpRule.getMealsNd() == 0  && (!TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType()) || tcd.getIsVenueMealPaid() == 0))  {
 						punchData.setPunchType(PUNCH_TYPE_MEAL);
 						punchData.setIsActualWork(0);	
@@ -1689,8 +1695,9 @@ public class HtgServiceImpl implements HtgService
 						punchData.setIsGuaranteedWork(1);
 						runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 					}
-					if (mpRule.getIsMeal2SameAsMeal1() == 0 && mpRule.getMealDetailList().size() > 1) {
-						mealDetail = mpRule.getMealDetailList().get(1);
+					// Get meal 2 meal elapsed min hours
+					if (mpRule.getIsMeal2SameAsMeal1() == 0 && mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty() && mpRule.getMealDetailList().size() > 1) {
+						elapsedMinHours = mpRule.getMealDetailList().get(1).getElapsedMinHours();
 					}
 				} else {
 					errorMessage = new MessageDto(1, "Meal 1 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate());
@@ -1726,7 +1733,7 @@ public class HtgServiceImpl implements HtgService
 					dayPunchDataList.add(punchData);
 					runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
 					
-					if ((tcd.getTimeOut().subtract(tcd.getMeal2TimeOut())).compareTo(mealDetail.getElapsedMinHours()) >=0 ) {
+					if ((tcd.getTimeOut().subtract(tcd.getMeal2TimeOut())).compareTo(elapsedMinHours) >=0 ) {
 						if (mpRule.getMealsNd() == 0 && tcd.getIsVenueMealPaid() == 0) {
 							punchData.setPunchType(PUNCH_TYPE_MEAL);
 							punchData.setIsActualWork(0);	
