@@ -1689,7 +1689,7 @@ public class HtgServiceImpl implements HtgService
 						punchData.setIsGuaranteedWork(1);
 						runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 					}
-					if (mpRule.getIsMeal2SameAsMeal1() == 0) {
+					if (mpRule.getIsMeal2SameAsMeal1() == 0 && mpRule.getMealDetailList().size() > 1) {
 						mealDetail = mpRule.getMealDetailList().get(1);
 					}
 				} else {
