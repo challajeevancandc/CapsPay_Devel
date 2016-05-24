@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+alter PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
                                                  @P_Proc_Return_Code INT Output
@@ -52,7 +52,7 @@ AS
                                           isnull(tcg.work_start_date, tcd.g_date) AS Work_Start_Date,
                                           isnull(tcg.work_end_date, tcd.g_date) AS Work_End_Date,
                                           tcg.work_state,
-                                          tcg.tk1_val,
+                                          COALESCE(tcg.tk1_val,tcd.tk1_val,tch_tk.tk1_val) AS tk1_val,
                                           tcg.pay_type,
                                           tcg.g_gross AS pay_amount,
                                           tcg.hourly_scale_rate,
@@ -90,6 +90,7 @@ AS
                                                                       AND cont.is_deleted = 0
                           INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                                        AND un.is_deleted = 0
+					 LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id=tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
                           LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                      AND ps.is_deleted = 0
                           WHERE           tch.is_deleted = 0
@@ -108,7 +109,7 @@ AS
                                           tcg.work_start_date AS Work_Start_Date,
                                           tcg.work_end_date AS Work_End_Date,
                                           tcg.work_state,
-                                          tcg.tk1_val,
+                                          ISNULL(tcg.tk1_val,tch_tk.tk1_val) AS tk1_val,
                                           tcg.pay_type,
                                           tcg.g_gross AS pay_amount,
                                           tcg.hourly_scale_rate,
@@ -142,6 +143,7 @@ AS
                                                                       AND cont.is_deleted = 0
                           INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                                        AND un.is_deleted = 0
+				      LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id=tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
                           LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                      AND ps.is_deleted = 0
                           WHERE           tch.is_deleted = 0
@@ -161,7 +163,7 @@ AS
                                           tce.expense_date AS Work_Start_Date,
                                           tce.expense_date AS Work_End_Date,
                                           loc.loc_state AS work_state,
-                                          tce.tk1_val,
+                                          ISNULL(tce.tk1_val,tch_tk.tk1_val) AS tk1_val,
                                           exp_def.am_pay_code AS Pay_type,
                                           tce.expense_amount AS pay_amount,
                                           0 AS hourly_scale_rate,
@@ -197,6 +199,7 @@ AS
                                                                        AND un.is_deleted = 0
                           INNER JOIN      Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
                                                                                    AND exp_def.is_deleted = 0
+					 LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id=tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
                           LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                      AND ps.is_deleted = 0
                           WHERE           tch.is_deleted = 0
@@ -216,7 +219,7 @@ AS
                                            tco.other_pay_date AS Work_Start_Date,
                                            tco.other_pay_date AS Work_End_Date,
                                            loc.loc_state AS work_state,
-                                           tco.tk1_val,
+                                           ISNULL(tco.tk1_val,tch_tk.tk1_val) AS tk1_val,
                                            other_pay_def.am_pay_code AS Pay_type,
                                            tco.other_pay_total_gross AS pay_amount,
                                            0 AS hourly_scale_rate,
@@ -252,6 +255,7 @@ AS
                                                                         AND un.is_deleted = 0
                            INNER JOIN      Capspay.As_Other_Pay_Definition other_pay_def ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
                                                                                             AND other_pay_def.is_deleted = 0
+					  LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id=tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
                            LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                       AND ps.is_deleted = 0
                            WHERE           tch.is_deleted = 0
