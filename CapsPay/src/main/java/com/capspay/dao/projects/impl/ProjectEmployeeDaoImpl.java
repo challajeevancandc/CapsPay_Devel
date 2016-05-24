@@ -156,7 +156,7 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 		return sessionTemplate.selectOne("projectEmployeeSqlMap.checkOccupationInUse", params);
 	}
 	
-	public String checkExpenseExists(Integer projectEmployeeId, Integer expenseDefinitionId, Integer projectEmployeeExpenseId) {
+	public Integer checkExpenseExists(Integer projectEmployeeId, Integer expenseDefinitionId, Integer projectEmployeeExpenseId) {
 		logger.info("ProjectEmployeeDaoImpl -> checkExpenseExists");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectEmployeeId", projectEmployeeId);
