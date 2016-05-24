@@ -125,6 +125,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
+		if(crewTimecardDto.getClientType().equals("FEATURE")) {
 		timecardHeaderTrackingKeysDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 		timecardHeaderTrackingKeysDto.setTk1Value(crewTimecardDto.getTk1Value());
 		timecardHeaderTrackingKeysDto.setTk2Value(crewTimecardDto.getTk2Value());
@@ -141,6 +142,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		BeanUtils.copyProperties(timecardHeaderTrackingKeys, timecardHeaderTrackingKeysDto);
 		
 		timecardHeaderTrackingKeys = timecardDao.saveOrUpdateTimecardHeaderTrackingkeys(timecardHeaderTrackingKeys);
+		}
 		crewTimecardDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 
 		// Save Day information
