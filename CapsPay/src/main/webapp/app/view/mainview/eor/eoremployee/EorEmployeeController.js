@@ -21,6 +21,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			'CapsPay.model.eor.StateParams'],
     eorEmployeeDataDetail : null,
     isBillableDeduction : false,
+    prevMailingAddress : null,
+    prevPermanentAddress : null,
+    prevW4Federal : null,
+    
 
     onTabChange : function(tab,newTab,currentTab) {
 		var me = this;
@@ -333,6 +337,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		me.lookupReference('eorEmployeeHeaderForm').reset();
 		me.lookupReference('eorEmployeeDataForm').reset();
+		me.prevMailingAddress = null;
+		me.prevPermanentAddress = null;
+		me.prevW4Federal = null;
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
 		me.lookupReference('eorEmployeeI9Form').reset();
@@ -372,10 +379,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				eorId : eorId,
 				eorEmployeeId : me.lookupReference('txtEorEmployeeId').getValue()
 		};
-		me.sendAjaxRequest('eorEmployeeController/getEorEmployeeDataDetails', paramsObject);
+		me.sendAjaxRequestForEorEmployeeData('eorEmployeeController/getEorEmployeeDataDetails', paramsObject);
 	},
 	
-	sendAjaxRequest : function(serviceUrl, paramsObject) {
+	sendAjaxRequestForEorEmployeeData : function(serviceUrl, paramsObject) {
 		var me = this;
 		Helper.showProgressWin('Loading...','Please wait...');
 		Ext.Ajax.request({
@@ -400,6 +407,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					var eorEmployeeDataRecord = Ext.create('CapsPay.model.eor.EorEmployeeData',{});
 					Ext.apply(eorEmployeeDataRecord.data, result[0]);
 					me.lookupReference('eorEmployeeDataForm').loadRecord(eorEmployeeDataRecord);
+					me.setEorEmployeeData(eorEmployeeDataRecord.data);
 					Ext.MessageBox.hide();					
 					if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
 						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
@@ -421,6 +429,45 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				}
 			}
 		});
+	},
+	
+	setEorEmployeeData : function(record) {
+		var me = this;
+		me.prevPermanentAddress = {
+			pEorEmployeeAddressId : record.pEorEmployeeAddressId,
+			pAddressLine1 : record.pAddressLine1,
+			pAddressLine2 : record.pAddressLine2,
+			pCity : record.pCity,
+			pState : record.pState,
+			pCountry : record.pCountry,
+			pZip : record.pZip,
+			pAddressGeocode : record.pAddressGeocode
+		};
+		
+	    me.prevMailingAddress = {
+	    	mailingEorEmployeeAddressId : record.mailingEorEmployeeAddressId,
+	    	mailingAddressLine1 : record.mailingAddressLine1,
+	    	mailingAddressLine2 : record.mailingAddressLine2,
+	    	mailingCity : record.mailingCity,
+	    	mailingState : record.mailingState,
+	    	mailingCountry : record.mailingCountry,
+	    	mailingZip : record.mailingZip,
+	    	mailingAddressGeocode : record.mailingAddressGeocode,
+	    	mailingIsMailingActive : record.mailingIsMailingActive,
+		};
+	    
+	    me.prevW4Federal = {
+	    	eorEmployeeW4FederalId : record.eorEmployeeW4FederalId,
+	    	w4FederalFilingStatus : record.w4FederalFilingStatus,
+	    	w4FederalNumAllowances : record.w4FederalNumAllowances,
+	    	w4FederalAdditionalWh : record.w4FederalAdditionalWh,
+	    	w4FederalIsFwtExempt : record.w4FederalIsFwtExempt,
+	    	w4FederalExemptExpiry : record.w4FederalExemptExpiry,
+	    	w4FederalIsSuiResState : record.w4FederalIsSuiResState,
+	    	w4FederalIsSpecifySuiState : record.w4FederalIsSpecifySuiState,
+	    	w4FederalSuiState : record.w4FederalSuiState,
+	    	w4FederalIsIrsStatusLock : record.w4FederalIsIrsStatusLock,
+		};
 	},
 	
 	loadEorEmployeeDeductionTabList : function() {
@@ -662,26 +709,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var w4FederalIsLatest = false;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		
-		var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getForm().getFields().items;
-		for (var i = 0; i < permanentAddressList.length; i++) {
-			p = permanentAddressList[i];
-			if (p.xtype != "hiddenfield" && p.isDirty()) {
+		// check whether permanent address is modified or not
+		var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getValues();
+		if (me.prevPermanentAddress != null) {
+			if (Ext.Object.equals(me.prevPermanentAddress, permanentAddressList)) {
 				permanentAddressIsLatest = true;
 			}
+		} else {
+			permanentAddressIsLatest = true;
 		}
-		var mailingAddressList = me.lookupReference('eorEmployeeDataMailingForm').getForm().getFields().items;
-		for (var i = 0; i < mailingAddressList.length; i++) {
-			m = mailingAddressList[i];
-			if (m.xtype != "hiddenfield" && m.isDirty()) {
+
+		// check whether mailing address is modified or not
+		var mailingAddressList = me.lookupReference('eorEmployeeDataMailingForm').getValues();
+		if (me.prevMailingAddress != null) {
+			if (Ext.Object.equals(me.prevMailingAddress, mailingAddressList)) {
 				mailingAddressIsLatest = true;
 			}
 		}
-		var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getForm().getFields().items;
-		for (var i = 0; i < w4FedList.length; i++) {
-			f = w4FedList[i];
-			if (f.xtype != "hiddenfield" && f.isDirty()) {
+		
+		// check whether w4 federal is modified or not
+		var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getValues();
+		if (me.prevW4Federal != null) {
+			if (Ext.Object.equals(me.prevW4Federal, w4FedList)) {
 				w4FederalIsLatest = true;
 			}
+		} else {
+			w4FederalIsLatest = true;
 		}
 
 		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
@@ -804,7 +857,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					}
 				}
 			});
-	}
+		}
 	},
 	
 	isEorEmployeeDataValid : function(btn) {
@@ -1321,6 +1374,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				if (btn === 'yes') {
 					me.lookupReference('eorEmployeeHeaderForm').reset();
 					me.lookupReference('eorEmployeeDataForm').reset();
+					me.prevMailingAddress = null;
+					me.prevPermanentAddress = null;
+					me.prevW4Federal = null;
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 					me.getStore('eorEmployeeDataNoteList').removeAll();
 					me.lookupReference('eorEmployeeI9Form').reset();
