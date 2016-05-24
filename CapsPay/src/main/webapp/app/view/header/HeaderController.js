@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					me.getAllProjectComboList(me.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
 				} 
 								
-    			if(record.get('trackingKeySetId')) {
+    			if(record != null && record.get('trackingKeySetId')) {
     				me.getTrackingKeyDetail(Helper.getClientId(), 0, record.get('trackingKeySetId'));
     			} else {
     				//fetches just current client data
@@ -391,6 +391,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
             getClientList : function(eorId,clientName, clientId) {
             	var me = this;
             	var clientStore = me.getStore('clientComboList');
+            	Helper.removeDependentTabItem('isClientHeaderDependent');
             	clientStore.getProxy().setExtraParams({
             		'eorId' : eorId,
             		'clientName' : clientName,
@@ -401,6 +402,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
             			if (records.length == 1) {
             				//if only one record is there then select the client automatically
             				var selectedRecord = clientStore.getAt(0);
+            				if (selectedRecord == null) {
+            					selectedRecord = records[0];
+            				}
     						var headerClientCombo = me.lookupReference('headerClientCombo');
     						headerClientCombo.select(selectedRecord);
     						headerClientCombo.fireEvent('select',headerClientCombo,selectedRecord);
