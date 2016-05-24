@@ -49,7 +49,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt) throws Exception {
 
-		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDayList");
+		logger.info("TimecardIoServiceImpl -> getCrewTimecardDayList");
 		TimecardHeader timecardHeader = new TimecardHeader();
 		NoteDto noteDto = new NoteDto(); 
 		noteDto.setNote(crewTimecardDto.getNotes());

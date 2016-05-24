@@ -59,11 +59,11 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		logger.info("DeductionServiceImpl -> saveOrUpdateTimecardDeduction");
 		
 		TimecardDeduction timecardDeduction = new TimecardDeduction();
-		/*//Concurrency check
+		//Concurrency check
 		if (timecardDeductionDto.getTimecardDeductionId() != null && timecardDeductionDto.getTimecardDeductionId() > 0) {
-			getEntityById(TimecardDeduction.class, timecardDeductionDto.getTimecardDeductionId());
+			timecardDeduction = getEntityById(TimecardDeduction.class, timecardDeductionDto.getTimecardDeductionId());
 			checkConcurrencyControl(timecardDeduction.getUpdateCount(), timecardDeductionDto.getUpdateCount());
-		}*/
+		}
 		
 		// Save or Update deduction
 		BeanUtils.copyProperties(timecardDeductionDto, timecardDeduction);
@@ -81,9 +81,8 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 			timecardDeduction.setIsOneTimeDeduction(1);
 		}
 		
-		if (timecardDeduction.getIsZeroNet() == 0 ) {
-			timecardDeduction.setIsNotTaken(0);
-		}
+		timecardDeduction.setIsNotTaken(timecardDeductionDto.getIsZeroNetCheck() == 0 ? 0 : 1);
+		timecardDeduction.setDeleted(timecardDeductionDto.getDeleted() == 1 ? 1 : 0);
 		timecardDeduction.setTk1Value(timecardDeduction.getTk1Value() == null || timecardDeduction.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk1Value());
 		timecardDeduction.setTk2Value(timecardDeduction.getTk2Value() == null || timecardDeduction.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk2Value());
 		timecardDeduction.setTk3Value(timecardDeduction.getTk3Value() == null || timecardDeduction.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk3Value());
