@@ -117,13 +117,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				System.out.println(tx.getUniqueTaxID());
 			}
 			
-			if (isSwtState(gtnData.getResStateCode()) && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
-				//Add entry for State Resident Location
-				ste.setNexus(gtnData.getResStateCode(), true); 				
-	
-				//Add entry for Local Resident Location
-				ste.setNexus(gtnData.getResLocationCode(), true);	
-			}
+			//Add entry for State Resident Location
+			ste.setNexus(gtnData.getResStateCode(), true); 				
+
+			//Add entry for Local Resident Location
+			ste.setNexus(gtnData.getResLocationCode(), true);	
 			
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
 				
