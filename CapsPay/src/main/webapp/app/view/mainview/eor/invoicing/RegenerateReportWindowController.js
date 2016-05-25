@@ -32,8 +32,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 	   		invoiceGroupStatus : selectedRecord.getSelection()[0].get('invoiceGroupStatus'),
 	   		projectId : selectedRecord.getSelection()[0].get('projectId'),
 	   		isCheckReissue : selectedRecord.getSelection()[0].get('isCheckReissue'),
-	   		userId : Helper.getLoginUserId(),
-	   		isConsolidate : 0
+	   		userId : Helper.getLoginUserId()
+	   		/*, isConsolidate : 0*/
 		};
 		
 		var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().selectionStartIdx;

@@ -313,7 +313,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
 			preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
 			
-			preInvoiceAudit.setIsConsolidate(isFinalized == 1 ? 0 : 1); // TODO : verify
+			//preInvoiceAudit.setIsConsolidate(isFinalized == 1 ? 0 : 1); // TODO : verify
 			submitReportService.generateReports(preInvoiceAudit, true);			
 			
 			return "Processed";

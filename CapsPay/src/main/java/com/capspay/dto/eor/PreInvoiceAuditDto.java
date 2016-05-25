@@ -31,8 +31,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private int updateUser;
 	private int errors;
 	private int warnings;
-	private int isCheckReIssue; //Duplicated
-	private String userId; 
+	private int isCheckReIssue;
+	private String userId;
 
 	private int showActive;
 	private String bankNumber;
@@ -44,7 +44,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String invoiceTotal;
 	private int isCheckNumbersAssigned;
 	private int isChecksPrinted;
-	private int isCheckReissue; // Duplicated - need to verify and remove
+	private int isCheckReissue;
 	private int isSentToAccounting;
 	private int isOnHold;
 	private int isExecutivePay;
@@ -58,7 +58,6 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String exportDirectory;
 	private Integer eorId;
 	private String date; // payDateAsString
-	private int isConsolidate = 0;
 
 	public Integer getOfficeId() {
 		return officeId;
@@ -418,14 +417,6 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setDate(String date) {
 		this.date = date;
-	}
-
-	public int getIsConsolidate() {
-		return isConsolidate;
-	}
-
-	public void setIsConsolidate(int isConsolidate) {
-		this.isConsolidate = isConsolidate;
 	}
 
 }

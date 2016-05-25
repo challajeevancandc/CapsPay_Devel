@@ -319,8 +319,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
  		   		invoiceGroupId : selectedInvoiceGrp.invoiceGroupId,
  		   		eorId : eorId,
  		   	    updateUser : Helper.getLoginUserId(),
- 		   	    date : payDate,
- 		   	    isConsolidate : 1
+ 		   	    date : payDate/*,
+ 		   	    isConsolidate : 1*/
         };
 		
 		var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
@@ -341,8 +341,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	 		   		invoiceGroupStatus : selectedRecord.invoiceGroupStatus,
 	 		   		projectId : selectedRecord.projectId,
 	 		   	    isCheckReissue : selectedRecord.isCheckReissue,
-	 		   		userId : Helper.getLoginUserId(),
-	 		   		isConsolidate : 1
+	 		   		userId : Helper.getLoginUserId()/*,
+	 		   		isConsolidate : 1*/
 	        };
 			var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
 			var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex); 
