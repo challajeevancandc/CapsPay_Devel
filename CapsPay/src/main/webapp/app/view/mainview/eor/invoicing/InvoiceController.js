@@ -755,11 +755,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	onRegenerateReportBtnClick : function(btn) {
 		var me = this ;
 		var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-		var regenerateReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow');
-		var regenerateReportController = regenerateReportWindow.getController();
-		regenerateReportController.lookupReference('reportGroupCmb').setValue(selectedRecord.reportGroupId);
-		
-		regenerateReportController.parentViewController = me;
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING") {
+			Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
+		} else {
+			var regenerateReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow');
+			var regenerateReportController = regenerateReportWindow.getController();
+			regenerateReportController.lookupReference('reportGroupCmb').setValue(selectedRecord.reportGroupId);
+			
+			regenerateReportController.parentViewController = me;
+		}
 		// write code here to regenerate report
 //		this.processInvoiceGrp(btn);
 		
@@ -944,9 +948,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		me.lookupReference('invoiceGroup').reset();
 		me.lookupReference('fromPayDate').reset();
 		me.lookupReference('toPayDate').reset();
-		me.fetchInvoiceList();
-		
+		me.fetchInvoiceList();		
 	},
+	
 	fetchInvoiceList : function() {
 		var me = this;
 		me.enableDisablebuttons(null);
