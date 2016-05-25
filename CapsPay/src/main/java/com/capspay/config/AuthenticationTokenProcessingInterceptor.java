@@ -28,8 +28,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					// Valid request and update the time
 					Long currentTime = new Date().getTime();
 					
-					// 30 min session
-					if (((currentTime - CapsPayCache.securedTokenCache.get(securedToken)) / (1000*60)) <= 30) {  
+					// 240 min session
+					if (((currentTime - CapsPayCache.securedTokenCache.get(securedToken)) / (1000*60)) <= 240) {  
 						 CapsPayCache.securedTokenCache.put(securedToken, currentTime);
 						 validRequest = true;
 					} else {
