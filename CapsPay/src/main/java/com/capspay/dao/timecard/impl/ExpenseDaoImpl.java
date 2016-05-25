@@ -36,7 +36,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 	public List<ExpenseDto> getTimecardExpenseList(Long timecardHeaderId, Integer isOtherExpenseOnly) {
 		logger.info("ExpenseDaoImpl -> getTimecardExpenseList");
 		List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
-		if(isOtherExpenseOnly == 1) {
+		if (isOtherExpenseOnly != null && isOtherExpenseOnly == 1) {
 			expenseList = sessionTemplate.selectList("expenseSqlMap.getTimecardOtherExpenseList", timecardHeaderId);
 		} else {
 			expenseList = sessionTemplate.selectList("expenseSqlMap.getTimecardExpenseList", timecardHeaderId);
