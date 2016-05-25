@@ -28,15 +28,32 @@ AS
           FROM   Capspay.Tc_Timecard_Gross tcg
           WHERE  tcg.is_deleted = 0
                  AND tcg.pay_type_code NOT LIKE 'FR%'
+			  AND tcg.pay_type_code NOT LIKE 'MP%'
                  AND tcg.timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
             tcg.pay_type_code,
             tcg.g_mult,
             tcg.hourly_pay_rate
+		  HAVING SUM(tcg.g_gross)>0
+
+
+          INSERT INTO #tch_totals
+          SELECT 2 AS sortOrder,
+                 'Meal Penalties/Allowances/Buy-Outs (MP)' AS keyField,
+                 SUM(tcg.g_gross) AS valueField
+          FROM   Capspay.Tc_Timecard_Gross tcg
+          WHERE  tcg.is_deleted = 0
+			  AND tcg.pay_type_code LIKE 'MP%'
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+          GROUP  BY
+            tcg.pay_type_code,
+            tcg.g_mult,
+            tcg.hourly_pay_rate
+		  HAVING SUM(tcg.g_gross)>0
 
           INSERT INTO #tch_totals
           SELECT *
-          FROM   (SELECT 2 AS sortOrder,
+          FROM   (SELECT 3 AS sortOrder,
                          'Expenses' AS keyField,
                          SUM(tce.expense_amount) AS valueField
                   FROM   Capspay.Tc_Expense tce
@@ -45,14 +62,14 @@ AS
           WHERE  isnull(a.valuefield, 0) > 0
 
           INSERT INTO #tch_totals
-          SELECT 3 AS sortOrder,
+          SELECT 4 AS sortOrder,
                  'Total' AS keyField,
                  SUM(tcg.pay_amount) AS valueField
           FROM   Capspay.Vw_Gross_Lines tcg
           WHERE  tcg.is_deleted = 0
                  AND tcg.timecard_header_id = @P_Timecard_Header_Id
 
-          SELECT 4 + CONVERT(DECIMAL(10, 2), row_number()
+          SELECT 5 + CONVERT(DECIMAL(10, 2), row_number()
                                                OVER (
                                                  ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
                  concat(SUM(tcg.g_hours), ' Hours X ', format((tcg.g_mult / 100.00), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (', tcg.pay_type_code, ')') AS keyField,
@@ -73,7 +90,7 @@ AS
           IF @V_Fringe_Line_Count > 1
             BEGIN
                 INSERT INTO #tch_totals
-                SELECT 4,
+                SELECT 5,
                        'Employee Fringes',
                        SUM(valuefield)
                 FROM   #tmp_fringe_totals
@@ -91,7 +108,7 @@ AS
 
           INSERT INTO #tch_totals
           SELECT *
-          FROM   (SELECT 5 AS sortOrder,
+          FROM   (SELECT 6 AS sortOrder,
                          'Employer Fringes' AS keyField,
                          COALESCE(SUM(fringe_amount), 0) AS valueField
                   FROM   Capspay.Tc_Fringe AS tcf
