@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		me.parentViewController.getStore('invoiceList').getAt(selectionIndex).commit();
 		
 		me.getView().destroy();
-		
+		me.parentViewController.enableDisablebuttons(null);
 		// write Ajay request 
 		me.sendAjaxRequest('submitReportController/generateReports', paramsObject, invoiceStore);
 		
@@ -63,6 +63,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		
 	},
 	sendAjaxRequest : function(serviceUrl, paramsObject, invoiceStore) {
+		var me = this;
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : serviceUrl,
@@ -74,9 +75,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 				try {
 					var result = Ext.decode(response.responseText);
 					if (result) {
-						var status = result.invoiceGroupStatus;
-						invoiceStore.set("invoiceGroupStatus", status);
-						invoiceStore.commit();
+						me.parentViewController.onRefreshBtnClick();
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
