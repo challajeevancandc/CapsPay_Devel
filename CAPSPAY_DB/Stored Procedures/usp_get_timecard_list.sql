@@ -137,7 +137,24 @@ AS
                       NULL AS offsetRecordCount,
                       pb.batch_type AS batchType,
                       ig.is_checks_printed AS isChecksPrinted,
-                      pb.batch_status AS batchStatus,
+                                            CASE
+                        WHEN @p_Is_Client_User = 1
+                             AND pb.is_rxd_from_client = 1
+                             AND pb.batch_status = 'Open' THEN
+                          'Submitted'
+                        WHEN ig.is_finalized IS NULL THEN
+                          pb.batch_status
+                        WHEN ig.is_finalized = 0 THEN
+                          'Pre-Invoiced'
+                        WHEN ig.is_sent_to_accounting = 1 THEN
+                          'Sent to GL'
+                        WHEN ig.is_check_numbers_assigned = 1 THEN
+                          'Invoiced-cp'
+                        WHEN ig.is_finalized = 1 THEN
+                          'Invoiced'
+                        ELSE
+                          ig.status
+                      END  AS batchStatus,
 				  ig.invoice_group_id AS invoiceGroupId,
                       '01-details' AS detail_type
       INTO            #tc_list
