@@ -70,6 +70,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
 
+      IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
+        DROP TABLE #tmp_min_max_work_dates
+
       CREATE TABLE #tmp_scr_keys
         (
            table_id              BIGINT IDENTITY,
@@ -466,7 +469,7 @@ AS
         isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0)
 
       --  Payments - by pay_sheet
-      SELECT     #tmp_Scr_Keys_Ps.pay_sheet_id,
+      SELECT     DISTINCT #tmp_Scr_Keys_Ps.pay_sheet_id,
                  isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), #tmp_Scr_Keys_Ps.is_adjustment) AS is_negative,
                  CASE
                    WHEN #tmp_Scr_Keys_Ps.pay_sheet_reprint_id IS NOT NULL THEN
@@ -479,18 +482,18 @@ AS
                  payment.check_number AS check_number,
                  payment.payment_status AS payment_status,
                  isnull(payment.payment_type, 'C') AS payment_type,
-                 SUM(CASE
+                 CASE
                        WHEN payment.payment_type = 'C' THEN
                          isnull(payment.amount, 0)
                        ELSE
                          0
-                     END) AS check_amount,
-                 SUM(CASE
+                     END AS check_amount,
+                 CASE
                        WHEN payment.payment_type = 'D' THEN
                          isnull(payment.amount, 0)
                        ELSE
                          0
-                     END) AS deposit_amount,
+                     END AS deposit_amount,
                  tcha.void_type AS void_type
       INTO       #tmp_scr_chk
       FROM       #tmp_scr_keys_ps
@@ -504,21 +507,6 @@ AS
                                                                AND tcha.is_deleted = 0
       WHERE      (tcha.timecard_header_adjustment_id IS NULL
                    OR payment.payment_status = 'V')
-      GROUP      BY
-        #tmp_Scr_Keys_Ps.pay_sheet_id,
-        isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), #tmp_Scr_Keys_Ps.is_adjustment),
-        CASE
-          WHEN #tmp_Scr_Keys_Ps.pay_sheet_reprint_id IS NOT NULL THEN
-            1
-          ELSE
-            0
-        END,
-        payment.ps_payment_id,
-        isnull(payment.payment_number, 1),
-        payment.check_number,
-        payment.payment_status,
-        isnull(payment.payment_type, 'C'),
-        tcha.void_type
 
       SELECT pay_sheet_id,
              is_negative,
@@ -899,6 +887,9 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_WD') IS NOT NULL
         DROP TABLE #tmp_wd
+
+      IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
+        DROP TABLE #tmp_min_max_work_dates
   END
 
 GO
