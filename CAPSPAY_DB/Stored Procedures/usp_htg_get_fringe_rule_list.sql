@@ -7,16 +7,22 @@ CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id 
                                                         @p_Pass             INT, --1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
                                                         @p_Accrual          INT
 AS
-    SPROC:
-
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
-      BEGIN TRY
-          IF @P_Timecard_Header_Id IS null
-              OR @p_Pass = 0
+      BEGIN Try
+          IF @P_Timecard_Header_Id IS NULL
+              OR @P_Pass = 0
             RETURN;
+
+          IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+            DROP TABLE #tmp_gross_lines
+
+          SELECT *
+          INTO   #tmp_gross_lines
+          FROM   Capspay.Vw_Gross_Lines
+          WHERE  timecard_header_id = @P_Timecard_Header_Id
 
           -- Ticket 2062 - Update Scale Rates if any change since TCG row created
           IF OBJECT_ID('tempdb..#tmp_tcg_scale_cards') IS NOT NULL
@@ -26,34 +32,35 @@ AS
                      scale_rate.benefit_hourly_scale_rate,
                      scale_rate.hourly_scale_rate
           INTO       #tmp_tcg_scale_cards
-          FROM       CapsPay.Tc_Timecard_Gross tcg
-		INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Header_Id = tcg.timecard_header_id AND tcd.Is_Deleted=0
-          INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ  ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+          FROM       Capspay.Tc_Timecard_Gross tcg
+          INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tcg.timecard_header_id
+                                                    AND tcd.is_deleted = 0
+          INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
                                                                  AND sched_occ.is_deleted = 0
-          INNER JOIN CapsPay.Hg_Scale_Rate scale_rate  ON sched_occ.Schedule_Occupation_Id = scale_rate.Schedule_Occupation_Id
-                                                           AND scale_rate.is_deleted = 0
+          INNER JOIN Capspay.Hg_Scale_Rate scale_rate ON sched_occ.schedule_occupation_id = scale_rate.schedule_occupation_id
+                                                         AND scale_rate.is_deleted = 0
           WHERE      tcg.timecard_header_id = @P_Timecard_Header_Id
                      AND tcg.is_deleted = 0
-                     AND scale_rate.Scale_Rate_Id = (SELECT TOP(1) t2.Scale_Rate_Id
-                                                FROM   CapsPay.Hg_Scale_Rate t2 
-                                                WHERE  t2.Schedule_Occupation_Id = scale_rate.Schedule_Occupation_Id
-                                                       AND t2.is_deleted = 0
-                                                       AND t2.effective_date <= ISNULL(tcg.work_start_date,tcd.G_Date)
-                                                ORDER  BY
-                                                 t2.effective_date DESC,
-                                                 t2.Updated_On DESC,
-                                                 t2.Scale_Rate_Id DESC)
+                     AND scale_rate.scale_rate_id = (SELECT TOP(1) t2.scale_rate_id
+                                                     FROM   Capspay.Hg_Scale_Rate t2
+                                                     WHERE  t2.schedule_occupation_id = scale_rate.schedule_occupation_id
+                                                            AND t2.is_deleted = 0
+                                                            AND t2.effective_date <= isnull(tcg.work_start_date, tcd.g_date)
+                                                     ORDER  BY
+                                                      t2.effective_date DESC,
+                                                      t2.updated_on DESC,
+                                                      t2.scale_rate_id DESC)
                      AND (tcg.hourly_scale_rate != scale_rate.hourly_scale_rate
                            OR tcg.benefit_hourly_scale_rate != scale_rate.benefit_hourly_scale_rate)
 
-          CREATE INDEX tmp_tcg_scale_cards
+          CREATE INDEX Tmp_tcg_scale_cards
             ON #tmp_tcg_scale_cards (timecard_gross_id)
 
           --
-          UPDATE CapsPay.Tc_Timecard_Gross
+          UPDATE Capspay.Tc_Timecard_Gross
           SET    benefit_hourly_scale_rate = tcgsc.benefit_hourly_scale_rate,
                  hourly_scale_rate = tcgsc.hourly_scale_rate
-          FROM   CapsPay.Tc_Timecard_Gross tcg,
+          FROM   Capspay.Tc_Timecard_Gross tcg,
                  #tmp_tcg_scale_cards tcgsc
           WHERE  tcg.timecard_gross_id = tcgsc.timecard_gross_id
 
@@ -63,271 +70,285 @@ AS
 
           SELECT tcg.timecard_header_id,
                  tcg.timecard_day_id,
-                 SUM(tcg.G_Gross) AS np_amount
+                 SUM(tcg.pay_amount) AS np_amount
           INTO   #tmp_tcg_np
-          FROM   CapsPay.Tc_Timecard_Gross tcg
+          FROM   #tmp_gross_lines tcg
           WHERE  tcg.timecard_header_id = @P_Timecard_Header_Id
-                 AND tcg.Pay_Type_Code = 'NP'
+                 AND tcg.pay_type_code = 'NP'
                  AND tcg.is_deleted = 0
           GROUP  BY
             tcg.timecard_header_id,
             tcg.timecard_day_id
 
-          CREATE INDEX tmp_tcg_np
+          CREATE INDEX Tmp_tcg_np
             ON #tmp_tcg_np (timecard_header_id)
 
-          CREATE INDEX tmp_tcg_np2
+          CREATE INDEX Tmp_tcg_np2
             ON #tmp_tcg_np (timecard_day_id)
 
           IF OBJECT_ID('tempdb..#tmp_tcg_cards') IS NOT NULL
             DROP TABLE #tmp_tcg_cards
 
-SELECT          tcg.timecard_gross_id,
-                ISNULL(tcg.contract_id,tch.contract_id) AS Contract_id,
-                un_cont.Union_Contract_id,
-                sched_occ.schedule_id,
-			 proj_cat.project_category_id,
-                proj_cat.project_category,
-			 proj_spr.project_special_rule_id,
-                proj_spr.project_special_rule,
-			 proj_budget_type.budget_type_id,
-                proj_budget_type.budget_type,
-                tcd.G_Work_Zone,
-                tcd.G_Is_On_Prod,
-                tcd.work_status,
-                tcd.work_status AS work_status_desc,
-                COALESCE(tch.Guarantee_Days, 0) AS guaranteeDays,
-                ISNULL(tcg.Work_Day_Num,tcd.G_Work_Day_Num) AS G_Work_Day_Num,
-                tcg.Work_Start_Date,
-                cl.client_id,
-                cl_type.client_type,
-                pb.batch_id,
-                cl_emp.employee_id,
-                cl_emp.ssn,
-                ISNULL(tcg.Project_Employee_Id,tch.Project_Employee_Id) AS Project_Employee_Id,
-                tch.Timecard_Header_Id,
-                tc_type.timecard_type,
-                COALESCE(tch.Is_Allow_Partial_Work_Week, 0) AS Is_Allow_Partial_Work_Week,
-                tch.Start_Of_Week,
-                tch.Is_Calc_Error AS Is_Calc_Error,
-                COALESCE(prev_tc_type.timecard_type, tc_type.timecard_type) AS prev_timecard_type,
-                tch.update_count AS tchUpdateCount,
-                tcd.Timecard_Day_Id,
-                tcg.Work_Start_Date AS dateWorkStartDate,
-                CONVERT(VARCHAR, tcg.Work_Start_Date, 100) AS shortWorkStartDate,
-                tcg.schedule_occupation_id,
-                tcg.Pay_Type_Code,
-                tcg.G_Mult,
-                tch.Rate_Units AS rateUnits,
-                ISNULL(tcg.Pay_Rate,tcd.Pay_Rate) AS Pay_Rate,
-                ISNULL(tcg.Hourly_Pay_Rate,tcd.Hourly_Pay_Rate) AS Hourly_Pay_Rate,
-                ISNULL(tcg.Hourly_Ot_Rate,tcd.Hourly_Ot_Rate) AS Hourly_Ot_Rate,
-                CASE
-                WHEN COALESCE(tcg.benefit_hourly_scale_rate, 0.00) > 0 THEN
-                    COALESCE(tcg.benefit_hourly_scale_rate, 0.00)
-                ELSE
-                    tcg.hourly_scale_rate
-                END AS hourlyScaleRate,
-                CASE
-                WHEN tcg.pay_type_code = 'NP' THEN
-                    0
-                ELSE
-                    tcg.G_Hours
-                END AS payUnits,
-                CASE
-                WHEN tcg.pay_type_code = 'NP' THEN
-                    0
-                ELSE
-                    tcg.G_Pension_Hours
-                END AS pensionHours,
-                tcd.G_Guarantee_Hours AS guaranteeHours,
-                tcg.actual_work_hours AS actualWorkHours,
-                CASE
-                WHEN tcg.is_pensionable = 1 THEN
-                    tcg.G_Gross
-                ELSE
-                    0.00
-                END AS fringeableAmount,
-                CASE
-                WHEN tcg.is_pensionable = 0 THEN
-                    tcg.G_Gross
-                ELSE
-                    0.00
-                END AS nonFringeableAmount,
-                COALESCE(np.np_amount, 0) AS npAmount,
-                tcg.Work_End_Date,
-                pt.[Description],
-                tcg.is_holidayable,
-                tcg.is_vacationable,
-                sched_occ.[Description] AS jobTitle,
-                pt.Scale scaleMultiplier,
-				tcg.work_state AS workState
-INTO            #tmp_tcg_cards
-FROM            CapsPay.Tc_Timecard_Gross tcg
-INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Timecard_Day_Id=tcg.timecard_day_id AND tcd.Is_Deleted = 0
-INNER JOIN      CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.timecard_header_id
-                                        AND tch.is_deleted = 0
-INNER JOIN      CapsPay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
-                                    AND pt.is_deleted = 0
-INNER JOIN      CapsPay.Pa_Batch pb ON tch.Batch_Id = pb.Batch_Id
-                                AND pb.is_deleted = 0
-INNER JOIN      CapsPay.Cl_Project proj ON pb.Project_Id = proj.Project_Id
-                                    AND proj.is_deleted = 0
-INNER JOIN      CapsPay.Cl_Client cl ON proj.Client_Id = cl.Client_Id
-                                AND cl.is_deleted = 0
-INNER JOIN      CapsPay.Em_Project_Employee proj_emp ON tch.Project_Employee_Id = proj_emp.Project_Employee_Id
-                                            AND proj_emp.is_deleted = 0
-INNER JOIN      CapsPay.Em_Employee cl_emp ON proj_emp.Employee_Id = cl_emp.Employee_Id
-                                    AND cl_emp.is_deleted = 0
-INNER JOIN      CapsPay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
-                                            AND sched_occ.is_deleted = 0
-INNER JOIN      CapsPay.Hg_Contract cont ON ISNULL(tcg.Contract_Id,tch.Contract_Id) = cont.Contract_Id
-                                AND cont.is_deleted = 0
-LEFT OUTER JOIN CapsPay.Ax_Union_Local un ON ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id) = un.Union_Local_Id
-LEFT OUTER JOIN CapsPay.Hg_Union_Contract un_cont ON ISNULL(tcg.Contract_Id,tch.Contract_Id) = un_cont.Contract_Id
-                                        AND ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id) = un_cont.Union_Local_Id
-LEFT OUTER JOIN #tmp_tcg_np np ON np.timecard_day_id = tcg.timecard_day_id
-LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat ON proj_cat.Project_Category_Id=proj.Project_Category_Id AND proj_cat.Is_Deleted=0
-LEFT OUTER JOIN CapsPay.Cl_Project_Special_Rule proj_spr ON proj_spr.Project_Special_Rule_Id=proj.Project_Special_Rule_Id AND proj_spr.Is_Deleted=0
-LEFT OUTER JOIN CapsPay.Cl_Budget_Type proj_budget_type ON proj_budget_type.Budget_Type_Id=proj.Budget_Type_Id AND proj_budget_type.Is_Deleted=0
-LEFT OUTER JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted=0
-LEFT OUTER JOIN CapsPay.Tc_Timecard_Type tc_type ON tc_type.Timecard_Type_Id=tch.Timecard_Type_Id AND tc_type.Is_Deleted = 0
-LEFT OUTER JOIN CapsPay.Tc_Timecard_Type prev_tc_type ON prev_tc_type.Timecard_Type_Id=tch.Prev_Timecard_Type_Id AND prev_tc_type.Is_Deleted = 0
-WHERE           tcg.timecard_header_id = @P_Timecard_Header_Id
-                AND tcg.is_deleted = 0
-ORDER           BY
-tcg.Work_Start_Date,
-COALESCE(tcg.timecard_day_id, 999999999)
+          SELECT          tcg.timecard_gross_id,
+                          isnull(tcg.contract_id, tch.contract_id) AS Contract_id,
+                          un_cont.union_contract_id,
+                          sched_occ.schedule_id,
+                          proj_cat.project_category_id,
+                          proj_cat.project_category,
+                          proj_spr.project_special_rule_id,
+                          proj_spr.project_special_rule,
+                          proj_budget_type.budget_type_id,
+                          proj_budget_type.budget_type,
+                          CONVERT(VARCHAR, NULL) AS G_Work_Zone,
+                          NULL AS G_Is_On_Prod,
+                          CONVERT(VARCHAR, NULL) AS work_status,
+                          CONVERT(VARCHAR, NULL) AS work_status_desc,
+                          COALESCE(tch.guarantee_days, 0) AS guaranteeDays,
+                          99 AS G_Work_Day_Num,
+                          tcg.work_start_date,
+                          cl.client_id,
+                          cl_type.client_type,
+                          pb.batch_id,
+                          cl_emp.employee_id,
+                          cl_emp.ssn,
+                          isnull(tcg.project_employee_id, tch.project_employee_id) AS Project_Employee_Id,
+                          tch.timecard_header_id,
+                          tc_type.timecard_type,
+                          COALESCE(tch.is_allow_partial_work_week, 0) AS Is_Allow_Partial_Work_Week,
+                          tch.start_of_week,
+                          tch.is_calc_error AS Is_Calc_Error,
+                          COALESCE(prev_tc_type.timecard_type, tc_type.timecard_type) AS prev_timecard_type,
+                          tch.update_count AS tchUpdateCount,
+                          tcg.timecard_day_id,
+                          tcg.work_start_date AS dateWorkStartDate,
+                          CONVERT(VARCHAR, tcg.work_start_date, 100) AS shortWorkStartDate,
+                          tcg.schedule_occupation_id,
+                          tcg.pay_type_code,
+                          tcg.multiplier,
+                          tch.rate_units AS rateUnits,
+                          tcg.pay_rate AS Pay_Rate,
+                          tcg.hourly_pay_rate AS Hourly_Pay_Rate,
+                          tcg.hourly_ot_rate AS Hourly_Ot_Rate,
+                          CASE
+                            WHEN COALESCE(tcg.benefit_hourly_scale_rate, 0.00) > 0 THEN
+                              COALESCE(tcg.benefit_hourly_scale_rate, 0.00)
+                            ELSE
+                              tcg.hourly_scale_rate
+                          END AS hourlyScaleRate,
+                          CASE
+                            WHEN tcg.pay_type_code = 'NP' THEN
+                              0
+                            ELSE
+                              tcg.pay_units
+                          END AS payUnits,
+                          CASE
+                            WHEN tcg.pay_type_code = 'NP' THEN
+                              0
+                            ELSE
+                              tcg.pension_hours
+                          END AS pensionHours,
+                          0 AS guaranteeHours,
+                          isnull(tc_gross.actual_work_hours, 0) AS actualWorkHours,
+                          CASE
+                            WHEN tcg.is_fringeable = 1 THEN
+                              tcg.pay_amount
+                            ELSE
+                              0.00
+                          END AS fringeableAmount,
+                          CASE
+                            WHEN tcg.is_fringeable = 0 THEN
+                              tcg.pay_amount
+                            ELSE
+                              0.00
+                          END AS nonFringeableAmount,
+                          COALESCE(np.np_amount, 0) AS npAmount,
+                          tcg.work_end_date,
+                          pt.[description],
+                          tcg.is_holiday,
+                          tcg.is_vacation,
+                          sched_occ.[description] AS jobTitle,
+                          pt.scale scaleMultiplier,
+                          tcg.work_state AS workState
+          INTO            #tmp_tcg_cards
+          FROM            #tmp_gross_lines tcg
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                            AND tch.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
+                                                    AND pt.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                 AND pb.is_deleted = 0
+          INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                     AND proj.is_deleted = 0
+          INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
+                                                  AND cl.is_deleted = 0
+          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
+                                                                  AND proj_emp.is_deleted = 0
+          INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
+                                                        AND cl_emp.is_deleted = 0
+          INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+                                                                      AND sched_occ.is_deleted = 0
+          INNER JOIN      Capspay.Hg_Contract cont ON isnull(tcg.contract_id, tch.contract_id) = cont.contract_id
+                                                      AND cont.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Ax_Union_Local un ON isnull(tcg.union_local_id, tch.union_local_id) = un.union_local_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
+                                                               AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
+          LEFT OUTER JOIN #tmp_tcg_np np ON np.timecard_day_id = tcg.timecard_day_id
+          LEFT OUTER JOIN Capspay.Cl_Project_Category proj_cat ON proj_cat.project_category_id = proj.project_category_id
+                                                                  AND proj_cat.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Cl_Project_Special_Rule proj_spr ON proj_spr.project_special_rule_id = proj.project_special_rule_id
+                                                                      AND proj_spr.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Cl_Budget_Type proj_budget_type ON proj_budget_type.budget_type_id = proj.budget_type_id
+                                                                     AND proj_budget_type.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
+                                                            AND cl_type.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
+                                                              AND tc_type.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Type prev_tc_type ON prev_tc_type.timecard_type_id = tch.prev_timecard_type_id
+                                                                   AND prev_tc_type.is_deleted = 0
+          LEFT JOIN       Capspay.Tc_Timecard_Gross tc_gross ON tc_gross.timecard_gross_id = tcg.timecard_gross_id
+                                                                AND tc_gross.is_deleted = 0
+          WHERE           tcg.timecard_header_id = @P_Timecard_Header_Id
+                          AND tcg.is_deleted = 0
+          ORDER           BY
+            tcg.work_start_date,
+            COALESCE(tcg.timecard_day_id, 999999999)
 
-          CREATE INDEX tmp_tcg_cards
-            ON #tmp_tcg_cards (Contract_id)
+          CREATE INDEX Tmp_tcg_cards
+            ON #tmp_tcg_cards (contract_id)
 
-          CREATE INDEX tmp_tcg_cards2
-            ON #tmp_tcg_cards (Union_Contract_Id)
+          CREATE INDEX Tmp_tcg_cards2
+            ON #tmp_tcg_cards (union_contract_id)
 
-          CREATE INDEX tmp_tcg_cards3
-            ON #tmp_tcg_cards (Schedule_Id)
+          CREATE INDEX Tmp_tcg_cards3
+            ON #tmp_tcg_cards (schedule_id)
 
-          CREATE INDEX tmp_tcg_cards4
-            ON #tmp_tcg_cards (Timecard_Header_Id)
+          CREATE INDEX Tmp_tcg_cards4
+            ON #tmp_tcg_cards (timecard_header_id)
 
-          CREATE INDEX tmp_tcg_cards5
-            ON #tmp_tcg_cards (Timecard_day_Id)
+          CREATE INDEX Tmp_tcg_cards5
+            ON #tmp_tcg_cards (timecard_day_id)
 
           IF OBJECT_ID('tempdb..#tmp_tcg_max_day') IS NOT NULL
             DROP TABLE #tmp_tcg_max_day
 
-          SELECT Timecard_Header_Id,
+          SELECT timecard_header_id,
                  MAX(COALESCE(timecard_day_id, -1)) AS timecard_day_id
           INTO   #tmp_tcg_max_day
           FROM   #tmp_tcg_cards
           GROUP  BY
-            Timecard_Header_Id
+            timecard_header_id
 
-          CREATE INDEX tmp_tcg_max_day
-            ON #tmp_tcg_max_day (Timecard_Header_Id)
+          CREATE INDEX Tmp_tcg_max_day
+            ON #tmp_tcg_max_day (timecard_header_id)
 
           --
           UPDATE #tmp_tcg_cards
-          SET    timecard_day_id = t2.timecard_day_id
-          FROM   #tmp_tcg_cards t1,
-                 #tmp_tcg_max_day t2
-          WHERE  t1.Timecard_Header_Id = t2.Timecard_Header_Id
-                 AND t1.timecard_day_id IS NULL
+          SET    timecard_day_id = t2.timecard_day_id,
+                 g_work_zone = tcd.g_work_zone,
+                 g_is_on_prod = tcd.g_is_on_prod,
+                 work_status = tcd.work_status,
+                 work_status_desc = tcd.work_status,
+                 g_work_day_num = tcd.g_work_day_num,
+                 guaranteehours = tcd.g_guarantee_hours
+          FROM   #tmp_tcg_cards t1
+                 JOIN #tmp_tcg_max_day t2 ON t1.timecard_header_id = t2.timecard_header_id
+                 INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = t2.timecard_day_id
+          WHERE  t1.timecard_day_id IS NULL
                  AND t2.timecard_day_id != -1
 
           --
           SELECT     tcg.contract_id AS contractId,
-                     tcg.Union_Contract_id AS unionContractId,
+                     tcg.union_contract_id AS unionContractId,
                      tcg.schedule_id AS scheduleId,
                      tcg.project_category AS projectCategory,
                      tcg.project_special_rule AS projectSpecialRule,
                      tcg.budget_type AS budgetType,
                      tcg.g_work_zone AS workZone,
-					 tcg.workState AS workState,
-                     tcg.G_is_on_prod AS isOnProd,
+                     tcg.workstate AS workState,
+                     tcg.g_is_on_prod AS isOnProd,
                      tcg.work_status AS workStatus,
                      tcg.work_status_desc AS workStatusDescription,
-                     tcg.guaranteeDays AS guaranteeDays,
+                     tcg.guaranteedays AS guaranteeDays,
                      tcg.g_work_day_num AS workDayNumber,
                      tcg.work_start_date AS workStartDate,
-                     tcg.Client_Id AS clientId,
+                     tcg.client_id AS clientId,
                      tcg.client_type AS clientType,
-                     tcg.Batch_Id AS batchId,
-                     tcg.Employee_Id AS employeeId,
+                     tcg.batch_id AS batchId,
+                     tcg.employee_id AS employeeId,
                      tcg.ssn AS ssn,
-                     tcg.Project_Employee_Id AS projectEmployeeId,
-                     tcg.Timecard_Header_Id AS timecardHeaderId,
+                     tcg.project_employee_id AS projectEmployeeId,
+                     tcg.timecard_header_id AS timecardHeaderId,
                      tcg.timecard_type AS timecardType,
                      tcg.is_allow_partial_work_week AS isAllowPartialWorkWeek,
-                     tcg.start_Of_Week,
-                     tcg.is_calc_Error AS calculationError,
-                     tcg.prev_Timecard_Type AS previousTimecardType,
-                     tcg.tchUpdateCount AS timecardHeaderUpdateCount,
-                     tcg.Timecard_day_id AS timecardDayId,
+                     tcg.start_of_week,
+                     tcg.is_calc_error AS calculationError,
+                     tcg.prev_timecard_type AS previousTimecardType,
+                     tcg.tchupdatecount AS timecardHeaderUpdateCount,
+                     tcg.timecard_day_id AS timecardDayId,
                      tcg.work_start_date AS workStartDate,
-                     tcg.dateWorkStartDate AS dateWorkStartDate,
-                     tcg.shortWorkStartDate AS shortWorkStartDate,
+                     tcg.dateworkstartdate AS dateWorkStartDate,
+                     tcg.shortworkstartdate AS shortWorkStartDate,
                      tcg.schedule_occupation_id AS scheduleOccupationId,
                      tcg.pay_type_code AS payTypeCode,
                      (SELECT     TOP 1 frd.amount
                       FROM       #tmp_tcg_cards itcg
-                      INNER JOIN CapsPay.Fr_Fringe_Rule_Assignment fra ON itcg.Contract_id = fra.Contract_id
-                                                                  AND (fra.Union_Contract_Id = itcg.Union_Contract_Id
-                                                                        OR fra.Union_Contract_Id IS NULL)
-                                                                  AND (fra.Schedule_Id = itcg.Schedule_Id
-                                                                        OR fra.Schedule_Id IS NULL)
-                                                                  AND (fra.schedule_occupation_id = itcg.schedule_occupation_id
-                                                                        OR fra.schedule_occupation_id IS NULL)
-                                                                  AND (fra.Project_Category_Id = itcg.Project_Category_Id
-                                                                        OR COALESCE(fra.Project_Category_Id, '') = '')
-                                                                  AND (fra.Project_Special_Rule_Id = itcg.Project_Special_Rule_Id
-                                                                        OR fra.Project_Special_Rule_Id IS NULL)
-                                                                  AND (fra.Budget_Type_Id = itcg.Budget_Type_Id
-                                                                        OR fra.Budget_Type_Id IS NULL)
-                                                                  AND fra.Work_Zone IN(itcg.g_work_zone, '')
-                                                                  AND fra.Is_Prod IN(itcg.G_Is_On_Prod, '')
-                                                                  AND COALESCE(fra.day_type, '') IN(itcg.work_status, '')
-                                                                  AND COALESCE(fra.work_status_desc, '') IN(itcg.work_status, '')
-                                                                  AND fra.day_number IN(itcg.G_Work_Day_Num, '')
-                                                                  AND fra.day_of_week IN(DATEPART(DAY, itcg.work_start_date), '')
-                                                                  AND fra.is_deleted = 0
-                      INNER JOIN CapsPay.Fr_Fringe_Rule fr ON fr.Fr_Fringe_Rule_Id = fra.Fr_Fringe_Rule_Id
-                                                      AND fr.is_deleted = 0
-                      INNER JOIN CapsPay.Fr_Fringe_Line fl ON fr.Fr_Fringe_Rule_Id = fl.Fr_Fringe_Rule_Id
-                                                      AND fl.is_deleted = 0
-                      INNER JOIN CapsPay.Fr_Fringe_Line_Detail frd ON fl.Fr_Fringe_Line_Id = frd.Fr_Fringe_Line_Id
-                                                              AND frd.is_deleted = 0
-															  AND ( frd.[expiry_date] IS NULL  OR frd.[expiry_date] <= GETDATE())
-															  
-                      WHERE      fl.pay_type_code = itcg.pay_Type_Code
+                      INNER JOIN Capspay.Fr_Fringe_Rule_Assignment fra ON itcg.contract_id = fra.contract_id
+                                                                          AND (fra.union_contract_id = itcg.union_contract_id
+                                                                                OR fra.union_contract_id IS NULL)
+                                                                          AND (fra.schedule_id = itcg.schedule_id
+                                                                                OR fra.schedule_id IS NULL)
+                                                                          AND (fra.schedule_occupation_id = itcg.schedule_occupation_id
+                                                                                OR fra.schedule_occupation_id IS NULL)
+                                                                          AND (fra.project_category_id = itcg.project_category_id
+                                                                                OR COALESCE(fra.project_category_id, '') = '')
+                                                                          AND (fra.project_special_rule_id = itcg.project_special_rule_id
+                                                                                OR fra.project_special_rule_id IS NULL)
+                                                                          AND (fra.budget_type_id = itcg.budget_type_id
+                                                                                OR fra.budget_type_id IS NULL)
+                                                                          AND fra.work_zone IN(itcg.g_work_zone, '')
+                                                                          AND fra.is_prod IN(itcg.g_is_on_prod, '')
+                                                                          AND COALESCE(fra.day_type, '') IN(itcg.work_status, '')
+                                                                          AND COALESCE(fra.work_status_desc, '') IN(itcg.work_status, '')
+                                                                          AND fra.day_number IN(itcg.g_work_day_num, '')
+                                                                          AND fra.day_of_week IN(DATEPART(Day, itcg.work_start_date), '')
+                                                                          AND fra.is_deleted = 0
+                      INNER JOIN Capspay.Fr_Fringe_Rule fr ON fr.fr_fringe_rule_id = fra.fr_fringe_rule_id
+                                                              AND fr.is_deleted = 0
+                      INNER JOIN Capspay.Fr_Fringe_Line fl ON fr.fr_fringe_rule_id = fl.fr_fringe_rule_id
+                                                              AND fl.is_deleted = 0
+                      INNER JOIN Capspay.Fr_Fringe_Line_Detail frd ON fl.fr_fringe_line_id = frd.fr_fringe_line_id
+                                                                      AND frd.is_deleted = 0
+                                                                      AND (frd.[expiry_date] IS NULL
+                                                                            OR frd.[expiry_date] <= GETDATE())
+                      WHERE      fl.pay_type_code = itcg.pay_type_code
                                  AND tcg.timecard_gross_id = itcg.timecard_gross_id
-								 ORDER BY frd.[expiry_date]  DESC) AS payTypeFringeAmount,
-                     tcg.g_mult AS multiplier,
-                     tcg.rateUnits AS rateUnits,
-                     tcg.Pay_Rate AS payRate,
-                     tcg.Hourly_Pay_Rate AS hourlyPayRate,
-                     tcg.hourly_OT_Rate AS hourlyOTRate,
-                     tcg.hourlyScaleRate AS hourlyScaleRate,
-                     tcg.payUnits AS payUnits,
-                     tcg.pensionHours, 
-                     tcg.guaranteeHours AS guaranteeHours,
-                     tcg.actualWorkHours AS actualWorkHours,
-                     tcg.fringeableAmount AS fringeableAmount,
-                     tcg.nonFringeableAmount AS nonFringeableAmount,
+                      ORDER      BY
+                       frd.[expiry_date] DESC) AS payTypeFringeAmount,
+                     tcg.multiplier AS multiplier,
+                     tcg.rateunits AS rateUnits,
+                     tcg.pay_rate AS payRate,
+                     tcg.hourly_pay_rate AS hourlyPayRate,
+                     tcg.hourly_ot_rate AS hourlyOTRate,
+                     tcg.hourlyscalerate AS hourlyScaleRate,
+                     tcg.payunits AS payUnits,
+                     tcg.pensionhours,
+                     tcg.guaranteehours AS guaranteeHours,
+                     tcg.actualworkhours AS actualWorkHours,
+                     tcg.fringeableamount AS fringeableAmount,
+                     tcg.nonfringeableamount AS nonFringeableAmount,
                      COALESCE(fl.is_include_np, 0) AS includeNP,
                      CASE
                        WHEN COALESCE(fl.is_include_np, 0) = 1 THEN
-                         COALESCE(tcg.npAmount, 0)
+                         COALESCE(tcg.npamount, 0)
                        ELSE
                          0.00
                      END AS npAmount,
                      tcg.work_end_date AS workEndDate,
                      tcg.[description] AS description,
-                     tcg.is_holidayable AS isHoliday,
-                     tcg.is_vacationable AS isVacation,
+                     tcg.is_holiday AS isHoliday,
+                     tcg.is_vacation AS isVacation,
                      --select tcg.*,
-                     COALESCE(tcg.Timecard_day_id, 0) AS timecardDayId,
+                     COALESCE(tcg.timecard_day_id, 0) AS timecardDayId,
                      fra.fr_fringe_rule_assignment_id AS fringeRuleAssignmentId,
                      fr.fr_fringe_rule_id AS fringeRuleId,
                      fl.fr_fringe_line_id AS fringeLineId,
@@ -402,91 +423,91 @@ COALESCE(tcg.timecard_day_id, 999999999)
                        ELSE
                          0
                      END AS isMultiDayError,
-                     tcg.jobTitle,
-                     tcg.scaleMultiplier
+                     tcg.jobtitle,
+                     tcg.scalemultiplier
           -- 0 isMultiDayError
           FROM       #tmp_tcg_cards tcg
-          INNER JOIN CapsPay.Fr_Fringe_Rule_Assignment fra ON tcg.Contract_Id = fra.Contract_Id
-                                                      AND (fra.Union_Contract_Id = tcg.Union_Contract_Id
-                                                            OR fra.Union_Contract_Id IS NULL)
-                                                      AND (fra.Schedule_Id = tcg.Schedule_Id
-                                                            OR fra.Schedule_Id IS NULL)
-                                                      AND (fra.Schedule_Occupation_Id = tcg.schedule_occupation_id
-                                                            OR fra.Schedule_Occupation_Id IS NULL)
-                                                      AND (fra.Project_Category_Id = tcg.Project_Category_Id
-                                                            OR fra.Project_Category_Id IS NULL)
-                                                      AND (fra.Project_Special_Rule_Id = tcg.Project_Special_Rule_Id
-                                                            OR fra.Project_Special_Rule_Id IS NULL)
-                                                      AND (fra.Budget_Type_Id = tcg.Budget_Type_Id
-                                                            OR fra.Budget_Type_Id IS NULL)
-                                                      AND fra.Work_Zone IN(tcg.g_work_zone, '')
-                                                      AND fra.Is_Prod IN(tcg.G_Is_On_Prod, '')
-                                                      AND COALESCE(fra.day_type, '') IN(tcg.work_status, '')
-                                                      AND COALESCE(fra.work_status_desc, '') IN(tcg.work_status, '')
-                                                      AND fra.Day_Number IN(tcg.G_Work_Day_Num, '')
-                                                      AND fra.Day_Of_Week IN(DATEPART(DAY, tcg.work_start_date), '')
-                                                      AND fra.is_deleted = 0
-          INNER JOIN CapsPay.Fr_Fringe_Rule fr ON fr.Fr_Fringe_Rule_Id = fra.Fr_Fringe_Rule_Id
-                                          AND fr.is_deleted = 0
-          INNER JOIN CapsPay.Fr_Fringe_Line fl ON fr.Fr_Fringe_Rule_Id = fl.Fr_Fringe_Rule_Id
-                                          AND fl.is_deleted = 0
-          INNER JOIN CapsPay.Fr_Fringe_Line_Detail frd ON fl.Fr_Fringe_Line_Id = frd.Fr_Fringe_Line_Id
-                                                  AND (((frd.Multiplier_Code != 'STNGHWG')
-                                                        AND (frd.multiplier_code != 'STSCHWG'))
-                                                        OR ((tcg.G_Mult = 100)
-                                                            AND (tcg.pay_Type_Code != 'DAY6')
-                                                            AND (tcg.pay_Type_Code != 'DAY7')
-                                                            AND (tcg.pay_Type_Code != 'NP')
-                                                            AND (tcg.[Description] != 'MEAL PENALTY')))
-                                                  AND frd.is_deleted = 0
-          INNER JOIN CapsPay.Fr_Fringe_Type ft ON fl.Fr_Fringe_Type_Id = ft.Fr_Fringe_Type_Id
-                                          AND (((@p_Pass = 1)
-                                                AND (COALESCE(fl.Is_Pay_To_Employee, 0) = 1))
-                                                OR (((@p_Pass = 2)
-                                                     AND (COALESCE(fl.Is_Pay_To_Employee, 0) = 0))
-                                                    AND ((COALESCE(fl.Is_Bill_To_Client, 0) = 1)
-                                                          OR ((COALESCE(fl.Is_Bill_To_Client, 0) = 0)
-                                                              AND (@p_Accrual = 1))))) 
-                                          AND ft.is_deleted = 0
-          WHERE      ((@p_Pass = 1)
-                       OR ((tcg.is_holidayable = 1)
-                           AND (fl.Is_Incl_Holiday = 1))
-                       OR ((tcg.is_vacationable = 1)
-                           AND (fl.Is_Incl_Vacation = 1))
-                       OR ((tcg.is_holidayable = 0)
-                           AND (tcg.is_vacationable = 0)
-                           AND (fl.Is_Incl_Gross = 1)))
-                     AND frd.Amount != 0
-                     AND frd.Fr_Fringe_Line_Detail_Id = (SELECT TOP(1) uc.Fr_Fringe_Line_Detail_Id
-                                                        FROM   CapsPay.Fr_Fringe_Line_Detail uc
-                                                        WHERE  uc.fr_fringe_line_id = fl.fr_fringe_line_id
-                                                               AND uc.is_deleted = 0
-                                                               AND uc.effective_date <= tcg.work_start_date
-                                                        ORDER  BY
-                                                         uc.effective_date DESC)
+          INNER JOIN Capspay.Fr_Fringe_Rule_Assignment fra ON tcg.contract_id = fra.contract_id
+                                                              AND (fra.union_contract_id = tcg.union_contract_id
+                                                                    OR fra.union_contract_id IS NULL)
+                                                              AND (fra.schedule_id = tcg.schedule_id
+                                                                    OR fra.schedule_id IS NULL)
+                                                              AND (fra.schedule_occupation_id = tcg.schedule_occupation_id
+                                                                    OR fra.schedule_occupation_id IS NULL)
+                                                              AND (fra.project_category_id = tcg.project_category_id
+                                                                    OR fra.project_category_id IS NULL)
+                                                              AND (fra.project_special_rule_id = tcg.project_special_rule_id
+                                                                    OR fra.project_special_rule_id IS NULL)
+                                                              AND (fra.budget_type_id = tcg.budget_type_id
+                                                                    OR fra.budget_type_id IS NULL)
+                                                              AND fra.work_zone IN(tcg.g_work_zone, '')
+                                                              AND fra.is_prod IN(tcg.g_is_on_prod, '')
+                                                              AND COALESCE(fra.day_type, '') IN(tcg.work_status, '')
+                                                              AND COALESCE(fra.work_status_desc, '') IN(tcg.work_status, '')
+                                                              AND fra.day_number IN(tcg.g_work_day_num, '')
+                                                              AND fra.day_of_week IN(DATEPART(Day, tcg.work_start_date), '')
+                                                              AND fra.is_deleted = 0
+          INNER JOIN Capspay.Fr_Fringe_Rule fr ON fr.fr_fringe_rule_id = fra.fr_fringe_rule_id
+                                                  AND fr.is_deleted = 0
+          INNER JOIN Capspay.Fr_Fringe_Line fl ON fr.fr_fringe_rule_id = fl.fr_fringe_rule_id
+                                                  AND fl.is_deleted = 0
+          INNER JOIN Capspay.Fr_Fringe_Line_Detail frd ON fl.fr_fringe_line_id = frd.fr_fringe_line_id
+                                                          AND (((frd.multiplier_code != 'STNGHWG')
+                                                                AND (frd.multiplier_code != 'STSCHWG'))
+                                                                OR ((tcg.multiplier = 100)
+                                                                    AND (tcg.pay_type_code != 'DAY6')
+                                                                    AND (tcg.pay_type_code != 'DAY7')
+                                                                    AND (tcg.pay_type_code != 'NP')
+                                                                    AND (tcg.[description] != 'MEAL PENALTY')))
+                                                          AND frd.is_deleted = 0
+          INNER JOIN Capspay.Fr_Fringe_Type ft ON fl.fr_fringe_type_id = ft.fr_fringe_type_id
+                                                  AND (((@P_Pass = 1)
+                                                        AND (COALESCE(fl.is_pay_to_employee, 0) = 1))
+                                                        OR (((@P_Pass = 2)
+                                                             AND (COALESCE(fl.is_pay_to_employee, 0) = 0))
+                                                            AND ((COALESCE(fl.is_bill_to_client, 0) = 1)
+                                                                  OR ((COALESCE(fl.is_bill_to_client, 0) = 0)
+                                                                      AND (@P_Accrual = 1)))))
+                                                  AND ft.is_deleted = 0
+          WHERE      ((@P_Pass = 1)
+                       OR ((tcg.is_holiday = 1)
+                           AND (fl.is_incl_holiday = 1))
+                       OR ((tcg.is_vacation = 1)
+                           AND (fl.is_incl_vacation = 1))
+                       OR ((tcg.is_holiday = 0)
+                           AND (tcg.is_vacation = 0)
+                           AND (fl.is_incl_gross = 1)))
+                     AND frd.amount != 0
+                     AND frd.fr_fringe_line_detail_id = (SELECT TOP(1) uc.fr_fringe_line_detail_id
+                                                         FROM   Capspay.Fr_Fringe_Line_Detail uc
+                                                         WHERE  uc.fr_fringe_line_id = fl.fr_fringe_line_id
+                                                                AND uc.is_deleted = 0
+                                                                AND uc.effective_date <= tcg.work_start_date
+                                                         ORDER  BY
+                                                          uc.effective_date DESC)
           -- New
           ORDER      BY
-            tcg.Client_Id,
-            tcg.Employee_Id,
+            tcg.client_id,
+            tcg.employee_id,
             tcg.ssn,
-            tcg.Batch_Id,
+            tcg.batch_id,
             tcg.start_of_week,
-            tcg.Timecard_Header_Id,
+            tcg.timecard_header_id,
             tcg.work_start_date,
             tcg.work_end_date,
-            COALESCE(tcg.Timecard_day_id, 999999999),
-            fr.Fr_Fringe_Rule_Id,
-            ft.Calc_Order,
-            fl.Fr_Fringe_Line_Id,
-            fl.Pay_Type_Code,
+            COALESCE(tcg.timecard_day_id, 999999999),
+            fr.fr_fringe_rule_id,
+            ft.calc_order,
+            fl.fr_fringe_line_id,
+            fl.pay_type_code,
             tcg.schedule_occupation_id,
-            tcg.pay_Type_Code,
-            tcg.G_Mult
-      END TRY
+            tcg.pay_type_code,
+            tcg.multiplier
+      END Try
 
-      BEGIN CATCH
-THROW;
-      END CATCH
-  END 
+      BEGIN Catch
+          THROW;
+      END Catch
+  END
 
-GO
+Go 
