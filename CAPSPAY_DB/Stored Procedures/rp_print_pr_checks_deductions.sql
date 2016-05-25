@@ -108,7 +108,7 @@ AS
                                                                AND tch.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                            AND sheet.is_deleted = 0
-                  INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet_ig.invoice_group_id = sheet_ig.invoice_group_id
+                  INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet.invoice_group_id = sheet_ig.invoice_group_id
                                                                   AND sheet_ig.is_deleted = 0
                   INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.eor_employee_id = sheet.eor_employee_id
                                                         -- 			AND ps.pay_date >= sheet.pay_date  -- Need to deal with the year end checks that are cut at year end for the following calender year
@@ -184,7 +184,7 @@ AS
                                                                AND tch.is_deleted = 0
                                                                AND tc_ded.is_deleted = 0
                                                                AND tc_ded.is_not_taken = 0
-                  INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = sheet.pay_sheet_id
+                  INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
                                                            AND sheet.is_deleted = 0
                   INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet_ig.invoice_group_id = sheet.invoice_group_id
                                                                   AND sheet_ig.is_deleted = 0
@@ -206,7 +206,7 @@ AS
                    Ps.pay_sheet_id,
                    tc_ded.deduction_type_id,
                    Ig.finalized_date) ded_ytd ON Ded_ytd.pay_sheet_id = sheet.pay_sheet_id
-      INNER JOIN Pr_Deduction_Type ON Pr_Deduction_Type.deduction_type_id = Ded_ytd.deduction_type_id
+      INNER JOIN CapsPay.Pr_Deduction_Type ON Pr_Deduction_Type.deduction_type_id = Ded_ytd.deduction_type_id
                                       AND Pr_Deduction_Type.is_deleted = 0
       LEFT JOIN  (SELECT          tch.pay_sheet_id,
                                   isnull(tcha.is_void_check, 0) AS Is_void_check,
@@ -464,6 +464,8 @@ AS
                               (@V_Check_Page + 1) * @V_Return_Rows
                           END
                       END
+PRINT @V_Offset
+PRINT @V_Return_Rows
 
       SELECT sort_order,
              pay_sheet_id AS idpay_sheet,
