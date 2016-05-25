@@ -294,6 +294,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 			checkNumberDto.setChecksCount(job.getCountOfChecks());
 			checkNumberDto.setCheckSortOrder(job.getCheckSortOrder());
 			checkNumberDto = assignCheckNumbers(checkNumberDto);
+			
 			if (checkNumberDto.getErrorMessage() != null && !checkNumberDto.getErrorMessage().isEmpty()) {
 				logger.error(checkNumberDto.getErrorMessage());
 				job.setErrorMessage(checkNumberDto.getErrorMessage());
@@ -305,7 +306,9 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					throw e;
 				}
 				return;
-			}
+			} else {
+				invoiceGroup.setIsCheckNumbersAssigned(1);
+			} 
 		}
 		printCheckReport(job, checkPrintParams, checkNumberDto);
 		logger.info("printCheckJob - Completed");
