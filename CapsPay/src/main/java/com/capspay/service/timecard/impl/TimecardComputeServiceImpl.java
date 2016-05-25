@@ -544,6 +544,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Check for Rest violation rule
 			for (int i = 0; i < 7; i++) {
 				tcd = tch.getTimecardDayList().get(i);
+				
+				tcd.setTotalGross(tcd.getTotalGross().setScale(2, RoundingMode.HALF_UP));
 
 				if (tcd.getTimeOut().compareTo(ZERO) != 0 && (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) && tcd.getForceAlreadyProcessed() == 0) {
 					checkForRestViolations(htgDetails, tch, tcd, i);
@@ -559,7 +561,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 					if (tcd.getRvCalculatedHours().compareTo(ZERO) != 0) {
 						tcg.setHours(tcd.getRvCalculatedHours());
-						tcg.setCalcPayRate(tcd.getRvCalculatedGross().divide(tcd.getRvCalculatedHours(), 2, RoundingMode.HALF_UP));
+						tcg.setCalcPayRate(tcd.getRvCalculatedGross().divide(tcd.getRvCalculatedHours(), 6, RoundingMode.HALF_UP));
 					} else {
 						tcg.setHours(BigDecimal.ONE);
 						tcg.setCalcPayRate(tcd.getRvCalculatedGross());
@@ -2024,7 +2026,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 				if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 					// Only difference
-					invadedGross = invadedGross.subtract(tcd.getTotalGross().subtract(tcd.getNpAmount().subtract(tcd.getMpAmount()).subtract(tcd.getLongDayAmount())));
+					BigDecimal temp = tcd.getTotalGross().subtract(tcd.getMpAmount());
+					temp  = temp.subtract(tcd.getNpAmount());
+					temp  = temp.subtract(tcd.getLongDayAmount());
+					invadedGross = invadedGross.subtract(temp);
 
 					if (invadedGross.compareTo(ZERO) < 0) {
 						invadedGross = ZERO;
@@ -2224,7 +2229,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		} else if (rulePaymentDaily.startsWith("PREV")) {
 			// Get Last Rate/Multiplier from Previous Day
-			if (rulePaymentDaily.endsWith("X")) {
+			if (rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) {
 				additionalMultiplier = new BigDecimal(rulePaymentDaily.substring(5, rulePaymentDaily.length() - 1));
 			} else if (rulePaymentDaily.endsWith("MULT-1")) {
 				// Use Grid
