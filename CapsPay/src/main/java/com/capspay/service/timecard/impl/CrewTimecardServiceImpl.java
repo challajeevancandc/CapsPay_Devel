@@ -786,7 +786,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					crewTimecardDto.setIsWalkingFound(0);
 				}*/
 				//check for travel hours button
-				if (!crewTimecardDto.getUnionId().contains("DGA") && crewTimecardDto.getIsHideDriveTime() != 1
+				if (StringUtils.isNotBlank(crewTimecardDto.getUnionId()) && !crewTimecardDto.getUnionId().contains("DGA") && crewTimecardDto.getIsHideDriveTime() != 1
 						&& timecardDayDto.getTravelHours() != null
 						&& timecardDayDto.getTravelHours().doubleValue() != 0) {
 					crewTimecardDto.setIsTravelHoursFound(1);
