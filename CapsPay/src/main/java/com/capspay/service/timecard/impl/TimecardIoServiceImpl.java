@@ -259,17 +259,86 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						}
 
 						tcg.setDayNumber(timecardDayDto.getGridDayNumber());
+						
+						if (StringUtils.isNotBlank(timecardDayDto.getTk1Value())) {
+							tcg.setTk1Value(StringUtils.leftPad(timecardDayDto.getTk1Value(), 3, "0"));
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk1Value())) {
+							tcg.setTk1Value(StringUtils.leftPad(crewTimecardDto.getTk1Value(), 3, "0"));
+						} else {
+							tcg.setTk1Value(ApplicationConstants.EMPTY_STRING);
+						}
+						
+						if (StringUtils.isNotBlank(timecardDayDto.getTk2Value())) {
+							tcg.setTk2Value(timecardDayDto.getTk2Value());
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk2Value())) {
+							tcg.setTk2Value(crewTimecardDto.getTk2Value());
+						} else {
+							tcg.setTk2Value(ApplicationConstants.EMPTY_STRING);
+						}
+						
+						if (StringUtils.isNotBlank(timecardDayDto.getTk3Value())) {
+							tcg.setTk3Value(timecardDayDto.getTk3Value());
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk3Value())) {
+							tcg.setTk3Value(crewTimecardDto.getTk3Value());
+						} else {
+							tcg.setTk3Value(ApplicationConstants.EMPTY_STRING);
+						}
+						
+						if (StringUtils.isNotBlank(timecardDayDto.getTk4Value())) {
+							tcg.setTk4Value(timecardDayDto.getTk4Value());
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk4Value())) {
+							tcg.setTk4Value(crewTimecardDto.getTk4Value());
+						} else {
+							tcg.setTk4Value(ApplicationConstants.EMPTY_STRING);
+						}
+						
+						if (StringUtils.isNotBlank(timecardDayDto.getTk5Value())) {
+							tcg.setTk5Value(timecardDayDto.getTk5Value());
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk5Value())) {
+							tcg.setTk5Value(crewTimecardDto.getTk5Value());
+						} else {
+							tcg.setTk5Value(ApplicationConstants.EMPTY_STRING);
+						}
+						
+						if (StringUtils.isNotBlank(timecardDayDto.getTk6Value())) {
+							tcg.setTk6Value(timecardDayDto.getTk6Value());
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk6Value())) {
+							tcg.setTk6Value(crewTimecardDto.getTk6Value());
+						} else {
+							tcg.setTk6Value(ApplicationConstants.EMPTY_STRING);
+						}
+						
+						if (StringUtils.isNotBlank(timecardDayDto.getTk7Value())) {
+							tcg.setTk7Value(timecardDayDto.getTk7Value());
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk7Value())) {
+							tcg.setTk7Value(crewTimecardDto.getTk7Value());
+						} else {
+							tcg.setTk7Value(ApplicationConstants.EMPTY_STRING);
+						}
 
-						tcg.setTk1Value(timecardDayDto.getTk1Value() == null || timecardDayDto.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk1Value());
-						tcg.setTk2Value(timecardDayDto.getTk2Value() == null || timecardDayDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk2Value());
-						tcg.setTk3Value(timecardDayDto.getTk3Value() == null || timecardDayDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk3Value());
-						tcg.setTk4Value(timecardDayDto.getTk4Value() == null || timecardDayDto.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk4Value());
-						tcg.setTk5Value(timecardDayDto.getTk5Value() == null || timecardDayDto.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk5Value());
-						tcg.setTk6Value(timecardDayDto.getTk6Value() == null || timecardDayDto.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk6Value());
-						tcg.setTk7Value(timecardDayDto.getTk7Value() == null || timecardDayDto.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk7Value());
-						tcg.setTk8Value(timecardDayDto.getTk8Value() == null || timecardDayDto.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk8Value());
-						tcg.setTk9Value(timecardDayDto.getTk9Value() == null || timecardDayDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk9Value());
-						tcg.setTk10Value(timecardDayDto.getTk10Value() == null || timecardDayDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDayDto.getTk10Value());
+						if (StringUtils.isNotBlank(timecardDayDto.getTk8Value())) {
+							tcg.setTk8Value(timecardDayDto.getTk8Value());
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk8Value())) {
+							tcg.setTk8Value(crewTimecardDto.getTk8Value());
+						} else {
+							tcg.setTk8Value(ApplicationConstants.EMPTY_STRING);
+						}
+						
+						if (StringUtils.isNotBlank(timecardDayDto.getTk9Value())) {
+							tcg.setTk9Value(timecardDayDto.getTk9Value());
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk9Value())) {
+							tcg.setTk9Value(crewTimecardDto.getTk9Value());
+						} else {
+							tcg.setTk9Value(ApplicationConstants.EMPTY_STRING);
+						}
+						
+						if (StringUtils.isNotBlank(timecardDayDto.getTk10Value())) {
+							tcg.setTk10Value(timecardDayDto.getTk10Value());
+						} else if (StringUtils.isNotBlank(crewTimecardDto.getTk10Value())) {
+							tcg.setTk10Value(crewTimecardDto.getTk10Value());
+						} else {
+							tcg.setTk10Value(ApplicationConstants.EMPTY_STRING);
+						}
 
 						tcg.setWorkStartDate(timecardDayDto.getGridDate());
 						tcg.setWorkEndDate(timecardDayDto.getGridDate());
