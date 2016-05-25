@@ -66,13 +66,14 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		
-		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		//HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
-			// Calculate Deductions  
+			/*// Calculate Deductions  
+			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 			hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
-			htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			htgDeductionService.calculateHtgDeductions(hourTimecardDto);*/
 			
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
