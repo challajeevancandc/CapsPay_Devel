@@ -630,6 +630,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setMultiplier(88888);
 			tcg.setCalcPayRate(timecardDay.getMpAmount());
 			tcg.setGross(timecardDay.getMpAmount());
+			tcg.setPensionHours(BigDecimal.ZERO);
 			tcg.setHourlyPayRate(timecardDay.getMpAmount());
 			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
 			timecardGrossList.add(tcg);
