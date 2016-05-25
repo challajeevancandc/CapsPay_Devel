@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
@@ -17,7 +20,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT
                                                 @P_Check_Number_To       INT,
                                                 @P_Check_Date_From       DATE,
                                                 @P_Check_Date_To         DATE,
-                                                @P_Print_Check           BIT,
+                                                @P_Print_Check           BIT=1,
                                                 @P_Display_Deductions    VARCHAR(5),-- Used for pDeductionsDisplay parameter in subreport stored procedure
                                                 @P_Is_Sent_To_Gl_Only    VARCHAR(5),
                                                 @P_Order_By              VARCHAR(50),
@@ -27,7 +30,7 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      DECLARE @V_Is_Prod INT
+      DECLARE @V_Is_Prod INT=1
       DECLARE @V_Earnings_Rows_Per_Page INT=24
       DECLARE @V_Deduction_Rows_Per_Page INT=20
       DECLARE @V_Max_Counter INT
@@ -39,11 +42,9 @@ AS
       IF @P_Order_By IS NULL
         SET @P_Order_By = 'Check';
 
-      IF @V_Host_Name != 'Caps_Pay_Payroll_PROD'
-        SET @P_Print_Check = 0
-
-      SET @V_Is_Prod = iif(@V_Host_Name = 'Caps_Pay_Payroll_PROD', 1, 0)
-
+      --IF @V_Host_Name != 'Caps_Pay_Payroll_PROD'
+      --  SET @P_Print_Check = 0
+      --SET @V_Is_Prod = iif(@V_Host_Name = 'Caps_Pay_Payroll_PROD', 1, 0)
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
       IF OBJECT_ID('tempdb..#tmp_filter_pr_invoice_group') IS NOT NULL
@@ -570,13 +571,12 @@ AS
       INNER JOIN #tmp_filter_pr_invoice_group filt ON ps.invoice_group_id = filt.invoice_group_id
                                                       AND ps.is_deleted = 0
 
-
       -- We need to add Pay_Sheet_Reprint_Id fields to the pay_sheet_id filter
       INSERT INTO #tmp_filter_ps_pay_sheet_master
       SELECT          ps.pay_sheet_reprint_id
       FROM            Capspay.Ps_Pay_Sheet ps
       INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = ps.pay_sheet_id
-                                                                       AND ps.is_deleted = 0
+                                                                 AND ps.is_deleted = 0
       LEFT OUTER JOIN #tmp_filter_ps_pay_sheet_master filt_ps_reprint ON filt_ps_reprint.pay_sheet_id = ps.pay_sheet_reprint_id
       WHERE           ps.pay_sheet_reprint_id IS NOT NULL
                       AND filt_ps_reprint.pay_sheet_id IS NULL
@@ -880,7 +880,7 @@ AS
                         tce.expense_quantity AS pay_units,
                         tce.expense_amount AS pay_amount,
                         iif(tce.is_fringeable = 1, iif(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0) AS pension_hours,
-                        tce.Pay_Type_Id,
+                        tce.pay_type_id,
                         tce.is_expense AS is_expense,
                         tce.is_taxable
              FROM       #tmp_filter_pr_invoice_group filt_ig
@@ -918,7 +918,7 @@ AS
                          tco.other_pay_quantity AS pay_units,
                          tco.other_pay_total_gross AS pay_amount,
                          iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS pension_hours,
-                         tco.Pay_Type_Id,
+                         tco.pay_type_id,
                          is_expense AS is_expense,
                          is_taxable AS is_taxable
               FROM       #tmp_filter_pr_invoice_group filt_ig
@@ -1073,12 +1073,12 @@ AS
       FROM            #tmp_filter_ps_pay_sheet_master filt_ps
       INNER JOIN      Capspay.Tc_Timecard_Header tch ON filt_ps.pay_sheet_id = tch.pay_sheet_id
                                                         AND tch.is_deleted = 0
-      INNER JOIN      Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_void_id
+      INNER JOIN      Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
                                                 AND tax.is_deleted = 0
-      INNER JOIN      Capspay.Pr_Tax_Type pt ON pt.tax_type_id = pt.tax_type_id
+      INNER JOIN      Capspay.Pr_Tax_Type pt ON tax.tax_type_id = pt.tax_type_id
                                                 AND tax.is_employee_tax = 1
                                                 AND pt.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tax.timecard_header_void_id
                                                                     AND tcha.is_deleted = 0
       GROUP           BY
         filt_ps.pay_sheet_id,
@@ -1194,6 +1194,57 @@ AS
       CREATE INDEX Ix_finalized_year_tmp_emp_paysheet_gross
         ON #tmp_emp_paysheet_gross(finalized_year)
 
+      --All ytd pay sheets of the current pay sheet employees
+      SELECT *
+      INTO   #tmp_gross_ytd_lines_ps
+      FROM   (SELECT     tch.pay_sheet_id,
+                         tcg.pay_type_id,
+                         SUM(tcg.g_gross) AS pay_amount
+              FROM       Capspay.Ps_Pay_Sheet ps
+              INNER JOIN #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                           AND tch.is_deleted = 0
+              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                          AND tcg.is_deleted = 0
+              WHERE      ps.is_deleted = 0
+              GROUP      BY
+                tch.pay_sheet_id,
+                tcg.pay_type_id
+              UNION ALL
+              SELECT     tch.pay_sheet_id,
+                         tce.pay_type_id,
+                         SUM(tce.expense_amount) AS pay_amount
+              FROM       Capspay.Ps_Pay_Sheet ps
+              INNER JOIN #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                           AND tch.is_deleted = 0
+              INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
+                                                   AND tce.is_deleted = 0
+              WHERE      ps.is_deleted = 0
+              GROUP      BY
+                tch.pay_sheet_id,
+                tce.pay_type_id
+              UNION ALL
+              SELECT     tch.pay_sheet_id,
+                         tco.pay_type_id,
+                         SUM(tco.other_pay_total_gross) AS pay_amount
+              FROM       Capspay.Ps_Pay_Sheet ps
+              INNER JOIN #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
+              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                           AND tch.is_deleted = 0
+              INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
+                                                     AND tco.is_deleted = 0
+              WHERE      ps.is_deleted = 0
+              GROUP      BY
+                tch.pay_sheet_id,
+                tco.pay_type_id) AS a
+
+      CREATE INDEX Ix_#tmp_gross_ytd_lines_ps_pay_sheet_id
+        ON #tmp_gross_ytd_lines_ps(pay_sheet_id)
+
+      CREATE INDEX Ix_#tmp_gross_ytd_lines_ps_pay_type_id
+        ON #tmp_gross_ytd_lines_ps(pay_type_id)
+
       INSERT #ytd_grs
       SELECT          emp_ps.pay_sheet_id,
                       emp_ps.finalized_date,
@@ -1210,7 +1261,7 @@ AS
                             ELSE
                               0
                           END) AS nontaxable_gross_amount
-      FROM            #tmp_gross_lines tcg
+      FROM            #tmp_gross_ytd_lines_ps tcg
       INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tcg.pay_sheet_id
                                                  AND ps.is_deleted = 0
       INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
@@ -1276,7 +1327,7 @@ AS
                                                      AND ig.is_deleted = 0
                                                      AND ig.is_finalized = 1
       INNER JOIN      #tmp_emp_paysheet_tax ps ON ps.eor_employee_id = tax_ps.eor_employee_id
-                                                  AND ps.pay_date >= ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
+                                                  AND ps.pay_date >= tax_ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
                                                   AND ps.finalized_date >= ig.finalized_date
                                                   AND ps.finalized_year = YEAR(ig.finalized_date)
       --		Add Comment below to fix issue on ticket -- 2007
@@ -2035,19 +2086,18 @@ AS
         END
       ELSE
         BEGIN
-	   WITH ps_dd_bank_detials(pay_sheet_id,amount,split)
-	   AS
-	   (SELECT t1.pay_sheet_id,
-                                     SUM(t1.direct_deposit_amount) AS amount,
-                                     STUFF((SELECT concat(t2.dd_bank_name, ' : ', t2.direct_deposit_amount, '<br>')
-                                            FROM   #tworkingclone2 t2
-                                            WHERE  t2.pay_sheet_id = t1.pay_sheet_id
-                                                   AND t2.payment_type = 'D'
-                                            FOR Xml Path(''), Type).value('.', 'VARCHAR(MAX)'), 1, 0, '') AS split
-                              FROM   #tworkingclone2 t1
-                              WHERE  t1.payment_type = 'D'
-                              GROUP  BY
-                               t1.pay_sheet_id)
+            WITH Ps_dd_bank_detials(pay_sheet_id, amount, split)
+                 AS (SELECT t1.pay_sheet_id,
+                            SUM(t1.direct_deposit_amount) AS amount,
+                            STUFF((SELECT concat(t2.dd_bank_name, ' : ', t2.direct_deposit_amount, '<br>')
+                                   FROM   #tworkingclone2 t2
+                                   WHERE  t2.pay_sheet_id = t1.pay_sheet_id
+                                          AND t2.payment_type = 'D'
+                                   FOR Xml Path(''), Type).Value('.', 'VARCHAR(MAX)'), 1, 0, '') AS split
+                     FROM   #tworkingclone2 t1
+                     WHERE  t1.payment_type = 'D'
+                     GROUP  BY
+                      t1.pay_sheet_id)
             UPDATE #tworking
             SET    direct_deposit_memo_amount = clone.amount,
                    direct_deposit_split = CASE
@@ -2057,7 +2107,7 @@ AS
                                               clone.split
                                           END
             FROM   #tworking
-                   INNER JOIN ps_dd_bank_detials clone ON #tworking.pay_sheet_id = clone.pay_sheet_id
+                   INNER JOIN Ps_dd_bank_detials clone ON #tworking.pay_sheet_id = clone.pay_sheet_id
 
             UPDATE #tworking
             SET    check_stub_notes = (CASE
@@ -2087,8 +2137,6 @@ AS
              pay_sheet_reprint_id
       FROM   #tworking
 
-
-
       CREATE TABLE #tmp_working_pay_sheets_tc
         (
            pay_sheet_id       BIGINT,
@@ -2099,7 +2147,7 @@ AS
       SELECT     ps.pay_sheet_id,
                  tch.timecard_header_id
       FROM       Capspay.Ps_Pay_Sheet ps
-      INNER JOIN #tmp_working_pay_sheets ON ps.pay_sheet_id = #tmp_working_pay_sheets.pay_sheet_id
+      INNER JOIN #tmp_working_pay_sheets ON ps.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND ps.is_deleted = 0
                                                    AND tch.is_deleted = 0
@@ -2110,7 +2158,7 @@ AS
       SELECT     ps.pay_sheet_id,
                  tch.timecard_header_id
       FROM       Capspay.Ps_Pay_Sheet ps
-      INNER JOIN #tmp_working_pay_sheets ON ps.pay_sheet_id = #tmp_working_pay_sheets.pay_sheet_reprint_id
+      INNER JOIN #tmp_working_pay_sheets ON ps.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_reprint_id
       INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND ps.is_deleted = 0
                                                    AND tch.is_deleted = 0
@@ -2167,7 +2215,7 @@ AS
                  ig.finalized_date,
                  SUM(tax.amount) AS tax_amount
       FROM       Capspay.Ps_Pay_Sheet tax_ps
-      INNER JOIN #tmp_working_pay_sheets ON tax_ps.pay_sheet_id = #tmp_working_pay_sheets.pay_sheet_id
+      INNER JOIN #tmp_working_pay_sheets ON tax_ps.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = tax_ps.pay_sheet_id
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
@@ -2204,7 +2252,7 @@ AS
                                                    AND tch.is_deleted = 0
                                                    AND tc_ded.is_deleted = 0
                                                    AND tc_ded.is_not_taken = 0
-      INNER JOIN #tmp_working_pay_sheets_tc ON tch.timecard_header_id = #tmp_working_pay_sheets_tc.timecard_header_id
+      INNER JOIN #tmp_working_pay_sheets_tc ON tch.timecard_header_id = #tmp_Working_Pay_Sheets_Tc.timecard_header_id
       INNER JOIN Capspay.Ps_Pay_Sheet tc_ded_ps ON tc_ded_ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND tc_ded_ps.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice_Group tc_ded_ig ON tc_ded_ig.invoice_group_id = tc_ded_ps.invoice_group_id
@@ -2233,7 +2281,7 @@ AS
                  ig.finalized_date,
                  SUM(ded.amount) AS garnishment_amount
       FROM       Capspay.Ps_Deduction ded
-      INNER JOIN #tmp_working_pay_sheets ON ded.pay_sheet_id = #tmp_working_pay_sheets.pay_sheet_id
+      INNER JOIN #tmp_working_pay_sheets ON ded.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_id
       INNER JOIN Capspay.Ps_Pay_Sheet ded_ps ON ded_ps.pay_sheet_id = ded.pay_sheet_id
                                                 AND ded_ps.is_deleted = 0
                                                 AND ded.is_deleted = 0
@@ -2264,7 +2312,7 @@ AS
                  ig.finalized_date,
                  SUM(ded.amount) AS trust_fund_amount
       FROM       Capspay.Ps_Deduction ded
-      INNER JOIN #tmp_working_pay_sheets ON ded.pay_sheet_id = #tmp_working_pay_sheets.pay_sheet_id
+      INNER JOIN #tmp_working_pay_sheets ON ded.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_id
       INNER JOIN Capspay.Ps_Pay_Sheet ded_ps ON ded_ps.pay_sheet_id = ded.pay_sheet_id
                                                 AND ded_ps.is_deleted = 0
                                                 AND ded.is_deleted = 0
@@ -2313,7 +2361,7 @@ AS
                                   tax.tax_type_id,
                                   SUM(tax.amount) AS tax_amount
                   FROM            #tmp_working_pay_sheets
-                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmp_working_pay_sheets.pay_sheet_id
+                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_id
                                                                     AND tch.is_deleted = 0
                   INNER JOIN      Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
                                                             AND tax.is_deleted = 0
@@ -2352,7 +2400,7 @@ AS
                                   tc_ded.deduction_type_id,
                                   SUM(tc_ded.amount) AS deduction_amount
                   FROM            Capspay.Tc_Timecard_Header tch
-                  INNER JOIN      #tmp_working_pay_sheets_tc ON tch.timecard_header_id = #tmp_working_pay_sheets_tc.timecard_header_id
+                  INNER JOIN      #tmp_working_pay_sheets_tc ON tch.timecard_header_id = #tmp_Working_Pay_Sheets_Tc.timecard_header_id
                   INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                                           AND tc_ded.is_deleted = 0
                                                                           AND tc_ded.is_not_taken = 0
@@ -2406,8 +2454,8 @@ AS
                                   ded.eor_employee_garnishment_id,
                                   SUM(ded.amount) AS garnishment_amount
                   FROM            Capspay.Ps_Deduction ded
-                  INNER JOIN      #tmp_working_pay_sheets ON #tmp_working_pay_sheets.pay_sheet_id = ded.pay_sheet_id
-                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmp_working_pay_sheets.pay_sheet_id
+                  INNER JOIN      #tmp_working_pay_sheets ON #tmp_Working_Pay_Sheets.pay_sheet_id = ded.pay_sheet_id
+                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_id
                                                                     AND tch.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
@@ -2453,8 +2501,8 @@ AS
                                   ded.eor_employee_minor_trust_fund_id,
                                   SUM(ded.amount) AS trust_fund_amount
                   FROM            Capspay.Ps_Deduction ded
-                  INNER JOIN      #tmp_working_pay_sheets ON #tmp_working_pay_sheets.pay_sheet_id = ded.pay_sheet_id
-                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmp_working_pay_sheets.pay_sheet_id
+                  INNER JOIN      #tmp_working_pay_sheets ON #tmp_Working_Pay_Sheets.pay_sheet_id = ded.pay_sheet_id
+                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmp_Working_Pay_Sheets.pay_sheet_id
                                                                     AND tch.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
@@ -3325,4 +3373,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go 
