@@ -821,9 +821,11 @@ import com.symmetry.ste.FederalFilingStatus;
 					tax.setAmountBilledOn(billingTax.getTaxSubjectWages());
 					
 					if (billingTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
+						tax.setWorkState(GtnServiceHelper.getStateByCode(billingTax.getTaxId().substring(0, 2)));
 						tax.setTaxType("00-000-0000-ER_FUTA-SUP");
 					} else {
 						tax.setTaxType(billingTax.getTaxId());
+						tax.setWorkState(GtnServiceHelper.getStateByCode(billingTax.getTaxGeoCode().substring(0, 2)));
 					}
 					
 					if (!billingTax.getTaxId().startsWith("99-000-0000-")) {
@@ -853,7 +855,7 @@ import com.symmetry.ste.FederalFilingStatus;
 					
 					tax.setState(gtnData.getResState());
 					
-					tax.setWorkState(GtnServiceHelper.getStateByCode(billingTax.getTaxGeoCode().substring(0, 2)));
+					
 					
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
 				}
