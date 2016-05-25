@@ -1,12 +1,19 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_override_to_hour_card_data] (@P_Timecard_Header_Id BIGINT)
 AS
   BEGIN
       SET TRAN Isolation Level READ Uncommitted;
+
+      -- update pay_type flags before override
+      EXEC Capspay.usp_htg_update_expense_line_pay_type_flags
+        @P_Timecard_Header_Id
 
       --Gross
       SELECT          DISTINCT
@@ -54,7 +61,7 @@ AS
                       tcg.pay_type_id AS payTypeId,
                       tcg.is_multiple AS isMultiple,
                       tcg.is_usage AS isUsage,
-                      ISNULL(tcg.scale,pt.scale) AS scale,
+                      isnull(tcg.scale, pt.scale) AS scale,
                       tcg.is_vacationable AS isVacation,
                       tcg.is_holidayable AS isHoliday,
                       pt.is_misc AS isMisc,
@@ -171,8 +178,8 @@ AS
                       iif(Tce.is_fringeable = 1, iif(Tce.expense_quantity = 0, 1.0, Tce.expense_quantity), 0) AS Pension_hours,
                       Tce.pay_type_id AS Paytypeid,
                       Tce.is_multiple AS Ismultiple,
-                      Tce.is_usage AS Isusage,				  
-                      ISNULL(Tce.scale,pt.scale) AS Scale,
+                      Tce.is_usage AS Isusage,
+                      isnull(Tce.scale, pt.scale) AS Scale,
                       Tce.is_vacation AS Isvacation,
                       Tce.is_holiday AS Isholiday,
                       Pt.is_misc AS Ismisc,
@@ -267,8 +274,8 @@ AS
                       tco.other_pay_rate AS Payrate,
                       Tch.hourly_pay_rate AS Hourlypayrate,
                       Tch.hourly_ot_rate AS Hourlyotrate,
-                      tco.Other_pay_date AS Workstartdate,
-                      tco.Other_pay_date AS Workenddate,
+                      tco.other_pay_date AS Workstartdate,
+                      tco.other_pay_date AS Workenddate,
                       Tch.rate_units AS Rateunits,
                       99 AS [day],
                       Loc.loc_state AS Workstate,
@@ -288,9 +295,9 @@ AS
                       0 AS Actualworkhours,
                       iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS Pension_hours,
                       tco.pay_type_id AS Paytypeid,
-                      tco.Is_multiple AS Ismultiple,
+                      tco.is_multiple AS Ismultiple,
                       tco.is_usage AS Isusage,
-                      ISNULL(tco.scale,pt.scale) AS Scale,
+                      isnull(tco.scale, pt.scale) AS Scale,
                       tco.is_vacation AS Isvacation,
                       tco.is_holiday AS Isholiday,
                       Pt.is_misc AS Ismisc,
@@ -364,5 +371,6 @@ AS
       ORDER           BY
         workstartdate,
         paytype
-  END; 
-GO
+  END;
+
+Go
