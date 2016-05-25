@@ -75,8 +75,7 @@
                    IIF(ft.fringe_sub_type > '', CONCAT(' - ',
                                                        MAX(ft.fringe_sub_type)), ''),
                    IIF(fl.is_pay_to_employee = 1, ' (Employee)', IIF(fl.is_bill_to_client = 1, ' (Employer)', ' (Accrue)')),
-                   tcf.multiplier_code, ' @ ', SUM(tcf.fringe_quantity), ' X ',
-                   SUM(tcf.fringe_rate)) AS fringeDescription2,
+                   tcf.multiplier_code, ' @ ', SUM(tcf.fringe_quantity), ' X ', tcf.fringe_rate) AS fringeDescription2,
          ]]> 
             SUM(tcf.fringe_amount) AS fringeAmount
     FROM    CapsPay.Tc_Fringe tcf WITH ( NOLOCK )
@@ -101,7 +100,8 @@
             ft.fringe_sub_type,
             fl.is_pay_to_employee,
             fl.is_bill_to_client,
-            tcf.multiplier_code
+            tcf.multiplier_code,
+            tcf.fringe_rate
     ORDER BY description,
             tcf.fr_fringe_line_id;
   
