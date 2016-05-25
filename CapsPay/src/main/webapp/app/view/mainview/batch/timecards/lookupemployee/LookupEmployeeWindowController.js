@@ -48,7 +48,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 			success : function(response) {
 				try {
 					//var result = Ext.decode(response.responseText);
-					me.parentViewController.onRefreshBtnClick();
+					me.parentViewController.getTimecardList();
+					Ext.MessageBox.hide();
+					me.parentViewController.setButtonsDisabled();
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

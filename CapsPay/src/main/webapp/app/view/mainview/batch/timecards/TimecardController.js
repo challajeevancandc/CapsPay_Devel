@@ -937,6 +937,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									contractId : selectedRecord.get('contractId'),
 									projectEmployeeId : selectedRecord.get('projectEmployeeId'),
 									occupationId : selectedRecord.get('occupationId'),
+									unionLocalId : selectedRecord.get('unionLocalId'),
 									timecardHeaderId : null,
 									checkMemo : ''
 							};
@@ -1504,8 +1505,39 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					timecardHeaderIds : selectedId,
 					updateUser : Helper.getLoginUserId()
 			};
-			Helper.sendAjaxRequest(me, 'timecardController/deleteTimecards', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), true, '');
+			me.sendAjaxRequestForDeleteTimecard('timecardController/deleteTimecards', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), true, '');
 		}
+	},
+	
+	sendAjaxRequestForDeleteTimecard : function(serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message){
+		var me = this;
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 360000, //120 seconds
+			method : 'POST',
+			params : paramsObject,
+			//jsonData : formValues,
+			success : function(response) {
+				try {
+					me.getTimecardList();
+					Ext.MessageBox.hide();
+					me.setButtonsDisabled();
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	
 	/*submitToCaps : function() {
