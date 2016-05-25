@@ -219,10 +219,10 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/timecardController/saveOrUpdateLookupEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId) throws Exception {
+	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId) throws Exception {
 		logger.info("TimecardController -> saveOrUpdateLookupEmployeeDetails");
 		try {
-			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser, contractId, unionLocalId);
+			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser, contractId, unionLocalId, eorEmployeeId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

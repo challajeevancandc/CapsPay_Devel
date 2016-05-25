@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindowController', {
 					var result = Ext.decode(response.responseText);
 					if (result) {
 						me.parentViewController.onRefreshBtnClick();
-						var msg = 'Check Print has beed submitted for check numbers ' + result[0].firstCheckNumber + ' through ' + result[0].lastCheckNumber + ' for Invoice Group #' + result[0].invoiceGroupId;
+						var msg = 'Check Print has been submitted for check numbers ' + result[0].firstCheckNumber + ' through ' + result[0].lastCheckNumber + ' for Invoice Group #' + result[0].invoiceGroupId;
 						Helper.showMessage('Printing',msg,null,Ext.MessageBox.ALERT);
 					}
 				} catch (ex) {

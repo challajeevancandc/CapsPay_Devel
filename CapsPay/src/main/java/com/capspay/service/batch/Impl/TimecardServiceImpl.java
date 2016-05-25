@@ -146,9 +146,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				} else {
 					this.timecardDao.approveBatch(batchId, updateUser);
 				}
-			} else if (action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
+			} else if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
 				// Submit to CAPS (Received by CAPS)
-				if (isErrored == 1) {
+				this.timecardDao.submitBatch(batchId, updateUser);
+				//TODO : send email
+				
+				/*if (isErrored == 1) {
 					timecardDto.setErrorMessage("Cannot submit batch - there are cards with errors ");
 					timecardDto.setUpdateCount(-1);
 				} else if (isZeroGross == 1) {
@@ -156,8 +159,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDto.setUpdateCount(-1);
 				} else {
 					this.timecardDao.submitBatch(batchId, updateUser);
-					//TODO : send email
-				}
+				}*/
 			} else if (action.equalsIgnoreCase("reviewBatch")) {
 				this.timecardDao.reviewBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("ReOpen")) {
@@ -565,7 +567,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId) throws Exception {
+	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId) throws Exception {
 		logger.info("TimecardServiceImpl -> saveOrUpdateLookupEmployeeDetails");
 
 		TimecardHeader timecardHeader = new TimecardHeader();
@@ -573,7 +575,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardHeader.setProjectEmployeeId(projectEmployeeId);
 		timecardHeader.setOccupationId(occupationId);
 		timecardHeader.setTimecardTypeId(3); // CREW
-//		timecardHeader.setTimecardHeaderId(timecardHeaderId);
 		timecardHeader.setCheckMemo(checkMemo);
 		timecardHeader.setUpdateUser(updateUser);
 		timecardHeader.setUpdateDatetime(new Date());
@@ -583,6 +584,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardHeader.setCreatedBy(updateUser);
 		timecardHeader.setContractId(contractId);
 		timecardHeader.setUnionLocalId(unionLocalId);
+		timecardHeader.setEorEmployeeId(eorEmployeeId);
 		
 		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}

@@ -24,6 +24,7 @@ public class LookupEmployeeData implements Serializable {
 	private Integer contractId;
 	private Integer contractUnionScheduleOccupationId;
 	private Integer unionLocalId;
+	private Integer eorEmployeeId;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -167,6 +168,14 @@ public class LookupEmployeeData implements Serializable {
 
 	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
 	}
 
 }
