@@ -332,19 +332,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				]
 			} ]
 		} ],
-		selType : 'checkboxmodel', // for checkbox selection model
+//		selType : 'checkboxmodel', // for checkbox selection model
+		selModel : {
+			selType : 'checkboxmodel'
+		},		
 		// for paging
 		enablePaging : {
 			storeName : '{invoiceList}'
 		},
-		/* dockedItems: [{
-		        xtype: 'pagingtoolbar',
-		        bind : {
-		        	store: '{invoiceList}'
-		        },
-		        dock: 'bottom',
-		        displayInfo: true
-		    }],*/
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
@@ -544,11 +539,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		bind : {
 			store : '{invoiceList}'
 		},
-		flex : 3
-		/*,
+		flex : 3,
 		listeners : {
-			selectionchange : 'onInvoiceGroupSelection'
-		}*/
+			headerclick : 'onSelectedCheckBox'
+		}
 	}, {
 		xtype : 'main-eor-invoiceform',
 		dockedItems : [ {
