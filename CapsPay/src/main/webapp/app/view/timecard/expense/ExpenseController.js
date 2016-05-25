@@ -399,7 +399,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 							me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
 							me.resetToDefaults();
-							me.reloadGrid(currentGrid,	currentForm);
+							if(record.timecardHeaderId != null) {
+								me.reloadGrid(currentGrid,	currentForm);
+							}
 							me.lookupReference('deleteButton').disable();
 							if (record.timecardHeaderId != 0) {
 								me.calculateTimecardGross(record);
