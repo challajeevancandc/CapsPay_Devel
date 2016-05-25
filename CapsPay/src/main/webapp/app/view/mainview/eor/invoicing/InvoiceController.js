@@ -90,6 +90,52 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			
 		}
 	},
+	
+	onSelectedCheckBox : function(ct, column, e, t, eOpts) {
+		var me = this
+		var isChecked = column.el.hasCls(Ext.baseCSSPrefix + 'grid-hd-checker-on');
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getStore();
+		var holdGL = false;
+		for(var i = 0; i <selectedRecord.getCount(); i++) {
+			if (selectedRecord.getAt(i).get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)') {
+				holdGL = true;
+			} else {
+				holdGL = false;
+				break;
+			}
+		}
+		if (!isChecked) {
+			if (holdGL) {
+				me.lookupReference('holdFromGLBtn').setText('Release Hold');
+				me.lookupReference('holdFromGLBtn').enable();
+				me.lookupReference('btnUnFinalize').enable();
+				me.lookupReference('btnRecalcFees').enable();
+				me.lookupReference('btnRegenerateReports').enable();
+				me.lookupReference('btnAujustTaxes').disable();
+				me.lookupReference('btnAdjustBilling').disable();
+				me.lookupReference('btnInvoiceDisplayReports').disable();
+				me.lookupReference('btnPrintChecks').enable();
+				me.lookupReference('btnPrintReports').enable();
+				me.lookupReference('btnExportReports').enable();
+				me.lookupReference('btnNotes').disable();
+			} else {
+				me.lookupReference('btnUnFinalize').enable();
+				me.lookupReference('btnRecalcFees').enable();
+				me.lookupReference('btnRegenerateReports').enable();
+				me.lookupReference('btnAujustTaxes').disable();
+				me.lookupReference('btnAdjustBilling').disable();
+				me.lookupReference('btnInvoiceDisplayReports').disable();
+				me.lookupReference('btnPrintChecks').enable();
+				me.lookupReference('btnPrintReports').enable();
+				me.lookupReference('btnExportReports').enable();
+				me.lookupReference('btnNotes').disable();
+				me.lookupReference('holdFromGLBtn').disable();
+			}
+		} else {
+			me.enableDisablebuttons(null);
+		}
+	},
+	
 	checkPreviledgeBeforeViewRender : function() {
 		// Write code here to enable /hide any button based upon
 		// priviledge
