@@ -122,7 +122,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
 					checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
 					for (ReportGroupAutomationDetailDto report : automatedReports) {
-						if (report.isCheck()) {
+						if (report.getIsCheck() == 1) {
 							checkReports.add(report);
 						}
 					}

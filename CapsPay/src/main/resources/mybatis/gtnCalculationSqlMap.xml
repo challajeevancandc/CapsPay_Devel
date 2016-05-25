@@ -217,7 +217,6 @@
 	 <select id="getReportGroupAutomationDetailList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
 	    SELECT     report.report_id AS reportId,
 	               report.report_name AS reportName,
-	               report.is_crystal AS isCrystal,
 	               report.file_name AS fileName,
 	               report.is_check AS isCheck,
 	               report.child_report_code AS childReportCode,
@@ -241,16 +240,16 @@
 	                   COALESCE(reportGroup.is_edit_copies, 0)
 	                 ELSE
 	                   1
-	               END AS groupEditCopies,
+	               END AS isGroupEditCopies,
 	               CASE
 	                 WHEN COALESCE(reportGroup.invoice_copies, 0) > 0 THEN
 	                   COALESCE(reportGroup.invoice_copies, 0)
 	                 ELSE
 	                   1
-	               END AS groupInvoiceCopies,
-	               COALESCE(groupDetailProject.is_edit_copies, groupDetail.is_edit_copies) AS editCopies,
-	               COALESCE(groupDetailProject.invoice_copies, groupDetail.invoice_copies) AS invoiceCopies,
-	               COALESCE(groupDetailProject.is_batch_copies, groupDetail.is_batch_copies) AS batchCopies,
+	               END AS isGroupInvoiceCopies,
+	               COALESCE(groupDetailProject.is_edit_copies, groupDetail.is_edit_copies) AS isEditCopies,
+	               COALESCE(groupDetailProject.invoice_copies, groupDetail.invoice_copies) AS isInvoiceCopies,
+	               COALESCE(groupDetailProject.is_batch_copies, groupDetail.is_batch_copies) AS isBatchCopies,
 	               COALESCE(groupDetailProject.report_order, groupDetail.report_order) AS reportOrder,
 	               (SELECT project.proj_name
 	                FROM   Capspay.Cl_Project project

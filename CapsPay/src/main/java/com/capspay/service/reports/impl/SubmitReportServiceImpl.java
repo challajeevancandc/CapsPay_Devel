@@ -25,20 +25,6 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExporterParameter;
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
-import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
-import net.sf.jasperreports.engine.util.JRLoader;
-
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
@@ -82,6 +68,20 @@ import com.lowagie.text.pdf.PdfName;
 import com.lowagie.text.pdf.PdfNumber;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
+
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -1153,7 +1153,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						collatedAuditRow.setUserViewable(true); // default for the collated report
 
 						for (ReportGroupAutomationDetailDto report : automationDetail) {
-							if (report.isRunByCPJN()) {
+							if (report.getIsRunByCPJN() == 1) {
 								splitReportsByCPJN = true;
 								break;
 							}
@@ -1172,8 +1172,18 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						// Iterate through all reports
 						for (ReportGroupAutomationDetailDto report : automationDetail) {
 
+							System.out.println(report.getReportName());
 							// If the invoice group is_check_reissue and the report is not a check - continue;
-							if ((isEdit ? report.isEditCopies() : report.getInvoiceCopies() == 0) /*!report.isEditCopies()*/ || (!report.isCheck() && preInvoiceAudit.getIsCheckReissue() == 1)) {
+							/*if ((isEdit ? report.isEditCopies() : report.getInvoiceCopies() == 0) !report.isEditCopies() || (!report.isCheck() && preInvoiceAudit.getIsCheckReissue() == 1)) {
+								continue;
+							}*/
+							
+							// If report is not for EDIT & IG status is pre-invoiced
+							// IF report is not for INVOICE & IT status is INVOICE 
+							// IF report is for CHECK PRINTING and checks are not assigned
+							if ((invoiceGroup.getIsFinalized() == 0 && report.getIsEditCopies() == 0) 
+									|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 0)
+									|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 1 && report.getIsCheck() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 0)) {
 								continue;
 							}
 
@@ -1194,15 +1204,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 							
 							ReportGroupAutomationDetailDto clientBatchEntryAuditReport = gtnCalculationService.getAutomatedReportByName(clientBatchEntryAuditName);
-							clientBatchEntryAuditReport.setBatchCopies(report.isBatchCopies());
-							clientBatchEntryAuditReport.setEditCopies(report.isEditCopies());
-							clientBatchEntryAuditReport.setGroupEditCopies(report.isGroupEditCopies());
-							clientBatchEntryAuditReport.setGroupInvoiceCopies(report.getGroupInvoiceCopies());
-							clientBatchEntryAuditReport.setInvoiceCopies(report.getInvoiceCopies());
+							clientBatchEntryAuditReport.setIsBatchCopies(report.getIsBatchCopies());
+							clientBatchEntryAuditReport.setIsEditCopies(report.getIsEditCopies());
+							clientBatchEntryAuditReport.setIsGroupEditCopies(report.getIsGroupEditCopies());
+							clientBatchEntryAuditReport.setIsGroupInvoiceCopies(report.getIsGroupInvoiceCopies());
+							clientBatchEntryAuditReport.setIsInvoiceCopies(report.getIsInvoiceCopies());
 							clientBatchEntryAuditReport.setProjectId(report.getProjectId());
 							clientBatchEntryAuditReport.setProjectName(report.getProjectName());
-							clientBatchEntryAuditReport.setRunByCPJN(report.isRunByCPJN());
-							clientBatchEntryAuditReport.setRunByInvoice(report.isRunByInvoice());
+							clientBatchEntryAuditReport.setIsRunByCPJN(report.getIsRunByCPJN());
+							clientBatchEntryAuditReport.setIsRunByInvoice(report.getIsRunByInvoice());
 							clientBatchEntryAuditReport.setReportOrder(report.getReportOrder());
 							batchEntryAuditReports.add(clientBatchEntryAuditReport);
 						}
@@ -1231,7 +1241,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
 								String fileName = "";
 
-								if ((!invoiceGroupReport.isCheck()) && (!splitReportsByCPJN || (!invoiceGroupReport.isRunByCPJN()))) {
+								if ((invoiceGroupReport.getIsCheck() == 0) && (!splitReportsByCPJN || (invoiceGroupReport.getIsRunByCPJN() == 0))) {
 
 									// if(report.getIsCrystal()==1){
 									// fileName =
@@ -1280,7 +1290,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										// for run-by-cpjn, loop around the
 										// reports, setting the cpjn param for
 										// each.
-										if (!report.isCheck() && report.isRunByCPJN()) {
+										if (report.getIsCheck() == 0 && report.getIsRunByCPJN() == 1) {
 											try {
 												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated);
 
@@ -1361,7 +1371,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								report = invoiceGroupReport;
 								String fileName = "";
 
-								if (report.isCheck()) {
+								if (report.getIsCheck() == 1) {
 									try {
 										fileName = buildJasperPDF(report, parameters, null, isAutomated);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
@@ -1418,8 +1428,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 									String rptFileName = keyName.substring(4);
 									fis = new FileInputStream(environment.getProperty("FILESERVER_TMPPATH") + rptFileName);
 									PdfReader pdfReader = new PdfReader(new BufferedInputStream(fis));
-									Integer copies = (isEdit ? (autoRpt.isEditCopies() ? 1 : 0) : autoRpt.getInvoiceCopies());
-									boolean isCheck = autoRpt.isCheck();
+									int copies = (isEdit ? (autoRpt.getIsEditCopies()) : autoRpt.getIsInvoiceCopies());
+									boolean isCheck = autoRpt.getIsCheck() == 1;
 									for (int copy = 0; copy < copies; copy++) {
 										int numPages = pdfReader.getNumberOfPages();
 										for (int page = 0; page < numPages;) {
