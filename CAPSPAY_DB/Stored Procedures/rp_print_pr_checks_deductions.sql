@@ -136,7 +136,7 @@ AS
                                   tax.tax_type_id,
                                   SUM(tax.amount) AS Tax_amount
                   FROM            Capspay.Tc_Timecard_Header tch
-                  INNER JOIN      Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_void_id
+                  INNER JOIN      Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
                                                             AND tch.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
