@@ -288,12 +288,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 								tcg.setPayRate(crewTimecardDto.getNegotiationRate());
 							}
 
-							if (timecardDayDto.getHourlyPayRate().compareTo(ZERO) > 0) {
-								tcg.setCalcPayRate(timecardDayDto.getHourlyPayRate());
-								tcg.setHourlyPayRate(timecardDayDto.getHourlyPayRate());
-							} else {
-								tcg.setCalcPayRate(crewTimecardDto.getHourlyPayRate());
-								tcg.setHourlyPayRate(crewTimecardDto.getHourlyPayRate());
+							if (!"RESTV".equals(tcg.getPayTypeCode())) {
+								if (timecardDayDto.getHourlyPayRate().compareTo(ZERO) > 0) {
+									tcg.setCalcPayRate(timecardDayDto.getHourlyPayRate());
+									tcg.setHourlyPayRate(timecardDayDto.getHourlyPayRate());
+								} else {
+									tcg.setCalcPayRate(crewTimecardDto.getHourlyPayRate());
+									tcg.setHourlyPayRate(crewTimecardDto.getHourlyPayRate());
+								}
 							}
 
 							if (timecardDayDto.getHourlyScaleRate().compareTo(ZERO) > 0) {
