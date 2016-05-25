@@ -4,29 +4,32 @@ import java.io.Serializable;
 
 public class ReportGroupAutomationDetailDto implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -4083460140211537827L;
 
 	private Long reportId;
-	private String reportName;
-	private boolean isCrystal;
-	private String fileName;
-	private boolean isCheck;
-	private String childReportCode;
-	private boolean isGenericDiskExport;
-	private boolean isRunByCPJN;
-	private boolean isRunByInvoice;
 	private Long reportGroupId;
 	private Long projectId;
-	private boolean isGroupEditCopies;
-	private Integer groupInvoiceCopies;
-	private boolean isEditCopies;
-	private Integer invoiceCopies;
-	private boolean isBatchCopies;
+	private String reportName;
+	private String fileName;
+
+	private int isGenericDiskExport;
+
+	private String childReportCode;
+
 	private Integer reportOrder;
 	private String projectName;
+
+	private int isEditCopies;
+	private int isInvoiceCopies;
+	private int isBatchCopies;
+
+	private int isRunByCPJN;
+	private int isRunByInvoice;
+
+	private int isCheck;
+
+	private int isGroupEditCopies;
+	private int isGroupInvoiceCopies;
 
 	public Long getReportId() {
 		return reportId;
@@ -34,70 +37,6 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 
 	public void setReportId(Long reportId) {
 		this.reportId = reportId;
-	}
-
-	public String getReportName() {
-		return reportName;
-	}
-
-	public void setReportName(String reportName) {
-		this.reportName = reportName;
-	}
-
-	public boolean isCrystal() {
-		return isCrystal;
-	}
-
-	public void setCrystal(boolean isCrystal) {
-		this.isCrystal = isCrystal;
-	}
-
-	public String getFileName() {
-		return fileName;
-	}
-
-	public void setFileName(String fileName) {
-		this.fileName = fileName;
-	}
-
-	public boolean isCheck() {
-		return isCheck;
-	}
-
-	public void setCheck(boolean isCheck) {
-		this.isCheck = isCheck;
-	}
-
-	public String getChildReportCode() {
-		return childReportCode;
-	}
-
-	public void setChildReportCode(String childReportCode) {
-		this.childReportCode = childReportCode;
-	}
-
-	public boolean isGenericDiskExport() {
-		return isGenericDiskExport;
-	}
-
-	public void setGenericDiskExport(boolean isGenericDiskExport) {
-		this.isGenericDiskExport = isGenericDiskExport;
-	}
-
-	public boolean isRunByCPJN() {
-		return isRunByCPJN;
-	}
-
-	public void setRunByCPJN(boolean isRunByCPJN) {
-		this.isRunByCPJN = isRunByCPJN;
-	}
-
-	public boolean isRunByInvoice() {
-		return isRunByInvoice;
-	}
-
-	public void setRunByInvoice(boolean isRunByInvoice) {
-		this.isRunByInvoice = isRunByInvoice;
 	}
 
 	public Long getReportGroupId() {
@@ -116,44 +55,36 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 		this.projectId = projectId;
 	}
 
-	public boolean isGroupEditCopies() {
-		return isGroupEditCopies;
+	public String getReportName() {
+		return reportName;
 	}
 
-	public void setGroupEditCopies(boolean isGroupEditCopies) {
-		this.isGroupEditCopies = isGroupEditCopies;
+	public void setReportName(String reportName) {
+		this.reportName = reportName;
 	}
 
-	public Integer getGroupInvoiceCopies() {
-		return groupInvoiceCopies;
+	public String getFileName() {
+		return fileName;
 	}
 
-	public void setGroupInvoiceCopies(Integer groupInvoiceCopies) {
-		this.groupInvoiceCopies = groupInvoiceCopies;
+	public void setFileName(String fileName) {
+		this.fileName = fileName;
 	}
 
-	public boolean isEditCopies() {
-		return isEditCopies;
+	public int getIsGenericDiskExport() {
+		return isGenericDiskExport;
 	}
 
-	public void setEditCopies(boolean isEditCopies) {
-		this.isEditCopies = isEditCopies;
+	public void setIsGenericDiskExport(int isGenericDiskExport) {
+		this.isGenericDiskExport = isGenericDiskExport;
 	}
 
-	public Integer getInvoiceCopies() {
-		return invoiceCopies;
+	public String getChildReportCode() {
+		return childReportCode;
 	}
 
-	public void setInvoiceCopies(Integer invoiceCopies) {
-		this.invoiceCopies = invoiceCopies;
-	}
-
-	public boolean isBatchCopies() {
-		return isBatchCopies;
-	}
-
-	public void setBatchCopies(boolean isBatchCopies) {
-		this.isBatchCopies = isBatchCopies;
+	public void setChildReportCode(String childReportCode) {
+		this.childReportCode = childReportCode;
 	}
 
 	public Integer getReportOrder() {
@@ -170,6 +101,70 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 
 	public void setProjectName(String projectName) {
 		this.projectName = projectName;
+	}
+
+	public int getIsEditCopies() {
+		return isEditCopies;
+	}
+
+	public void setIsEditCopies(int isEditCopies) {
+		this.isEditCopies = isEditCopies;
+	}
+
+	public int getIsInvoiceCopies() {
+		return isInvoiceCopies;
+	}
+
+	public void setIsInvoiceCopies(int isInvoiceCopies) {
+		this.isInvoiceCopies = isInvoiceCopies;
+	}
+
+	public int getIsBatchCopies() {
+		return isBatchCopies;
+	}
+
+	public void setIsBatchCopies(int isBatchCopies) {
+		this.isBatchCopies = isBatchCopies;
+	}
+
+	public int getIsRunByCPJN() {
+		return isRunByCPJN;
+	}
+
+	public void setIsRunByCPJN(int isRunByCPJN) {
+		this.isRunByCPJN = isRunByCPJN;
+	}
+
+	public int getIsRunByInvoice() {
+		return isRunByInvoice;
+	}
+
+	public void setIsRunByInvoice(int isRunByInvoice) {
+		this.isRunByInvoice = isRunByInvoice;
+	}
+
+	public int getIsCheck() {
+		return isCheck;
+	}
+
+	public void setIsCheck(int isCheck) {
+		this.isCheck = isCheck;
+	}
+
+	public int getIsGroupEditCopies() {
+		return isGroupEditCopies;
+	}
+
+	public void setIsGroupEditCopies(int isGroupEditCopies) {
+		this.isGroupEditCopies = isGroupEditCopies;
+	}
+
+	public int getIsGroupInvoiceCopies() {
+		return isGroupInvoiceCopies;
+	}
+
+	public void setIsGroupInvoiceCopies(int isGroupInvoiceCopies) {
+		this.isGroupInvoiceCopies = isGroupInvoiceCopies;
 	}
 
 }
