@@ -66,6 +66,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			gtnData.setIsNoWorkInResidentState(1);
 			gtnData.setIsNoWorkInResidentLocality(1);
 			
+			System.out.println(gtnData.getLastName());
 			Date convertedPayDate = null;
 			int period = 0;
 			try {
@@ -202,7 +203,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getYtdMediWages()));											//YTD
 				
 				
-				ste.setMedicareParameters(true, getMoney(gtnData.getYtdMediWages()));
+				ste.setMedicareParameters(false, getMoney(gtnData.getYtdMediWages()));
 				ste.calculateTaxes();
 				
 				for (GtnCalculatedTaxData calcualtedTax : calculatedTaxes) {
