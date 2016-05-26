@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_copy_batch] @P_Old_Batch_Id BIGINT,
                                             @P_New_Batch_Id BIGINT,
@@ -721,13 +724,6 @@ AS
           WHERE      Tch_tk.Is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
 
-          UPDATE #tmp_copy_batch
-          SET    Timecard_header_id_new = Tch.Timecard_header_id
-          FROM   #tmp_copy_batch zz
-                 JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Zz.Timecard_header_id
-                                                        AND Tch.Is_deleted = 0
-          WHERE  @V_Is_Allow_Employee_Punches = 0
-
           INSERT INTO Capspay.Tc_timecard_day
                       (Timecard_header_id,
                        G_grid_index,/*Drop_idPremiumPay ,Drop_oldIdTracking_key ,*/
@@ -795,14 +791,14 @@ AS
                        Sag_smoke_pay,
                        Sag_wet_pay,
                        Sag_nude_pay,
-          Ot_rule_name ,
-          Mp_rule_name ,
-          Cd_rule_name ,
-          Rv_rule_name ,
-          Cod_rule_name ,
+				  Ot_rule_name ,
+				  Mp_rule_name ,
+				  Cd_rule_name ,
+				  Rv_rule_name ,
+				  Cod_rule_name ,
                        Rv_hours,
                        Rv_hours_override,
-		Np_rule_name ,
+				   Np_rule_name ,
                        G_is_wet,
                        G_is_smoke,
                        G_is_dust,
@@ -935,11 +931,11 @@ AS
                           Tcd.Sag_smoke_pay,
                           Tcd.Sag_wet_pay,
                           Tcd.Sag_nude_pay,
-          Tcd.Ot_rule_name ,
-          Tcd.Mp_rule_name ,
-          Tcd.Cd_rule_name ,
-          Tcd.Rv_rule_name ,
-          Tcd.Cod_rule_name ,
+					 Tcd.Ot_rule_name ,
+					 Tcd.Mp_rule_name ,
+					 Tcd.Cd_rule_name ,
+					 Tcd.Rv_rule_name ,
+					 Tcd.Cod_rule_name ,
                           Tcd.Rv_hours,
                           Tcd.Rv_hours_override,
                           Tcd.Np_rule_name,
@@ -1266,4 +1262,4 @@ AS
 		THROW;
       END Catch
   END
-GO
+Go 
