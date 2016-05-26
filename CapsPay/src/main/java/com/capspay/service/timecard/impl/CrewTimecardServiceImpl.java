@@ -1334,6 +1334,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			crewTimeCardHtgDetails.setIsCommercialCard(0);
 		}
 		
+ 
+		if (tch.getIsPayPremiumOt() == 1 && tch.getGuaranteeHours().compareTo(new BigDecimal("12")) <= 0 && !tch.getRateUnit().equals("W")) {
+			// Load premium OT multipliers
+			
+			int otPremiumBasedOn = 10;
+			
+			if (tch.getGuaranteeHours().compareTo(new BigDecimal("10")) > 0) {
+				otPremiumBasedOn = 12;
+			}
+			
+			crewTimeCardHtgDetails.setOtPremiumMultiplierList(htgCalculationDao.getOtPremiumMultipliers(tch.getClientId(), otPremiumBasedOn));
+		}
+		
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1) {
 			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails);
 		} else {

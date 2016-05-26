@@ -2,13 +2,16 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgNpRule;
+import com.capspay.dto.htg.HtgOtPremiumMultiplierDto;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgRvRule;
 
@@ -170,6 +173,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Map<String, HtgCodRule> codRules = new HashMap<String, HtgCodRule>();
 	private Map<String, HtgOtRule> otRules = new HashMap<String, HtgOtRule>();
 	private Map<String, HtgCdRule> cdRules = new HashMap<String, HtgCdRule>();
+	
+	private List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList = new ArrayList<HtgOtPremiumMultiplierDto>();
 
 	public int getTimeRoundingPunchMinutes() {
 		return timeRoundingPunchMinutes;
@@ -1025,5 +1030,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setProjectCategoryId(Integer projectCategoryId) {
 		this.projectCategoryId = projectCategoryId;
+	}
+
+	public List<HtgOtPremiumMultiplierDto> getOtPremiumMultiplierList() {
+		return otPremiumMultiplierList;
+	}
+
+	public void setOtPremiumMultiplierList(List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList) {
+		this.otPremiumMultiplierList = otPremiumMultiplierList;
 	}
 }

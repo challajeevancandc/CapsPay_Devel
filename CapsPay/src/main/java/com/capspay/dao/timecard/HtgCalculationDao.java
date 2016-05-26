@@ -12,6 +12,7 @@ import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgNpRuleDetail;
+import com.capspay.dto.htg.HtgOtPremiumMultiplierDto;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
@@ -66,4 +67,6 @@ public interface HtgCalculationDao {
 	HtgSpecialRuleDto getHtgSpecialRules(Long batchId);
 
 	CrewTimeCardHtgDetails getFeatureContractInformation(Map<String, Object> params);
+	
+	List<HtgOtPremiumMultiplierDto> getOtPremiumMultipliers(Long clientId, int otPremiumBasedOn);
 }
