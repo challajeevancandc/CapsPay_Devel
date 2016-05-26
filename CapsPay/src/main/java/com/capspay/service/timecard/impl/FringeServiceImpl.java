@@ -563,7 +563,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 		tcg.setTimecardDayId(fringeDetails.getTimecardDayId());
 		tcg.setPensionHours(BigDecimal.ZERO);
-
 		tcg.setTk1Value(fringeDetails.getTk1Value());
 		tcg.setTk2Value(fringeDetails.getTk2Value());
 		tcg.setTk3Value(fringeDetails.getTk3Value());
@@ -607,7 +606,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setWorkState(fringeDetails.getWorkState());
 		tcg.setProjectEmployeeId(fringeDetails.getProjectEmployeeId());
 		
-		if (fringeDetails.getTimecardType().equalsIgnoreCase("VENUE") || fringeDetails.getTimecardType().equalsIgnoreCase("HRC")) { 
+		if (fringeDetails.getTimecardType().equalsIgnoreCase("VENUE") || fringeDetails.getTimecardType().equalsIgnoreCase("HRC") || fringeDetails.getTimecardType().equalsIgnoreCase("CREW")) { 
 			tcg.setContractUnionScheduleOccupationId(fringeDetails.getScheduleOccupationId());
 		} else {
 			tcg.setContractUnionScheduleOccupationId(null);
@@ -719,6 +718,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    	TimecardGross timecardGross = new TimecardGross();
 	    	BeanUtils.copyProperties(tcg, timecardGross);;
 	    	hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
+	    	hourTimecardDao.updatePayCodes(timecardGross.getTimecardHeaderId(),new Long(batchId));
 	    	
 	    }
 	    
