@@ -18,6 +18,7 @@ import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgNpRuleDetail;
+import com.capspay.dto.htg.HtgOtPremiumMultiplierDto;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
@@ -152,5 +153,13 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public CrewTimeCardHtgDetails getFeatureContractInformation(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getFeatureContractInformation", params);
+	}
+
+	@Override
+	public List<HtgOtPremiumMultiplierDto> getOtPremiumMultipliers(final Long clientId, int otPremiumBasedOn) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("otPremiumBasedOn", otPremiumBasedOn);
+		params.put("clientId", clientId);
+		return sessionTemplate.selectList("htgCalculationSqlMap.getOtPremiumMultipliers", params);
 	}
 }

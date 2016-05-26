@@ -1027,4 +1027,18 @@
 		AND pb.Batch_Id = #{batchId} 
 	</select>
 	
+	<select id="getOtPremiumMultipliers" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgOtPremiumMultiplierDto">
+		SELECT
+		    t1.Client_Id,
+		    t1.G_Mult AS multiplier,
+		    t1.Ot_Prem_Mult AS otPremiumMultiplier,
+		    t1.Ot_Prem_Mult_Dec AS otPremiumMultiplierDec
+		FROM CapsPay.Cl_Client_Ot_Prem_Mult t1
+		WHERE t1.Is_Deleted = 0
+		AND t1.Ot_Premium_Based_On = #{otPremiumBasedOn}
+		AND (t1.Client_Id = #{clientId} OR t1.Client_Id = 0)
+		ORDER BY t1.Client_Id DESC, t1.G_Mult;
+	</select>
+	
+	
 </mapper>

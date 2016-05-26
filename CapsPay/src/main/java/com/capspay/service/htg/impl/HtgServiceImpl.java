@@ -45,6 +45,7 @@ import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgMpRuleDetailIntervals;
 import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgNpRuleDetail;
+import com.capspay.dto.htg.HtgOtPremiumMultiplierDto;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
@@ -323,7 +324,7 @@ public class HtgServiceImpl implements HtgService
 		
 		// check for OREG
 		if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
-			modifiedPunchList = checkOreg(modifiedPunchList);
+			modifiedPunchList = checkOreg(tch, htgDetails, modifiedPunchList);
 		}
 		
 		if (StringUtils.isNotBlank(cdRule.getPensionCode()) && "PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
@@ -383,7 +384,7 @@ public class HtgServiceImpl implements HtgService
 		
 		
 	
-	List<HtgDayPunchData> checkOreg(List<HtgDayPunchData> punchList) throws Exception {
+	List<HtgDayPunchData> checkOreg(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, List<HtgDayPunchData> punchList) throws Exception {
 		List<HtgDayPunchData> modifiedPunchList = new ArrayList<HtgDayPunchData>();
 		BigDecimal workedHours = BigDecimal.ZERO;
 		int i = 0;
@@ -413,11 +414,18 @@ public class HtgServiceImpl implements HtgService
 						modifiedPunchList.add(punchData);
 					}
 					
+					if (tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
+						oregPunchData.setMultiplier(getOtMultiplier(tch, htgDetails.getOtPremiumMultiplierList(), oregPunchData.getMultiplier()));
+					}
+					
 					modifiedPunchList.add(oregPunchData);
 					
 				} else {
 					if (isOreg) {
 						punchData.setPayType("OREG");
+						if (tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
+							punchData.setMultiplier(getOtMultiplier(tch, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
+						}
 					} else {
 						i++;
 						punchData.setPayType("REG");
@@ -432,6 +440,16 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		return modifiedPunchList;
+	}
+	
+	
+	BigDecimal getOtMultiplier(CrewTimecardHeaderDto tch, List<HtgOtPremiumMultiplierDto> otMultipliers, BigDecimal multiplier) {
+		for (HtgOtPremiumMultiplierDto htgOtPremiumMultiplierDto : otMultipliers) {
+			if (multiplier.compareTo(htgOtPremiumMultiplierDto.getMultiplier()) == 0) {
+				return htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
+			}
+		}
+		return multiplier;
 	}
 	
 	void checkForGuaranteeHours(CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList) {
