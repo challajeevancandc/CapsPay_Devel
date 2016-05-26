@@ -78,6 +78,7 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal totalHours = ZERO;
 		BigDecimal meal1Hours = ZERO;
 		BigDecimal meal2Hours = ZERO;
+		htgDetails.setTotalHours(ZERO);
 		
 		HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
 		
@@ -197,7 +198,6 @@ public class HtgServiceImpl implements HtgService
 				actualPunchList = calculatePunchTime(tch, timecardDay, htgDetails, otRule, mpRule, codRule);
 			}
 			
-			
 			BigDecimal extraMealHours = ZERO;
 			// Check for meal length. Drop extra meals if possible.
 			
@@ -258,6 +258,7 @@ public class HtgServiceImpl implements HtgService
 			meal2Hours = timecardDay.getMeal2TimeIn().subtract(timecardDay.getMeal2TimeOut());
 		}
 		
+		System.out.println(htgDetails.getTotalHours());
 		
 		if (!"WORK".equalsIgnoreCase(timecardDay.getWorkStatus())) {
 			
