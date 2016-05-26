@@ -1,9 +1,3 @@
-/**
- * Main -> EOR - Invoice detail viewcontroller.
- * 
- * @author kshahu
- */
-
 Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 {
 	extend : 'Ext.app.ViewController',
@@ -754,8 +748,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 
 	onRegenerateReportBtnClick : function(btn) {
 		var me = this ;
+		console.log('onRegenerateReportBtnClick');
 		var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING") {
+		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("RUNNING") >= 0) {
 			Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
 		} else {
 			var regenerateReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow');
