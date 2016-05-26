@@ -185,7 +185,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				iconCls : 'save-icon',
 				reference : 'tbSaveBtn',
 				listeners : {
-					click : 'onSaveBtnClick'
+					click : 'onSaveValidateForm'
 				}
 			}, {
 				text : 'Reload Employee',

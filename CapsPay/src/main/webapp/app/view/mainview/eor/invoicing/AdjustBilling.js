@@ -152,7 +152,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 			items : [ {
 				xtype : 'button',
 				text : 'Save',
-				handler : 'onSaveBtnClick'
+				handler : 'onSaveValidateForm'
 			},
 			 {
 				xtype : 'button',

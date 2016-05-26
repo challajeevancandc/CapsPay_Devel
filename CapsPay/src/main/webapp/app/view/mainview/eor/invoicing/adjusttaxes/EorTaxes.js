@@ -175,7 +175,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
 			items : [ {
 				xtype : 'button',
 				text : 'Save',
-				handler : 'onSaveBtnClick'
+				handler : 'onSaveValidateForm'
 			},
 			{
 				xtype : 'button',
