@@ -203,7 +203,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			xtype : 'button',
 			text : 'Save',
 			reference : 'saveButton',
-			handler : 'onSaveBtnClick'
+			handler : 'onSaveValidateForm'
 		},{
 			xtype : 'button',
 			text : 'Delete',

@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				text : 'Save',
 				hidden : !isPermitable,
 				iconCls : 'save-icon',
-				handler : 'onSaveBtnClick'
+				handler : 'onSaveValidateForm'
 			});
 		}
 		if (me.isCopyPrevYear) {

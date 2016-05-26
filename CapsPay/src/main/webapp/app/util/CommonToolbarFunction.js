@@ -1,8 +1,3 @@
-/**
- * This mixin is used to provide the common toolbar functionality in detail pages  like clear,save,duplicate,refresh,delete 
- *@author kshahu
- */
-
 Ext.define('CapsPay.util.CommonToolbarFunction', {
 	extend : 'Ext.Mixin',
 
@@ -22,8 +17,21 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	onRefreshBtnClick : function(btn) {
 		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
 	},
+	
+	onSaveValidateForm: function(btn) {
+		var me = this;		
+		//get the current form
+		me.currentForm = me.lookupReference(me.getView().formReference);
+		//console.log('onSaveValidateForm-Basic');
+		if (me.currentForm.isValid()) {
+			return me.onSaveBtnClick(btn);
+		} else {
+			Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
+			return;
+		}
+	},
 	// Saving/Updating the form
-	onSaveBtnClick : function(btn) {
+	onSaveBtnClick : function(btn) {		
 		//get the current form
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		//get the current grid
@@ -94,9 +102,10 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	//common function to save/update the form
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
+		console.log('saveFormDetails');
 		formFieldValues.deleted = 0;
 		if (!currentForm.isValid()) {
-			Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed", null, Ext.MessageBox.ALERT);
+			Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
 			return;
 		}
 		if (isUpdate) {

@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			reference : 'tbClearBtn'
 		}, {
 			text : 'Save',
-			handler : 'onSaveBtnClick',
+			handler : 'onSaveValidateForm',
 			iconCls : 'save-icon',
 			reference : 'tbSaveBtn'
 		}, {
