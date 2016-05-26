@@ -130,7 +130,7 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id) AND proj_loc.Is_Deleted=0
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id,tch.project_location_id) AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
                                              AND loc.is_deleted = 0
   INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = ISNULL(tcg.Contract_Id,tch.Contract_Id)
@@ -264,7 +264,7 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id AND proj_loc.Is_Deleted=0
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tcg.project_location_id,tch.project_location_id) AND proj_loc.Is_Deleted=0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                              AND loc.is_deleted = 0
   INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = ISNULL(tcg.Contract_Id,tch.Contract_Id)
@@ -547,5 +547,5 @@ AS
   LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                              AND ps.is_deleted = 0
   WHERE           tch.is_deleted = 0
-                  AND isnull(tch.timecard_type_id, 0) != 5 
+                  AND isnull(tch.timecard_type_id, 0) != 5
 GO
