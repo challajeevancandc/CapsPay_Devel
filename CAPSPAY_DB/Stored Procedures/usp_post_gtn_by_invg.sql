@@ -234,18 +234,18 @@ SET NOCOUNT ON;
           LEFT OUTER JOIN Capspay.Cf_Fee_Type ftype ON Bill.fee_type_id = Ftype.fee_type_id
                                                        AND SUBSTRING(Ftype.fee_type, 1, 2) = 'HF'
                                                        AND Ftype.is_deleted = 0
-          WHERE           (Cfee.fee_type_id IS NULL
+											AND (Cfee.fee_type_id IS NULL
                             OR COALESCE(Cfee.rate, 0.00) = 0
                             OR Ftype.fee_type_id IS NULL)
+          WHERE           Ig.is_deleted = 0
                           AND Pb.batch_type != 'Accr-Payout'
                           AND Pb.batch_type != 'Adjustment'
                           AND Pb.batch_type != 'FeeOnly'
                           AND Pb.batch_type != 'Reissue-Checks'
-                          AND Ig.is_deleted = 0
           GROUP           BY
             Emp_m.ssn,
             Ig.invoice_group_id,
-            Tch.timecard_header_id
+            ps.Pay_Sheet_Id
           HAVING
             SUM(COALESCE(Tcg.pay_amount, 0.00)) > 0
             AND SUM(COALESCE(Bill.amount, 0.00)) = 0
