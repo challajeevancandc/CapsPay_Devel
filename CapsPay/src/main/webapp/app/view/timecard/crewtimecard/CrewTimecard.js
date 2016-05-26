@@ -744,10 +744,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        	xtype : 'actioncolumn',
 									        	width : 30,
 									        	margin : '0 5 0 0',
-									        	icon : 'resources/images/deleted.png',
-									        	listeners : {
+							                    icon: 'resources/images/deleted.png',
+							                    listeners : {
 									        		click : 'deleteEntry'
-									        	}
+									        	}								        	
 									        },{
 												text : '',
 												dataIndex : 'gridDate',
