@@ -1340,7 +1340,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			
 			int otPremiumBasedOn = 10;
 			
-			if (tch.getGuaranteeHours().compareTo(new BigDecimal("10")) > 0) {
+			if (crewTimeCardHtgDetails.getIsForcePremOtBasedOn10() == 0 && tch.getGuaranteeHours().compareTo(new BigDecimal("10")) > 0) {
 				otPremiumBasedOn = 12;
 			}
 			

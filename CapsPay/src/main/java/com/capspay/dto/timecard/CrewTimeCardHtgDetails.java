@@ -35,6 +35,9 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isNdbAllowed;
 	private int isDoesNotRequireHireLoacation;
 	private int isNonUnion;
+	private int isForcePremOtBasedOn10;
+	private int isSameBumpOnPremiumDays;
+	
 
 	// Schedule
 	private int unionContractId;
@@ -1038,5 +1041,21 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setOtPremiumMultiplierList(List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList) {
 		this.otPremiumMultiplierList = otPremiumMultiplierList;
+	}
+
+	public int getIsForcePremOtBasedOn10() {
+		return isForcePremOtBasedOn10;
+	}
+
+	public void setIsForcePremOtBasedOn10(int isForcePremOtBasedOn10) {
+		this.isForcePremOtBasedOn10 = isForcePremOtBasedOn10;
+	}
+
+	public int getIsSameBumpOnPremiumDays() {
+		return isSameBumpOnPremiumDays;
+	}
+
+	public void setIsSameBumpOnPremiumDays(int isSameBumpOnPremiumDays) {
+		this.isSameBumpOnPremiumDays = isSameBumpOnPremiumDays;
 	}
 }
