@@ -1166,7 +1166,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	setTrackingKeysFields : function(timecardHeaderRecord) {
 		var me = this;
 		try {
-			var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+			var trackingKeyRecord = Helper.getCurrentProjectData();
 			if(timecardHeaderRecord.get('clientType') != "COMMERCIAL" && timecardHeaderRecord.get('clientType') != "VENUE") {
 				if (trackingKeyRecord.tk1Allow == 1 ) {
 					me.lookupReference('tk1Name').setFieldLabel(trackingKeyRecord.tk1Name);
@@ -3768,7 +3768,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	setTrackingKeysColumn : function() {
 		var me = this;
 		try {
-			var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+			var trackingKeyRecord = Helper.getCurrentProjectData();
 			if(trackingKeyRecord != undefined) {
 				if(trackingKeyRecord.tk1Allow == 1) {
 					me.lookupReference('tk1Column').setText(trackingKeyRecord.tk1Name);

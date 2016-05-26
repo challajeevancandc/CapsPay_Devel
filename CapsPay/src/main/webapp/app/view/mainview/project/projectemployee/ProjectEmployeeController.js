@@ -1616,7 +1616,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 */	
 		var trackingKeyRecord = Helper.getCurrentProjectData();
-if(trackingKeyRecord != undefined) {
+		if(trackingKeyRecord != undefined) {
 			
 			if(trackingKeyRecord.tk1Allow == 1) {
 				me.lookupReference('tk1Label').setText(trackingKeyRecord.tk1Name);
