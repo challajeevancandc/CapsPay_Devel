@@ -138,6 +138,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 				
+				System.out.println(locationGrossDetail.getLocationCode());
 				ste.setWages(locationGrossDetail.getLocationCode(), 
 						WageType.REGULAR, 
 						getHours(locationGrossDetail.getHours()),  // hours 
@@ -212,7 +213,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 					
 					if ("00-000-0000-MEDI2-000".equals(calcualtedTax.getTaxId())) {
-						calcualtedTax.setTaxAmount(ste.getEmployerMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
+						calcualtedTax.setTaxAmount(ste.getAdditionalMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
 					}
 				}
 				
