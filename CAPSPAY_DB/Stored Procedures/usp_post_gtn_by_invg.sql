@@ -252,9 +252,7 @@ SET NOCOUNT ON;
 
           SELECT @V_Missing_Handling_Fee_Tc_Count = @@ROWCOUNT;
 
-          --
           -- Check for Non Corp / Non Medi Exempt Employees that don't have any Medicare
-          --
           INSERT INTO Capspay.Pr_Invoice_Messages
                       (invoice_id,
                        invoice_sheet_id,
@@ -318,7 +316,7 @@ SET NOCOUNT ON;
           GROUP           BY
             Emp_m.ssn,
             Ig.invoice_group_id,
-            Tch.timecard_header_id
+            ps.Pay_Sheet_Id
           HAVING
             SUM(COALESCE(Tax.amount, 0.00)) = 0.00
             AND (SUM(COALESCE(Tax.taxable_amount, 0.00)) > 0.00
@@ -332,9 +330,7 @@ SET NOCOUNT ON;
                                                  @@ROWCOUNT
                                              END
 
-          --
           -- Check for multiple MTFs for a State
-          --
           INSERT INTO Capspay.Pr_Invoice_Messages
                       (invoice_id,
                        invoice_sheet_id,
@@ -392,7 +388,7 @@ SET NOCOUNT ON;
             Emp_m.ssn,
             Mtf.state,
             Ig.invoice_group_id,
-            Tch.timecard_header_id
+            ps.Pay_Sheet_Id
           HAVING
             COUNT(DISTINCT Mtf.eor_employee_minor_trust_fund_id) > 1
 
@@ -403,9 +399,7 @@ SET NOCOUNT ON;
                                                    @@ROWCOUNT
                                                END
 
-          --
           -- Check for bad net amounts
-          --
           INSERT INTO Capspay.Pr_Invoice_Messages
                       (invoice_id,
                        invoice_sheet_id,
