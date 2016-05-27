@@ -231,10 +231,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	onEmployeeBtnClick : function(btn) {
 		var me = this;
+		var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
+		
 		if(me.checkBatchSelectedOrNot()) {
-			Helper.showScreen("Project Employees ","Project Employees ", "table-icon",'project-projectemployee', me);
+			var ssn = selectedTimecard.get('ssn');
+			var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+			if (ssn) {
+				// get the tabitem and remove it from tabpanel after eor change
+				var projectEmployeeTab = Ext.ComponentQuery.query('project-projectemployee', tabPanel)[0];
+				if (projectEmployeeTab != undefined) {
+					tabPanel.remove(projectEmployeeTab);
+				}
+				Helper.showScreen("Project Employees ","Project Employees ", "table-icon",'project-projectemployee', me, ssn);
+				var projectEmployeeInquiryView = Ext.ComponentQuery.query('project-projectemployee')[0];
+				var projectEmployeeInquiryViewController = projectEmployeeInquiryView.getController();
+				projectEmployeeInquiryViewController.lookupReference('txtSSN').setValue(ssn);
+				projectEmployeeInquiryViewController.onLookupEmployeeBtnClick();
+			}
 		}
 	},
+	
+	/*lookupEmployeeSearchStore.getProxy().setExtraParams({
+			'clientId' : clientCmb.getValue(),
+			'projectId' : projectCmb.getValue(),
+			'lastName' : txtLastName,
+			'firstName' : txtFirstName,
+			'ssn' : txtSSN
+		});*/
+	
 	onEorEmployeeBtnClick : function(btn) {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
