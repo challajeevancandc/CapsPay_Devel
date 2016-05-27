@@ -2251,7 +2251,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// Day Multiplier - Day 0.25X, 0.5X, Day1X
 				multiplier = new BigDecimal(rulePaymentDaily.substring(4, rulePaymentDaily.length() - 1));
 
-				// TODO: Get functionality of getting rate
+				if (tcd.getPayRate().compareTo(BigDecimal.ZERO) > 0) {
+					rate = tcd.getPayRate();
+				} else {
+					rate = htgDetails.getNegotiationRate();
+				}
+				
 			} else if (rulePaymentDaily.length() > 5 && rulePaymentDaily.substring(0, 4).equals("PREM")) {
 				// Hour Multiplier - 0.5X, 1X, 1.5X, 2X, 2.5X, 3X, Prem1X
 				multiplier = new BigDecimal(rulePaymentDaily.substring(4, rulePaymentDaily.length() - 1));
