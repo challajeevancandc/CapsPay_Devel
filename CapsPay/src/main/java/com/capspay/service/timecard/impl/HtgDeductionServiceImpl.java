@@ -67,14 +67,14 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			
 			// Delete One time deductions
-			this.htgDeductionDao.deleteOneTimeDeductions(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser());
+			htgDeductionDao.deleteOneTimeDeductions(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser());
 			
 			// Reading Deductions
-			List<HtgDeductionDto> deductionList = this.htgDeductionDao.getAllDedcutionsByBatch(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getDueDate());
+			List<HtgDeductionDto> deductionList = htgDeductionDao.getAllDedcutionsByBatch(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getDueDate());
 			
 			if (deductionList != null && !deductionList.isEmpty()) {
 				for (HtgDeductionDto htgDeductionDto : deductionList) {
-					BigDecimal CalcRate = htgDeductionDto.getCalculateRate();
+					//BigDecimal CalcRate = htgDeductionDto.getCalculateRate();
 				
 					Integer preTaxSequence = 1;
 					Integer postTaxSequence = 1;
@@ -93,7 +93,7 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 							List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList = new ArrayList<EmployeeTotalsForPeriodDto>();
 							
 							// Employee totals For Period - updated Details
-							employeeTotalsForPeriodList = this.htgDeductionDao.getEmployeeTotalsForPeriod(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), 
+							employeeTotalsForPeriodList = htgDeductionDao.getEmployeeTotalsForPeriod(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), 
 									hourTimecardDto.getEorEmployeeId(), htgDeductionDto.getContractUnionId(), htgDeductionDto.getEmployeeTypeId(), htgDeductionDto.getUnionLocalId(), htgDeductionDto.getWorkPeriod()); 
 							
 							if (employeeTotalsForPeriodList != null && !employeeTotalsForPeriodList.isEmpty()) {
@@ -191,7 +191,7 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 						
 						calculateDeductions(deductionDto, paycardDataDto);
 						
-						if (deductionDto.getCalculateRate().compareTo(decimalValue) > 0 && htgDeductionDto.getIsActive() == 1) {
+						if (deductionDto.getCalculatedDeduction().compareTo(decimalValue) > 0 && htgDeductionDto.getIsActive() == 1) {
 							
 							// Current Period Limit
 							if (htgDeductionDto.getCapWorkPeriodAmount().compareTo(decimalValue) > 0) {
@@ -204,21 +204,24 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 									
 									if (periodDeduction.compareTo(decimalValue) > 0) {
 										if (periodDeduction.compareTo(deductionDto.getCapWorkPeriodAmount()) < 0) {
-											if (periodDeduction.add(deductionDto.getCalculateRate()).compareTo(deductionDto.getCapWorkPeriodAmount()) > 0) {
-												deductionDto.setCalculateRate(deductionDto.getCapWorkPeriodAmount().subtract(periodDeduction));
+											if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(deductionDto.getCapWorkPeriodAmount()) > 0) {
+												//Adjust Deduction for Period Limit
+												deductionDto.setCalculatedDeduction(deductionDto.getCapWorkPeriodAmount().subtract(periodDeduction));
 											}
 											
 										} else {
-											deductionDto.setCalculateRate(decimalValue);
+											//Already at Period Limit
+											deductionDto.setCalculatedDeduction(decimalValue);
 										}
 									} else {
-										if (deductionDto.getCalculateRate().compareTo(deductionDto.getCapWorkPeriodAmount()) > 0) {
-											deductionDto.setCalculateRate(deductionDto.getCapWorkPeriodAmount());
+										if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapWorkPeriodAmount()) > 0) {
+											//Adjust Deduction for Period Limit
+											deductionDto.setCalculatedDeduction(deductionDto.getCapWorkPeriodAmount());
 										}
 									}
 								} else {
-									if (deductionDto.getCalculateRate().compareTo(deductionDto.getCapWorkPeriodAmount()) > 0) {
-										deductionDto.setCalculateRate(deductionDto.getCapWorkPeriodAmount());
+									if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapWorkPeriodAmount()) > 0) {
+										deductionDto.setCalculatedDeduction(deductionDto.getCapWorkPeriodAmount());
 									}
 								}
 							}
@@ -235,21 +238,21 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 									
 									if (periodDeduction.compareTo(decimalValue) > 0) {
 										if (periodDeduction.compareTo(deductionDto.getCapMonthAmount()) < 0) {
-											if (periodDeduction.add(deductionDto.getCalculateRate()).compareTo(deductionDto.getCapMonthAmount()) > 0) {
-												deductionDto.setCalculateRate(deductionDto.getCapMonthAmount().subtract(periodDeduction));
+											if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(deductionDto.getCapMonthAmount()) > 0) {
+												deductionDto.setCalculatedDeduction(deductionDto.getCapMonthAmount().subtract(periodDeduction));
 											}
 											
 										} else {
-											deductionDto.setCalculateRate(decimalValue);
+											deductionDto.setCalculatedDeduction(decimalValue);
 										}
 									} else {
-										if (deductionDto.getCalculateRate().compareTo(deductionDto.getCapMonthAmount()) > 0) {
-											deductionDto.setCalculateRate(deductionDto.getCapMonthAmount());
+										if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapMonthAmount()) > 0) {
+											deductionDto.setCalculatedDeduction(deductionDto.getCapMonthAmount());
 										}
 									}
 								} else {
-									if (deductionDto.getCalculateRate().compareTo(deductionDto.getCapMonthAmount()) > 0) {
-										deductionDto.setCalculateRate(deductionDto.getCapMonthAmount());
+									if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapMonthAmount()) > 0) {
+										deductionDto.setCalculatedDeduction(deductionDto.getCapMonthAmount());
 									}
 								}
 							}
@@ -268,21 +271,21 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 									
 									if (periodDeduction.compareTo(decimalValue) > 0) {
 										if (periodDeduction.compareTo(capYtdLimit) < 0) {
-											if (periodDeduction.add(deductionDto.getCalculateRate()).compareTo(capYtdLimit) > 0) {
-												deductionDto.setCalculateRate(capYtdLimit.subtract(periodDeduction));
+											if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(capYtdLimit) > 0) {
+												deductionDto.setCalculatedDeduction(capYtdLimit.subtract(periodDeduction));
 											}
 											
 										} else {
-											deductionDto.setCalculateRate(decimalValue);
+											deductionDto.setCalculatedDeduction(decimalValue);
 										}
 									} else {
-										if (deductionDto.getCalculateRate().compareTo(capYtdLimit) > 0) {
-											deductionDto.setCalculateRate(capYtdLimit);
+										if (deductionDto.getCalculatedDeduction().compareTo(capYtdLimit) > 0) {
+											deductionDto.setCalculatedDeduction(capYtdLimit);
 										}
 									}
 								} else {
-									if (deductionDto.getCalculateRate().compareTo(capYtdLimit) > 0) {
-										deductionDto.setCalculateRate(capYtdLimit);
+									if (deductionDto.getCalculatedDeduction().compareTo(capYtdLimit) > 0) {
+										deductionDto.setCalculatedDeduction(capYtdLimit);
 									}
 								}
 							}
@@ -299,26 +302,26 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 									
 									if (periodDeduction.compareTo(decimalValue) > 0) {
 										if (periodDeduction.compareTo(deductionDto.getCapLifetimeAmount()) < 0) {
-											if (periodDeduction.add(deductionDto.getCalculateRate()).compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
-												deductionDto.setCalculateRate(deductionDto.getCapLifetimeAmount().subtract(periodDeduction));
+											if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
+												deductionDto.setCalculatedDeduction(deductionDto.getCapLifetimeAmount().subtract(periodDeduction));
 											}
 											
 										} else {
-											deductionDto.setCalculateRate(decimalValue);
+											deductionDto.setCalculatedDeduction(decimalValue);
 										}
 									} else {
-										if (deductionDto.getCalculateRate().compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
-											deductionDto.setCalculateRate(deductionDto.getCapLifetimeAmount());
+										if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
+											deductionDto.setCalculatedDeduction(deductionDto.getCapLifetimeAmount());
 										}
 									}
 								} else {
-									if (deductionDto.getCalculateRate().compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
-										deductionDto.setCalculateRate(deductionDto.getCapLifetimeAmount());
+									if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
+										deductionDto.setCalculatedDeduction(deductionDto.getCapLifetimeAmount());
 									}
 								}
 							}
 						}
-						deductionDto.setCalculatedDeductionAmount(CalcRate);
+						//deductionDto.setCalculatedDeductionAmount(CalcRate);
 						
 						if (htgDeductionDto.getIsPreTax() == 1) {
 							//preTaxDeductions
@@ -382,8 +385,9 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 			deductionDto.setTk9Value(deductionDto.getTk9Value() == null || deductionDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDto.getTk9Value());
 			deductionDto.setTk10Value(deductionDto.getTk10Value() == null || deductionDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDto.getTk10Value());
 			
-			deductionDto.setAmount(deductionDto.getCalculatedDeductionAmount());
+			deductionDto.setAmount(deductionDto.getCalculateRate());
 			BeanUtils.copyProperties(deductionDto, timecardDeduction);
+			timecardDeduction.setIsOneTimeDeduction(deductionDto.getIsOneTimeDeduction() == 1 ? 1 : 0);
 			timecardDeduction.setDeleted(0);
 			if (timecardDeduction.getTimecardDeductionId() == null || timecardDeduction.getTimecardDeductionId() < 1) {
 				timecardDeduction.setTimecardDeductionId(null);
@@ -393,7 +397,8 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardDeduction.setUpdateCount(deductionDto.getUpdateCount() + 1);
 			}
 			timecardDeduction.setUpdateDatetime(new Date());
-			timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
+//			timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
+			timecardDeduction.setAmount(deductionDto.getCalculatedDeduction());
 			timecardDeduction = this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			
 			if(paycardDataDto.isGTN) {
@@ -454,7 +459,9 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardDeduction.setUpdateDatetime(new Date());
 			timecardDeduction.setDeleted(0);
 			// Add updateUser
-			timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
+			//timecardDeduction.setCalculateRate(deductionDto.getCalculatedDeductionAmount());
+			timecardDeduction.setAmount(deductionDto.getCalculatedDeduction());
+			timecardDeduction.setIsOneTimeDeduction(deductionDto.getIsOneTimeDeduction() == 1 ? 1 : 0);
 			timecardDeduction = this.htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			
 			if(paycardDataDto.isGTN) {
@@ -536,7 +543,7 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 		} 
 		
 		//Reduce CalculatedOnAmount by Employee Fringes
-		if ((deductionDto.getIsExcludeVacation() == 1 && paycardDataDto.getPeriodVac().compareTo(new BigDecimal("0.00")) > 0) || (deductionDto.getIsExcludeHoliday() == 1 && paycardDataDto.getPeriodHol().compareTo(new BigDecimal("0.00")) > 0)) {
+		if ((deductionDto.getIsExcludeVacation() == 1 && paycardDataDto.getPeriodVac().compareTo(BigDecimal.ZERO) > 0) || (deductionDto.getIsExcludeHoliday() == 1 && paycardDataDto.getPeriodHol().compareTo(BigDecimal.ZERO) > 0)) {
 			
 			if (paycardDataDto.getPeriodVac().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
 				deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(paycardDataDto.getPeriodVac()));
@@ -552,13 +559,17 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 		if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
 			// Flat
 			if (deductionDto.getCalcOn().equalsIgnoreCase("F")) {
-				deductionDto.setCalculateRate(deductionDto.getCalculateRate());
+				// Simple flatAmount
+				deductionDto.setCalculatedDeduction(deductionDto.getCalculateRate());
+				//deductionDto.setCalculateRate(deductionDto.getCalculateRate());
 			} else {
-				deductionDto.setCalculateRate(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate().setScale(2, RoundingMode.HALF_UP)));
+				deductionDto.setCalculatedDeduction(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate().setScale(2, RoundingMode.HALF_UP)));
+//				deductionDto.setCalculateRate(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate().setScale(2, RoundingMode.HALF_UP)));
 			}
 		} else if (deductionDto.getCalculateBy().equalsIgnoreCase("P")) {
 			// Percent
-			deductionDto.setCalculateRate(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
+			deductionDto.setCalculatedDeduction(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
+			//deductionDto.setCalculateRate(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
 		}
 		
 		if (deductionDto.getDeductionType() != null && deductionDto.getDeductionType().toString().length() > 0) {

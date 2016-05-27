@@ -5,11 +5,11 @@
 <mapper namespace="gtnDeductionSqlMap">
 
 	<update id="deleteBillingFeesForBillableDeduction" parameterType="java.lang.Long" >
-		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'D'
+		EXEC CapsPay.usp_gtn_delete_tc_billing_by_invg #{invoiceGroupId}, 'D';
 	</update>
 	
 	<select id="getGtnDeductionList" resultType="com.capspay.dto.timecard.HtgDeductionDto" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_gtn_get_all_deduction_list #{invoiceGroupId}, #{payDate}
+		EXEC CapsPay.usp_gtn_get_all_deduction_list #{invoiceGroupId}, #{payDate};
 	</select>
 	
 	<select id="getEmployeeTotalsForPeriod" resultType="com.capspay.dto.timecard.EmployeeTotalsForPeriodDto" parameterType = "java.util.Map">
@@ -21,11 +21,11 @@
 	</select>
 	
 	<select id="getSumOfDeductionMtd" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
-	 	EXEC CapsPay.usp_gtn_get_sum_deduction_mtd_list #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{payDate}
+	 	EXEC CapsPay.usp_gtn_get_sum_deduction_mtd_list #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{payDate};
 	</select>
 	
 	<select id="getSumOf401KDeductionYtd" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
-	 	EXEC CapsPay.usp_gtn_get_sum_401k_deduction_ytd_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{symmetryTaxId}, #{payDate}, #{deductionTypeId}
+	 	EXEC CapsPay.usp_gtn_get_sum_401k_deduction_ytd_list_v2 #{invoiceGroupId}, #{eorEmployeeId}, #{symmetryTaxId}, #{payDate}, #{deductionTypeId};
 	</select>
 	
 	<select id="getSumOfDeductionYtd" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
