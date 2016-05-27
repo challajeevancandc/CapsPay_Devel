@@ -593,9 +593,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (preInvoiceView != undefined) {
 						var preInvoiceViewController = preInvoiceView.getController();
 						preInvoiceViewController.onRefreshBtnClick();
-					}
+					} 
 					var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
-					var msg = "Batch(es) " + batchId +" are now Invoice Group " + result.invoiceGroupId;
+					var msg = '';
+					if (result.status == "Errored") {
+						msg = "Batch(es) " + batchId +" are now Invoice Group " + result.invoiceGroupId +  '.<br/>' +
+						" GTN has failed for Invoice Group " + result.invoiceGroupId + ". Click Show Errors to display failures.";
+					} else {
+						msg = "Batch(es) " + batchId +" are now Invoice Group " + result.invoiceGroupId;
+					}
 					Ext.Msg.show({
 						title : 'Info',
 						msg : msg,
@@ -606,7 +612,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								me.getTimecardList();
 								Ext.MessageBox.hide();
 								me.setButtonsDisabled();
-								
 							} else {
 								return;
 							}
