@@ -210,7 +210,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 //					timecardExpense.set('timecardExpenseId', 0);
 //					delete timecardExpense.data.timecardExpenseId;
 					expenseStore.add(timecardExpense.data);
-					timecardExpense.data.timecardExpenseId = 0;
+					delete timecardExpense.data.timecardExpenseId;
 					me.crewTimecardController.expenseList.push(timecardExpense.data);
 				} else {
 					var id = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
@@ -219,7 +219,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 //					timecardExpense.set('timecardExpenseId' , id);
 
 					expenseStore.add(timecardExpense.data);
-					timecardExpense.data.timecardExpenseId = 0;
+					delete timecardExpense.data.timecardExpenseId;
 					me.crewTimecardController.expenseList.splice(id, 1);
 					me.crewTimecardController.expenseList.push(timecardExpense.data);
 				}
