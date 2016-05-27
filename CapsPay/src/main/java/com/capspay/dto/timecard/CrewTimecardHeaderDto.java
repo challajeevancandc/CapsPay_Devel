@@ -435,6 +435,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private List<KeyValuePairDto> totalList = new ArrayList<KeyValuePairDto>();
 	
+	private List<ExpenseDto> expenseList;
+	
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -2089,4 +2091,12 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.totalList = totalList;
 	}
 
+	public List<ExpenseDto> getExpenseList() {
+		return expenseList;
+	}
+
+	public void setExpenseList(List<ExpenseDto> expenseList) {
+		this.expenseList = expenseList;
+	}
+	
 }

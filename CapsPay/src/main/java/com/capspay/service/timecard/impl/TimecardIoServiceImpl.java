@@ -16,11 +16,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderTrackingKeysDto;
@@ -28,6 +30,7 @@ import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
+import com.capspay.model.timecard.Expense;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
@@ -42,6 +45,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 	@Autowired
 	private HourTimecardDao timecardDao;
+	
+	@Autowired
+	private ExpenseDao expenseDao;
 
 	private static final Logger logger = LoggerFactory.getLogger(TimecardIoServiceImpl.class);
 
@@ -394,6 +400,30 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 						totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
 					}
+				}
+			}
+			if (crewTimecardDto.getExpenseList() != null) {
+
+				for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
+					Expense expense = new Expense();
+					if (expenseDto.getProjectLocationId() != null) {
+						expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
+					}
+					// Save/Update/Delete
+					BeanUtils.copyProperties(expenseDto, expense);
+					if (expense.getTimecardHeaderId() == null) {
+						expense.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+					}
+					if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
+						expense.setTimecardExpenseId(null);
+						expense.setUpdateCount(0);
+					} else {
+						expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
+					}
+
+					expense.setUpdateDatetime(new Date());
+					expense.setUpdateUser(crewTimecardDto.getUpdateUser());
+					this.expenseDao.saveOrUpdateExpense(expense);
 				}
 			}
 		}
