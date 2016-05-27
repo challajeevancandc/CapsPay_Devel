@@ -168,7 +168,11 @@ AS
                           tcg.is_vacation,
                           sched_occ.[description] AS jobTitle,
                           pt.scale scaleMultiplier,
-                          tcg.work_state AS workState
+                          tcg.work_state AS workState,
+					 un.union_local_id AS unionLocalId,
+					 un.union_id AS unionId,
+					 tcg.project_location_id AS projectLocationId,
+					 tcg.occupation_id AS occupationId
           INTO            #tmp_tcg_cards
           FROM            #tmp_gross_lines tcg
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
@@ -424,8 +428,11 @@ AS
                          0
                      END AS isMultiDayError,
                      tcg.jobtitle,
-                     tcg.scalemultiplier
-          -- 0 isMultiDayError
+                     tcg.scalemultiplier,
+				tcg.unionLocalId,
+				tcg.unionId,
+				tcg.projectLocationId,
+				tcg.occupationId
           FROM       #tmp_tcg_cards tcg
           INNER JOIN Capspay.Fr_Fringe_Rule_Assignment fra ON tcg.contract_id = fra.contract_id
                                                               AND (fra.union_contract_id = tcg.union_contract_id

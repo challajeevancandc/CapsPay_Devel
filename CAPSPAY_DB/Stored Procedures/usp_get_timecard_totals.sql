@@ -68,6 +68,7 @@ AS
           FROM   Capspay.Vw_Gross_Lines tcg
           WHERE  tcg.is_deleted = 0
                  AND tcg.timecard_header_id = @P_Timecard_Header_Id
+			  AND tcg.pay_type_code NOT LIKE 'FR%'
 
           SELECT 5 + CONVERT(DECIMAL(10, 2), row_number()
                                                OVER (
@@ -112,7 +113,9 @@ AS
                          'Employer Fringes' AS keyField,
                          COALESCE(SUM(fringe_amount), 0) AS valueField
                   FROM   Capspay.Tc_Fringe AS tcf
-                  WHERE  is_deleted = 0
+			   INNER JOIN CapsPay.Fr_Fringe_Line fl ON fl.Fr_Fringe_Line_Id = tcf.Fr_Fringe_Line_Id AND fl.Is_Deleted=0
+			   WHERE  tcf.is_deleted = 0
+			   AND fl.Is_Bill_To_Client=1
                          AND timecard_header_id = @P_Timecard_Header_Id) AS a
           WHERE  isnull(a.valuefield, 0) > 0
 
