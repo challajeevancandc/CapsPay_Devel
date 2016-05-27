@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	requestType : null,
 	deleteTimecardData : [],
 	showTotalFlag : [],
+	expenseList : [],
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -2892,7 +2893,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							// Reset to Batch Default for new TCs without prior payments for this employee
 							timecardHeaderRecord.set('isPayPremiumOt', timecardHeaderRecord.get('isAllowPremiumOT'));
 						}
-						if(timecardHeaderRecord.get('rateUnit') == "D") {
+						if(timecardHeaderRecord.get('rateUnit') == "D" || timecardHeaderRecord.get('rateUnit') == "H") {
 							me.checkAndHideOrShowOtPrem(unionRecord);
 						} else {
 							me.hideOtPrem();
@@ -4185,6 +4186,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			crewTimecardData.notes = me.lookupReference('notesField').getValue();
 			crewTimecardData.estimatedGross = me.lookupReference('estimatedGrossField').getValue();
 			
+			//send Expense list if TC computing first time 
+			if (me.expenseList.length > 0) {
+				crewTimecardData.expenseList = me.expenseList;
+			}
+			
 			if(me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				// Check for manual delete 
@@ -4540,6 +4546,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						//set compute flag to auto refresh timecard screen
 						Helper.setComputeFlag(true);
 						me.showTotalFlag = 1;
+						me.expenseList = [];
 						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
 						/*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
 						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
@@ -4594,6 +4601,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 //			expenseViewController.employeeGross = me.crewTimecardData.totalEmployeeGross
 			expenseViewController.batchStatus = me.crewTimecardData.batchStatus;
+//			expenseView.expenseList = me.expenseList;
 			var expDate = me.getLastWorkedDate();
 			if (expDate == null || expDate == '') {
 				expDate = me.crewTimecardData.startOfWeek;
@@ -4602,7 +4610,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			//set default expense date 
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
 			expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.locationId);
-			if(me.crewTimecardData.timecardHeaderId > 0) {
+			
+			if (me.crewTimecardData.timecardHeaderId == null) {
+				if (me.expenseList.length > 0) {
+					expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
+				}
+			} else if(me.crewTimecardData.timecardHeaderId > 0) {
 				expenseViewController.getExpenseList(me.crewTimecardData.timecardHeaderId);
 				if (me.isOpen(me.crewTimecardData.batchStatus)) {
 					expenseViewController.lookupReference('clearButton').enable();
