@@ -137,6 +137,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				job.setReports(checkReports);
 
 				invoiceGroupDto.setStatus(InvoiceGroupStatusEnum.Running.name());
+				invoiceGroupDto.setBankId(job.getBankId());
 				InvoiceGroup invoiceGroup = new InvoiceGroup();
 				try {
 					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
