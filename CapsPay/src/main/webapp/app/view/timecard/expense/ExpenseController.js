@@ -14,7 +14,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	defaultExpenseDate : null,
 	batchStatus : null,
 	employeeGross : null,
-	expenseList : [],
 	onExpenseViewRender : function() {
 		var me = this;
 		if(!Helper.isInternalUser()) {
@@ -214,17 +213,17 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					timecardExpense.data.timecardExpenseId = 0;
 					me.crewTimecardController.expenseList.push(timecardExpense.data);
 				} else {
-					var id = me.lookupReference('timecardExpenseGrid').getSelection()[0].get('timecardExpenseId');
+					var id = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
 					var recordIndex = expenseStore.findExact('timecardExpenseId', id);
-					expenseStore.removeAt(recordIndex);
-					timecardExpense.set('timecardExpenseId' , id);
-//					
-					expenseStore.insert(recordIndex, timecardExpense);
+					expenseStore.removeAt(id);
+//					timecardExpense.set('timecardExpenseId' , id);
+
+					expenseStore.add(timecardExpense.data);
 					timecardExpense.data.timecardExpenseId = 0;
-					me.crewTimecardController.expenseList.splice(recordIndex, 1);
+					me.crewTimecardController.expenseList.splice(id, 1);
 					me.crewTimecardController.expenseList.push(timecardExpense.data);
 				}
-				me.lookupReference('timecardExpenseForm').reset();
+				me.onClearBtnClick();
 			} else {
 				if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
 					me.showProgressWindow('Updating, please wait...', 'Updating...');
@@ -237,6 +236,42 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 //			me.calculateTimecardGross(formFieldValues);
 		}
 		//me.getExpenseList(me.timecardHeaderId);
+	},
+	onDeleteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('timecardExpenseForm');
+		me.currentGrid = me.lookupReference('timecardExpenseGrid');
+		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.deleted = 1;
+		selectedRecord.updateDatetime = null;
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg : 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					if (selectedRecord.timecardExpenseId == 0) {
+						var timecardExpense = Ext.create('CapsPay.model.timecard.Expense');
+						Ext.apply(timecardExpense.data, selectedRecord);
+						var expenseStore = me.lookupReference('timecardExpenseGrid').getStore();
+						var id = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
+						var recordIndex = expenseStore.findExact('timecardExpenseId', id);
+						expenseStore.removeAt(id);
+						me.crewTimecardController.expenseList.splice(id, 1);
+						me.onClearBtnClick();
+					} else {
+						//Showing the progress bar
+						me.showProgressWindow('Updating, please wait...', 'Updating...');
+						//submiting the record
+						me.submitFormDetails(Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, selectedRecord);
+					}
+				} else {
+					return;
+				}
+			}
+
+		});
 	},
 	
 	isValidContent : function() {
@@ -345,31 +380,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		
 		return true;
 		
-	},
-	onDeleteBtnClick : function(btn) {
-		var me = this;
-		me.currentForm = me.lookupReference('timecardExpenseForm');
-		me.currentGrid = me.lookupReference('timecardExpenseGrid');
-		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
-		selectedRecord.deleted = 1;
-		selectedRecord.updateDatetime = null;
-		Ext.Msg.show({
-			title : 'Confirm',
-			msg : 'Are you sure you want to delete this row?',
-			buttons : Ext.Msg.YESNO,
-			icon : Ext.Msg.QUESTION,
-			fn : function(btn) {
-				if (btn === 'yes') {
-					//Showing the progress bar
-					me.showProgressWindow('Updating, please wait...', 'Updating...');
-					//submiting the record
-					me.submitFormDetails(Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, selectedRecord);
-				} else {
-					return;
-				}
-			}
-
-		});
 	},
 	
 	onRefreshListBtnClick : function(btn) {

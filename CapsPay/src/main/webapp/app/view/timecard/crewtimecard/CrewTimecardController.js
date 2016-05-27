@@ -4601,7 +4601,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 //			expenseViewController.employeeGross = me.crewTimecardData.totalEmployeeGross
 			expenseViewController.batchStatus = me.crewTimecardData.batchStatus;
-//			expenseView.expenseList = me.expenseList;
+
 			var expDate = me.getLastWorkedDate();
 			if (expDate == null || expDate == '') {
 				expDate = me.crewTimecardData.startOfWeek;
