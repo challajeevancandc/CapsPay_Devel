@@ -51,6 +51,7 @@ public class DeductionDto implements Serializable {
 	private Integer isExcludeVacation;
 	private Integer isExcludeHoliday;
 	private Integer isDateRangeUsed;
+	private BigDecimal calculatedDeduction;
 
 	/*
 	 * private BigDecimal periodGross; private BigDecimal period1XGross; private
@@ -765,6 +766,14 @@ public class DeductionDto implements Serializable {
 
 	public void setEmployeeTotalsForPeriodList(List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList) {
 		this.employeeTotalsForPeriodList = employeeTotalsForPeriodList;
+	}
+
+	public BigDecimal getCalculatedDeduction() {
+		return calculatedDeduction;
+	}
+
+	public void setCalculatedDeduction(BigDecimal calculatedDeduction) {
+		this.calculatedDeduction = calculatedDeduction;
 	}
 
 }
