@@ -463,9 +463,10 @@
     <select id="getW4StateComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.StateW4ComboDto">
 		SELECT DISTINCT
 		       t1.state AS abbreviation,
-		       '' AS state,
+		       st.state_name AS state,
 		       t1.effective_date AS effectiveDate
 		FROM   CapsPay.eo_eor_employee_w4_state t1
+		INNER JOIN capspay.pr_tax_states st ON t1.state = st.state_code
 		WHERE  t1.is_deleted = 0
 		       AND t1.eor_employee_id = #{eorEmployeeId}
 		ORDER  BY
