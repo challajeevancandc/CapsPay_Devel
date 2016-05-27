@@ -605,13 +605,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setWorkEndDate(fringeDetails.getWorkEndDate());
 		tcg.setWorkState(fringeDetails.getWorkState());
 		tcg.setProjectEmployeeId(fringeDetails.getProjectEmployeeId());
-		
-		if (fringeDetails.getTimecardType().equalsIgnoreCase("VENUE") || fringeDetails.getTimecardType().equalsIgnoreCase("HRC") || fringeDetails.getTimecardType().equalsIgnoreCase("CREW")) { 
-			tcg.setContractUnionScheduleOccupationId(fringeDetails.getScheduleOccupationId());
-		} else {
-			tcg.setContractUnionScheduleOccupationId(null);
-		}
-		
+		tcg.setContractUnionScheduleOccupationId(fringeDetails.getScheduleOccupationId());
 	    tcg.setDeleted(0);
 	    tcg.setUpdateCount(0);
 	    tcg.setUpdateUser(fringeDetails.getUpdateUser());
