@@ -90,8 +90,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		var isChecked = column.el.hasCls(Ext.baseCSSPrefix + 'grid-hd-checker-on');
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getStore();
 		var holdGL = false;
+		var releaseGL = false;
 		for(var i = 0; i <selectedRecord.getCount(); i++) {
 			if (selectedRecord.getAt(i).get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)') {
+				releaseGL = true;
+			} else if (selectedRecord.getAt(i).get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP') {
 				holdGL = true;
 			} else {
 				holdGL = false;
@@ -99,8 +102,21 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			}
 		}
 		if (!isChecked) {
-			if (holdGL) {
+			if (releaseGL) {
 				me.lookupReference('holdFromGLBtn').setText('Release Hold');
+				me.lookupReference('holdFromGLBtn').enable();
+				me.lookupReference('btnUnFinalize').enable();
+				me.lookupReference('btnRecalcFees').enable();
+				me.lookupReference('btnRegenerateReports').enable();
+				me.lookupReference('btnAujustTaxes').disable();
+				me.lookupReference('btnAdjustBilling').disable();
+				me.lookupReference('btnInvoiceDisplayReports').disable();
+				me.lookupReference('btnPrintChecks').enable();
+				me.lookupReference('btnPrintReports').enable();
+				me.lookupReference('btnExportReports').enable();
+				me.lookupReference('btnNotes').disable();
+			} else if (holdGL) {
+				me.lookupReference('holdFromGLBtn').setText('Hold from GL');
 				me.lookupReference('holdFromGLBtn').enable();
 				me.lookupReference('btnUnFinalize').enable();
 				me.lookupReference('btnRecalcFees').enable();
