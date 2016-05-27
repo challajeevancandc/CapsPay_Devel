@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	},
 	
 	onSelectedCheckBox : function(ct, column, e, t, eOpts) {
-		var me = this
+		var me = this;
 		var isChecked = column.el.hasCls(Ext.baseCSSPrefix + 'grid-hd-checker-on');
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getStore();
 		var holdGL = false;
@@ -606,7 +606,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 						var msg = "";
 						var lastCheck = null;
 						var firstCheck = null;
-						var totalNetAmount = null
+						var totalNetAmount = null;
 						var len1 = result.length - 1;
 						for (var i = 0; i < result.length; i++) {
 							if (result[i].errorMessage == null) {
@@ -620,6 +620,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 						}
 						msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
 						Helper.showMessage('Printing',msg,null,Ext.MessageBox.ALERT);
+						
+						//timeCard will Refresh
+						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+						if (timecardView != undefined) {
+							var timecardController = timecardView.getController();
+							timecardController.getTimecardList();
+							Ext.MessageBox.hide();
+							timecardController.setButtonsDisabled();
+						}
 					} catch (ex) {
 						//Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
