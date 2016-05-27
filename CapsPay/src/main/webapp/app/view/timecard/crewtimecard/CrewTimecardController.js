@@ -1493,6 +1493,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		try {
 			Ext.MessageBox.hide();
+			//to clear expense list
+			me.expenseList = [];
 			//setting totals
 			if (me.showTotalFlag == 1) {
 				me.showTotalFlag = 0;
