@@ -223,6 +223,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.crewTimecardController.expenseList.splice(id, 1);
 					me.crewTimecardController.expenseList.push(timecardExpense.data);
 				}
+				me.calculateBeforeCompute();
 				me.onClearBtnClick();
 			} else {
 				if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
@@ -235,8 +236,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			}
 //			me.calculateTimecardGross(formFieldValues);
 		}
-		//me.getExpenseList(me.timecardHeaderId);
 	},
+	
 	onDeleteBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('timecardExpenseForm');
@@ -259,6 +260,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						var recordIndex = expenseStore.findExact('timecardExpenseId', id);
 						expenseStore.removeAt(id);
 						me.crewTimecardController.expenseList.splice(id, 1);
+						me.calculateBeforeCompute();
 						me.onClearBtnClick();
 					} else {
 						//Showing the progress bar
@@ -272,6 +274,15 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			}
 
 		});
+	},
+	
+	calculateBeforeCompute : function() {
+		var me = this;
+		var totalAmount = 0;
+		for (var i = 0; i < me.crewTimecardController.expenseList.length; i++) {
+			totalAmount += me.crewTimecardController.expenseList[i].expenseTaxable;
+		}
+		me.crewTimecardController.lookupReference('employeeGrossField').setValue(totalAmount);
 	},
 	
 	isValidContent : function() {
