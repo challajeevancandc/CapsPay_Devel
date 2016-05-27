@@ -405,29 +405,32 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					}
 				}
 			}
-			if (crewTimecardDto.getExpenseList() != null) {
 
-				for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
-					Expense expense = new Expense();
-					if (expenseDto.getProjectLocationId() != null) {
-						expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
-					}
-					// Save/Update/Delete
-					BeanUtils.copyProperties(expenseDto, expense);
-					if (expense.getTimecardHeaderId() == null) {
-						expense.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-					}
-					if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
-						expense.setTimecardExpenseId(null);
-						expense.setUpdateCount(0);
-					} else {
-						expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
-					}
+		}
+		//save expense 
+		if (crewTimecardDto.getExpenseList() != null) {
 
-					expense.setUpdateDatetime(new Date());
-					expense.setUpdateUser(crewTimecardDto.getUpdateUser());
-					this.expenseDao.saveOrUpdateExpense(expense);
+			for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
+				Expense expense = new Expense();
+				if (expenseDto.getProjectLocationId() != null) {
+					expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
 				}
+				// Save/Update/Delete
+
+				BeanUtils.copyProperties(expense, expenseDto);
+				if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
+					expense.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+				}
+				if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
+					expense.setTimecardExpenseId(null);
+					expense.setUpdateCount(0);
+				} else {
+					expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
+				}
+
+				expense.setUpdateDatetime(new Date());
+				expense.setUpdateUser(crewTimecardDto.getUpdateUser());
+				this.expenseDao.saveOrUpdateExpense(expense);
 			}
 		}
 		// insert notes
@@ -615,4 +618,5 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		note.setParentTable("TCH");
 		timecardDao.saveOrUpdateTimecardNotes(note);
 	}
+	
 }
