@@ -851,7 +851,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getW4StateParamsList");
 		try {
-			return eorEmployeeDao.getW4StateParamsList(state, effectiveDate, eorEmployeeId);
+			if (effectiveDate != null && effectiveDate.equals("---")) {
+				effectiveDate = ApplicationConstants.EMPTY_STRING;
+			}
+			List<EorEmployeeW4StateParamDto> stateParamList = eorEmployeeDao.getW4StateParamsList(state, effectiveDate, eorEmployeeId);
+			return stateParamList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

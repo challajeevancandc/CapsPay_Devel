@@ -51,15 +51,15 @@ public class EorEmployeeController extends ErrorHandlingController {
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmpolyeeSearchList", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String ssn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmpolyeeSearchList");
-	try {
-	    List<EorEmployeeDto> eorEmployeeDto = eorEmployeeService.getEorEmpolyeeSearchList(eorId, searchType, ssn, lastName, employeeId, phone, corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection, filter);
-	    return eorEmployeeDto;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String ssn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmpolyeeSearchList");
+		try {
+			List<EorEmployeeDto> eorEmployeeDto = eorEmployeeService.getEorEmpolyeeSearchList(eorId, searchType, ssn, lastName, employeeId, phone, corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			return eorEmployeeDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     /**
      * get all Eor employee search list
@@ -68,47 +68,47 @@ public class EorEmployeeController extends ErrorHandlingController {
      */
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeSearchByParams", method = RequestMethod.GET)
     public @ResponseBody
-    ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeSearchByParams");
-	Integer totalRecords = 0;
-	try {
-	    List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
-	    EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
-	    employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);
-	    eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
-	    employeeSearchList.remove(employeeSearchList.size() - 1);
-	    totalRecords = eorEmployeeSearchDto.getTotalCount();
-	    ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, true);
-	    return responseEorEmployeeList;
-	} catch (Exception e) {
-	    e.printStackTrace();
-	    return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, false);
+	ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeSearchByParams");
+		Integer totalRecords = 0;
+		try {
+			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
+			EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
+			employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);
+			eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
+			employeeSearchList.remove(employeeSearchList.size() - 1);
+			totalRecords = eorEmployeeSearchDto.getTotalCount();
+			ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, true);
+			return responseEorEmployeeList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, false);
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDataDetails", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeDataDetails");
-	try {
-	    List<EorEmployeeDataDto> eorEmployeeDataDto = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
-	    return eorEmployeeDataDto;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeDataDetails");
+		try {
+			List<EorEmployeeDataDto> eorEmployeeDataDto = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+			return eorEmployeeDataDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeClientRehireList", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeClientRehireList");
-	try {
-	    List<EorEmployeeClientRehireDto> eorEmployeeClientRehireList = eorEmployeeService.getEorEmployeeClientRehireList(eorId, clientId, eorEmployeeId);
-	    return eorEmployeeClientRehireList;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeClientRehireList");
+		try {
+			List<EorEmployeeClientRehireDto> eorEmployeeClientRehireList = eorEmployeeService.getEorEmployeeClientRehireList(eorId, clientId, eorEmployeeId);
+			return eorEmployeeClientRehireList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     /**
      * For adding/Updating/Deleting(means just update deleted column)
@@ -117,101 +117,100 @@ public class EorEmployeeController extends ErrorHandlingController {
      */
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-	try {
-	    logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
-	    eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-	    return eorEmployeeDataDto;
-	} catch (Exception e) {
-	    throw e;
+	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
+			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+			return eorEmployeeDataDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/deleteEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    EorEmployeeDeleteResultDto deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) throws Exception {
-	try {
-	    EorEmployeeDeleteResultDto eorEmployeeDeleteResultDto = new EorEmployeeDeleteResultDto();
-	    logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
-	    eorEmployeeDeleteResultDto = this.eorEmployeeService.deleteEorEmployeeData(eorEmployeeId, updateCount, updateUser);
-	    return eorEmployeeDeleteResultDto;
-	} catch (Exception e) {
-	    throw e;
+	EorEmployeeDeleteResultDto deleteEorEmployeeData(Integer eorEmployeeId, Integer updateCount, Integer updateUser) throws Exception {
+		try {
+			EorEmployeeDeleteResultDto eorEmployeeDeleteResultDto = new EorEmployeeDeleteResultDto();
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
+			eorEmployeeDeleteResultDto = this.eorEmployeeService.deleteEorEmployeeData(eorEmployeeId, updateCount, updateUser);
+			return eorEmployeeDeleteResultDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeClientByEorEmployeeId", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeClientDto> getEorEmployeeClientByEorEmployeeId(Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeClientByEorEmployeeId");
-	try {
-	    List<EorEmployeeClientDto> eorEmployeeClientList = eorEmployeeService.getEorEmployeeClientByEorEmployeeId(eorEmployeeId);
-	    return eorEmployeeClientList;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeClientDto> getEorEmployeeClientByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeClientByEorEmployeeId");
+		try {
+			List<EorEmployeeClientDto> eorEmployeeClientList = eorEmployeeService.getEorEmployeeClientByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeClientList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDeductionByEorEmployeeId", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeDeductionDto> getEorEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeDeductionByEorEmployeeId");
-	try {
-	    List<EorEmployeeDeductionDto> eorEmployeeDeductionList = eorEmployeeService.getEorEmployeeDeductionByEorEmployeeId(eorEmployeeId);
-	    return eorEmployeeDeductionList;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeDeductionDto> getEorEmployeeDeductionByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeDeductionByEorEmployeeId");
+		try {
+			List<EorEmployeeDeductionDto> eorEmployeeDeductionList = eorEmployeeService.getEorEmployeeDeductionByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeDeductionList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
-	try {
-	    logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDeduction");
-	    eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
-	    return eorEmployeeDeductionDto;
-	} catch (Exception e) {
-	    throw e;
+	EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDeduction");
+			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
+			return eorEmployeeDeductionDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDirectDepositListByEorEmployeeId", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeDirectDepositListByEorEmployeeId");
-	try {
-	    List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositList = eorEmployeeService.getEorEmployeeDirectDepositListByEorEmployeeId(eorEmployeeId);
-	    return eorEmployeeDirectDepositList;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeDirectDepositListByEorEmployeeId");
+		try {
+			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositList = eorEmployeeService.getEorEmployeeDirectDepositListByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeDirectDepositList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    EorEmployeeDirectDepositDto saveOrUpdateEorEmployeeDirectDeposit(@RequestBody EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
-	try {
-	    logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDirectDeposit");
-	    eorEmployeeDirectDepositDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
-	    return eorEmployeeDirectDepositDto;
-	} catch (Exception e) {
-	    throw e;
+	EorEmployeeDirectDepositDto saveOrUpdateEorEmployeeDirectDeposit(@RequestBody EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDirectDeposit");
+			eorEmployeeDirectDepositDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
+			return eorEmployeeDirectDepositDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getGarnishmentTypeCombo", method = RequestMethod.GET)
     @ResponseBody
-    public List<GarnishmentTypeDto> getGarnishmentTypeCombo() throws Exception {
-	logger.info("EorEmployeeController -> getGarnishmentTypeCombo");
-	try {
-	    List<GarnishmentTypeDto> garnishmentTypeDto = eorEmployeeService.getGarnishmentTypeCombo();
-	    return garnishmentTypeDto;
-	} catch (Exception e) {
-	    throw e;
+	public List<GarnishmentTypeDto> getGarnishmentTypeCombo() throws Exception {
+		logger.info("EorEmployeeController -> getGarnishmentTypeCombo");
+		try {
+			List<GarnishmentTypeDto> garnishmentTypeDto = eorEmployeeService.getGarnishmentTypeCombo();
+			return garnishmentTypeDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
-    
     
     @RequestMapping(value = "/eorEmployeeController/getDocumentsList", method = RequestMethod.GET)
     @ResponseBody
@@ -227,150 +226,152 @@ public class EorEmployeeController extends ErrorHandlingController {
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeGarnishmentListByEorEmployeeId", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeGarnishmentDto> getEorEmployeeGarnishmentListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeGarnishmentListByEorEmployeeId");
-	try {
-	    List<EorEmployeeGarnishmentDto> eorEmployeeGarnishmentList = eorEmployeeService.getEorEmployeeGarnishmentListByEorEmployeeId(eorEmployeeId);
-	    return eorEmployeeGarnishmentList;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeGarnishmentDto> getEorEmployeeGarnishmentListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeGarnishmentListByEorEmployeeId");
+		try {
+			List<EorEmployeeGarnishmentDto> eorEmployeeGarnishmentList = eorEmployeeService.getEorEmployeeGarnishmentListByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeGarnishmentList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeGarnishment", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-    EorEmployeeGarnishmentDto saveOrUpdateEorEmployeeGarnishment(@RequestBody EorEmployeeGarnishmentDto eorEmployeeGarnishmentDto) throws Exception {
-	try {
-	    logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeGarnishment");
-	    eorEmployeeGarnishmentDto = this.eorEmployeeService.saveOrUpdateEorEmployeeGarnishment(eorEmployeeGarnishmentDto);
-	    return eorEmployeeGarnishmentDto;
-	} catch (Exception e) {
-	    throw e;
+	EorEmployeeGarnishmentDto saveOrUpdateEorEmployeeGarnishment(@RequestBody EorEmployeeGarnishmentDto eorEmployeeGarnishmentDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeGarnishment");
+			eorEmployeeGarnishmentDto = this.eorEmployeeService.saveOrUpdateEorEmployeeGarnishment(eorEmployeeGarnishmentDto);
+			return eorEmployeeGarnishmentDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
-	try {
-	    List<EorEmployeeMinorTrustFundDto> eorEmployeeMinorTrustFundList = eorEmployeeService.getEorEmployeeMinorTrustFundListByEorEmployeeId(eorEmployeeId);
-	    return eorEmployeeMinorTrustFundList;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeMinorTrustFundDto> getEorEmployeeMinorTrustFundListByEorEmployeeId(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeMinorTrustFundListByEorEmployeeId");
+		try {
+			List<EorEmployeeMinorTrustFundDto> eorEmployeeMinorTrustFundList = eorEmployeeService.getEorEmployeeMinorTrustFundListByEorEmployeeId(eorEmployeeId);
+			return eorEmployeeMinorTrustFundList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeMinorTrustFund", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody
-    EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) throws Exception {
-	try {
-	    logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeMinorTrustFund");
-	    eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
-	    return eorEmployeeMinorTrustFundDto;
-	} catch (Exception e) {
-	    throw e;
+	public @ResponseBody
+	EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto)
+			throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeMinorTrustFund");
+			eorEmployeeMinorTrustFundDto = this.eorEmployeeService
+					.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
+			return eorEmployeeMinorTrustFundDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getMinorTrustComboList", method = RequestMethod.GET)
     @ResponseBody
-    public List<MinorTrustFundComboDto> getMinorTrustComboList() throws Exception {
-	logger.info("EorEmployeeController -> getMinorTrustComboList");
-	try {
-	    List<MinorTrustFundComboDto> minorTrustFundComboList = eorEmployeeService.getMinorTrustComboList();
-	    return minorTrustFundComboList;
-	} catch (Exception e) {
-	    throw e;
+	public List<MinorTrustFundComboDto> getMinorTrustComboList() throws Exception {
+		logger.info("EorEmployeeController -> getMinorTrustComboList");
+		try {
+			List<MinorTrustFundComboDto> minorTrustFundComboList = eorEmployeeService.getMinorTrustComboList();
+			return minorTrustFundComboList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationById", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeCorporationDto> getEorEmployeeCorporationById(Integer eorEmployeeCorporationId) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeCorpById");
-	try {
-	    List<EorEmployeeCorporationDto> eorEmployeeCorporationList = eorEmployeeService.getEorEmployeeCorporationById(eorEmployeeCorporationId);
-	    return eorEmployeeCorporationList;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeCorporationDto> getEorEmployeeCorporationById(Integer eorEmployeeCorporationId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeCorpById");
+		try {
+			List<EorEmployeeCorporationDto> eorEmployeeCorporationList = eorEmployeeService.getEorEmployeeCorporationById(eorEmployeeCorporationId);
+			return eorEmployeeCorporationList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationStateListById", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateListById(Integer eorEmployeeCorporationId) throws Exception {
-	logger.info("EorEmployeeController -> getEorEmployeeCorporationStateListById");
-	try {
-	    List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateList = eorEmployeeService.getEorEmployeeCorporationStateListById(eorEmployeeCorporationId);
-	    return eorEmployeeCorporationStateList;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeCorporationStateDto> getEorEmployeeCorporationStateListById(Integer eorEmployeeCorporationId) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeCorporationStateListById");
+		try {
+			List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateList = eorEmployeeService.getEorEmployeeCorporationStateListById(eorEmployeeCorporationId);
+			return eorEmployeeCorporationStateList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getW4StateComboList", method = RequestMethod.GET)
     @ResponseBody
-    public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getW4StateList");
-	try {
-	    List<StateW4ComboDto> stateW4ComboDto = eorEmployeeService.getW4StateComboList(eorEmployeeId);
-	    return stateW4ComboDto;
-	} catch (Exception e) {
-	    throw e;
+	public List<StateW4ComboDto> getW4StateComboList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getW4StateList");
+		try {
+			List<StateW4ComboDto> stateW4ComboDto = eorEmployeeService.getW4StateComboList(eorEmployeeId);
+			return stateW4ComboDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/getW4StateParamsList", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getW4StateList");
-	try {
-	    List<EorEmployeeW4StateParamDto> stateW4ParamList = eorEmployeeService.getW4StateParamsList(state, effectiveDate, eorEmployeeId);
-	    return stateW4ParamList;
-	} catch (Exception e) {
-	    throw e;
+	public List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getW4StateList");
+		try {
+			List<EorEmployeeW4StateParamDto> stateW4ParamList = eorEmployeeService.getW4StateParamsList(state, effectiveDate, eorEmployeeId);
+			return stateW4ParamList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
-    @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
-    public @ResponseBody
-    List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
-	try {
-	    logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeW4State");
-	    eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
-	    return eorEmployeeW4StateList;
-	} catch (Exception e) {
-	    throw e;
+	@RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeW4State");
+			eorEmployeeW4StateList = this.eorEmployeeService .saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
+			return eorEmployeeW4StateList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
 
     @RequestMapping(value = "/eorEmployeeController/fetchEorEmployeeCorpDataByFEIN", method = RequestMethod.GET)
     @ResponseBody
-    public EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception {
-	logger.info("EorEmployeeController -> fetchEorEmployeeCorpDataByFEIN");
-	try {
-	    EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(fein);
-	    return corporationDto;
-	} catch (Exception e) {
-	    throw e;
+	public EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception {
+		logger.info("EorEmployeeController -> fetchEorEmployeeCorpDataByFEIN");
+		try {
+			EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(fein);
+			return corporationDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
     
     @RequestMapping(value = "/eorEmployeeController/getEmployeeI9List", method = RequestMethod.GET)
     @ResponseBody
-    public EorEmployeeI9Dto getEmployeeI9List(Integer eorEmployeeId) throws Exception {
-	logger.info("EorEmployeeController -> getEmployeeI9List");
-	try {
-		EorEmployeeI9Dto eorEmployeeI9Dto = eorEmployeeService.getEmployeeI9List(eorEmployeeId);
-	    return eorEmployeeI9Dto;
-	} catch (Exception e) {
-	    throw e;
+	public EorEmployeeI9Dto getEmployeeI9List(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEmployeeI9List");
+		try {
+			EorEmployeeI9Dto eorEmployeeI9Dto = eorEmployeeService.getEmployeeI9List(eorEmployeeId);
+			return eorEmployeeI9Dto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
-    }
     
     public void setEorEmployeeService(EorEmployeeService eorEmployeeService) {
-	this.eorEmployeeService = eorEmployeeService;
+    	this.eorEmployeeService = eorEmployeeService;
     }
 
 }
