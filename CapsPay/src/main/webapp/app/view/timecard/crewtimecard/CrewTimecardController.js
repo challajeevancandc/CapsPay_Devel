@@ -5371,7 +5371,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			
 			if(Helper.getClientType() != 'COMMERCIAL') {
-				var trackingKeydData = Helper.getCurrentTrackingKeyData();
+				var trackingKeydData = Helper.getCurrentProjectData();
 				if(trackingKeydData != undefined) {
 					if(trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && !me.lookupReference('tk1Name').isHidden() && Ext.isEmpty(me.lookupReference('tk1Name').getValue())) {
 						Helper.showMessage("Error", trackingKeydData.tk1Name + " is required", me.getView(), Ext.MessageBox.ERROR);
@@ -5905,7 +5905,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 				
 				if(Helper.getClientType() == "COMMERCIAL") {
-					var trackingKeydData = Helper.getCurrentTrackingKeyData();
+					var trackingKeydData = Helper.getCurrentProjectData();
 					// Only need to validate for Commercials as other
 					// Industries use/show time card defaults
 					if((workStatus != "" && workStatus.toUpperCase() != "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) {
