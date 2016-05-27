@@ -748,12 +748,16 @@ import com.symmetry.ste.FederalFilingStatus;
 		
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
-				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 || eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0) {
+				// pcd.getTaxID(t).substring(3, 11).equals("000-0000")
+				System.out.println(eorTax.getTaxId());
+				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 
+						|| eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0
+						|| eorTax.getTaxId().substring(3, 11).equals("000-0000")) {
 					EorTax tax = new EorTax();
 					
 					tax.setTimecardHeaderId(eorTax.getTimecardHeaderId());
 					tax.setAmount(eorTax.getTaxAmount());
-					tax.setTaxableAmount(eorTax.getTaxGrossWages());
+					tax.setTaxableAmount(eorTax.getTaxGrossSubjectWages());
 					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
 					
 					if (eorTax.getTaxId().endsWith("-000-0000-ER_FUTA-SUP")) {
