@@ -2018,7 +2018,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		//
 		var timecardGrossId = null;
 		if (hourcardHeader.hourTimecardGrossList != undefined && hourcardHeader.hourTimecardGrossList != null) {
-			if (hourcardHeader.hourTimecardGrossList[0].timecardGrossId != undefined) {
+			if (hourcardHeader.hourTimecardGrossList.length > 0 && hourcardHeader.hourTimecardGrossList[0].timecardGrossId != undefined) {
 				timecardGrossId = hourcardHeader.hourTimecardGrossList[0].timecardGrossId;
 			} 
 		}
