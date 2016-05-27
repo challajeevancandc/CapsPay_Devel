@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	defaultExpenseDate : null,
 	batchStatus : null,
 	employeeGross : null,
-	
+	expenseList : [],
 	onExpenseViewRender : function() {
 		var me = this;
 		if(!Helper.isInternalUser()) {
@@ -203,12 +203,36 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
-			if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
-				me.showProgressWindow('Updating, please wait...', 'Updating...');
-				me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
-			} else { // new record saving
-				me.showProgressWindow('Saving, please wait...', 'Saving...');
-				me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
+			if (formFieldValues.timecardHeaderId == null) {
+				var timecardExpense = Ext.create('CapsPay.model.timecard.Expense');
+				Ext.apply(timecardExpense.data, formFieldValues);
+				var expenseStore = me.lookupReference('timecardExpenseGrid').getStore();
+				if (formFieldValues.timecardExpenseId == "") {
+//					timecardExpense.set('timecardExpenseId', 0);
+//					delete timecardExpense.data.timecardExpenseId;
+					expenseStore.add(timecardExpense.data);
+					delete timecardExpense.data.timecardExpenseId;
+					me.crewTimecardController.expenseList.push(timecardExpense.data);
+				} else {
+					var id = me.lookupReference('timecardExpenseGrid').getSelection()[0].get('timecardExpenseId');
+					var recordIndex = expenseStore.findExact('timecardExpenseId', id);
+					expenseStore.removeAt(recordIndex);
+					timecardExpense.set('timecardExpenseId' , id);
+//					
+					expenseStore.insert(recordIndex, timecardExpense);
+					delete timecardExpense.data.timecardExpenseId;
+					me.crewTimecardController.expenseList.splice(recordIndex, 1);
+					me.crewTimecardController.expenseList.push(timecardExpense.data);
+				}
+				me.lookupReference('timecardExpenseForm').reset();
+			} else {
+				if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
+				} else { // new record saving
+					me.showProgressWindow('Saving, please wait...', 'Saving...');
+					me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
+				}
 			}
 //			me.calculateTimecardGross(formFieldValues);
 		}
