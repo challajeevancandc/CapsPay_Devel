@@ -748,8 +748,13 @@ import com.symmetry.ste.FederalFilingStatus;
 		
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
-				// pcd.getTaxID(t).substring(3, 11).equals("000-0000")
-				System.out.println(eorTax.getTaxId());
+				
+				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0
+						&& eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0
+						&& eorTax.getTaxSubjectWages().compareTo(BigDecimal.ZERO) == 0) {
+					continue;
+				}
+				
 				if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) != 0 
 						|| eorTax.getTaxGrossWages().compareTo(BigDecimal.ZERO) != 0
 						|| eorTax.getTaxId().substring(3, 11).equals("000-0000")) {
