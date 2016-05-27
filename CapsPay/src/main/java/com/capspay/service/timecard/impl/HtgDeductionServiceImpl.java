@@ -382,7 +382,7 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 			deductionDto.setTk9Value(deductionDto.getTk9Value() == null || deductionDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDto.getTk9Value());
 			deductionDto.setTk10Value(deductionDto.getTk10Value() == null || deductionDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDto.getTk10Value());
 			
-			deductionDto.setAmount(deductionDto.getCalculateRate());
+			deductionDto.setAmount(deductionDto.getCalculatedDeductionAmount());
 			BeanUtils.copyProperties(deductionDto, timecardDeduction);
 			timecardDeduction.setDeleted(0);
 			if (timecardDeduction.getTimecardDeductionId() == null || timecardDeduction.getTimecardDeductionId() < 1) {
