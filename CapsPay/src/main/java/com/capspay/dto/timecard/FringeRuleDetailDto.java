@@ -10,6 +10,10 @@ public class FringeRuleDetailDto implements Serializable {
 
 	private Integer contractId;
 	private Integer unionContractId;
+	private String unionId;
+	private Integer unionLocalId;
+	private Integer projectLocationId;
+	private Integer occupationId;
 	private Integer scheduleId;
 	private String projectCategory;
 	private String projectSpecialRule;
@@ -159,6 +163,38 @@ public class FringeRuleDetailDto implements Serializable {
 
 	public void setUnionContractId(Integer unionContractId) {
 		this.unionContractId = unionContractId;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+
+	public Integer getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Integer unionLocalId) {
+		this.unionLocalId = unionLocalId;
+	}
+
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
+	}
+
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
 	}
 
 	public Integer getScheduleId() {
