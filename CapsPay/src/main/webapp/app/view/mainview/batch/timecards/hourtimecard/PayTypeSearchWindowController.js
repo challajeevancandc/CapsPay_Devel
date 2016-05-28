@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 			me.hourcardController.lookupReference('payTypeIdTxtField').setValue(record.get('payTypeId'));
 			me.hourcardController.lookupReference('payTypeTxtField').setValue(record.get('payType'));
 			me.hourcardController.lookupReference('payTypeDescription').setValue(record.get('description'));
+			me.hourcardController.lookupReference('formPayTypeCodeDescription').setValue(record.get('payType') + ' - ' + record.get('description'));
 			// close the window
 			me.getView().destroy();
 		}

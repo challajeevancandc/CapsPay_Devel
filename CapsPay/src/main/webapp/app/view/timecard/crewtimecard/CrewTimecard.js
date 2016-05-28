@@ -497,6 +497,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	fieldLabel :'Pay Premium OT',
 																	name : 'isPayPremiumOt',
 																	reference : 'payPremiumOTCheckBox',
+																	checked : true,
 																	inputValue : 1,
 																	uncheckedValue : 0
 																},{

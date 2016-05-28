@@ -1004,6 +1004,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 	},
 	
+	onTimecardSaveBtnClick : function() {
+		
+	},
+	
 	onShowErrorsBtnClick : function(btn) {
 		// write code for show errors
 		Ext.create('Ext.window.Window', {

@@ -1717,6 +1717,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.lookupReference('payTypeTxtField').setValue(payTypeRecord[0].payType);
 						me.lookupReference('scaleField').setValue(payTypeRecord[0].scale);
 						me.lookupReference('payTypeDescription').setValue(payTypeRecord[0].description);
+						me.lookupReference('formPayTypeCodeDescription').setValue(payTypeRecord[0].payType + ' - ' + payTypeRecord[0].description);
 						
 						var overrideAmountField = me.lookupReference('overrideAmountCheckBox');
 						var isOverrideAmount = overrideAmountField.getValue();
