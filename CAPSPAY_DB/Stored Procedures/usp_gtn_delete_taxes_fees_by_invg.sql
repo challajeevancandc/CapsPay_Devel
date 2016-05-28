@@ -105,7 +105,7 @@ AS
 		  INNER JOIN #tmp_timecard_billing_wc t ON t.timecard_billing_workers_comp_id = tcbw.timecard_billing_workers_comp_id 
 
     --Drop deductions  
-    UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
+    UPDATE Capspay.Tc_Timecard_Billing_Deduction
     SET    is_deleted = 1
     FROM   Capspay.Tc_Timecard_Billing_Deduction tcbw
 		  INNER JOIN #tmp_timecard_billing_deductions t ON t.timecard_billing_deduction_id = tcbw.timecard_billing_deduction_id 
