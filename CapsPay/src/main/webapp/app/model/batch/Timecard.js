@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.batch.Timecard', {
 	extend : 'Ext.data.Model',
-	idProperty : 'timecardHeaderId',
+//	idProperty : 'timecardHeaderId',
 	fields : [ 
 	   {
 		name : 'batchId',
@@ -19,6 +19,7 @@ Ext.define('CapsPay.model.batch.Timecard', {
 		type : 'int'
 	}, {
 		name : 'timecardHeaderId',
+		defaultValue : 0,
 		type : 'int'
 	}, {
 		name : 'eorEmployeeId',
