@@ -597,7 +597,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
 					var msg = '';
 					if (result.status == "Errored") {
-						msg = "Batch(es) " + batchId +" are now Invoice Group " + result.invoiceGroupId +  '.<br/>' +
+						msg = "Batch(es) " + batchId +" are now Invoice Group " + result.invoiceGroupId +  '.<br/>' + '<br/>' +
 						" GTN has failed for Invoice Group " + result.invoiceGroupId + ". Click Show Errors to display failures.";
 					} else {
 						msg = "Batch(es) " + batchId +" are now Invoice Group " + result.invoiceGroupId;

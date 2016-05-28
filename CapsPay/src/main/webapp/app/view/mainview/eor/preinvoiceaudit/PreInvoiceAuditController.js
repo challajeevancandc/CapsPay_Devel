@@ -287,6 +287,22 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							var status = result.status.toUpperCase();
 							preInvoiceStore.set("invoiceGroupStatus", status);
 							preInvoiceStore.commit();
+							if (result.status == "Errored") {
+								msg = " GTN has failed for Invoice Group " + result.invoiceGroupId + ". Click Show Errors to display failures.";
+								Ext.Msg.show({
+									title : 'Info',
+									msg : msg,
+									buttons : Ext.Msg.OK,
+									icon : null,
+									fn : function(btn) {
+										if (btn === 'ok') {
+											Ext.MessageBox.hide();
+										} else {
+											return;
+										}
+									}
+								});
+							}
 						}
 					} catch (ex) {
 						//Hide the progress bar upon success of operation

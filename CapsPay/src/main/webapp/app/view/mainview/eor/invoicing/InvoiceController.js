@@ -508,7 +508,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var count = selectedRecord.length;
 		
-		for(var i = 0; i <selectedRecord.length; i++) {
+		for(var i = 0; i < selectedRecord.length; i++) {
 			
 			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
 			currentForm.eorId = eorId;
