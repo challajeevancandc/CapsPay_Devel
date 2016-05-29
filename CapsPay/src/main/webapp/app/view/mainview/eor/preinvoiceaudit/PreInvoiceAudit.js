@@ -291,20 +291,19 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 										},
 										{
 											text : 'Office',
-											minWidth : 120,
+											width : 60,
 											hidden : false,
 											dataIndex : 'officeName'
 										},
 										{
 											text : 'Client',
 											minWidth : 200,
-											flex : 1,
 											hidden : false,
 											dataIndex : 'clientName'
 										},
 										{
 											text : 'Client Id',
-											minWidth : 100,
+											width : 80,
 											hidden : true,
 											dataIndex : 'clientId'
 										},
@@ -316,87 +315,87 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
 										},
 										{
 											text : 'Project Id',
-											minWidth : 120,
+											width : 80,
 											hidden : true,
 											dataIndex : 'projectId'
 										},
 										{
 											text : 'Inv Grp',
-											minWidth : 120,
+											width : 70,
 											hidden : false,
 											dataIndex : 'invoiceGroupId'
 										},
 										{
 											text : 'Invoice Numbers',
-											minWidth : 120,
+											width : 120,
 											hidden : false,
 											dataIndex : 'invoiceList'
 										},
 										{
 											text : 'Batches',
-											minWidth : 120,
+											width : 70,
 											hidden : false,
 											dataIndex : 'batchList'
 										},
 										{
 											text : 'Status',
-											minWidth : 120,
+											width : 100,
 											hidden : false,
 											dataIndex : 'invoiceGroupStatus',
 											renderer : this.renderInvoiceGroupStatus
 										},
 										{
 											text : 'Due Date',
-											minWidth : 100,
+											width : 85,
 											hidden : false,
 											dataIndex : 'dueDate'
 										},
 										{
 											text : 'Pay Date',
-											minWidth : 100,
+											width : 85,
 											hidden : false,
 											dataIndex : 'payDate'
 										},
 										{
 											text : 'Invoices',
-											minWidth : 200,
+											width : 70,
 											hidden : false,
 											dataIndex : 'numberOfInvoices'
 										},
 										{
 											text : 'Timecards',
-											minWidth : 100,
+											width : 80,
 											hidden : false,
 											dataIndex : 'numberOfTimecards'
 										},
 										{
 											text : 'Notes',
-											minWidth : 100,
+											width : 60,
 											hidden : (Helper.isClientUser() ? true : false),
 											dataIndex : 'notes'
 										}, {
 											text : 'Office Id',
-											minWidth : 80,
+											width : 80,
 											hidden : true,
 											dataIndex : 'officeId'
 										}, {
 											text : 'User',
-											minWidth : 100,
+											width : 90,
 											hidden : false,
 											dataIndex : 'userId'
 										}, {
 											text : 'Adjustment',
-											minWidth : 120,
+											width : 110,
 											hidden : true,
 											dataIndex : 'isAdjustment'
 										}, {
 											text : 'Errors',
-											minWidth : 100,
+											width : 60,
 											hidden : false,
 											dataIndex : 'errors'
 										}, {
 											text : 'Warnings',
-											minWidth : 100,
+											width : 80,
 											hidden : false,
 											dataIndex : 'warnings'
 										} ],
