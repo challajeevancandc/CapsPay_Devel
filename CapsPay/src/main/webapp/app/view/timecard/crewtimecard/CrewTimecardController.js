@@ -4787,6 +4787,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         var hourcardView = Ext.ComponentQuery.query('batch-hourtimecard')[0];
         var hourcardController = hourcardView.getController();
         Helper.showProgressWin('Loading...','Please wait...');
+        hourcardController.lookupReference('revertToCrewButton').show();
         hourcardController.loadHourcardOverrideDetails(timecardHeaderId, "Open", hourcardController);
 	},
 	
