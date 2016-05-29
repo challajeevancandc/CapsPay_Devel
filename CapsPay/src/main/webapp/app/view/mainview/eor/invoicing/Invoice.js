@@ -340,16 +340,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		enablePaging : {
 			storeName : '{invoiceList}'
 		},
-		columns : [ {
+		columns : [ /*{
 			xtype : 'rownumberer'
-		}, {
+		},*/ {
 			text : 'Update Count',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'updateCount'
 		}, {
 			text : 'Office',
-			minWidth : 80,
+			width : 60,
 			hidden : false,
 			dataIndex : 'officeName'
 		}, {
@@ -360,7 +360,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'clientName'
 		}, {
 			text : 'ClientId',
-			minWidth : 70,
+			width : 70,
 			hidden : true,
 			dataIndex : 'clientId'
 		}, {
@@ -370,53 +370,53 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			dataIndex : 'projectName'
 		}, {
 			text : 'ProjectId',
-			minWidth : 70,
+			width : 70,
 			hidden : true,
 			dataIndex : 'projectId'
 		}, {
 			text : 'Inv Grp',
-			minWidth : 120,
+			width : 70,
 			hidden : false,
 			dataIndex : 'invoiceGroupId'
 		}, {
 			text : 'Invoice Numbers',
-			minWidth : 120,
+			width : 120,
 			hidden : false,
 			dataIndex : 'invoiceList'
 		}, {
 			text : 'Batches',
-			minWidth : 100,
+			width : 70,
 			hidden : false,
 			dataIndex : 'batchList'
 		}, {
 			text : 'Status',
-			minWidth : 120,
+			width : 120,
 			hidden : false,
 			dataIndex : 'invoiceGroupStatus',
 			renderer : this.renderInvoiceGroupStatus
 		}, {
 			text : 'Due Date',
-			minWidth : 100,
+			width : 85,
 			hidden : false,
 			dataIndex : 'dueDate'
 		}, {
 			text : 'Pay Date',
-			minWidth : 100,
+			width : 85,
 			hidden : false,
 			dataIndex : 'payDate'
 		}, {
 			text : 'Invoices',
-			minWidth : 100,
+			width : 70,
 			hidden : false,
 			dataIndex : 'numberOfInvoices'
 		}, {
 			text : 'Timecards',
-			minWidth : 100,
+			width : 80,
 			hidden : false,
 			dataIndex : 'numberOfTimecards'
 		}, {
 			text : 'Checks',
-			minWidth : 100,
+			width : 70,
 			hidden : false,
 			dataIndex : 'checksCount',
 			renderer : function(value, metaData){
@@ -426,37 +426,37 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		},
 		{
 			text : 'Notes',
-			minWidth : 100,
+			width : 60,
 			hidden : (Helper.isClientUser() ? true : false),
 			hidden : true,
 			dataIndex : 'notes'
 		}, {
 			text : 'OfficeId',
-			minWidth : 80,
+			width : 80,
 			hidden : true,
 			dataIndex : 'officeId'
 		},
 		 {
 			text : 'Bank',
-			minWidth : 80,
+			width : 80,
 			hidden : false,
 			dataIndex : 'bankNumber'
 		},
 		 {
 			text : 'FromCheckNum',
-			minWidth : 80,
+			width : 80,
 			hidden : false,
 			dataIndex : 'fromCheckNumber'
 		},
 		 {
 			text : 'ToCheckNum',
-			minWidth : 80,
+			width : 80,
 			hidden : false,
 			dataIndex : 'toCheckNumber'
 		},
 		{
 			text : 'Total Amount',
-			minWidth : 80,
+			width : 80,
 			hidden : false,
 			align : 'right',
 			dataIndex : 'netAmount',
@@ -467,7 +467,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		},
 		{
 			text : 'Invoice Total',
-			minWidth : 80,
+			width : 80,
 			hidden : false,
 			align : 'right',
 			dataIndex : 'invoiceTotal',
@@ -478,18 +478,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		},
 		{
 			text : 'User',
-			minWidth : 100,
+			width : 100,
 			hidden : false,
 			dataIndex : 'userId'
 		}, {
 			text : 'Check Numbers Assigned',
-			minWidth : 120,
+			width : 120,
 			hidden : true,
 			dataIndex : 'isCheckNumbersAssigned'
 		},
 		 {
 			text : 'Checks Printed',
-			minWidth : 120,
+			width : 120,
 			hidden : false,
 			dataIndex : 'isChecksPrinted',
 			renderer : function(value, metaData){
@@ -499,40 +499,40 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		},
 		 {
 			text : 'Sent To Accounting',
-			minWidth : 120,
+			width : 120,
 			hidden : true,
 			dataIndex : 'isSentToAccounting'
 		},
 		{
 			text : 'Adjustment',
-			minWidth : 120,
+			width : 120,
 			hidden : true,
 			dataIndex : 'isAdjustment'
 		},
 		{
 			text : 'Check Reissue',
-			minWidth : 120,
+			width : 120,
 			hidden : true,
 			dataIndex : 'isCheckReIssue'
 		},{
 			text : 'Errors',
-			minWidth : 100,
+			width : 60,
 			hidden : false,
 			dataIndex : 'errors'
 		}, {
 			text : 'Warnings',
-			minWidth : 100,
+			width : 80,
 			hidden : false,
 			dataIndex : 'warnings'
 		},{
 			text : 'On-Hold',
-			minWidth : 80,
+			width : 80,
 			hidden : true,
 			dataIndex : 'isOnHold'
 		}
 		,{
 			text : 'IsExecutivePay',
-			minWidth : 100,
+			width : 100,
 			hidden : true,
 			dataIndex : 'isExecutivePay'
 		}],
