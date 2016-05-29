@@ -513,6 +513,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 		
 	},
+	
+	onRevertToCrewBtnClick : function() {
+		//TO-DO revert to crew 
+	},
+	
 	onContractNameSelect : function(combo, record) {
 		var me= this;
 		//me.clearComboStore(true, true, true, true, true);

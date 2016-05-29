@@ -202,6 +202,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 												text : 'New HourCard - Remove entries',
 												reference : 'removeHourcardButton',
 												handler : 'onHourCardRemoveBtnClick'
+											},{
+												text : 'Revert to CREW',
+												reference : 'revertToCrewButton',
+												hidden : true,
+												handler : 'onRevertToCrewBtnClick'
 											}],
 											
 											items : [{
