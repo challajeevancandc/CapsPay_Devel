@@ -1037,15 +1037,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	
 	loadUnionLocals : function(locationId) {
 		var me = this;
+		var unionId = me.lookupReference('unionLocalCombo').getValue();
+		var occupationCode = me.lookupReference('jobTitleCombo').getValue();
+		
 		if(me.lookupReference('unionLocalCombo')) {
 			me.lookupReference('unionLocalCombo').reset();
 		}
 		if(me.lookupReference('jobTitleCombo')) {
 			me.lookupReference('jobTitleCombo').reset();
 		}
-		if(me.lookupReference('hireLocationCombo')) {
+		/*if(me.lookupReference('hireLocationCombo')) {
 			me.lookupReference('hireLocationCombo').reset();
-		}
+		}*/
 		
 		var unionLocalStore = me.getStore('unionLocalComboList');
 		unionLocalStore.getProxy().setExtraParams({
@@ -1062,6 +1065,48 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var unionLocalCombo = me.lookupReference('unionLocalCombo');
 					unionLocalCombo.select(selectedRecord);
 					unionLocalCombo.fireEvent('select',unionLocalCombo,selectedRecord);
+					me.loadJobTitlesBasedOnUnion(locationId, selectedRecord.get('unionId'), occupationCode);
+				} else {
+					var workIndex = unionLocalStore.findExact('unionId', unionId);
+					if(workIndex >= 0) {
+						var selectedRecord = unionLocalStore.getAt(workIndex);
+						var unionLocalCombo = me.lookupReference('unionLocalCombo');
+						unionLocalCombo.select(selectedRecord);
+						unionLocalCombo.fireEvent('select',unionLocalCombo,selectedRecord);
+						me.loadJobTitlesBasedOnUnion(locationId, selectedRecord.get('unionId'), occupationCode);
+					}
+				}
+			}
+		});
+	},
+	
+	loadJobTitlesBasedOnUnion : function(locationId, unionId, occupationCode) {
+		var me = this;
+		
+		var jobTitleStore = me.getStore('jobTitleComboList');
+		jobTitleStore.getProxy().setExtraParams({
+			'clientId' : Helper.getClientId(),
+			'projectId' : Helper.getProjectId(),
+			'locationId' : locationId, // batch location id,
+			'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
+			'unionId' : unionId,// get union id based upon
+			'isHRCSchedules' : 0
+		});
+		jobTitleStore.load(function(records, operation, success){
+			if(success) {
+				if(jobTitleStore.getCount() == 1) {
+					var selectedRecord = jobTitleStore.getAt(0);
+					var jobTitleCombo = me.lookupReference('jobTitleCombo');
+					jobTitleCombo.select(selectedRecord);
+					jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord);
+				} else {
+					var workIndex = jobTitleStore.findExact('occupationCode', occupationCode);
+					if(workIndex >= 0) {
+						var selectedRecord = jobTitleStore.getAt(workIndex);
+						var jobTitleCombo = me.lookupReference('jobTitleCombo');
+						jobTitleCombo.select(selectedRecord);
+						jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord);
+					}
 				}
 			}
 		});
