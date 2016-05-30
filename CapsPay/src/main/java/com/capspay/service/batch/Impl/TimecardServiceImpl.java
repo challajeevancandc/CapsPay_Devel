@@ -1,7 +1,10 @@
 package com.capspay.service.batch.Impl;
 
 import java.lang.reflect.InvocationTargetException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +44,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.service.timecard.impl.TimecardIoServiceImpl;
 import com.capspay.utils.ApplicationConstants;
 
 @Service("timecardService")
@@ -587,5 +591,68 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardHeader.setEorEmployeeId(eorEmployeeId);
 		
 		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+	}
+	
+	/* (non-Javadoc)
+	 * @see com.capspay.service.batch.TimecardService#computeBatch(java.lang.Long, java.lang.Integer, java.lang.Boolean)
+	 */
+	public void computeBatch(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception {
+		
+		SimpleDateFormat sdfLog = new SimpleDateFormat("hh:mm:ss MM/dd/yyyy");
+		SimpleDateFormat sdfymd = new SimpleDateFormat("yyyy-MM-dd");
+		SimpleDateFormat sdfmdy = new SimpleDateFormat("MM-dd-yyyy");
+		Calendar cal = Calendar.getInstance();
+		
+		TimecardDto timecardDto= new TimecardDto();
+		TimecardIoServiceImpl timecardData= new TimecardIoServiceImpl();
+		
+		try{
+			timecardDto.setBatchId(batchId);
+			timecardDto.setUpdateUser(new Long(userId));
+			this.readBatchStatus(batchId);
+			//timecardDto.setBatchProcess(true);
+			//timecardDto.setRowAvailable(true);
+
+			String request = "FirstPC";
+
+			//timecardDto.setSqlRequest(request);
+			timecardDto.setBatchId(batchId);
+			timecardDto.setLastName("");
+			timecardDto.setFirstName("");
+			
+			timecardDto.setStartOfWeek(sdfymd.parse("2000-01-01"));
+			
+			//timecardDto = tci.loadTC(tcd);
+			
+			if (onlyFlaggedTc) {
+
+				request = "NextFlagged";
+				
+			}
+			else {
+
+				request = "NextPC";
+			}
+			
+			//timecardDto.setis
+		}
+		catch(Exception e){
+			e.printStackTrace();
+		}
+		
+		
+	}
+	
+	@SuppressWarnings("unused")
+	private void readBatchStatus(Long batchId) throws ParseException {
+		Calendar cal = Calendar.getInstance();
+		SimpleDateFormat dtime = new SimpleDateFormat("yyyy-MM-dd");
+		List<TimecardDto> batchStatusList = timecardDao.getBatchStatus(batchId);
+		for (TimecardDto timecardDto : batchStatusList) {
+			cal.setTime(dtime.parse(timecardDto.getDueDate().toString()));
+			cal.add(Calendar.HOUR, 12);
+			timecardDto.setDueDate(cal.getTime());
+
+		}
 	}
 }

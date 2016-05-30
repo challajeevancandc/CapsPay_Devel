@@ -227,4 +227,15 @@ public class TimecardController extends ErrorHandlingController {
 			e.printStackTrace();
 		}
 	}
+	
+	@RequestMapping(value = "/timecardController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
+	public void computeBatch(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception {
+		logger.info("TimecardController -> computeBatch");
+		try {
+			timecardService.computeBatch(batchId, userId, onlyFlaggedTc);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+	
 }

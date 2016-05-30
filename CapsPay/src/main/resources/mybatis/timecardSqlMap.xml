@@ -492,5 +492,26 @@
 		        OFFSET 0 ROWS FETCH NEXT 400 ROWS ONLY;
 		        
      </select>
+     
+     <select id="getBatchStatus" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.TimecardDto">
+     
+      SELECT    pb.batch_status AS batchStatus ,
+                pb.batch_type AS batchType ,
+                COALESCE(cl.is_auto_timecard_refresh, 0) AS isAutoTimecardRefresh ,
+                COALESCE(cl.Is_Unlock_Comm_Occ_Pay_Rates, 0) AS unlockCommOccPayRates ,
+                CASE WHEN COALESCE(pb.due_date, FORMAT(GETDATE(), 'yyyy-MM-dd')) >= FORMAT(GETDATE(), 'yyyy-MM-dd')
+                     THEN COALESCE(pb.due_date, FORMAT(GETDATE(), 'yyyy-MM-dd'))
+                     ELSE FORMAT(GETDATE(), 'yyyy-MM-dd')
+                END AS dueDate ,
+                is_etc_batch AS isEtcBatch
+      FROM      CapsPay.pa_batch pb WITH ( NOLOCK )
+                INNER JOIN CapsPay.cl_project pr WITH ( NOLOCK ) ON pb.Project_Id = pr.Project_Id
+                                                              AND pr.Is_Deleted = 0
+                INNER JOIN CapsPay.cl_client cl WITH ( NOLOCK ) ON pr.Client_Id = cl.Client_Id
+                                                              AND cl.Is_Deleted = 0
+      WHERE     pb.Batch_Id = #{batchId}
+                AND pb.Is_Deleted = 0    
+     
+     </select>
     
     </mapper>

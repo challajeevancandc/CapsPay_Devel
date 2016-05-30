@@ -48,4 +48,6 @@ public interface TimecardDao {
 	
 	List<LookupEmployeeData> getLookupEmployeeSearchList(String ssn, String lastName, String firstName, Integer projectId, int isVenue);
 	
+	public List<TimecardDto> getBatchStatus(Long batchId);
+	
 }
