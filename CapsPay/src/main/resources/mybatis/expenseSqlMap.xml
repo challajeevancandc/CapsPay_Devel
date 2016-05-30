@@ -76,7 +76,7 @@
 	        t1.Expense_Definition_Id ,
 	        t1.Expense_Amount;
     </select>
-    <select id="getExpenseContractScaleRate" parameterType="java.util.Map" resultType="java.lang.String">
+    <select id="getExpenseContractScaleRate" parameterType="java.util.Map" resultType="java.math.BigDecimal">
 	SELECT  Scale_Rate AS scaleRate
 	FROM    CapsPay.As_Expense_Scale_Rate
 	WHERE   Contract_Id = #{contractId}
