@@ -25,35 +25,35 @@ Ext.define('CapsPay.view.common.CustomNumberField',{
         me.setMaxValue(me.maxValue);
         
     },
-        setValue : function(v){
-            v = typeof v == 'number' ? v : String(v).replace(this.decimalSeparator, ".");
-            v = isNaN(v) ? '' : String(v).replace(".", this.decimalSeparator);
-            return Ext.form.NumberField.superclass.setValue.call(this, v);
-        },
-        fixPrecision : function(value){
-            var nan = isNaN(value);
-            if(!this.allowDecimals || this.decimalPrecision == -1 || nan || !value){
-            return nan ? '' : value;
-            }
-            var val = parseFloat(value).toFixed(this.decimalPrecision);
-            return val;
-        },
-        valueToRaw: function(value) {
-            var me = this,
-            decimalSeparator = me.decimalSeparator;
-            value = me.parseValue(value);
-            value = me.fixPrecision(value);
-            value = Ext.isNumber(value) ? value : parseFloat(String(value).replace(decimalSeparator, '.'));
-            if (isNaN(value))
-            {
-              value = '';
-            } else {
-              value = me.forcePrecision ? value.toFixed(me.decimalPrecision) : parseFloat(value);
-              value = String(value).replace(".", decimalSeparator);
-            }
-            return value;
-       },
-       onBlur : function(e) {
+    setValue : function(v){
+        v = typeof v == 'number' ? v : String(v).replace(this.decimalSeparator, ".");
+        v = isNaN(v) ? '' : String(v).replace(".", this.decimalSeparator);
+        return Ext.form.NumberField.superclass.setValue.call(this, v);
+    },
+    fixPrecision : function(value){
+        var nan = isNaN(value);
+        if(!this.allowDecimals || this.decimalPrecision == -1 || nan || !value){
+        return nan ? '' : value;
+        }
+        var val = parseFloat(value).toFixed(this.decimalPrecision);
+        return val;
+    },
+    valueToRaw: function(value) {
+        var me = this,
+        decimalSeparator = me.decimalSeparator;
+        value = me.parseValue(value);
+        value = me.fixPrecision(value);
+        value = Ext.isNumber(value) ? value : parseFloat(String(value).replace(decimalSeparator, '.'));
+        if (isNaN(value))
+        {
+          value = '';
+        } else {
+          value = me.forcePrecision ? value.toFixed(me.decimalPrecision) : parseFloat(value);
+          value = String(value).replace(".", decimalSeparator);
+        }
+        return value;
+   },
+   onBlur : function(e) {
         var me = this,
             v = me.rawToValue(me.getRawValue());
 
@@ -64,5 +64,5 @@ Ext.define('CapsPay.view.common.CustomNumberField',{
                 me.setValue(me.minValue);
            }
         me.callParent([e]);
-    }
+   }
 });

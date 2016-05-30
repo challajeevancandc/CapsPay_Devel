@@ -20,11 +20,13 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
 			me.getView().destroy();
 		}
 	},
+	
 	onEnterClick : function(button, e, options) {
     	if(e.getKey() == e.ENTER) { 
     		this.onSearchLookupBtnClick(button, e, options);
     	}
     },
+    
     onSearchLookupBtnClick : function(btn) {
 		var me = this;
 		var txtLastName = me.lookupReference('txtLastName').getValue();
