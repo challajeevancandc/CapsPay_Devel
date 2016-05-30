@@ -36,4 +36,6 @@ public interface TimecardService {
 	
 	void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId) throws Exception;
 	
+	void computeBatch(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception;
+	
 }

@@ -251,4 +251,12 @@ public class TimecardDaoImpl implements TimecardDao {
 		}
 		return employeeSearchList;
 	}
+	
+	@Override
+	public List<TimecardDto> getBatchStatus(Long batchId) {
+		logger.info("TimecardDaoImpl -> getBatchStatus");
+		List<TimecardDto> batchStatusList = new ArrayList<TimecardDto>();
+		batchStatusList = sessionTemplate.selectList("timecardSqlMap.getBatchStatus", batchId);
+		return batchStatusList;
+	}
 }

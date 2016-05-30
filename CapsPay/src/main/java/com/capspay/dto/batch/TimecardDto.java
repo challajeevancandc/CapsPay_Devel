@@ -58,6 +58,10 @@ public class TimecardDto implements Serializable {
 	private String errorMessage; 
 	private Integer offsetRecordCount;
 	
+	
+	private Integer isAutoTimeCardRefresh;
+	private Integer isUnlockCommonOccupationPayRates;
+	
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -435,4 +439,20 @@ public class TimecardDto implements Serializable {
 		this.offsetRecordCount = offsetRecordCount;
 	}
 
+	public Integer getIsAutoTimeCardRefresh() {
+		return isAutoTimeCardRefresh;
+	}
+
+	public void setIsAutoTimeCardRefresh(Integer isAutoTimeCardRefresh) {
+		this.isAutoTimeCardRefresh = isAutoTimeCardRefresh;
+	}
+
+	public Integer getIsUnlockCommonOccupationPayRates() {
+		return isUnlockCommonOccupationPayRates;
+	}
+
+	public void setIsUnlockCommonOccupationPayRates(Integer isUnlockCommonOccupationPayRates) {
+		this.isUnlockCommonOccupationPayRates = isUnlockCommonOccupationPayRates;
+	}
+	
 }
