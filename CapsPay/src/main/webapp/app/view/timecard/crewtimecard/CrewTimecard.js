@@ -428,23 +428,23 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	reference : 'studioDspField',
 																	value : 'Studio'
 															}, {
-																	xtype : 'numberfield',
+																	xtype : 'customnumberfield',
 																	fieldLabel :'Neg. Rate',
 																	margin : '0 0 0 0',
 																	width : 100,
-																	hideTrigger: true,
+																	/*hideTrigger: true,
 															        keyNavEnabled: false,
 															        mouseWheelEnabled: false,
 															        allowNegative: false,
-															        allowDecimals : true,
+															        allowDecimals : true,*/
 																	maxValue : 999999999,
-																	decimalSeparator : '.',
+//																	decimalSeparator : '.',
 																	decimalPrecision : 6,
 																	maxLength : 14,
-																	value : '',
+//																	value : '',
 																	name : 'negotiationRate',
-																	reference : 'negotiatedRateField',
-																	renderer : Ext.util.Format.numberRenderer('0.000000')
+																	reference : 'negotiatedRateField'/*,
+																	renderer : Ext.util.Format.numberRenderer('0.000000')*/
 															}, {
 																	xtype : 'combo',
 																	width : 70,
