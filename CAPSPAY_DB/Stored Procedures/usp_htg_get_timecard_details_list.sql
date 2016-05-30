@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_timecard_details_list] @P_Tch_Id BIGINT
 AS
@@ -18,24 +21,14 @@ AS
                               tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId,
                               isnull(tch.is_flagged, 0) AS isFlagged,
                               isnull(tcha.is_negative_adjustment, 0) AS isNegativeAdjustment,
-                              --pb.is_use_french_hours AS isUseFrenchHours,
-                              --pb.french_hours_day_1 AS frenchHoursDay1,
-                              --pb.french_hours_day_2 AS frenchHoursDay2,
-                              --pb.french_hours_day_3 AS frenchHoursDay3,
-                              --pb.french_hours_day_4 AS frenchHoursDay4,
-                              --pb.french_hours_day_5 AS frenchHoursDay5,
-                              --pb.french_hours_day_6 AS frenchHoursDay6,
-                              --pb.french_hours_day_7 AS frenchHoursDay7,
                               isnull(pb.is_allow_walking_meals, 0) AS isAllowWalkingMeals,
                               isnull(pb.is_suppress_reg_pay, 0) AS isSuppressRegPay,
                               COALESCE(pb.default_work_zone, '') AS defaultWorkZone,
                               COALESCE(pb.is_default_on_prod, 0) AS isDefaultOnProd,
                               isnull(pb.is_travel_at_ot_prem_rate, 0) AS isTravelAtOTPremRate,
-                              --pb.is_waive_mp AS isWaiveMp,
                               isnull(pb.is_ignore_premium_ot, 0) AS isIgnorePremiumOT,
                               isnull(pb.is_allow_premium_ot, 0) AS isAllowPremiumOT,
                               pb.work_start_date AS workStartDate,
-                              --pb.Work_Start_Date AS startOfWeek ,
                               pb.batch_status AS batchStatus,
                               pb.batch_type AS batchType,
                               COALESCE(pb.due_date, CAST(CONVERT(VARCHAR, GETDATE(), 10) AS DATE)) AS dueDate,
@@ -52,7 +45,6 @@ AS
                               isnull(proj_emp.is_restrict_to_8_per_day, 0) AS restrictTo8PerDay,
                               isnull(proj_emp.is_allow_pay_below_scale, 0) AS isAllowPayBelowScale,
                               COALESCE(hire_loc.hire_location_name, '') AS hireLocationName,
-                              hire_loc.hire_location_id AS hireLocationId,
                               tch.batch_id AS batchId,
                               proj_emp.project_id AS projectId,
                               tch.project_employee_id AS projectEmployeeId,
@@ -61,9 +53,6 @@ AS
                               COALESCE(scale_rate.scale_rate, 0.000000) AS scaleRate,
                               scale_rate.rate_units AS scaleRateUnit,
                               COALESCE(scale_rate.hourly_scale_rate, '') AS hourlyScaleRate,
-                              -- tch.is_deleted AS deleted,
-                              -- tch.update_count AS updateCount,
-                              -- tch.updated_by AS updateUser,
                               COALESCE(un_cont.union_contract_id, 0) AS contractUnionId,
                               proj_emp.schedule_id AS scheduleId,
                               occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
@@ -104,26 +93,10 @@ AS
                                 ELSE
                                   Cl_type.client_type
                               END AS clientType,
-                              -- COALESCE(Cl.is_auto_timecard_refresh, 0) AS isAutoTimecardRefresh,
                               COALESCE(sched.schedule_code, '') AS scheduleCode,
-                              -- COALESCE(sched.is_waive_2_of_150, '0') AS isWaive2of150,
-                              -- COALESCE(sched.is_weekly_ot, '0') AS isWeeklyOt,
-                              --COALESCE(sched.ot_hourly_cap, '0.00') AS otHourlyCap,
-                              --COALESCE(sched.max_mult_when_ot_cap_reached, '0.00') AS Maxmultwhenotcapreached,
-                              --COALESCE(sched.prem_cap_day_6, '0.00') AS premCapDay6,
-                              -- COALESCE(sched.prem_cap_day_7, '0.00') AS premCapDay7,
                               COALESCE(sched.weekly_cap, 0.00) AS weeklyCap,
-                              -- COALESCE(sched.max_basic_hourly_rate, '0.00') AS maxBasicHourlyRate,
                               COALESCE(sched.sum_to_total, '') AS sumToTotal,
                               COALESCE(sched.is_pay_prod_fee, 0) AS isPayProdFee,
-                              --COALESCE(sched.is_on_call_ind, '0') AS isOnCallInd,
-                              --COALESCE(sched.is_on_call_pay_same_as_non_exempt, '0') AS Oncallpaysameasnonexempt,
-                              --COALESCE(sched.is_on_call_pay_gold_ot_only, '0') AS Oncallpaygoldotonly,
-                              --COALESCE(sched.is_on_call_pay_mp, '0') AS isOnCallPayMp,
-                              --COALESCE(sched.is_on_call_pay_np, '0') AS isOnCallPayNp,
-                              --COALESCE(sched.is_on_call_pay_rv, '0') AS OnCallPayRv,
-                              --COALESCE(sched.gold_time_paid_gap_interval, '0.00') AS Goldtimepaidgapinterval,
-                              --COALESCE(sched.gold_time_unpaid_gap_interval, '0.00') AS Goldtimeunpaidgapinterval,
                               COALESCE(sched.is_scale_ot_ind, 0) AS isScaleOT,
                               COALESCE(sched.is_hide_guarantee_hrs, 0) AS isHideGuaranteedHours,
                               COALESCE(sched.is_pay_at_scale_rate, 0) AS isPayAtScaleRate,
@@ -134,7 +107,6 @@ AS
                               COALESCE(sched.is_venue_maint_costcode_time, 0) AS isVenueMaintCostcodeTime,
                               COALESCE(sched.venue_maint_costcode_value, 0) AS venueMaintCostcodeValue,
                               COALESCE(sched.is_venue_job_title_day_split, 0) AS isVenueJobTitleDaySplit,
-                              --COALESCE(sched.is_2x_after_8hrs_1_pnt_5x, 0) AS Set2xafter8hrs15x,
                               COALESCE(sched.is_pay_2nd_meal, 0) AS isPay2ndMeal,
                               COALESCE(sched.is_pay_wkly_unworked_hrs_at_1x, 0) AS isPayWklyUnWorkedHrsAt1x,
                               COALESCE(sched.is_auto_apply_wrap_grace, 0) AS isAutoApplyWrapGrace,
@@ -166,37 +138,6 @@ AS
                                 ELSE
                                   COALESCE(tch_loc.loc_state, pb_loc.loc_state, '')
                               END AS workstate,
-                              --COALESCE(Tks.set_name, '') AS setName,
-                              --COALESCE(Tks.tk1_name, '') AS Tk1name,
-                              --COALESCE(Tks.is_tk1_allow, '0') AS Tk1allow,
-                              --COALESCE(Tks.is_tk1_req, '0') AS Tk1req,
-                              --COALESCE(Tks.tk2_name, '') AS Tk2name,
-                              --COALESCE(Tks.is_tk2_allow, '0') AS Tk2allow,
-                              --COALESCE(Tks.is_tk2_req, '0') AS Tk2req,
-                              --COALESCE(Tks.tk3_name, '') AS Tk3name,
-                              --COALESCE(Tks.is_tk3_allow, '0') AS Tk3allow,
-                              --COALESCE(Tks.is_tk3_req, '0') AS Tk3req,
-                              --COALESCE(Tks.tk4_name, '') AS Tk4name,
-                              --COALESCE(Tks.is_tk4_allow, '0') AS Tk4allow,
-                              --COALESCE(Tks.is_tk4_req, '0') AS Tk4req,
-                              --COALESCE(Tks.tk5_name, '') AS Tk5name,
-                              --COALESCE(Tks.is_tk5_allow, '0') AS Tk5allow,
-                              --COALESCE(Tks.is_tk5_req, '0') AS Tk5req,
-                              --COALESCE(Tks.tk6_name, '') AS Tk6name,
-                              --COALESCE(Tks.is_tk6_allow, '0') AS Tk6allow,
-                              --COALESCE(Tks.is_tk6_req, '0') AS Tk6req,
-                              --COALESCE(Tks.tk7_name, '') AS Tk7name,
-                              --COALESCE(Tks.is_tk7_allow, '0') AS Tk7allow,
-                              --COALESCE(Tks.is_tk7_req, '0') AS Tk7req,
-                              --COALESCE(Tks.tk8_name, '') AS Tk8name,
-                              --COALESCE(Tks.is_tk8_allow, '0') AS Tk8allow,
-                              --COALESCE(Tks.is_tk8_req, '0') AS Tk8req,
-                              --COALESCE(Tks.tk9_name, '') AS Tk9name,
-                              --COALESCE(Tks.is_tk9_allow, '0') AS Tk9allow,
-                              --COALESCE(Tks.is_tk9_req, '0') AS Tk9req,
-                              --COALESCE(Tks.tk10_name, '') AS Tk10name,
-                              --COALESCE(Tks.is_tk10_allow, '0') AS Tk10allow,
-                              --COALESCE(Tks.is_tk10_req, '0') AS Tk10req,
                               COALESCE(Tch_tk.tk1_val, occ.tk1_default) AS tk1Value,
                               COALESCE(Tch_tk.tk2_val, occ.tk2_default) AS tk2Value,
                               COALESCE(Tch_tk.tk3_val, occ.tk3_default) AS tk3Value,
@@ -262,7 +203,6 @@ AS
                               COALESCE(un.is_non_union, 0) AS isNonUnion,
                               COALESCE(un.union_id, '') AS unionid,
                               COALESCE(Tch.is_new_commercial, 0) AS isNewCommercial,
-                              -- COALESCE(Tch.timecard_header_id, -1) AS Idtimecardheader,
                               isnull(Tch.is_calc_error, 0) AS isCalcError,
                               COALESCE(Tch.prior_period_work_days, 0) AS dayOverride,
                               COALESCE(Tch.is_override_consec_days, 0) AS isOverrideConsecutiveDay,
@@ -301,11 +241,11 @@ AS
                               tch.is_sick_time_accrual AS isSickTimeAccrual,
                               proj.is_sick_time_accrual AS isSickTimeAccrualForProject,
                               sysUsr.[user_id] AS userId,
-							  ISNULL(proj_emp.Is_Allow_Pay_Below_Scale,proj.Is_Allow_Pay_Below_Scale) AS Is_Allow_Pay_Below_Scale,
-							  un.Union_Local_Id AS unionLocalId,
-							  un.Description AS unionLocal,
-							  tch_txt.text_id AS textId,
-							  tch.Eor_Employee_Id AS eorEmployeeId
+                              isnull(proj_emp.is_allow_pay_below_scale, proj.is_allow_pay_below_scale) AS Is_Allow_Pay_Below_Scale,
+                              un.union_local_id AS unionLocalId,
+                              un.description AS unionLocal,
+                              tch_txt.text_id AS textId,
+                              tch.eor_employee_id AS eorEmployeeId
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                      AND pb.is_deleted = 0
@@ -397,4 +337,4 @@ AS
       END Catch
   END
 
-GO
+Go 
