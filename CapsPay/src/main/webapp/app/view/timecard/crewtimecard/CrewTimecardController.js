@@ -4604,6 +4604,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var expenseViewController = expenseView.getController();
 			expenseViewController.crewTimecardController = me;
 			expenseViewController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+			expenseViewController.contractId = me.crewTimecardData.contractId;
 //			expenseViewController.employeeGross = me.crewTimecardData.totalEmployeeGross
 			expenseViewController.batchStatus = me.crewTimecardData.batchStatus;
 

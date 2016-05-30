@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	//requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow'],
 	crewTimecardController : null,
 	timecardHeaderId : null,
+	contractId : null,
 	defaultExpenseDate : null,
 	batchStatus : null,
 	employeeGross : null,
@@ -135,9 +136,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var me = this;
 		var params = {
 				'expenseDefinitionId' : me.lookupReference('expenseCombo').getValue(),
-				'contractId' : Helper.getCurrentProjectData().contractId
+				'contractId' : me.contractId
 		};
-		var storeObject = Helper.getStoreObject("expenseController/getContractExpenseScaleRate", 'CapsPay.model.timecard.CrewTimecard', params, false);
+		/*var storeObject = Helper.getStoreObject("expenseController/getContractExpenseScaleRate", 'CapsPay.model.timecard.CrewTimecard', params, false);
 		storeObject.load(function(records, operation, success) {
 			if(success) {
 				if(operation._response.responseText != "") {
@@ -147,6 +148,34 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					}
 				}
 				
+			}
+		});*/
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : 'expenseController/getContractExpenseScaleRate',
+			timeout: 360000, //120 seconds
+			method : 'GET',
+			params : params,
+			//jsonData : formValues,
+			success : function(response) {
+				try {
+					if (response.responseText != '') {
+						var result = Ext.decode(response.responseText);
+						me.lookupReference('expenseRateField').setValue(result);
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
 			}
 		});
 	},
