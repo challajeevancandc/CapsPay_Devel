@@ -210,6 +210,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				timecardDay.setTk8Value(timecardDay.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
 				timecardDay.setTk9Value(timecardDay.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
 				timecardDay.setTk10Value(timecardDay.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				
+				timecardDay.setDeleted(timecardDayDto.getDeleted() == 1 ? 1 : 0);
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
@@ -230,6 +232,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcg.setUpdateUser(timecardHeader.getUpdateUser());
 						tcg.setUpdateDatetime(Calendar.getInstance().getTime());
 						tcg.setUpdateCount(0);
+						tcg.setDeleted(timecardDayDto.getDeleted() == 1 ? 1 : 0);
 
 						tcg.setMultiplier(tcgDto.getMultiplier());
 						tcg.setHours(tcgDto.getHours());
