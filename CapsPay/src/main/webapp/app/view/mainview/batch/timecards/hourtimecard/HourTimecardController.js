@@ -516,6 +516,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	
 	onRevertToCrewBtnClick : function() {
 		//TO-DO revert to crew 
+		var me = this;
+		var timecardHeaderId = me.hourcardHeaderDetail.timecardHeaderId;		
+		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+        var timecardController = timecardView.getController();
+        timecardController.closeTimecardScreenIfExists();
+		// open Crew Timecard view
+        timecardController.openTimecard(timecardHeaderId, timecardHeaderId,Helper.getBatchId(),"CREW", "CREW", 0);
+
+        var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+        var crewTimecardController = crewTimecardView.getController();
+        //Load crewtimecard detail
+        Helper.showProgressWin('Loading...','Please wait...');
+        crewTimecardController.timecardType = 'CREW';
+        crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
 	},
 	
 	onContractNameSelect : function(combo, record) {
