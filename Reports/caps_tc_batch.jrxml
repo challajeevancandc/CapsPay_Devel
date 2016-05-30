@@ -493,7 +493,7 @@ $P{only_having_notes}]]>
 					<textFieldExpression><![CDATA["<big><i>Employer</i>:&nbsp;<b>" + $F{eor_name} + "</b>&nbsp;<i>FEIN</i>:&nbsp;<b>" + $F{fed_id} + "</b></big>"]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement uuid="7969fb68-784f-4648-8481-8d5fb5aa5090" mode="Opaque" x="295" y="6" width="103" height="41"/>
+					<reportElement uuid="90c01f20-0fc3-410d-9c0d-a190ea9924e4" mode="Opaque" x="195" y="6" width="98" height="41"/>
 					<box leftPadding="6"/>
 					<textElement verticalAlignment="Top" markup="html">
 						<font fontName="Arial" size="8"/>
@@ -501,16 +501,6 @@ $P{only_having_notes}]]>
 					<textFieldExpression><![CDATA[$F{NY_Addr_Line_1} + ($F{NY_Addr_Line_2} != null ? " " + $F{NY_Addr_Line_2} : "") + "<br>" +
 $F{NY_Addr_City} + " " + $F{NY_Addr_State} + " " + $F{NY_Addr_Zip} + "<br>" +
 ($F{NY_phone} == null ? "" : $F{NY_phone})]]></textFieldExpression>
-				</textField>
-				<textField>
-					<reportElement uuid="90c01f20-0fc3-410d-9c0d-a190ea9924e4" mode="Opaque" x="195" y="6" width="98" height="41"/>
-					<box leftPadding="6"/>
-					<textElement verticalAlignment="Top" markup="html">
-						<font fontName="Arial" size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{CH_Addr_Line_1} + ($F{CH_Addr_Line_2} != null ? " " + $F{CH_Addr_Line_2} : "") + "<br>" +
-$F{CH_Addr_City} + " " + $F{CH_Addr_State} + " " + $F{CH_Addr_Zip} + "<br>" +
-($F{CH_phone} == null ? "" : $F{CH_phone})]]></textFieldExpression>
 				</textField>
 				<textField>
 					<reportElement uuid="dbbf6910-a912-49e0-8e36-4cac9ab2ea11" mode="Opaque" x="95" y="6" width="99" height="41"/>
