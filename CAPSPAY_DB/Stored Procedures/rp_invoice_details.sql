@@ -118,8 +118,8 @@ AS
              INNER JOIN CapsPay.Pr_Pay_Type payType
                      ON tcGross.Pay_Type_Id = payType.Pay_Type_Id
       WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND payType.Is_Misc = 1
-             AND payType.Is_Taxable = 0
+             AND (payType.Is_Misc = 1
+             OR payType.Is_Taxable = 0)
              AND batch.Is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
                 payType.Description,
