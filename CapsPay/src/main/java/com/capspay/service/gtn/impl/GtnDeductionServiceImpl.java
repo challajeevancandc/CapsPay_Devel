@@ -52,6 +52,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		logger.info("GtnDeductionServiceImpl -> calculateGtnDeductions");
 
 		DeductionDto deductionDto = new DeductionDto();
+		DeductionDto newDeductionDto = new DeductionDto();
 		PaycardDataDto paycardDataDto = new PaycardDataDto();
 		HtgCurrentPeriodDeductionDto htgCurrentPeriodDeductionDto = new HtgCurrentPeriodDeductionDto();
 		paycardDataDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
@@ -148,19 +149,6 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 
 					BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
 					
-					/*deductionDto.setEorEmployeeId(gtnDeductionDto.getEorEmployeeId());
-					deductionDto.setTimecardDeductionId(gtnDeductionDto.getTimecardDeductionId());
-					deductionDto.setDeductionTypeId(gtnDeductionDto.getDeductionTypeId());
-					deductionDto.setPriority(gtnDeductionDto.getPriority());
-					deductionDto.setWorkPeriod(gtnDeductionDto.getWorkPeriod());
-					deductionDto.setWorkMonth(gtnDeductionDto.getWorkMonth());
-					deductionDto.setIsOneTimeDeduction(gtnDeductionDto.getIsOneTimeDeduction());
-					deductionDto.setIsBillableDeduction(gtnDeductionDto.getIsBillableDeduction());
-					deductionDto.setIsActive(gtnDeductionDto.getIsActive());
-					deductionDto.setInActiveReason(gtnDeductionDto.getInActiveReason());
-					deductionDto.setIsPreTax(gtnDeductionDto.getIsPreTax());
-					deductionDto.setSymmetryTaxId(gtnDeductionDto.getSymmetryTaxId());*/
-
 					switch (gtnDeductionDto.getSymmetryTaxId()) {
 					case 1:
 						deductionDto.setDeductionType(BenefitType._125);
@@ -426,23 +414,26 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 						deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 						deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 					}
+					
 					if (gtnDeductionDto.getIsPreTax() == 1) {
 						deductionDto.setSequence(preTaxSequence);
-						paycardDataDto.preTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + preTaxSequence , deductionDto);
+						BeanUtils.copyProperties(deductionDto, newDeductionDto);
+						paycardDataDto.preTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + preTaxSequence , newDeductionDto);
 						preTaxSequence++;
 
 					} else {
 						deductionDto.setSequence(postTaxSequence);
-						paycardDataDto.postTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + postTaxSequence , deductionDto);
+						BeanUtils.copyProperties(deductionDto, newDeductionDto);
+						paycardDataDto.postTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + postTaxSequence , newDeductionDto);
 						postTaxSequence++;
 						
 					}
 				}
 				if (previousEorEmployeeId > 0 || gtnDeductionDto.getEorEmployeeId() != previousEorEmployeeId) {
 					paycardDataDto.setGTN(true);
-					deductionDto.setDeductionDate(payDate);
-					deductionDto.setUpdateUser(updateUser);
-					gtnDeduction = this.htgDeductionService.saveOrUpdateTimecardDeductions(paycardDataDto, deductionDto);
+					newDeductionDto.setDeductionDate(payDate);
+					newDeductionDto.setUpdateUser(updateUser);
+					gtnDeduction = this.htgDeductionService.saveOrUpdateTimecardDeductions(paycardDataDto, newDeductionDto);
 				} 
 				if (gtnDeduction.getDeductionTypeId() != null && gtnDeductionDto.getIsPreTax() == 1) {
 					gtnSavedDeduction.add(gtnDeduction);
@@ -557,7 +548,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 		}
 
 		while (deduction != null) {
-			if (((deductionDto.getDeductionTypeId() == deduction.getDeductionTypeId() && deductionDto.getDescription().equals(deduction.getDescription())) && ((deductionDto.getSymmetryTaxId() == deduction.getSymmetryTaxId())
+			if (((deductionDto.getDeductionTypeId().equals(deduction.getDeductionTypeId()) && deductionDto.getDescription().equals(deduction.getDescription())) && ((deductionDto.getSymmetryTaxId() == deduction.getSymmetryTaxId())
 					|| ((deductionDto.getSymmetryTaxId() == 2) && (deduction.getSymmetryTaxId() == 6)) || ((deductionDto.getSymmetryTaxId() == 6) && (deduction.getSymmetryTaxId() == 6)))) && ((interval.equals("LTD"))
 							|| ((interval.equals("YTD")) && ((deduction.getWorkPeriod() / 100) == (deduction.getWorkPeriod() / 100)))
 							|| ((interval.equals("MTD")) && (deduction.getWorkMonth() == deduction.getWorkMonth())) || ((interval.equals("PERIOD")) && (deduction.getWorkPeriod() == deduction.getWorkPeriod())))) {
