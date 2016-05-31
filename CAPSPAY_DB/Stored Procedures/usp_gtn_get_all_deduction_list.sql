@@ -1320,7 +1320,7 @@ AS
           ORDER           BY
             eorEmployeeId,
             isZeroNet,
-            --pretax DESC,
+            isPreTax DESC,
             priority,
             payFrequency,
             employeeType,
