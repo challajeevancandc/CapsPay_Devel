@@ -247,6 +247,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                    }
            });
 	},
+	
 	loadHourcardOverrideDetails : function(timecardHeaderId, batchStatus, hourcardController) {
 		var me = hourcardController;
 		//hide the emplyee search panel if it is existing timecard
@@ -273,6 +274,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                    }
            });
 	},
+	
 	loadDetail : function(hourcardDetail) {
 		var me = this;
 	    me.hourcardHeaderDetail = Ext.create('CapsPay.model.timecard.HourTimecard');
@@ -625,6 +627,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			workStartDateCascade = false;
 		}
 	},
+	
 	clearComboStore : function(isUnion, isSchedule, isOccupation, isWorkStatus, isWorkZone) {
 		var me = this;
 		if(isUnion) {
@@ -2211,7 +2214,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 															Ext.MessageBox.hide();
 															me.lookupReference('hourcardForm').loadRecord(selectedRecord);
 															if (selectedRecord.getData().payTypeCode != null) {
-																me.lookupReference('payTypeDescription').setValue(selectedRecord.getData().payTypeCode);
+																me.lookupReference('payTypeDescription').setValue(selectedRecord.getData().payTypeDescription);
 																}
 														} else {
 															if(contractId > 0) {
