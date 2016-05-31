@@ -4,10 +4,8 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice] @Poffice            VARCHAR(50),
-                                        @Pclient_From       VARCHAR(50),
-                                        @Pclient_To         VARCHAR(50),
-                                        @Pproject_From      VARCHAR(50),
-                                        @Pproject_To        VARCHAR(50),
+                                        @P_Client_Id       VARCHAR(max),
+                                        @P_Project_Id       VARCHAR(max),
                                         @Pinvoicegroup_From VARCHAR(50),
                                         @Pinvoicegroup_To   VARCHAR(50),
                                         @Pinvoice_From      VARCHAR(50),
@@ -29,14 +27,13 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @Swgv_Includecomments SMALLINT
+	  DECLARE @Sql NVARCHAR(Max);
 
       IF isnull(@Peor, 0) = 0 -- test/dev  
         BEGIN
             SET @Poffice = NULL
-            SET @Pclient_From = NULL
-            SET @Pclient_To = NULL
-            SET @Pproject_From = NULL
-            SET @Pproject_To = NULL
+            SET @P_Client_Id = NULL
+            SET @P_Project_Id  = NULL
             SET @Pinvoicegroup_From = NULL
             SET @Pinvoicegroup_To = NULL
             SET @Pinvoice_From = NULL
@@ -91,6 +88,28 @@ AS
       CREATE INDEX Ix_tmpkeys_client_id
         ON #tmpkeys(client_id)
 
+            CREATE TABLE #tmp_client_id
+              (
+                 client_id INT
+              )
+
+            SET @Sql='INSERT INTO #tmp_client_id Select '
+                     + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql
+
+            CREATE TABLE #tmp_project_id
+              (
+                 project_id INT
+              )
+
+            SET @Sql='INSERT INTO #tmp_project_id Select '
+                     + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql
+
       --  --------------------------
       --  Grab the keys
       --  --------------------------
@@ -135,12 +154,12 @@ AS
                                    AND batch.batch_id <= @Pbatch_To))
                          AND (@Poffice IS NULL
                                OR (office.process_center_name = @Poffice))
-                         AND (@Pclient_From IS NULL
-                               OR (cli.am_customer_num >= @Pclient_From
-                                   AND cli.am_customer_num <= @Pclient_To))
-                         AND (@Pproject_From IS NULL
-                               OR (proj.proj_name >= @Pproject_From
-                                   AND proj.proj_name <= @Pproject_To))
+                         AND (@P_Client_Id IS NULL
+                               OR (cli.Client_Id IN  (SELECT *
+                                                       FROM   #tmp_client_id)))
+                         AND (@P_Project_Id  IS NULL
+                               OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)))
                          AND (@Pinvoicedate_From IS NULL
                                OR (inv_grp.pay_date >= @Pinvoicedate_From
                                    AND inv_grp.pay_date <= @Pinvoicedate_To))
@@ -216,12 +235,12 @@ AS
                                    AND batch.batch_id <= @Pbatch_To))
                          AND (@Poffice IS NULL
                                OR (office.process_center_name = @Poffice))
-                         AND (@Pclient_From IS NULL
-                               OR (cli.am_customer_num >= @Pclient_From
-                                   AND cli.am_customer_num <= @Pclient_To))
-                         AND (@Pproject_From IS NULL
-                               OR (proj.proj_name >= @Pproject_From
-                                   AND proj.proj_name <= @Pproject_To))
+                         AND (@P_Client_Id IS NULL
+                               OR (cli.Client_Id IN  (SELECT *
+                                                       FROM   #tmp_client_id)))
+                         AND (@P_Project_Id  IS NULL
+                               OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)))
                          AND (@Pinvoicedate_From IS NULL
                                OR (inv_grp.pay_date >= @Pinvoicedate_From
                                    AND inv_grp.pay_date <= @Pinvoicedate_To))
@@ -696,6 +715,5 @@ AS
         DROP TABLE #tmptotals;
   ----------------------------------------------------------------------------------------------------	  
   END
+  GO
 
-
-GO
