@@ -1186,7 +1186,7 @@ public class HtgServiceImpl implements HtgService
 					}
 					if (isApplyMp) {
 						// Calculate meal penalty
-						mealsWithPenalties = calcMealPenalties(mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
+						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
 					}
 				}
 				hoursSincePriorMeal = ZERO;
@@ -1260,7 +1260,7 @@ public class HtgServiceImpl implements HtgService
 					errorMessage = new MessageDto(1, "Meal Penalty waived as within Wrap Period on " + sdfShort.format(gDate));
 					tch.getMessageList().add(errorMessage);
 				} else {
-					calcMealPenalties(mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
+					calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
 				}
 			} 
 		} else if (totalMeals > 0
@@ -1296,12 +1296,12 @@ public class HtgServiceImpl implements HtgService
 				mealDetailIndex = 1;
 			}
 			
-			calcMealPenalties(mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
+			calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
 		}
 	}
 	
 	// Calculates Meal penalties based on rule setup 
-	public int calcMealPenalties(HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, CrewTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties, int mealNumber, BigDecimal runningTime, int isPayPremiumOt) {
+	public int calcMealPenalties(CrewTimecardHeaderDto tch,  HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, CrewTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties, int mealNumber, BigDecimal runningTime, int isPayPremiumOt) {
 		BigDecimal temp = ZERO;
 		HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(mealDetailIndex);
 		// Calculate meal penalties based on MP rule.
@@ -1396,7 +1396,17 @@ public class HtgServiceImpl implements HtgService
 							currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
 							temp = rate.multiply(new BigDecimal(intervalCode.substring(2, intervalCode.indexOf("X"))));
 							temp = temp.multiply(currentMultiplier);
-						} else if (intervalCode.endsWith("F")) {
+						} else if (intervalCode.endsWith("XP")) {
+							if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
+								// Assuming hourly rate
+								temp = tch.getNegotiationRate();
+							} else {
+								temp = tch.getNegotiationRate().divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
+							}
+							
+							temp = temp.multiply(new BigDecimal("3"));
+						}
+						else if (intervalCode.endsWith("F")) {
 							// Flat
 							temp = intervalList.get(k).getIntervalAmount();
 						} else {
