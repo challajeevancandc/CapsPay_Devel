@@ -138,18 +138,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				'expenseDefinitionId' : me.lookupReference('expenseCombo').getValue(),
 				'contractId' : me.contractId
 		};
-		/*var storeObject = Helper.getStoreObject("expenseController/getContractExpenseScaleRate", 'CapsPay.model.timecard.CrewTimecard', params, false);
-		storeObject.load(function(records, operation, success) {
-			if(success) {
-				if(operation._response.responseText != "") {
-					var scaleRate = Ext.decode(operation._response.responseText);
-					if(scaleRate != null && scaleRate.length != 0) {
-						me.lookupReference('expenseRateField').setValue(scaleRate);
-					}
-				}
-				
-			}
-		});*/
+		
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'expenseController/getContractExpenseScaleRate',
@@ -239,16 +228,18 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				
 				if (formFieldValues.updateCount == "") {
 					timecardExpense.set('timecardExpenseId', 0);
+					delete timecardExpense.data.id;
 					expenseStore.add(timecardExpense.data);
-					
+					delete timecardExpense.data.id;
 					me.crewTimecardController.expenseList.push(timecardExpense.data);
 				} else {
-					var id = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
-					expenseStore.removeAt(id);
+					var selectedIndex = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
+					expenseStore.removeAt(selectedIndex);
+					delete timecardExpense.data.id;
 					timecardExpense.set('timecardExpenseId' , 0);
 					expenseStore.add(timecardExpense.data);
-					
-					me.crewTimecardController.expenseList.splice(id, 1);
+					delete timecardExpense.data.id;
+					me.crewTimecardController.expenseList.splice(selectedIndex, 1);
 					me.crewTimecardController.expenseList.push(timecardExpense.data);
 				}
 				me.calculateBeforeCompute();
@@ -274,6 +265,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.deleted = 1;
 		selectedRecord.updateDatetime = null;
+		delete selectedRecord.id;
 		Ext.Msg.show({
 			title : 'Confirm',
 			msg : 'Are you sure you want to delete this row?',
@@ -282,12 +274,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			fn : function(btn) {
 				if (btn === 'yes') {
 					if (selectedRecord.timecardExpenseId == 0) {
-						var timecardExpense = Ext.create('CapsPay.model.timecard.Expense');
-						Ext.apply(timecardExpense.data, selectedRecord);
 						var expenseStore = me.lookupReference('timecardExpenseGrid').getStore();
-						var id = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
-						expenseStore.removeAt(id);
-						me.crewTimecardController.expenseList.splice(id, 1);
+						var selectedIndex = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
+						expenseStore.removeAt(selectedIndex);
+						me.crewTimecardController.expenseList.splice(selectedIndex, 1);
 						me.calculateBeforeCompute();
 						me.onClearBtnClick();
 					} else {
