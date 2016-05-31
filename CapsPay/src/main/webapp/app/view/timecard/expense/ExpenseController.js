@@ -231,29 +231,29 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
+			
 			if (formFieldValues.timecardHeaderId == null) {
 				var timecardExpense = Ext.create('CapsPay.model.timecard.Expense');
 				Ext.apply(timecardExpense.data, formFieldValues);
 				var expenseStore = me.lookupReference('timecardExpenseGrid').getStore();
-				if (formFieldValues.timecardExpenseId == "") {
-//					timecardExpense.set('timecardExpenseId', 0);
-//					delete timecardExpense.data.timecardExpenseId;
+				
+				if (formFieldValues.updateCount == "") {
+					timecardExpense.set('timecardExpenseId', 0);
 					expenseStore.add(timecardExpense.data);
-					delete timecardExpense.data.timecardExpenseId;
+					
 					me.crewTimecardController.expenseList.push(timecardExpense.data);
 				} else {
 					var id = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
-					var recordIndex = expenseStore.findExact('timecardExpenseId', id);
 					expenseStore.removeAt(id);
-//					timecardExpense.set('timecardExpenseId' , id);
-
+					timecardExpense.set('timecardExpenseId' , 0);
 					expenseStore.add(timecardExpense.data);
-					delete timecardExpense.data.timecardExpenseId;
+					
 					me.crewTimecardController.expenseList.splice(id, 1);
 					me.crewTimecardController.expenseList.push(timecardExpense.data);
 				}
 				me.calculateBeforeCompute();
 				me.onClearBtnClick();
+				
 			} else {
 				if (formFieldValues.timecardExpenseId != null && formFieldValues.timecardExpenseId != 0) { // update the record
 					me.showProgressWindow('Updating, please wait...', 'Updating...');
@@ -286,7 +286,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 						Ext.apply(timecardExpense.data, selectedRecord);
 						var expenseStore = me.lookupReference('timecardExpenseGrid').getStore();
 						var id = me.lookupReference('timecardExpenseGrid').getSelectionModel().selectionStartIdx;
-						var recordIndex = expenseStore.findExact('timecardExpenseId', id);
 						expenseStore.removeAt(id);
 						me.crewTimecardController.expenseList.splice(id, 1);
 						me.calculateBeforeCompute();
