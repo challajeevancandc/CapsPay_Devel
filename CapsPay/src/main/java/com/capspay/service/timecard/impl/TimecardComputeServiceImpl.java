@@ -1771,6 +1771,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		BigDecimal prevDayMultiplier = ZERO;
 		BigDecimal prevDayRate = ZERO;
 		BigDecimal rvOverrideBand1 = ZERO;
+		
+		additionalMultiplier = ZERO;
+		subtractMultiplier = ZERO;
 
 		if (i == 0) {
 			prevDayTimeout = crewTimeCardHtgDetails.getPreviousDayTimeOut();
@@ -1783,8 +1786,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			prevDayMultiplier = prevTcd.getLastUsedMultiplier();
 			prevDayRate = prevTcd.getLastUsedRate();
 		}
-
-		System.out.println(increment);
 
 		if (i > 0 && ("HOA".equalsIgnoreCase(prevTcd.getWorkStatus()) || "HOA".equalsIgnoreCase(prevTcd.getWorkStatus()))) {
 			elapsedHours = prevTcd.getTimeOut().subtract(prevTcd.getTimeIn());
@@ -1929,7 +1930,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// multiplier
 
 				if (additionalMultiplier.compareTo(new BigDecimal("0")) > 0) {
-					additionalGross = invadedHours.multiply(tcd.getHourlyPayRate()).multiply(additionalMultiplier);
+					additionalGross = invadedHours.multiply(rate).multiply(additionalMultiplier);
 				} else {
 					additionalGross = ZERO;
 				}
@@ -1953,7 +1954,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 			}
 
-			if (rulePaymentDaily.equalsIgnoreCase("INVADEDDIF")) {
+			if (ruleDurationDaily.equalsIgnoreCase("INVADEDDIF")) {
 				// Only difference
 				BigDecimal hourCount = ZERO;
 				BigDecimal grossDiff = ZERO;
