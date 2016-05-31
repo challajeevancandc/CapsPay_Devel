@@ -4237,6 +4237,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (me.expenseList.length > 0) {
 				for (var i = 0; i < me.expenseList.length; i++) {
 					me.expenseList[i].timecardExpenseId = 0;
+					delete me.expenseList[i].id;
 				}
 				crewTimecardData.expenseList = me.expenseList;
 			}
