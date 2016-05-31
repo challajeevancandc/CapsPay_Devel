@@ -213,11 +213,11 @@ import com.symmetry.ste.FederalFilingStatus;
 			if (gtnData.getResStateCode().equals(ApplicationConstants.EMPTY_SPACE) || gtnData.getResState().equals("XX")) {
 				
 				if (addressDto != null && !addressDto.getCountry().equals("US") && !gtnData.getEmployeeType().equalsIgnoreCase("CORP")) {
-					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Non Corp Employees must have a valid US Address ");
+					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", ApplicationConstants.ERROR,  gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Non Corp Employees must have a valid US Address ");
 				} 
 				
 				if (gtnData.getResLocationCode().equals(DEFAULT_LOC_CODE)) {
-					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Resident Location ");
+					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", ApplicationConstants.ERROR, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Resident Location ");
 				}
 			}
 		} else {
@@ -343,7 +343,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				gtnData.setIsExemptW4FwtExpired(federalWhCertificateDto.getIsFwtExemptExpired());
 				
 				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
-					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
+					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.ERROR, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
 					return;
 				} 
 				
@@ -699,14 +699,14 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void saveInvoiceMessage(Long invoiceGroupId, String messageType, Integer updateUser, String message) {
+	public void saveInvoiceMessage(Long invoiceGroupId, String messageType,  String severity, Integer updateUser, String message) {
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		invoiceMessage.setInvoiceGroupId(invoiceGroupId);
 		invoiceMessage.setMessageType(messageType);
 		invoiceMessage.setCreatedUser(updateUser);
 		invoiceMessage.setCreatedDatetime(new Date());
 		invoiceMessage.setDeleted(0);
-		invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+		invoiceMessage.setSeverity(severity);
 		invoiceMessage.setMessage(message);
 		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 	}

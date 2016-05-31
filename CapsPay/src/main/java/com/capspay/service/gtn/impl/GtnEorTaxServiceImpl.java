@@ -48,7 +48,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
+	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
 		logger.info("processEmployees - Started");
 		
 		STEPayrollCalculator ste = null;
@@ -285,7 +285,8 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			            			
 			            			
 								} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
-									gtnCalculationService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Employee ");
+									gtnCalculationService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-EORTAX", ApplicationConstants.ERROR,  gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Employee ");
+									return false;
 								}
 								
 								if (listIteror.hasNext()) {
@@ -338,12 +339,14 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			}
 			logger.info("processEmployees - Completed");
 		} catch (Exception e) {
-			throw e;
+			return false;			
 		} finally {
 			if (ste != null) {
 				steObjectPool.checkIn(ste);
 			}
 		}
+		
+		return true;
 	}
 	
 	

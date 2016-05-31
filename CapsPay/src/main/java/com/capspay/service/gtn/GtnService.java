@@ -61,10 +61,10 @@ public interface GtnService {
 	
 	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 
-	void calculatedEorTaxes(Integer eorId, Long invoiceGroupId, String payDate,
+	boolean calculatedEorTaxes(Integer eorId, Long invoiceGroupId, String payDate,
 			Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception;
 
-	void calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate,
+	boolean calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate,
 			Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception;
 
 }
