@@ -101,6 +101,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Set all applicable tax types from each location		
 			List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
+				System.out.println(locationGrossDetail.getLocationCode());
 				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), null, null);
 			}
 			
@@ -1034,6 +1035,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			countyCode = localCode.substring(1, 4);
 			featureCode = localCode.substring(5);
 			fullLocation = findFullLocationByTaxLocation(gtnData, stateCode, countyCode, featureCode);
+			
 			isResident = stateCode.equals(gtnData.getResStateCode());
 			
 			if (!tax.getUniqueTaxID().startsWith(TAX_CODE_FEDERAL) && !localTaxCode.startsWith(TAX_CODE_SIT)) {
@@ -1172,7 +1174,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 					} else if (localTaxCode.contains("CITY")) {
 						// City Taxes
-						ste.setCityParameters(fullLocation, false, isResident, 0, new Money(0.0));
+						ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResident, 0, new Money(0.0));
 					} else if (localTaxCode.contains("CNTY")) {
 						// County Taxes
 						ste.setCountyParameters(fullLocation, 
@@ -1383,5 +1385,23 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		return BigDecimal.ZERO;
 		
+	}
+	
+	private String getLocationCodeForCityTax(GtnGrossData gtnData, String locationCode) {
+		
+		if (gtnData.getResStateCode().equals(locationCode.substring(0, 2)) 
+				&& gtnData.getResLocationCode().replaceAll("-", "").substring(5).equals(locationCode.substring(5))) {
+			return gtnData.getResLocationCode();
+		}
+		
+		List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
+		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
+			if (locationCode.substring(0, 2).equals(locationGrossDetail.getLocationCode().substring(0,  2)) 
+					&& locationCode.substring(5).equals(locationGrossDetail.getLocationCode().replaceAll("-", "").substring(5))) {
+				return locationGrossDetail.getLocationCode();
+			}
+		}
+		
+		return locationCode;
 	}
 }
