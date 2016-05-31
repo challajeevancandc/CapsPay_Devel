@@ -38,4 +38,6 @@ public interface CrewTimecardDao {
 	List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard( Long projectEmployeeId);
 
 	List<KeyValuePairDto> getTotalWindowData(Long timecardHeaderId);
+
+	List<CrewTimecardHeaderDto> getCrewTimecardHeaderDetailListByBatch(Long batchId);
 }

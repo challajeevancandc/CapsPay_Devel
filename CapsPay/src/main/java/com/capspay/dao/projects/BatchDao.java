@@ -35,5 +35,7 @@ public interface BatchDao {
 	
 	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject);
 
+	void updateBatchStatus(Long batchId, String batchStatus, Integer updateUserId);
+
 	//Long getOpenBatchForProjectId(Integer projectId);
 }
