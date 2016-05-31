@@ -49,6 +49,9 @@ public class WcGroupDetail implements Serializable {
 	@Column(name = "Is_Exclude_Corp")
 	private Integer isExcludeCorporations;
 	
+	@Column(name = "Is_Employee_Workers_Comp")
+	private Integer isEmployeeWorkersComp;
+	
 	@Column(name = "Rate", precision = 9, scale = 2)
 	private BigDecimal rate;
 	
@@ -144,6 +147,14 @@ public class WcGroupDetail implements Serializable {
 
 	public void setIsExcludeCorporations(Integer isExcludeCorporations) {
 		this.isExcludeCorporations = isExcludeCorporations;
+	}
+
+	public Integer getIsEmployeeWorkersComp() {
+		return isEmployeeWorkersComp;
+	}
+
+	public void setIsEmployeeWorkersComp(Integer isEmployeeWorkersComp) {
+		this.isEmployeeWorkersComp = isEmployeeWorkersComp;
 	}
 
 	public String getSubWorkersCompCode() {

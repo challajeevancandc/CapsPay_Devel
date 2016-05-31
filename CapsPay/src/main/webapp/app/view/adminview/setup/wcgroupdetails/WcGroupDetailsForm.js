@@ -103,6 +103,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Based on Hours',
+			labelWidth : 150,
 			margin : '0 0 0 20',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -127,12 +128,38 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Exclude Corps',
+			labelWidth : 150,
 			margin : '0 0 0 20',
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isExcludeCorporations'
 		} ]
-	}, {
+	},{
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		anchor : '80%',
+		defaults : {
+			labelWidth : 100
+		},
+		items : [ {
+			xtype : 'customnumberfield',
+			decimalPrecision : 4,
+			maxLength : 16,
+			fieldLabel : 'Limit',
+			maxWidth : 210,
+			width : '40%',
+			name : 'limit'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : "Employee Worker's Comp",
+			labelWidth : 150,
+			margin : '0 0 0 20',
+			inputValue : 1,
+			uncheckedValue : 0,
+			name : 'isEmployeeWorkersComp'
+		} ]
+	},/* {
 		xtype : 'customnumberfield',
 		decimalPrecision : 4,
 		maxLength : 16,
@@ -140,7 +167,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		maxWidth : 210,
 		width : '40%',
 		name : 'limit'
-	},{
+	},*/{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

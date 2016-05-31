@@ -19,6 +19,7 @@ public class WcGroupDetailDto implements Serializable {
 	private String importFileName;
 	private Integer isBasedOnHours;
 	private Integer isExcludeCorporations;
+	private Integer isEmployeeWorkersComp;
 	private BigDecimal rate;
 	private BigDecimal limit;
 	private String subWorkersCompCode;
@@ -114,6 +115,14 @@ public class WcGroupDetailDto implements Serializable {
 
 	public void setIsExcludeCorporations(Integer isExcludeCorporations) {
 		this.isExcludeCorporations = isExcludeCorporations;
+	}
+
+	public Integer getIsEmployeeWorkersComp() {
+		return isEmployeeWorkersComp;
+	}
+
+	public void setIsEmployeeWorkersComp(Integer isEmployeeWorkersComp) {
+		this.isEmployeeWorkersComp = isEmployeeWorkersComp;
 	}
 
 	public BigDecimal getRate() {
