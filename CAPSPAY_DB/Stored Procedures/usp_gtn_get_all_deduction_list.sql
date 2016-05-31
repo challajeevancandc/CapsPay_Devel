@@ -6,7 +6,7 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_all_deduction_list] @P_Invoice_Group_Id BIGINT,
                                                             @P_Pay_Date         VARCHAR(30)
 AS
-    SET Nocount ON;
+    SET NOCOUNT ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
