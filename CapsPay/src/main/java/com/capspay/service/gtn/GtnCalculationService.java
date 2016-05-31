@@ -58,7 +58,7 @@ public interface GtnCalculationService {
 
 	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
 
-	void saveInvoiceMessage(Long invoiceGroupId, String messageType, Integer updateUser, String message);
+	void saveInvoiceMessage(Long invoiceGroupId, String messageType, String severity, Integer updateUser, String message);
 
 	List<GtnFcrData> getEorFcrList(String payDate);
 

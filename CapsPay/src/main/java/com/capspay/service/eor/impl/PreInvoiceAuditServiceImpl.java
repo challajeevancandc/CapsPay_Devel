@@ -244,11 +244,19 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			Map<Integer, List<GtnDeductionDto>> deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  // returns Map<Integer, List<GtnDeductionDto>>
 			
 			// Calculate EOR Taxes
-			gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser); 
+			boolean isSuccess = true;
+			isSuccess = gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser);
+			
+			if (!isSuccess) {
+				return "Errored";
+			}
 			
 			// Calculate Billing Taxes
-			gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser);
+			isSuccess = gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser);
 			
+			if (!isSuccess) {
+				return "Errored";
+			}
 			
 			// Calculate Workers comp
 			gtnService.calculatedWorkersComp(eorId, invoiceGroupId, payDate, updateUser); 

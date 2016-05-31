@@ -47,7 +47,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
+	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
 		logger.info("processEmployees Started");
 		
 		STEPayrollCalculator ste = null;
@@ -173,7 +173,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 									//Load Gross for Employee
 									addWages(gtnData, grossRow, jeddId);
 								} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
-									gtnCalculationService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-BILLTX", updateUser, "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
+									gtnCalculationService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-BILLTX", ApplicationConstants.ERROR, updateUser, "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
+									return false;
 								}
 								
 								if (listIteror.hasNext()) {
@@ -287,7 +288,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 									addWages(gtnData, grossRow, jeddId);
 			            			
 								} else if (grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE) || grossRow.getWorkState().equals(GtnConstants.DEFAULT_STATE_CODE)) {
-									gtnCalculationService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-BILLTX", updateUser, "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
+									gtnCalculationService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), "GTN-BILLTX", ApplicationConstants.ERROR, updateUser, "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ApplicationConstants.STR_COMMA_SPACE + gtnData.getFirstName() + " - Invalid Work Location for Invoice Group " + gtnData.getInvoiceGroupId());
+									return false;
 								}
 								if (listIteror.hasNext()) {
 									grossRow = listIteror.next();
@@ -344,11 +346,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+			return false;
 		} finally {
 			if (ste != null) {
 				steObjectPool.checkIn(ste);
 			}
 		}
 		logger.info("processEmployees Completed");
+		return true;
 	}
 }

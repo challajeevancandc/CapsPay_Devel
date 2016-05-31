@@ -245,16 +245,16 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
+	public boolean calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedEorTaxes");
-		eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
+		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
+	public boolean calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedBillingTaxes");
-		billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
+		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
 	}
 	
 	@Override
