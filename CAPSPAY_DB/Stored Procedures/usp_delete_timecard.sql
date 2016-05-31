@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_delete_timecard] (@P_Tch_Id  VARCHAR(1000),
+ALTER PROCEDURE [CapsPay].[usp_delete_timecard] (@P_Tch_Id  VARCHAR(1000),
                                                 @P_User_Id INT,
                                                 @Return    INT Output)
 AS
@@ -115,6 +115,22 @@ AS
           FROM   Capspay.Tc_Other_Pay tco
                  JOIN #v_tch_id_list tchid ON tco.timecard_header_id = tchid.timecard_header_id
                                               AND tco.is_deleted = 0
+
+          UPDATE Capspay.Tc_Timecard_Header_Adjustment
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Timecard_Header_Adjustment tcha
+                 JOIN #v_tch_id_list tchid ON tcha.Timecard_Header_Adjustment_Id = tchid.timecard_header_id
+                                              AND tcha.is_deleted = 0
+
+          UPDATE Capspay.Tc_Timecard_Header_Tk
+          SET    is_deleted = 1,
+                 updated_by = @P_User_Id,
+                 updated_on = GETDATE()
+          FROM   Capspay.Tc_Timecard_Header_Tk tch_tk
+                 JOIN #v_tch_id_list tchid ON tch_tk.timecard_header_id = tchid.timecard_header_id
+                                              AND tch_tk.is_deleted = 0
 
           SET @Return = 1
       END Try
