@@ -1037,8 +1037,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	
 	loadUnionLocals : function(locationId) {
 		var me = this;
-		var unionId = me.lookupReference('unionLocalCombo').getValue();
-		var occupationCode = me.lookupReference('jobTitleCombo').getValue();
+		var unionId = me.crewTimecardData.unionId;
+		var occupationCode = me.crewTimecardData.occupationCode;
 		
 		if(me.lookupReference('unionLocalCombo')) {
 			me.lookupReference('unionLocalCombo').reset();
