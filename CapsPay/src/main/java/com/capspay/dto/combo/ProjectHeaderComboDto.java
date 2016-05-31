@@ -52,24 +52,34 @@ public class ProjectHeaderComboDto implements Serializable {
 	private String defaultTK5Value;
 	private String tk1Name;
 	private Integer tk1Allow;
+	private Integer tk1Req;
 	private String tk2Name;
 	private Integer tk2Allow;
+	private Integer tk2Req;
 	private String tk3Name;
 	private Integer tk3Allow;
+	private Integer tk3Req;
 	private String tk4Name;
 	private Integer tk4Allow;
+	private Integer tk4Req;
 	private String tk5Name;
 	private Integer tk5Allow;
+	private Integer tk5Req;
 	private String tk6Name;
 	private Integer tk6Allow;
+	private Integer tk6Req;
 	private String tk7Name;
 	private Integer tk7Allow;
+	private Integer tk7Req;
 	private String tk8Name;
 	private Integer tk8Allow;
+	private Integer tk8Req;
 	private String tk9Name;
 	private Integer tk9Allow;
+	private Integer tk9Req;
 	private String tk10Name;
 	private Integer tk10Allow;
+	private Integer tk10Req;
 	private String projectCategory;
 	private String projectSpecialRule;
 	private String projectUserId;
@@ -551,6 +561,86 @@ public class ProjectHeaderComboDto implements Serializable {
 
 	public void setTk10Allow(Integer tk10Allow) {
 		this.tk10Allow = tk10Allow;
+	}
+
+	public Integer getTk1Req() {
+		return tk1Req;
+	}
+
+	public void setTk1Req(Integer tk1Req) {
+		this.tk1Req = tk1Req;
+	}
+
+	public Integer getTk2Req() {
+		return tk2Req;
+	}
+
+	public void setTk2Req(Integer tk2Req) {
+		this.tk2Req = tk2Req;
+	}
+
+	public Integer getTk3Req() {
+		return tk3Req;
+	}
+
+	public void setTk3Req(Integer tk3Req) {
+		this.tk3Req = tk3Req;
+	}
+
+	public Integer getTk4Req() {
+		return tk4Req;
+	}
+
+	public void setTk4Req(Integer tk4Req) {
+		this.tk4Req = tk4Req;
+	}
+
+	public Integer getTk5Req() {
+		return tk5Req;
+	}
+
+	public void setTk5Req(Integer tk5Req) {
+		this.tk5Req = tk5Req;
+	}
+
+	public Integer getTk6Req() {
+		return tk6Req;
+	}
+
+	public void setTk6Req(Integer tk6Req) {
+		this.tk6Req = tk6Req;
+	}
+
+	public Integer getTk7Req() {
+		return tk7Req;
+	}
+
+	public void setTk7Req(Integer tk7Req) {
+		this.tk7Req = tk7Req;
+	}
+
+	public Integer getTk8Req() {
+		return tk8Req;
+	}
+
+	public void setTk8Req(Integer tk8Req) {
+		this.tk8Req = tk8Req;
+	}
+
+	public Integer getTk9Req() {
+		return tk9Req;
+	}
+
+	public void setTk9Req(Integer tk9Req) {
+		this.tk9Req = tk9Req;
+	}
+
+	public Integer getTk10Req() {
+		return tk10Req;
+	}
+
+	public void setTk10Req(Integer tk10Req) {
+		this.tk10Req = tk10Req;
 	}
 
 	public String getProjectCategory() {
