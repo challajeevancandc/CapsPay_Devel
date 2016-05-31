@@ -315,6 +315,12 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		ig.setStatus(status);
 		ig.setPayDate(payDate);
 		ig.setIsFinalized(isFinalized);
+		
+		if (isFinalized == 1) {
+			ig.setFinalizedDate(DateUtil.getFullDate());
+		} else {
+			ig.setFinalizedDate(null);
+		}
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
 	}
 
