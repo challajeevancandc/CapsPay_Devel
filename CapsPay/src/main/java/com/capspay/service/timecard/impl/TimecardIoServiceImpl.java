@@ -135,15 +135,15 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 			timecardHeaderTrackingKeysDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 			timecardHeaderTrackingKeysDto.setTk1Value(crewTimecardDto.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk2Value(crewTimecardDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk3Value(crewTimecardDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk4Value(crewTimecardDto.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk5Value(crewTimecardDto.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk6Value(crewTimecardDto.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk7Value(crewTimecardDto.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk8Value(crewTimecardDto.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk9Value(crewTimecardDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
-			timecardHeaderTrackingKeysDto.setTk10Value(crewTimecardDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk1Value());
+			timecardHeaderTrackingKeysDto.setTk2Value(crewTimecardDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk2Value());
+			timecardHeaderTrackingKeysDto.setTk3Value(crewTimecardDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk3Value());
+			timecardHeaderTrackingKeysDto.setTk4Value(crewTimecardDto.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk4Value());
+			timecardHeaderTrackingKeysDto.setTk5Value(crewTimecardDto.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk5Value());
+			timecardHeaderTrackingKeysDto.setTk6Value(crewTimecardDto.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk6Value());
+			timecardHeaderTrackingKeysDto.setTk7Value(crewTimecardDto.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk7Value());
+			timecardHeaderTrackingKeysDto.setTk8Value(crewTimecardDto.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk8Value());
+			timecardHeaderTrackingKeysDto.setTk9Value(crewTimecardDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk9Value());
+			timecardHeaderTrackingKeysDto.setTk10Value(crewTimecardDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : crewTimecardDto.getTk10Value());
 			timecardHeaderTrackingKeysDto.setUpdateDatetime(new Date());
 			timecardHeaderTrackingKeysDto.setUpdateUser(crewTimecardDto.getUpdateUser());
 			BeanUtils.copyProperties(timecardHeaderTrackingKeys, timecardHeaderTrackingKeysDto);
