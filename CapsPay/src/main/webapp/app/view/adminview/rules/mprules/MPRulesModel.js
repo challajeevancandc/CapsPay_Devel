@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesModel', {
 			      {"code":"PR+F","value":"PR+F"},
 			      {"code":"PR2X","value":"PR2X"},
 			      {"code":"PR3X","value":"PR3X"},
+			      {"code":"PR3XP","value":"PR3XP"},
 			      {"code":"PAY1X","value":"PAY1X"},
 			      {"code":"PAY15","value":"PAY15"},
 			      {"code":"PAY2X","value":"PAY2X"},
