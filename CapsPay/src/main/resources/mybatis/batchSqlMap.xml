@@ -73,6 +73,15 @@
     	exec capspay.usp_insert_fee_batch #{batchId}, #{updateUser};
     </insert>
     
+    <update id="updateBatchStatus" parameterType="java.util.Map">
+ 		UPDATE Capspay.Pa_Batch
+        SET    batch_status = #{batchStatus},
+               updated_by = #{updateUserId},
+               updated_on = GETDATE(),
+               update_count = update_count + 1
+        WHERE  batch_id = #{batchId} 
+    </update>
+    
     <!-- <select id="getOpenBatchForProjectId" parameterType="java.lang.Integer" resultType="java.lang.Long">
 		SELECT  MAX(batch.batch_id) AS batchId
 		FROM    Capspay.Pa_Batch batch

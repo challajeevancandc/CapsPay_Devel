@@ -176,6 +176,16 @@ public class BatchDaoImpl implements BatchDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public void updateBatchStatus(Long batchId, String batchStatus, Integer updateUserId) {
+		logger.info("BatchDaoImpl -> updateBatchStatus");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("batchStatus", batchStatus);
+		params.put("updateUserId", updateUserId);
+		sessionTemplate.update("batchSqlMap.updateBatchStatus", params);
+	}
+
 	/*@Override
 	public Long getOpenBatchForProjectId(Integer projectId) {
 		Long batchId = sessionTemplate.selectOne("batchSqlMap.getOpenBatchForProjectId", projectId);

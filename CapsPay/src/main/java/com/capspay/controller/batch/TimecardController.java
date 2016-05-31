@@ -229,13 +229,14 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/timecardController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-	public void computeBatch(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception {
+	public ResponseList<List<TimecardDto>> computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc) throws Exception {
 		logger.info("TimecardController -> computeBatch");
 		try {
 			timecardService.computeBatch(batchId, userId, onlyFlaggedTc);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		return getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize);
 	}
 	
 }

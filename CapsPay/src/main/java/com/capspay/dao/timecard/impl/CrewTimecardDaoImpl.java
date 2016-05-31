@@ -62,6 +62,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		logger.info("CrewTimecardDaoImpl -> getCrewTimecardHeaderDetail");
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getCrewTimecardHeaderDetail", timecardHeaderId);
 	}
+	
+	@Override
+	public List<CrewTimecardHeaderDto> getCrewTimecardHeaderDetailListByBatch(Long batchId) {
+		logger.info("CrewTimecardDaoImpl -> getCrewTimecardHeaderDetail");
+		return sessionTemplate.selectList("crewTimecardSqlMap.getCrewTimecardHeaderDetailListByBatch", batchId);
+	}
 
 	@Override
 	public List<CrewTimecardDayDto> getCrewTimecardDayList(Long timecardHeaderId) {

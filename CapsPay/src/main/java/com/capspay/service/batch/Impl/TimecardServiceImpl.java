@@ -20,7 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
@@ -44,7 +46,6 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
-import com.capspay.service.timecard.impl.TimecardIoServiceImpl;
 import com.capspay.utils.ApplicationConstants;
 
 @Service("timecardService")
@@ -73,6 +74,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	private EorEmployeeDao eorEmployeeDao;
+
+	@Autowired
+	private BatchDao batchDao;
+
+	@Autowired
+	private CrewTimecardDao crewTimecardDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
@@ -153,17 +160,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} else if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
 				// Submit to CAPS (Received by CAPS)
 				this.timecardDao.submitBatch(batchId, updateUser);
-				//TODO : send email
-				
-				/*if (isErrored == 1) {
-					timecardDto.setErrorMessage("Cannot submit batch - there are cards with errors ");
-					timecardDto.setUpdateCount(-1);
-				} else if (isZeroGross == 1) {
-					timecardDto.setErrorMessage("Cannot submit batch - there are cards with zero gross ");
-					timecardDto.setUpdateCount(-1);
-				} else {
-					this.timecardDao.submitBatch(batchId, updateUser);
-				}*/
+				// TODO : send email
+
+				/*
+				 * if (isErrored == 1) { timecardDto.setErrorMessage(
+				 * "Cannot submit batch - there are cards with errors ");
+				 * timecardDto.setUpdateCount(-1); } else if (isZeroGross == 1)
+				 * { timecardDto.setErrorMessage(
+				 * "Cannot submit batch - there are cards with zero gross ");
+				 * timecardDto.setUpdateCount(-1); } else {
+				 * this.timecardDao.submitBatch(batchId, updateUser); }
+				 */
 			} else if (action.equalsIgnoreCase("reviewBatch")) {
 				this.timecardDao.reviewBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("ReOpen")) {
@@ -509,11 +516,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> moveTimecardsToOtherBatch");
 		SagTypeDto sagType = new SagTypeDto();
 		String message = ApplicationConstants.EMPTY_STRING;
-		
+
 		try {
-			// Checking whether SAG or not - Cannot copy SAG to CREW or vice virsa
+			// Checking whether SAG or not - Cannot copy SAG to CREW or vice
+			// virsa
 			sagType = timecardDao.checkHavingSagTimecards(targetBatchId, sourceBatchId);
-			
+
 			if (sagType.getIsSourceSag() != sagType.getIsTargetSag()) {
 				String cards = (sagType.getIsSourceSag() == 1) ? "SAG" : "CREW";
 				String batch = (sagType.getIsTargetSag() == 1) ? "SAG" : "CREW";
@@ -550,7 +558,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			firstName = firstName + ApplicationConstants.PERCENT;
 			lastName = lastName + ApplicationConstants.PERCENT;
 			lookupEmployeeList = timecardDao.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
-			
+
 			if (lookupEmployeeList != null) {
 				for (LookupEmployeeData lookupEmployeeDto : lookupEmployeeList) {
 					if (returnedRows > 0 && !projectId.equals(lookupEmployeeDto.getProjectId()) && lookupEmployeeDto.getIsDifferentProject() == 0) {
@@ -582,77 +590,52 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardHeader.setCheckMemo(checkMemo);
 		timecardHeader.setUpdateUser(updateUser);
 		timecardHeader.setUpdateDatetime(new Date());
-		timecardHeader.setIsFlagged(0); 
+		timecardHeader.setIsFlagged(0);
 		timecardHeader.setDeleted(0);
 		timecardHeader.setUpdateCount(0);
 		timecardHeader.setCreatedBy(updateUser);
 		timecardHeader.setContractId(contractId);
 		timecardHeader.setUnionLocalId(unionLocalId);
 		timecardHeader.setEorEmployeeId(eorEmployeeId);
-		
+
 		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
-	
-	/* (non-Javadoc)
-	 * @see com.capspay.service.batch.TimecardService#computeBatch(java.lang.Long, java.lang.Integer, java.lang.Boolean)
+
+	/*
+	 * (non-Javadoc)
+	 * 
+	 * @see
+	 * com.capspay.service.batch.TimecardService#computeBatch(java.lang.Long,
+	 * java.lang.Integer, java.lang.Boolean)
 	 */
 	public void computeBatch(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception {
-		
-		SimpleDateFormat sdfLog = new SimpleDateFormat("hh:mm:ss MM/dd/yyyy");
-		SimpleDateFormat sdfymd = new SimpleDateFormat("yyyy-MM-dd");
-		SimpleDateFormat sdfmdy = new SimpleDateFormat("MM-dd-yyyy");
-		Calendar cal = Calendar.getInstance();
-		
-		TimecardDto timecardDto= new TimecardDto();
-		TimecardIoServiceImpl timecardData= new TimecardIoServiceImpl();
-		
-		try{
-			timecardDto.setBatchId(batchId);
-			timecardDto.setUpdateUser(new Long(userId));
-			this.readBatchStatus(batchId);
-			//timecardDto.setBatchProcess(true);
-			//timecardDto.setRowAvailable(true);
-
-			String request = "FirstPC";
-
-			//timecardDto.setSqlRequest(request);
-			timecardDto.setBatchId(batchId);
-			timecardDto.setLastName("");
-			timecardDto.setFirstName("");
-			
-			timecardDto.setStartOfWeek(sdfymd.parse("2000-01-01"));
-			
-			//timecardDto = tci.loadTC(tcd);
-			
-			if (onlyFlaggedTc) {
-
-				request = "NextFlagged";
-				
+		List<CrewTimecardHeaderDto> crewTimecardDtoList;
+		try {
+			String batchStatus = batchDao.getBatchStatus(batchId);
+			if (!batchStatus.equalsIgnoreCase("open")) {
+				logger.error("Error: Can not compute batch which is not open");
+				throw new Exception("Can not compute batch which is not open");
 			}
-			else {
-
-				request = "NextPC";
+			crewTimecardDtoList = crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
+			if (crewTimecardDtoList != null && crewTimecardDtoList.size() > 0) {
+				batchDao.updateBatchStatus(batchId, "Running", userId);
+				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
+					if (crewTimecardDto.getTimecardType().equalsIgnoreCase("crew")) {
+						if (onlyFlaggedTc) {
+							if (crewTimecardDto.getIsFlagged() == 1) {
+								crewTimecardDto.setUpdateUser(userId);
+								crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+							}
+						} else {
+							crewTimecardDto.setUpdateUser(userId);
+							crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+						}
+					}
+				}
+				batchDao.updateBatchStatus(batchId, "Open", userId);
 			}
-			
-			//timecardDto.setis
-		}
-		catch(Exception e){
+		} catch (Exception e) {
 			e.printStackTrace();
-		}
-		
-		
-	}
-	
-	@SuppressWarnings("unused")
-	private void readBatchStatus(Long batchId) throws ParseException {
-		Calendar cal = Calendar.getInstance();
-		SimpleDateFormat dtime = new SimpleDateFormat("yyyy-MM-dd");
-		List<TimecardDto> batchStatusList = timecardDao.getBatchStatus(batchId);
-		for (TimecardDto timecardDto : batchStatusList) {
-			cal.setTime(dtime.parse(timecardDto.getDueDate().toString()));
-			cal.add(Calendar.HOUR, 12);
-			timecardDto.setDueDate(cal.getTime());
-
 		}
 	}
 }
