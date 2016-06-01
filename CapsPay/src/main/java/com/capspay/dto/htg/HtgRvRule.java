@@ -31,11 +31,11 @@ public class HtgRvRule implements Serializable {
 
 	private BigDecimal rvTotalCap;
 
-	private BigDecimal rvMultipleCap;
+	private BigDecimal rvMultipleCap = BigDecimal.ZERO;
 
-	private BigDecimal amAdjustmentHours;
+	private BigDecimal amAdjustmentHours = BigDecimal.ZERO;
 
-	private BigDecimal pmAdjustmentHours;
+	private BigDecimal pmAdjustmentHours = BigDecimal.ZERO;
 
 	private int isPortalToPortal;
 
