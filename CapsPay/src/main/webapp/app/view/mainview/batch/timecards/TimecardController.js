@@ -321,15 +321,69 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
 			if(me.checkStatusOpen()) {
+				var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+				var isShowFlagged = me.lookupReference('cbFlagged').getValue();
+				var isShowErrored = me.lookupReference('cbErrors').getValue();
+				var isShowNotes = me.lookupReference('cbNotes').getValue();
+				
+				var paramsObject = {
+						'batchId' : headerBatchId,
+						'isShowFlagged' : isShowFlagged == false ? null : 1,
+						'isShowErrored' : isShowErrored == false ? null : 1,
+						'isShowNotes' : isShowNotes == false ? null : 1,
+						'isClientUser' : Helper.isClientUser() == false ? 0 : 1,
+						'userId' : Helper.getLoginUserId(),
+						'onlyFlaggedTc' : me.lookupReference('cbFlagged').getValue() ? 1 : 0,
+						'startIndex' : 0,
+						'pageSize' : 100
+				};
 				if(me.getStore('timecardList').getCount() > 0) {
-					var isFlagged = me.lookupReference('cbFlagged').getValue() ? 1 : 0;
-					me.computeBatch(Helper.getBatchId(), isFlagged);
+//					me.lookupReference('bottomToolbar').setDisabled(true);
+					me.sendAjaxRequestForComputeBatch('timecardController/computeBatch', paramsObject);
 				} else {
 					Helper.showMessage('Error', "There are no timecards in this batch - cannot compute.", null , Ext.MessageBox.ERROR);
 				}
 			}
 		}
 	},
+	
+	sendAjaxRequestForComputeBatch : function(serviceUrl, paramsObject) {
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+					Helper.showMessage('Success', "The batch compute completed successfully.", null , Ext.MessageBox.ALERT);
+					
+					/*//timeCard will Refresh
+					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+					if (timecardView != undefined) {
+						var timecardController = timecardView.getController();
+						timecardController.getTimecardList();
+						Ext.MessageBox.hide();
+						timecardController.setButtonsDisabled();
+					}*/						
+				} catch (ex) {
+					// Hide the progress bar upon
+					// success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error',response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	onComputeAllBtnClick : function() {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
