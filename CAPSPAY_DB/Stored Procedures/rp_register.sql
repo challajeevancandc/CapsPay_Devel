@@ -1,15 +1,12 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
+SET QUOTED_IDENTIFIER ON
+GO
 
-alter PROCEDURE [CapsPay].[rp_register] @P_Office             VARCHAR(45),
-                                         @P_Client_From        VARCHAR(50),
-                                         @P_Client_To          VARCHAR(50),
-                                         @P_Project_From       VARCHAR(45),
-                                         @P_Project_To         VARCHAR(45),
-                                         @P_Prod_Job_From      VARCHAR(50),
-                                         @P_Prod_Job_To        VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_register] @P_Office             VARCHAR(45),
+                                         @P_Client_Id        VARCHAR(max),
+                                         @P_Project_Id       VARCHAR(max),
+                                         @P_Client_Prod_Job_Num_Id      VARCHAR(max),
                                          @P_Invoice_Group_From BIGINT,
                                          @P_Invoice_Group_To   BIGINT,
                                          @P_Invoice_From       BIGINT,
@@ -42,16 +39,14 @@ BEGIN
     DECLARE @V_Date_Diff INT
     DECLARE @I INT=0
     DECLARE @J INT=0
+	DECLARE @Sql NVARCHAR(Max);
 
     IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from dev IDE, not Application
       BEGIN
           SET @P_Office = NULL
-          SET @P_Client_From = NULL
-          SET @P_Client_To = NULL
-          SET @P_Project_From = NULL
-          SET @P_Project_To = NULL
-          SET @P_Prod_Job_From = NULL
-          SET @P_Prod_Job_To = NULL
+          SET @P_Client_Id = NULL
+          SET @P_Project_Id = NULL
+          SET @P_Client_Prod_Job_Num_Id = NULL
           SET @P_Invoice_Group_From = NULL
           SET @P_Invoice_Group_To = NULL
           SET @P_Invoice_From = NULL
@@ -73,8 +68,7 @@ BEGIN
       END
 
     --  temp tables and variables
-    IF isnull(@P_Prod_Job_From, '') != ''
-       AND (@P_Prod_Job_From = @P_Prod_Job_To)
+    IF isnull(@P_Client_Prod_Job_Num_Id, '') != ''
       SET @P_Aggregate_By = 'CPJN'
 
     IF isnull(@P_Aggregate_By, '') = ''
@@ -354,6 +348,39 @@ BEGIN
     CREATE INDEX Ix_#tmp_pay_sheets_pay_sheet_id
       ON #tmp_pay_sheets(pay_sheet_id)
 
+     CREATE TABLE #tmp_client_id
+       (
+          client_id INT
+       )
+
+     SET @Sql='INSERT INTO #tmp_client_id Select '
+              + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+     EXEC sp_executesql
+       @Sql
+
+     CREATE TABLE #tmp_project_id
+       (
+          project_id INT
+       )
+
+     SET @Sql='INSERT INTO #tmp_project_id Select '
+              + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+     EXEC sp_executesql
+       @Sql
+
+     CREATE TABLE #tmp_client_prod_job_num_id
+       (
+          client_prod_job_num_id BIGINT
+       )
+
+     SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
+              + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+
+     EXEC sp_executesql
+       @Sql
+
     IF (@P_Is_Gtn_Process = 1)
       BEGIN
           --Gross
@@ -434,7 +461,7 @@ BEGIN
                                    AND Tco.other_pay_date BETWEEN @P_Work_Date_From AND @P_Work_Date_To) AS a
             END
 
-          IF (@P_Prod_Job_From IS NOT NULL)
+          IF (@P_Client_Prod_Job_Num_Id IS NOT NULL)
             BEGIN
                 INSERT INTO #tmp_tcg_cpjn_pay_sheets
                 SELECT DISTINCT
@@ -447,8 +474,8 @@ BEGIN
                                                                      AND tch.is_deleted = 0
                         INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Tcd.client_prod_job_num_id, Tch.client_prod_job_num_id)
                         WHERE      tcg.is_deleted = 0
-                                   AND cpjn.prod_job_num >= @P_Prod_Job_From
-                                   AND cpjn.prod_job_num <= @P_Prod_Job_To
+                                   AND cpjn.prod_job_num >= @P_Client_Prod_Job_Num_Id
+
                         UNION ALL
                         SELECT     tch.pay_sheet_id
                         FROM       Capspay.Tc_Timecard_Gross tcg
@@ -457,8 +484,8 @@ BEGIN
                         INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Tch.client_prod_job_num_id)
                         WHERE      tcg.is_deleted = 0
                                    AND tcg.timecard_day_id IS NULL
-                                   AND cpjn.prod_job_num >= @P_Prod_Job_From
-                                   AND cpjn.prod_job_num <= @P_Prod_Job_To
+                                   AND cpjn.prod_job_num >= @P_Client_Prod_Job_Num_Id
+
                         UNION ALL
                         SELECT     tch.pay_sheet_id
                         FROM       Capspay.Tc_Expense tce
@@ -466,8 +493,8 @@ BEGIN
                                                                      AND tch.is_deleted = 0
                         INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = COALESCE(Tce.client_prod_job_num_id, Tch.client_prod_job_num_id)
                         WHERE      tce.is_deleted = 0
-                                   AND cpjn.prod_job_num >= @P_Prod_Job_From
-                                   AND cpjn.prod_job_num <= @P_Prod_Job_To
+                                   AND cpjn.prod_job_num >= @P_Client_Prod_Job_Num_Id
+
                         UNION ALL
                         SELECT     tch.pay_sheet_id
                         FROM       Capspay.Tc_Other_Pay tco
@@ -475,8 +502,7 @@ BEGIN
                                                                      AND tch.is_deleted = 0
                         INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = Tch.client_prod_job_num_id
                         WHERE      tco.is_deleted = 0
-                                   AND cpjn.prod_job_num >= @P_Prod_Job_From
-                                   AND cpjn.prod_job_num <= @P_Prod_Job_To) AS a
+                                   AND cpjn.prod_job_num >= @P_Client_Prod_Job_Num_Id) AS a
             END
 
           --pay sheets for given parameters
@@ -512,12 +538,12 @@ BEGIN
                                        AND Ps.ssn <= @P_Ssn_To))
                              AND (@P_Office IS NULL
                                    OR (Ofc.process_center_name = @P_Office))
-                             AND (@P_Client_From IS NULL
-                                   OR (Cl.am_customer_num >= @P_Client_From
-                                       AND Cl.am_customer_num <= @P_Client_To))
-                             AND (@P_Project_From IS NULL
-                                   OR (Proj.proj_name >= @P_Project_From
-                                       AND Proj.proj_name <= @P_Project_To))
+                             AND (@P_Client_Id IS NULL
+                                   OR (Cl.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id)))
+                             AND (@P_Project_Id IS NULL
+                                  OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)))
                              AND (@P_Invoice_Date_From IS NULL
                                    OR (Ig.pay_date >= @P_Invoice_Date_From
                                        AND Ig.pay_date <= @P_Invoice_Date_To))
@@ -537,8 +563,8 @@ BEGIN
                                    OR @P_Batch_From IS NOT NULL
                                    OR @P_Ssn_From IS NOT NULL
                                    OR @P_Office IS NOT NULL
-                                   OR @P_Client_From IS NOT NULL
-                                   OR @P_Project_From IS NOT NULL
+                                   OR @P_Client_Id IS NOT NULL
+                                   OR @P_Project_Id IS NOT NULL
                                    OR @P_Invoice_Date_From IS NOT NULL
                                    OR @P_Check_Date_From IS NOT NULL)
                   UNION ALL
@@ -1672,14 +1698,14 @@ BEGIN
                Ig.invoice_group_id AS Invoice_group_id,
                CASE
                  WHEN (@P_Aggregate_By = 'CPJN'
-                        OR isnull(@P_Prod_Job_From, '') != '') THEN
+                        OR isnull(@P_Client_Prod_Job_Num_Id, '') != '') THEN
                    isnull(Cliprod.prod_job_num, '')
                  ELSE
                    ''
                END AS Prod_job_num,
                CASE
                  WHEN (@P_Aggregate_By = 'CPJN'
-                        OR isnull(@P_Prod_Job_From, '') != '') THEN
+                        OR isnull(@P_Client_Prod_Job_Num_Id, '') != '') THEN
                    isnull(Cliprod.[description], '')
                  ELSE
                    ''
@@ -1973,4 +1999,4 @@ BEGIN
         DROP TABLE #tmp_ps_work_dates
   ----------------------------------------------------------------------------------------------------
   END 
-GO
+  GO
