@@ -201,15 +201,15 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setTimecardDayId(timecardDayDto.getTimecardDayId());
 				}
 				timecardDay.setTk1Value(timecardDay.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
-				timecardDay.setTk2Value(timecardDay.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
-				timecardDay.setTk3Value(timecardDay.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
-				timecardDay.setTk4Value(timecardDay.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
-				timecardDay.setTk5Value(timecardDay.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
-				timecardDay.setTk6Value(timecardDay.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
-				timecardDay.setTk7Value(timecardDay.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
-				timecardDay.setTk8Value(timecardDay.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
-				timecardDay.setTk9Value(timecardDay.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
-				timecardDay.setTk10Value(timecardDay.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk1Value());
+				timecardDay.setTk2Value(timecardDay.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk2Value());
+				timecardDay.setTk3Value(timecardDay.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk3Value());
+				timecardDay.setTk4Value(timecardDay.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk4Value());
+				timecardDay.setTk5Value(timecardDay.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk5Value());
+				timecardDay.setTk6Value(timecardDay.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk6Value());
+				timecardDay.setTk7Value(timecardDay.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk7Value());
+				timecardDay.setTk8Value(timecardDay.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk8Value());
+				timecardDay.setTk9Value(timecardDay.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk9Value());
+				timecardDay.setTk10Value(timecardDay.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk10Value());
 				
 				timecardDay.setDeleted(timecardDayDto.getDeleted() == 1 ? 1 : 0);
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
