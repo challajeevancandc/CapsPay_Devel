@@ -40,6 +40,10 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
 		},
 		type : 'int'
 	}, {
+		name: 'occupationCode',
+		type: 'string'
+	},
+	{
 		name : 'occupationId',
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : value;

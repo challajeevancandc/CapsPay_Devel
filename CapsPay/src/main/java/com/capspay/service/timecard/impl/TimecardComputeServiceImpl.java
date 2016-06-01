@@ -787,10 +787,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 						}
 						if (originalTch.getIsPayPremiumOt() == 1 && originalTch.getPayPremiumOtType() == 0) {
-							if (tch.getPayPremiumOTBasedOn().compareTo(BigDecimal.ZERO) == 0) {
+							if (tch.getPayPremiumOTBasedOn().compareTo(BigDecimal.ZERO) != 0) {
 								timecardDay.setOtPremiumBasedOn(tch.getPayPremiumOTBasedOn());
+								timecardDay.setHourlyOtRate(tch.getPayRate().divide(tch.getPayPremiumOTBasedOn(), 6, RoundingMode.HALF_UP));
 							}
-							timecardDay.setHourlyOtRate(tch.getPayRate().divide(tch.getPayPremiumOTBasedOn(), 6, RoundingMode.HALF_UP));
+							
 						} else {
 							if (originalTch.getIsScaleOT() == 1 && timecardDay.getHourlyOtRate().compareTo(BigDecimal.ZERO) > 0) {
 								if (tch.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0) {
