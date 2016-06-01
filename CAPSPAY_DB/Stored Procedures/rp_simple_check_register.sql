@@ -1,13 +1,12 @@
-SET QUOTED_IDENTIFIER ON
-GO
+
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_simple_check_register] @P_Office                VARCHAR(45),
-                                                      @P_Client_From           VARCHAR(15),
-                                                      @P_Client_To             VARCHAR(15),
-                                                      @P_Project_From          VARCHAR(45),
-                                                      @P_Project_To            VARCHAR(45),
+                                                      @P_Client_Id           VARCHAR(max),
+                                                      @P_Project_Id          VARCHAR(max),
                                                       @P_Invoice_Group_Id_From BIGINT,
                                                       @P_Invoice_Group_Id_To   BIGINT,
                                                       @P_Invoice_Num_From      BIGINT,
@@ -34,6 +33,7 @@ AS
 
       DECLARE @V_Office_Id TINYINT
       DECLARE @V_User_Name VARCHAR(500)
+	  DECLARE @Sql NVARCHAR(Max);
 
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
         SET @P_Eor_Id = '57'
@@ -115,7 +115,27 @@ AS
                                  + isnull(usr.last_name, '')
                           FROM   Capspay.Sys_Security_User usr
                           WHERE  usr.security_user_id = @P_User_Id)
+            CREATE TABLE #tmp_client_id
+              (
+                 client_id INT
+              )
 
+            SET @Sql='INSERT INTO #tmp_client_id Select '
+                     + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql
+
+            CREATE TABLE #tmp_project_id
+              (
+                 project_id INT
+              )
+
+            SET @Sql='INSERT INTO #tmp_project_id Select '
+                     + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql
       --  Grab the keys
       INSERT #tmp_scr_keys
              (invoice_group_id,
@@ -172,12 +192,12 @@ AS
                            AND inv.invoice_num <= @P_Invoice_Num_To))
                  AND (@P_Office IS NULL
                        OR (ig.office_id = @V_Office_Id))
-                 AND (@P_Client_From IS NULL
-                       OR (cl.am_customer_num >= @P_Client_From
-                           AND cl.am_customer_num <= @P_Client_To))
-                 AND (@P_Project_From IS NULL
-                       OR (proj.proj_name >= @P_Project_From
-                           AND proj.proj_name <= @P_Project_To))
+                 AND (@P_Client_Id IS NULL
+                       OR (cl.Client_Id IN  (SELECT *
+                                                       FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR ( Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)))
                  AND (@P_Bank_No_From IS NULL
                        OR (bank.bank_no = @P_Bank_No_From))
                  AND (@P_Ssn_From IS NULL
@@ -891,5 +911,6 @@ AS
       IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
         DROP TABLE #tmp_min_max_work_dates
   END
+  GO
 
-GO
+
