@@ -8,6 +8,7 @@ import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
+import com.capspay.model.reports.SubmitReportAudit;
 
 public interface SubmitReportDao {
 	List<ReportComboDto> getSubmitReportComboList();
@@ -27,6 +28,8 @@ public interface SubmitReportDao {
 	ReportAudit insertReportAuditRow(ReportAudit auditRow);
 	
 	ReportAudit updateReportAuditRow(ReportAudit auditRow);
+	
+	SubmitReportAudit saveSubmitReportAuditRow(SubmitReportAudit auditRow);
 
 	ReportAudit getAuditRowById(Integer auditReportId);
 

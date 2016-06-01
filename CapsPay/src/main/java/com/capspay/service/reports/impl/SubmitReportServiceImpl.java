@@ -25,6 +25,8 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
@@ -51,6 +53,7 @@ import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
+import com.capspay.model.reports.SubmitReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
@@ -355,7 +358,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
 		if (useOutPath && auditRow != null) {
-			auditRow = this.gtnCalculationService.saveReportAuditRow(auditRow);
+			SubmitReportAudit reportAudit = new SubmitReportAudit();
+			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+			BeanUtils.copyProperties(reportAudit, auditRow);
+			//auditRow = this.gtnCalculationService.saveReportAuditRow(auditRow);
+			reportAudit = submitReportDao.saveSubmitReportAuditRow(reportAudit);
+			auditRow.setReportAuditId(reportAudit.getReportAuditId());
 		}
 		// Update params with the newly created id
 		parameters.put("reportAuditId", auditRow.getReportAuditId() + "");

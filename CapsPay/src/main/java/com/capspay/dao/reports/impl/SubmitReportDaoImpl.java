@@ -20,6 +20,7 @@ import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
+import com.capspay.model.reports.SubmitReportAudit;
 
 @Repository
 public class SubmitReportDaoImpl implements SubmitReportDao {
@@ -200,6 +201,20 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		return auditRow;
 	}
 
+	@Override
+	public SubmitReportAudit saveSubmitReportAuditRow(SubmitReportAudit auditRow) {
+		logger.info("SubmitReportDaoImpl -> updateReportAuditRow");
+		try {
+			auditRow = entityManager.merge(auditRow);
+			entityManager.flush();
+			return auditRow;
+		} catch (Exception ex) {
+			logger.error(ex.getLocalizedMessage());
+			ex.printStackTrace();
+		}
+
+		return auditRow;
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
