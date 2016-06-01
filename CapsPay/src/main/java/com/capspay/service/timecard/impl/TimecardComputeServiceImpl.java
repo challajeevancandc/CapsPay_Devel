@@ -1775,6 +1775,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		additionalMultiplier = ZERO;
 		subtractMultiplier = ZERO;
 
+		System.out.println(i);
+		
 		if (i == 0) {
 			prevDayTimeout = crewTimeCardHtgDetails.getPreviousDayTimeOut();
 			prevDayMultiplier = crewTimeCardHtgDetails.getPreviousDayMultiplier();
@@ -1872,7 +1874,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// rvOverrideBand = rvRule.get
 
 		// Determine rate, multiplier
-		getRvBandDetails(crewTimeCardHtgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, prevDayMultiplier, prevDayRate, i);
+		getRvBandDetails(tch, crewTimeCardHtgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, prevDayMultiplier, prevDayRate, i);
 
 		// Apply Penalty duration
 
@@ -2212,7 +2214,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						}
 
 						// reset multiplier/rate when band change
-						getRvBandDetails(htgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, previousDayMultiplier, previousDayRate, i);
+						getRvBandDetails(tch, htgDetails, tcd, rvRule, otRule, ruleDurationDaily, rulePaymentDaily, previousDayMultiplier, previousDayRate, i);
 					}
 				}
 
@@ -2237,7 +2239,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		return invadedGross.setScale(2, RoundingMode.HALF_UP);
 	}
 
-	private void getRvBandDetails(CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgRvRule rvRule, HtgOtRule otRule, String ruleDurationDaily, String rulePaymentDaily, BigDecimal previousDayMultiplier, BigDecimal previousDayRate, int i) {
+	private void getRvBandDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgRvRule rvRule, HtgOtRule otRule, String ruleDurationDaily, String rulePaymentDaily, BigDecimal previousDayMultiplier, BigDecimal previousDayRate, int i) {
 
 		if ((rulePaymentDaily.endsWith("X") || rulePaymentDaily.endsWith("x")) && !rulePaymentDaily.startsWith("PREV")) {
 
@@ -2285,10 +2287,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			if (rulePaymentDaily.length() > 3 && rulePaymentDaily.substring(0, 2).equals("MC")) {
 				multiplier = new BigDecimal(rulePaymentDaily.substring(3, rulePaymentDaily.length() - 1)).divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP);
 
+				getRatesForRestViolations(tch, htgDetails, tcd, i, true);
 				// TODO: Get functionality of getting rate
-			} else if (rulePaymentDaily.length() > 4 && rulePaymentDaily.substring(0, 2).equals("NEG")) {
+			} else if (rulePaymentDaily.length() > 4 && rulePaymentDaily.substring(0, 3).equals("NEG")) {
 				multiplier = new BigDecimal(rulePaymentDaily.substring(4, rulePaymentDaily.length() - 1)).divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP);
-				// TODO: Get functionality of getting rate
+				getRatesForRestViolations(tch, htgDetails, tcd, i, false);
 			} else {
 
 				// TODO - Invalid Rest Violation Rule, contact System Support -
@@ -2396,6 +2399,25 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		return htgCalculationDao.getOverlappingDays(timecardHeaderId, projectEmployeeId, timecardHeaderAdjustFromId, batchId, startOfWeek, dayRange);
 	}
 
+	private void getRatesForRestViolations(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, int i, boolean useMc) {
+		if (useMc) {
+			//When using MC, always use Scale Rate
+			if (tcd.getHourlyScaleRate().compareTo(ZERO) != 0) {
+				rate = tcd.getHourlyScaleRate();
+			} else {
+				rate = htgDetails.getHourlyScaleRate();
+			}
+			
+		} else {
+			if (tcd.getPayRate().compareTo(ZERO) != 0) {
+				rate = tcd.getPayRate();
+			} else {
+				rate = tch.getNegotiationRate();
+			}
+			
+		}
+	}
+	
 	public void setHtgService(HtgService htgService) {
 		this.htgService = htgService;
 	}
