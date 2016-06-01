@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
                                                     @P_Last_Name      VARCHAR(45),
@@ -20,14 +23,14 @@ AS
       DECLARE @Sql NVARCHAR(4000);
 
       WITH Tcd_union_id(timecard_header_id, union_local_id)
-           AS (SELECT DISTINCT
-                      itch.timecard_header_id,
-                      ISNULL(tcg.union_local_id,itch.union_local_id) AS union_local_id
-               FROM   Capspay.Tc_Timecard_Header itch
-               LEFT JOIN   Capspay.Tc_Timecard_Gross tcg ON itch.timecard_header_id = tcg.timecard_header_id
-                                                       AND tcg.is_deleted = 0
-               WHERE  itch.is_deleted = 0
-			AND itch.batch_id = @P_Batch_Id),
+           AS (SELECT    DISTINCT
+                         itch.timecard_header_id,
+                         isnull(tcg.union_local_id, itch.union_local_id) AS union_local_id
+               FROM      Capspay.Tc_Timecard_Header itch
+               LEFT JOIN Capspay.Tc_Timecard_Gross tcg ON itch.timecard_header_id = tcg.timecard_header_id
+                                                          AND tcg.is_deleted = 0
+               WHERE     itch.is_deleted = 0
+                         AND itch.batch_id = @P_Batch_Id),
            Tc_unions(timecard_header_id, unions)
            AS (SELECT DISTINCT
                       tcdu.timecard_header_id,
@@ -40,34 +43,38 @@ AS
                FROM   Tcd_union_id tcdu),
            Tc_occ_code(timecard_header_id, occ_code)
            AS (SELECT DISTINCT
-                      tch.timecard_header_id,
+                      Tch.timecard_header_id,
                       STUFF((SELECT     DISTINCT
                                         concat(',', iif(sched_occ.is_active = 1, sched_occ.occ_code, NULL))
-                             FROM       Capspay.Em_Occupation occ
-                             INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
-                                                                                    AND sched_occ.is_deleted = 0
-                             WHERE      occ.occupation_id = isnull(tcd.occupation_id, tch.occupation_id)
-                                        AND occ.is_deleted = 0
-                             FOR Xml Path('')), 1, 1, '') AS occ_codes
-               FROM   Capspay.Tc_Timecard_Header tch
-               LEFT JOIN   Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                     AND tcd.is_deleted = 0
-               WHERE  tch.is_deleted = 0
-                      AND tch.batch_id = @P_Batch_Id),
+                             FROM       Capspay.Tc_Timecard_Header Itch
+                             LEFT JOIN  Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
+                                                                       AND Tcd.is_deleted = 0
+                             LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = isnull(Tcd.occupation_id, Tch.occupation_id)
+                                                                     AND Occ.is_deleted = 0
+                             INNER JOIN Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
+                                                                                    AND Sched_occ.is_deleted = 0
+                             WHERE      Tch.timecard_header_id = Itch.timecard_header_id
+                                        AND Itch.is_deleted = 0
+                             FOR Xml Path('')), 1, 1, '') AS Occ_codes
+               FROM   Capspay.Tc_Timecard_Header Tch
+               WHERE  Tch.is_deleted = 0
+                      AND Tch.batch_id = @P_Batch_Id),
            Tc_occ_desc(timecard_header_id, occ_desc)
            AS (SELECT DISTINCT
                       tch.timecard_header_id,
                       STUFF((SELECT     DISTINCT
                                         concat(',', iif(sched_occ.is_active = 1, sched_occ.[description], NULL))
-                             FROM       Capspay.Em_Occupation occ
-                             INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
-                                                                                    AND sched_occ.is_deleted = 0
-                             WHERE      occ.occupation_id = isnull(tcd.occupation_id, tch.occupation_id)
-                                        AND occ.is_deleted = 0
+                             FROM       Capspay.Tc_Timecard_Header Itch
+                             LEFT JOIN  Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
+                                                                       AND Tcd.is_deleted = 0
+                             LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = isnull(Tcd.occupation_id, Tch.occupation_id)
+                                                                     AND Occ.is_deleted = 0
+                             INNER JOIN Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
+                                                                                    AND Sched_occ.is_deleted = 0
+                             WHERE      Tch.timecard_header_id = Itch.timecard_header_id
+                                        AND itch.is_deleted = 0
                              FOR Xml Path('')), 1, 1, '') AS occ_desc
                FROM   Capspay.Tc_Timecard_Header tch
-               LEFT JOIN   Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                     AND tcd.is_deleted = 0
                WHERE  tch.is_deleted = 0
                       AND tch.batch_id = @P_Batch_Id),
            Tc_notes(timecard_header_id, nt_count)
@@ -82,7 +89,6 @@ AS
                       AND txt.comment <> ''
                GROUP  BY
                 txt.parent_key)
-
       --------------------------------------------------------------------------------------
       SELECT          DISTINCT
                       emp_keys.cl_last_name AS lastName,
@@ -137,8 +143,8 @@ AS
                       NULL AS offsetRecordCount,
                       pb.batch_type AS batchType,
                       ig.is_checks_printed AS isChecksPrinted,
-                                            CASE
-                        WHEN @p_Is_Client_User = 1
+                      CASE
+                        WHEN @P_Is_Client_User = 1
                              AND pb.is_rxd_from_client = 1
                              AND pb.batch_status = 'Open' THEN
                           'Submitted'
@@ -154,8 +160,8 @@ AS
                           'Invoiced'
                         ELSE
                           ig.status
-                      END  AS batchStatus,
-				  ig.invoice_group_id AS invoiceGroupId,
+                      END AS batchStatus,
+                      ig.invoice_group_id AS invoiceGroupId,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
@@ -175,7 +181,7 @@ AS
                                                                AND prev_tc_type.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Type tc_type ON tc_type.timecard_type_id = tch.timecard_type_id
                                                           AND tc_type.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = Inv.Invoice_group_id
+      LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = Inv.invoice_group_id
                                                      AND ig.is_deleted = 0
       LEFT OUTER JOIN Tc_notes tc_n ON tc_n.timecard_header_id = tch.timecard_header_id
       LEFT OUTER JOIN Tc_unions tc_u ON tc_u.timecard_header_id = tch.timecard_header_id
@@ -246,7 +252,7 @@ AS
              '' AS batchType,
              0 AS isChecksPrinted,
              '' AS batchStatus,
-		    '' AS invoiceGroupId,
+             '' AS invoiceGroupId,
              '02-Totals' AS detail_type
       FROM   #tc_list
 
@@ -254,5 +260,6 @@ AS
       FROM   #tmp_results
       ORDER  BY
         id
-  END 
-GO
+  END
+
+Go 
