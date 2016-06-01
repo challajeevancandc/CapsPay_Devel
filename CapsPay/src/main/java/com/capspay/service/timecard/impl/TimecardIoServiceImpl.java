@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -420,6 +421,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 				// Save/Update/Delete
 
+				expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
+				
 				BeanUtils.copyProperties(expense, expenseDto);
 				if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
 					expense.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
@@ -430,6 +433,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				} else {
 					expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
 				}
+				
+				
 
 				expense.setUpdateDatetime(new Date());
 				expense.setUpdateUser(crewTimecardDto.getUpdateUser());
@@ -517,6 +522,39 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 
 		crewTimecardDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
+		
+		// Check for day level occupation if exists
+		List<CrewTimecardDayDto> timecardDayList = crewTimecardDto.getTimecardDayList();
+		
+		for (CrewTimecardDayDto tcd : timecardDayList) {
+			if (StringUtils.isNotBlank(tcd.getWorkStatus()) && StringUtils.isNotBlank(tcd.getOccupationCode()) && !tcd.getOccupationCode().equalsIgnoreCase(crewTimecardDto.getOccupationCode())) {
+				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId());
+				
+				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+					tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
+				} else {
+					// Create EmOccupation
+					projectEmployeeOccupation = new ProjectEmployeeOccupation();
+					BeanUtils.copyProperties(projectEmployeeOccupation, tcd);
+					projectEmployeeOccupation.setOccupationId(null);
+					projectEmployeeOccupation.setUpdateCount(0);
+					
+					projectEmployeeOccupation.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
+					projectEmployeeOccupation.setUpdateDatetime(new Date());
+					projectEmployeeOccupation.setRateUnits(crewTimecardDto.getRateUnit());
+					projectEmployeeOccupation.setPayRate(crewTimecardDto.getPayRate());
+					projectEmployeeOccupation.setHourlyPayRate(tcd.getHourlyPayRate());
+					projectEmployeeOccupation.setEffectiveDate(crewTimecardDto.getStartOfWeek());
+					projectEmployeeOccupation.setDeleted(0);
+					projectEmployeeOccupation.setContractUnionScheduleOccupationId(tcd.getContractUnionScheduleOccupationId());
+					projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+					tcd.setOccupationId(projectEmployeeOccupation.getOccupationId());
+					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+					//tcd.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+				}
+			}
+		}
 	}
 
 	@Override
@@ -596,6 +634,39 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				crewTimecardDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
 				crewTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 				crewTimecardDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+			}
+		}
+		
+		// Check for day level occupation if exists
+		List<CrewTimecardDayDto> timecardDayList = crewTimecardDto.getTimecardDayList();
+		
+		for (CrewTimecardDayDto tcd : timecardDayList) {
+			if (StringUtils.isNotBlank(tcd.getWorkStatus()) && StringUtils.isNotBlank(tcd.getOccupationCode()) && !tcd.getOccupationCode().equalsIgnoreCase(crewTimecardDto.getOccupationCode())) {
+				ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId());
+				
+				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+					tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
+				} else {
+					// Create EmOccupation
+					projectEmployeeOccupation = new ProjectEmployeeOccupation();
+					BeanUtils.copyProperties(projectEmployeeOccupation, tcd);
+					projectEmployeeOccupation.setOccupationId(null);
+					projectEmployeeOccupation.setUpdateCount(0);
+					
+					projectEmployeeOccupation.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
+					projectEmployeeOccupation.setUpdateDatetime(new Date());
+					projectEmployeeOccupation.setRateUnits(crewTimecardDto.getRateUnit());
+					projectEmployeeOccupation.setPayRate(crewTimecardDto.getPayRate());
+					projectEmployeeOccupation.setHourlyPayRate(tcd.getHourlyPayRate());
+					projectEmployeeOccupation.setEffectiveDate(crewTimecardDto.getStartOfWeek());
+					projectEmployeeOccupation.setDeleted(0);
+					projectEmployeeOccupation.setContractUnionScheduleOccupationId(tcd.getContractUnionScheduleOccupationId());
+					projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+					tcd.setOccupationId(projectEmployeeOccupation.getOccupationId());
+					tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+					//tcd.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+				}
 			}
 		}
 	}
