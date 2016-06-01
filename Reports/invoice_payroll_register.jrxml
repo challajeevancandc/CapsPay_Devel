@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Invoice Payroll Register" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Invoice Payroll Register" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="3becd715-05f5-459b-afbc-52f18486f8ac">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.5026296018031562"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="129"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -16,26 +16,15 @@
 		<parameterDescription><![CDATA[ax_office.Process_Center_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pClient_from" class="java.lang.String">
 		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_to" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pProject_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pProject_from" class="java.lang.String">
 		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[Job Number]]></parameterDescription>
-	</parameter>
-	<parameter name="pCPJob_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Job Number]]></parameterDescription>
 	</parameter>
 	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
@@ -131,11 +120,8 @@
 		<![CDATA[EXEC capspay.rp_register
 $P{pOffice},
 $P{pClient_from},
-$P{pClient_to},
 $P{pProject_from},
-$P{pProject_to},
 $P{pCPJob_from},
-$P{pCPJob_to},
 $P{pInvoiceGroup_from},
 $P{pInvoiceGroup_to},
 $P{pInvoice_from},
@@ -272,17 +258,17 @@ $P{pIsGtnProcess}]]>
 +
     (
         $P{pClient_from} == null ? "" :
-        ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_to}.equals($P{pClient_from}) ? "" : " to <b>" + $P{pClient_to} + "</b>;   "))
+        ("Client: <b>" + $P{pClient_from} + "</b>   ")
      )
 +
     (
         $P{pProject_from} == null ? "" :
-        ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "" : " to <b>" + $P{pProject_to} + "</b>;   "))
+        ("Project: <b>" + $P{pProject_from} + "</b>   ")
     )
 +
     (
         $P{pCPJob_from} == null ? "" :
-        ("Job: <b>" + $P{pCPJob_from} + "</b>   " + ($P{pCPJob_to}.equals($P{pCPJob_from}) ? "" : " to <b>" + $P{pCPJob_to} + "</b>;   "))
+        ("Job: <b>" + $P{pCPJob_from} + "</b>   " )
      )
 +
     (
@@ -337,7 +323,7 @@ $P{pIsGtnProcess}]]>
         ("Aggregated By: <b>" + $P{pAggregateBy} + "</b>;   "))
 
 )]]></variableExpression>
-		<initialValueExpression><![CDATA[(     (   $P{pOffice} == null ? "" :             ("Office: <b>" + $P{pOffice} + "</b>;   ")) +     (         $P{pClient_from} == null ? "" :         ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_to}.equals($P{pClient_from}) ? "" : " to <b>" + $P{pClient_to} + "</b>;   "))      ) +     (         $P{pProject_from} == null ? "" :         ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "" : " to <b>" + $P{pProject_to} + "</b>;   "))     ) +     (         $P{pCPJob_from} == null ? "" :         ("Job: <b>" + $P{pCPJob_from} + "</b>   " + ($P{pCPJob_to}.equals($P{pCPJob_from}) ? "" : " to <b>" + $P{pCPJob_to} + "</b>;   "))      ) +     (         $P{pInvoiceGroup_from} == null ? "" :         ("Invoice Group: <b>" + $P{pInvoiceGroup_from} + "</b>   " + ($P{pInvoiceGroup_to}.equals($P{pInvoiceGroup_from}) ? "" : " to <b>" + $P{pInvoiceGroup_to} + "</b>;   "))     ) +     (         $P{pInvoice_from} == null ? "" :         ("Invoice: <b>" + $P{pInvoice_from} + "</b>   " + ($P{pInvoice_to}.equals($P{pInvoice_from}) ? "" : " to <b>" + $P{pInvoice_to} + "</b>;   "))     ) +     (         $P{pBatch_from} == null ? "" :         ("Batch: <b>" + $P{pBatch_from} + "</b>   " + ($P{pBatch_to}.equals($P{pBatch_from}) ? "" : " to <b>" + $P{pBatch_to} + "</b>;   "))     ) +     (         $P{pSSN_from} == null ? "" :         ("SSN: <b>" + $P{pSSN_from} + "</b>   " + ($P{pSSN_to}.equals($P{pSSN_from}) ? "" : " to <b>" + $P{pSSN_to} + "</b>;   "))     ) +     ($P{pInvoiceDate_from} == null ? "" :         (             ("Invoice Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_to}) + "</b>;   ")          ))     +     ($P{pDueDate_from} == null ? "" :         (             ("Due Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pDueDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pDueDate_to}) + "</b>;")          ))     +     ($P{pWorkDate_from} == null ? "" :         (             ("Work Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pWorkDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pWorkDate_to}) + "</b>;")          ))     +     ($P{pCheckDate_from} == null ? "" :         (             ("Check Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_to}) + "</b>;")          ))      +     ($P{pAggregateBy} == null ? "" :         ("Aggregated By: <b>" + $P{pAggregateBy} + "</b>;   "))  )]]></initialValueExpression>
+		<initialValueExpression><![CDATA[(     (   $P{pOffice} == null ? "" :             ("Office: <b>" + $P{pOffice} + "</b>;   ")) +     (         $P{pClient_from} == null ? "" :         ("Client: <b>" + $P{pClient_from} + "</b>   " )      ) +     (         $P{pProject_from} == null ? "" :         ("Project: <b>" + $P{pProject_from} + "</b>   ")     ) +     (         $P{pCPJob_from} == null ? "" :         ("Job: <b>" + $P{pCPJob_from} + "</b>   ")      ) +     (         $P{pInvoiceGroup_from} == null ? "" :         ("Invoice Group: <b>" + $P{pInvoiceGroup_from} + "</b>   " + ($P{pInvoiceGroup_to}.equals($P{pInvoiceGroup_from}) ? "" : " to <b>" + $P{pInvoiceGroup_to} + "</b>;   "))     ) +     (         $P{pInvoice_from} == null ? "" :         ("Invoice: <b>" + $P{pInvoice_from} + "</b>   " + ($P{pInvoice_to}.equals($P{pInvoice_from}) ? "" : " to <b>" + $P{pInvoice_to} + "</b>;   "))     ) +     (         $P{pBatch_from} == null ? "" :         ("Batch: <b>" + $P{pBatch_from} + "</b>   " + ($P{pBatch_to}.equals($P{pBatch_from}) ? "" : " to <b>" + $P{pBatch_to} + "</b>;   "))     ) +     (         $P{pSSN_from} == null ? "" :         ("SSN: <b>" + $P{pSSN_from} + "</b>   " + ($P{pSSN_to}.equals($P{pSSN_from}) ? "" : " to <b>" + $P{pSSN_to} + "</b>;   "))     ) +     ($P{pInvoiceDate_from} == null ? "" :         (             ("Invoice Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_to}) + "</b>;   ")          ))     +     ($P{pDueDate_from} == null ? "" :         (             ("Due Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pDueDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pDueDate_to}) + "</b>;")          ))     +     ($P{pWorkDate_from} == null ? "" :         (             ("Work Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pWorkDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pWorkDate_to}) + "</b>;")          ))     +     ($P{pCheckDate_from} == null ? "" :         (             ("Check Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pCheckDate_to}) + "</b>;")          ))      +     ($P{pAggregateBy} == null ? "" :         ("Aggregated By: <b>" + $P{pAggregateBy} + "</b>;   "))  )]]></initialValueExpression>
 	</variable>
 	<variable name="report_footer_user_date" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[(
@@ -414,7 +400,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<band height="14">
 				<printWhenExpression><![CDATA[$P{pAggregateBy} == null || $P{pAggregateBy}.equals("Invoice")]]></printWhenExpression>
 				<staticText>
-					<reportElement key="staticText-37" mode="Opaque" x="445" y="1" width="45" height="13" backcolor="#FFFF99"/>
+					<reportElement uuid="201b00ac-21f2-4a70-96b4-fa1b7ea9445e" key="staticText-37" mode="Opaque" x="445" y="1" width="45" height="13" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -429,14 +415,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Type]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true">
-					<reportElement x="492" y="1" width="76" height="12"/>
+					<reportElement uuid="6d1123ff-832e-4484-9ba1-a99488d68d2d" x="492" y="1" width="76" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{client_type}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement key="staticText-37" mode="Opaque" x="3" y="1" width="45" height="13" backcolor="#FFFF99"/>
+					<reportElement uuid="a35d8c9a-c8bf-4e6b-8aa0-7b997022d197" key="staticText-37" mode="Opaque" x="3" y="1" width="45" height="13" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -451,14 +437,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Batch]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true">
-					<reportElement x="50" y="1" width="152" height="12"/>
+					<reportElement uuid="8d8901a1-c4cc-411c-ae93-193ee21ef34c" x="50" y="1" width="152" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{batches}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement key="staticText-37" mode="Opaque" x="211" y="1" width="45" height="13" backcolor="#FFFF99">
+					<reportElement uuid="9f593914-bb38-474f-92b9-26ef9a71dca7" key="staticText-37" mode="Opaque" x="211" y="1" width="45" height="13" backcolor="#FFFF99">
 						<printWhenExpression><![CDATA[$P{pAggregateBy} == "Employee" ? false : true]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -475,7 +461,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Invoice]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true">
-					<reportElement x="258" y="1" width="187" height="12">
+					<reportElement uuid="e539018c-c771-435d-99f4-567c4e8edbc9" x="258" y="1" width="187" height="12">
 						<printWhenExpression><![CDATA[$P{pAggregateBy} == "Employee" ? false : true]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -490,7 +476,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<band height="13">
 				<printWhenExpression><![CDATA[$P{pAggregateBy} == null || $P{pAggregateBy}.equals("Invoice")]]></printWhenExpression>
 				<textField>
-					<reportElement x="492" y="0" width="55" height="12">
+					<reportElement uuid="72441cea-4828-46bc-96bb-de0d770d70f2" x="492" y="0" width="55" height="12">
 						<printWhenExpression><![CDATA[$P{pAggregateBy} == "Employee" ? false : true]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -499,7 +485,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{idInvoice_group}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement key="staticText-37" mode="Opaque" x="445" y="0" width="45" height="13" backcolor="#FFFF99">
+					<reportElement uuid="c088aaf1-4004-4da6-beb2-18886ed82e44" key="staticText-37" mode="Opaque" x="445" y="0" width="45" height="13" backcolor="#FFFF99">
 						<printWhenExpression><![CDATA[$P{pAggregateBy} == "Employee" ? false : true]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -516,7 +502,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Inv. Group]]></text>
 				</staticText>
 				<staticText>
-					<reportElement key="staticText-37" mode="Opaque" x="3" y="0" width="45" height="13" backcolor="#FFFF99"/>
+					<reportElement uuid="2c65c00e-f8dc-4e03-8cf2-ddc1fbfc146a" key="staticText-37" mode="Opaque" x="3" y="0" width="45" height="13" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -531,14 +517,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Work Dates]]></text>
 				</staticText>
 				<textField evaluationTime="Group" evaluationGroup="G1-aggregate_by">
-					<reportElement x="50" y="0" width="151" height="12"/>
+					<reportElement uuid="56745ac2-aba6-49dd-8d47-854bfff4089e" x="50" y="0" width="151" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{work_dates_header}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement key="staticText-37" mode="Opaque" x="211" y="0" width="45" height="13" backcolor="#FFFF99">
+					<reportElement uuid="e7336249-34dd-4589-870b-cc81fc457439" key="staticText-37" mode="Opaque" x="211" y="0" width="45" height="13" backcolor="#FFFF99">
 						<printWhenExpression><![CDATA[$P{pAggregateBy} == "Employee" ? false : true]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -555,7 +541,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Invoice Date]]></text>
 				</staticText>
 				<textField pattern="MM/dd/yyyy">
-					<reportElement x="258" y="0" width="55" height="12">
+					<reportElement uuid="fd73b6fc-05fd-4d24-9baf-516ce36deddb" x="258" y="0" width="55" height="12">
 						<printWhenExpression><![CDATA[$P{pAggregateBy} == "Employee" ? false : true]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -567,7 +553,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<band height="14">
 				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo(new String("CPJN")) == 0]]></printWhenExpression>
 				<staticText>
-					<reportElement key="staticText-37" mode="Opaque" x="3" y="0" width="95" height="13" backcolor="#FFFF99"/>
+					<reportElement uuid="d61ceea2-92b0-4427-bdcc-e04b84d82f30" key="staticText-37" mode="Opaque" x="3" y="0" width="95" height="13" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -582,7 +568,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Client Production/Job Num: ]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement x="101" y="1" width="309" height="12"/>
+					<reportElement uuid="116cefaa-7dc9-4703-b0a5-438afbd1a8cd" x="101" y="1" width="309" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
@@ -591,7 +577,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="5">
 				<line>
-					<reportElement key="line-21" x="3" y="2" width="565" height="1" forecolor="#999999"/>
+					<reportElement uuid="ceb131ae-d365-4605-9d57-efb4a5a55e96" key="line-21" x="3" y="2" width="565" height="1" forecolor="#999999"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineStyle="Solid"/>
 					</graphicElement>
@@ -601,7 +587,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<groupFooter>
 			<band height="31">
 				<subreport>
-					<reportElement x="0" y="16" width="565" height="13"/>
+					<reportElement uuid="1f394ffd-a089-4136-a485-d58e69b5275f" x="0" y="16" width="565" height="13"/>
 					<subreportParameter name="pProject_from">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pProject_from} : $P{pAggregateBy}.equals("Project") ? $F{Proj_Name} : $P{pProject_from}]]></subreportParameterExpression>
 					</subreportParameter>
@@ -619,17 +605,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pInvoiceGroup_from}.toString() :
     ($P{pAggregateBy}.equals("Invoice") ? $F{idInvoice_group}.toString() : $P{pInvoiceGroup_from}.toString())]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pClient_to">
-						<subreportParameterExpression><![CDATA[$P{pClient_to}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pWorkDate_to">
 						<subreportParameterExpression><![CDATA[$P{pWorkDate_to}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pCheckDate_to">
 						<subreportParameterExpression><![CDATA[$P{pCheckDate_to}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pCPJob_to">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pCPJob_to} : ($P{pAggregateBy}.equals("CPJN") ? $F{prod_job_num} : $P{pCPJob_to})]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pOrderBy">
 						<subreportParameterExpression><![CDATA[$P{pOrderBy}]]></subreportParameterExpression>
@@ -642,9 +622,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pInvoice_to">
 						<subreportParameterExpression><![CDATA[$P{pInvoice_to}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pProject_to">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pProject_to} : $P{pAggregateBy}.equals("Project") ? $F{Proj_Name}: $P{pProject_to}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="peor">
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
@@ -683,7 +660,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "invoice_wage_payroll_register-sub_report2.jasper"]]></subreportExpression>
 				</subreport>
 				<staticText>
-					<reportElement mode="Opaque" x="3" y="2" width="566" height="12" forecolor="#FFFFFF" backcolor="#999999"/>
+					<reportElement uuid="fa5940d3-6ad6-47ca-935d-6eadbf76a12d" mode="Opaque" x="3" y="2" width="566" height="12" forecolor="#FFFFFF" backcolor="#999999"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -693,28 +670,28 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="31">
 				<staticText>
-					<reportElement x="9" y="0" width="147" height="10"/>
+					<reportElement uuid="fe63e6aa-6de3-4b78-a111-5e82726cf235" x="9" y="0" width="147" height="10"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total number of checks:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="9" y="9" width="147" height="10"/>
+					<reportElement uuid="7d9eb71d-a34d-42fc-be67-8b49a51ff77d" x="9" y="9" width="147" height="10"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total number of non-Corporate Employees:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="9" y="18" width="147" height="10"/>
+					<reportElement uuid="52c25fb5-8022-49a5-83f1-9f23c56068e8" x="9" y="18" width="147" height="10"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total number of Corporations:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement x="157" y="0" width="41" height="10">
+					<reportElement uuid="8dc96e00-aeb3-4a2c-9132-2a664fcc09a3" x="157" y="0" width="41" height="10">
 						<printWhenExpression><![CDATA[$V{subTotal1}.equals(0) ? false : true]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
@@ -723,21 +700,21 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$V{subTotal1}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0;-#,##0" isBlankWhenNull="false">
-					<reportElement x="157" y="9" width="41" height="10"/>
+					<reportElement uuid="c87a348b-8b4d-4488-b5cc-2412adeed00d" x="157" y="9" width="41" height="10"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{subTotal2}]]></textFieldExpression>
 				</textField>
 				<textField pattern="###0;-###0">
-					<reportElement x="157" y="18" width="41" height="10"/>
+					<reportElement uuid="62dd485c-a129-4f09-80bf-6c02fda447bc" x="157" y="18" width="41" height="10"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{subTotal3}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="157" y="0" width="41" height="10">
+					<reportElement uuid="d40de9ba-e3dd-42fd-82f6-0f4af08004d5" x="157" y="0" width="41" height="10">
 						<printWhenExpression><![CDATA[$V{subTotal1}.equals(0) ? true : false]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
@@ -748,7 +725,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="32">
 				<staticText>
-					<reportElement mode="Opaque" x="3" y="2" width="566" height="12" forecolor="#FFFFFF" backcolor="#999999"/>
+					<reportElement uuid="9da116f7-49c7-483e-9e42-570be75631cb" mode="Opaque" x="3" y="2" width="566" height="12" forecolor="#FFFFFF" backcolor="#999999"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 						<paragraph leftIndent="2"/>
@@ -756,12 +733,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[State Totals]]></text>
 				</staticText>
 				<subreport>
-					<reportElement x="5" y="16" width="564" height="14"/>
+					<reportElement uuid="8b8111db-a02e-4c0e-9e49-ddd170f5096c" x="5" y="16" width="564" height="14"/>
 					<subreportParameter name="pProject_from">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pProject_from} : $P{pAggregateBy}.equals("Project") ? $F{aggregate_by} : $P{pProject_from}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pProject_to">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pProject_to} : $P{pAggregateBy}.equals("Project") ? $F{aggregate_by} : $P{pProject_to}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="peor">
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
@@ -795,9 +769,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pInvoiceGroup_from}.toString() :
     ($P{pAggregateBy}.equals("Invoice") ? $F{idInvoice_group}.toString() : $P{pInvoiceGroup_from}.toString())]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pClient_to">
-						<subreportParameterExpression><![CDATA[$P{pClient_to}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pWorkDate_to">
 						<subreportParameterExpression><![CDATA[$P{pWorkDate_to}]]></subreportParameterExpression>
 					</subreportParameter>
@@ -806,9 +777,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pBatch_to">
 						<subreportParameterExpression><![CDATA[$P{pBatch_to}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pCPJob_to">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pCPJob_to} : ($P{pAggregateBy}.equals("CPJN") ? $F{prod_job_num} : $P{pCPJob_to})]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pOrderBy">
 						<subreportParameterExpression><![CDATA[$P{pOrderBy}]]></subreportParameterExpression>
@@ -842,7 +810,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<elementGroup/>
 				<elementGroup/>
 				<textField>
-					<reportElement mode="Opaque" x="3" y="0" width="202" height="12" forecolor="#FFFFFF" backcolor="#666666"/>
+					<reportElement uuid="b15b3775-1982-4404-83fc-c0396507dc97" mode="Opaque" x="3" y="0" width="202" height="12" forecolor="#FFFFFF" backcolor="#666666"/>
 					<box>
 						<pen lineWidth="0.0" lineColor="#666666"/>
 						<topPen lineWidth="0.0" lineColor="#666666"/>
@@ -857,7 +825,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{payee}]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement x="323" y="0" width="246" height="12"/>
+					<reportElement uuid="0ce33bc2-bcbb-4970-a1a0-bbfaa15cf77f" x="323" y="0" width="246" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -872,7 +840,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
     $F{agent_name}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement x="206" y="0" width="51" height="12"/>
+					<reportElement uuid="31a739c5-0d7c-47d2-bd33-f0d7e2a1bc68" x="206" y="0" width="51" height="12"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -883,7 +851,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<band height="12">
 				<printWhenExpression><![CDATA[($F{agent_name} == null || $F{agent_name}.equals("")) && $F{is_corp}.compareTo(new Integer(0)) == 0 ? false : true]]></printWhenExpression>
 				<textField isBlankWhenNull="true">
-					<reportElement x="3" y="0" width="201" height="12">
+					<reportElement uuid="73689bf6-2f22-4d3f-b2ab-a85f1eded0b4" x="3" y="0" width="201" height="12">
 						<printWhenExpression><![CDATA[$F{is_corp}.compareTo(new Integer(1)) == 0 ? true : false]]></printWhenExpression>
 					</reportElement>
 					<box>
@@ -898,14 +866,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{corp_name}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement x="323" y="0" width="246" height="12"/>
+					<reportElement uuid="39699e43-4552-47e1-983d-6dab7646e656" x="323" y="0" width="246" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{agent_name} == null || $F{agent_name}.equals("") ? "" : $F{agent_address}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement x="206" y="0" width="51" height="12">
+					<reportElement uuid="65c60460-001b-4b7b-a0ff-d5f64488540b" x="206" y="0" width="51" height="12">
 						<printWhenExpression><![CDATA[$F{is_corp}.compareTo(new Integer(1)) == 0 ? true : false]]></printWhenExpression>
 					</reportElement>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
@@ -916,14 +884,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="12">
 				<staticText>
-					<reportElement x="445" y="0" width="56" height="12"/>
+					<reportElement uuid="865fc0ab-8d98-4b34-89a0-fb237bd2f0cb" x="445" y="0" width="56" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Check Number:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement mode="Opaque" x="505" y="0" width="54" height="12" forecolor="#FFFFFF" backcolor="#666666">
+					<reportElement uuid="0dc50f7b-8e4d-4aa5-9c42-90c829bebc06" mode="Opaque" x="505" y="0" width="54" height="12" forecolor="#FFFFFF" backcolor="#666666">
 						<printWhenExpression><![CDATA[$F{check_number} == null || $F{check_number}.equals("0") ? false : true]]></printWhenExpression>
 					</reportElement>
 					<box rightPadding="2"/>
@@ -933,14 +901,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="347" y="0" width="47" height="12"/>
+					<reportElement uuid="dfea6d99-be04-4c66-a285-add9ddbe65e8" x="347" y="0" width="47" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Check Date:]]></text>
 				</staticText>
 				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
-					<reportElement x="398" y="0" width="63" height="12">
+					<reportElement uuid="b41782d4-80f7-4e1c-a325-bc924394f9fc" x="398" y="0" width="63" height="12">
 						<printWhenExpression><![CDATA[$F{check_number} == null || $F{check_number}.equals("0") ? false : true]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -950,14 +918,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true">
-					<reportElement x="54" y="0" width="282" height="12"/>
+					<reportElement uuid="9ff87346-84f7-4478-b6be-9a7e63cf56a6" x="54" y="0" width="282" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{work_days}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="3" y="0" width="47" height="12"/>
+					<reportElement uuid="6715674c-6aa0-4a3c-9003-e8fbd6ec9254" x="3" y="0" width="47" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
@@ -966,70 +934,70 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="33">
 				<textField isBlankWhenNull="true">
-					<reportElement x="398" y="0" width="40" height="12"/>
+					<reportElement uuid="89af24eb-1057-42da-a23b-35ecbc56581c" x="398" y="0" width="40" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{num_allowances}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="347" y="0" width="47" height="12"/>
+					<reportElement uuid="1cc0d7d2-a767-4606-8bb7-910a3c85705b" x="347" y="0" width="47" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Exemptions:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="208" y="0" width="50" height="12"/>
+					<reportElement uuid="317770c3-5a33-4083-b109-73dbda114459" x="208" y="0" width="50" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Marital Status:]]></text>
 				</staticText>
 				<textField>
-					<reportElement x="3" y="11" width="333" height="12"/>
+					<reportElement uuid="41cc187d-51c7-4631-8288-98face37d634" x="3" y="11" width="333" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{unionLocal}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement x="398" y="11" width="40" height="12"/>
+					<reportElement uuid="d58ff7fd-b246-448b-a2bc-1274d77c4c67" x="398" y="11" width="40" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="3" y="0" width="202" height="12"/>
+					<reportElement uuid="afeca488-f898-4311-8ef7-ac6333953c2b" x="3" y="0" width="202" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{occ_description}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="347" y="11" width="47" height="12"/>
+					<reportElement uuid="f670c869-596c-46eb-8c0a-d9f6bf00943b" x="347" y="11" width="47" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Pay Freq:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="445" y="11" width="56" height="12"/>
+					<reportElement uuid="2ee6a64e-7688-4e88-b965-eebcecc7327b" x="445" y="11" width="56" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[DD Amount:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement x="258" y="0" width="88" height="12"/>
+					<reportElement uuid="b1caa97b-6f17-45fb-b894-4f87267f9f37" x="258" y="0" width="88" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{filing_status}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="505" y="11" width="54" height="12"/>
+					<reportElement uuid="2430ab27-e977-430d-9b08-5e56a749ed21" x="505" y="11" width="54" height="12"/>
 					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
@@ -1037,7 +1005,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{dd_amount}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="505" y="0" width="54" height="12"/>
+					<reportElement uuid="baeffd44-f75b-4ffc-8b86-0067573b2ee9" x="505" y="0" width="54" height="12"/>
 					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
@@ -1045,14 +1013,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{check_amount}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="445" y="0" width="56" height="12"/>
+					<reportElement uuid="ef702d7d-61e9-4584-a06a-41055333e7c5" x="445" y="0" width="56" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Check Amount:]]></text>
 				</staticText>
 				<textField>
-					<reportElement x="3" y="22" width="556" height="11"/>
+					<reportElement uuid="a4b3ee3f-52d6-4f25-a08c-9c616cc2edcf" x="3" y="22" width="556" height="11"/>
 					<textElement verticalAlignment="Middle" markup="html">
 						<font fontName="Arial" size="7" isBold="false"/>
 					</textElement>
@@ -1062,7 +1030,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<band height="11">
 				<printWhenExpression><![CDATA[$F{other_stateTaxFiling} == null || $F{other_stateTaxFiling}.equals("") ? new Boolean(false) : new Boolean(true)]]></printWhenExpression>
 				<textField isStretchWithOverflow="true">
-					<reportElement x="3" y="0" width="556" height="11"/>
+					<reportElement uuid="4b737784-30b9-4af4-87dc-7c9ab14cdbbb" x="3" y="0" width="556" height="11"/>
 					<textElement verticalAlignment="Middle" markup="html">
 						<font fontName="Arial" size="7" isBold="false"/>
 					</textElement>
@@ -1071,7 +1039,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="10">
 				<staticText>
-					<reportElement key="staticText-9" mode="Opaque" x="165" y="0" width="37" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+					<reportElement uuid="dd0628f2-8e5b-448a-a615-82138d8d8059" key="staticText-9" mode="Opaque" x="165" y="0" width="37" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 					<box>
 						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1085,7 +1053,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Hrs/Units]]></text>
 				</staticText>
 				<staticText>
-					<reportElement key="staticText-10" mode="Opaque" x="323" y="0" width="180" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
+					<reportElement uuid="7edcdb21-8b47-4513-837f-7783f56b800e" key="staticText-10" mode="Opaque" x="323" y="0" width="180" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
 					<box>
 						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1099,7 +1067,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Deduction Type]]></text>
 				</staticText>
 				<staticText>
-					<reportElement key="staticText-9" mode="Opaque" x="128" y="0" width="37" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+					<reportElement uuid="53ec4cfa-f8f4-43c5-844c-a034f34c32e7" key="staticText-9" mode="Opaque" x="128" y="0" width="37" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 					<box>
 						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1113,7 +1081,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Location]]></text>
 				</staticText>
 				<staticText>
-					<reportElement key="staticText-10" mode="Opaque" x="202" y="0" width="51" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+					<reportElement uuid="b41bf24b-b3de-4d07-acda-5af5c292b97e" key="staticText-10" mode="Opaque" x="202" y="0" width="51" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 					<box>
 						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1126,7 +1094,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Rate]]></text>
 				</staticText>
 				<staticText>
-					<reportElement key="staticText-1" mode="Opaque" x="8" y="0" width="120" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+					<reportElement uuid="8819deb1-af6c-40ce-b8ca-2609455da8ff" key="staticText-1" mode="Opaque" x="8" y="0" width="120" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 					<box>
 						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1140,7 +1108,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Payment Type]]></text>
 				</staticText>
 				<staticText>
-					<reportElement key="staticText-10" mode="Opaque" x="253" y="0" width="57" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
+					<reportElement uuid="972c5999-dc73-44e7-aa40-d3fab9ac64fb" key="staticText-10" mode="Opaque" x="253" y="0" width="57" height="10" forecolor="#666666" backcolor="#CCFFCC"/>
 					<box>
 						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1154,7 +1122,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Wages]]></text>
 				</staticText>
 				<staticText>
-					<reportElement key="staticText-10" mode="Opaque" x="503" y="0" width="56" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
+					<reportElement uuid="9efdb18d-52cb-4f49-9bf8-602af5bbf3d4" key="staticText-10" mode="Opaque" x="503" y="0" width="56" height="10" forecolor="#666666" backcolor="#CCFFFF"/>
 					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true" pdfFontName="Helvetica"/>
@@ -1166,21 +1134,21 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<groupFooter>
 			<band height="21">
 				<staticText>
-					<reportElement x="410" y="0" width="93" height="10"/>
+					<reportElement uuid="c763a11d-11ff-4263-a1f8-a07c1243c7e3" x="410" y="0" width="93" height="10"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total Deductions:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="63" y="10" width="71" height="10"/>
+					<reportElement uuid="b5b7ec72-ef67-4224-a268-b4c60dbfc82c" x="63" y="10" width="71" height="10"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total Non-Tax Wages:]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="509" y="0" width="50" height="10"/>
+					<reportElement uuid="f70b9def-8b2a-451b-a94d-e2b6b0475946" x="509" y="0" width="50" height="10"/>
 					<box rightPadding="2">
 						<topPen lineWidth="0.5"/>
 					</box>
@@ -1190,14 +1158,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$V{CTsubTotal5}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="410" y="10" width="93" height="10"/>
+					<reportElement uuid="75eb7cf1-f54e-4f55-8989-9186fffd5171" x="410" y="10" width="93" height="10"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total Net:]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement mode="Opaque" x="509" y="10" width="50" height="10" backcolor="#CCCCFF"/>
+					<reportElement uuid="5f6582c4-b801-46ed-950e-eee6eed1a019" mode="Opaque" x="509" y="10" width="50" height="10" backcolor="#CCCCFF"/>
 					<box rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
@@ -1205,14 +1173,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$V{CTsubTotal6}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="63" y="0" width="100" height="10"/>
+					<reportElement uuid="13c492a4-0d8e-46e7-9185-414e5768d0cb" x="63" y="0" width="100" height="10"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Total Taxable Wages:]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="246" y="10" width="64" height="10"/>
+					<reportElement uuid="5baace93-2739-441d-af7e-5a13c8afc16e" x="246" y="10" width="64" height="10"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -1220,7 +1188,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$V{CTsubTotal2}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="165" y="10" width="37" height="10"/>
+					<reportElement uuid="d84d76cc-3cd0-425d-a5c7-280af16cfee7" x="165" y="10" width="37" height="10"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 						<paragraph rightIndent="2"/>
@@ -1228,7 +1196,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$V{CTsubTotal4}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="175" y="0" width="27" height="10"/>
+					<reportElement uuid="9a695a57-ca3e-4c28-bd9d-614263f2dcc6" x="175" y="0" width="27" height="10"/>
 					<box>
 						<topPen lineWidth="0.5"/>
 					</box>
@@ -1239,7 +1207,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$V{CTsubTotal3}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="253" y="0" width="57" height="10"/>
+					<reportElement uuid="1df0781e-3a39-4e7f-991c-de717bcfeaa9" x="253" y="0" width="57" height="10"/>
 					<box>
 						<topPen lineWidth="0.5"/>
 					</box>
@@ -1253,7 +1221,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<band height="18">
 				<printWhenExpression><![CDATA[$F{Process_Center_Name} == null]]></printWhenExpression>
 				<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
-					<reportElement x="258" y="2" width="65" height="12">
+					<reportElement uuid="b863970b-e903-411f-a066-02b0bf045054" x="258" y="2" width="65" height="12">
 						<printWhenExpression><![CDATA[$F{check_number} == null || $F{check_number}.equals("0") ? false : true]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -1262,35 +1230,35 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{pay_date}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="208" y="2" width="45" height="12"/>
+					<reportElement uuid="b54bd1ea-0087-43f3-a623-23f0df49f239" x="208" y="2" width="45" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Check Date:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="347" y="2" width="54" height="12"/>
+					<reportElement uuid="5b9f71d1-770d-4868-89c7-1867a2dc0e43" x="347" y="2" width="54" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Check Amount:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="445" y="2" width="56" height="12"/>
+					<reportElement uuid="31a408dc-e5c5-4bc7-b225-c23f69ce7e45" x="445" y="2" width="56" height="12"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Check Number:]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement x="401" y="2" width="44" height="12"/>
+					<reportElement uuid="c3c672d9-c356-4daf-9891-90c3e45a5bfe" x="401" y="2" width="44" height="12"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{check_amount}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement stretchType="RelativeToTallestObject" mode="Opaque" x="505" y="2" width="54" height="12" forecolor="#FFFFFF" backcolor="#666666">
+					<reportElement uuid="a88ec5b1-77d7-4343-92c9-58a10f0e547e" stretchType="RelativeToTallestObject" mode="Opaque" x="505" y="2" width="54" height="12" forecolor="#FFFFFF" backcolor="#666666">
 						<printWhenExpression><![CDATA[$F{check_number} == null || $F{check_number}.equals("0") ? false : true]]></printWhenExpression>
 					</reportElement>
 					<box rightPadding="2"/>
@@ -1302,7 +1270,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="3">
 				<line>
-					<reportElement key="line-21" x="2" y="1" width="566" height="1" forecolor="#999999"/>
+					<reportElement uuid="52cb0f75-720f-4ea2-982c-c77377318aee" key="line-21" x="2" y="1" width="566" height="1" forecolor="#999999"/>
 					<graphicElement>
 						<pen lineWidth="0.75" lineStyle="Solid"/>
 					</graphicElement>
@@ -1321,7 +1289,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<pageHeader>
 		<band height="38">
 			<textField>
-				<reportElement mode="Opaque" x="83" y="4" width="74" height="7"/>
+				<reportElement uuid="870747ac-4b6a-4aa7-8e92-246b8157d8f6" mode="Opaque" x="83" y="4" width="74" height="7"/>
 				<box leftPadding="6"/>
 				<textElement verticalAlignment="Bottom" markup="none">
 					<font fontName="SansSerif" size="5" isBold="true"/>
@@ -1329,7 +1297,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{Process_Center_Name}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement key="staticText-35" mode="Opaque" x="163" y="1" width="407" height="14" forecolor="#FFFFFF" backcolor="#333333"/>
+				<reportElement uuid="30bcb79d-42d3-46e7-894d-3c80ddf82e20" key="staticText-35" mode="Opaque" x="163" y="1" width="407" height="14" forecolor="#FFFFFF" backcolor="#333333"/>
 				<box rightPadding="4"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
@@ -1338,7 +1306,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<text><![CDATA[]]></text>
 			</staticText>
 			<staticText>
-				<reportElement key="staticText-35" mode="Transparent" x="3" y="1" width="567" height="14" forecolor="#FFFFFF" backcolor="#FFFFFF"/>
+				<reportElement uuid="85ab631f-3ae8-4a96-bd39-efacaceebbba" key="staticText-35" mode="Transparent" x="3" y="1" width="567" height="14" forecolor="#FFFFFF" backcolor="#FFFFFF"/>
 				<box rightPadding="4"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
@@ -1347,7 +1315,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<text><![CDATA[Invoice Wage/Payroll Register]]></text>
 			</staticText>
 			<textField>
-				<reportElement mode="Opaque" x="163" y="19" width="195" height="14" forecolor="#333300" backcolor="#FFFFCC"/>
+				<reportElement uuid="584cf1e6-69d1-4977-a5c6-9f73db437798" mode="Opaque" x="163" y="19" width="195" height="14" forecolor="#333300" backcolor="#FFFFCC"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.5" lineColor="#999999"/>
 					<topPen lineWidth="0.5" lineColor="#999999"/>
@@ -1362,7 +1330,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{Client_Name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true">
-				<reportElement mode="Opaque" x="359" y="19" width="210" height="14" forecolor="#333300" backcolor="#FFFFCC"/>
+				<reportElement uuid="13cf86fb-2696-434d-b5cb-b6199ae93804" mode="Opaque" x="359" y="19" width="210" height="14" forecolor="#333300" backcolor="#FFFFCC"/>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 					<pen lineWidth="0.5" lineColor="#999999"/>
 					<topPen lineWidth="0.5" lineColor="#999999"/>
@@ -1377,13 +1345,13 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{Proj_Name}]]></textFieldExpression>
 			</textField>
 			<image scaleImage="RetainShape">
-				<reportElement x="3" y="-9" width="80" height="46">
+				<reportElement uuid="56da75de-f5be-475b-b965-d8d1097cf555" x="3" y="-9" width="80" height="46">
 					<printWhenExpression><![CDATA[!($F{logo_path}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<imageExpression><![CDATA[$F{logo_path}]]></imageExpression>
 			</image>
 			<textField isStretchWithOverflow="true">
-				<reportElement x="3" y="1" width="83" height="36">
+				<reportElement uuid="132a829c-0daa-410c-abe1-df431adee50d" x="3" y="1" width="83" height="36">
 					<printWhenExpression><![CDATA[$F{logo_path}.equals("")]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -1392,7 +1360,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement mode="Opaque" x="83" y="11" width="74" height="26"/>
+				<reportElement uuid="9bf8eb6b-3d68-42f5-9c4c-e4408203ab89" mode="Opaque" x="83" y="11" width="74" height="26"/>
 				<box leftPadding="6"/>
 				<textElement verticalAlignment="Top" markup="styled">
 					<font fontName="SansSerif" size="5" isItalic="true"/>
@@ -1407,7 +1375,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<detail>
 		<band height="10">
 			<rectangle>
-				<reportElement stretchType="RelativeToTallestObject" mode="Opaque" x="7" y="0" width="303" height="10" backcolor="#F5F2F2">
+				<reportElement uuid="cf9fa046-c522-4deb-b78b-8737b83aa662" stretchType="RelativeToTallestObject" mode="Opaque" x="7" y="0" width="303" height="10" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{lineIndex} % 2) > 0))]]></printWhenExpression>
 				</reportElement>
 				<graphicElement>
@@ -1415,7 +1383,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</graphicElement>
 			</rectangle>
 			<rectangle>
-				<reportElement stretchType="RelativeToTallestObject" mode="Opaque" x="323" y="0" width="236" height="10" backcolor="#F5F2F2">
+				<reportElement uuid="569d52bd-2825-4ff6-8f3f-ae931594ab02" stretchType="RelativeToTallestObject" mode="Opaque" x="323" y="0" width="236" height="10" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[Boolean.valueOf(!(($V{lineIndex} % 2) > 0))]]></printWhenExpression>
 				</reportElement>
 				<graphicElement>
@@ -1425,14 +1393,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			<elementGroup/>
 			<elementGroup/>
 			<textField pattern="#,##0.000000" isBlankWhenNull="true">
-				<reportElement x="202" y="0" width="51" height="10"/>
+				<reportElement uuid="0aa5c93d-9651-4d3f-94e2-947d526ba742" x="202" y="0" width="51" height="10"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{pay_rate}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement x="503" y="0" width="56" height="10">
+				<reportElement uuid="aaa7d28b-e828-4e78-810f-ed3b124575a9" x="503" y="0" width="56" height="10">
 					<printWhenExpression><![CDATA[$F{ded_gross}.compareTo(new BigDecimal(0)) != 0]]></printWhenExpression>
 				</reportElement>
 				<box rightPadding="2"/>
@@ -1442,7 +1410,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{ded_gross}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="323" y="0" width="180" height="10"/>
+				<reportElement uuid="27ff692d-47df-4165-a345-9b08da18c33f" x="323" y="0" width="180" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -1450,7 +1418,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{ded_type_code}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement x="253" y="0" width="57" height="10"/>
+				<reportElement uuid="ee995c0f-bf2b-424e-8504-b2f5048925f0" x="253" y="0" width="57" height="10"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -1458,7 +1426,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{pay_gross}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="8" y="0" width="120" height="10"/>
+				<reportElement uuid="6400f78d-484a-4b7f-a136-56a975558b3c" x="8" y="0" width="120" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph leftIndent="2"/>
@@ -1466,7 +1434,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{pay_type_code}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement x="165" y="0" width="37" height="10"/>
+				<reportElement uuid="1a28a604-548f-4bcd-bab9-92210a572efe" x="165" y="0" width="37" height="10"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -1474,7 +1442,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{pay_units}]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="true">
-				<reportElement x="128" y="0" width="39" height="10"/>
+				<reportElement uuid="f033518e-ca02-462b-add5-2456d7ea430a" x="128" y="0" width="39" height="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="7"/>
 					<paragraph rightIndent="2"/>
@@ -1490,14 +1458,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<pageFooter>
 		<band height="16">
 			<textField>
-				<reportElement x="527" y="2" width="42" height="13"/>
+				<reportElement uuid="43fe1a95-f78f-432e-b307-1857428cf2f5" x="527" y="2" width="42" height="13"/>
 				<textElement textAlignment="Right">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
 			<textField evaluationTime="Report" pattern="MM/dd/yyyy hh:mm a" isBlankWhenNull="false">
-				<reportElement key="textField" x="2" y="1" width="153" height="13" forecolor="#000000"/>
+				<reportElement uuid="ec6260f9-b3fe-46dc-9519-6a58b7105860" key="textField" x="2" y="1" width="153" height="13" forecolor="#000000"/>
 				<textElement>
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
@@ -1508,7 +1476,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<lastPageFooter>
 		<band height="53">
 			<staticText>
-				<reportElement key="staticText-37" mode="Opaque" x="2" y="8" width="122" height="13" backcolor="#CCCCFF">
+				<reportElement uuid="8af9286a-d54b-49be-af38-19804d5002a9" key="staticText-37" mode="Opaque" x="2" y="8" width="122" height="13" backcolor="#CCCCFF">
 					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
 				</reportElement>
 				<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -1524,7 +1492,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<text><![CDATA[Parameters used to run this report:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true">
-				<reportElement stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="128" y="8" width="442" height="13">
+				<reportElement uuid="46bec351-1dda-40e7-b780-e7597431f93a" stretchType="RelativeToTallestObject" isPrintRepeatedValues="false" x="128" y="8" width="442" height="13">
 					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="html">
@@ -1533,7 +1501,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement key="line-21" x="3" y="5" width="567" height="1" forecolor="#999999">
+				<reportElement uuid="6f0569f7-6b2f-4871-897b-d6a4c49dc6c9" key="line-21" x="3" y="5" width="567" height="1" forecolor="#999999">
 					<printWhenExpression><![CDATA[$P{pPrintParams}]]></printWhenExpression>
 				</reportElement>
 				<graphicElement>
@@ -1541,14 +1509,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</graphicElement>
 			</line>
 			<textField isStretchWithOverflow="true">
-				<reportElement positionType="FixRelativeToBottom" stretchType="RelativeToBandHeight" x="2" y="34" width="116" height="17"/>
+				<reportElement uuid="51b596ca-a2ed-4584-bd78-4386841b67fa" positionType="FixRelativeToBottom" stretchType="RelativeToBandHeight" x="2" y="34" width="116" height="17"/>
 				<textElement markup="html">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{report_footer_user_date}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement positionType="FixRelativeToBottom" x="527" y="34" width="42" height="16"/>
+				<reportElement uuid="c8622cf1-fefb-4148-b199-fce75043b200" positionType="FixRelativeToBottom" x="527" y="34" width="42" height="16"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="SansSerif" size="7"/>
 				</textElement>
@@ -1562,14 +1530,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 	<noData>
 		<band height="68">
 			<staticText>
-				<reportElement mode="Opaque" x="0" y="10" width="572" height="22" forecolor="#000000" backcolor="#FFFFFF"/>
+				<reportElement uuid="e13395f0-9bff-4e2f-a5a3-e488436f994e" mode="Opaque" x="0" y="10" width="572" height="22" forecolor="#000000" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<text><![CDATA[No data found for the parameters entered:]]></text>
 			</staticText>
 			<textField>
-				<reportElement x="0" y="43" width="572" height="20"/>
+				<reportElement uuid="e9b10bcf-8070-4b2a-9951-5a46a8b57eb2" x="0" y="43" width="572" height="20"/>
 				<textElement textAlignment="Center" markup="html">
 					<font fontName="Arial" size="8"/>
 				</textElement>
