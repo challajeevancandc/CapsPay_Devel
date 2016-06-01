@@ -12,61 +12,61 @@ AS
       SELECT idtimecard_header,
              g_date,
              g_work_zone,
-             occ_desc AS occ_desc,
+             MAX(occ_desc) AS occ_desc,
              g_grid_index,
              SUM(isnull(g_gross, 0)) AS g_gross,
-             isnull(col100_hdr, 'ST') AS col_hdr100,
+             MAX(ISNULL(col100_hdr, 'ST')) AS col_hdr100,
              SUM(isnull(col100_units, 0)) AS col100_units,
              SUM(isnull(col100_gross, 0)) AS col100_gross,
-             isnull(col150g_hdr, '1.5G') AS col_hdr150,
+             MAX(ISNULL(col150g_hdr, '1.5G')) AS col_hdr150,
              SUM(isnull(col150_units, 0)) AS col150_units,
              SUM(isnull(col150_gross, 0)) AS col150_gross,
-             isnull(col150x_hdr, '1.5X') AS col_hdr151,
+             MAX(isnull(col150x_hdr, '1.5X')) AS col_hdr151,
              SUM(isnull(col151_units, 0)) AS col151_units,
              SUM(isnull(col151_gross, 0)) AS col151_gross,
-             isnull(col200_hdr, '2X') AS col_hdr200,
+             MAX(isnull(col200_hdr, '2X')) AS col_hdr200,
              SUM(isnull(col200_units, 0)) AS col200_units,
              SUM(isnull(col200_gross, 0)) AS col200_gross,
-             col1_hdr AS col_hdr1,
+             MAX(col1_hdr) AS col_hdr1,
              SUM(isnull(col1_units, 0)) AS col1_units,
              SUM(isnull(col1_gross, 0)) AS col1_gross,
-             col2_hdr AS col_hdr2,
+             MAX(col2_hdr) AS col_hdr2,
              SUM(isnull(col2_units, 0)) AS col2_units,
              SUM(isnull(col2_gross, 0)) AS col2_gross,
-             col3_hdr AS col_hdr3,
+             MAX(col3_hdr) AS col_hdr3,
              SUM(isnull(col3_units, 0)) AS col3_units,
              SUM(isnull(col3_gross, 0)) AS col3_gross,
-             col4_hdr AS col_hdr4,
+             MAX(col4_hdr) AS col_hdr4,
              SUM(isnull(col4_units, 0)) AS col4_units,
              SUM(isnull(col4_gross, 0)) AS col4_gross,
              MAX(g_fixed_hdr) AS g_fixed_hdr,
-             isnull(colmp_hdr, 'MPs') AS col_hdrMP,
+             MAX(isnull(colmp_hdr, 'MPs')) AS col_hdrMP,
              MAX(ISNULL(colmp_units, '')) AS colMP_units,
              SUM(isnull(colmp_gross, 0.00)) AS colMP_gross,
              CAST(SUM(isnull(mp1units, 0.00)) AS DECIMAL) AS MP1Units,
              CAST(SUM(isnull(mp2units, 0.00)) AS DECIMAL) AS MP2Units,
-             isnull(colrv_hdr, 'TURN-AROUND') AS col_hdrRV,
+             MAX(isnull(colrv_hdr, 'TURN-AROUND')) AS col_hdrRV,
              SUM(isnull(colrv_units, 0)) AS colRV_units,
              SUM(isnull(colrv_gross, 0)) AS colRV_gross,
-             isnull(coltr_hdr, 'Stunt Adjust.') AS col_hdrSA,
-		   isnull(coltr_hdr, 'TRAVEL') AS col_hdrTR,
+             MAX(isnull(coltr_hdr, 'Stunt Adjust.')) AS col_hdrSA,
+		   MAX(isnull(coltr_hdr, 'TRAVEL')) AS col_hdrTR,
              SUM(CASE
                    WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
                      isnull(actual_unpaid_travel_hours, 0)
                    ELSE
                      isnull(coltr_units, 0)
                  END) AS colTR_units,
-             CASE
+             MAX(CASE
                WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
                  'unpaid'
                ELSE
                  ''
-             END AS colTR_unpaid_label,
+             END) AS colTR_unpaid_label,
              SUM(isnull(coltr_gross, 0)) AS colTR_gross,
-             isnull(colnp_hdr, 'OTHER') AS col_hdrNP,
+             MAX(isnull(colnp_hdr, 'OTHER')) AS col_hdrNP,
              SUM(isnull(colnp_units, 0)) AS colNP_units,
              SUM(isnull(colnp_gross, 0)) AS colNP_gross,
-             isnull(sag_stunt_adj, 0) AS colSag_stunt_adj
+             MAX(isnull(sag_stunt_adj, 0)) AS colSag_stunt_adj
       FROM   (SELECT idtimecard_header,
                      g_date,
                      g_mult,
@@ -428,29 +428,6 @@ AS
         idtimecard_header,
         g_date,
         g_work_zone,
-        occ_desc,
-        g_grid_index,
-        isnull(col100_hdr, 'ST'),
-        isnull(col150g_hdr, '1.5G'),
-        isnull(col150x_hdr, '1.5X'),
-        isnull(col200_hdr, '2X'),
-        col1_hdr,
-        col2_hdr,
-        col3_hdr,
-        col4_hdr,
-        --g_fixed_hdr,
-        ISNULL(colmp_hdr, 'MPs'),
-        --ISNULL(colmp_units, ''),
-        ISNULL(colrv_hdr, 'TURN-AROUND'),
-        ISNULL(coltr_hdr, 'Stunt Adjust.'),
-	   ISNULL(coltr_hdr, 'TRAVEL'),
-        CASE
-          WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
-            'unpaid'
-          ELSE
-            ''
-        END,
-        isnull(colnp_hdr, 'OTHER'),
-        isnull(sag_stunt_adj, 0)
+        g_grid_index
   END 
 GO
