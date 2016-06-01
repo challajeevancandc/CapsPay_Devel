@@ -462,7 +462,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		adjustPersonPeriodTotalsWhenNecessary(gtnTimecardBillingDto);
 		
 		if (gtnTimecardBillingDto.getIsPersonChange()) {
-			if ((gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) &&
+			if ((gtnTimecardBillingDto.getPreviousPersonMinimumInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) &&
 					(gtnTimecardBillingDto.getPreviousPersonMinimumInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee().add(gtnTimecardBillingDto.getFeesable())) > 0) &&
 					(gtnTimecardBillingDto.getPreviousRate().compareTo(new BigDecimal("0.00")) > 0)
 					) {
