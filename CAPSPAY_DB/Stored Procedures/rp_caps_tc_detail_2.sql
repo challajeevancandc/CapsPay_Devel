@@ -39,9 +39,9 @@ AS
              col4_hdr AS col_hdr4,
              SUM(isnull(col4_units, 0)) AS col4_units,
              SUM(isnull(col4_gross, 0)) AS col4_gross,
-             g_fixed_hdr AS g_fixed_hdr,
+             MAX(g_fixed_hdr) AS g_fixed_hdr,
              isnull(colmp_hdr, 'MPs') AS col_hdrMP,
-             isnull(colmp_units, '') AS colMP_units,
+             MAX(ISNULL(colmp_units, '')) AS colMP_units,
              SUM(isnull(colmp_gross, 0.00)) AS colMP_gross,
              CAST(SUM(isnull(mp1units, 0.00)) AS DECIMAL) AS MP1Units,
              CAST(SUM(isnull(mp2units, 0.00)) AS DECIMAL) AS MP2Units,
@@ -349,7 +349,7 @@ AS
                                            WHEN tcg.g_mult > 200 THEN
                                              /* 2015-03-24 not sure how to handle this, sending constant of 2*/
                                              (SELECT COUNT(DISTINCT tcg2.g_mult)
-                                              FROM   Tc_Timecard_Gross tcg2
+                                              FROM   CapsPay.Tc_Timecard_Gross tcg2
                                               WHERE  tcg2.timecard_header_id = tch.timecard_header_id
                                                      AND tcg2.is_deleted = 0
                                                      AND tcg2.g_mult <= tcg.g_mult
@@ -438,12 +438,12 @@ AS
         col2_hdr,
         col3_hdr,
         col4_hdr,
-        g_fixed_hdr,
-        isnull(colmp_hdr, 'MPs'),
-        isnull(colmp_units, ''),
-        isnull(colrv_hdr, 'TURN-AROUND'),
-        isnull(coltr_hdr, 'Stunt Adjust.'),
-	   isnull(coltr_hdr, 'TRAVEL'),
+        --g_fixed_hdr,
+        ISNULL(colmp_hdr, 'MPs'),
+        --ISNULL(colmp_units, ''),
+        ISNULL(colrv_hdr, 'TURN-AROUND'),
+        ISNULL(coltr_hdr, 'Stunt Adjust.'),
+	   ISNULL(coltr_hdr, 'TRAVEL'),
         CASE
           WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
             'unpaid'
