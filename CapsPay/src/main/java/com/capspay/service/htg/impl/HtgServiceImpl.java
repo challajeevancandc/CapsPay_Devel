@@ -1715,21 +1715,65 @@ public class HtgServiceImpl implements HtgService
 		
 
 		
+		
+		
+		
 		boolean isSag = false;
 		
 		
 		if (!isSag) {
+			
+			BigDecimal tempIn  = tcd.getTimeIn();
+			BigDecimal tempOut = tcd.getTimeOut();
+			
+			// Check for unpaid travel
+			if (tempIn.compareTo(ZERO) > 0 || tempOut.compareTo(ZERO) > 0 || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
+				
+				// Un paid travel hours 
+				if (tcd.getUnPaidTravelHoursTo().compareTo(ZERO) > 0) {
+					if (unpaidTravel.compareTo(ZERO) == 0) {
+						MessageDto errorMessage = new MessageDto(1, "Hotel to Set Time not allowed (OT Rule set to zero) on " + tcd.getGridDate());
+						tch.getMessageList().add(errorMessage);
+					} else {
+						if (tcd.getUnPaidTravelHoursTo().compareTo(unpaidTravel) > 0) {
+							tempIn = tempIn.add(unpaidTravel);
+							unpaidTravel = ZERO;
+							MessageDto errorMessage = new MessageDto(0, "Hotel to Set Time has been reduced on " + tcd.getGridDate());
+							tch.getMessageList().add(errorMessage);
+						} else {
+							tempIn = tempIn.add(tcd.getUnPaidTravelHoursTo());
+							unpaidTravel = unpaidTravel.subtract(tcd.getUnPaidTravelHoursTo());
+						}
+					}
+				}
+				
+				if (tcd.getUnPaidTravelHoursFrom().compareTo(ZERO) > 0) {
+					if (unpaidTravel.compareTo(ZERO) == 0) {
+						MessageDto errorMessage = new MessageDto(1, "Set to Hotel Time not allowed (OT Rule set to zero) on " + tcd.getGridDate());
+						tch.getMessageList().add(errorMessage);
+					} else {
+						if (tcd.getUnPaidTravelHoursFrom().compareTo(unpaidTravel) > 0) {
+							tempOut = tempOut.subtract(unpaidTravel);
+							MessageDto errorMessage = new MessageDto(0, "Set to Hotel Time has been reduced on " + tcd.getGridDate());
+							tch.getMessageList().add(errorMessage);
+						} else {
+							tempOut = tempOut.subtract(tcd.getUnPaidTravelHoursFrom());
+						}
+					}
+				}
+			}
+			
 			// If not SaG		
-			crewTimeCardHtgDetails.setWorkStartTime(tcd.getTimeIn());
+			crewTimeCardHtgDetails.setWorkStartTime(tempIn);
 			
 			// If no meals, consider punch time as out time - in time
 			if (tcd.getMeal1TimeIn().compareTo(ZERO) == 0 && tcd.getMeal2TimeIn().compareTo(ZERO) == 0) {
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
-				punchData.setStartTime(tcd.getTimeIn());
-				punchData.setEndTime(tcd.getTimeOut());
+				punchData.setStartTime(tempIn);
+				punchData.setEndTime(tempOut);
 				punchData.setPunchType(punchType);
-				punchData.setPunchTime(tcd.getTimeOut().subtract(tcd.getTimeIn()));
+				punchData.setPunchTime(tempOut.subtract(tempIn));
 				dayPunchDataList.add(punchData);
 				
 				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
@@ -1747,9 +1791,9 @@ public class HtgServiceImpl implements HtgService
 
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
-				punchData.setStartTime(tcd.getTimeIn());
+				punchData.setStartTime(tempIn);
 				punchData.setEndTime(tcd.getMeal1TimeOut());
-				punchData.setPunchTime(tcd.getMeal1TimeOut().subtract(tcd.getTimeIn()));
+				punchData.setPunchTime(tcd.getMeal1TimeOut().subtract(tempIn));
 				punchData.setPunchType(punchType);
 				
 				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
@@ -1769,7 +1813,7 @@ public class HtgServiceImpl implements HtgService
 				}
 			
 				
-				if ((tcd.getMeal1TimeOut().subtract(tcd.getTimeIn())).compareTo(elapsedMinHours) >= 0) {
+				if ((tcd.getMeal1TimeOut().subtract(tempIn)).compareTo(elapsedMinHours) >= 0) {
 					if (mpRule.getMealsNd() == 0  && (!TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType()) || tcd.getIsVenueMealPaid() == 0))  {
 						punchData.setPunchType(PUNCH_TYPE_MEAL);
 						punchData.setIsActualWork(0);	
@@ -1845,8 +1889,8 @@ public class HtgServiceImpl implements HtgService
 				}
 				
 				punchData.setStartTime(mealInTime);
-				punchData.setEndTime(tcd.getTimeOut());
-				punchData.setPunchTime(tcd.getTimeOut().subtract(mealInTime));
+				punchData.setEndTime(tempOut);
+				punchData.setPunchTime(tempOut.subtract(mealInTime));
 				punchData.setPunchType(punchType);
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
@@ -1858,7 +1902,8 @@ public class HtgServiceImpl implements HtgService
 				crewTimeCardHtgDetails.setWorkedHours(runningWorkTime);
 				crewTimeCardHtgDetails.setTotalWeeklyHours(runningWorkTime);
 				// return dayPunchDataList;
-				
+				// tcd.setTimeIn(tempIn);
+				// tcd.setTimeOut(tempOut);
 			}
 			
 		} else {
@@ -1889,7 +1934,7 @@ public class HtgServiceImpl implements HtgService
 						punchData.setIsGuaranteedWork(1);
 					}
 					punchData.setPunchType(PUNCH_TYPE_WORK);
-					// Check for Travel time. Mainly for SAG
+					// Check for Travel time. 
 					if (tcd.getTravelToLeave().compareTo(ZERO) > 0 || tcd.getTravelToArrive().compareTo(ZERO) > 0) {
 						punchData.setStartTime(tcd.getTravelFromLeave());
 						
@@ -1913,8 +1958,6 @@ public class HtgServiceImpl implements HtgService
 							punchData.setIsActualWork(0);
 							punchData.setIsGuaranteedWork(0);
 						}
-						
-						// TODO : Check for RV in effect functionality #7534
 						
 						if (unpaidTravel.compareTo(ZERO) > 0) {
 							//Reduce Travel, by any Daily Unpaid Travel allowance
