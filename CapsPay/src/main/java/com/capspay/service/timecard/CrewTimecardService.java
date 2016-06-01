@@ -1,5 +1,6 @@
 package com.capspay.service.timecard;
 
+import java.text.ParseException;
 import java.util.List;
 
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -25,4 +26,6 @@ public interface CrewTimecardService {
 	public List<GrossDto> getTimecardGrossList(Long timecardHeaderId) throws Exception;
 
 	public List<TimecardOccupationComboDto> getProjectEmployeeOccupationComboListForTimecard( Long projectEmployeeId) throws Exception;
+
+	public CrewTimecardHeaderDto processCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType, CrewTimecardHeaderDto timecardHeaderDto) throws Exception, ParseException;
 }

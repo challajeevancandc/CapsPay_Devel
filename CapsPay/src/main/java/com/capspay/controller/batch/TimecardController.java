@@ -7,6 +7,8 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,9 +25,13 @@ import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,6 +49,12 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	EorEmployeeService eorEmployeeService;
+	
+	@Autowired
+	CrewTimecardService crewTimecardService;
+	
+	@Autowired
+	HtgDeductionService htgDeductionService;
 	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -232,7 +244,19 @@ public class TimecardController extends ErrorHandlingController {
 	public ResponseList<List<TimecardDto>> computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc) throws Exception {
 		logger.info("TimecardController -> computeBatch");
 		try {
-			timecardService.computeBatch(batchId, userId, onlyFlaggedTc);
+			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardService.getCrewTimecardDtoList(batchId, userId, onlyFlaggedTc);
+			if (crewTimecardDtoList.size() > 0) {
+				timecardService.updateBatchStatus(batchId, userId, "Running");
+				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
+					HourTimecardDto hourTimecardDto = new HourTimecardDto();
+					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+					BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
+					hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+				}
+				timecardService.updateBatchStatus(batchId, userId, "Open");
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

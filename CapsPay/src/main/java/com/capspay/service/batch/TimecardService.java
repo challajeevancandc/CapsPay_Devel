@@ -7,6 +7,7 @@ import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 
 public interface TimecardService {
 	
@@ -36,6 +37,8 @@ public interface TimecardService {
 	
 	void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId) throws Exception;
 	
-	void computeBatch(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception;
+	List<CrewTimecardHeaderDto> getCrewTimecardDtoList(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception;
+
+	public void updateBatchStatus(Long batchId, Integer updateUserId, String batchStatus);
 	
 }
