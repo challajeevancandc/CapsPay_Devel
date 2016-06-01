@@ -1,13 +1,11 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_fee_summary] @pOffice            VARCHAR(50),
-                                                   @pClient_from       VARCHAR(50),
-                                                   @pClient_to         VARCHAR(50),
-                                                   @pProject_from      VARCHAR(50),
-                                                   @pProject_to        VARCHAR(50),
+												   @P_Client_Id       VARCHAR(max),
+                                                   @P_Project_Id       VARCHAR(max),
                                                    @pInvoiceGroup_from VARCHAR(50),
                                                    @pInvoiceGroup_to   VARCHAR(50),
                                                    @pInvoice_from      VARCHAR(50),
@@ -64,6 +62,8 @@ AS
       IF Object_id('tempdb..#tmpKeys3') IS NOT NULL
         DROP TABLE #tmpKeys3;
 
+	  DECLARE @Sql NVARCHAR(Max);
+
       ----------------------------------------------------------------------------------------------------
       CREATE TABLE #tmpKeys
         (
@@ -77,6 +77,27 @@ AS
 
       CREATE INDEX ix_tmpKeys_idClient
         ON #tmpKeys(idClient)
+            CREATE TABLE #tmp_client_id
+              (
+                 client_id INT
+              )
+
+            SET @Sql='INSERT INTO #tmp_client_id Select '
+                     + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql
+
+            CREATE TABLE #tmp_project_id
+              (
+                 project_id INT
+              )
+
+            SET @Sql='INSERT INTO #tmp_project_id Select '
+                     + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+            EXEC sp_executesql
+              @Sql	  
 
       --  --------------------------
       --  Grab the keys
@@ -132,12 +153,12 @@ AS
                                  AND batch.Batch_Id <= @pBatch_to ) )
                      AND ( @pOffice IS NULL
                             OR ( office.Process_Center_Name = @pOffice ) )
-                     AND ( @pClient_from IS NULL
-                            OR ( cli.am_customer_num >= @pClient_from
-                                 AND cli.am_customer_num <= @pClient_to ) )
-                     AND ( @pProject_from IS NULL
-                            OR ( proj.proj_name >= @pProject_from
-                                 AND proj.proj_name <= @pProject_to ) )
+                     AND ( @P_Client_Id IS NULL
+                            OR (cli.Client_Id IN  (SELECT *
+                                                       FROM   #tmp_client_id)) )
+                     AND ( @P_Project_Id IS NULL
+                            OR ( Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)) )
                      AND ( @pInvoiceDate_from IS NULL
                             OR ( inv_grp.pay_date >= @pInvoiceDate_from
                                  AND inv_grp.pay_date <= @pInvoiceDate_to ) )
@@ -194,12 +215,12 @@ AS
                                  AND batch.Batch_Id <= @pBatch_to ) )
                      AND ( @pOffice IS NULL
                             OR ( office.Process_Center_Name = @pOffice ) )
-                     AND ( @pClient_from IS NULL
-                            OR ( cli.am_customer_num >= @pClient_from
-                                 AND cli.am_customer_num <= @pClient_to ) )
-                     AND ( @pProject_from IS NULL
-                            OR ( proj.proj_name >= @pProject_from
-                                 AND proj.proj_name <= @pProject_to ) )
+                     AND ( @P_Client_Id IS NULL
+                            OR (cli.Client_Id IN  (SELECT *
+                                                       FROM   #tmp_client_id)))
+                     AND ( @P_Project_Id IS NULL
+                            OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)))
                      AND ( @pInvoiceDate_from IS NULL
                             OR ( inv_grp.pay_date >= @pInvoiceDate_from
                                  AND inv_grp.pay_date <= @pInvoiceDate_to ) )
@@ -256,12 +277,12 @@ AS
                                  AND batch.Batch_Id <= @pBatch_to ) )
                      AND ( @pOffice IS NULL
                             OR ( office.Process_Center_Name = @pOffice ) )
-                     AND ( @pClient_from IS NULL
-                            OR ( cli.am_customer_num >= @pClient_from
-                                 AND cli.am_customer_num <= @pClient_to ) )
-                     AND ( @pProject_from IS NULL
-                            OR ( proj.proj_name >= @pProject_from
-                                 AND proj.proj_name <= @pProject_to ) )
+                     AND ( @P_Client_Id IS NULL
+                            OR ( (cli.Client_Id IN  (SELECT *
+                                                       FROM   #tmp_client_id)) )
+                     AND ( @P_Project_Id IS NULL
+                            OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id))) )
                      AND ( @pInvoiceDate_from IS NULL
                             OR ( inv_grp.pay_date >= @pInvoiceDate_from
                                  AND inv_grp.pay_date <= @pInvoiceDate_to ) )
@@ -342,12 +363,12 @@ AS
                                  AND batch.Batch_Id <= @pBatch_to ) )
                      AND ( @pOffice IS NULL
                             OR ( office.Process_Center_Name = @pOffice ) )
-                     AND ( @pClient_from IS NULL
-                            OR ( cli.am_customer_num >= @pClient_from
-                                 AND cli.am_customer_num <= @pClient_to ) )
-                     AND ( @pProject_from IS NULL
-                            OR ( proj.proj_name >= @pProject_from
-                                 AND proj.proj_name <= @pProject_to ) )
+                     AND ( @P_Client_Id IS NULL
+                            OR (cli.Client_Id IN  (SELECT *
+                                                       FROM   #tmp_client_id)) )
+                     AND ( @P_Project_Id IS NULL
+                            OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)) )
                      AND ( @pInvoiceDate_from IS NULL
                             OR ( inv_grp.pay_date >= @pInvoiceDate_from
                                  AND inv_grp.pay_date <= @pInvoiceDate_to ) )
@@ -718,5 +739,6 @@ AS
   ----------------------------------------------------------------------------------------------------
   END 
 
+  GO
 
-GO
+
