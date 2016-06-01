@@ -22,7 +22,7 @@ AS
                 rp.report_submit_type AS reportSubmitType,
                 iif(rp.is_crystal = 1, 'Crystal', 'Jasper') AS program,
                 rp.report_params AS params
-      FROM      Capspay.Rp_Report_Audit rp WITH ( Nolock )
+      FROM      Capspay.rp_submit_Report_audit rp WITH ( Nolock )
       LEFT JOIN Capspay.Pr_Invoice_Group invGrp WITH ( Nolock ) ON invGrp.invoice_group_id = rp.invoice_group_id
       LEFT JOIN Capspay.Pa_Batch paBch WITH ( Nolock ) ON paBch.batch_id = rp.batch_id
       WHERE     rp.security_user_id = @P_User_Id
