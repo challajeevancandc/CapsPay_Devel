@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
     prevMailingAddress : null,
     prevPermanentAddress : null,
     prevW4Federal : null,
-    
+    deleteCorpState : [],
 
     onTabChange : function(tab,newTab,currentTab) {
 		var me = this;
@@ -764,6 +764,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						return false;
 					}
 				}
+				// for existing corp state list deleting 
+				if (me.deleteCorpState.length > 0) {
+					for (var i = 0; i < me.deleteCorpState.length; i++) {
+						eorEmployeeCorporationStateDtoList.push(me.deleteCorpState[i]);
+					}
+				}
 				eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
 				currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
 //			}
@@ -804,6 +810,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					try {
 						var record = Ext.decode(response.responseText);
 						Ext.MessageBox.hide();
+						me.deleteCorpState = [];
 						if (record.newEorEmployee) {
 							me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
 							Ext.Msg.show({
@@ -1568,7 +1575,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	onCorpStateClearBtnClick : function(btn) {
 		var me = this;
 		var i = btn.value;
-		me.lookupReference('eorEmployeeCorporationStateForm'+i).reset();
+		var corpState = me.lookupReference('eorEmployeeCorporationStateForm'+i).getValues();
+		if (corpState.eorEmployeeCorporationStateId != "") {
+			corpState.deleted = 1;
+			me.deleteCorpState.push(corpState);
+			me.lookupReference('eorEmployeeCorporationStateForm'+i).reset();
+		} else {
+			me.lookupReference('eorEmployeeCorporationStateForm'+i).reset();
+		}
+		
 	},
 	
 	// to display Corp tab when employee type is CORP
