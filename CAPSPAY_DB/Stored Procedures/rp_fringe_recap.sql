@@ -1,14 +1,11 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office            VARCHAR(50),
-                                            @P_Client_from       VARCHAR(50),
-                                            @P_Client_to         VARCHAR(50),
-                                            @P_Project_from      VARCHAR(50),
-                                            @P_Project_to        VARCHAR(50),
-                                            @P_CPJob_from        VARCHAR(50),
-                                            @P_CPJob_to          VARCHAR(50),
+SET QUOTED_IDENTIFIER ON
+GO
+ALTER PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office            VARCHAR(50),
+                                            @P_Client_Id       VARCHAR(max),
+                                            @P_Project_Id      VARCHAR(max),
+                                            @P_Client_Prod_Job_Num_Id   VARCHAR(max),
                                             @P_InvoiceGroup_from VARCHAR(50),
                                             @P_InvoiceGroup_to   VARCHAR(50),
                                             @pInvoice_from       VARCHAR(50),
@@ -37,11 +34,11 @@ AS
   BEGIN
       /*exec rp_fringe_recap 
             @P_Office = null,
-            @P_Client_from = null,
+            @P_Client_Id = null,
             @P_Client_to = null,
-            @P_Project_from = null,
+            @P_Project_Id = null,
             @P_Project_to = null,
-            @P_CPJob_from = null,
+            @P_Client_Prod_Job_Num_Id = null,
             @P_CPJob_to = null,
             @P_InvoiceGroup_from = 95327,
             @P_InvoiceGroup_to = 95327,
@@ -69,16 +66,14 @@ AS
       DECLARE @SWGV_username VARCHAR(8000) --VARBINARY(8000)
       DECLARE @SWGV_eor VARCHAR(8000) --VARBINARY(8000)
       DECLARE @SWGV_logo_path VARCHAR(8000) --VARBINARY(8000)
+	  DECLARE @Sql NVARCHAR(Max);
 
       IF Isnull(CONVERT(VARCHAR, @peor), '') = '' -- running from dev IDE, not Application
         BEGIN
             SET @P_Office = NULL
-            SET @P_Client_from = NULL
-            SET @P_Client_to = NULL
-            SET @P_Project_from = NULL
-            SET @P_Project_to = NULL
-            SET @P_CPJob_from = NULL
-            SET @P_CPJob_to = NULL
+            SET @P_Client_Id = NULL
+            SET @P_Project_Id = NULL
+            SET @P_Client_Prod_Job_Num_Id = NULL
             SET @P_InvoiceGroup_from = NULL
             SET @P_InvoiceGroup_to = NULL
             SET @pInvoice_from = NULL
@@ -102,9 +97,8 @@ AS
       IF Isnull(( @P_AggregateBy ), '') = ''
         SET @P_AggregateBy= 'Invoice'
 
-      IF Isnull(( @P_CPJob_from ), '') != ''
-         AND ( @P_CPJob_from = @P_CPJob_to )
-        SET @P_AggregateBy= 'CPJN'
+      IF Isnull(( @P_Client_Prod_Job_Num_Id ), '') != ''
+        SET @P_AggregateBy= 'cliProd'
 
       --
       --  Variables 
@@ -216,7 +210,38 @@ AS
            invoice_numbers    VARCHAR(8000),
            batches            VARCHAR(8000)
         )
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
 
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+
+	  CREATE TABLE #tmp_project_id
+	    (
+	       project_id INT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_project_id Select '
+	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+
+	  CREATE TABLE #tmp_client_prod_job_num_id
+	    (
+	       client_prod_job_num_id BIGINT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
+	           + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+       @Sql
       --
       -- Keys
       --
@@ -281,15 +306,16 @@ AS
                                    AND inv.invoice_num <= @pInvoice_to ) )
                        AND ( @SWGV_idoffice IS NULL
                               OR ( batch.Office_Id = @SWGV_idoffice ) )
-                       AND ( @P_Client_from IS NULL
-                              OR ( cli.am_customer_num >= @P_Client_from
-                                   AND cli.am_customer_num <= @P_Client_to ) )
-                       AND ( @P_Project_from IS NULL
-                              OR ( proj.proj_name >= @P_Project_from
-                                   AND proj.proj_name <= @P_Project_to ) )
-                       AND ( @P_CPJob_from IS NULL
-                              OR ( cliProd.prod_job_num >= @P_CPJob_from
-                                   AND cliProd.prod_job_num <= @P_CPJob_to ) )
+                       AND ( @P_Client_Id IS NULL
+                              OR (cli.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id)) )
+                       AND ( @P_Project_Id IS NULL
+                              OR (@P_Project_Id IS NULL
+                                  OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id))) )
+                       AND ( @P_Client_Prod_Job_Num_Id IS NULL
+                              OR (cliProd.client_prod_job_num_id IN (SELECT *
+                                                                      FROM   #tmp_client_prod_job_num_id)) )
                        AND ( @pBatch_from IS NULL
                               OR ( batch.Batch_Id >= @pBatch_from
                                    AND batch.Batch_Id <= @pBatch_to ) )
@@ -367,15 +393,15 @@ AS
                                    AND inv.invoice_num <= @pInvoice_to ) )
                        AND ( @SWGV_idoffice IS NULL
                               OR ( batch.Office_Id = @SWGV_idoffice ) )
-                       AND ( @P_Client_from IS NULL
-                              OR ( cli.am_customer_num >= @P_Client_from
-                                   AND cli.am_customer_num <= @P_Client_to ) )
-                       AND ( @P_Project_from IS NULL
-                              OR ( proj.proj_name >= @P_Project_from
-                                   AND proj.proj_name <= @P_Project_to ) )
-                       AND ( @P_CPJob_from IS NULL
-                              OR ( cliProd.prod_job_num >= @P_CPJob_from
-                                   AND cliProd.prod_job_num <= @P_CPJob_to ) )
+                       AND ( @P_Client_Id IS NULL
+                              OR (Cli.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id)) )
+                       AND ( @P_Project_Id IS NULL
+                              OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)) )
+                       AND ( @P_Client_Prod_Job_Num_Id IS NULL
+                              OR (cliProd.client_prod_job_num_id IN (SELECT *
+                                                                      FROM   #tmp_client_prod_job_num_id)) )
                        AND ( @pBatch_from IS NULL
                               OR ( batch.Batch_Id >= @pBatch_from
                                    AND batch.Batch_Id <= @pBatch_to ) )
@@ -453,15 +479,14 @@ AS
                                    AND inv.invoice_num <= @pInvoice_to ) )
                        AND ( @SWGV_idoffice IS NULL
                               OR ( batch.Office_Id = @SWGV_idoffice ) )
-                       AND ( @P_Client_from IS NULL
-                              OR ( cli.am_customer_num >= @P_Client_from
-                                   AND cli.am_customer_num <= @P_Client_to ) )
-                       AND ( @P_Project_from IS NULL
-                              OR ( proj.proj_name >= @P_Project_from
-                                   AND proj.proj_name <= @P_Project_to ) )
-                       AND ( @P_CPJob_from IS NULL
-                              OR ( cliProd.prod_job_num >= @P_CPJob_from
-                                   AND cliProd.prod_job_num <= @P_CPJob_to ) )
+                       AND ( @P_Client_Id IS NULL
+                              OR (Cli.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id)) )
+                       AND ( @P_Project_Id IS NULL
+                              OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)) )
+                       AND ( @P_Client_Prod_Job_Num_Id IS NULL
+                              OR ( cliProd.prod_job_num >= @P_Client_Prod_Job_Num_Id) )
                        AND ( @pBatch_from IS NULL
                               OR ( batch.Batch_Id >= @pBatch_from
                                    AND batch.Batch_Id <= @pBatch_to ) )
@@ -540,15 +565,13 @@ AS
                            AND inv.invoice_num <= @pInvoice_to ) )
                AND ( @SWGV_idoffice IS NULL
                       OR ( batch.Office_Id = @SWGV_idoffice ) )
-               AND ( @P_Client_from IS NULL
-                      OR ( clc.am_customer_num >= @P_Client_from
-                           AND clc.am_customer_num <= @P_Client_to ) )
-               AND ( @P_Project_from IS NULL
-                      OR ( proj.proj_name >= @P_Project_from
-                           AND proj.proj_name <= @P_Project_to ) )
-               AND ( @P_CPJob_from IS NULL
-                      OR ( cliProd.prod_job_num >= @P_CPJob_from
-                           AND cliProd.prod_job_num <= @P_CPJob_to ) )
+               AND ( @P_Client_Id IS NULL
+                      OR (clc.client_id IN (SELECT * FROM   #tmp_client_id)) )
+               AND ( @P_Project_Id IS NULL
+                      OR (Proj.project_id IN (SELECT * FROM   #tmp_project_id)) )
+               AND ( @P_Client_Prod_Job_Num_Id IS NULL
+                      OR (cliProd.client_prod_job_num_id IN (SELECT *
+                                                                      FROM   #tmp_client_prod_job_num_id)) )
                AND ( @pBatch_from IS NULL
                       OR ( batch.Batch_Id >= @pBatch_from
                            AND batch.Batch_Id <= @pBatch_to ) )
@@ -1010,7 +1033,7 @@ AS
              @P_AggregateBy                            AS aggregate_by,
              CASE
                WHEN @P_AggregateBy = 'Invoice' THEN inv.Invoice_Num
-               WHEN @P_AggregateBy = 'CPJN' THEN Isnull(CONVERT(VARCHAR, cliProd.Prod_Job_Num + ' : '
+               WHEN @P_AggregateBy = 'cliProd' THEN Isnull(CONVERT(VARCHAR, cliProd.Prod_Job_Num + ' : '
                                                                          + cliProd.Description), '')
                WHEN @P_AggregateBy = 'Project' THEN proj.proj_name
                ELSE inv.Invoice_Num
@@ -1085,7 +1108,7 @@ AS
                 batch.Invoice_Id,
                 CASE
                   WHEN @P_AggregateBy = 'Invoice' THEN inv.Invoice_Num
-                  WHEN @P_AggregateBy = 'CPJN' THEN Isnull(CONVERT(VARCHAR, cliProd.Prod_Job_Num + ' : '
+                  WHEN @P_AggregateBy = 'cliProd' THEN Isnull(CONVERT(VARCHAR, cliProd.Prod_Job_Num + ' : '
                                                                             + cliProd.Description), '')
                   WHEN @P_AggregateBy = 'Project' THEN proj.proj_name
                   ELSE inv.Invoice_Num
@@ -1125,7 +1148,7 @@ AS
              @P_AggregateBy                                                                                                                                                        AS aggregate_by,
              CASE
                WHEN @P_AggregateBy = 'Invoice' THEN inv.invoice_num
-               WHEN @P_AggregateBy = 'CPJN' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
+               WHEN @P_AggregateBy = 'cliProd' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
                                                                          + cliProd.description), '')
                WHEN @P_AggregateBy = 'Project' THEN proj.proj_name
                WHEN @P_AggregateBy = 'Employee' THEN #tmpKeys.SSN
@@ -1192,7 +1215,7 @@ AS
                 COALESCE(inv_cli.am_customer_num, cli.am_customer_num),
                 CASE
                   WHEN @P_AggregateBy = 'Invoice' THEN inv.invoice_num
-                  WHEN @P_AggregateBy = 'CPJN' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
+                  WHEN @P_AggregateBy = 'cliProd' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
                                                                             + cliProd.description), '')
                   WHEN @P_AggregateBy = 'Project' THEN proj.proj_name
                   WHEN @P_AggregateBy = 'Employee' THEN #tmpKeys.SSN
@@ -1287,18 +1310,18 @@ AS
              #FRAgg.batches,
              CASE
                WHEN @P_AggregateBy = 'Invoice'
-                     OR @P_AggregateBy = 'CPJN' THEN Min(inv_grp.Invoice_Group_Id)
+                     OR @P_AggregateBy = 'cliProd' THEN Min(inv_grp.Invoice_Group_Id)
                ELSE NULL
              END                                                               AS idInvoice_group,
              CASE
                WHEN @P_AggregateBy = 'Invoice'
-                     OR @P_AggregateBy = 'CPJN' THEN Min(inv_grp.pay_date)
+                     OR @P_AggregateBy = 'cliProd' THEN Min(inv_grp.pay_date)
                ELSE NULL
              END                                                               AS pay_date,
              Max(#FRAgg.invoice_numbers)                                       AS invoice_numbers,
              CASE
                WHEN @P_AggregateBy = 'Invoice' THEN Max(unionLocal.Union_Id)
-               WHEN @P_AggregateBy = 'CPJN' THEN Stuff((SELECT DISTINCT Concat(',', au.union_id)
+               WHEN @P_AggregateBy = 'cliProd' THEN Stuff((SELECT DISTINCT Concat(',', au.union_id)
                                                         FROM   CapsPay.Ax_Union_Local au
                                                                INNER JOIN #tmpKeys tk
                                                                        ON tk.idUnionlocal = au.Union_Local_Id
@@ -1307,12 +1330,12 @@ AS
                                                                        ON client.Client_Id = tk.idClient
                                                                INNER JOIN #tmpInvoice tInv
                                                                        ON tk.idInvoice = tInv.idinvoice
-                                                               LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cpjn
-                                                                      ON cpjn.Client_Prod_Job_Num_Id = tk.idclient_prod_job_num
-                                                                         AND cpjn.Is_Deleted = 0
+                                                               LEFT JOIN CapsPay.Cl_Client_Prod_Job_Num cliProd
+                                                                      ON cliProd.Client_Prod_Job_Num_Id = tk.idclient_prod_job_num
+                                                                         AND cliProd.Is_Deleted = 0
                                                                LEFT JOIN #FRAgg fragg
                                                                       ON fragg.idClient = client.Client_Id
-                                                                         AND fragg.aggregate_by_value = Isnull(CONVERT(VARCHAR, cpjn.prod_job_num + ' : ' + cpjn.description), '')
+                                                                         AND fragg.aggregate_by_value = Isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : ' + cliProd.description), '')
                                                                LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp loan_out_corp
                                                                       ON tk.ideor_loan_out_corp = loan_out_corp.Eor_Loan_Out_Corp_Id
                                                         WHERE  tk.SSN = #tmpKeys.SSN
@@ -1373,11 +1396,11 @@ AS
              END                                                               AS union_id,
              /* NULL GROUP_CONCAT function is not supported in SQL Server. GROUP_CONCAT(DISTINCT unionlocal.union_id ORDER BY union_id) AS union_id,*/
              --CASE
-             --  WHEN @P_AggregateBy= 'CPJN' THEN Isnull(CONVERT(VARCHAR, MAX(cliProd.prod_job_num)), '')
+             --  WHEN @P_AggregateBy= 'cliProd' THEN Isnull(CONVERT(VARCHAR, MAX(cliProd.prod_job_num)), '')
              --  ELSE ''
              --END AS prod_job_num,
              --CASE
-             --  WHEN @P_AggregateBy= 'CPJN' THEN Isnull(CONVERT(VARCHAR, MAX(cliProd.description)), '')
+             --  WHEN @P_AggregateBy= 'cliProd' THEN Isnull(CONVERT(VARCHAR, MAX(cliProd.description)), '')
              --  ELSE ''
              --END AS prod_job_desc,
              Isnull(cliProd.prod_job_num, '')                                  AS prod_job_num,
@@ -1482,7 +1505,7 @@ AS
                     ON inv_grp.Client_Id = #FRAgg.idClient
                        AND ( ( CASE
                                  WHEN @P_AggregateBy = 'Invoice' THEN inv.invoice_num
-                                 WHEN @P_AggregateBy = 'CPJN' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
+                                 WHEN @P_AggregateBy = 'cliProd' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : '
                                                                                            + cliProd.description), '')
                                  WHEN @P_AggregateBy = 'Project' THEN proj.proj_name
                                  WHEN @P_AggregateBy = 'Employee' THEN #tmpKeys.SSN
@@ -1513,7 +1536,7 @@ AS
                 --CASE
                 --  WHEN @P_AggregateBy= 'Invoice' THEN
                 --    unionLocal.Union_Id
-                --  WHEN @P_AggregateBy= 'CPJN' THEN
+                --  WHEN @P_AggregateBy= 'cliProd' THEN
                 --    STUFF((SELECT     DISTINCT
                 --                      concat(',', au.union_id)
                 --           FROM       CapsPay.Ax_Union_Local au
@@ -1521,10 +1544,10 @@ AS
                 --                                     AND au.Is_Deleted = 0
                 --           INNER JOIN CapsPay.Cl_Client client ON client.Client_Id = tk.idClient
                 --           INNER JOIN #tmpInvoice tInv ON tk.idInvoice = tInv.idInvoice
-                --           LEFT JOIN  CapsPay.Cl_Client_Prod_Job_Num cpjn ON cpjn.Client_Prod_Job_Num_Id = tk.idclient_prod_job_num
-                --                                                     AND cpjn.Is_Deleted = 0
+                --           LEFT JOIN  CapsPay.Cl_Client_Prod_Job_Num cliProd ON cliProd.Client_Prod_Job_Num_Id = tk.idclient_prod_job_num
+                --                                                     AND cliProd.Is_Deleted = 0
                 --           LEFT JOIN  #FRAgg fragg ON fragg.idClient = client.Client_Id
-                --                                      AND fragg.aggregate_by_value = isnull(CONVERT(VARCHAR, cpjn.prod_job_num + ' : ' + cpjn.description), '')
+                --                                      AND fragg.aggregate_by_value = isnull(CONVERT(VARCHAR, cliProd.prod_job_num + ' : ' + cliProd.description), '')
                 --           LEFT JOIN  CapsPay.Eo_Eor_Loan_Out_Corp loan_out_corp ON tk.ideor_loan_out_corp = loan_out_corp.Eor_Loan_Out_Corp_Id
                 --           WHERE      tk.SSN = #tmpKeys.SSN
                 --                      AND client.Client_Id = cli.Client_Id
@@ -1609,22 +1632,22 @@ AS
              #FRAgg.batches,
              CASE
                WHEN @P_AggregateBy = 'Invoice'
-                     OR @P_AggregateBy = 'CPJN' THEN inv_grp.Invoice_Group_Id
+                     OR @P_AggregateBy = 'cliProd' THEN inv_grp.Invoice_Group_Id
                ELSE NULL
              END                                                           AS idInvoice_group,
              CASE
                WHEN @P_AggregateBy = 'Invoice'
-                     OR @P_AggregateBy = 'CPJN' THEN inv_grp.pay_date
+                     OR @P_AggregateBy = 'cliProd' THEN inv_grp.pay_date
                ELSE NULL
              END                                                           AS pay_date,
              #FRAgg.invoice_numbers,
              NULL                                                          AS union_id,
              CASE
-               WHEN @P_AggregateBy = 'CPJN' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num), '')
+               WHEN @P_AggregateBy = 'cliProd' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num), '')
                ELSE ''
              END                                                           AS prod_job_num,
              CASE
-               WHEN @P_AggregateBy = 'CPJN' THEN Isnull(CONVERT(VARCHAR, cliProd.description), '')
+               WHEN @P_AggregateBy = 'cliProd' THEN Isnull(CONVERT(VARCHAR, cliProd.description), '')
                ELSE ''
              END                                                           AS prod_job_desc,
              Min(#FRAgg.min_work_date)                                     AS min_work_date,
@@ -1710,21 +1733,21 @@ AS
                 #FRAgg.batches,
                 CASE
                   WHEN @P_AggregateBy = 'Invoice'
-                        OR @P_AggregateBy = 'CPJN' THEN inv_grp.Invoice_Group_Id
+                        OR @P_AggregateBy = 'cliProd' THEN inv_grp.Invoice_Group_Id
                   ELSE NULL
                 END,
                 CASE
                   WHEN @P_AggregateBy = 'Invoice'
-                        OR @P_AggregateBy = 'CPJN' THEN inv_grp.pay_date
+                        OR @P_AggregateBy = 'cliProd' THEN inv_grp.pay_date
                   ELSE NULL
                 END,
                 #FRAgg.invoice_numbers,
                 CASE
-                  WHEN @P_AggregateBy = 'CPJN' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num), '')
+                  WHEN @P_AggregateBy = 'cliProd' THEN Isnull(CONVERT(VARCHAR, cliProd.prod_job_num), '')
                   ELSE ''
                 END,
                 CASE
-                  WHEN @P_AggregateBy = 'CPJN' THEN Isnull(CONVERT(VARCHAR, cliProd.description), '')
+                  WHEN @P_AggregateBy = 'cliProd' THEN Isnull(CONVERT(VARCHAR, cliProd.description), '')
                   ELSE ''
                 END,
                 eor.corp_name,
@@ -1822,5 +1845,5 @@ AS
       IF Object_id('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tResult
   END 
+  GO
 
-GO
