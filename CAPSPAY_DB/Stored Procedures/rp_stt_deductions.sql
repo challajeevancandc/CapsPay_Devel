@@ -15,14 +15,8 @@ CREATE PROCEDURE [CapsPay].[rp_stt_deductions] @P_Eor_Id                   TINYI
                                                   @P_Office_Id_To             INT,
                                                   @P_Process_Center_Name_From VARCHAR(45),
                                                   @P_Process_Center_Name_To   VARCHAR(45),
-                                                  @P_Client_Id_From           INT,
-                                                  @P_Client_Id_To             INT,
-                                                  @P_Client_Name_From         VARCHAR(100),
-                                                  @P_Client_Name_To           VARCHAR(100),
-                                                  @P_Project_Id_From          INT,
-                                                  @P_Project_Id_To            INT,
-                                                  @P_Proj_Name_From           VARCHAR(45),
-                                                  @P_Proj_Name_To             VARCHAR(45),
+                                                  @P_Client_Id           VARCHAR(MAX),
+                                                  @P_Project_Id          VARCHAR(MAX),
                                                   @P_Union_Local_Id_From      INT,
                                                   @P_Union_Local_Id_To        INT,
                                                   @P_Union_Id_From            VARCHAR(20),
@@ -39,6 +33,8 @@ AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+	 DECLARE @Sql NVARCHAR(Max);
+
 
       INSERT INTO #stt_deductions
                   (idtimecard_deduction,
@@ -179,12 +175,6 @@ AS
                  AND (isnull(CONVERT(VARCHAR, @P_Batch_Id_From), '') = ''
                        OR (Pa_Batch.batch_id >= @P_Batch_Id_From
                            AND Pa_Batch.batch_id <= @P_Batch_Id_To))
-                 AND (isnull(CONVERT(VARCHAR, @P_Client_Name_From), '') = ''
-                       OR (Cl_Client.am_customer_num >= @P_Client_Name_From
-                           AND Cl_Client.am_customer_num <= @P_Client_Name_To))
-                 AND (isnull(CONVERT(VARCHAR, @P_Proj_Name_From), '') = ''
-                       OR (Cl_Project.proj_name >= @P_Proj_Name_From
-                           AND Cl_Project.proj_name <= @P_Proj_Name_To))
                  AND (isnull(CONVERT(VARCHAR, CONVERT(DATE, @P_Invoice_Date_From)), '') = ''
                        OR (Pr_Invoice_Group.pay_date >= CONVERT(DATE, @P_Invoice_Date_From)
                            AND Pr_Invoice_Group.pay_date <= CONVERT(DATE, @P_Invoice_Date_To)))
@@ -194,12 +184,12 @@ AS
                  AND (isnull(CONVERT(VARCHAR, @P_Process_Center_Name_From), '') = ''
                        OR (Ax_Office.process_center_name >= @P_Process_Center_Name_From
                            AND Ax_Office.process_center_name <= @P_Process_Center_Name_To))
-                 AND (isnull(CONVERT(VARCHAR, @P_Client_Id_From), '') = ''
-                       OR (Pr_Invoice_Group.client_id >= @P_Client_Id_From
-                           AND Pr_Invoice_Group.client_id <= @P_Client_Id_To))
-                 AND (isnull(CONVERT(VARCHAR, @P_Project_Id_From), '') = ''
-                       OR (Pr_Invoice_Group.project_id >= @P_Project_Id_From
-                           AND Pr_Invoice_Group.project_id <= @P_Project_Id_To))
+                            AND (@P_Client_Id IS NULL
+                                  OR (Cl_Client.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id)))
+                            AND (@P_Project_Id IS NULL
+                                  OR (Cl_Project.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)))
                  AND (isnull(CONVERT(VARCHAR, @P_Union_Local_Id_From), '') = ''
                        OR (Ax_Union_Local.union_local_id >= @P_Union_Local_Id_From
                            AND Ax_Union_Local.union_local_id <= @P_Union_Local_Id_To))
