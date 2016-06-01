@@ -1,10 +1,11 @@
 package com.capspay.dto.htg;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class HtgTimecardHeaderDto {
-
-	private List<HtgTimecardDayDto> timecardDayList;
+	
+	List<HtgTimecardDayDto> timecardDayList = new ArrayList<HtgTimecardDayDto>();
 
 	public List<HtgTimecardDayDto> getTimecardDayList() {
 		return timecardDayList;

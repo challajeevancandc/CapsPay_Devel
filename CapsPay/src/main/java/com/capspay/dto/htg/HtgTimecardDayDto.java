@@ -1,35 +1,42 @@
 package com.capspay.dto.htg;
 
 import java.math.BigDecimal;
+import java.util.List;
+
+import com.capspay.dto.timecard.TimecardGrossDto;
 
 public class HtgTimecardDayDto {
+	
+	private String gridDate;
+	private String workStatus;
+	private String workStatusDescription;
+	private int gridConsecutiveDay;
+	private int gridDayNumber;
+	private String workZone;
+	private String workZoneDescription;
+	
+	private BigDecimal timeIn = BigDecimal.ZERO;
+	private BigDecimal timeOut = BigDecimal.ZERO;
 
-	private int isHoliday;
-	private int isTravel;
-
-	private Integer isWaiveMp1;
-	private Integer isWaiveMp2;
-	/*
-	 * private int isWorkZone; private int isTravelToLeave; private int
-	 * isTravelToArrive; private int isUnPaidTravelHoursTo;
-	 */
 	private BigDecimal sagMakeUpWardToIn = BigDecimal.ZERO;
 	private BigDecimal sagMakeUpWardToOut = BigDecimal.ZERO;
 	private BigDecimal sagMakeUpWardFromIn = BigDecimal.ZERO;
 	private BigDecimal sagMakeUpWardFromOut = BigDecimal.ZERO;
-	private BigDecimal timeIn = BigDecimal.ZERO;
+
 	private int isNdb;
-	private int isHalfDay;
 	private BigDecimal ndbTimeIn = BigDecimal.ZERO;
 	private BigDecimal ndbTimeOut = BigDecimal.ZERO;
+
 	private BigDecimal meal1TimeOut = BigDecimal.ZERO;
 	private BigDecimal meal1TimeIn = BigDecimal.ZERO;
 	private int isWalkingMeal1;
+
 	private BigDecimal meal2TimeOut = BigDecimal.ZERO;
 	private BigDecimal meal2TimeIn = BigDecimal.ZERO;
 	private int isWalkingMeal2;
-	private BigDecimal timeSetDismissal = BigDecimal.ZERO;
-	private BigDecimal timeOut = BigDecimal.ZERO;
+
+	private int isHalfDay;
+
 	private BigDecimal travelHours = BigDecimal.ZERO;
 	private BigDecimal unPaidTravelHoursFrom = BigDecimal.ZERO;
 	private BigDecimal unPaidTravelHoursTo = BigDecimal.ZERO;
@@ -37,81 +44,76 @@ public class HtgTimecardDayDto {
 	private BigDecimal travelFromArrive = BigDecimal.ZERO;
 	private BigDecimal travelToLeave = BigDecimal.ZERO;
 	private BigDecimal travelToArrive = BigDecimal.ZERO;
-	private BigDecimal sagWardrobe = BigDecimal.ZERO;
-	private BigDecimal sagStuntAdjustment = BigDecimal.ZERO;
-	private BigDecimal sagSmokePay = BigDecimal.ZERO;
-	private BigDecimal sagWetPay = BigDecimal.ZERO;
-	private BigDecimal sagNudePay = BigDecimal.ZERO;
-	private BigDecimal rvHours = BigDecimal.ZERO;
-	private BigDecimal rvHoursOverride = BigDecimal.ZERO;
-	private int isWet;
-	private int isSmoke;
-	private int isDust;
-	private int isSnow;
-	private int isWig;
-	private int isMakeup;
-	private int isAdditionalSpot;
-	private int isPhotoDouble;
-	private int isIntegration;
-	private int isForeignUse;
-	private BigDecimal bump = BigDecimal.ZERO;
-	private BigDecimal prodFee = BigDecimal.ZERO;
-	private BigDecimal prodFeeCap = BigDecimal.ZERO;
-	private BigDecimal distantProdFee = BigDecimal.ZERO;
-	private BigDecimal distantProdFeeCap = BigDecimal.ZERO;
-	private String prodFeeUnits;
-	private BigDecimal allowance = BigDecimal.ZERO;
-	private BigDecimal otherAdjustment = BigDecimal.ZERO;
-	private int stuntAdjustment;
-	private int isDayEndedInGold;
-	private BigDecimal pensionHours = BigDecimal.ZERO;
-	private BigDecimal actualUnPaidTravelHours = BigDecimal.ZERO;
-	private int isCalcProdFee;
-	private BigDecimal unWorkedPaidHours = BigDecimal.ZERO;
-	private int isWorkTotalIncludeTravel;
-	private BigDecimal venueHighHours = BigDecimal.ZERO;
-	private BigDecimal venueHighMaintenance = BigDecimal.ZERO;
-	private BigDecimal venueConstructHours = BigDecimal.ZERO;
-	private BigDecimal venueConstructMaintenance = BigDecimal.ZERO;
-	private BigDecimal venueRiggingHours = BigDecimal.ZERO;
-	private BigDecimal venueRiggingMaintenance = BigDecimal.ZERO;
-	private BigDecimal venueLoading100 = BigDecimal.ZERO;
-	private BigDecimal venueLoading150 = BigDecimal.ZERO;
-	private BigDecimal venueLoading200 = BigDecimal.ZERO;
-	private int isTruckLoadingBump;
-	private BigDecimal job100 = BigDecimal.ZERO;
-	private BigDecimal job150 = BigDecimal.ZERO;
-	private BigDecimal job200 = BigDecimal.ZERO;
-	private BigDecimal punchTimeIn;
-	private BigDecimal punchTimeMeal1Out = BigDecimal.ZERO;
-	private BigDecimal punchTimeMeal1In = BigDecimal.ZERO;
-	private BigDecimal punchTimeOut = BigDecimal.ZERO;
-	private int isVenueMealPaid;
-	private BigDecimal venueBaseMaintenance100 = BigDecimal.ZERO;
-	private BigDecimal venueBaseMaintenance150 = BigDecimal.ZERO;
-	private BigDecimal venueBaseMaintenance200 = BigDecimal.ZERO;
-	private BigDecimal worked1xHours = BigDecimal.ZERO;
-	private BigDecimal workedAllHours = BigDecimal.ZERO;
-	private BigDecimal paid1xHours = BigDecimal.ZERO;
-	private BigDecimal paidAllHours = BigDecimal.ZERO;
 
+	private BigDecimal bump = BigDecimal.ZERO;
+	
+	
+	private int isApplyGracePeriod1;
+	private int isApplyGracePeriod2;
+	private int isApplyWrapPeriod;
+	private int isAutoApplyWrapGrace;
+	private int isWork;
+	private int isProduction;
+	private int isIdle;
+	private int isHoliday;
+	private int isTravel;
+
+	private Integer isWaiveMp1;
+	private Integer isWaiveMp2;
+
+	private Integer otRuleId;
+	private Integer mpRuleId;
+	private Integer cdRuleId;
+	private Integer codRuleId;
+	private Integer rvRuleId;
+	private Integer npRuleId;
+
+	// Venue
+	private int isVenueMealPaid;
+	
+	// Only for HTG Calculation
+
+	private int forceAlreadyProcessed = 0;
 	private BigDecimal mpAmount = BigDecimal.ZERO;
+	private int meal1Units = 0;
+	private int meal2Units = 0;
+
+	private BigDecimal pensionHours = BigDecimal.ZERO;
+	private BigDecimal timeSetDismissal = BigDecimal.ZERO;  // TODO Functionality
+	
 	private BigDecimal npAmount = BigDecimal.ZERO;
 	private BigDecimal np1xAmount = BigDecimal.ZERO;
+
+	private BigDecimal longDayAmount = BigDecimal.ZERO;
+
+	private BigDecimal rvCalculatedGross = BigDecimal.ZERO;
+	private BigDecimal rvCalculatedHours = BigDecimal.ZERO;
+
 	private int isContractUnionHoliday;
-	private String holidayName;
+	private String holidayName; // not in ui
 	private String otRuleName;
 	private String npRuleName;
 	private String mpRuleName;
 	private String codRuleName;
 	private String cdRuleName;
+	private String rvRuleName;
 
-	private BigDecimal minimumCallHours;
+	private BigDecimal minimumCallHours = BigDecimal.ZERO;
 
 	private HtgCdRule cdRule;
 
 	private String workState;
-	
+
+	private int isPayProdFee; // not in ui
+
+	private BigDecimal lastUsedMultiplier;
+	private BigDecimal lastUsedRate;
+
+	private BigDecimal elapsedHours = BigDecimal.ZERO;
+	private BigDecimal deficitHours = BigDecimal.ZERO;
+	private BigDecimal actaulHours = BigDecimal.ZERO;
+	private BigDecimal totalGross = BigDecimal.ZERO;
+
 	private BigDecimal payRate = BigDecimal.ZERO;
 	private BigDecimal scaleOtRate = BigDecimal.ZERO;
 	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
@@ -120,38 +122,25 @@ public class HtgTimecardDayDto {
 	private BigDecimal otPremiumBasedOn = BigDecimal.ZERO;
 	private BigDecimal guaranteeHours = BigDecimal.ZERO;
 	
-	private String gridDate;
+	private BigDecimal paid1xHours = BigDecimal.ZERO;
+	private BigDecimal paidAllHours = BigDecimal.ZERO;
+	
+	private List<TimecardGrossDto> timecardGrossList;
 
-	public int getIsHoliday() {
-		return isHoliday;
+	public BigDecimal getTimeIn() {
+		return timeIn;
 	}
 
-	public void setIsHoliday(int isHoliday) {
-		this.isHoliday = isHoliday;
+	public void setTimeIn(BigDecimal timeIn) {
+		this.timeIn = timeIn;
 	}
 
-	public int getIsTravel() {
-		return isTravel;
+	public BigDecimal getTimeOut() {
+		return timeOut;
 	}
 
-	public void setIsTravel(int isTravel) {
-		this.isTravel = isTravel;
-	}
-
-	public Integer getIsWaiveMp1() {
-		return isWaiveMp1;
-	}
-
-	public void setIsWaiveMp1(Integer isWaiveMp1) {
-		this.isWaiveMp1 = isWaiveMp1;
-	}
-
-	public Integer getIsWaiveMp2() {
-		return isWaiveMp2;
-	}
-
-	public void setIsWaiveMp2(Integer isWaiveMp2) {
-		this.isWaiveMp2 = isWaiveMp2;
+	public void setTimeOut(BigDecimal timeOut) {
+		this.timeOut = timeOut;
 	}
 
 	public BigDecimal getSagMakeUpWardToIn() {
@@ -186,28 +175,12 @@ public class HtgTimecardDayDto {
 		this.sagMakeUpWardFromOut = sagMakeUpWardFromOut;
 	}
 
-	public BigDecimal getTimeIn() {
-		return timeIn;
-	}
-
-	public void setTimeIn(BigDecimal timeIn) {
-		this.timeIn = timeIn;
-	}
-
 	public int getIsNdb() {
 		return isNdb;
 	}
 
 	public void setIsNdb(int isNdb) {
 		this.isNdb = isNdb;
-	}
-
-	public int getIsHalfDay() {
-		return isHalfDay;
-	}
-
-	public void setIsHalfDay(int isHalfDay) {
-		this.isHalfDay = isHalfDay;
 	}
 
 	public BigDecimal getNdbTimeIn() {
@@ -274,20 +247,12 @@ public class HtgTimecardDayDto {
 		this.isWalkingMeal2 = isWalkingMeal2;
 	}
 
-	public BigDecimal getTimeSetDismissal() {
-		return timeSetDismissal;
+	public int getIsHalfDay() {
+		return isHalfDay;
 	}
 
-	public void setTimeSetDismissal(BigDecimal timeSetDismissal) {
-		this.timeSetDismissal = timeSetDismissal;
-	}
-
-	public BigDecimal getTimeOut() {
-		return timeOut;
-	}
-
-	public void setTimeOut(BigDecimal timeOut) {
-		this.timeOut = timeOut;
+	public void setIsHalfDay(int isHalfDay) {
+		this.isHalfDay = isHalfDay;
 	}
 
 	public BigDecimal getTravelHours() {
@@ -346,142 +311,6 @@ public class HtgTimecardDayDto {
 		this.travelToArrive = travelToArrive;
 	}
 
-	public BigDecimal getSagWardrobe() {
-		return sagWardrobe;
-	}
-
-	public void setSagWardrobe(BigDecimal sagWardrobe) {
-		this.sagWardrobe = sagWardrobe;
-	}
-
-	public BigDecimal getSagStuntAdjustment() {
-		return sagStuntAdjustment;
-	}
-
-	public void setSagStuntAdjustment(BigDecimal sagStuntAdjustment) {
-		this.sagStuntAdjustment = sagStuntAdjustment;
-	}
-
-	public BigDecimal getSagSmokePay() {
-		return sagSmokePay;
-	}
-
-	public void setSagSmokePay(BigDecimal sagSmokePay) {
-		this.sagSmokePay = sagSmokePay;
-	}
-
-	public BigDecimal getSagWetPay() {
-		return sagWetPay;
-	}
-
-	public void setSagWetPay(BigDecimal sagWetPay) {
-		this.sagWetPay = sagWetPay;
-	}
-
-	public BigDecimal getSagNudePay() {
-		return sagNudePay;
-	}
-
-	public void setSagNudePay(BigDecimal sagNudePay) {
-		this.sagNudePay = sagNudePay;
-	}
-
-	public BigDecimal getRvHours() {
-		return rvHours;
-	}
-
-	public void setRvHours(BigDecimal rvHours) {
-		this.rvHours = rvHours;
-	}
-
-	public BigDecimal getRvHoursOverride() {
-		return rvHoursOverride;
-	}
-
-	public void setRvHoursOverride(BigDecimal rvHoursOverride) {
-		this.rvHoursOverride = rvHoursOverride;
-	}
-
-	public int getIsWet() {
-		return isWet;
-	}
-
-	public void setIsWet(int isWet) {
-		this.isWet = isWet;
-	}
-
-	public int getIsSmoke() {
-		return isSmoke;
-	}
-
-	public void setIsSmoke(int isSmoke) {
-		this.isSmoke = isSmoke;
-	}
-
-	public int getIsDust() {
-		return isDust;
-	}
-
-	public void setIsDust(int isDust) {
-		this.isDust = isDust;
-	}
-
-	public int getIsSnow() {
-		return isSnow;
-	}
-
-	public void setIsSnow(int isSnow) {
-		this.isSnow = isSnow;
-	}
-
-	public int getIsWig() {
-		return isWig;
-	}
-
-	public void setIsWig(int isWig) {
-		this.isWig = isWig;
-	}
-
-	public int getIsMakeup() {
-		return isMakeup;
-	}
-
-	public void setIsMakeup(int isMakeup) {
-		this.isMakeup = isMakeup;
-	}
-
-	public int getIsAdditionalSpot() {
-		return isAdditionalSpot;
-	}
-
-	public void setIsAdditionalSpot(int isAdditionalSpot) {
-		this.isAdditionalSpot = isAdditionalSpot;
-	}
-
-	public int getIsPhotoDouble() {
-		return isPhotoDouble;
-	}
-
-	public void setIsPhotoDouble(int isPhotoDouble) {
-		this.isPhotoDouble = isPhotoDouble;
-	}
-
-	public int getIsIntegration() {
-		return isIntegration;
-	}
-
-	public void setIsIntegration(int isIntegration) {
-		this.isIntegration = isIntegration;
-	}
-
-	public int getIsForeignUse() {
-		return isForeignUse;
-	}
-
-	public void setIsForeignUse(int isForeignUse) {
-		this.isForeignUse = isForeignUse;
-	}
-
 	public BigDecimal getBump() {
 		return bump;
 	}
@@ -490,316 +319,60 @@ public class HtgTimecardDayDto {
 		this.bump = bump;
 	}
 
-	public BigDecimal getProdFee() {
-		return prodFee;
+	public Integer getOtRuleId() {
+		return otRuleId;
 	}
 
-	public void setProdFee(BigDecimal prodFee) {
-		this.prodFee = prodFee;
+	public void setOtRuleId(Integer otRuleId) {
+		this.otRuleId = otRuleId;
 	}
 
-	public BigDecimal getProdFeeCap() {
-		return prodFeeCap;
+	public Integer getMpRuleId() {
+		return mpRuleId;
 	}
 
-	public void setProdFeeCap(BigDecimal prodFeeCap) {
-		this.prodFeeCap = prodFeeCap;
+	public void setMpRuleId(Integer mpRuleId) {
+		this.mpRuleId = mpRuleId;
 	}
 
-	public BigDecimal getDistantProdFee() {
-		return distantProdFee;
+	public Integer getCdRuleId() {
+		return cdRuleId;
 	}
 
-	public void setDistantProdFee(BigDecimal distantProdFee) {
-		this.distantProdFee = distantProdFee;
+	public void setCdRuleId(Integer cdRuleId) {
+		this.cdRuleId = cdRuleId;
 	}
 
-	public BigDecimal getDistantProdFeeCap() {
-		return distantProdFeeCap;
+	public Integer getCodRuleId() {
+		return codRuleId;
 	}
 
-	public void setDistantProdFeeCap(BigDecimal distantProdFeeCap) {
-		this.distantProdFeeCap = distantProdFeeCap;
+	public void setCodRuleId(Integer codRuleId) {
+		this.codRuleId = codRuleId;
 	}
 
-	public String getProdFeeUnits() {
-		return prodFeeUnits;
+	public Integer getRvRuleId() {
+		return rvRuleId;
 	}
 
-	public void setProdFeeUnits(String prodFeeUnits) {
-		this.prodFeeUnits = prodFeeUnits;
+	public void setRvRuleId(Integer rvRuleId) {
+		this.rvRuleId = rvRuleId;
 	}
 
-	public BigDecimal getAllowance() {
-		return allowance;
+	public Integer getNpRuleId() {
+		return npRuleId;
 	}
 
-	public void setAllowance(BigDecimal allowance) {
-		this.allowance = allowance;
+	public void setNpRuleId(Integer npRuleId) {
+		this.npRuleId = npRuleId;
 	}
 
-	public BigDecimal getOtherAdjustment() {
-		return otherAdjustment;
+	public int getForceAlreadyProcessed() {
+		return forceAlreadyProcessed;
 	}
 
-	public void setOtherAdjustment(BigDecimal otherAdjustment) {
-		this.otherAdjustment = otherAdjustment;
-	}
-
-	public int getStuntAdjustment() {
-		return stuntAdjustment;
-	}
-
-	public void setStuntAdjustment(int stuntAdjustment) {
-		this.stuntAdjustment = stuntAdjustment;
-	}
-
-	public int getIsDayEndedInGold() {
-		return isDayEndedInGold;
-	}
-
-	public void setIsDayEndedInGold(int isDayEndedInGold) {
-		this.isDayEndedInGold = isDayEndedInGold;
-	}
-
-	public BigDecimal getPensionHours() {
-		return pensionHours;
-	}
-
-	public void setPensionHours(BigDecimal pensionHours) {
-		this.pensionHours = pensionHours;
-	}
-
-	public BigDecimal getActualUnPaidTravelHours() {
-		return actualUnPaidTravelHours;
-	}
-
-	public void setActualUnPaidTravelHours(BigDecimal actualUnPaidTravelHours) {
-		this.actualUnPaidTravelHours = actualUnPaidTravelHours;
-	}
-
-	public int getIsCalcProdFee() {
-		return isCalcProdFee;
-	}
-
-	public void setIsCalcProdFee(int isCalcProdFee) {
-		this.isCalcProdFee = isCalcProdFee;
-	}
-
-	public BigDecimal getUnWorkedPaidHours() {
-		return unWorkedPaidHours;
-	}
-
-	public void setUnWorkedPaidHours(BigDecimal unWorkedPaidHours) {
-		this.unWorkedPaidHours = unWorkedPaidHours;
-	}
-
-	public int getIsWorkTotalIncludeTravel() {
-		return isWorkTotalIncludeTravel;
-	}
-
-	public void setIsWorkTotalIncludeTravel(int isWorkTotalIncludeTravel) {
-		this.isWorkTotalIncludeTravel = isWorkTotalIncludeTravel;
-	}
-
-	public BigDecimal getVenueHighHours() {
-		return venueHighHours;
-	}
-
-	public void setVenueHighHours(BigDecimal venueHighHours) {
-		this.venueHighHours = venueHighHours;
-	}
-
-	public BigDecimal getVenueHighMaintenance() {
-		return venueHighMaintenance;
-	}
-
-	public void setVenueHighMaintenance(BigDecimal venueHighMaintenance) {
-		this.venueHighMaintenance = venueHighMaintenance;
-	}
-
-	public BigDecimal getVenueConstructHours() {
-		return venueConstructHours;
-	}
-
-	public void setVenueConstructHours(BigDecimal venueConstructHours) {
-		this.venueConstructHours = venueConstructHours;
-	}
-
-	public BigDecimal getVenueConstructMaintenance() {
-		return venueConstructMaintenance;
-	}
-
-	public void setVenueConstructMaintenance(BigDecimal venueConstructMaintenance) {
-		this.venueConstructMaintenance = venueConstructMaintenance;
-	}
-
-	public BigDecimal getVenueRiggingHours() {
-		return venueRiggingHours;
-	}
-
-	public void setVenueRiggingHours(BigDecimal venueRiggingHours) {
-		this.venueRiggingHours = venueRiggingHours;
-	}
-
-	public BigDecimal getVenueRiggingMaintenance() {
-		return venueRiggingMaintenance;
-	}
-
-	public void setVenueRiggingMaintenance(BigDecimal venueRiggingMaintenance) {
-		this.venueRiggingMaintenance = venueRiggingMaintenance;
-	}
-
-	public BigDecimal getVenueLoading100() {
-		return venueLoading100;
-	}
-
-	public void setVenueLoading100(BigDecimal venueLoading100) {
-		this.venueLoading100 = venueLoading100;
-	}
-
-	public BigDecimal getVenueLoading150() {
-		return venueLoading150;
-	}
-
-	public void setVenueLoading150(BigDecimal venueLoading150) {
-		this.venueLoading150 = venueLoading150;
-	}
-
-	public BigDecimal getVenueLoading200() {
-		return venueLoading200;
-	}
-
-	public void setVenueLoading200(BigDecimal venueLoading200) {
-		this.venueLoading200 = venueLoading200;
-	}
-
-	public int getIsTruckLoadingBump() {
-		return isTruckLoadingBump;
-	}
-
-	public void setIsTruckLoadingBump(int isTruckLoadingBump) {
-		this.isTruckLoadingBump = isTruckLoadingBump;
-	}
-
-	public BigDecimal getJob100() {
-		return job100;
-	}
-
-	public void setJob100(BigDecimal job100) {
-		this.job100 = job100;
-	}
-
-	public BigDecimal getJob150() {
-		return job150;
-	}
-
-	public void setJob150(BigDecimal job150) {
-		this.job150 = job150;
-	}
-
-	public BigDecimal getJob200() {
-		return job200;
-	}
-
-	public void setJob200(BigDecimal job200) {
-		this.job200 = job200;
-	}
-
-	public BigDecimal getPunchTimeIn() {
-		return punchTimeIn;
-	}
-
-	public void setPunchTimeIn(BigDecimal punchTimeIn) {
-		this.punchTimeIn = punchTimeIn;
-	}
-
-	public BigDecimal getPunchTimeMeal1Out() {
-		return punchTimeMeal1Out;
-	}
-
-	public void setPunchTimeMeal1Out(BigDecimal punchTimeMeal1Out) {
-		this.punchTimeMeal1Out = punchTimeMeal1Out;
-	}
-
-	public BigDecimal getPunchTimeMeal1In() {
-		return punchTimeMeal1In;
-	}
-
-	public void setPunchTimeMeal1In(BigDecimal punchTimeMeal1In) {
-		this.punchTimeMeal1In = punchTimeMeal1In;
-	}
-
-	public BigDecimal getPunchTimeOut() {
-		return punchTimeOut;
-	}
-
-	public void setPunchTimeOut(BigDecimal punchTimeOut) {
-		this.punchTimeOut = punchTimeOut;
-	}
-
-	public int getIsVenueMealPaid() {
-		return isVenueMealPaid;
-	}
-
-	public void setIsVenueMealPaid(int isVenueMealPaid) {
-		this.isVenueMealPaid = isVenueMealPaid;
-	}
-
-	public BigDecimal getVenueBaseMaintenance100() {
-		return venueBaseMaintenance100;
-	}
-
-	public void setVenueBaseMaintenance100(BigDecimal venueBaseMaintenance100) {
-		this.venueBaseMaintenance100 = venueBaseMaintenance100;
-	}
-
-	public BigDecimal getVenueBaseMaintenance150() {
-		return venueBaseMaintenance150;
-	}
-
-	public void setVenueBaseMaintenance150(BigDecimal venueBaseMaintenance150) {
-		this.venueBaseMaintenance150 = venueBaseMaintenance150;
-	}
-
-	public BigDecimal getVenueBaseMaintenance200() {
-		return venueBaseMaintenance200;
-	}
-
-	public void setVenueBaseMaintenance200(BigDecimal venueBaseMaintenance200) {
-		this.venueBaseMaintenance200 = venueBaseMaintenance200;
-	}
-
-	public BigDecimal getWorked1xHours() {
-		return worked1xHours;
-	}
-
-	public void setWorked1xHours(BigDecimal worked1xHours) {
-		this.worked1xHours = worked1xHours;
-	}
-
-	public BigDecimal getWorkedAllHours() {
-		return workedAllHours;
-	}
-
-	public void setWorkedAllHours(BigDecimal workedAllHours) {
-		this.workedAllHours = workedAllHours;
-	}
-
-	public BigDecimal getPaid1xHours() {
-		return paid1xHours;
-	}
-
-	public void setPaid1xHours(BigDecimal paid1xHours) {
-		this.paid1xHours = paid1xHours;
-	}
-
-	public BigDecimal getPaidAllHours() {
-		return paidAllHours;
-	}
-
-	public void setPaidAllHours(BigDecimal paidAllHours) {
-		this.paidAllHours = paidAllHours;
+	public void setForceAlreadyProcessed(int forceAlreadyProcessed) {
+		this.forceAlreadyProcessed = forceAlreadyProcessed;
 	}
 
 	public BigDecimal getMpAmount() {
@@ -808,6 +381,22 @@ public class HtgTimecardDayDto {
 
 	public void setMpAmount(BigDecimal mpAmount) {
 		this.mpAmount = mpAmount;
+	}
+
+	public int getMeal1Units() {
+		return meal1Units;
+	}
+
+	public void setMeal1Units(int meal1Units) {
+		this.meal1Units = meal1Units;
+	}
+
+	public int getMeal2Units() {
+		return meal2Units;
+	}
+
+	public void setMeal2Units(int meal2Units) {
+		this.meal2Units = meal2Units;
 	}
 
 	public BigDecimal getNpAmount() {
@@ -824,6 +413,30 @@ public class HtgTimecardDayDto {
 
 	public void setNp1xAmount(BigDecimal np1xAmount) {
 		this.np1xAmount = np1xAmount;
+	}
+
+	public BigDecimal getLongDayAmount() {
+		return longDayAmount;
+	}
+
+	public void setLongDayAmount(BigDecimal longDayAmount) {
+		this.longDayAmount = longDayAmount;
+	}
+
+	public BigDecimal getRvCalculatedGross() {
+		return rvCalculatedGross;
+	}
+
+	public void setRvCalculatedGross(BigDecimal rvCalculatedGross) {
+		this.rvCalculatedGross = rvCalculatedGross;
+	}
+
+	public BigDecimal getRvCalculatedHours() {
+		return rvCalculatedHours;
+	}
+
+	public void setRvCalculatedHours(BigDecimal rvCalculatedHours) {
+		this.rvCalculatedHours = rvCalculatedHours;
 	}
 
 	public int getIsContractUnionHoliday() {
@@ -882,6 +495,14 @@ public class HtgTimecardDayDto {
 		this.cdRuleName = cdRuleName;
 	}
 
+	public String getRvRuleName() {
+		return rvRuleName;
+	}
+
+	public void setRvRuleName(String rvRuleName) {
+		this.rvRuleName = rvRuleName;
+	}
+
 	public BigDecimal getMinimumCallHours() {
 		return minimumCallHours;
 	}
@@ -904,6 +525,62 @@ public class HtgTimecardDayDto {
 
 	public void setWorkState(String workState) {
 		this.workState = workState;
+	}
+
+	public int getIsPayProdFee() {
+		return isPayProdFee;
+	}
+
+	public void setIsPayProdFee(int isPayProdFee) {
+		this.isPayProdFee = isPayProdFee;
+	}
+
+	public BigDecimal getLastUsedMultiplier() {
+		return lastUsedMultiplier;
+	}
+
+	public void setLastUsedMultiplier(BigDecimal lastUsedMultiplier) {
+		this.lastUsedMultiplier = lastUsedMultiplier;
+	}
+
+	public BigDecimal getLastUsedRate() {
+		return lastUsedRate;
+	}
+
+	public void setLastUsedRate(BigDecimal lastUsedRate) {
+		this.lastUsedRate = lastUsedRate;
+	}
+
+	public BigDecimal getElapsedHours() {
+		return elapsedHours;
+	}
+
+	public void setElapsedHours(BigDecimal elapsedHours) {
+		this.elapsedHours = elapsedHours;
+	}
+
+	public BigDecimal getDeficitHours() {
+		return deficitHours;
+	}
+
+	public void setDeficitHours(BigDecimal deficitHours) {
+		this.deficitHours = deficitHours;
+	}
+
+	public BigDecimal getActaulHours() {
+		return actaulHours;
+	}
+
+	public void setActaulHours(BigDecimal actaulHours) {
+		this.actaulHours = actaulHours;
+	}
+
+	public BigDecimal getTotalGross() {
+		return totalGross;
+	}
+
+	public void setTotalGross(BigDecimal totalGross) {
+		this.totalGross = totalGross;
 	}
 
 	public BigDecimal getPayRate() {
@@ -962,12 +639,196 @@ public class HtgTimecardDayDto {
 		this.guaranteeHours = guaranteeHours;
 	}
 
+	public List<TimecardGrossDto> getTimecardGrossList() {
+		return timecardGrossList;
+	}
+
+	public void setTimecardGrossList(List<TimecardGrossDto> timecardGrossList) {
+		this.timecardGrossList = timecardGrossList;
+	}
+
 	public String getGridDate() {
 		return gridDate;
 	}
 
 	public void setGridDate(String gridDate) {
 		this.gridDate = gridDate;
+	}
+
+	public String getWorkStatus() {
+		return workStatus;
+	}
+
+	public void setWorkStatus(String workStatus) {
+		this.workStatus = workStatus;
+	}
+
+	public int getIsApplyGracePeriod1() {
+		return isApplyGracePeriod1;
+	}
+
+	public void setIsApplyGracePeriod1(int isApplyGracePeriod1) {
+		this.isApplyGracePeriod1 = isApplyGracePeriod1;
+	}
+
+	public int getIsApplyGracePeriod2() {
+		return isApplyGracePeriod2;
+	}
+
+	public void setIsApplyGracePeriod2(int isApplyGracePeriod2) {
+		this.isApplyGracePeriod2 = isApplyGracePeriod2;
+	}
+
+	public int getIsApplyWrapPeriod() {
+		return isApplyWrapPeriod;
+	}
+
+	public void setIsApplyWrapPeriod(int isApplyWrapPeriod) {
+		this.isApplyWrapPeriod = isApplyWrapPeriod;
+	}
+
+	public int getIsAutoApplyWrapGrace() {
+		return isAutoApplyWrapGrace;
+	}
+
+	public void setIsAutoApplyWrapGrace(int isAutoApplyWrapGrace) {
+		this.isAutoApplyWrapGrace = isAutoApplyWrapGrace;
+	}
+
+	public int getIsWork() {
+		return isWork;
+	}
+
+	public void setIsWork(int isWork) {
+		this.isWork = isWork;
+	}
+
+	public int getIsProduction() {
+		return isProduction;
+	}
+
+	public void setIsProduction(int isProduction) {
+		this.isProduction = isProduction;
+	}
+
+	public int getIsIdle() {
+		return isIdle;
+	}
+
+	public void setIsIdle(int isIdle) {
+		this.isIdle = isIdle;
+	}
+
+	public int getIsHoliday() {
+		return isHoliday;
+	}
+
+	public void setIsHoliday(int isHoliday) {
+		this.isHoliday = isHoliday;
+	}
+
+	public int getIsTravel() {
+		return isTravel;
+	}
+
+	public void setIsTravel(int isTravel) {
+		this.isTravel = isTravel;
+	}
+
+	public Integer getIsWaiveMp1() {
+		return isWaiveMp1;
+	}
+
+	public void setIsWaiveMp1(Integer isWaiveMp1) {
+		this.isWaiveMp1 = isWaiveMp1;
+	}
+
+	public Integer getIsWaiveMp2() {
+		return isWaiveMp2;
+	}
+
+	public void setIsWaiveMp2(Integer isWaiveMp2) {
+		this.isWaiveMp2 = isWaiveMp2;
+	}
+
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
+	}
+
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
+	}
+
+	public BigDecimal getPensionHours() {
+		return pensionHours;
+	}
+
+	public void setPensionHours(BigDecimal pensionHours) {
+		this.pensionHours = pensionHours;
+	}
+
+	public BigDecimal getTimeSetDismissal() {
+		return timeSetDismissal;
+	}
+
+	public void setTimeSetDismissal(BigDecimal timeSetDismissal) {
+		this.timeSetDismissal = timeSetDismissal;
+	}
+
+	public int getIsVenueMealPaid() {
+		return isVenueMealPaid;
+	}
+
+	public void setIsVenueMealPaid(int isVenueMealPaid) {
+		this.isVenueMealPaid = isVenueMealPaid;
+	}
+
+	public BigDecimal getPaid1xHours() {
+		return paid1xHours;
+	}
+
+	public void setPaid1xHours(BigDecimal paid1xHours) {
+		this.paid1xHours = paid1xHours;
+	}
+
+	public BigDecimal getPaidAllHours() {
+		return paidAllHours;
+	}
+
+	public void setPaidAllHours(BigDecimal paidAllHours) {
+		this.paidAllHours = paidAllHours;
+	}
+
+	public int getGridConsecutiveDay() {
+		return gridConsecutiveDay;
+	}
+
+	public void setGridConsecutiveDay(int gridConsecutiveDay) {
+		this.gridConsecutiveDay = gridConsecutiveDay;
+	}
+
+	public int getGridDayNumber() {
+		return gridDayNumber;
+	}
+
+	public void setGridDayNumber(int gridDayNumber) {
+		this.gridDayNumber = gridDayNumber;
+	}
+
+	public String getWorkZone() {
+		return workZone;
+	}
+
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
+	}
+
+	public String getWorkZoneDescription() {
+		return workZoneDescription;
+	}
+
+	public void setWorkZoneDescription(String workZoneDescription) {
+		this.workZoneDescription = workZoneDescription;
 	}
 
 }
