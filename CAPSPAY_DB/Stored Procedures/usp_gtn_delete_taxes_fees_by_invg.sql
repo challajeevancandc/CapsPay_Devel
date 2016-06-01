@@ -67,13 +67,13 @@ AS
 	 IF OBJECT_ID('tempdb..#tmp_timecard_billing_deductions') IS NOT NULL
         DROP TABLE #tmp_timecard_billing_deductions;
 
-      --Retrieving the worker comp list
+      --Retrieving the Deductions list
       SELECT     tax.timecard_billing_deduction_id,
                  tch.timecard_header_id
       INTO       #tmp_timecard_billing_deductions
       FROM       Capspay.Ps_Pay_Sheet sheet
       INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
-      INNER JOIN Capspay.Tc_Timecard_Billing_Deduction tax ON tch.timecard_header_id = tax.timecard_billing_deduction_id
+      INNER JOIN Capspay.Tc_Timecard_Billing_Deduction tax ON tch.timecard_header_id = tax.timecard_header_id
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
