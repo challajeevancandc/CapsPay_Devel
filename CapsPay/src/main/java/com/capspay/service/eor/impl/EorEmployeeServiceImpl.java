@@ -479,33 +479,38 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeCorporation.setUpdateDatetime(new Date());
 						eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 					}
-
-					if (eorEmployeeDataDto.getEorEmployeeCorporationId() == null || eorEmployeeDataDto.getEorEmployeeCorporationId() != eorEmployeeCorporation.getEorEmployeeCorporationId()) {
-						eorEmployeeData.setEorEmployeeCorporationId(eorEmployeeCorporation.getEorEmployeeCorporationId());
-						// eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
+					
+					if (eorEmployeeDataDto.getEorEmployeeCorporationId() == null || !eorEmployeeDataDto.getEorEmployeeCorporationId().equals(eorEmployeeCorporation.getEorEmployeeCorporationId())) {
+//						eorEmployeeData.setEorEmployeeCorporationId(eorEmployeeCorporation.getEorEmployeeCorporationId());
+						eorEmployeeDataDto.setEorEmployeeCorporationId(eorEmployeeCorporation.getEorEmployeeCorporationId());
 						this.eorEmployeeDao.updateEorEmployeeCorpByPrimaryKey(eorEmployeeDataDto.getEorEmployeeCorporationId(), eorEmployeeDataDto.getUpdateUser(), eorEmployeeDataDto.getEorEmployeeId());
 					}
+					
 					BeanUtils.copyProperties(eorEmployeeCorporation, eorEmployeeDataDto.getEorEmployeeCorporationDto());
 
 					// Corp State
-					if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null
-							&& !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
-						for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-							EorEmployeeCorporationState corporationState = new EorEmployeeCorporationState();
-							// Integer eorEmployeeCorporationId = eorEmployeeDataDto.getEorEmployeeCorporationId();
-							BeanUtils.copyProperties(corporationStateDto, corporationState);
-							if (corporationState.getEorEmployeeCorporationStateId() == null || corporationState.getEorEmployeeCorporationStateId() <= 0) {
-								if (corporationState.getEorEmployeeCorporationId() == null || corporationState.getEorEmployeeCorporationId() == 0) {
-									corporationState.setEorEmployeeCorporationId(eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationId());
+					if (eorEmployeeDataDto.getEorEmployeeCorporationId() != null) {
+						if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null
+								&& !eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList().isEmpty()) {
+							for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+								EorEmployeeCorporationState corporationState = new EorEmployeeCorporationState();
+								corporationStateDto.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+								corporationStateDto.setEorEmployeeCorporationId(eorEmployeeDataDto.getEorEmployeeCorporationId());
+								// Integer eorEmployeeCorporationId = eorEmployeeDataDto.getEorEmployeeCorporationId();
+								BeanUtils.copyProperties(corporationStateDto, corporationState);
+								if (corporationState.getEorEmployeeCorporationStateId() == null || corporationState.getEorEmployeeCorporationStateId() <= 0) {
+									if (corporationState.getEorEmployeeCorporationId() == null || corporationState.getEorEmployeeCorporationId() == 0) {
+										corporationState.setEorEmployeeCorporationId(eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationId());
+									}
+									corporationState.setEorEmployeeCorporationStateId(null);
+									corporationState.setUpdateCount(0);
+								} else {
+									corporationState.setUpdateCount(corporationStateDto.getUpdateCount() + 1);
 								}
-								corporationState.setEorEmployeeCorporationStateId(null);
-								corporationState.setUpdateCount(0);
-							} else {
-								corporationState.setUpdateCount(corporationStateDto.getUpdateCount() + 1);
+								corporationState.setUpdateDatetime(new Date());
+								corporationState = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporationState(corporationState);
+								BeanUtils.copyProperties(corporationState, corporationStateDto);
 							}
-							corporationState.setUpdateDatetime(new Date());
-							corporationState = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporationState(corporationState);
-							BeanUtils.copyProperties(corporationState, corporationStateDto);
 						}
 					}
 				}
