@@ -252,12 +252,21 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		var me = this;
 		if (newValue) {
 			me.lookupReference('cbInvoiceAllProjects').setValue(true);
+			me.lookupReference('clientNameColumn').show();
+			me.lookupReference('projectNameColumn').show();
+		} else {
+			me.lookupReference('clientNameColumn').hide();
 		}
 		me.fetchInvoiceList();
 	},
 	onInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;
 		// write code here on all Projects check box select
+		if (newValue) {
+			me.lookupReference('projectNameColumn').show();
+		} else {
+			me.lookupReference('projectNameColumn').hide();
+		}
 		me.fetchInvoiceList();
 	},
 	onClearBtnClick : function(btn) {
