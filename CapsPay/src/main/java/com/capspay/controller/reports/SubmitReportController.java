@@ -93,50 +93,6 @@ public class SubmitReportController extends ErrorHandlingController {
 		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>() {
 		});
 
-		/*
-		 * LinkedHashMap<String, String> defaultParams = new
-		 * LinkedHashMap<String, String>(); defaultParams.put("pClient_from",
-		 * null); defaultParams.put("pClient_to", null);
-		 * defaultParams.put("pProject_from", null);
-		 * defaultParams.put("pProject_to", null);
-		 * defaultParams.put("pCPJob_from", null);
-		 * defaultParams.put("pCPJob_to", null);
-		 * defaultParams.put("pInvoiceGroup_from", null);
-		 * defaultParams.put("pInvoiceGroup_to", null);
-		 * defaultParams.put("pInvoice_from", null);
-		 * defaultParams.put("pInvoice_to", null);
-		 * defaultParams.put("pBatch_from", "343090");
-		 * defaultParams.put("pBatch_to", "343090");
-		 * defaultParams.put("pInvoiceDate_from", null);
-		 * defaultParams.put("pInvoiceDate_to", null);
-		 * defaultParams.put("pSSN_from", null); defaultParams.put("pSSN_to",
-		 * null); defaultParams.put("pAggregateBy", "Paycard");
-		 * defaultParams.put("pRadioButton", "Contract Type");
-		 * defaultParams.put("pPrintParams", "true");
-		 * defaultParams.put("pRptFmt", "XLS"); defaultParams.put("pUserId",
-		 * "7003"); defaultParams.put("peor", "1");
-		 * defaultParams.put("reportId", "391"); defaultParams.put("userName",
-		 * "jgosala"); defaultParams.put("isCrystal", "0");
-		 * defaultParams.put("pdfOnly", "0");
-		 * defaultParams.put("reportSubmitType", "USER_SUBMITTED");
-		 * defaultParams.put("userViewable", "1");
-		 * defaultParams.put("eorExportDir", "/mnt/capswin/prod/caps/");
-		 * defaultParams.put("pWorkState", null);
-		 * defaultParams.put("pWCCode_from", "9610");
-		 * defaultParams.put("pWCCode_to", "9610");
-		 * defaultParams.put("pCheckDate_from", "2016-02-01 00:00:00.000");
-		 * defaultParams.put("pCheckDate_to", "2016-02-25 23:59:59.999");
-		 * defaultParams.put("pPrintParams", "true");
-		 * defaultParams.put("pRptFmt", "PDF"); defaultParams.put("pUserId",
-		 * "7003"); defaultParams.put("peor", "1");
-		 * defaultParams.put("reportId", "465"); defaultParams.put("userName",
-		 * "jgosala"); defaultParams.put("isCrystal", "1");
-		 * defaultParams.put("pdfOnly", "0");
-		 * defaultParams.put("reportSubmitType", "USER_SUBMITTED");
-		 * defaultParams.put("userViewable", "1");
-		 * defaultParams.put("eorExportDir", "/mnt/capswin/prod/caps/");
-		 */
-
 		return this.submitReportService.buildReport(parameterMap);
 	}
 
