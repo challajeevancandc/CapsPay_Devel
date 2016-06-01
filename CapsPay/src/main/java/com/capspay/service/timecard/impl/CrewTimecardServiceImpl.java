@@ -478,101 +478,107 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			//Get header detail
 			timecardHeaderDto = this.crewTimecardDao.getCrewTimecardHeaderDetail(timecardHeaderId);
 			
-			if(timecardHeaderDto.getClientType().equals("COMMERCIAL") && timecardHeaderDto.getIsForcePremOtBased10() == 1) {
-				timecardHeaderDto.setIsPayPremiumOt(1);
-				timecardHeaderDto.setPayPremiumOTBasedOn(BigDecimal.TEN); //Always 10 hours
-				timecardHeaderDto.setIsIgnorePremiumOT(0);
-				timecardHeaderDto.setPayPremiumOtType(2); //New OT Premium Type (Multiplier)
-			}
-			
-			
-			// TODO: Verify the functionality
-/*			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
-				if(timecardHeaderDto.getIsRequiredHireLocation() != 1) {
-					if(timecardHeaderDto.getHireLocationId() == null) {
-						timecardHeaderDto.setIsRequiredHireLocation(1);
-					}
-				}
-			} else {
-				timecardHeaderDto.setIsRequiredHireLocation(0);
-			}*/
-			
-			if(timecardHeaderDto.getTimecardType() == null || !timecardType.equals(timecardHeaderDto.getTimecardType())) {
-				//First Time or change in Card Type
-				timecardHeaderDto.setIsRetainColumns(0);
-			}
-			// for total gross
-			BigDecimal total;
-			total = timecardHeaderDto.getTotalGross() != null ? timecardHeaderDto.getTotalGross() : ZERO;
-			if(timecardHeaderDto.getTotalExpenses() == null) {
-				timecardHeaderDto.setTotalExpenses(ZERO);
-			}
-			total = total.add(timecardHeaderDto.getTotalExpenses());
-			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
-				if(timecardHeaderDto.getTotalOtherPay() == null) {
-					timecardHeaderDto.setTotalOtherPay(ZERO);
-				}
-				total = total.add(timecardHeaderDto.getTotalOtherPay());
-			}
-			timecardHeaderDto.setTotalEmployeeGross(total);
-			if(timecardHeaderDto.getIsPayAtScaleRate() == 1) {
-				timecardHeaderDto.setNegotiationRate(timecardHeaderDto.getScaleRate());
-				//timecardHeaderDto.setPayRate(timecardHeaderDto.getScaleRate());
-				if(timecardHeaderDto.getScaleRateUnit().compareTo(" ") <= 0) {
-					timecardHeaderDto.setRateUnit("HOUR");
-				} else {
-					timecardHeaderDto.setRateUnit(timecardHeaderDto.getScaleRateUnit());
-				}
-				timecardHeaderDto.setHourlyPayRate(timecardHeaderDto.getHourlyScaleRate());
-			} else {
-				timecardHeaderDto.setNegotiationRate(timecardHeaderDto.getPayRate());
-				if(timecardHeaderDto.getRateUnit().compareTo(" ") <= 0) {
-					timecardHeaderDto.setRateUnit("HOUR");
-				} else {
-					timecardHeaderDto.setRateUnit(timecardHeaderDto.getRateUnit());
-				}
-				timecardHeaderDto.setHourlyPayRate(timecardHeaderDto.getHourlyPayRate());
-			}
-						
-			/*if(timecardHeaderDto.getGuaranteeHours() != null && timecardHeaderDto.getGuaranteeHours().compareTo(new BigDecimal("24.00")) <= 0) {
-				timecardHeaderDto.setGuaranteeDays(0);
-			} else {
-				timecardHeaderDto.setGuaranteeHours(ZERO);
-				//timecardHeaderDto.setGuaranteeDays(timecardHeaderDto.getGuaranteeHours());
-			}*/
-			
-			if(timecardHeaderDto.getHourlyScaleRate().compareTo(ZERO) == 0 && timecardHeaderDto.getScaleRateUnit().equalsIgnoreCase("H")) {
-				timecardHeaderDto.setHourlyScaleRate(timecardHeaderDto.getScaleRate());
-			}
-			
-			if(timecardHeaderDto.getIsForceToZeroScale() == 1) {
-				timecardHeaderDto.setScaleRate(ZERO);
-				timecardHeaderDto.setHourlyScaleRate(ZERO);
-			}
-			
-			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
-				//getPreviousJobDetails(tcd);
-			}
-			//initialize day info
-			timecardHeaderDto = initDayInfo(timecardHeaderDto);
-			/*//update holidays
-			timecardHeaderDto = updateHolidays(timecardHeaderDto);*/
-			
-			//Get timecard day list
-			//timecardHeaderDto.setTimecardDayList(crewTimecardDao.getCrewTimecardDayList(timecardHeaderId));
-			timecardHeaderDto.setTimecardDayList(getTimecardDayList(timecardHeaderId, timecardHeaderDto));
-			//update holidays
-			timecardHeaderDto = updateHolidays(timecardHeaderDto);
-			//Get grid buttons and columns information
-			timecardHeaderDto = getGridButtonsInformation(timecardHeaderDto);
-			
-			// get Total list
-			timecardHeaderDto.setTotalList(crewTimecardDao.getTotalWindowData(timecardHeaderId));
+			timecardHeaderDto = processCrewTimecardHeaderDetail(timecardHeaderId, timecardType, timecardHeaderDto);
 			return timecardHeaderDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+
+	@Override
+	public CrewTimecardHeaderDto processCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType, CrewTimecardHeaderDto timecardHeaderDto) throws Exception, ParseException {
+		if(timecardHeaderDto.getClientType().equals("COMMERCIAL") && timecardHeaderDto.getIsForcePremOtBased10() == 1) {
+			timecardHeaderDto.setIsPayPremiumOt(1);
+			timecardHeaderDto.setPayPremiumOTBasedOn(BigDecimal.TEN); //Always 10 hours
+			timecardHeaderDto.setIsIgnorePremiumOT(0);
+			timecardHeaderDto.setPayPremiumOtType(2); //New OT Premium Type (Multiplier)
+		}
+		
+		
+		// TODO: Verify the functionality
+/*			if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
+			if(timecardHeaderDto.getIsRequiredHireLocation() != 1) {
+				if(timecardHeaderDto.getHireLocationId() == null) {
+					timecardHeaderDto.setIsRequiredHireLocation(1);
+				}
+			}
+		} else {
+			timecardHeaderDto.setIsRequiredHireLocation(0);
+		}*/
+		
+		if(timecardHeaderDto.getTimecardType() == null || !timecardType.equals(timecardHeaderDto.getTimecardType())) {
+			//First Time or change in Card Type
+			timecardHeaderDto.setIsRetainColumns(0);
+		}
+		// for total gross
+		BigDecimal total;
+		total = timecardHeaderDto.getTotalGross() != null ? timecardHeaderDto.getTotalGross() : ZERO;
+		if(timecardHeaderDto.getTotalExpenses() == null) {
+			timecardHeaderDto.setTotalExpenses(ZERO);
+		}
+		total = total.add(timecardHeaderDto.getTotalExpenses());
+		if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
+			if(timecardHeaderDto.getTotalOtherPay() == null) {
+				timecardHeaderDto.setTotalOtherPay(ZERO);
+			}
+			total = total.add(timecardHeaderDto.getTotalOtherPay());
+		}
+		timecardHeaderDto.setTotalEmployeeGross(total);
+		if(timecardHeaderDto.getIsPayAtScaleRate() == 1) {
+			timecardHeaderDto.setNegotiationRate(timecardHeaderDto.getScaleRate());
+			//timecardHeaderDto.setPayRate(timecardHeaderDto.getScaleRate());
+			if(timecardHeaderDto.getScaleRateUnit().compareTo(" ") <= 0) {
+				timecardHeaderDto.setRateUnit("HOUR");
+			} else {
+				timecardHeaderDto.setRateUnit(timecardHeaderDto.getScaleRateUnit());
+			}
+			timecardHeaderDto.setHourlyPayRate(timecardHeaderDto.getHourlyScaleRate());
+		} else {
+			timecardHeaderDto.setNegotiationRate(timecardHeaderDto.getPayRate());
+			if(timecardHeaderDto.getRateUnit().compareTo(" ") <= 0) {
+				timecardHeaderDto.setRateUnit("HOUR");
+			} else {
+				timecardHeaderDto.setRateUnit(timecardHeaderDto.getRateUnit());
+			}
+			timecardHeaderDto.setHourlyPayRate(timecardHeaderDto.getHourlyPayRate());
+		}
+					
+		/*if(timecardHeaderDto.getGuaranteeHours() != null && timecardHeaderDto.getGuaranteeHours().compareTo(new BigDecimal("24.00")) <= 0) {
+			timecardHeaderDto.setGuaranteeDays(0);
+		} else {
+			timecardHeaderDto.setGuaranteeHours(ZERO);
+			//timecardHeaderDto.setGuaranteeDays(timecardHeaderDto.getGuaranteeHours());
+		}*/
+		
+		if(timecardHeaderDto.getHourlyScaleRate().compareTo(ZERO) == 0 && timecardHeaderDto.getScaleRateUnit().equalsIgnoreCase("H")) {
+			timecardHeaderDto.setHourlyScaleRate(timecardHeaderDto.getScaleRate());
+		}
+		
+		if(timecardHeaderDto.getIsForceToZeroScale() == 1) {
+			timecardHeaderDto.setScaleRate(ZERO);
+			timecardHeaderDto.setHourlyScaleRate(ZERO);
+		}
+		
+		if(timecardHeaderDto.getClientType().equals("COMMERCIAL")) {
+			//getPreviousJobDetails(tcd);
+		}
+		//initialize day info
+		timecardHeaderDto = initDayInfo(timecardHeaderDto);
+		/*//update holidays
+		timecardHeaderDto = updateHolidays(timecardHeaderDto);*/
+		
+		//Get timecard day list
+		//timecardHeaderDto.setTimecardDayList(crewTimecardDao.getCrewTimecardDayList(timecardHeaderId));
+		timecardHeaderDto.setTimecardDayList(getTimecardDayList(timecardHeaderId, timecardHeaderDto));
+		//update holidays
+		timecardHeaderDto = updateHolidays(timecardHeaderDto);
+		//Get grid buttons and columns information
+		timecardHeaderDto = getGridButtonsInformation(timecardHeaderDto);
+		
+		// get Total list
+		timecardHeaderDto.setTotalList(crewTimecardDao.getTotalWindowData(timecardHeaderId));
+		return timecardHeaderDto;
 	}
 	
 	public List<CrewTimecardDayDto> getTimecardDayList(Long timecardHeaderId, CrewTimecardHeaderDto timecardHeaderDto) throws Exception {

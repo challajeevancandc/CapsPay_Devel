@@ -2,9 +2,7 @@ package com.capspay.service.batch.Impl;
 
 import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -608,34 +606,51 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	 * com.capspay.service.batch.TimecardService#computeBatch(java.lang.Long,
 	 * java.lang.Integer, java.lang.Boolean)
 	 */
-	public void computeBatch(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception {
-		List<CrewTimecardHeaderDto> crewTimecardDtoList;
+
+	@Override
+	public List<CrewTimecardHeaderDto> getCrewTimecardDtoList(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception {
+		List<CrewTimecardHeaderDto> crewTimecardDtoList = new ArrayList<CrewTimecardHeaderDto>();
 		try {
 			String batchStatus = batchDao.getBatchStatus(batchId);
 			if (!batchStatus.equalsIgnoreCase("open")) {
 				logger.error("Error: Can not compute batch which is not open");
 				throw new Exception("Can not compute batch which is not open");
 			}
-			crewTimecardDtoList = crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
-			if (crewTimecardDtoList != null && crewTimecardDtoList.size() > 0) {
-				batchDao.updateBatchStatus(batchId, "Running", userId);
-				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
+			List<CrewTimecardHeaderDto> timecardDtoList = crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
+			if (timecardDtoList != null && timecardDtoList.size() > 0) {
+				for (CrewTimecardHeaderDto crewTimecardDto : timecardDtoList) {
 					if (crewTimecardDto.getTimecardType().equalsIgnoreCase("crew")) {
 						if (onlyFlaggedTc) {
 							if (crewTimecardDto.getIsFlagged() == 1) {
-								crewTimecardDto.setUpdateUser(userId);
-								crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+								processCrewTimecard(userId, crewTimecardDto);
+								crewTimecardDtoList.add(crewTimecardDto);
 							}
 						} else {
-							crewTimecardDto.setUpdateUser(userId);
-							crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+							processCrewTimecard(userId, crewTimecardDto);
+							crewTimecardDtoList.add(crewTimecardDto);
 						}
 					}
 				}
-				batchDao.updateBatchStatus(batchId, "Open", userId);
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+		}
+		return crewTimecardDtoList;
+	}
+
+	public void processCrewTimecard(Integer userId, CrewTimecardHeaderDto crewTimecardDto) throws Exception, ParseException, IllegalAccessException, InvocationTargetException {
+		crewTimecardDto.setUpdateUser(userId);
+		crewTimecardDto = crewTimecardService.processCrewTimecardHeaderDetail(crewTimecardDto.getTimecardHeaderId(), "CREW", crewTimecardDto);
+	}
+
+	@Override
+	public void updateBatchStatus(Long batchId, Integer updateUserId, String batchStatus) {
+		logger.info("TimecardServiceImpl -> updateBatchStatus");
+		try {
+			batchDao.updateBatchStatus(batchId, batchStatus, updateUserId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
 	}
 }
