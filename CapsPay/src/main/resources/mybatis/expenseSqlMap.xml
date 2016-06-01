@@ -81,6 +81,7 @@
 	FROM    CapsPay.As_Expense_Scale_Rate
 	WHERE   Contract_Id = #{contractId}
 	        AND Expense_Definition_Id = #{expenseDefinitionId}
+	        AND Is_Deleted = 0
 	</select>
 	
 	<select id="getTotalExpenses" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
