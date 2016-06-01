@@ -1,6 +1,7 @@
 package com.capspay.service.timecard.impl;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -100,6 +101,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 					expenseDto.setTk1Value(StringUtils.leftPad(expenseDto.getTk1Value(), 3, "0"));
 				}
 					//Save/Update/Delete
+				expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
 				BeanUtils.copyProperties(expenseDto, expense);
 				
 				if(expenseDto.getProjectLocationId() != null)  {
