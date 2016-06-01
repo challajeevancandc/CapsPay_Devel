@@ -1,15 +1,13 @@
-SET Quoted_identifier ON
 
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
-SET Ansi_nulls ON
-
-Go
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
-                                                @P_Client_From           VARCHAR(15),
-                                                @P_Client_To             VARCHAR(15),
+                                                @P_Client_Id           VARCHAR(MAX),
                                                 @P_Invoice_Group_Id_From BIGINT,
                                                 @P_Invoice_Group_Id_To   BIGINT,
                                                 @P_Batch_Id_From         BIGINT,
@@ -36,6 +34,7 @@ AS
       DECLARE @V_Max_Counter INT
       DECLARE @V_Counter INT
       DECLARE @V_Host_Name VARCHAR(50)
+	  DECLARE @Sql NVARCHAR(Max);
 
       SELECT @V_Host_Name = DB_NAME();
 
@@ -276,6 +275,18 @@ AS
       CREATE INDEX Idx_tworking_ps_payment_id
         ON #tworking(ps_payment_id)
 
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+
+
       /*We need this here because when running report, crystal does a database verify
       with all NULL parameters and it takes a long time if this code isn't here*/
       IF @P_Eor_Id IS NULL
@@ -514,28 +525,9 @@ AS
                                           AND pp.is_deleted = 0
       WHERE      (isnull(@P_Eor_Id, '') = ''
                    OR @P_Eor_Id = ig.eor_id)
-                 AND 1 = CASE
-                           WHEN @P_Client_From IS NULL
-                                AND @P_Client_To IS NULL THEN
-                             1
-                           ELSE
-                             CASE
-                               WHEN @P_Client_To IS NOT NULL THEN
-                                 CASE
-                                   WHEN cl.am_customer_num BETWEEN @P_Client_From AND @P_Client_To THEN
-                                     1
-                                   ELSE
-                                     0
-                                 END
-                               ELSE
-                                 CASE
-                                   WHEN @P_Client_From = cl.am_customer_num THEN
-                                     1
-                                   ELSE
-                                     0
-                                 END
-                             END
-                         END
+                AND (@P_Client_Id IS NULL
+                        OR (Cl.client_id IN (SELECT *
+                                            FROM   #tmp_client_id)))
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To)
                  AND (isnull(@P_Batch_Id_From, '') = ''
@@ -2105,7 +2097,7 @@ AS
             WHERE  payment_type <> 'D'
 
             UPDATE #tworking
-            SET    check_stub_notes = concat('Split Payments, ', check_stub_notes)
+            SET    check_stub_notes = CONCAT('Split Payments, ', check_stub_notes)
             WHERE  split_payments_flag = 1
         END
       ELSE
@@ -2558,9 +2550,9 @@ AS
                                  FROM   #tmp_deduction_working
                                  WHERE  pay_sheet_id = #tworking.pay_sheet_id
                                         AND ps_payment_id = #tworking.ps_payment_id
-                                        AND ((isnull(@P_Display_Deductions, 'true') = 'true')
-                                              OR (isnull(@P_Display_Deductions, 'true') = 'false'
-                                                  AND isnull(current_deduction_amount, 0) <> 0))
+                                        AND ((ISNULL(@P_Display_Deductions, 'true') = 'true')
+                                              OR (ISNULL(@P_Display_Deductions, 'true') = 'false'
+                                                  AND ISNULL(current_deduction_amount, 0) <> 0))
                                         AND (separate_expense_check_flag IS NULL
                                               OR separate_expense_check_flag = 0) -- Don't print any deductions if it is a seperate expense check
                                 )
@@ -2741,11 +2733,11 @@ AS
         SET    check_stub_notes = concat(check_stub_notes, 'Vacation: ', note_vacation_paid, ', Holiday: ', note_holiday_paid)
       ELSE
         UPDATE #tworking
-        SET    check_stub_notes = concat(check_stub_notes, CASE
+        SET    check_stub_notes = CONCAT(check_stub_notes, CASE
                                                              WHEN note_vacation_paid = 'None' THEN
                                                                ''
                                                              ELSE
-                                                               concat('Vacation: ', note_vacation_paid)
+                                                               CONCAT('Vacation: ', note_vacation_paid)
                                                            END, CASE
                                                                   WHEN note_vacation_paid != 'None'
                                                                        AND note_holiday_paid != 'None' THEN
@@ -2754,7 +2746,7 @@ AS
                                                                     ''
                                                                 END, CASE
                                                                        WHEN note_holiday_paid != 'None' THEN
-                                                                         concat('Holiday: ', note_holiday_paid)
+                                                                         CONCAT('Holiday: ', note_holiday_paid)
                                                                        ELSE
                                                                          ''
                                                                      END)
@@ -3132,12 +3124,12 @@ AS
                                                                                     AND payment.bank_name = empPayment.bank_name
                                                                                     AND payment.bank_acct = empPayment.bank_acct
                                                                                     AND empPayment.is_deleted = 0
-                           WHERE      isnull(dont_print, 0) = 0
+                           WHERE      ISNULL(dont_print, 0) = 0
                                       AND #tworking.payment_type = 'D'
                            GROUP      BY
                             idtable
                            HAVING
-                            MIN(iif(empPayment.is_paperless_check_stub = 1, 1, 0)) <> 0) t1 ON #tworking.idtable = t1.idtable
+                            MIN(IIF(empPayment.is_paperless_check_stub = 1, 1, 0)) <> 0) t1 ON #tworking.idtable = t1.idtable
 
       -- Return final recordset
       SELECT invoice_group_id AS idinvoice_group,
@@ -3397,4 +3389,6 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-Go 
+  GO
+
+
