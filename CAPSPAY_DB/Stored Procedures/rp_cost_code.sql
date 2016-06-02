@@ -2,11 +2,9 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_cost_code] (@P_Office_Id_From        INT,
-                                           @P_Client_Id_From        INT,
-                                           @P_Client_Id_To          INT,
-                                           @P_Project_Id_From       INT,
-                                           @P_Project_Id_To         INT,
+CREATE PROCEDURE [CapsPay].[rp_cost_code] (@P_Office_Id        INT,
+                                           @P_Client_Id        VARCHAR(Max),
+                                           @P_Project_Id       VARCHAR(Max),
                                            @P_Invoice_Group_Id_From INT,
                                            @P_Invoice_Group_Id_To   INT,
                                            @P_Invoice_Number_From   BIGINT,
@@ -33,10 +31,10 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @Strsql VARCHAR(Max);
-      DECLARE @Swgv_Paramstr VARCHAR(500)
-      DECLARE @Swgv_Username VARCHAR(50)
-      DECLARE @Swgv_Logopath VARCHAR(200)
-      DECLARE @Swgv_Eor_Name VARCHAR(50)
+      DECLARE @V_Param_Str VARCHAR(500)
+      DECLARE @V_User_Name VARCHAR(50)
+      DECLARE @V_Logo_Path VARCHAR(200)
+      DECLARE @V_Eor_Name VARCHAR(50)
 
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
@@ -68,117 +66,117 @@ AS
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
-      SET @Swgv_Paramstr =''
+      SET @V_Param_Str =''
 
-      IF @P_Office_Id_From IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Office: ', @P_Office_Id_From, ';    ')
+      IF @P_Office_Id IS NOT NULL
+        SET @V_Param_Str = concat(@V_Param_Str, 'Office: ', @P_Office_Id, ';    ')
 
-      IF @P_Client_Id_From IS NOT NULL
+      IF @P_Client_Id IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Client: ', @P_Client_Id_From)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Client: ', @P_Client_Id)
 
-            IF @P_Client_Id_To IS NOT NULL
-               AND @P_Client_Id_To != @P_Client_Id_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, @P_Client_Id_To, ';   ')
-            ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+            --IF @P_Client_Id_To IS NOT NULL
+            --   AND @P_Client_Id_To != @P_Client_Id
+            --  SET @V_Param_Str = concat(@V_Param_Str, @P_Client_Id_To, ';   ')
+            --ELSE
+            --  SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
-      IF @P_Project_Id_From IS NOT NULL
+      IF @P_Project_Id IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr =concat(@Swgv_Paramstr, 'Project: ', @P_Project_Id_From)
+            SET @V_Param_Str =concat(@V_Param_Str, 'Project: ', @P_Project_Id)
 
-            IF @P_Project_Id_To IS NOT NULL
-               AND @P_Project_Id_To != @P_Project_Id_From
-              SET @Swgv_Paramstr =concat(@Swgv_Paramstr, @P_Project_Id_To, ';    ')
-            ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+            --IF @P_Project_Id_To IS NOT NULL
+            --   AND @P_Project_Id_To != @P_Project_Id
+            --  SET @V_Param_Str =concat(@V_Param_Str, @P_Project_Id_To, ';    ')
+            --ELSE
+            --  SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
       IF @P_Invoice_Group_Id_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr =concat(@Swgv_Paramstr, 'Invoice Group: ', @P_Invoice_Group_Id_From)
+            SET @V_Param_Str =concat(@V_Param_Str, 'Invoice Group: ', @P_Invoice_Group_Id_From)
 
             IF @P_Invoice_Group_Id_To IS NOT NULL
                AND @P_Invoice_Group_Id_To != @P_Invoice_Group_Id_From
-              SET @Swgv_Paramstr =concat(@Swgv_Paramstr, ' to ', @P_Invoice_Group_Id_To, ';    ')
+              SET @V_Param_Str =concat(@V_Param_Str, ' to ', @P_Invoice_Group_Id_To, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
       IF @P_Invoice_Number_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Invoice Number: ', @P_Invoice_Number_From)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Invoice Number: ', @P_Invoice_Number_From)
 
             IF @P_Invoice_Number_To IS NOT NULL
                AND @P_Invoice_Number_To != @P_Invoice_Number_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Invoice_Number_To, ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Invoice_Number_To, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
       IF @P_Cpjn_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Client Production Job: ', @P_Cpjn_From)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Client Production Job: ', @P_Cpjn_From)
 
             IF @P_Cpjn_To IS NOT NULL
                AND @P_Cpjn_To != @P_Cpjn_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Cpjn_To, ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Cpjn_To, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
       IF @P_Batch_Id_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Batch: ', @P_Batch_Id_From)
+            SET @V_Param_Str = concat(@V_Param_Str, 'Batch: ', @P_Batch_Id_From)
 
             IF @P_Batch_Id_To IS NOT NULL
                AND @P_Batch_Id_To != @P_Batch_Id_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', @P_Batch_Id_To, ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', @P_Batch_Id_To, ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
       IF @P_Work_State_From IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work State: ', @P_Work_State_From, ';    ')
+        SET @V_Param_Str = concat(@V_Param_Str, 'Work State: ', @P_Work_State_From, ';    ')
 
       IF @P_Resident_State IS NOT NULL
-        SET @Swgv_Paramstr =concat(@Swgv_Paramstr, 'Resident State: ', @P_Resident_State, ';    ')
+        SET @V_Param_Str =concat(@V_Param_Str, 'Resident State: ', @P_Resident_State, ';    ')
 
       IF @P_Invoice_Date_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
+            SET @V_Param_Str = concat(@V_Param_Str, 'Invoice Date: ', format(CONVERT(DATE, @P_Invoice_Date_From), 'MM/dd/yyyy'))
 
             IF @P_Invoice_Date_To IS NOT NULL
                AND @P_Invoice_Date_To != @P_Invoice_Date_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATE, @P_Invoice_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
       IF @P_Work_Date_From IS NOT NULL
         BEGIN
-            SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Work Date: ', format(CONVERT(DATETIME, @P_Work_Date_From), 'MM/dd/yyyy'))
+            SET @V_Param_Str = concat(@V_Param_Str, 'Work Date: ', format(CONVERT(DATETIME, @P_Work_Date_From), 'MM/dd/yyyy'))
 
             IF @P_Work_Date_To IS NOT NULL
                AND @P_Work_Date_To != @P_Work_Date_From
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ' to ', format(CONVERT(DATETIME, @P_Work_Date_To), 'MM/dd/yyyy'), ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ' to ', format(CONVERT(DATETIME, @P_Work_Date_To), 'MM/dd/yyyy'), ';    ')
             ELSE
-              SET @Swgv_Paramstr = concat(@Swgv_Paramstr, ';    ')
+              SET @V_Param_Str = concat(@V_Param_Str, ';    ')
         END
 
       IF @P_Aggregate_By IS NOT NULL
-        SET @Swgv_Paramstr = concat(@Swgv_Paramstr, 'Aggregate By: ', @P_Aggregate_By, ';    ')
+        SET @V_Param_Str = concat(@V_Param_Str, 'Aggregate By: ', @P_Aggregate_By, ';    ')
 
-      SET @Swgv_Username =(SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
+      SET @V_User_Name =(SELECT concat(isnull(first_name, ''), ' ', isnull(last_name, ''))
                            FROM   CapsPay.Sys_Security_User
                            WHERE  is_deleted = 0
                                   AND security_user_id = @P_User_Id)
-      SET @Swgv_Logopath =(SELECT LTRIM(RTRIM(logo_path)) AS logo_path
+      SET @V_Logo_Path =(SELECT LTRIM(RTRIM(logo_path)) AS logo_path
                            FROM   CapsPay.Aa_Eor
                            WHERE  is_deleted = 0
                                   AND eor_id = @P_Eor_Id)
-      SET @Swgv_Eor_Name =(SELECT isnull(corp_name, '')
+      SET @V_Eor_Name =(SELECT isnull(corp_name, '')
                            FROM   CapsPay.Aa_Eor
                            WHERE  is_deleted = 0
                                   AND eor_id = @P_Eor_Id)
@@ -841,36 +839,30 @@ AS
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
+        NULL, --@P_Invoice_Id_From
+        NULL, --@P_Invoice_Id_To
         @P_Invoice_Number_From,
         @P_Invoice_Number_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,
-        NULL,
-        @P_Office_Id_From,
-        @P_Office_Id_From,
-        NULL,
-        NULL,
-        @P_Client_Id_From,
-        @P_Client_Id_To,
-        NULL,
-        NULL,
-        @P_Project_Id_From,
-        @P_Project_Id_To,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+        NULL, --@P_Office_Id
+        NULL, --@P_Office_Id
+        @P_Office_Id, --@P_Process_Center_Name_From
+        @P_Office_Id, --@P_Process_Center_Name_To
+        @P_Client_Id,
+        @P_Project_Id,
+        NULL, --@P_Union_Local_Id_From
+        NULL, --@P_Union_Local_Id_To
+        NULL, --@P_Union_Id_From
+        NULL, --@P_Union_Id_To
+        NULL, --@P_Contract_Id_From
+        NULL, --@P_Contract_Id_To
+        NULL, --@P_Contract_Name_From
+        NULL, --@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
+	   NULL, --@P_Check_Date_From
+	   NULL, --@P_Check_Date_To
         @P_Work_Date_From,
         @P_Work_Date_To,
         @P_Work_State_From,
@@ -889,71 +881,59 @@ AS
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
+        NULL, --@P_Invoice_Id_From
+        NULL, --@P_Invoice_Id_To
         @P_Invoice_Number_From,
         @P_Invoice_Number_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,
-        NULL,
-        @P_Office_Id_From,
-        @P_Office_Id_From,
-        NULL,
-        NULL,
-        @P_Client_Id_From,
-        @P_Client_Id_To,
-        NULL,
-        NULL,
-        @P_Project_Id_From,
-        @P_Project_Id_To,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+        NULL, --@P_Office_Id_From
+        NULL, --@P_Office_Id_To
+        @P_Office_Id, --@P_Process_Center_Name_From
+        @P_Office_Id, --@P_Process_Center_Name_To
+        @P_Client_Id,
+        @P_Project_Id,
+        NULL, --@P_Union_Local_Id_From
+        NULL, --@P_Union_Local_Id_To
+        NULL, --@P_Union_Id_From
+        NULL, --@P_Union_Id_To
+        NULL, --@P_Contract_Id_From
+        NULL, --@P_Contract_Id_To
+        NULL, --@P_Contract_Name_From
+        NULL, --@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
-        NULL,
-        NULL
+        NULL, --@P_Check_Date_From
+        NULL  --@P_Check_Date_To
 
       EXEC [CapsPay].[rp_stt_fringes]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
+        NULL, --@P_Invoice_Id_From
+        NULL, --@P_Invoice_Id_To
         @P_Invoice_Number_From,
         @P_Invoice_Number_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,
-        NULL,
-        @P_Office_Id_From,
-        @P_Office_Id_From,
-        NULL,
-        NULL,
-        @P_Client_Id_From,
-        @P_Client_Id_To,
-        NULL,
-        NULL,
-        @P_Project_Id_From,
-        @P_Project_Id_To,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
+        NULL, --@P_Office_Id_From
+        NULL, --@P_Office_Id_To
+        @P_Office_Id, --@P_Process_Center_Name_From
+        @P_Office_Id, --@P_Process_Center_Name_To
+        @P_Client_Id,
+        @P_Project_Id,
+        NULL, --@P_Union_Local_Id_From
+        NULL, --@P_Union_Local_Id_To
+        NULL, --@P_Union_Id_From
+        NULL, --@P_Union_Id_To
+        NULL, --@P_Contract_Id_From
+        NULL, --@P_Contract_Id_To
+        NULL, --@P_Contract_Name_From
+        NULL, --@P_Contract_Name_To
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
-        NULL,
-        NULL
+        NULL, --@P_Check_Date_From
+        NULL  --@P_Check_Date_To
 
       CREATE INDEX Ix_stt_fringes_idpay_sheet
         ON #stt_fringes(idpay_sheet)
@@ -980,24 +960,18 @@ AS
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
         @P_Invoice_Group_Id_To,
-        NULL,
-        NULL,
+        NULL, --@P_Invoice_Id_From
+        NULL, --@P_Invoice_Id_To
         @P_Invoice_Number_From,
         @P_Invoice_Number_To,
         @P_Batch_Id_From,
         @P_Batch_Id_To,
-        NULL,
-        NULL,
-        @P_Office_Id_From,
-        @P_Office_Id_From,
-        NULL,
-        NULL,
-        @P_Client_Id_From,
-        @P_Client_Id_To,
-        NULL,
-        NULL,
-        @P_Project_Id_From,
-        @P_Project_Id_To,
+        NULL, --@P_Office_Id_From
+        NULL, --@P_Office_Id_To
+        @P_Office_Id, --@P_Process_Center_Name_From
+        @P_Office_Id, --@P_Process_Center_Name_To
+        @P_Client_Id,
+        @P_Project_Id,
         @P_Invoice_Date_From,
         @P_Invoice_Date_To
 
@@ -2928,10 +2902,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
             GROUP  BY
@@ -3085,10 +3059,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -3258,10 +3232,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -3460,10 +3434,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -3675,10 +3649,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -3908,10 +3882,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -4154,10 +4128,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -4413,10 +4387,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -4680,10 +4654,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -4965,10 +4939,10 @@ AS
                        + isnull(vacation_paid, 0)
                        + isnull(vacation, 0) + isnull(holiday_paid, 0)
                        + isnull(holiday, 0)) AS eff_rate_denominator,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
-                   @Swgv_Paramstr AS parameters
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
+                   @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
                    AND isnull((tk2_val), '') <> ''
@@ -5370,9 +5344,9 @@ AS
                    ccostdesc,
                    cempyco,
                    cfedid,
-                   @Swgv_Logopath AS logo_path,
-                   @Swgv_Eor_Name AS eor_name,
-                   @Swgv_Username,
+                   @V_Logo_Path AS logo_path,
+                   @V_Eor_Name AS eor_name,
+                   @V_User_Name,
                    process_center_name,
                    pc_addr_line_1,
                    pc_addr_line_2,
@@ -5381,7 +5355,7 @@ AS
                    pc_addr_zip,
                    pc_country,
                    pc_phone,
-                   @Swgv_Paramstr AS parameters
+                   @V_Param_Str AS parameters
             FROM   #tworking
             GROUP  BY
               aggregateby,

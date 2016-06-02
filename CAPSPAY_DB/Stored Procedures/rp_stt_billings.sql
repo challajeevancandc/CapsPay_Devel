@@ -34,7 +34,29 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
+          DECLARE @Sql NVARCHAR(Max);
 
+          CREATE TABLE #tmp_client_id
+            (
+               client_id INT
+            )
+
+          SET @Sql='INSERT INTO #tmp_client_id Select '
+                   + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+          EXEC sp_executesql
+            @Sql
+
+          CREATE TABLE #tmp_project_id
+            (
+               project_id INT
+            )
+
+          SET @Sql='INSERT INTO #tmp_project_id Select '
+                   + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+          EXEC sp_executesql
+            @Sql
 
 /* taxes  */
       INSERT INTO #stt_billings
