@@ -322,6 +322,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if(me.checkBatchSelectedOrNot()) {
 			if(me.checkStatusOpen()) {
 				var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+				var batchType = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchType');
 				var isShowFlagged = me.lookupReference('cbFlagged').getValue();
 				var isShowErrored = me.lookupReference('cbErrors').getValue();
 				var isShowNotes = me.lookupReference('cbNotes').getValue();
@@ -338,7 +339,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						'pageSize' : 100
 				};
 				if(me.getStore('timecardList').getCount() > 0) {
-//					me.lookupReference('bottomToolbar').setDisabled(true);
+					me.lookupReference('titleInfo').setText(batchType+" Batch "+ headerBatchId+" Computing");
 					me.sendAjaxRequestForComputeBatch('timecardController/computeBatch', paramsObject);
 				} else {
 					Helper.showMessage('Error', "There are no timecards in this batch - cannot compute.", null , Ext.MessageBox.ERROR);
@@ -348,6 +349,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	},
 	
 	sendAjaxRequestForComputeBatch : function(serviceUrl, paramsObject) {
+		var me = this;
+		var loadMsg = 'calculating batch ' + paramsObject.batchId + ', please wait...';
+		var myMask = new Ext.LoadMask({
+		    msg    : loadMsg,
+		    target : Ext.ComponentQuery.query('batch-timecard')[0]
+		});
+		myMask.show();
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : serviceUrl,
@@ -357,16 +365,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
-					Helper.showMessage('Success', "The batch compute completed successfully.", null , Ext.MessageBox.ALERT);
-					
-					/*//timeCard will Refresh
-					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-					if (timecardView != undefined) {
-						var timecardController = timecardView.getController();
-						timecardController.getTimecardList();
-						Ext.MessageBox.hide();
-						timecardController.setButtonsDisabled();
-					}*/						
+					myMask.hide();
+					Ext.Msg.show({
+						title : 'Success',
+						msg : 'The batch compute completed successfully.',
+						buttons : Ext.Msg.OK,
+						icon : null,
+						fn : function(btn) {
+							if (btn === 'ok') {
+								me.getTimecardList();
+								Ext.MessageBox.hide();
+								me.setButtonsDisabled();
+							} else {
+								return;
+							}
+						}
+					});
 				} catch (ex) {
 					// Hide the progress bar upon
 					// success of operation
