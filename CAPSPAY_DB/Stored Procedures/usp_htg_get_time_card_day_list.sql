@@ -1,6 +1,6 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_time_card_day_list] @P_Tch_Id VARCHAR(255)
@@ -70,7 +70,6 @@ AS
                           tcd.sag_wet_pay AS sagWetPay,
                           tcd.sag_nude_pay AS sagNudePay,
                           occ.schedule_occupation_id AS contractUnionScheduleOccupationId,
-						  sched_occ.occ_code AS occupationCode,
                           COALESCE(occ.prod_fee, 0.00) AS prodFee,
                           COALESCE(occ.distant_prod_fee, 0.00) AS distantProdFee,
                           COALESCE(occ.prod_fee_cap, 0.00) AS prodFeeCap,
@@ -227,3 +226,4 @@ AS
       END Catch
   END
 
+GO
