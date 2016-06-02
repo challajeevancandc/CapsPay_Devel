@@ -28,7 +28,7 @@ public class AgentServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if ("agentNumber".equals(param)) {
 				filterParams.append(" AND t1.agent_num LIKE '%" + paramValue + "%'");	
 			} else if ("agentName".equals(param)) {
-				filterParams.append(" AND (t1.agent_name LIKE '%" + paramValue + "%'");
+				filterParams.append(" AND t1.agent_name LIKE '%" + paramValue + "%'");
 			}
 			return agentDao.getAgentList(filterParams.toString());
 		} catch (Exception e) {
