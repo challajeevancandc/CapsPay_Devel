@@ -41,6 +41,8 @@ public class HtgDayPunchData implements Serializable {
 	
 	private BigDecimal amount = BigDecimal.ZERO;
 	
+	private int isWeeklyOt = 0;
+	
 	public BigDecimal getPunchTime() {
 		return punchTime;
 	}
@@ -175,5 +177,13 @@ public class HtgDayPunchData implements Serializable {
 
 	public void setPayType(String payType) {
 		this.payType = payType;
+	}
+
+	public int getIsWeeklyOt() {
+		return isWeeklyOt;
+	}
+
+	public void setIsWeeklyOt(int isWeeklyOt) {
+		this.isWeeklyOt = isWeeklyOt;
 	}
 }

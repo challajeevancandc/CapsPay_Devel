@@ -1177,7 +1177,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResident, 0, new Money(0.0));
 					} else if (localTaxCode.contains("CNTY")) {
 						// County Taxes
-						ste.setCountyParameters(fullLocation, 
+						ste.setCountyParameters(getCountynCodeForCountyTax(gtnData, fullLocation), 
 								false, 			// Is Exempt
 								stateCode.equals(gtnData.getResStateCode()));	// Is Resident
 					} else {
@@ -1398,6 +1398,24 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
 			if (locationCode.substring(0, 2).equals(locationGrossDetail.getLocationCode().substring(0,  2)) 
 					&& locationCode.substring(5).equals(locationGrossDetail.getLocationCode().replaceAll("-", "").substring(5))) {
+				return locationGrossDetail.getLocationCode();
+			}
+		}
+		
+		return locationCode;
+	}
+	
+	private String getCountynCodeForCountyTax(GtnGrossData gtnData, String locationCode) {
+		
+		if (gtnData.getResStateCode().equals(locationCode.substring(0, 2)) 
+				&& gtnData.getResLocationCode().replaceAll("-", "").substring(2, 5).equals(locationCode.substring(2, 5))) {
+			return gtnData.getResLocationCode();
+		}
+		
+		List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
+		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
+			if (locationCode.substring(0, 2).equals(locationGrossDetail.getLocationCode().substring(0,  2)) 
+					&& locationCode.substring(2, 5).equals(locationGrossDetail.getLocationCode().replaceAll("-", "").substring(2, 5))) {
 				return locationGrossDetail.getLocationCode();
 			}
 		}

@@ -44,6 +44,8 @@ public class HtgOtRule implements Serializable {
 
 	List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList;
 	
+	List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailListFor1to5;
+	
 	private int currentIndicator = 0;
 
 	public int getOtRuleId() {
@@ -254,6 +256,14 @@ public class HtgOtRule implements Serializable {
 
 	public void setIsMultiGoldTimeRule(int isMultiGoldTimeRule) {
 		this.isMultiGoldTimeRule = isMultiGoldTimeRule;
+	}
+
+	public List<OtRuleMultiplierDetailDto> getOtRuleMultiplierDetailListFor1to5() {
+		return otRuleMultiplierDetailListFor1to5;
+	}
+
+	public void setOtRuleMultiplierDetailListFor1to5(List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailListFor1to5) {
+		this.otRuleMultiplierDetailListFor1to5 = otRuleMultiplierDetailListFor1to5;
 	}
 
 }

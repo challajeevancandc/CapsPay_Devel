@@ -91,10 +91,20 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	public HtgOtRule getOtRule(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getOtRule", params);
 	}
+	
+	@Override
+	public HtgOtRule getOtRuleByRuleForDay1to5(Integer otRuleHeaderId) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getOtRuleByRuleForDay1to5", otRuleHeaderId);
+	}
 
 	@Override
 	public List<OtRuleMultiplierDetailDto> getOtRuleMultiplier(int otRuleDetailId) {
 		return sessionTemplate.selectList("htgCalculationSqlMap.getOtRuleMultiplier", otRuleDetailId);
+	}
+	
+	@Override
+	public List<OtRuleMultiplierDetailDto> getOtRuleMultiplierForDay1to5(int otRuleHeaderId) {
+		return sessionTemplate.selectList("htgCalculationSqlMap.getOtRuleMultiplierForDay1to5", otRuleHeaderId);
 	}
 
 	@Override

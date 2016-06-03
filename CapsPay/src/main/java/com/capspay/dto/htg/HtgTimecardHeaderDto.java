@@ -1,11 +1,219 @@
 package com.capspay.dto.htg;
 
+import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HtgTimecardHeaderDto {
-	
+import com.capspay.dto.common.MessageDto;
+
+public class HtgTimecardHeaderDto implements Serializable {
+
+	private static final long serialVersionUID = 1L;
+
+	private Long timecardHeaderId;
+
+	private Integer contractUnionScheduleOccupationId;
+
+	private BigDecimal negotiationRate = BigDecimal.ZERO;
+
+	private String rateUnit;
+
+	private BigDecimal guaranteeHours = BigDecimal.ZERO;
+
+	private int guaranteeDays;
+
+	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
+
+	private int payPremiumOtType; // Client set up
+
+	private BigDecimal scaleRate = BigDecimal.ZERO; // not in use
+
+	private String scaleRateUnit; // not in use
+
+	private BigDecimal hourlyScaleRate = BigDecimal.ZERO; // not in use
+
+	private BigDecimal scaleOtRate = BigDecimal.ZERO;
+
+	private int isPayPremiumOt = 0;
+
+	private BigDecimal minCallHours = BigDecimal.ZERO;
+
+	private int projectEmployeeId;
+
+	private BigDecimal hourlyOTRate = BigDecimal.ZERO;
+
+	private BigDecimal payPremiumOTBasedOn = BigDecimal.ZERO;
+
+	private BigDecimal payRate = BigDecimal.ZERO;
+
+	private String timecardType;
+
+	private int isSucces = 1;
+
 	List<HtgTimecardDayDto> timecardDayList = new ArrayList<HtgTimecardDayDto>();
+
+	private List<MessageDto> messageList = new ArrayList<MessageDto>();
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public BigDecimal getNegotiationRate() {
+		return negotiationRate;
+	}
+
+	public void setNegotiationRate(BigDecimal negotiationRate) {
+		this.negotiationRate = negotiationRate;
+	}
+
+	public String getRateUnit() {
+		return rateUnit;
+	}
+
+	public void setRateUnit(String rateUnit) {
+		this.rateUnit = rateUnit;
+	}
+
+	public BigDecimal getGuaranteeHours() {
+		return guaranteeHours;
+	}
+
+	public void setGuaranteeHours(BigDecimal guaranteeHours) {
+		this.guaranteeHours = guaranteeHours;
+	}
+
+	public int getGuaranteeDays() {
+		return guaranteeDays;
+	}
+
+	public void setGuaranteeDays(int guaranteeDays) {
+		this.guaranteeDays = guaranteeDays;
+	}
+
+	public BigDecimal getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+
+	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
+	}
+
+	public int getPayPremiumOtType() {
+		return payPremiumOtType;
+	}
+
+	public void setPayPremiumOtType(int payPremiumOtType) {
+		this.payPremiumOtType = payPremiumOtType;
+	}
+
+	public BigDecimal getScaleRate() {
+		return scaleRate;
+	}
+
+	public void setScaleRate(BigDecimal scaleRate) {
+		this.scaleRate = scaleRate;
+	}
+
+	public String getScaleRateUnit() {
+		return scaleRateUnit;
+	}
+
+	public void setScaleRateUnit(String scaleRateUnit) {
+		this.scaleRateUnit = scaleRateUnit;
+	}
+
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
+	}
+
+	public BigDecimal getScaleOtRate() {
+		return scaleOtRate;
+	}
+
+	public void setScaleOtRate(BigDecimal scaleOtRate) {
+		this.scaleOtRate = scaleOtRate;
+	}
+
+	public int getIsPayPremiumOt() {
+		return isPayPremiumOt;
+	}
+
+	public void setIsPayPremiumOt(int isPayPremiumOt) {
+		this.isPayPremiumOt = isPayPremiumOt;
+	}
+
+	public BigDecimal getMinCallHours() {
+		return minCallHours;
+	}
+
+	public void setMinCallHours(BigDecimal minCallHours) {
+		this.minCallHours = minCallHours;
+	}
+
+	public int getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+
+	public void setProjectEmployeeId(int projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public BigDecimal getHourlyOTRate() {
+		return hourlyOTRate;
+	}
+
+	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
+		this.hourlyOTRate = hourlyOTRate;
+	}
+
+	public BigDecimal getPayPremiumOTBasedOn() {
+		return payPremiumOTBasedOn;
+	}
+
+	public void setPayPremiumOTBasedOn(BigDecimal payPremiumOTBasedOn) {
+		this.payPremiumOTBasedOn = payPremiumOTBasedOn;
+	}
+
+	public BigDecimal getPayRate() {
+		return payRate;
+	}
+
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
+	}
+
+	public String getTimecardType() {
+		return timecardType;
+	}
+
+	public void setTimecardType(String timecardType) {
+		this.timecardType = timecardType;
+	}
+
+	public int getIsSucces() {
+		return isSucces;
+	}
+
+	public void setIsSucces(int isSucces) {
+		this.isSucces = isSucces;
+	}
 
 	public List<HtgTimecardDayDto> getTimecardDayList() {
 		return timecardDayList;
@@ -14,4 +222,13 @@ public class HtgTimecardHeaderDto {
 	public void setTimecardDayList(List<HtgTimecardDayDto> timecardDayList) {
 		this.timecardDayList = timecardDayList;
 	}
+
+	public List<MessageDto> getMessageList() {
+		return messageList;
+	}
+
+	public void setMessageList(List<MessageDto> messageList) {
+		this.messageList = messageList;
+	}
+
 }

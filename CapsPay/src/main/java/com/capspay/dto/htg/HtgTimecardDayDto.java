@@ -1,12 +1,17 @@
 package com.capspay.dto.htg;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
 import com.capspay.dto.timecard.TimecardGrossDto;
 
-public class HtgTimecardDayDto {
-	
+public class HtgTimecardDayDto implements Serializable {
+
+	private static final long serialVersionUID = 1L;
+
+	private Integer contractUnionScheduleOccupationId;
+
 	private String gridDate;
 	private String workStatus;
 	private String workStatusDescription;
@@ -14,7 +19,7 @@ public class HtgTimecardDayDto {
 	private int gridDayNumber;
 	private String workZone;
 	private String workZoneDescription;
-	
+
 	private BigDecimal timeIn = BigDecimal.ZERO;
 	private BigDecimal timeOut = BigDecimal.ZERO;
 
@@ -46,8 +51,7 @@ public class HtgTimecardDayDto {
 	private BigDecimal travelToArrive = BigDecimal.ZERO;
 
 	private BigDecimal bump = BigDecimal.ZERO;
-	
-	
+
 	private int isApplyGracePeriod1;
 	private int isApplyGracePeriod2;
 	private int isApplyWrapPeriod;
@@ -70,7 +74,7 @@ public class HtgTimecardDayDto {
 
 	// Venue
 	private int isVenueMealPaid;
-	
+
 	// Only for HTG Calculation
 
 	private int forceAlreadyProcessed = 0;
@@ -79,8 +83,8 @@ public class HtgTimecardDayDto {
 	private int meal2Units = 0;
 
 	private BigDecimal pensionHours = BigDecimal.ZERO;
-	private BigDecimal timeSetDismissal = BigDecimal.ZERO;  // TODO Functionality
-	
+	private BigDecimal timeSetDismissal = BigDecimal.ZERO; // TODO Functionality
+
 	private BigDecimal npAmount = BigDecimal.ZERO;
 	private BigDecimal np1xAmount = BigDecimal.ZERO;
 
@@ -121,11 +125,75 @@ public class HtgTimecardDayDto {
 	private BigDecimal hourlyOtRate = BigDecimal.ZERO;
 	private BigDecimal otPremiumBasedOn = BigDecimal.ZERO;
 	private BigDecimal guaranteeHours = BigDecimal.ZERO;
-	
+
 	private BigDecimal paid1xHours = BigDecimal.ZERO;
 	private BigDecimal paidAllHours = BigDecimal.ZERO;
-	
+
 	private List<TimecardGrossDto> timecardGrossList;
+
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public String getGridDate() {
+		return gridDate;
+	}
+
+	public void setGridDate(String gridDate) {
+		this.gridDate = gridDate;
+	}
+
+	public String getWorkStatus() {
+		return workStatus;
+	}
+
+	public void setWorkStatus(String workStatus) {
+		this.workStatus = workStatus;
+	}
+
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
+	}
+
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
+	}
+
+	public int getGridConsecutiveDay() {
+		return gridConsecutiveDay;
+	}
+
+	public void setGridConsecutiveDay(int gridConsecutiveDay) {
+		this.gridConsecutiveDay = gridConsecutiveDay;
+	}
+
+	public int getGridDayNumber() {
+		return gridDayNumber;
+	}
+
+	public void setGridDayNumber(int gridDayNumber) {
+		this.gridDayNumber = gridDayNumber;
+	}
+
+	public String getWorkZone() {
+		return workZone;
+	}
+
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
+	}
+
+	public String getWorkZoneDescription() {
+		return workZoneDescription;
+	}
+
+	public void setWorkZoneDescription(String workZoneDescription) {
+		this.workZoneDescription = workZoneDescription;
+	}
 
 	public BigDecimal getTimeIn() {
 		return timeIn;
@@ -319,6 +387,94 @@ public class HtgTimecardDayDto {
 		this.bump = bump;
 	}
 
+	public int getIsApplyGracePeriod1() {
+		return isApplyGracePeriod1;
+	}
+
+	public void setIsApplyGracePeriod1(int isApplyGracePeriod1) {
+		this.isApplyGracePeriod1 = isApplyGracePeriod1;
+	}
+
+	public int getIsApplyGracePeriod2() {
+		return isApplyGracePeriod2;
+	}
+
+	public void setIsApplyGracePeriod2(int isApplyGracePeriod2) {
+		this.isApplyGracePeriod2 = isApplyGracePeriod2;
+	}
+
+	public int getIsApplyWrapPeriod() {
+		return isApplyWrapPeriod;
+	}
+
+	public void setIsApplyWrapPeriod(int isApplyWrapPeriod) {
+		this.isApplyWrapPeriod = isApplyWrapPeriod;
+	}
+
+	public int getIsAutoApplyWrapGrace() {
+		return isAutoApplyWrapGrace;
+	}
+
+	public void setIsAutoApplyWrapGrace(int isAutoApplyWrapGrace) {
+		this.isAutoApplyWrapGrace = isAutoApplyWrapGrace;
+	}
+
+	public int getIsWork() {
+		return isWork;
+	}
+
+	public void setIsWork(int isWork) {
+		this.isWork = isWork;
+	}
+
+	public int getIsProduction() {
+		return isProduction;
+	}
+
+	public void setIsProduction(int isProduction) {
+		this.isProduction = isProduction;
+	}
+
+	public int getIsIdle() {
+		return isIdle;
+	}
+
+	public void setIsIdle(int isIdle) {
+		this.isIdle = isIdle;
+	}
+
+	public int getIsHoliday() {
+		return isHoliday;
+	}
+
+	public void setIsHoliday(int isHoliday) {
+		this.isHoliday = isHoliday;
+	}
+
+	public int getIsTravel() {
+		return isTravel;
+	}
+
+	public void setIsTravel(int isTravel) {
+		this.isTravel = isTravel;
+	}
+
+	public Integer getIsWaiveMp1() {
+		return isWaiveMp1;
+	}
+
+	public void setIsWaiveMp1(Integer isWaiveMp1) {
+		this.isWaiveMp1 = isWaiveMp1;
+	}
+
+	public Integer getIsWaiveMp2() {
+		return isWaiveMp2;
+	}
+
+	public void setIsWaiveMp2(Integer isWaiveMp2) {
+		this.isWaiveMp2 = isWaiveMp2;
+	}
+
 	public Integer getOtRuleId() {
 		return otRuleId;
 	}
@@ -367,6 +523,14 @@ public class HtgTimecardDayDto {
 		this.npRuleId = npRuleId;
 	}
 
+	public int getIsVenueMealPaid() {
+		return isVenueMealPaid;
+	}
+
+	public void setIsVenueMealPaid(int isVenueMealPaid) {
+		this.isVenueMealPaid = isVenueMealPaid;
+	}
+
 	public int getForceAlreadyProcessed() {
 		return forceAlreadyProcessed;
 	}
@@ -397,6 +561,22 @@ public class HtgTimecardDayDto {
 
 	public void setMeal2Units(int meal2Units) {
 		this.meal2Units = meal2Units;
+	}
+
+	public BigDecimal getPensionHours() {
+		return pensionHours;
+	}
+
+	public void setPensionHours(BigDecimal pensionHours) {
+		this.pensionHours = pensionHours;
+	}
+
+	public BigDecimal getTimeSetDismissal() {
+		return timeSetDismissal;
+	}
+
+	public void setTimeSetDismissal(BigDecimal timeSetDismissal) {
+		this.timeSetDismissal = timeSetDismissal;
 	}
 
 	public BigDecimal getNpAmount() {
@@ -639,150 +819,6 @@ public class HtgTimecardDayDto {
 		this.guaranteeHours = guaranteeHours;
 	}
 
-	public List<TimecardGrossDto> getTimecardGrossList() {
-		return timecardGrossList;
-	}
-
-	public void setTimecardGrossList(List<TimecardGrossDto> timecardGrossList) {
-		this.timecardGrossList = timecardGrossList;
-	}
-
-	public String getGridDate() {
-		return gridDate;
-	}
-
-	public void setGridDate(String gridDate) {
-		this.gridDate = gridDate;
-	}
-
-	public String getWorkStatus() {
-		return workStatus;
-	}
-
-	public void setWorkStatus(String workStatus) {
-		this.workStatus = workStatus;
-	}
-
-	public int getIsApplyGracePeriod1() {
-		return isApplyGracePeriod1;
-	}
-
-	public void setIsApplyGracePeriod1(int isApplyGracePeriod1) {
-		this.isApplyGracePeriod1 = isApplyGracePeriod1;
-	}
-
-	public int getIsApplyGracePeriod2() {
-		return isApplyGracePeriod2;
-	}
-
-	public void setIsApplyGracePeriod2(int isApplyGracePeriod2) {
-		this.isApplyGracePeriod2 = isApplyGracePeriod2;
-	}
-
-	public int getIsApplyWrapPeriod() {
-		return isApplyWrapPeriod;
-	}
-
-	public void setIsApplyWrapPeriod(int isApplyWrapPeriod) {
-		this.isApplyWrapPeriod = isApplyWrapPeriod;
-	}
-
-	public int getIsAutoApplyWrapGrace() {
-		return isAutoApplyWrapGrace;
-	}
-
-	public void setIsAutoApplyWrapGrace(int isAutoApplyWrapGrace) {
-		this.isAutoApplyWrapGrace = isAutoApplyWrapGrace;
-	}
-
-	public int getIsWork() {
-		return isWork;
-	}
-
-	public void setIsWork(int isWork) {
-		this.isWork = isWork;
-	}
-
-	public int getIsProduction() {
-		return isProduction;
-	}
-
-	public void setIsProduction(int isProduction) {
-		this.isProduction = isProduction;
-	}
-
-	public int getIsIdle() {
-		return isIdle;
-	}
-
-	public void setIsIdle(int isIdle) {
-		this.isIdle = isIdle;
-	}
-
-	public int getIsHoliday() {
-		return isHoliday;
-	}
-
-	public void setIsHoliday(int isHoliday) {
-		this.isHoliday = isHoliday;
-	}
-
-	public int getIsTravel() {
-		return isTravel;
-	}
-
-	public void setIsTravel(int isTravel) {
-		this.isTravel = isTravel;
-	}
-
-	public Integer getIsWaiveMp1() {
-		return isWaiveMp1;
-	}
-
-	public void setIsWaiveMp1(Integer isWaiveMp1) {
-		this.isWaiveMp1 = isWaiveMp1;
-	}
-
-	public Integer getIsWaiveMp2() {
-		return isWaiveMp2;
-	}
-
-	public void setIsWaiveMp2(Integer isWaiveMp2) {
-		this.isWaiveMp2 = isWaiveMp2;
-	}
-
-	public String getWorkStatusDescription() {
-		return workStatusDescription;
-	}
-
-	public void setWorkStatusDescription(String workStatusDescription) {
-		this.workStatusDescription = workStatusDescription;
-	}
-
-	public BigDecimal getPensionHours() {
-		return pensionHours;
-	}
-
-	public void setPensionHours(BigDecimal pensionHours) {
-		this.pensionHours = pensionHours;
-	}
-
-	public BigDecimal getTimeSetDismissal() {
-		return timeSetDismissal;
-	}
-
-	public void setTimeSetDismissal(BigDecimal timeSetDismissal) {
-		this.timeSetDismissal = timeSetDismissal;
-	}
-
-	public int getIsVenueMealPaid() {
-		return isVenueMealPaid;
-	}
-
-	public void setIsVenueMealPaid(int isVenueMealPaid) {
-		this.isVenueMealPaid = isVenueMealPaid;
-	}
-
 	public BigDecimal getPaid1xHours() {
 		return paid1xHours;
 	}
@@ -799,36 +835,11 @@ public class HtgTimecardDayDto {
 		this.paidAllHours = paidAllHours;
 	}
 
-	public int getGridConsecutiveDay() {
-		return gridConsecutiveDay;
+	public List<TimecardGrossDto> getTimecardGrossList() {
+		return timecardGrossList;
 	}
 
-	public void setGridConsecutiveDay(int gridConsecutiveDay) {
-		this.gridConsecutiveDay = gridConsecutiveDay;
+	public void setTimecardGrossList(List<TimecardGrossDto> timecardGrossList) {
+		this.timecardGrossList = timecardGrossList;
 	}
-
-	public int getGridDayNumber() {
-		return gridDayNumber;
-	}
-
-	public void setGridDayNumber(int gridDayNumber) {
-		this.gridDayNumber = gridDayNumber;
-	}
-
-	public String getWorkZone() {
-		return workZone;
-	}
-
-	public void setWorkZone(String workZone) {
-		this.workZone = workZone;
-	}
-
-	public String getWorkZoneDescription() {
-		return workZoneDescription;
-	}
-
-	public void setWorkZoneDescription(String workZoneDescription) {
-		this.workZoneDescription = workZoneDescription;
-	}
-
 }

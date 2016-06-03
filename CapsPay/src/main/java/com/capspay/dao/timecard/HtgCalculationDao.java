@@ -69,4 +69,8 @@ public interface HtgCalculationDao {
 	CrewTimeCardHtgDetails getFeatureContractInformation(Map<String, Object> params);
 	
 	List<HtgOtPremiumMultiplierDto> getOtPremiumMultipliers(Long clientId, int otPremiumBasedOn);
+
+	List<OtRuleMultiplierDetailDto> getOtRuleMultiplierForDay1to5(int otRuleHeaderId);
+
+	HtgOtRule getOtRuleByRuleForDay1to5(Integer otRuleHeaderId);
 }
