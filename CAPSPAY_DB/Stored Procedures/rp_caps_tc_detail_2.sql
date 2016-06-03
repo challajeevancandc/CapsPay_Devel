@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@Detail_Header_Key INT)
+CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@P_Timecard_Header_Id INT,@P_Report_Id TINYINT=null)
 AS
   BEGIN
       SET Nocount ON;
@@ -253,7 +253,7 @@ AS
                              colnumber AS ocol,
                              tcg.sag_stunt_adj,
                              CASE
-                               WHEN colnumber > 3
+                               WHEN colnumber > 4
                                     AND colnumber < 100 THEN
                                  903
                                ELSE
@@ -303,8 +303,10 @@ AS
                                                  WHEN pay_type_code IN('MP', 'MA', 'MBUY', 'RESTV',
                                                                        'TRVT', 'NP', 'LD') THEN
                                                    ''
-                                                 WHEN (tcg.g_mult <= 200) THEN
+                                                 WHEN (tcg.g_mult <= 150) THEN
                                                    ''
+                                                 WHEN tcg.g_mult = 200 THEN
+                                                   '2X'
                                                  WHEN tcg.g_mult = 250 THEN
                                                    '2.5X'
                                                  WHEN tcg.g_mult = 300 THEN
@@ -373,10 +375,10 @@ AS
                                                  DATEADD(Dd, (grid_row - 1), start_of_week) AS Day_Date
                                           FROM   Capspay.Tc_Timecard_Header tch,
                                                  Capspay.Tc_Timecard_Day_Row grid
-                                          WHERE  tch.timecard_header_id = @Detail_Header_Key
+                                          WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
                                                  AND tch.is_deleted = 0) days ON days.timecard_header_id = tch.timecard_header_id
                                                                                  AND day_date = g_date
-                              WHERE      days.timecard_header_id = @Detail_Header_Key
+                              WHERE      days.timecard_header_id = @P_Timecard_Header_Id
                                          AND COALESCE(tcg.pay_type_code, '') NOT LIKE 'FR-%'
                                          AND COALESCE(tcg.pay_type_code, '') != 'PF'
                               GROUP      BY
