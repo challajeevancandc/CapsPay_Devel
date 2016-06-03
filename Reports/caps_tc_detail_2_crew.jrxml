@@ -12,7 +12,7 @@
 		<defaultValueExpression><![CDATA[new Long(17023)]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_caps_tc_detail_2
+		<![CDATA[EXEC CapsPay.rp_caps_tc_detail_2_crew
 $P{detail_header_key}]]>
 	</queryString>
 	<field name="idTimecard_header" class="java.lang.Long"/>

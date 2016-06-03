@@ -12,7 +12,7 @@
 		<defaultValueExpression><![CDATA[new Long(885)]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC CapsPay.rp_caps_tc_detail_1
+		<![CDATA[EXEC CapsPay.rp_caps_tc_detail_1_crew
 $P{detail_header_key}]]>
 	</queryString>
 	<field name="tc_timecard_detail_g_Date" class="java.sql.Date"/>
