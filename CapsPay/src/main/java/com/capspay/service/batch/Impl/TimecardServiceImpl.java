@@ -324,7 +324,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				crewTimecardHeaderDto.setFullAddress(eorEmployeeDto.getpAddressLine1() + " " + eorEmployeeDto.getpAddressLine2() + " " + eorEmployeeDto.getpCity() + " " + eorEmployeeDto.getpState() + " " + eorEmployeeDto.getpZip());
 				crewTimecardHeaderDto.setProjectEmployeeId(0);
 				verifyAndCreateProjectEmployeeForCrew(crewTimecardHeaderDto);
-				timecardDao.updateTimecardHeaderProjectEmployeeId(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getProjectEmployeeId(), updateUser);
+				timecardDao.updateTimecardHeaderProjectEmployeeId(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getProjectEmployeeId(), eorEmployeeDto.getEorEmployeeId(), updateUser);
 				BeanUtils.copyProperties(timecardHeaderDto, crewTimecardHeaderDto);
 			} catch (Exception e) {
 				e.printStackTrace();
@@ -344,7 +344,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				hourTimecardHeaderDto.setFullAddress(eorEmployeeDto.getpAddressLine1() + " " + eorEmployeeDto.getpAddressLine2() + " " + eorEmployeeDto.getpCity() + " " + eorEmployeeDto.getpState() + " " + eorEmployeeDto.getpZip());
 				hourTimecardHeaderDto.setProjectEmployeeId(null);
 				verifyAndCreateProjectEmployeeForHour(hourTimecardHeaderDto);
-				timecardDao.updateTimecardHeaderProjectEmployeeId(hourTimecardHeaderDto.getTimecardHeaderId(), hourTimecardHeaderDto.getProjectEmployeeId(), updateUser);
+				timecardDao.updateTimecardHeaderProjectEmployeeId(hourTimecardHeaderDto.getTimecardHeaderId(), hourTimecardHeaderDto.getProjectEmployeeId(), eorEmployeeDto.getEorEmployeeId(), updateUser);
 				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardHeaderDto);
 			} catch (Exception e) {
 				e.printStackTrace();
