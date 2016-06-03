@@ -954,10 +954,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						// TODO: check functionality of line #5410 -- 5563
 					} else {
 						//Different Rate and/or Hours
-						if (timecardDay.getGuaranteeHours().compareTo(tch.getGuaranteeHours()) != 0 && tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
-							regHours = calculateHours(otRule, tch.getRateUnit(), tcd.getGuaranteeHours());
+						if (timecardDay.getGuaranteeHours().compareTo(tch.getGuaranteeHours()) != 0 && timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
+							regHours = calculateHours(otRule, tch.getRateUnit(), timecardDay.getGuaranteeHours());
 						}
-						if (tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
+						if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
 							timecardDay.setGuaranteeHours(tch.getGuaranteeHours());
 						}
 						if (htgDetails.getIsPayAtScaleRate() == 1 && firstScaleRateChange 
@@ -968,14 +968,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							// TODO : tc.setG_Message("Scale Rate changed to " + tcdBD.getG_NegRate(j) + " during week", "G_NegRate", "Warning", j);
 						}
 						
-						if (tcd.getPayRate().compareTo(BigDecimal.ZERO) == 0) {
+						if (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) == 0) {
 							timecardDay.setPayRate(tch.getNegotiationRate());
 						} 
 						
 						if (tch.getRateUnit().equalsIgnoreCase("H")) {
 							timecardDay.setHourlyPayRate(timecardDay.getPayRate());
 						} else if (tch.getRateUnit().equalsIgnoreCase("D")) {
-							timecardDay.setHourlyPayRate(tcd.getPayRate().divide(regHours, 6, RoundingMode.HALF_UP));
+							timecardDay.setHourlyPayRate(timecardDay.getPayRate().divide(regHours, 6, RoundingMode.HALF_UP));
 						} else {
 							// Weekly
 							timecardDay.setHourlyPayRate(tch.getHourlyPayRate());
