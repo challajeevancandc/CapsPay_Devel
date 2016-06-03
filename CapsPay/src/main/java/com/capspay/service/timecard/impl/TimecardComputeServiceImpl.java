@@ -785,6 +785,23 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setHourlyPayRate(htgTcd.getHourlyPayRate());
 				tcd.setLastUsedMultiplier(htgTcd.getLastUsedMultiplier());
 				tcd.setLastUsedRate(htgTcd.getLastUsedRate());
+				tcd.setActaulHours(htgTcd.getActaulHours());
+				tcd.setElapsedHours(htgTcd.getElapsedHours());
+				tcd.setDeficitHours(htgTcd.getDeficitHours());
+				tcd.setTotalGross(htgTcd.getTotalGross());
+				tcd.setPaid1xHours(htgTcd.getPaid1xHours());
+				tcd.setPaidAllHours(htgTcd.getPaidAllHours());
+				tcd.setForceAlreadyProcessed(htgTcd.getForceAlreadyProcessed());
+				tcd.setMpAmount(htgTcd.getMpAmount());
+				tcd.setMeal1Units(htgTcd.getMeal1Units());
+				tcd.setMeal2Units(htgTcd.getMeal2Units());
+				tcd.setPensionHours(htgTcd.getPensionHours());
+				tcd.setNpAmount(htgTcd.getNpAmount());
+				tcd.setNp1xAmount(htgTcd.getNp1xAmount());
+				tcd.setLongDayAmount(htgTcd.getLongDayAmount());
+				tcd.setRvCalculatedGross(htgTcd.getRvCalculatedGross());
+				tcd.setRvCalculatedHours(htgTcd.getRvCalculatedHours());
+				
 			}
 		} catch (Exception e) {
 			tch.setIsSucces(0);
