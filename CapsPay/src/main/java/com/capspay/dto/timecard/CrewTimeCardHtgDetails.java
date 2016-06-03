@@ -168,8 +168,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	
 	private BigDecimal cdPayHours = BigDecimal.ZERO;
 	
-	private BigDecimal negotiationRate = BigDecimal.ZERO;
-	
 	private Map<String, HtgMpRule> mpRules = new HashMap<String, HtgMpRule>();
 	private Map<String, HtgNpRule> npRules = new HashMap<String, HtgNpRule>();
 	private Map<String, HtgRvRule> rvRules = new HashMap<String, HtgRvRule>();
@@ -177,7 +175,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Map<String, HtgOtRule> otRules = new HashMap<String, HtgOtRule>();
 	private Map<String, HtgCdRule> cdRules = new HashMap<String, HtgCdRule>();
 	
+	private Map<String, HtgOtRule> otRuleByCd = new HashMap<String, HtgOtRule>();
+	
+	// OT details
 	private List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList = new ArrayList<HtgOtPremiumMultiplierDto>();
+	
+	
 
 	public int getTimeRoundingPunchMinutes() {
 		return timeRoundingPunchMinutes;
@@ -787,14 +790,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.workWeekHours = workWeekHours;
 	}
 
-	public BigDecimal getNegotiationRate() {
-		return negotiationRate;
-	}
-
-	public void setNegotiationRate(BigDecimal negotiationRate) {
-		this.negotiationRate = negotiationRate;
-	}
-
 	public int getIsNonUnion() {
 		return isNonUnion;
 	}
@@ -1058,4 +1053,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	public void setIsSameBumpOnPremiumDays(int isSameBumpOnPremiumDays) {
 		this.isSameBumpOnPremiumDays = isSameBumpOnPremiumDays;
 	}
+
+	public Map<String, HtgOtRule> getOtRuleByCd() {
+		return otRuleByCd;
+	}
+
+	public void setOtRuleByCd(Map<String, HtgOtRule> otRuleByCd) {
+		this.otRuleByCd = otRuleByCd;
+	}
+
 }

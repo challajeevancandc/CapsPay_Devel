@@ -17,6 +17,10 @@ public class HtgSpecialRuleDto implements Serializable {
 	private Integer projectCategoryId;
 
 	private String projectCategory;
+	
+	private int payPremiumOtType;
+	
+	private int isIgnorePremiumOt;
 
 	public Integer getProjectSpecialRuleId() {
 		return projectSpecialRuleId;
@@ -64,6 +68,22 @@ public class HtgSpecialRuleDto implements Serializable {
 
 	public void setProjectCategory(String projectCategory) {
 		this.projectCategory = projectCategory;
+	}
+
+	public int getPayPremiumOtType() {
+		return payPremiumOtType;
+	}
+
+	public void setPayPremiumOtType(int payPremiumOtType) {
+		this.payPremiumOtType = payPremiumOtType;
+	}
+
+	public int getIsIgnorePremiumOt() {
+		return isIgnorePremiumOt;
+	}
+
+	public void setIsIgnorePremiumOt(int isIgnorePremiumOt) {
+		this.isIgnorePremiumOt = isIgnorePremiumOt;
 	}
 
 }

@@ -5,8 +5,6 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
-import com.capspay.dto.htg.HtgCdRule;
-
 public class CrewTimecardDayDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
@@ -202,8 +200,6 @@ public class CrewTimecardDayDto implements Serializable {
 	private String rvRuleName;
 
 	private BigDecimal minimumCallHours = BigDecimal.ZERO;
-
-	private HtgCdRule cdRule;
 
 	private String workState;
 
@@ -1467,14 +1463,6 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setCdRuleName(String cdRuleName) {
 		this.cdRuleName = cdRuleName;
-	}
-
-	public HtgCdRule getCdRule() {
-		return cdRule;
-	}
-
-	public void setCdRule(HtgCdRule cdRule) {
-		this.cdRule = cdRule;
 	}
 
 	public BigDecimal getMinimumCallHours() {

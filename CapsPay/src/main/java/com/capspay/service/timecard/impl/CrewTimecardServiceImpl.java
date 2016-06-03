@@ -72,9 +72,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 	@Autowired
 	private TimecardIoService timecardIoService;
 	
-	List<MessageDto> errorMessageList = null;
-	MessageDto errorMessage;
-	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getCrewTimecardDefaultsSettingBySsn");
@@ -1255,6 +1252,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		crewTimeCardHtgDetails.setProjectSpecialRuleId(htgSpecialRuleDto.getProjectSpecialRuleId());
 		crewTimeCardHtgDetails.setBudgetType(htgSpecialRuleDto.getBudgetType());
 		crewTimeCardHtgDetails.setBudgetId(htgSpecialRuleDto.getBudgetId());
+		crewTimeCardHtgDetails.setPayPremiumOtType(htgSpecialRuleDto.getPayPremiumOtType());
+		crewTimeCardHtgDetails.setIsIgnorePremiumOt(htgSpecialRuleDto.getIsIgnorePremiumOt());
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		
@@ -1371,19 +1370,18 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		params.put("scheduleOccCode", tch.getOccupationCode());
 		params.put("contractType", tch.getContractType());
 		
+		if (tch.getMessageList() == null) {
+			tch.setMessageList(new ArrayList<MessageDto>());
+		}
 		// Get ContractIds
 		
 		List<Integer> contractIds = htgCalculationDao.getUniqueContractId(params);
-		errorMessageList = new ArrayList<MessageDto>();
-		
 		//
 		if (contractIds == null || contractIds.isEmpty()) {
 			// No Contract Found
 			tch.setIsSucces(0);
 			
-			errorMessage = new MessageDto(0, "Error - No Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled.");
-			errorMessageList.add(errorMessage);
-			tch.setMessageList(errorMessageList);
+			tch.getMessageList().add(new MessageDto(0, "Error - No Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
 			return crewTimeCardHtgDetails;
 		} else if (contractIds.size() > 1) {
 			//	More than one contract found; check for hire location
@@ -1391,9 +1389,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			if (tch.getHireLocationId() == 0) {
 				// Throw error message as hire location is required.
 				tch.setIsSucces(0);
-				errorMessage = new MessageDto(0, "Error - Please verify the Work Location, Union and Job Title, then enter a Hire Location in the field provided and press the 'Compute and Save' button.");
-				errorMessageList.add(errorMessage);
-				tch.setMessageList(errorMessageList);
+				tch.getMessageList().add(new MessageDto(0, "Error - Please verify the Work Location, Union and Job Title, then enter a Hire Location in the field provided and press the 'Compute and Save' button."));
 				return crewTimeCardHtgDetails;
 			}
 			params.put("hireLocationId", tch.getHireLocationId());
@@ -1402,16 +1398,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			if (contractIds == null || contractIds.isEmpty()) {
 				// No Contract Found with hire location
 				tch.setIsSucces(0);
-				errorMessage = new MessageDto(0, "Error - More than 1 Contract found for selected Union/Job, contact System Support - Compute cancelled.");
-				errorMessageList.add(errorMessage);
-				tch.setMessageList(errorMessageList);
+				tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract found for selected Union/Job, contact System Support - Compute cancelled."));
 				return crewTimeCardHtgDetails;
 			} else if (contractIds.size() > 1) {
 				// More than one contract found for same hire location
 				tch.setIsSucces(0);
-				errorMessage = new MessageDto(0, "Error - More than 1 Contract found for selected Union/Job, check the Work / Hire Location / Union Id / Job combination - Compute cancelled.");
-				errorMessageList.add(errorMessage);
-				tch.setMessageList(errorMessageList);
+				tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract found for selected Union/Job, check the Work / Hire Location / Union Id / Job combination - Compute cancelled."));
 				return crewTimeCardHtgDetails;
 			}
 		} 
@@ -1448,17 +1440,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		if (tch.getRateUnit().equalsIgnoreCase("H")) {
 			if (crewTimeCardHtgDetails.getIsDisAllowPayHourly() == 1) {
 				tch.setIsSucces(0);
-				errorMessage = new MessageDto(0, "Error - Hourly Rate Unit not allowed for this Contract/Schedule - Compute cancelled.");
-				errorMessageList.add(errorMessage);
-				tch.setMessageList(errorMessageList);
+				tch.getMessageList().add(new MessageDto(0, "Error - Hourly Rate Unit not allowed for this Contract/Schedule - Compute cancelled."));
 				return crewTimeCardHtgDetails;
 			} else {
 				if ((crewTimeCardHtgDetails.getIsDisAllowPayHourlyGuarantee() == 1)
 						&& (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0)) {
 					tch.setIsSucces(0);
-					errorMessage = new MessageDto(0, "Error - Guaranteed Hours not allowed with an Hourly Rate Unit for this Contract/Schedule - Compute cancelled.");
-					errorMessageList.add(errorMessage);
-					tch.setMessageList(errorMessageList);
+					tch.getMessageList().add(new MessageDto(0, "Error - Guaranteed Hours not allowed with an Hourly Rate Unit for this Contract/Schedule - Compute cancelled."));
 					return crewTimeCardHtgDetails;
 				}
 			}
@@ -1466,17 +1454,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			if (tch.getRateUnit().equalsIgnoreCase("D")) {
 				if (crewTimeCardHtgDetails.getIsDisAllowPayDaily() == 1) {
 					tch.setIsSucces(0);
-					errorMessage = new MessageDto(0, "Error - Daily Rate Unit not allowed for this Contract/Schedule - Compute cancelled.");
-					errorMessageList.add(errorMessage);
-					tch.setMessageList(errorMessageList);
+					tch.getMessageList().add(new MessageDto(0, "Error - Daily Rate Unit not allowed for this Contract/Schedule - Compute cancelled."));
 					return crewTimeCardHtgDetails;
 				}
 			} else {
 				if (crewTimeCardHtgDetails.getIsDisAllowPayWeekly() == 1) {
 					tch.setIsSucces(0);
-					errorMessage = new MessageDto(0, "Error - Weekly Rate Unit not allowed for this Contract/Schedule - Compute cancelled.");
-					errorMessageList.add(errorMessage);
-					tch.setMessageList(errorMessageList);
+					tch.getMessageList().add(new MessageDto(0, "Error - Weekly Rate Unit not allowed for this Contract/Schedule - Compute cancelled."));
 					return crewTimeCardHtgDetails;
 				}
 			}
@@ -1506,9 +1490,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					
 					if (dayScheduleRate == null) {
 						tch.setIsSucces(0);
-						errorMessage = new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName());
-						errorMessageList.add(errorMessage);
-						tch.setMessageList(errorMessageList);
+						tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));
 						return crewTimeCardHtgDetails;
 					}
 					
@@ -1537,85 +1519,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					}
 				}
 				tcd.setHourlyOtRate(tcd.getScaleOtRate());
-								
-				BigDecimal scaleRate = tch.getHourlyScaleRate();
-				if (tch.getHourlyScaleRate().compareTo(new BigDecimal("0.00")) > 0) {
-					scaleRate = tch.getHourlyScaleRate();
-				}
-				Date gDate = null;
-				try {
-					gDate = sdf.parse(tcd.getGridDate());
-				} catch(Exception e) {
-					e.printStackTrace();
-				}
-				
-				if ((tch.getNegotiationRate().compareTo(scaleRate) < 0) 
-						  && (tch.getIsAllowPayBelowScale() == 0)
-						  && (((tcd.getWorkStatus().equalsIgnoreCase("WORK")) 
-							  || (tcd.getWorkStatus().equalsIgnoreCase("HOA")))		//Work or HOA
-							  || (((tch.getClientType().equalsIgnoreCase("COMMERCIAL")) || (tch.getClientType().equalsIgnoreCase("FEATURE")))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
-								&& ((tcd.getWorkStatus().equalsIgnoreCase("TRVD"))
-			  				      || ((tcd.getWorkStatus().equalsIgnoreCase("IDLE")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))) 														
-								  || ((tcd.getWorkStatus().startsWith("HOL")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))))))) {
-					tch.setIsSucces(0);
-					errorMessage = new MessageDto(0, "Hourly Negotiated Rate (" + tch.getNegotiationRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + sdfShort.format(gDate));
-					errorMessageList.add(errorMessage);
-//					return crewTimeCardHtgDetails;
-				}
-				
-				if (!tch.getRateUnit().equalsIgnoreCase("H")) {
-					String scaleRateUnit = "";
-					if (tch.getScaleRateUnit() == null) {
-						scaleRateUnit = tch.getRateUnit();
-					} else {
-						scaleRateUnit = tch.getScaleRateUnit(); 
-					}
-					//If Daily or Week Rate Unit, also check this scale rate
-					if (tch.getRateUnit().equals(scaleRateUnit)) {
-						BigDecimal negRate = tch.getNegotiationRate();
-						if (tch.getNegotiationRate().compareTo(new BigDecimal("0.00")) > 0) {
-							negRate = tch.getNegotiationRate();
-						}
-						BigDecimal scaleRate2 = tch.getHourlyScaleRate();
-						
-						if ((tch.getClientType().equalsIgnoreCase("COMMERCIAL"))
-								&& (tcd.getIsHalfDay() == 0)) {
-							if (tch.getRateUnit().equalsIgnoreCase("D")) {
-								negRate = negRate.divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
-								scaleRate2 = scaleRate2.divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
-							} else {
-								negRate = negRate.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
-								negRate = negRate.divide(new BigDecimal("2"), 6, RoundingMode.HALF_UP);
-								scaleRate2 = scaleRate2.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
-								scaleRate2 = scaleRate2.divide(new BigDecimal("2"), 6, RoundingMode.HALF_UP);
-							}
-						}
-						
-						if ((negRate.compareTo(scaleRate2) < 0)
-								&& (tch.getIsAllowPayBelowScale() == 0)
-								&& (((tcd.getWorkStatus().equalsIgnoreCase("WORK")) 
-										  || (tcd.getWorkStatus().equalsIgnoreCase("HOA")))		//Work or HOA
-										  || (((tch.getClientType().equalsIgnoreCase("COMMERCIAL")) || (tch.getClientType().equalsIgnoreCase("FEATURE")))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
-											&& ((tcd.getWorkStatus().equalsIgnoreCase("TRVD"))
-						  				      || ((tcd.getWorkStatus().equalsIgnoreCase("IDLE")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))) 														
-											  || ((tcd.getWorkStatus().startsWith("HOL")) && (!tcd.getCdRule().getPayCode().equalsIgnoreCase("NONE"))))))) {
-							String rateUnit = "Daily";
-							
-							if (tch.getRateUnit().equalsIgnoreCase("W")) {
-								rateUnit = "Weekly";
-							}
-							tch.setIsSucces(0);
-							errorMessage = new MessageDto(0, rateUnit + " Negotiated Rate (" + negRate.toString() + ") cannot be less than Scale Rate (" + scaleRate2 + ") on " + sdfShort.format(gDate));
-							errorMessageList.add(errorMessage);
-//							return crewTimeCardHtgDetails;
-						}
-					}
-				}
-				
 			}
 		}
-		tch.setMessageList(errorMessageList);
-		
 		return crewTimeCardHtgDetails;
 	}
 	
