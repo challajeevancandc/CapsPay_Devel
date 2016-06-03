@@ -2382,11 +2382,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.lookupReference('bankRouteDD').focus();
 			return false;
 		}
-		var bankRouting2Digit = strBankRoute.substring(0,2);
+		var bankRouting2Digit = parseInt(strBankRoute.substring(0,2));
 		
-		var bankRouteCheckSum = 3 * ((""+strBankRoute.charAt(0)) + (""+strBankRoute.charAt(3)) + (""+strBankRoute.charAt(6))) 
-		+ 7 * ((""+strBankRoute.charAt(1)) + (""+strBankRoute.charAt(4)) + (""+strBankRoute.charAt(7))) 
-		+ (((""+strBankRoute.charAt(2)) + (""+strBankRoute.charAt(5)) + (""+strBankRoute.charAt(8))));
+		var bankRouteCheckSum = 3 * (parseInt(""+strBankRoute.charAt(0)) +parseInt(""+strBankRoute.charAt(3)) + parseInt(""+strBankRoute.charAt(6))) 
+		+ 7 * (parseInt(""+strBankRoute.charAt(1)) + parseInt(""+strBankRoute.charAt(4)) + parseInt(""+strBankRoute.charAt(7))) 
+		+ ((parseInt(""+strBankRoute.charAt(2)) + parseInt(""+strBankRoute.charAt(5)) + parseInt(""+strBankRoute.charAt(8))));
 		
 		if(bankRouteCheckSum%10 != 0 || 
 				!((bankRouting2Digit >=0 && bankRouting2Digit <=  12 )
