@@ -726,7 +726,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						&& !htgDetails.getOtRules().get(gridDate).getRuleName().equals(htgDetails.getOtRules().get(gridDate).getRuleName())) {
 						// Always reset Rate for Non Unions when OT Rule has
 						// changed - 7/19/13
-						tcd.setHourlyPayRate(ZERO);
+						tch.setHourlyPayRate(ZERO);
 					}
 
 					if (tch.getHourlyPayRate().compareTo(ZERO) == 0) {
@@ -783,6 +783,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				
 				tcd.setHourlyPayRate(htgTcd.getHourlyPayRate());
+				tcd.setLastUsedMultiplier(htgTcd.getLastUsedMultiplier());
+				tcd.setLastUsedRate(htgTcd.getLastUsedRate());
 			}
 		} catch (Exception e) {
 			tch.setIsSucces(0);
