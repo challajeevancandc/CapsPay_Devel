@@ -243,7 +243,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public TimecardDto matchEorEmployeeToTimecard(int eorId, Long timecardHeaderId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> matchEorEmployeeToTimecard");
-		TimecardDto timecardDto = null;
+		TimecardDto timecardDto = new TimecardDto();
 		try {
 			TimecardHeaderDto timecardHeader = hourTimecardDao.getTimecardHeaderDetail(timecardHeaderId);
 			Integer oldProjectEmployeeId = timecardHeader.getProjectEmployeeId();
