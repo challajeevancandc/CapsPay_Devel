@@ -307,7 +307,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 					icon : Ext.Msg.QUESTION,
 					fn :  function(btn) {
 						if (btn === 'yes') {
-							Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in PreInvoicing.');
+							/*Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in PreInvoicing.');*/
 							me.unFinalizeInvoice(me);
 							me.enableDisablebuttons(null);
 						} else {
@@ -315,7 +315,24 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 						}
 					}
 				});
-			} else {
+			} else if (selectedRecord.isChecksPrinted > 0) {	
+					Helper.showConfirmation('WARNING: Checks have been printed for Invoice Group ' +selectedRecord.invoiceGroupId+ ' Are you sure you want to unfinalize this invoice group'+' ?', 'Confirm', me.unFinalizeInvoice);
+					Ext.Msg.show({
+						title :'Confirm',
+						msg : 'WARNING: Checks have been printed for Invoice Group ' +selectedRecord.invoiceGroupId+ ' Are you sure you want to unfinalize this invoice group'+' ?',
+						buttons : Ext.Msg.YESNO,
+						icon : Ext.Msg.QUESTION,
+						fn :  function(btn) {
+							if (btn === 'yes') {
+								me.unFinalizeInvoice(me);
+								me.enableDisablebuttons(null);
+							} else {
+								return;
+							}
+						}
+					});
+				}
+				else {
 				Helper.showConfirmation('Are you sure you want to unFinalize Invoice Group ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.unFinalizeInvoice);
 				Ext.Msg.show({
 					title :'Confirm',
@@ -324,7 +341,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 					icon : Ext.Msg.QUESTION,
 					fn :  function(btn) {
 						if (btn === 'yes') {
-							Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in Invoicing.');
+							/*Helper.showMessage('', 'Invoice Group '+selectedRecord.invoiceGroupId+' has been submitted for unFinalization. When the process is completed the Invoice Group will appear in Invoicing.');*/
 							me.unFinalizeInvoice(me);
 							me.enableDisablebuttons(null);
 						} else {
