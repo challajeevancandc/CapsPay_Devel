@@ -1016,7 +1016,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tcd.setGuaranteeHours(tch.getGuaranteeHours());
 				} else {
 					
-					tcd.setGuaranteeHours(tch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
+					tcd.setGuaranteeHours(originalTch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
 				}
 			}
 
