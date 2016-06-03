@@ -757,7 +757,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			originalTch.setHourlyPayRate(tch.getHourlyPayRate());
 			originalTch.setHourlyOTRate(tch.getHourlyOTRate());
-			originalTch.setPayRate(tch.getPayRate());
+			//originalTch.setPayRate(tch.getPayRate());
 			
 			if (tch.getMessageList() != null && !tch.getMessageList().isEmpty()) {
 				originalTch.getMessageList().addAll(tch.getMessageList());
