@@ -180,11 +180,12 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public void updateTimecardHeaderProjectEmployeeId(Long timecardHeaderId, int projectEmployeeId, int updateUser) {
+	public void updateTimecardHeaderProjectEmployeeId(Long timecardHeaderId, int projectEmployeeId, int eorEmployeeId, int updateUser) {
 		logger.info("TimecardDaoImpl -> updateTimecardHeaderProjectEmployeeId");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("projectEmployeeId", projectEmployeeId);
+		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderProjectEmployeeId", params);
 		return;

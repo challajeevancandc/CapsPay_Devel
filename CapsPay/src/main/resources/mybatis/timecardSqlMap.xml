@@ -273,6 +273,7 @@
 	<update id="updateTimecardHeaderProjectEmployeeId" parameterType="java.util.Map">
 		UPDATE Capspay.Tc_Timecard_Header
         SET    project_employee_id = #{projectEmployeeId},
+        	   eor_employee_id = #{eorEmployeeId},
                update_count = update_count + 1,
                updated_on = GETDATE(),
                updated_by = #{updateUser}
