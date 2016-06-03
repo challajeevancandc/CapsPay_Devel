@@ -102,9 +102,7 @@
 	<queryString>
 		<![CDATA[EXEC capspay.rp_batch_entry_audit
 $P{pClient_from},
-$P{pClient_to},
 $P{pProject_from},
-$P{pProject_to},
 $P{pCPJob_from},
 $P{pCPJob_to},
 $P{pInvoiceGroup_from},
