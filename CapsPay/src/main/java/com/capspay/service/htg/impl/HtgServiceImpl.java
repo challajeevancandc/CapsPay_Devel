@@ -79,8 +79,6 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal meal2Hours = ZERO;
 		htgDetails.setTotalHours(ZERO);
 		
-		System.out.println(timecardDay.getGridDate());
-		
 		HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
 		
 		List<HtgDayPunchData> actualPunchList = new ArrayList<HtgDayPunchData>();
@@ -643,6 +641,10 @@ public class HtgServiceImpl implements HtgService
 				prevMultiplier = punchData.getMultiplier();
 				
 			}
+		}
+		
+		if (pensionHours.compareTo(ZERO) != 0) {
+			tcg.setPensionHours(tcg.getPensionHours().add(pensionHours));
 		}
 		
 		timecardDay.setLastUsedMultiplier(new BigDecimal(tcg.getMultiplier()));
