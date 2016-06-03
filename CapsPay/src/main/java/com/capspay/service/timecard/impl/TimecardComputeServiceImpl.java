@@ -928,6 +928,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 				}
 				
+				
 				if ((timecardDay.getPayRate().compareTo(ZERO) == 0 || tch.getNegotiationRate().compareTo(timecardDay.getPayRate()) == 0)
 						&& (tch.getGuaranteeHours().compareTo(timecardDay.getGuaranteeHours()) == 0 || timecardDay.getGuaranteeHours().compareTo(ZERO) == 0)) {
 					// Same rate and hours
@@ -953,7 +954,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						// TODO: check functionality of line #5410 -- 5563
 					} else {
 						//Different Rate and/or Hours
-						if (timecardDay.getGuaranteeHours().compareTo(tch.getGuaranteeHours()) != 0 && tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
+						if (timecardDay.getGuaranteeHours().compareTo(tch.getGuaranteeHours()) != 0 && tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
 							regHours = calculateHours(otRule, tch.getRateUnit(), tcd.getGuaranteeHours());
 						}
 						if (tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
@@ -966,16 +967,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							firstScaleRateChange = false;
 							// TODO : tc.setG_Message("Scale Rate changed to " + tcdBD.getG_NegRate(j) + " during week", "G_NegRate", "Warning", j);
 						}
-						if (tch.getPayRate().compareTo(BigDecimal.ZERO) == 0) {
-							timecardDay.setPayRate(timecardDay.getPayRate());
+						
+						if (tcd.getPayRate().compareTo(BigDecimal.ZERO) == 0) {
+							timecardDay.setPayRate(tch.getNegotiationRate());
 						} 
+						
 						if (tch.getRateUnit().equalsIgnoreCase("H")) {
 							timecardDay.setHourlyPayRate(timecardDay.getPayRate());
 						} else if (tch.getRateUnit().equalsIgnoreCase("D")) {
-							timecardDay.setPayRate(tch.getPayRate().divide(regHours, 6, RoundingMode.HALF_UP));
+							timecardDay.setHourlyPayRate(tcd.getPayRate().divide(regHours, 6, RoundingMode.HALF_UP));
 						} else {
+							// Weekly
 							timecardDay.setHourlyPayRate(tch.getHourlyPayRate());
-							timecardDay.setGuaranteeHours(tch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
+							timecardDay.setGuaranteeHours(tcd.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
 						}
 						
 						if (originalTch.getIsPayPremiumOt() == 1 && htgDetails.getPayPremiumOtType() == 0) {
