@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_1] (@Detail_Header_Key INT)
+CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_1] (@Timecard_Header_Id INT)
 AS
   BEGIN
       SET Nocount ON;
@@ -102,10 +102,10 @@ AS
                                           DATEADD(Day, grid_row - 1, start_of_week) AS Day_Date
                                    FROM   Capspay.Tc_Timecard_Header tch,
                                           Capspay.Tc_Timecard_Day_Row grid
-                                   WHERE  tch.timecard_header_id = @Detail_Header_Key
+                                   WHERE  tch.timecard_header_id = @Timecard_Header_Id
                                           AND tch.is_deleted = 0) days ON days.timecard_header_id = tcd.timecard_header_id
                                                                           AND day_date = g_date
-                       WHERE      days.timecard_header_id = @Detail_Header_Key) tch
+                       WHERE      days.timecard_header_id = @Timecard_Header_Id) tch
       LEFT OUTER JOIN (SELECT DISTINCT
                               timecard_header_id AS timecard_header_id,
                               CASE
@@ -115,11 +115,11 @@ AS
                                   0
                               END AS card_has_set_dismissal
                        FROM   Capspay.Tc_Timecard_Day
-                       WHERE  timecard_header_id = @Detail_Header_Key) tc_x ON tc_x.timecard_header_id = tch.timecard_header_id
+                       WHERE  timecard_header_id = @Timecard_Header_Id) tc_x ON tc_x.timecard_header_id = tch.timecard_header_id
       LEFT JOIN       (SELECT tcg.timecard_day_id,
                               SUM(isnull(tcg.g_gross, 0)) AS g_gross
                        FROM   Capspay.Tc_Timecard_Gross tcg
-                       WHERE  tcg.timecard_header_id = @Detail_Header_Key
+                       WHERE  tcg.timecard_header_id = @Timecard_Header_Id
                               AND tcg.is_deleted = 0
                        GROUP  BY
                         tcg.timecard_day_id) gross ON tch.timecard_day_id = gross.timecard_day_id
