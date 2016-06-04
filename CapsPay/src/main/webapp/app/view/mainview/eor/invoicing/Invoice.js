@@ -350,7 +350,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		}, {
 			text : 'Office',
 			width : 60,
-			hidden : false,
+			hidden : true,
+			reference : 'officeNameColumn',
 			dataIndex : 'officeName'
 		}, {
 			text : 'Client',
@@ -492,7 +493,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		 {
 			text : 'Checks Printed',
 			width : 120,
-			hidden : false,
+			hidden : true,
 			dataIndex : 'isChecksPrinted',
 			renderer : function(value, metaData){
 				metaData.tdStyle = "color : black !important";

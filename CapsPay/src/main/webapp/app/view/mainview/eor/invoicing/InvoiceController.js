@@ -238,6 +238,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 	},
 	onInvoiceOfficeSelect : function(combo, record, eOpts) {
 		// write code here on office selection
+		var me = this;
+		me.lookupReference('officeNameColumn').show();
 		this.fetchInvoiceList();
 	},
 	onInvoiceActiveSelect : function(field, newValue, oldValue, eOpts) {
