@@ -205,8 +205,8 @@ public class CrewTimecardDayDto implements Serializable {
 
 	private int isPayProdFee; // not in ui
 	
-	private BigDecimal lastUsedMultiplier;
-	private BigDecimal lastUsedRate;
+	private BigDecimal lastUsedMultiplier = BigDecimal.ZERO;
+	private BigDecimal lastUsedRate = BigDecimal.ZERO;
 	
 	private BigDecimal elapsedHours = BigDecimal.ZERO;
 	private BigDecimal deficitHours = BigDecimal.ZERO;
