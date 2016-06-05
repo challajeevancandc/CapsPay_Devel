@@ -1977,6 +1977,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 
+		if (cdRule.getCdRuleId() > 0) {
+			tcd.setCdRuleId(cdRule.getCdRuleId());
+		}
+		tcd.setCdRuleName(cdRule.getRuleName());
 		return cdRule;
 	}
 
