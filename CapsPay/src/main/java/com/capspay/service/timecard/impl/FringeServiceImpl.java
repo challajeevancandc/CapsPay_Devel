@@ -601,6 +601,17 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setIsUsage(0);
 		tcg.setIsOverrideSickTimeHours(0);
 		tcg.setSortOrder(300);
+		tcg.setPayRate(fringeDetails.getPayRate());
+		tcg.setHourlyPayRate(fringeDetails.getHourlyPayRate());
+		tcg.setHourlyOtRate(fringeDetails.getHourlyOTRate());
+		tcg.setIsProduction(fringeDetails.getIsOnProd());
+		tcg.setDayNumber(fringeDetails.getWorkDayNumber());
+		tcg.setIsOverridePayAmount(0);
+		if (fringeDetails.getTimecardType().equals("HRC")) {
+			tcg.setIsFromCalculation(0);
+		} else {
+			tcg.setIsFromCalculation(1);
+		}
 		tcg.setWorkStartDate(fringeDetails.getWorkStartDate());
 		tcg.setWorkEndDate(fringeDetails.getWorkEndDate());
 		tcg.setWorkState(fringeDetails.getWorkState());
@@ -616,6 +627,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    tcg.setDeleted(0);
 	    tcg.setUpdateCount(0);
 	    tcg.setUpdateUser(fringeDetails.getUpdateUser());
+	    tcg.setUpdateDatetime(new Date());
 		
 		boolean oneDay = false;
 	    if ((fringeDetails.getTimecardType() != null) && ("1DSAG".equalsIgnoreCase(fringeDetails.getTimecardType()))) {
@@ -762,6 +774,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setClientId(fringeDetails.getClientId());
 		previousFringeDetails.setClientType(fringeDetails.getClientType());
 		previousFringeDetails.setBatchId(fringeDetails.getBatchId());
+		previousFringeDetails.setContractId(fringeDetails.getContractId());
+		previousFringeDetails.setUnionId(fringeDetails.getUnionId());
+		previousFringeDetails.setUnionLocalId(fringeDetails.getUnionLocalId());
 		previousFringeDetails.setEmployeeId(fringeDetails.getEmployeeId());
 		previousFringeDetails.setProjectEmployeeId(fringeDetails.getProjectEmployeeId());
 		previousFringeDetails.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());

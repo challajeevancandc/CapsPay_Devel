@@ -97,6 +97,7 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isProduction; //isProduction
 	private BigDecimal hourlyOtRate = BigDecimal.ZERO;
 	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
+	private BigDecimal payRate;
 	
 	
 	public Long getTimecardGrossId() {
@@ -777,6 +778,14 @@ public class TimecardGrossDto implements Serializable {
 
 	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
+	}
+
+	public BigDecimal getPayRate() {
+		return payRate;
+	}
+
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
 	}	
 	
 }
