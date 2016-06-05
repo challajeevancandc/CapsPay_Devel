@@ -24,8 +24,8 @@ Created_By int,
 Created_On datetime,
 Updated_By INT,
 Updated_On DATETIME
-     CONSTRAINT [PK_Tc_Timecard_Header_Adjustment] PRIMARY KEY CLUSTERED ( [Timecard_Header_Adjustment_Id] ASC )WITH (Pad_index = OFF, Statistics_norecompute = OFF, Ignore_dup_key = OFF, Allow_row_locks = On,
-     Allow_page_locks = On) ON [PRIMARY]
+     --CONSTRAINT [PK_Tc_Timecard_Header_Adjustment] PRIMARY KEY CLUSTERED ( [Timecard_Header_Adjustment_Id] ASC )WITH (Pad_index = OFF, Statistics_norecompute = OFF, Ignore_dup_key = OFF, Allow_row_locks = On,
+     --Allow_page_locks = On) ON [PRIMARY]
 )
 GO
 
