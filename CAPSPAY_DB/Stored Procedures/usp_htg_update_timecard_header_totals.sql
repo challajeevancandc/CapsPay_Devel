@@ -21,7 +21,8 @@ AS
           UPDATE Capspay.Tc_Timecard_Header
           SET    total_gross = @Total_Gross,
                  total_expenses = @Expense_Gross,
-                 total_otherpay = @Otherpay_Gross
+                 total_otherpay = @Otherpay_Gross,
+				 is_flagged = CASE WHEN estimated_gross > 0 AND estimated_gross != (@Total_Gross + @Expense_Gross + @Otherpay_Gross) THEN 1 ELSE 0 END 
           WHERE  timecard_header_id = @P_Timecard_Header_Id
 		
 		  
