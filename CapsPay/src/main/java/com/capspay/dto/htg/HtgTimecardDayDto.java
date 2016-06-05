@@ -42,7 +42,7 @@ public class HtgTimecardDayDto implements Serializable {
 
 	private int isHalfDay;
 
-	private BigDecimal travelHours = BigDecimal.ZERO;
+	private BigDecimal travelHours = BigDecimal.ZERO;  // Drive Time
 	private BigDecimal unPaidTravelHoursFrom = BigDecimal.ZERO;
 	private BigDecimal unPaidTravelHoursTo = BigDecimal.ZERO;
 	private BigDecimal travelFromLeave = BigDecimal.ZERO;

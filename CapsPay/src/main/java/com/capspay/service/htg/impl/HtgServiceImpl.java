@@ -355,6 +355,26 @@ public class HtgServiceImpl implements HtgService
 			// 
 			combineTravelHours(timecardDay, cdRule);
 		}*/
+		
+		// Check for drive time
+		if (timecardDay.getTravelHours().compareTo(ZERO) > 0) {
+			// Add drive time/ travel hours for 1X
+			
+			TimecardGrossDto tcg = new TimecardGrossDto();
+			
+			tcg.setPayTypeCode("TRVT");
+			tcg.setMp1Units(0);
+			tcg.setMp2Units(0);
+			tcg.setHours(BigDecimal.ONE);
+			tcg.setActualWorkHours(BigDecimal.ZERO);
+			tcg.setMultiplier(100);
+			tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
+			tcg.setGross(timecardDay.getHourlyPayRate());
+			tcg.setPensionHours(BigDecimal.ZERO);
+			tcg.setHourlyPayRate(timecardDay.getHourlyPayRate());
+			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
+			timecardDay.getTimecardGrossList().add(tcg);
+		}
 	}
 	
 	void combineTravelHours(HtgTimecardDayDto tcd, HtgCdRule cdRule) throws IllegalAccessException, InvocationTargetException {
