@@ -1,6 +1,7 @@
-SET QUOTED_IDENTIFIER ON
-GO
+
 SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
@@ -172,6 +173,8 @@ AS
 					 un.union_local_id AS unionLocalId,
 					 un.union_id AS unionId,
 					 tcg.project_location_id AS projectLocationId,
+					 tcg.location_id AS locationId,
+					 tcg.geocode AS geocode,
 					 tcg.occupation_id AS occupationId
           INTO            #tmp_tcg_cards
           FROM            #tmp_gross_lines tcg
@@ -432,6 +435,8 @@ AS
 				tcg.unionLocalId,
 				tcg.unionId,
 				tcg.projectLocationId,
+				tcg.geocode,
+				tcg.locationId,
 				tcg.occupationId
           FROM       #tmp_tcg_cards tcg
           INNER JOIN Capspay.Fr_Fringe_Rule_Assignment fra ON tcg.contract_id = fra.contract_id
@@ -516,5 +521,6 @@ AS
           THROW;
       END Catch
   END
+  GO
 
-Go 
+
