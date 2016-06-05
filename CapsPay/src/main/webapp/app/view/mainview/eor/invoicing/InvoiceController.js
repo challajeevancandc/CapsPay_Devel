@@ -801,9 +801,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 
 	onRegenerateReportBtnClick : function(btn) {
 		var me = this ;
-		console.log('onRegenerateReportBtnClick');
 		var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
-		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("RUNNING") >= 0) {
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING") {
 			Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
 		} else {
 			var regenerateReportWindow = Ext.create('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow');
