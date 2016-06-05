@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow'],
 			processStatus : null,
 			batchStatus : null,
+			myMask : null,
 	
 	//Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -351,11 +352,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	sendAjaxRequestForComputeBatch : function(serviceUrl, paramsObject) {
 		var me = this;
 		var loadMsg = 'calculating batch ' + paramsObject.batchId + ', please wait...';
-		var myMask = new Ext.LoadMask({
+		me.myMask = new Ext.LoadMask({
 		    msg    : loadMsg,
 		    target : Ext.ComponentQuery.query('batch-timecard')[0]
 		});
-		myMask.show();
+		me.myMask.show();
+		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : serviceUrl,
@@ -365,7 +367,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
-					myMask.hide();
+					if (me.myMask != null) {
+						me.myMask.hide();
+						me.myMask = null;
+					}
 					Ext.Msg.show({
 						title : 'Success',
 						msg : 'The batch compute completed successfully.',
@@ -373,9 +378,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						icon : null,
 						fn : function(btn) {
 							if (btn === 'ok') {
-								me.getTimecardList();
-								Ext.MessageBox.hide();
-								me.setButtonsDisabled();
+								var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+								var currentBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+								if (headerBatchId == currentBatchId) {
+									if (timecardView != undefined) {
+										var timecardController = timecardView.getController();
+										timecardController.getTimecardList();
+										Ext.MessageBox.hide();
+										timecardController.setButtonsDisabled();
+									}
+								}
+								
 							} else {
 								return;
 							}
