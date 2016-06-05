@@ -148,6 +148,8 @@ public class FringeRuleDetailDto implements Serializable {
 	private int currentDayFringe;
 	private int maximumSumFringes;
 	private BigDecimal fringeDayAmount;
+	private Integer locationId;
+	private String geocode;
 
 	public Integer getContractId() {
 		return contractId;
@@ -1181,4 +1183,19 @@ public class FringeRuleDetailDto implements Serializable {
 		this.fringeDayAmount = fringeDayAmount;
 	}
 
+	public Integer getLocationId() {
+		return locationId;
+	}
+
+	public void setLocationId(Integer locationId) {
+		this.locationId = locationId;
+	}
+
+	public String getGeocode() {
+		return geocode;
+	}
+
+	public void setGeocode(String geocode) {
+		this.geocode = geocode;
+	}
 }

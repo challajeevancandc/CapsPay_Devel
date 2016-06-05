@@ -609,6 +609,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		tcg.setUnionId(fringeDetails.getUnionId());
 		tcg.setUnionLocalId(fringeDetails.getUnionLocalId());
 		tcg.setProjectLocationId(fringeDetails.getProjectLocationId());
+		tcg.setLocationId(fringeDetails.getLocationId());
+		tcg.setGeoCode(fringeDetails.getGeocode());
 		tcg.setOccupationId(fringeDetails.getOccupationId());
 		tcg.setContractUnionScheduleOccupationId(fringeDetails.getScheduleOccupationId());
 	    tcg.setDeleted(0);
@@ -763,6 +765,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setEmployeeId(fringeDetails.getEmployeeId());
 		previousFringeDetails.setProjectEmployeeId(fringeDetails.getProjectEmployeeId());
 		previousFringeDetails.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
+		previousFringeDetails.setLocationId(fringeDetails.getLocationId());
+		previousFringeDetails.setProjectLocationId(fringeDetails.getProjectLocationId());
+		previousFringeDetails.setGeocode(fringeDetails.getGeocode());
 		//previousFringeDetails.setTotalGross(fringeDetails.getTotalGross());
 		previousFringeDetails.setTimecardDayId(fringeDetails.getTimecardDayId());
 		previousFringeDetails.setTimecardType(fringeDetails.getTimecardType());
