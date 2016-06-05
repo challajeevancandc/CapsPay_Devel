@@ -256,7 +256,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcg.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
 
 						tcg.setTimecardDayId(timecardDayDto.getTimecardDayId());
-
+						tcg.setLocationId(timecardDayDto.getLocationId());
 						if (timecardDayDto.getProjectLocationId() > 0) {
 							tcg.setProjectLocationId(timecardDayDto.getProjectLocationId());
 							tcg.setGeoCode(timecardDayDto.getGeocode());
