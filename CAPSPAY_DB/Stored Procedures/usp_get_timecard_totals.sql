@@ -12,7 +12,7 @@ AS
       DECLARE @V_Fringe_Line_Count INT
 
       CREATE TABLE #tch_totals
-        (
+        (  id INT IDENTITY,
            sortorder  DECIMAL(10, 2),
            keyfield   VARCHAR(4000),
            valuefield DECIMAL(18, 2)
@@ -30,6 +30,8 @@ AS
           WHERE  tcg.is_deleted = 0
                  AND tcg.pay_type_code NOT LIKE 'FR%'
 			  AND tcg.pay_type_code NOT LIKE 'MP%'
+			  AND tcg.pay_type_code NOT LIKE 'RESTV%'
+			  AND tcg.pay_type_code NOT LIKE 'NP%'
                  AND tcg.timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
             tcg.pay_type_code,
@@ -37,6 +39,10 @@ AS
             tcg.hourly_pay_rate,
 		  tch.Rate_Units
 		  HAVING SUM(tcg.g_gross)>0
+          ORDER BY            
+            tcg.g_mult,
+		  tcg.pay_type_code,
+            tcg.hourly_pay_rate
 
 
           INSERT INTO #tch_totals
@@ -51,6 +57,30 @@ AS
             tcg.pay_type_code,
             tcg.g_mult,
             tcg.hourly_pay_rate
+		  HAVING SUM(tcg.g_gross)>0
+	     
+		INSERT INTO #tch_totals
+          SELECT 2.1 AS sortOrder,
+                 'Rest Violation Penalties (RV)' AS keyField,
+                 SUM(tcg.g_gross) AS valueField
+          FROM   Capspay.Tc_Timecard_Gross tcg
+          WHERE  tcg.is_deleted = 0
+			  AND tcg.pay_type_code LIKE 'RESTV%'
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+          GROUP  BY
+            tcg.pay_type_code
+		  HAVING SUM(tcg.g_gross)>0
+
+		INSERT INTO #tch_totals
+          SELECT 2.2 AS sortOrder,
+                 'Night Premiums (NP)' AS keyField,
+                 SUM(tcg.g_gross) AS valueField
+          FROM   Capspay.Tc_Timecard_Gross tcg
+          WHERE  tcg.is_deleted = 0
+			  AND tcg.pay_type_code LIKE 'NP%'
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+          GROUP  BY
+            tcg.pay_type_code
 		  HAVING SUM(tcg.g_gross)>0
 
           INSERT INTO #tch_totals
@@ -125,6 +155,7 @@ AS
                  keyfield AS keyField,
                  valuefield AS valueField
           FROM   #tch_totals
+		ORDER BY id, sortOrder
       END Try
 
       BEGIN Catch
