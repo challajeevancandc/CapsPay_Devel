@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	onWorkLocationNameSelect : function(cmb, record, eOpts) {
 		this.lookupReference('txtLocationCode').setValue(record.get('locationCode'));
 	},
+	
 	onContractNameSelect : function(cmb, rec, eOpts){
 		var me = this;
 		me.resetFormFields(me.lookupReference('contractWorkLocationForm'));
@@ -25,9 +26,13 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
+		}		
+		if (refreshBtn != undefined){
+			refreshBtn.setDisabled(false);
 		}
 	},
 	
@@ -50,8 +55,12 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 		if (saveBtn != undefined){
 			saveBtn.setDisabled(true);
+		}
+		if (refreshBtn != undefined){
+			refreshBtn.setDisabled(true);
 		}
 	}
 
