@@ -186,6 +186,13 @@ public class TimecardController extends ErrorHandlingController {
 		return new FileSystemResource(report);
 	}
 	
+	@RequestMapping(produces = "application/xls", value = "/timecardController/pointZeroReport", method = RequestMethod.GET)
+	@ResponseBody
+	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {
+		logger.info("TimecardController -> pointZeroReport");
+		File report = submitReportService.pointZeroReport(batchId, response);
+		return new FileSystemResource(report);
+	}
 	
 	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET)
 	public @ResponseBody

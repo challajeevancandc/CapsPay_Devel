@@ -28,6 +28,8 @@ public interface SubmitReportService {
 	Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId);
 
 	Integer getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName);
+
+	File pointZeroReport(int batchId, HttpServletResponse response);
 	
 //	Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) throws Exception;
 }
