@@ -473,6 +473,7 @@ AS
 			 LEFT JOIN CapsPay.Cl_Client_Fee clientfee	
 					ON fees.Fee_Type_Id = clientfee.Fee_Type_Id
 					and clc.Client_id = clientfee.Client_Id
+					AND clientfee.Is_Deleted = 0
       WHERE  batch.Invoice_Id = @P_Invoice_Id
              AND batch.is_Deleted = 0
       GROUP  BY batch.Invoice_Id,
