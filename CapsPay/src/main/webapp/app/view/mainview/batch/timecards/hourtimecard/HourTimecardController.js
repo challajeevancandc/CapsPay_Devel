@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	defaultPayRate : null,
 	eorEmployeeId : null,
 	keepHourcardGrossList : null,
+	prevTypeCardTypeId : null,
 	
 	renderColor : function() {
 		var me = this;
@@ -242,6 +243,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                      		me.renderColor();
                            }
                            me.loadDetail(hourcardDetail); 
+                           if (hourcardDetail.prevTypeCardTypeId == 3) {
+                        	   me.lookupReference('revertToCrewButton').show();
+                           }
                            me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId); 
                         }
                    }
@@ -256,23 +260,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.timecardHeaderId = timecardHeaderId;
 		me.batchStatus = batchStatus;
 		me.modifiedRecords = [];
-		 var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardHeaderOverrideDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : timecardHeaderId}, false);
-         storeObject.load(function(records, operation, success) {
-                 if(success) {
-                	 Ext.MessageBox.hide();
-                     var hourcardDetail = Ext.decode(operation._response.responseText);
-                  
-                     if(hourcardDetail != undefined) {
-                     	if(hourcardDetail.hourTimecardGrossList != null) {
-                     		me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
-                     		me.setTotals(me.lookupReference('hourcardGrid').getStore());
-                     		me.renderColor();
-                           }
-                           me.loadDetail(hourcardDetail); 
-                           me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId); 
-                        }
-                   }
-           });
+		var storeObject = Helper.getStoreObject('hourTimecardController/getHourTimecardHeaderOverrideDetail', 'CapsPay.model.timecard.HourTimecard', {'timecardHeaderId' : timecardHeaderId}, false);
+        storeObject.load(function(records, operation, success) {
+        	if(success) {
+        		Ext.MessageBox.hide();
+        		var hourcardDetail = Ext.decode(operation._response.responseText);
+        		if(hourcardDetail != undefined) {
+        			if(hourcardDetail.hourTimecardGrossList != null) {
+        				me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
+	             		me.setTotals(me.lookupReference('hourcardGrid').getStore());
+	             		me.renderColor();
+	                }
+	                me.loadDetail(hourcardDetail);
+	                me.prevTypeCardTypeId = hourcardDetail.timecardTypeId;
+	                me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId); 
+        		}
+        	}
+        });
 	},
 	
 	loadDetail : function(hourcardDetail) {
@@ -519,7 +523,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onRevertToCrewBtnClick : function() {
 		//TO-DO revert to crew 
 		var me = this;
-		var timecardHeaderId = me.hourcardHeaderDetail.timecardHeaderId;		
+		var timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');		
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
         var timecardController = timecardView.getController();
         timecardController.closeTimecardScreenIfExists();
@@ -1284,6 +1288,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourcardGrossList.push(hourcardGross);
 		}
 		hourTimecardDto = me.hourcardHeaderDetail.getData();
+		hourTimecardDto.prevTypeCardTypeId = me.prevTypeCardTypeId;
 		delete hourTimecardDto['id'];
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
 //						hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
@@ -1315,6 +1320,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							me.lookupReference('viewFringeButton').enable();
 							me.lookupReference('recalculateFringeButton').enable();
 						}
+						me.prevTypeCardTypeId = null;
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
 //						Ext.MessageBox.hide(); 
 						if (hourcardDetail.fringeStatus == 'fringeError') {
