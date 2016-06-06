@@ -76,21 +76,19 @@ AS
                  ot_code,
                  isnull(ot_amount, 0) AS OT_Amount,
                  COALESCE(txt.comment, '') AS notesText,
-                 --    COALESCE(fringe_VAC_timecard_header_id,'') AS fringe_VAC_timecard_header_id,
-                 COALESCE(fringe_pay_type_code_vac, '') AS fringe_pay_type_code_VAC,
-                 COALESCE(fringe_costcode_vac, '') AS fringe_costcode_VAC,
-                 COALESCE(fringe_gross_vac, 0.00) AS fringe_gross_VAC,
-                 --    COALESCE(fringe_HOL_timecard_header_id,'') AS fringe_HOL_timecard_header_id,
-                 COALESCE(fringe_pay_type_code_hol, '') AS fringe_pay_type_code_HOL,
-                 COALESCE(fringe_costcode_hol, '') AS fringe_costcode_HOL,
-                 COALESCE(fringe_gross_hol, 0.00) AS fringe_gross_HOL,
-                 COALESCE(fringe_pay_type_code_oth, '') AS fringe_pay_type_code_OTH,
-                 COALESCE(fringe_costcode_oth, '') AS fringe_costcode_OTH,
-                 COALESCE(fringe_gross_oth, 0.00) AS fringe_gross_OTH,
+                 '' AS fringe_pay_type_code_VAC,
+                 '' AS fringe_costcode_VAC,
+                 0.00 AS fringe_gross_VAC,
+                 '' AS fringe_pay_type_code_HOL,
+                 '' AS fringe_costcode_HOL,
+                 0.00 AS fringe_gross_HOL,
+                 '' AS fringe_pay_type_code_OTH,
+                 '' AS fringe_costcode_OTH,
+                 0.00 AS fringe_gross_OTH,
                  COALESCE(fringe_pay_type_code_pf, '') AS fringe_pay_type_code_PF,
                  COALESCE(fringe_costcode_pf, '') AS fringe_costcode_PF,
                  COALESCE(fringe_gross_pf, 0.00) AS fringe_gross_PF,
-                 COALESCE(fringe_gross_er, 0.00) AS fringe_gross_ER,
+                 0.00 AS fringe_gross_ER,
                  concat('Ref: Batch(', RTRIM(LTRIM(CAST(pb.Batch_id AS CHAR))), '),TC(', RTRIM(LTRIM(CAST(tch.timecard_header_id AS CHAR))), ')') AS ID_Ref,
                  isnull(eor.logo_path, '') AS logo_path,
                  eor.corp_name AS eor_name,
@@ -292,219 +290,6 @@ AS
                              AND tch.is_deleted = 0
                   GROUP      BY
                    tch.timecard_header_id) loc_cnt ON tch.timecard_header_id = loc_cnt.loc_cnttimecard_header_id
-      LEFT JOIN  (SELECT     tch.timecard_header_id AS fringe_VAC_timecard_header_id,
-                             tcg.pay_type_code AS fringe_pay_type_code_VAC,
-                             concat(COALESCE(tcg.tk1_val, ''), CASE
-                                                                 WHEN (COALESCE(tcg.tk2_val, '') = '') THEN
-                                                                   ''
-                                                                 ELSE
-                                                                   concat('.', COALESCE(tcg.tk2_val, ''))
-                                                               END, CASE
-                                                                      WHEN (COALESCE(tcg.tk3_val, '') = '') THEN
-                                                                        ''
-                                                                      ELSE
-                                                                        concat('.', COALESCE(tcg.tk3_val, ''))
-                                                                    END, CASE
-                                                                           WHEN (COALESCE(tcg.tk4_val, '') = '') THEN
-                                                                             ''
-                                                                           ELSE
-                                                                             concat('.', COALESCE(tcg.tk4_val, ''))
-                                                                         END, CASE
-                                                                                WHEN (COALESCE(tcg.tk5_val, '') = '') THEN
-                                                                                  ''
-                                                                                ELSE
-                                                                                  concat('.', COALESCE(tcg.tk5_val, ''))
-                                                                              END) AS fringe_costcode_VAC,
-                             SUM(tcg.G_gross) AS fringe_gross_VAC
-                  FROM       Capspay.Tc_Timecard_Header tch
-                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                              AND 0 = tcg.is_deleted
-                  INNER JOIN Capspay.Tc_Fringe tcf ON tcg.timecard_day_id = tcf.timecard_day_id
-                                                      AND tcf.is_deleted = 0
-                  INNER JOIN Capspay.Fr_Fringe_Line frl ON tcf.fr_fringe_line_id = frl.fr_fringe_line_id
-                                                           AND frl.pay_type_code = tcg.Pay_type_code
-                                                           AND frl.is_pay_to_employee = 1
-                                                           AND frl.is_deleted = 0
-                  INNER JOIN Capspay.Fr_Fringe_Type frt ON frl.fr_fringe_type_id = frt.fr_fringe_type_id
-                                                           AND frt.is_vacation = 1
-                                                           AND frt.is_deleted = 0
-                  WHERE      (@P_Batch_Id IS NULL
-                               OR tch.batch_id = @P_Batch_Id)
-                             AND (@P_Timecard_Header_Id IS NULL
-                                   OR tch.timecard_header_id = @P_Timecard_Header_Id)
-                             AND tch.is_deleted = 0
-                  GROUP      BY
-                   tch.timecard_header_id,
-                   tcg.pay_type_code,
-                   concat(COALESCE(tcg.tk1_val, ''), CASE
-                                                       WHEN (COALESCE(tcg.tk2_val, '') = '') THEN
-                                                         ''
-                                                       ELSE
-                                                         concat('.', COALESCE(tcg.tk2_val, ''))
-                                                     END, CASE
-                                                            WHEN (COALESCE(tcg.tk3_val, '') = '') THEN
-                                                              ''
-                                                            ELSE
-                                                              concat('.', COALESCE(tcg.tk3_val, ''))
-                                                          END, CASE
-                                                                 WHEN (COALESCE(tcg.tk4_val, '') = '') THEN
-                                                                   ''
-                                                                 ELSE
-                                                                   concat('.', COALESCE(tcg.tk4_val, ''))
-                                                               END, CASE
-                                                                      WHEN (COALESCE(tcg.tk5_val, '') = '') THEN
-                                                                        ''
-                                                                      ELSE
-                                                                        concat('.', COALESCE(tcg.tk5_val, ''))
-                                                                    END)) fringe_VAC ON tch.timecard_header_id = fringe_VAC.fringe_vac_timecard_header_id
-      LEFT JOIN  (SELECT     tch.timecard_header_id AS fringe_HOL_timecard_header_id,
-                             tcg.pay_type_code AS fringe_pay_type_code_HOL,
-                             concat(COALESCE(tcg.tk1_val, ''), CASE
-                                                                 WHEN (COALESCE(tcg.tk2_val, '') = '') THEN
-                                                                   ''
-                                                                 ELSE
-                                                                   concat('.', COALESCE(tcg.tk2_val, ''))
-                                                               END, CASE
-                                                                      WHEN (COALESCE(tcg.tk3_val, '') = '') THEN
-                                                                        ''
-                                                                      ELSE
-                                                                        concat('.', COALESCE(tcg.tk3_val, ''))
-                                                                    END, CASE
-                                                                           WHEN (COALESCE(tcg.tk4_val, '') = '') THEN
-                                                                             ''
-                                                                           ELSE
-                                                                             concat('.', COALESCE(tcg.tk4_val, ''))
-                                                                         END, CASE
-                                                                                WHEN (COALESCE(tcg.tk5_val, '') = '') THEN
-                                                                                  ''
-                                                                                ELSE
-                                                                                  concat('.', COALESCE(tcg.tk5_val, ''))
-                                                                              END) AS fringe_costcode_HOL,
-                             SUM(tcg.g_gross) AS fringe_gross_HOL
-                  FROM       Capspay.Tc_Timecard_Header tch
-                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                              AND 0 = tcg.is_deleted
-                  INNER JOIN Capspay.Tc_Fringe tcf ON tcg.Timecard_day_id = tcf.timecard_day_id
-                                                      AND tcf.is_deleted = 0
-                  INNER JOIN Capspay.Fr_Fringe_Line frl ON tcf.fr_fringe_line_id = frl.fr_fringe_line_id
-                                                           AND frl.pay_type_code = tcg.Pay_type_code
-                                                           AND frl.is_pay_to_employee = 1
-                                                           AND frl.is_deleted = 0
-                  INNER JOIN Capspay.Fr_Fringe_Type frt ON frl.fr_fringe_type_id = frt.fr_fringe_type_id
-                                                           AND frt.is_holiday = 1
-                                                           AND frt.is_deleted = 0
-                  WHERE      (@P_Batch_Id IS NULL
-                               OR tch.batch_id = @P_Batch_Id)
-                             AND (@P_Timecard_Header_Id IS NULL
-                                   OR tch.timecard_header_id = @P_Timecard_Header_Id)
-                             AND tch.is_deleted = 0
-                  GROUP      BY
-                   tch.timecard_header_id,
-                   tcg.pay_type_code,
-                   concat(COALESCE(tcg.tk1_val, ''), CASE
-                                                       WHEN (COALESCE(tcg.tk2_val, '') = '') THEN
-                                                         ''
-                                                       ELSE
-                                                         concat('.', COALESCE(tcg.tk2_val, ''))
-                                                     END, CASE
-                                                            WHEN (COALESCE(tcg.tk3_val, '') = '') THEN
-                                                              ''
-                                                            ELSE
-                                                              concat('.', COALESCE(tcg.tk3_val, ''))
-                                                          END, CASE
-                                                                 WHEN (COALESCE(tcg.tk4_val, '') = '') THEN
-                                                                   ''
-                                                                 ELSE
-                                                                   concat('.', COALESCE(tcg.tk4_val, ''))
-                                                               END, CASE
-                                                                      WHEN (COALESCE(tcg.tk5_val, '') = '') THEN
-                                                                        ''
-                                                                      ELSE
-                                                                        concat('.', COALESCE(tcg.tk5_val, ''))
-                                                                    END)) fringe_HOL ON tch.timecard_header_id = fringe_HOL.fringe_hol_timecard_header_id
-      LEFT JOIN  (SELECT     tcg.timecard_header_id AS fringe_OTH_timecard_header_id,
-                             tcg.pay_type_code AS fringe_pay_type_code_OTH,
-                             concat(COALESCE(tcg.tk1_val, ''), CASE
-                                                                 WHEN (COALESCE(tcg.tk2_val, '') = '') THEN
-                                                                   ''
-                                                                 ELSE
-                                                                   concat('.', COALESCE(tcg.tk2_val, ''))
-                                                               END, CASE
-                                                                      WHEN (COALESCE(tcg.tk3_val, '') = '') THEN
-                                                                        ''
-                                                                      ELSE
-                                                                        concat('.', COALESCE(tcg.tk3_val, ''))
-                                                                    END, CASE
-                                                                           WHEN (COALESCE(tcg.tk4_val, '') = '') THEN
-                                                                             ''
-                                                                           ELSE
-                                                                             concat('.', COALESCE(tcg.tk4_val, ''))
-                                                                         END, CASE
-                                                                                WHEN (COALESCE(tcg.tk5_val, '') = '') THEN
-                                                                                  ''
-                                                                                ELSE
-                                                                                  concat('.', COALESCE(tcg.tk5_val, ''))
-                                                                              END) AS fringe_costcode_OTH,
-                             SUM(tcg.g_gross) AS fringe_gross_OTH
-                  FROM       Capspay.Tc_Timecard_Header tch
-                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                              AND 0 = tcg.is_deleted
-                  INNER JOIN Capspay.Tc_Fringe tcf ON tcg.timecard_day_id = tcf.timecard_day_id
-                                                      AND tcf.is_deleted = 0
-                  INNER JOIN Capspay.Fr_Fringe_Line frl ON tcf.fr_fringe_line_id = frl.fr_fringe_line_id
-                                                           AND frl.pay_type_code = tcg.Pay_type_code
-                                                           AND frl.is_pay_to_employee = 1
-                                                           AND frl.is_deleted = 0
-                  INNER JOIN Capspay.Fr_Fringe_Type frt ON frl.fr_fringe_type_id = frt.fr_fringe_type_id
-                                                           AND frt.is_vacation != 1
-                                                           AND frt.is_holiday != 1
-                                                           AND frt.is_deleted = 0
-                  WHERE      (@P_Batch_Id IS NULL
-                               OR tch.batch_id = @P_Batch_Id)
-                             AND (@P_Timecard_Header_Id IS NULL
-                                   OR tch.timecard_header_id = @P_Timecard_Header_Id)
-                             AND tch.is_deleted = 0
-                  GROUP      BY
-                   tcg.timecard_header_id,
-                   tcg.pay_type_code,
-                   concat(COALESCE(tcg.tk1_val, ''), CASE
-                                                       WHEN (COALESCE(tcg.tk2_val, '') = '') THEN
-                                                         ''
-                                                       ELSE
-                                                         concat('.', COALESCE(tcg.tk2_val, ''))
-                                                     END, CASE
-                                                            WHEN (COALESCE(tcg.tk3_val, '') = '') THEN
-                                                              ''
-                                                            ELSE
-                                                              concat('.', COALESCE(tcg.tk3_val, ''))
-                                                          END, CASE
-                                                                 WHEN (COALESCE(tcg.tk4_val, '') = '') THEN
-                                                                   ''
-                                                                 ELSE
-                                                                   concat('.', COALESCE(tcg.tk4_val, ''))
-                                                               END, CASE
-                                                                      WHEN (COALESCE(tcg.tk5_val, '') = '') THEN
-                                                                        ''
-                                                                      ELSE
-                                                                        concat('.', COALESCE(tcg.tk5_val, ''))
-                                                                    END)) fringe_OTH ON tch.timecard_header_id = fringe_OTH.fringe_oth_timecard_header_id
-      LEFT JOIN  (SELECT     tch.timecard_header_id AS fringe_ER_timecard_header_id,
-                             SUM(tcf.fringe_amount) AS fringe_gross_ER
-                  FROM       Capspay.Tc_Timecard_Header tch
-                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                              AND 0 = tcg.Is_deleted
-                  INNER JOIN Capspay.Tc_Fringe tcf ON tcg.Timecard_day_id = tcf.timecard_day_id
-                                                      AND tcf.is_deleted = 0
-                  INNER JOIN Capspay.Fr_Fringe_Line frl ON tcf.fr_fringe_line_id = frl.fr_fringe_line_id
-                                                           AND frl.is_pay_to_employee = 0
-                                                           AND frl.is_deleted = 0
-                  WHERE      (@P_Batch_Id IS NULL
-                               OR tch.batch_id = @P_Batch_Id)
-                             AND (@P_Timecard_Header_Id IS NULL
-                                   OR tch.timecard_header_id = @P_Timecard_Header_Id)
-                             AND tch.is_deleted = 0
-                  GROUP      BY
-                   tch.timecard_header_id) fringe_ER ON tch.timecard_header_id = fringe_ER.fringe_er_timecard_header_id
       LEFT JOIN  (SELECT     tch.timecard_header_id AS fringe_PF_timecard_header_id,
                              tcg.pay_type_code AS fringe_pay_type_code_PF,
                              concat(COALESCE(tcg.tk1_val, ''), CASE

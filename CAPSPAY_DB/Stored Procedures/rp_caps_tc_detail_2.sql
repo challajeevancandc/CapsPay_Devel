@@ -1,9 +1,13 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@P_Timecard_Header_Id INT,@P_Report_Id TINYINT=null)
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_caps_tc_detail_2] (@P_Timecard_Header_Id INT,
+                                                  @P_Report_Id          TINYINT=NULL)
 AS
   BEGIN
       SET Nocount ON;
@@ -15,18 +19,15 @@ AS
              MAX(occ_desc) AS occ_desc,
              g_grid_index,
              SUM(isnull(g_gross, 0)) AS g_gross,
-             MAX(ISNULL(col100_hdr, 'ST')) AS col_hdr100,
+             MAX(isnull(col100_hdr, 'ST')) AS col_hdr100,
              SUM(isnull(col100_units, 0)) AS col100_units,
              SUM(isnull(col100_gross, 0)) AS col100_gross,
-             MAX(ISNULL(col150g_hdr, '1.5G')) AS col_hdr150,
+             MAX(isnull(col150g_hdr, '1.5G')) AS col_hdr150,
              SUM(isnull(col150_units, 0)) AS col150_units,
              SUM(isnull(col150_gross, 0)) AS col150_gross,
              MAX(isnull(col150x_hdr, '1.5X')) AS col_hdr151,
              SUM(isnull(col151_units, 0)) AS col151_units,
              SUM(isnull(col151_gross, 0)) AS col151_gross,
-             MAX(isnull(col200_hdr, '2X')) AS col_hdr200,
-             SUM(isnull(col200_units, 0)) AS col200_units,
-             SUM(isnull(col200_gross, 0)) AS col200_gross,
              MAX(col1_hdr) AS col_hdr1,
              SUM(isnull(col1_units, 0)) AS col1_units,
              SUM(isnull(col1_gross, 0)) AS col1_gross,
@@ -41,7 +42,7 @@ AS
              SUM(isnull(col4_gross, 0)) AS col4_gross,
              MAX(g_fixed_hdr) AS g_fixed_hdr,
              MAX(isnull(colmp_hdr, 'MPs')) AS col_hdrMP,
-             MAX(ISNULL(colmp_units, '')) AS colMP_units,
+             MAX(isnull(colmp_units, '')) AS colMP_units,
              SUM(isnull(colmp_gross, 0.00)) AS colMP_gross,
              CAST(SUM(isnull(mp1units, 0.00)) AS DECIMAL) AS MP1Units,
              CAST(SUM(isnull(mp2units, 0.00)) AS DECIMAL) AS MP2Units,
@@ -49,7 +50,7 @@ AS
              SUM(isnull(colrv_units, 0)) AS colRV_units,
              SUM(isnull(colrv_gross, 0)) AS colRV_gross,
              MAX(isnull(coltr_hdr, 'Stunt Adjust.')) AS col_hdrSA,
-		   MAX(isnull(coltr_hdr, 'TRAVEL')) AS col_hdrTR,
+             MAX(isnull(coltr_hdr, 'TRAVEL')) AS col_hdrTR,
              SUM(CASE
                    WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
                      isnull(actual_unpaid_travel_hours, 0)
@@ -57,11 +58,11 @@ AS
                      isnull(coltr_units, 0)
                  END) AS colTR_units,
              MAX(CASE
-               WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
-                 'unpaid'
-               ELSE
-                 ''
-             END) AS colTR_unpaid_label,
+                   WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
+                     'unpaid'
+                   ELSE
+                     ''
+                 END) AS colTR_unpaid_label,
              SUM(isnull(coltr_gross, 0)) AS colTR_gross,
              MAX(isnull(colnp_hdr, 'OTHER')) AS col_hdrNP,
              SUM(isnull(colnp_units, 0)) AS colNP_units,
@@ -90,10 +91,6 @@ AS
                        WHEN colnumber = 151 THEN
                          (g_fixed_hdr)
                      END AS col150X_hdr,
-                     CASE
-                       WHEN colnumber = 200 THEN
-                         (g_fixed_hdr)
-                     END AS col200_hdr,
                      CASE
                        WHEN colnumber = 1 THEN
                          (g_mult_hdr)
@@ -139,10 +136,6 @@ AS
                          (g_mult_units)
                      END AS col151_units,
                      CASE
-                       WHEN colnumber = 200 THEN
-                         (g_mult_units)
-                     END AS col200_units,
-                     CASE
                        WHEN colnumber = 1 THEN
                          (g_mult_units)
                      END AS col1_units,
@@ -186,10 +179,6 @@ AS
                        WHEN colnumber = 151 THEN
                          (g_gross)
                      END AS col151_gross,
-                     CASE
-                       WHEN colnumber = 200 THEN
-                         (g_gross)
-                     END AS col200_gross,
                      CASE
                        WHEN colnumber = 1 THEN
                          (g_gross)
@@ -294,8 +283,6 @@ AS
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code = 'OREG') THEN
                                              '1.5X'
-                                           WHEN tcg.g_mult = 200 THEN
-                                             '2X'
                                            ELSE
                                              ''
                                          END AS g_fixed_hdr,
@@ -341,21 +328,19 @@ AS
                                            WHEN tcg.g_mult = 100 THEN
                                              100
                                            WHEN (tcg.g_mult = 150
-                                                 AND pay_type_code != 'OREG') THEN
+                                                 AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
                                              150
                                            WHEN (tcg.g_mult = 150
                                                  AND pay_type_code = 'OREG') THEN
                                              151
-                                           WHEN tcg.g_mult = 200 THEN
-                                             200
-                                           WHEN tcg.g_mult > 200 THEN
+                                           WHEN tcg.g_mult > 150 THEN
                                              /* 2015-03-24 not sure how to handle this, sending constant of 2*/
                                              (SELECT COUNT(DISTINCT tcg2.g_mult)
-                                              FROM   CapsPay.Tc_Timecard_Gross tcg2
+                                              FROM   Capspay.Tc_Timecard_Gross tcg2
                                               WHERE  tcg2.timecard_header_id = tch.timecard_header_id
                                                      AND tcg2.is_deleted = 0
                                                      AND tcg2.g_mult <= tcg.g_mult
-                                                     AND tcg2.g_mult > 200)
+                                                     AND tcg2.g_mult > 150)
                                            ELSE
                                              903
                                          END AS colNumber,
@@ -431,5 +416,6 @@ AS
         g_date,
         g_work_zone,
         g_grid_index
-  END 
-GO
+  END
+
+Go 
