@@ -1,8 +1,0 @@
-{
-"OTRules":[
-{ 'ruleName': 'DGA 2nd Level',  "id":"237",  "description":"DGA 2nd Level", "isActive":"1",  "isStandardRule":"0","updateCount":"0","updateDatetime":"08/21/2015","updateUser" :"bpatil"},
-{ 'ruleName': 'DGA Basic Agreement Distant 1st AD',  "id":"199",  "description":"DGA Basic Agreement Distant 1st AD", "isActive":"1",  "isStandardRule":"0","updateCount":"2","updateDatetime":"08/18/2015","updateUser" :"svangara"},
-{ 'ruleName': 'DGA Basic Agreement Distant 2nd AD 1 only',  "id":"203",  "description":"DGA Basic Agreement Distant 2nd AD 1 only", "isActive":"1",  "isStandardRule":"0","updateCount":"4","updateDatetime":"08/19/2015","updateUser" :"kshahu"}
-]
-}
-     		       
