@@ -139,6 +139,9 @@
 	               AND report.is_deleted = 0 
 	 </select>
     
+    <select id="getPointZeroData" parameterType="java.lang.Integer" resultType="com.capspay.dto.reports.PointZeroDto">
+    	EXEC capspay.usp_pc_point_zero #{batchId};
+    </select>
 	<!-- End of submit report --> 
 	
 </mapper>

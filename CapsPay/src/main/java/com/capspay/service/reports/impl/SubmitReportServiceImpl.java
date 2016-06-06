@@ -50,6 +50,7 @@ import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
+import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
@@ -1671,6 +1672,30 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 
 		return uniqFilename + ".pdf";
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public File pointZeroReport(int batchId, HttpServletResponse response) {
+		File pointZeroFile = null;
+		try {
+			String fileName = "pointzero_batch_" + batchId + ".csv";
+			String filePath = environment.getProperty("FILESERVER_TMPPATH");
+			pointZeroFile = new File(filePath, fileName);
+			List<PointZeroDto> pointZeroDtoList = submitReportDao.getPointZeroData(batchId);
+			if (pointZeroDtoList != null) {
+				FileOutputStream outputStream = new FileOutputStream(pointZeroFile);
+				for (PointZeroDto pointZeroDto : pointZeroDtoList) {
+					String line = "\"" + pointZeroDto.getAicpCode() + "\",\"" + pointZeroDto.getEmployeeName() + "\",\"" + pointZeroDto.getPo() + "\",\"" + pointZeroDto.getPAndW() + "\"," + pointZeroDto.getOtBasedOnHrs() + "," + pointZeroDto.getNumDays() + "," + pointZeroDto.getDailyRate() + "," + pointZeroDto.getOt150Hrs() + "," + pointZeroDto.getOt200Hrs() + "," + pointZeroDto.getOt300Hrs() + "," + pointZeroDto.getMiscTax() + "," + pointZeroDto.getMiscNonTax() + "\n";
+					outputStream.write(line.getBytes());
+				}
+				outputStream.close();
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getLocalizedMessage());
+		}
+		return pointZeroFile;
 	}
 
 	private String getGroupFilename(String fileName, String invoiceGroupId, String cpjNum) {

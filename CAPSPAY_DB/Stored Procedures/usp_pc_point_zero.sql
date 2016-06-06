@@ -6,17 +6,18 @@ SET Quoted_identifier ON
 
 Go
 
-CREATE PROCEDURE [Capspay].[usp_pc_point_zero] (@P_Idbatch INT)
+CREATE PROCEDURE [Capspay].[usp_pc_point_zero] (@P_Batch_Id INT)
 AS
   BEGIN
       --
       -- EXEC capspay.usp_pc_point_zero 78469;
       -- 
-      DECLARE @Idbatch INT;
+	  SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      DECLARE @Batchid INT;
 
-      SET @Idbatch = COALESCE(@P_Idbatch, 0);
+      SET @Batchid = COALESCE(@P_Batch_Id, 0);
 
-      IF @Idbatch = 0
+      IF @Batchid = 0
         RETURN;
 
       SELECT aicp_code AS aicpCode,
@@ -39,12 +40,12 @@ AS
              CONVERT(DECIMAL(20, 2), ROUND(SUM(misc_tax), 2)) AS miscTax,
              CONVERT(DECIMAL(20, 2), ROUND(SUM(misc_non_tax), 2)) AS miscNonTax
       FROM   (SELECT          tch.timecard_header_id,
-                              MAX(tch.batch_id) AS Batch_id,
-                              MIN(tcg.work_start_date) work_start_date,
+                              --MAX(tch.batch_id) AS Batch_id,
+                              --tcg.work_start_date work_start_date,
                               tch.start_of_week,
                               tcg.tk1_val AS AICP_Code,
                               concat((isnull(concat(ee.last_name, ', '), '')), isnull(ee.first_name, '')) AS EmployeeName,
-                              CASE
+                              /*CASE
                                 WHEN MAX(CONVERT(INT, td.g_is_holiday)) = 1 THEN
                                   'H'
                                 WHEN MAX(tcg.work_day_num) = 6 THEN
@@ -53,15 +54,15 @@ AS
                                   '7'
                                 ELSE
                                   '5'
-                              END AS day_type,
+                              END AS day_type,*/
                               CASE
-                                WHEN MAX(unionLocal.union_id) = 'DGA' THEN
+                                WHEN unionLocal.union_id = 'DGA' THEN
                                   12
-                                WHEN MAX(cl.ignore_premium_ot) = 2
-                                     AND MAX(CONVERT(INT, tch.is_pay_premium_ot)) = 1 THEN
-                                  MAX(tch.guarantee_hours)
-                                WHEN MAX(CONVERT(INT, tch.is_pay_premium_ot)) = 1 THEN
-                                  COALESCE(MAX(td.ot_premium_based_on), MAX(tch.ot_premium_based_on)) * MAX(min_mult_on_day) / 100
+                                WHEN cl.ignore_premium_ot = 2
+                                     AND tch.is_pay_premium_ot = 1 THEN
+                                  tch.guarantee_hours
+                                WHEN tch.is_pay_premium_ot = 1 THEN
+                                  COALESCE(MAX(td.ot_premium_based_on), tch.ot_premium_based_on) * min_mult_on_day / 100
                                 ELSE
                                   SUM(CASE
                                         WHEN (tch.guarantee_hours > 0)
@@ -75,7 +76,7 @@ AS
                                           0.00
                                       END)
                               END AS OT_based_on_hrs,
-                              SUM(tcg.g_hours) AS actual_hours,
+                              --SUM(tcg.g_hours) AS actual_hours,
                               CASE
                                 WHEN tcg.is_taxable = 1 THEN
                                   COUNT(DISTINCT tcg.work_start_date)
@@ -83,8 +84,8 @@ AS
                                   0
                               END AS num_days,
                               CASE
-                                WHEN MAX(tch.rate_units) = 'D' THEN
-                                  MAX(tch.pay_rate)
+                                WHEN tch.rate_units = 'D' THEN
+                                  tch.pay_rate
                                 ELSE
                                   0
                               END AS tch_daily_rate,
@@ -193,24 +194,18 @@ AS
                                     ELSE
                                       0.00
                                   END) AS Misc_non_tax,
-                              MAX(unionLocal.union_id) union_id,
-                              MAX(schOcc.description) occ_description,
-                              MAX(CONVERT(INT, tch.is_pay_premium_ot)) pay_premium_ot,
-                              MAX(tch.ot_premium_based_on) ot_premium_based_on,
-                              MIN(min_mult_on_day) min_multi_on_day,
-                              MAX(tch.guarantee_hours) guarantee_hours,
-                              MAX(tch.rate_units) rate_units,
-                              MAX(tcType.timecard_type) timecard_type,
-                              MAX(tch.total_gross)
-                              + MAX(tch.total_expenses) AS totalGross,
-                              'G' AS pay_type
+                              unionLocal.union_id union_id
+              --MAX(schOcc.description) occ_description,
+              --MAX(CONVERT(INT, tch.is_pay_premium_ot)) pay_premium_ot,
+              --MAX(tch.ot_premium_based_on) ot_premium_based_on,
+              --MIN(min_mult_on_day) min_multi_on_day,
+              --MAX(tch.guarantee_hours) guarantee_hours,
+              --MAX(tch.rate_units) rate_units,
+              --MAX(tcType.timecard_type) timecard_type,
+              --MAX(tch.total_gross)
+              --+ MAX(tch.total_expenses) AS totalGross,
+              --'G' AS pay_type
               FROM            Capspay.Tc_Timecard_Header tch
-              INNER JOIN      Capspay.Tc_Timecard_Type tcType ON tcType.timecard_type_id = tch.timecard_type_id
-                                                                 AND tcType.is_deleted = 0
-              INNER JOIN      Capspay.Em_Occupation tchOcc ON tchOcc.occupation_id = tch.occupation_id
-                                                              AND tchOcc.is_deleted = 0
-              INNER JOIN      Capspay.Hg_Schedule_Occupation schOcc ON schOcc.schedule_occupation_id = tchOcc.schedule_occupation_id
-                                                                       AND schOcc.is_deleted = 0
               INNER JOIN      Capspay.Ax_Union_Local unionLocal ON unionLocal.union_local_id = tch.union_local_id
                                                                    AND unionLocal.is_deleted = 0
               INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
@@ -229,7 +224,7 @@ AS
                                                         AND 0 = ee.is_deleted
               INNER JOIN      Capspay.Em_Occupation eo ON tcg.occupation_id = eo.occupation_id
                                                           AND 0 = eo.is_deleted
-              LEFT OUTER JOIN (SELECT     MAX(tch1.timecard_header_id) timecard_header_id,
+              LEFT OUTER JOIN (SELECT     tch1.timecard_header_id timecard_header_id,
                                           MAX(tcg1.work_start_date) work_start_date,
                                           MIN(tcg1.g_mult) AS min_mult_on_day,
                                           tcg1.is_expense
@@ -242,19 +237,27 @@ AS
                                                                             AND (tcg1.pay_type_code = 'REG'
                                                                                   OR tcg1.pay_type_code = 'OREG')
                                                                             AND tcg1.is_deleted = 0
-                               WHERE      tch1.batch_id = 78469
+                               WHERE      tch1.batch_id = @Batchid
                                           AND tch1.is_deleted = 0
                                GROUP      BY
+                                tch1.timecard_header_id,
                                 td1.timecard_day_id,
                                 tcg1.is_expense) md ON md.timecard_header_id = tch.timecard_header_id
                                                        AND md.work_start_date = tcg.work_start_date
                                                        AND md.is_expense = tcg.is_expense
-              WHERE           tch.batch_id = 78469
+              WHERE           tch.batch_id = @Batchid
                               AND tch.is_deleted = 0
               GROUP           BY
                concat((isnull(concat(ee.last_name, ', '), '')), isnull(ee.first_name, '')),-- EmployeeName,
+               cl.ignore_premium_ot,
                tch.start_of_week,
                tch.timecard_header_id,
+               tch.is_pay_premium_ot,
+               tch.guarantee_hours,
+               tch.ot_premium_based_on,
+               tch.rate_units,
+               tch.pay_rate,
+               unionLocal.union_id,
                tcg.tk1_val,
                min_mult_on_day,
                tcg.work_start_date,
@@ -273,8 +276,7 @@ AS
             ROUND(ot_based_on_hrs, 2)
         END,-- otBasedOnHrs,
         daily_rate
-      HAVING
-        -- (numDays + dailyRate + ot150Hrs + ot200Hrs + ot300Hrs + miscTax + miscNonTax) > 0
+      HAVING -- (numDays + dailyRate + ot150Hrs + ot200Hrs + ot300Hrs + miscTax + miscNonTax) > 0
         SUM(num_days) + daily_rate
         + ROUND(SUM(ot150_hrs), 4)
         + ROUND(SUM(ot200_hrs), 4)
@@ -287,6 +289,6 @@ AS
         start_of_week,
         aicp_code,
         SUM(num_days) DESC;
-  END
+  END;
 
 Go 

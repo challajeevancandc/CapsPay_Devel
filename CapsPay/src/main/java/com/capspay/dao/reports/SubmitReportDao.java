@@ -6,6 +6,7 @@ import java.util.Map;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ParamsComboDto;
+import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
@@ -42,4 +43,6 @@ public interface SubmitReportDao {
 	ReportGroupAutomationDetailDto getAutomatedReportByName(String automatedReportName);
 
 	Integer getBatchEntryAuditRowByFuzzyName(String fuzzyName);
+
+	List<PointZeroDto> getPointZeroData(int batchId);
 }
