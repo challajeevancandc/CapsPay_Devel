@@ -106,7 +106,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	//common function to save/update the form
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
-		console.log('saveFormDetails');
+//		console.log('saveFormDetails');
 		formFieldValues.deleted = 0;
 		if (!currentForm.isValid()) {
 			Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);

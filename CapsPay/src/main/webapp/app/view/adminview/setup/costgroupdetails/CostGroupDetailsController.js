@@ -189,6 +189,23 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
 	
+	onSaveValidateForm: function(btn) {
+		var me = this;		
+		//get the current form
+		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
+			me.currentForm = me.lookupReference('costCodeForm');
+		} else {
+			me.currentForm = me.lookupReference('overheadTypeForm');
+		}
+		
+		if (me.currentForm.isValid()) {
+			return me.onSaveBtnClick(btn);
+		} else {
+			Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
+			return;
+		}
+	},
+	
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
