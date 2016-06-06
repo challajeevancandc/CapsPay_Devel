@@ -23,11 +23,15 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		//get the current form
 		me.currentForm = me.lookupReference(me.getView().formReference);
 		//console.log('onSaveValidateForm-Basic');
-		if (me.currentForm.isValid()) {
-			return me.onSaveBtnClick(btn);
+		if (me.currentForm != null) { // TODO : Change it 
+			if (me.currentForm.isValid()) {
+				return me.onSaveBtnClick(btn);
+			} else {
+				Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
+				return;
+			}
 		} else {
-			Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
-			return;
+			return me.onSaveBtnClick(btn);
 		}
 	},
 	// Saving/Updating the form
