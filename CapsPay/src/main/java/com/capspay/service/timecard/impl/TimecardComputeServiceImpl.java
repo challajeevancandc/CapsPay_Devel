@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -635,6 +636,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			for (CrewTimecardDayDto crewTimecardDayDto : originalTch.getTimecardDayList()) {
 				HtgTimecardDayDto htgTcd = new HtgTimecardDayDto();
+				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 				BeanUtils.copyProperties(htgTcd, crewTimecardDayDto);
 				
 				tch.getTimecardDayList().add(htgTcd);
