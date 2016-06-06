@@ -59,8 +59,8 @@ AS
 
           --
           UPDATE Capspay.Tc_Timecard_Gross
-          SET    benefit_hourly_scale_rate = tcgsc.benefit_hourly_scale_rate,
-                 hourly_scale_rate = tcgsc.hourly_scale_rate
+          SET    benefit_hourly_scale_rate = ISNULL(tcgsc.benefit_hourly_scale_rate,0),
+                 hourly_scale_rate = ISNULL(tcgsc.hourly_scale_rate,0)
           FROM   Capspay.Tc_Timecard_Gross tcg,
                  #tmp_tcg_scale_cards tcgsc
           WHERE  tcg.timecard_gross_id = tcgsc.timecard_gross_id
@@ -175,7 +175,18 @@ AS
 					 tcg.project_location_id AS projectLocationId,
 					 tcg.location_id AS locationId,
 					 tcg.geocode AS geocode,
-					 tcg.occupation_id AS occupationId
+					 tcg.occupation_id AS occupationId,
+					 tcg.tk1_val AS tk1Value,
+					 tcg.tk2_val AS tk2Value,
+					 tcg.tk3_val AS tk3Value,
+					 tcg.tk4_val AS tk4Value,
+					 tcg.tk5_val AS tk5Value,
+					 tcg.tk6_val AS tk6Value,
+					 tcg.tk7_val AS tk7Value,
+					 tcg.tk8_val AS tk8Value,
+					 tcg.tk9_val AS tk9Value,
+					 tcg.tk10_val AS tk10Value
+					 
           INTO            #tmp_tcg_cards
           FROM            #tmp_gross_lines tcg
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
@@ -437,7 +448,17 @@ AS
 				tcg.projectLocationId,
 				tcg.geocode,
 				tcg.locationId,
-				tcg.occupationId
+				tcg.occupationId,
+				tcg.tk1Value,
+				tcg.tk2Value,
+				tcg.tk3Value,
+				tcg.tk4Value,
+				tcg.tk5Value,
+				tcg.tk6Value,
+				tcg.tk7Value,
+				tcg.tk8Value,
+				tcg.tk9Value,
+				tcg.tk10Value
           FROM       #tmp_tcg_cards tcg
           INNER JOIN Capspay.Fr_Fringe_Rule_Assignment fra ON tcg.contract_id = fra.contract_id
                                                               AND (fra.union_contract_id = tcg.union_contract_id
