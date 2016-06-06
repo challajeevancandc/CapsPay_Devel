@@ -86,7 +86,8 @@
 		        COALESCE(t1.schedule_id, 0) AS contractUnionScheduleId,
 		        COALESCE(t1.is_deleted, 1) AS deleted,
 		        COALESCE(t1.update_count, 0) AS updateCount,
-		        COALESCE(t1.updated_by, 0) AS updateUser
+		        COALESCE(t1.updated_by, 0) AS updateUser,
+			   	t2.Eor_Employee_Id AS eorEmployeeId
 		FROM    capspay.em_employee t2
 		        LEFT OUTER JOIN capspay.em_project_employee t1 ON t1.employee_id = t2.employee_id
 		                                                  AND t1.is_deleted = 0
