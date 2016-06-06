@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
 			},
 			 proxy: {
 		         type: 'ajax',
-		         url:CapsPay.util.Helper.getServicePath()+'AdminAppMenuList.json',
+		         url:CapsPay.util.Helper.getServicePath()+'CapsPayMenuList.json',
 		         reader: {
 		             type: 'json',
 		             rootProperty: 'children'

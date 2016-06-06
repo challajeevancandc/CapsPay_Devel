@@ -62,13 +62,13 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 				return ;
 			}
 		}
-		if (record.get('parentId') === "root" && record.get('text') == "Main App") {
+		/*if (record.get('parentId') === "root" && record.get('text') == "CapsPay App") {
 			//Redirect to Main App
 			this.redirectToApp(0);
 		} else if (record.get('parentId') === "root" && record.get('text') == "Admin App") {
 			//Redirect to Admin App
 			this.redirectToApp(1);
-		} else {
+		} else {*/
 			if (record.get('parentId') != "root") {
 				// code to update hash in url for routing
 				var titleText = record.get('text');
@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 					this.redirectTo(hash);
 				}
 			}
-		}
+//		}
 
 	},
 	
@@ -196,23 +196,23 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		Helper.setIsAdminApp(((isAdminApp == 1) ? true : false));
 		var treeNavStore = this.getStore('navigationMenuList');
 		//clear filters on tree store if any one is there
-		treeNavStore.getFilters().clear();
+		/*treeNavStore.getFilters().clear();*/
 		if (isAdminApp === 1) { // Load admin app menu
-			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'AdminAppMenuList.json';
-		}else{ // Load main app menu
+			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'CapsPayMenuList.json';
+		}/*else{ // Load main app menu
 			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'MainAppMenuList.json';
 		}
 		treeNavStore.getProxy().setExtraParams({
 			isAdmin : isAdminApp
 		});
-		treeNavStore.load();
+		treeNavStore.load();*/
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		tabPanel.removeAll();
 		
-		if (isAdminApp === 0) {
+		/*if (isAdminApp === 0) {
 			if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue()) {
 				this.openScreenAsTabItem("Timecards", "Timecards","timecards-icon", "batch-timecard", tabPanel);
 			}
-		}
+		}*/
 	}
 });

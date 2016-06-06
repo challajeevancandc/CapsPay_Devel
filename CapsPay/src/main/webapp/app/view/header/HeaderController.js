@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 //				Helper.setClientId(record.get('clientId'));
 				Helper.setClientId(me.lookupReference('headerClientCombo').getValue());
 				Helper.setProjectId(0);
-				if (!Helper.getIsAdminApp()) {
+				if (Helper.getIsAdminApp()) {
 					if (Helper.isClientUser()) {
 	        			//show recent projects
 						me.getRecentProjectComboListByClientId(me.lookupReference('headerClientCombo').getValue());
@@ -430,7 +430,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
             	localStorage.setItem('projectId', me.lookupReference('headerProjectCombo').getValue());
             	Helper.removeDependentTabItem('isProjectHeaderDependent');
             	var batchType = me.lookupReference('headerBatchType');
-            	if (!Helper.getIsAdminApp()) {
+            	if (Helper.getIsAdminApp()) {
             		if (me.lookupReference('headerProjectCombo').getRawValue() == 'Open Batches') {
             			me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),'Open', 'Crew');
     				} else { //  all batches
@@ -522,7 +522,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					// search for batch
                 	var batchStore = me.getStore('batchComboList');
                 	var recordIndex = batchStore.findExact('batchId', parseInt(batchCombo.getValue()));*/
-                	if(!Helper.getIsAdminApp()) {
+                	if(Helper.getIsAdminApp()) {
                 		me.openTimecardScreen();
                 	}
 				}
@@ -546,7 +546,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 	}
             	}
             	if (recordIndex >= 0) {
-            		if(!Helper.getIsAdminApp()) {
+            		if(Helper.getIsAdminApp()) {
                 		me.openTimecardScreen();
                 	}
             	} else {
