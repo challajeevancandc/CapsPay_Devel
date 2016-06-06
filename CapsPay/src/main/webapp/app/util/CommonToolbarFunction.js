@@ -183,20 +183,18 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
 //			currentGrid.clearFilters(true);
 			currentGrid.getStore().clearFilter();
-			//enable refresh button
-			if(refreshBtn != undefined) {
-				refreshBtn.enable();
-			}
-			//Hide the progress bar upon success of operation
-			//Ext.MessageBox.hide();
-		} else {
-//			currentGrid.clearFilters(true);
-			currentGrid.getStore().clearFilter();
 			//reload the store of grid
 			currentGrid.getStore().load(function() {
 				//Hide the progress bar upon success of operation
 				//Ext.MessageBox.hide();
 				//enable refresh button
+				if(refreshBtn != undefined) {
+					refreshBtn.enable();
+				}
+			});
+		} else {
+			currentGrid.getStore().clearFilter();
+			currentGrid.getStore().load(function() {
 				if(refreshBtn != undefined) {
 					refreshBtn.enable();
 				}

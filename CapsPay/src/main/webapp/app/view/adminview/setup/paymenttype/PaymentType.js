@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.PaymentType',
@@ -48,22 +49,26 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 		}, {
 			text : 'Pay Type',
 			minWidth : 100,
-			dataIndex : 'paymentType'
+			dataIndex : 'paymentType',
+			filterField:true
 		}, {
 			text : 'Description',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField:true
 		}, {
 			text : 'Multiplier',
 			minWidth : 100,
 			align : 'right',
 			dataIndex : 'scale',
+			filterField:true,
 		    renderer:  Ext.util.Format.numberRenderer('0.0000')
 		}, {
 			text : 'Sort Order',
 			minWidth : 100,
-			dataIndex : 'sortOrder'
+			dataIndex : 'sortOrder',
+			filterField:true
 		}, {
 			text : 'Status',
 			minWidth : 100,
@@ -78,19 +83,23 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 		}, {
 			text : 'Exp Mask',
 			minWidth : 150,
-			dataIndex : 'expenseMask'
+			dataIndex : 'expenseMask',
+			filterField:true
 		}, {
 			text : 'Exp Mask Corp',
 			minWidth : 150,
-			dataIndex : 'expenseMaskCorp'
+			dataIndex : 'expenseMaskCorp',
+			filterField:true
 		}, {
 			text : 'Rev Mask',
 			minWidth : 100,
-			dataIndex : 'revenueMask'
+			dataIndex : 'revenueMask',
+			filterField:true
 		}, {
 			text : 'Rev Mask Corp',
 			minWidth : 150,
-			dataIndex : 'revenueMaskCorp'
+			dataIndex : 'revenueMaskCorp',
+			filterField:true
 		}, {
 			text : 'Is Vacation',
 			minWidth : 100,

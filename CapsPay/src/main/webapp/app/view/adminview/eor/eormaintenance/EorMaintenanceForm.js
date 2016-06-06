@@ -162,11 +162,13 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			maxWidth : 220,
 			name : 'maximumPaymentAmount'
 		}, {
+			xtype : 'textfield',
 			fieldLabel : 'Logo Path',
 			maxLength : 200,
 			maxWidth : 480,
 			name : 'logoPath'
 		}, {
+			xtype : 'textfield',
 			fieldLabel : 'Export Dir',
 			maxLength : 200,
 			maxWidth : 480,
