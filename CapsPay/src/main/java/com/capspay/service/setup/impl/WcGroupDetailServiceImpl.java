@@ -52,7 +52,7 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			BeanUtils.copyProperties(wcGroupDetailDto, wcGroupDetail);
 
-			//Save/Update/Delete
+			//Save/Update/Delete 
 			if (wcGroupDetail.getWcGroupDetailId() == null 	|| wcGroupDetail.getWcGroupDetailId() <= 0) {
 				wcGroupDetail.setWcGroupDetailId(null);
 				wcGroupDetail.setUpdateCount(0);
@@ -60,6 +60,7 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 				wcGroupDetail.setUpdateCount(wcGroupDetailDto.getUpdateCount() + 1);
 			}
 			wcGroupDetail.setUpdateDatetime(new Date());
+			wcGroupDetail.setWcGroupId(wcGroupDetailDto.getWcGroupId() == null || wcGroupDetailDto.getWcGroupId() == 0 ? null : wcGroupDetailDto.getWcGroupId());
 			wcGroupDetail = this.wcGroupDetailDao.saveOrUpateWcGroupDetail(wcGroupDetail);
 			BeanUtils.copyProperties(wcGroupDetail, wcGroupDetailDto);
 			
