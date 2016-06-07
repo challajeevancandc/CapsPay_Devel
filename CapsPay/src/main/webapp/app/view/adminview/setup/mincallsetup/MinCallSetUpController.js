@@ -36,7 +36,10 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 			unionLocalStore.load(function(records,operation,success){
 				if(success){
 					if(unionLocalStore.getCount() == 1){
-						me.lookupReference('contractUnoinLocalCmb').select(unionLocalStore.getAt(0));
+						var selectedRecord = unionLocalStore.getAt(0);
+						var unoinCombo = me.lookupReference('contractUnoinLocalCmb');
+						unoinCombo.select(selectedRecord);
+						unoinCombo.fireEvent('select',unoinCombo,selectedRecord);
 						
 					}
 				}
@@ -59,11 +62,11 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 	loadMincallSetupList : function(isGridListReload) {
 		var me = this;
 		me.clearComboStore(true, true, true, true);
-		var contractNameCmb = this.lookupReference('mincalsetupContractNameCmb');
+		var contractNameCmb = me.lookupReference('mincalsetupContractNameCmb');
 		if (contractNameCmb.getSelectedRecord())
 		//this.lookupReference('txtContractType').setValue(contractNameCmb.getSelectedRecord().get('contractType'));
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-		var store = this.getStore('minCallSetUpList');
+		var store = me.getStore('minCallSetUpList');
 		
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
@@ -92,8 +95,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 			
 			me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
 			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 			if (saveBtn) {
 				// enabling save button
 				saveBtn.setDisabled(false);
@@ -139,17 +142,17 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
-		
+		var me = this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			this.selectedGridRecord = selectedRecord;
+			me.selectedGridRecord = selectedRecord;
 			//Getting the current form object
-			this.currentForm = this.lookupReference('minCallSetUpForm');
+			me.currentForm = me.lookupReference('minCallSetUpForm');
 			// load dependent combo and record in form
-			this.loadDependentComboStore(selectedRecord);
+			me.loadDependentComboStore(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(this.currentForm);
 		}
 	},
 	populateWorkZone : function(contractType) {
@@ -255,13 +258,15 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 			Ext.MessageBox.hide();
 		}
 	},
+	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.loadMincallSetupList(true);
+		me.lookupReference('mincalsetupContractNameCmb').getStore().load();
 		me.reloadGrid(me.lookupReference('minCallSetUpGrid'), me.lookupReference('minCallSetUpForm'));
-		
 	},
+	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
