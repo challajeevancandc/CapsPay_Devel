@@ -7,10 +7,19 @@ public class OtRuleMultiplierDetailDto implements Serializable {
 	
 	private static final long serialVersionUID = 6642638532440701859L;
 
+	private Integer otRuleDetailId;
 	private Long ruleMultiplierDetailId;
 	private Integer ruleSortIndex;
 	private BigDecimal ruleMultiplier;
 	private BigDecimal ruleHours;
+
+	public Integer getOtRuleDetailId() {
+		return otRuleDetailId;
+	}
+
+	public void setOtRuleDetailId(Integer otRuleDetailId) {
+		this.otRuleDetailId = otRuleDetailId;
+	}
 
 	public Long getRuleMultiplierDetailId() {
 		return ruleMultiplierDetailId;

@@ -6,10 +6,56 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	requires : ['CapsPay.model.rules.OtRuleDetail'],
+	requires : ['CapsPay.model.rules.OtRuleDetail', 'CapsPay.model.rules.OtRuleDetailMultiplier'],
 	formFieldValues : '',
 	otRuleId : null,
 	currentEffectiveDate : null,
+	
+	init: function(view) {
+		console.log('init-otrule');
+		this.createInitialDetailRecord();
+	},
+	
+	createInitialDetailRecord: function() {
+		var controller = this,
+			me = controller.getView();
+		
+		me.nextMultiplier = 8;
+		var multiplierCount = me.nextMultiplier;
+		var dayCodes = ['5', '6', '7', 'H'];
+		var otRuleHeaderForm = me.lookupReference('otRuleHeaderForm');
+		var otMultiplierForm = me.lookupReference('otMultiplierForm');
+		// Create First row of Multiplier Form
+		var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
+		otRuleDetailModel.set('otRuleDetailId', 0);
+		//otRuleDetailId
+		//ruleMultiplierDetailId
+		otMultiplierForm.loadRecord(otRuleDetailModel);
+		var detailRecords = [];
+		for (var i = 0; i < dayCodes.length; i++) {
+			var dayCode = dayCodes[i];
+			
+			var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
+			var multipliers = [];
+			for (var j=0; j<multiplierCount; j++) {
+				var multiplierDetail = Ext.create('CapsPay.model.rules.OtRuleDetailMultiplier');
+				multiplierDetail.set('ruleMultiplierDetailId', 0);
+				multipliers.push(multiplierDetail.data);
+			}
+			otRuleDetailModel.set('otRuleMultiplierDetailList', multipliers);
+						
+			otRuleDetailModel.set('dayCode', dayCode);
+			otRuleDetailModel.set('otRuleDetailId', 0);
+			var dayCodeFormId = 'dayCode' + dayCode + 'Form';
+			var dayCodeForm = me.lookupReference(dayCodeFormId);
+						
+			dayCodeForm.loadRecord(otRuleDetailModel);
+			detailRecords.push(otRuleDetailModel.data);
+			controller.toggleOtMultipliers(multiplierCount, dayCodeForm, otMultiplierForm);			
+		}
+		
+		otRuleHeaderForm.detailRecord = detailRecords;
+	},
 	
 	onEffectiveDateSelect : function(combo, record, eOpts) {
 		Helper.showProgressWin('Loading...','Please wait...');
@@ -104,15 +150,18 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 						}
 					}
 					var multiplierCount = 0;
-					otRuleDetailModel.get('otRuleMultiplierDetailList').forEach(function(rec) {
-						if (rec.ruleSortIndex >= 4) {
-							var multiplierFieldId = 'r' + rec.ruleSortIndex + 'Multiplier';							
-							var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
-							if (rMultiplier) rMultiplier.setValue(rec.ruleMultiplier);
-						}
-						multiplierCount++;
-					});
-					me.nextMultiplier = multiplierCount;
+					if (otRuleDetailModel.get('otRuleMultiplierDetailList') && otRuleDetailModel.get('otRuleMultiplierDetailList').length > 0) {
+						otRuleDetailModel.get('otRuleMultiplierDetailList').forEach(function(rec) {
+							if (rec.ruleSortIndex >= 4) {
+								var multiplierFieldId = 'r' + rec.ruleSortIndex + 'Multiplier';							
+								var rMultiplier = otMultiplierForm.getForm().findField(multiplierFieldId);
+								if (rMultiplier) rMultiplier.setValue(rec.ruleMultiplier);
+							}
+							multiplierCount++;
+						});
+						me.nextMultiplier = multiplierCount;
+					}
+					
 					console.log('Multipliers Used:', multiplierCount);
 					for (var i = 0; i < otRuleHeaderDetailData.length; i++) {
 						var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
@@ -314,7 +363,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			
 			for (var i = 0; i < otRuleDetails.length; i++) {
 				
-				var ruleDetail = otRuleDetails[i];
+				var ruleDetail = otRuleDetails[i].data ? otRuleDetails[i].data : otRuleDetails[i];
 				var dayCodeFormId = 'dayCode' + ruleDetail.dayCode + 'Form';
 				var dayCodeForm = this.lookupReference(dayCodeFormId);
 				var dayCodeFormData = dayCodeForm.getValues();
@@ -322,7 +371,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				var multiplierList = ruleDetail.otRuleMultiplierDetailList;
 				
 				for (var m = 0; m < multiplierList.length; m++) {
-					var multiplierObj = multiplierList[m];
+					var multiplierObj = multiplierList[m].data ? multiplierList[m].data : multiplierList[m];
 					var idx = m + 1;
 					var rMultiplierId = 'r' + idx + 'Multiplier';
 					var rMultiplier = dayCodeForm.getForm().findField(rMultiplierId);
@@ -429,6 +478,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		}
 		this.lookupReference('effectiveDateList').getStore().removeAll();
 		this.lookupReference('otRulesForm').reset();
+		
+		this.createInitialDetailRecord();
 	},
 	
 		
