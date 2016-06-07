@@ -2,6 +2,7 @@ package com.capspay.dto.htg;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
@@ -42,10 +43,12 @@ public class HtgOtRule implements Serializable {
 	private int isTravelCountsToGold;
 	private int isMultiGoldTimeRule;
 
-	List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList;
-	
-	List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailListFor1to5;
-	
+	private List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList;
+
+	private List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailListFor1to5;
+
+	private List<HtgLongDayRule> longDayRuleDeatils = new ArrayList<HtgLongDayRule>();
+
 	private int currentIndicator = 0;
 
 	public int getOtRuleId() {
@@ -72,11 +75,11 @@ public class HtgOtRule implements Serializable {
 		this.otRuleDetailId = otRuleDetailId;
 	}
 
-	public int getOtRuleLongDayId() {
+	public Integer getOtRuleLongDayId() {
 		return otRuleLongDayId;
 	}
 
-	public void setOtRuleLongDayId(int otRuleLongDayId) {
+	public void setOtRuleLongDayId(Integer otRuleLongDayId) {
 		this.otRuleLongDayId = otRuleLongDayId;
 	}
 
@@ -212,8 +215,7 @@ public class HtgOtRule implements Serializable {
 		return shortWeekProrationPercent;
 	}
 
-	public void setShortWeekProrationPercent(
-			BigDecimal shortWeekProrationPercent) {
+	public void setShortWeekProrationPercent(BigDecimal shortWeekProrationPercent) {
 		this.shortWeekProrationPercent = shortWeekProrationPercent;
 	}
 
@@ -233,23 +235,6 @@ public class HtgOtRule implements Serializable {
 		this.isTravelCountsToGold = isTravelCountsToGold;
 	}
 
-	public List<OtRuleMultiplierDetailDto> getOtRuleMultiplierDetailList() {
-		return otRuleMultiplierDetailList;
-	}
-
-	public void setOtRuleMultiplierDetailList(
-			List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList) {
-		this.otRuleMultiplierDetailList = otRuleMultiplierDetailList;
-	}
-
-	public int getCurrentIndicator() {
-		return currentIndicator;
-	}
-
-	public void setCurrentIndicator(int currentIndicator) {
-		this.currentIndicator = currentIndicator;
-	}
-
 	public int getIsMultiGoldTimeRule() {
 		return isMultiGoldTimeRule;
 	}
@@ -258,12 +243,37 @@ public class HtgOtRule implements Serializable {
 		this.isMultiGoldTimeRule = isMultiGoldTimeRule;
 	}
 
+	public List<OtRuleMultiplierDetailDto> getOtRuleMultiplierDetailList() {
+		return otRuleMultiplierDetailList;
+	}
+
+	public void setOtRuleMultiplierDetailList(List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList) {
+		this.otRuleMultiplierDetailList = otRuleMultiplierDetailList;
+	}
+
 	public List<OtRuleMultiplierDetailDto> getOtRuleMultiplierDetailListFor1to5() {
 		return otRuleMultiplierDetailListFor1to5;
 	}
 
-	public void setOtRuleMultiplierDetailListFor1to5(List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailListFor1to5) {
+	public void setOtRuleMultiplierDetailListFor1to5(
+			List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailListFor1to5) {
 		this.otRuleMultiplierDetailListFor1to5 = otRuleMultiplierDetailListFor1to5;
+	}
+
+	public List<HtgLongDayRule> getLongDayRuleDeatils() {
+		return longDayRuleDeatils;
+	}
+
+	public void setLongDayRuleDeatils(List<HtgLongDayRule> longDayRuleDeatils) {
+		this.longDayRuleDeatils = longDayRuleDeatils;
+	}
+
+	public int getCurrentIndicator() {
+		return currentIndicator;
+	}
+
+	public void setCurrentIndicator(int currentIndicator) {
+		this.currentIndicator = currentIndicator;
 	}
 
 }

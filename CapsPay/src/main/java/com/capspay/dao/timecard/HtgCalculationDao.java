@@ -7,6 +7,7 @@ import java.util.Map;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgDayScheduleRate;
+import com.capspay.dto.htg.HtgLongDayRule;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
@@ -73,4 +74,6 @@ public interface HtgCalculationDao {
 	List<OtRuleMultiplierDetailDto> getOtRuleMultiplierForDay1to5(int otRuleHeaderId);
 
 	HtgOtRule getOtRuleByRuleForDay1to5(Integer otRuleHeaderId);
+
+	List<HtgLongDayRule> getLongDayRuleDetails(Integer longDayRuleId, String effectiveDate, String dayOfWeek);
 }

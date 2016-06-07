@@ -1255,6 +1255,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 
 		otRule = htgCalculationDao.getOtRule(params);
+		
+		if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0) {
+			// Long date rule.
+			
+			if (!dayOfWeek.equalsIgnoreCase("H") && Integer.parseInt(dayOfWeek) < 5) {
+				dayOfWeek = "5";
+			}
+			otRule.setLongDayRuleDeatils(htgCalculationDao.getLongDayRuleDetails(otRule.getOtRuleLongDayId(), tcd.getGridDate(), dayOfWeek));
+		}
 
 		if (otRule != null) {
 			otRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplier(otRule.getOtRuleDetailId()));
@@ -2355,7 +2364,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				int incrs = 1;
 				BigDecimal tempHours = invadedHours;
 
-				invadedHours = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, incrs, invadedHours);
+				invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, incrs, invadedHours);
 
 				if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 					// Only difference
@@ -2384,7 +2393,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 
 					invadedGross = new BigDecimal("0.00");
-					calcRvGross(tch, crewTimeCardHtgDetails, nextDay, otRule, rvRule, prevDayMultiplier, prevDayRate, j, invadedHours);
+					invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, nextDay, otRule, rvRule, prevDayMultiplier, prevDayRate, j, invadedHours);
 
 					if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 						// Only difference

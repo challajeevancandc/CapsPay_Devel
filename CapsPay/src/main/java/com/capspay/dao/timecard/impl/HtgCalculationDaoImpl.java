@@ -13,6 +13,7 @@ import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgDayScheduleRate;
+import com.capspay.dto.htg.HtgLongDayRule;
 import com.capspay.dto.htg.HtgMinCallDto;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
@@ -171,5 +172,14 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("otPremiumBasedOn", otPremiumBasedOn);
 		params.put("clientId", clientId);
 		return sessionTemplate.selectList("htgCalculationSqlMap.getOtPremiumMultipliers", params);
+	}
+	
+	@Override
+	public List<HtgLongDayRule> getLongDayRuleDetails(final Integer longDayRuleId, final String effectiveDate, final String dayOfWeek) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("longDayRuleId", longDayRuleId);
+		params.put("effectiveDate", effectiveDate);
+		params.put("dayOfWeek", dayOfWeek);
+		return sessionTemplate.selectList("htgCalculationSqlMap.getLongDayRuleDetails", params);
 	}
 }

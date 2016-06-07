@@ -6,6 +6,7 @@ import static com.capspay.utils.ApplicationConstants.ZERO;
 import static com.capspay.utils.HtgConstants.MINUTES_IN_HOUR;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_100X;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_150X;
+import static com.capspay.utils.HtgConstants.MULTIPLIER_200X;
 import static com.capspay.utils.HtgConstants.PUNCH_TYPE_MEAL;
 import static com.capspay.utils.HtgConstants.PUNCH_TYPE_WORK;
 import static com.capspay.utils.HtgConstants.PUNCH_TYPE_WORK_MEAL;
@@ -39,6 +40,7 @@ import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgDayPunchData;
+import com.capspay.dto.htg.HtgLongDayRule;
 import com.capspay.dto.htg.HtgMpRule;
 import com.capspay.dto.htg.HtgMpRuleDetail;
 import com.capspay.dto.htg.HtgMpRuleDetailIntervals;
@@ -78,6 +80,7 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal meal1Hours = ZERO;
 		BigDecimal meal2Hours = ZERO;
 		htgDetails.setTotalHours(ZERO);
+		htgDetails.setTotalElapsedHours(ZERO);
 		
 		HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
 		
@@ -346,6 +349,13 @@ public class HtgServiceImpl implements HtgService
 			}
 		}
 		
+		
+		// Check for long day rule
+		if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0 
+				&& otRule.getLongDayRuleDeatils() != null && !otRule.getLongDayRuleDeatils().isEmpty() && otRule.getLongDayRuleDeatils().get(0).getNumHours().compareTo(ZERO) > 0) {
+			modifiedPunchList = checkForLongDayRule(htgDetails, tch, timecardDay, modifiedPunchList, otRule, cdRule);
+		}
+		
 		// Write to TCG
 		writeToTcg(htgDetails, timecardDay, modifiedPunchList, cdRule);
 		
@@ -355,6 +365,7 @@ public class HtgServiceImpl implements HtgService
 			// 
 			combineTravelHours(timecardDay, cdRule);
 		}*/
+		
 		
 		// Check for drive time
 		if (timecardDay.getTravelHours().compareTo(ZERO) > 0) {
@@ -375,6 +386,181 @@ public class HtgServiceImpl implements HtgService
 			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
 			timecardDay.getTimecardGrossList().add(tcg);
 		}
+	}
+	
+	// Check for long day rule
+	 List<HtgDayPunchData> checkForLongDayRule(CrewTimeCardHtgDetails htgDetails, HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, List<HtgDayPunchData> punchList, HtgOtRule otRule, HtgCdRule cdRule) {
+		
+		HtgLongDayRule longDayRule = otRule.getLongDayRuleDeatils().get(0);
+		
+		List<HtgDayPunchData> modifiedPunchList = new ArrayList<HtgDayPunchData>();
+		
+		BigDecimal dayHours = BigDecimal.ZERO;
+		BigDecimal totalWork = BigDecimal.ZERO;
+		BigDecimal penaltyStartHours = longDayRule.getNumHours();
+		
+		if (longDayRule.getPenaltyHours().compareTo(ZERO) > 0) {
+			penaltyStartHours = longDayRule.getPenaltyHours();
+		}
+		
+		
+		if (longDayRule.getIsElapsed() == 1) {
+			dayHours = timecardDay.getElapsedHours();
+		} else {
+			dayHours = htgDetails.getTotalHours(); 
+		}
+		
+		if (longDayRule.getIsReplaceHoursAfterPenalty() == 1) {
+			for (HtgDayPunchData htgDayPunchData : punchList) {
+				if (PUNCH_TYPE_WORK.equals(htgDayPunchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(htgDayPunchData.getPunchType())) {
+					if (totalWork.compareTo(penaltyStartHours) > 0) {
+						htgDayPunchData.setPunchTime(BigDecimal.ZERO);
+					} else {
+						BigDecimal temp = totalWork;
+						temp = temp.add(htgDayPunchData.getPunchTime());
+						if (temp.compareTo(penaltyStartHours) > 0) {
+							htgDayPunchData.setPunchTime(penaltyStartHours.subtract(totalWork));
+						}
+						modifiedPunchList.add(htgDayPunchData);
+					}
+					
+					totalWork = totalWork.add(htgDayPunchData.getPunchTime());
+				} else {
+					modifiedPunchList.add(htgDayPunchData);
+				}
+			}
+		} else {
+			modifiedPunchList = punchList;
+		}
+		
+		BigDecimal overage = dayHours.subtract(longDayRule.getPenaltyHours());
+		BigDecimal interval = BigDecimal.ZERO;
+		BigDecimal time = BigDecimal.ZERO;
+		BigDecimal increment = BigDecimal.ZERO;
+		BigDecimal temp = BigDecimal.ZERO;
+		BigDecimal multiplier = MULTIPLIER_100X;
+		BigDecimal rate = BigDecimal.ZERO;
+		
+		for (HtgLongDayRule htgLongDayRule : otRule.getLongDayRuleDeatils()) {
+			// No penalties or all penalties applied
+			if (overage.compareTo(BigDecimal.ZERO) <= 0) {
+				break;
+			}
+			
+			time = BigDecimal.ZERO;
+			interval = new BigDecimal(htgLongDayRule.getMinutesLength()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
+			
+			if ("HOUR".equalsIgnoreCase(htgLongDayRule.getDayType())) {
+				increment = BigDecimal.ONE;
+				if (htgLongDayRule.getPenaltyType().equals("NONE")) {
+					multiplier = BigDecimal.ZERO;
+				} else if (htgLongDayRule.getPenaltyType().endsWith("X")) {
+					temp = new BigDecimal(htgLongDayRule.getPenaltyType().substring(1, htgLongDayRule.getPenaltyType().indexOf("X")));
+					multiplier = temp.multiply(MULTIPLIER_100X);
+				} else {
+					// Assume Prevailing Multiplier
+					for (int i = modifiedPunchList.size() - 1; i >= 0; i--) {
+						HtgDayPunchData htgDayPunchData = modifiedPunchList.get(i);
+						if (PUNCH_TYPE_WORK.equals(htgDayPunchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(htgDayPunchData.getPunchType())) {
+							multiplier = getCurrentMultiplier(htgDayPunchData.getStartTime(), otRule);
+							break;
+						}
+					}
+					
+				}
+				
+				if (multiplier.compareTo(MULTIPLIER_100X) == 0 || (multiplier.compareTo(MULTIPLIER_200X) < 0 && timecardDay.getHourlyPayRate().compareTo(timecardDay.getHourlyOtRate()) <= 0) ) {
+					rate = timecardDay.getHourlyPayRate();
+				} else {
+					if (timecardDay.getHourlyOtRate().compareTo(ZERO) != 0) {
+						rate = timecardDay.getHourlyOtRate();
+					} else {
+						rate = timecardDay.getHourlyPayRate();
+					}
+				}
+			} else {
+				// Daily Penalty
+				// Assume Day's Starting Multiplier
+				for (HtgDayPunchData htgDayPunchData : modifiedPunchList) {
+					if (PUNCH_TYPE_WORK.equals(htgDayPunchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(htgDayPunchData.getPunchType())) {
+						multiplier = htgDayPunchData.getMultiplier();
+						break;
+					}
+				}
+				
+				if (htgLongDayRule.getPenaltyType().equals("GUAR")) {
+					increment = timecardDay.getGuaranteeHours();
+					
+					if (increment.compareTo(ZERO) == 0) {
+						increment = tch.getGuaranteeHours();
+					}
+					
+					if (increment.compareTo(new BigDecimal("0")) == 0) {
+						
+						//No Guaranteed Hours, can't process Day Rule
+						tch.getMessageList().add(new MessageDto(1, "Long Day Rule with Day option cannot be applied without Guaranteed Hours on " + timecardDay.getGridDate()));
+						return modifiedPunchList;
+					}
+					
+					// Assumes Daily Pay Rate
+					if (increment.compareTo(new BigDecimal("24")) >= 0) {
+						// TODO: May not occur
+					} else {
+						increment = BigDecimal.ONE;
+					}
+						
+					if (StringUtils.isNotBlank(cdRule.getPayRateSource()) && cdRule.getPayRateSource().equalsIgnoreCase("SCALE")) {
+						if (timecardDay.getHourlyScaleRate().compareTo(ZERO) > 0) {
+							rate = timecardDay.getHourlyScaleRate().divide(increment, 6, RoundingMode.HALF_UP);    
+						} else {
+							rate = tch.getHourlyScaleRate().divide(increment, 6, RoundingMode.HALF_UP);    
+						}
+					} else {
+						if (timecardDay.getPayRate().compareTo(ZERO) > 0) {
+							rate = timecardDay.getPayRate().divide(increment, 6, RoundingMode.HALF_UP);    
+						} else {
+							rate = tch.getNegotiationRate().divide(increment, 6, RoundingMode.HALF_UP);    
+						}
+					}
+					
+					if (tch.getRateUnit().equalsIgnoreCase("W")) {
+						// TODO: Check whether it is required
+					}
+					
+					if (htgLongDayRule.getDayType().startsWith("Day/")) {
+						rate = rate.divide(new BigDecimal(htgLongDayRule.getDayType().substring(4, 5)), 4, RoundingMode.HALF_UP);
+					}
+					
+					rate = rate.add(timecardDay.getBump());	
+				} else if (htgLongDayRule.getPenaltyType().equals("NONE")) {
+					multiplier = BigDecimal.ZERO;
+				} else {
+					// Assume Min. Call
+					if (timecardDay.getMinimumCallHours().compareTo(ZERO) > 0) {
+						increment = timecardDay.getMinimumCallHours();
+					} else {
+						increment = htgDetails.getMinimumCallHours();
+					}
+				}
+			}
+			
+			for (int k = 0; k < htgLongDayRule.getIntervals(); k++) {
+				if (overage.compareTo(ZERO) <= 0) {
+					break;
+				}
+				
+				time = time.add(increment); 									
+				overage = overage.subtract(interval);
+			}
+			
+			if (time.compareTo(ZERO) > 0 && rate.compareTo(ZERO) > 0 && multiplier.compareTo(ZERO) > 0) {
+				rate = rate.multiply(multiplier.multiply(time).divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP));
+				timecardDay.setLongDayAmount(timecardDay.getLongDayAmount().add(rate.setScale(2, RoundingMode.HALF_UP)));
+			}
+		}
+		
+		return modifiedPunchList;
+		
 	}
 	
 	void combineTravelHours(HtgTimecardDayDto tcd, HtgCdRule cdRule) throws IllegalAccessException, InvocationTargetException {
@@ -710,6 +896,24 @@ public class HtgServiceImpl implements HtgService
 			timecardGrossList.add(tcg);	
 		}
 	
+		// Long Day amount
+		
+		if (timecardDay.getLongDayAmount().compareTo(ZERO) > 0) {
+			tcg = new TimecardGrossDto();
+			
+			tcg.setPayTypeCode("LD");
+			tcg.setMp1Units(0);
+			tcg.setMp2Units(0);
+			tcg.setHours(BigDecimal.ONE);
+			tcg.setActualWorkHours(BigDecimal.ZERO);
+			tcg.setMultiplier(100);
+			tcg.setCalcPayRate(timecardDay.getLongDayAmount());
+			tcg.setGross(timecardDay.getLongDayAmount());
+			tcg.setHourlyPayRate(timecardDay.getLongDayAmount());
+			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
+			timecardGrossList.add(tcg);	
+		}
+		
 		timecardDay.setTimecardGrossList(timecardGrossList);
 	}
 	
@@ -1428,8 +1632,6 @@ public class HtgServiceImpl implements HtgService
 					}
 				} else {
 					// PR - Prevailing Rate - Find the OT grid rate for the hour worked.
-					// TODO; Verify the functionality
-					
 					// Get multiplier at this time
 					BigDecimal currentMultiplier = getCurrentMultiplier(currentTime, otRule);
 					
@@ -1769,6 +1971,7 @@ public class HtgServiceImpl implements HtgService
 			BigDecimal tempIn  = tcd.getTimeIn();
 			BigDecimal tempOut = tcd.getTimeOut();
 			
+			tcd.setElapsedHours(tcd.getTimeOut().subtract(tcd.getTimeIn()));
 			// Check for unpaid travel
 			if (tempIn.compareTo(ZERO) > 0 || tempOut.compareTo(ZERO) > 0 || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
 				
