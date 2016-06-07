@@ -37,9 +37,10 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			
 			var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
 			var multipliers = [];
-			for (var j=0; j<multiplierCount; j++) {
+			for (var j = 0; j < multiplierCount; j++) {
 				var multiplierDetail = Ext.create('CapsPay.model.rules.OtRuleDetailMultiplier');
 				multiplierDetail.set('ruleMultiplierDetailId', 0);
+				multiplierDetail.set('ruleSortIndex', j + 1);
 				multipliers.push(multiplierDetail.data);
 			}
 			otRuleDetailModel.set('otRuleMultiplierDetailList', multipliers);
@@ -374,7 +375,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					var multiplierObj = multiplierList[m].data ? multiplierList[m].data : multiplierList[m];
 					var idx = m + 1;
 					var rMultiplierId = 'r' + idx + 'Multiplier';
-					var rMultiplier = dayCodeForm.getForm().findField(rMultiplierId);
+					var rMultiplier = otMultiplierDetailForm.findField(rMultiplierId);
 					
 					var rHoursId = 'r' + idx + 'Hours';
 					var rHours = dayCodeForm.getForm().findField(rHoursId);
