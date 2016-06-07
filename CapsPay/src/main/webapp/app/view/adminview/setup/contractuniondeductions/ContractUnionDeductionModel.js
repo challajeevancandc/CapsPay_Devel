@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDeductionModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.setup-contractuniondeduction-viewmodel',
-	requires : [ 'CapsPay.model.setup.ContractUnionDeduction' ],
+	requires : [ 'CapsPay.model.setup.ContractUnionDeduction', 'CapsPay.model.setup.Contracts'],
 	stores : {
 		contractUnionDeductionList : {
 			model : 'CapsPay.model.setup.ContractUnionDeduction',
@@ -95,6 +95,24 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 //		        {"calculateByValue":"H", "calculateByDescription":"Hour"}
 		        //...
 		    ]
+		},
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 		
 	}

@@ -99,12 +99,17 @@
     </select>
     
     <select id="getTotalClients" parameterType="java.util.Map" resultType="java.lang.Integer">
-    	SELECT  COUNT(t1.client_id)
-		FROM    capspay.cl_client t1
+		SELECT  COUNT(t1.client_id)
+		FROM    Capspay.Cl_Client t1 WITH ( NOLOCK )
+		        LEFT JOIN Capspay.Cl_Client_Type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id
+		                                                              AND clt.is_deleted = 0
+		        LEFT OUTER JOIN Capspay.Cl_Department dpt ON dpt.department_id = t1.department_id
+		                                                     AND dpt.is_deleted = 0
 		WHERE   t1.is_deleted = 0
 		        AND t1.eor_id = #{eorId}
-		        AND (#{clientId} IS NULL OR t1.Client_Id = #{clientId})
-		        ${filterParams};
+		        AND (#{clientId} IS NULL OR t1.client_id = #{clientId})
+			    ${filterParams};
+			   
     </select>
     
     <select id="getClientItemSelectorList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientComboDto">

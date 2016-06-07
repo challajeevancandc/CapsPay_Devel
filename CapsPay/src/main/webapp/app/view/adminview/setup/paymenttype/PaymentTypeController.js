@@ -24,6 +24,5 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeController', {
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
-	
 	}
 });

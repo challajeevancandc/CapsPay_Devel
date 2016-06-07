@@ -8,8 +8,7 @@
 Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationModel',
 {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.ContractWorkLocation',
-			'CapsPay.model.ComboModel' ],
+	requires : [ 'CapsPay.model.setup.ContractWorkLocation', 'CapsPay.model.setup.Contracts', 'CapsPay.model.ComboModel' ],
 	alias : 'viewmodel.setup-contractworklocations-viewmodel',
 	stores : {
 		/* Contracts store declaration */
@@ -22,6 +21,24 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 				reader : {
 					type : 'json',
 					rootProperty : 'd'
+				}
+			}
+		},
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
 				}
 			}
 		}
