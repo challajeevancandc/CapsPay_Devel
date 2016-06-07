@@ -277,8 +277,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		});
 		store.load();
 		me.lookupReference('projectsGrid').getStore().clearFilter(); 
-		me.clearFields();
 		me.resetFormFields(me.lookupReference('projectsForm'));
+		me.clearFields();
 	},
 	
 	isValidate : function() {
@@ -409,7 +409,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	onProjectTypeSelect : function(cmb, record, eOpts) {
 		var me = this;
 		if (!Helper.isClientUser()) {
-			me.lookupReference('defaultWorkZoneCmb').setValue(cmb.getValue());
+//			me.lookupReference('defaultWorkZoneCmb').setValue(cmb.getValue());
+			var workZoneStore = me.getStore('defaultWorkZoneComboList');
+			workZoneStore.getProxy().setExtraParams({
+				'contractType' : cmb.getRawValue(),
+				'unionLocalId' : 0
+			});
+			workZoneStore.load();
 		}
 		var contractType = me.lookupReference('contractTypeCmb').getRawValue();
 		if (contractType == "COMMERCIAL") {
