@@ -79,7 +79,7 @@ AS
                       Emp_mailing_addr.addr_type AS mailingAddressType,
                       Emp_mailing_addr.effective_date AS mailingEffectiveDate,
                       Emp_mailing_addr.addr_line_1 AS mailingAddressLine1,
-                      Emp_mailing_addr.addr_line_2 AS mailingAddressLine1,
+                      Emp_mailing_addr.addr_line_2 AS mailingAddressLine2,
                       Emp_mailing_addr.city AS mailingCity,
                       Emp_mailing_addr.[state] AS mailingState,
                       Emp_mailing_addr.country AS mailingCountry,

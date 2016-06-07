@@ -12,8 +12,7 @@ Ext.define('CapsPay.util.Validation', {
 		// required field
 		Ext.apply(Ext.form.VTypes, {
 			'name' : function() {
-//				var re = /^\d{3}-\d{2}-\d{4}$/;
-				var re = /^\s*[a-zA-Z.-\s]+\s*$/;
+				var re = /^\s*[a-zA-Z.\-'s]+\s*$/;
 				return function(v) {
 					return re.test(v);
 				};
