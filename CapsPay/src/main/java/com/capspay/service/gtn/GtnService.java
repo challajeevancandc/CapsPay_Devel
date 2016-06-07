@@ -21,7 +21,7 @@ public interface GtnService {
 
 	int runPreGtnByInvoiceGroupId(Long invoiceGroupId, Integer updateUser, int isFinalized);
 
-	void calculatedWorkersComp(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
+	boolean calculatedWorkersComp(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 
 	void updateTaxIdsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception;
 
@@ -35,15 +35,15 @@ public interface GtnService {
 
 	void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String payDate, String status, int isFinalized) throws Exception;
 
-	void processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+	boolean processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
 
-	void processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+	boolean processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
 
-	void processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+	boolean processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
 
-	void processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+	boolean processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
 
-	void processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+	boolean processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
 
 	GtnBatchInfoDto createInvoiceGroup(Long batchId, Integer updateUser, String payDate) throws Exception;
 

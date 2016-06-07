@@ -259,9 +259,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void calculatedWorkersComp(final Integer eorId, final Long invoiceGroupId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean calculatedWorkersComp(final Integer eorId, final Long invoiceGroupId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedWorkersComp");
-		workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
+		return workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
 	}
 	
 	@Override
@@ -326,37 +326,37 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void processFeeOnTaxes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean processFeeOnTaxes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnTaxes");
-		gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		return gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void processFeesOnWComp(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean processFeesOnWComp(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeesOnWComp");
-		gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		return gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void processFeeOnGross(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean processFeeOnGross(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnGross");
-		gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		return gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void processFeeOnFringes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean processFeeOnFringes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnFringes");
-		gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		return gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void processBatchLevelFee(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean processBatchLevelFee(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processBatchLevelFee");
-		gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
+		return gtnBillingService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
 		
 	}
 	
