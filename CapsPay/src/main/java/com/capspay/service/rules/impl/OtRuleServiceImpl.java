@@ -3,7 +3,9 @@ package com.capspay.service.rules.impl;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -168,6 +170,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			otRule.setUpdateDatetime(new Date());
 			otRule = otRuleDao.saveOrUpdateOtRule(otRule);
 			
+			Map<String, Integer> savedRuleMultipliers = new HashMap<String, Integer>(); 
 			// Saving Hg_Ot_Rule_Header
 			if (otRuleDto.getOtRuleHeaderDto() != null && otRule.getOtRuleId() != null) {
 				
@@ -216,6 +219,11 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 								
 								Integer ruleMultiplierId = otRuleDao.getRuleMultiplierIdBySortIndex(otRuleMultiplierDetailDto.getRuleSortIndex());
 								
+								// check whether recently saved
+								if (savedRuleMultipliers.containsKey("r" + otRuleMultiplierDetailDto.getRuleSortIndex())) {
+									ruleMultiplierId = savedRuleMultipliers.get("r" + otRuleMultiplierDetailDto.getRuleSortIndex());
+								}
+								
 								if (ruleMultiplierId == null || ruleMultiplierId < 1) {
 									// if newly added Multiplier - insert 
 									OtRuleMultiplierDto otRuleMultiplier = new OtRuleMultiplierDto();
@@ -224,9 +232,10 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 									otRuleMultiplier.setUpdateDatetime(new Date());
 									otRuleMultiplier.setUpdateUser(otRuleDto.getUpdateUser());
 									otRuleMultiplier.setRuleSortIndex(otRuleMultiplierDetailDto.getRuleSortIndex());
-
+									otRuleMultiplier.setRuleMultiplierName("r" + otRuleMultiplierDetailDto.getRuleSortIndex());
 									otRuleMultiplier = saveOrUpdateOtRuleMultiplier(otRuleMultiplier);
 									ruleMultiplierId = otRuleMultiplier.getOtRuleMultiplierId();
+									savedRuleMultipliers.put(otRuleMultiplier.getRuleMultiplierName(), ruleMultiplierId);
 								}
 								
 								OtRuleMultiplierDetail otRuleMultiplierDetail = new OtRuleMultiplierDetail();
@@ -237,6 +246,9 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 									otRuleMultiplierDetail.setCreateDatetime(new Date());
 								}
 								otRuleMultiplierDetail.setOtRuleMultiplierId(ruleMultiplierId);
+								
+								otRuleMultiplierDetail.setRuleHours(otRuleMultiplierDetailDto.getRuleHours());
+								otRuleMultiplierDetail.setRuleMultiplier(otRuleMultiplierDetailDto.getRuleMultiplier());								
 								otRuleMultiplierDetail.setOtRuleDetailId(otRuleHeaderDetail.getOtRuleDetailId());
 								otRuleMultiplierDetail.setDeleted(otRuleDto.getDeleted());
 								otRuleMultiplierDetail.setUpdateDatetime(new Date());
