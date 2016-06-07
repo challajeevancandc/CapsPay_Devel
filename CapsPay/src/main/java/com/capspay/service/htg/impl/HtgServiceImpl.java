@@ -214,6 +214,14 @@ public class HtgServiceImpl implements HtgService
 						if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMinimum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) < 0) {
 							// If meal taken is less than allowed minimum length of meal. then ignore this meal
 							htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
+							htgDayPunchData.setIsActualWork(1);
+							
+							if (htgDayPunchData.getIsSecondMeal() == 1) 
+							{
+								tch.getMessageList().add( new MessageDto(1, "Meal 2 is less than the Minimum Allowed and has been ignored on " + timecardDay.getGridDate()));
+							} else {
+								tch.getMessageList().add( new MessageDto(1, "Meal 1 is less than the Minimum Allowed and has been ignored on " + timecardDay.getGridDate()));
+							}
 							
 						} else if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) > 0) {
 							// If meal taken is greater than allowed minimum length of meal. then correct the meal hours, rest will become the work hours
@@ -227,10 +235,17 @@ public class HtgServiceImpl implements HtgService
 							longMeal.setStartTime(htgDayPunchData.getEndTime());
 							longMeal.setEndTime(longMeal.getStartTime().add(extraMealHours));
 							longMeal.setPunchTime(extraMealHours);
-							longMeal.setIsActualWork(0);
 							longMeal.setIsLongMeal(1);
 							longMeal.setPunchType(PUNCH_TYPE_WORK);
+							longMeal.setIsActualWork(1);
 							actualPunchList.add(i++, longMeal);
+							
+							if (htgDayPunchData.getIsSecondMeal() == 1) 
+							{
+								tch.getMessageList().add( new MessageDto(1, "Meal 2 is more than the Maximum allowed and has been reduced on " + timecardDay.getGridDate()));
+							} else {
+								tch.getMessageList().add( new MessageDto(1, "Meal 1 is more than the Maximum allowed and has been reduced on " + timecardDay.getGridDate()));
+							}
 							
 							htgDetails.setWorkedHours(htgDetails.getWorkedHours().add(extraMealHours));
 							htgDetails.setTotalHours(htgDetails.getTotalHours().add(extraMealHours));
@@ -2097,6 +2112,7 @@ public class HtgServiceImpl implements HtgService
 					punchData.setEndTime(tcd.getMeal2TimeOut());
 					punchData.setIsActualWork(1);	
 					punchData.setIsGuaranteedWork(1);
+					punchData.setIsSecondMeal(1);
 					runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
 					runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 					dayPunchDataList.add(punchData);
@@ -2120,8 +2136,7 @@ public class HtgServiceImpl implements HtgService
 							runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
 						}
 					} else {
-						errorMessage = new MessageDto(1, "Meal 2 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate());
-						tch.getMessageList().add(errorMessage);
+						tch.getMessageList().add( new MessageDto(1, "Meal 2 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate()));
 
 						punchData.setPunchType(punchType);
 						punchData.setIsActualWork(1);	
