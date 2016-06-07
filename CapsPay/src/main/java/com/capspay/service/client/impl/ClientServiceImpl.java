@@ -141,6 +141,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (client.getClientId() == null || client.getClientId() <= 0) {
 				client.setClientId(null);
 				client.setUpdateCount(0);
+				client.setIsActive(1);
 				client.setCreateDate(new Date());
 			} else {
 				client.setUpdateCount(clientDto.getUpdateCount() + 1);
