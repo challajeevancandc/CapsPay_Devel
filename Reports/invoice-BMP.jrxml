@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.6620000000000017"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="610"/>
+	<property name="ireport.y" value="0"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -17,19 +17,11 @@
 		<parameterDescription><![CDATA[ax_office.Process_Center_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pClient_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pClient_from" class="java.lang.String">
 		<parameterDescription><![CDATA[cl_client.Client_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
-		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pProject_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[cl_project.Proj_Name]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -98,9 +90,7 @@
 		<![CDATA[EXEC capspay.rp_invoice_BMP
 $P{pOffice},
 $P{pClient_from},
-$P{pClient_to},
 $P{pProject_from},
-$P{pProject_to},
 $P{pInvoiceGroup_from},
 $P{pInvoiceGroup_to},
 $P{pInvoice_from},
@@ -261,12 +251,12 @@ $F{billTo_Addr_Country} + "<br>" +
 +
     (
         $P{pClient_from} == null ? "" :
-        ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_to}.equals($P{pClient_from}) ? "</b>;   " : " to <b>" + $P{pClient_to} + "</b>;   "))
+        ("Client: <b>" + $P{pClient_from} + "</b>   ")
      )
 +
     (
         $P{pProject_from} == null ? "" :
-        ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "</b>;   " : " to <b>" + $P{pProject_to} + "</b>;   "))
+        ("Project: <b>" + $P{pProject_from} + "</b>   ")
     )
 +
     (
@@ -323,12 +313,12 @@ $F{billTo_Addr_Country} + "<br>" +
 +
     (
         $P{pClient_from} == null ? "" :
-        ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_to}.equals($P{pClient_from}) ? "</b>;   " : " to <b>" + $P{pClient_to} + "</b>;   "))
+        ("Client: <b>" + $P{pClient_from} + "</b>   ")
      )
 +
     (
         $P{pProject_from} == null ? "" :
-        ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "</b>;   " : " to <b>" + $P{pProject_to} + "</b>;   "))
+        ("Project: <b>" + $P{pProject_from} + "</b>   ")
     )
 +
     (
