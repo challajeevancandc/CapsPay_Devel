@@ -82,6 +82,13 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			});
 		}
 	},
+	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('gridContractNameCmb').getStore().load();
+		me.reloadGrid(me.lookupReference('contractUnionDeductionGrid'), me.lookupReference('contractUnionDeductionForm'));
+	},
+	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {

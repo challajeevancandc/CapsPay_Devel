@@ -181,8 +181,10 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentCont
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.loadProdFeeList(true);
-		this.reloadGrid(this.lookupReference('prodFeeAssignmentGrid'), this.lookupReference('prodFeeAssignmentForm'));
+		var me = this;
+		me.lookupReference('gridProdFeeAssignmentContractCmb').getStore().load();
+		me.loadProdFeeList(true);
+		me.reloadGrid(me.lookupReference('prodFeeAssignmentGrid'), me.lookupReference('prodFeeAssignmentForm'));
 	},
 	
 	// Deleting the form

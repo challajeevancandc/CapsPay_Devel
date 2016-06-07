@@ -179,6 +179,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		// Refreshing the grid data
 		onRefreshBtnClick : function(btn) {
 			var me = this;
+			me.lookupReference('contractComboForOtRuleAssignment').getStore().load();
 			me.loadOTRuleList(true);
 			me.reloadGrid(me.lookupReference('otRuleAssignmentGrid'), me.lookupReference('otRuleAssignmentForm'));
 		},

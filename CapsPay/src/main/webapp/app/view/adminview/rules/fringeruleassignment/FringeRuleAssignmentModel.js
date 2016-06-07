@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignmentModel',
 		{
 			extend : 'Ext.app.ViewModel',
-			requires : [ 'CapsPay.model.rules.FringeRuleAssignment' ],
+			requires : [ 'CapsPay.model.rules.FringeRuleAssignment', 'CapsPay.model.setup.Contracts' ],
 			alias : 'viewmodel.rules-fringeruleassignment-viewmodel',
 			stores : {
 				/* FringeRuleAssignment store declaration */
@@ -24,6 +24,25 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						}
 					}
 				},
+				
+				contractList : {
+					model : 'CapsPay.model.setup.Contracts',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'contractController/getContractComboList',
+						extraParams : {
+							filterByParam : 'deleted',
+							orderByParam1 : 'contractName',
+							orderByParam2 : 'contractType'
+						},
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				
 				contractUnionComboListByContractId : {
 					model : 'CapsPay.model.setup.ContractUnion',
 					autoLoad : false,

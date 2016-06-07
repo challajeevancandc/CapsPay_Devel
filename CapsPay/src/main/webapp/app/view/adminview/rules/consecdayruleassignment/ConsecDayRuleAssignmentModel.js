@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.ConsecDayRuleAssignment' ],
+	requires : [ 'CapsPay.model.rules.ConsecDayRuleAssignment', 'CapsPay.model.setup.Contracts' ],
 	alias : 'viewmodel.rules-consecdayruleassignment-viewmodel',
 	stores : {
 		/* ConsecDayRuleAssignment store declaration */
@@ -23,6 +23,26 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				}
 			}
 		},
+		
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,

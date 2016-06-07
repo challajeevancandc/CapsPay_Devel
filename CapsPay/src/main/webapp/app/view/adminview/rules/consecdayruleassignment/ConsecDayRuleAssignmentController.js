@@ -197,6 +197,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.lookupReference('contractComboForConsecDayRuleAssignment').getStore().load();
 		me.loadConsecDayRuleList(true);
 		me.reloadGrid(me.lookupReference('consecDayRuleAssignmentGrid'), me.lookupReference('consecDayRuleAssignmentForm'));
 	},

@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.MPRuleAssignment' ],
+	requires : [ 'CapsPay.model.rules.MPRuleAssignment','CapsPay.model.setup.Contracts' ],
 	alias : 'viewmodel.rules-mpruleassignment-viewmodel',
 	stores : {
 		/* MP Rules store declaration */
@@ -19,6 +19,25 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel'
 				reader : {
 					type : 'json',
 					rootProperty : '' //'AssignedMPRules'
+				}
+			}
+		},
+		
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
 				}
 			}
 		},

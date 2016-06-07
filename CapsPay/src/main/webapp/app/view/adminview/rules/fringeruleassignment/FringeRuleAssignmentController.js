@@ -180,6 +180,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.lookupReference('contractComboForFringeRuleAssignment').getStore().load();
 		me.loadFringeRuleAssignmentList(true);
 		me.reloadGrid(me.lookupReference('fringeRuleAssignmentGrid'), me.lookupReference('fringeRuleAssignmentForm'));
 	},

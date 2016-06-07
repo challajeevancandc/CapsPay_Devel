@@ -181,6 +181,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.lookupReference('contractComboForMPRuleAssignment').getStore().load();
 		me.loadMealPenaltyRuleList(true);
 		me.reloadGrid(me.lookupReference('mpRuleAssignmentGrid'), me.lookupReference('mpRuleAssignmentForm'));
 	},

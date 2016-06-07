@@ -45,6 +45,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		}
 	},
 	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('contractNameCombo').getStore().load();
+		me.reloadGrid(me.lookupReference('contractUnionBenefitGrid'), me.lookupReference('contractUnionBenefitForm'));
+	},
+	
 	onUnionLocalSelect : function(cmb, rec, eOpts) {
 	var contractUnionCmb = this.lookupReference('unionLocalCombo');
 	var contractUnionBenefitStore = this.getStore('setupContractUnionBenefitList');
@@ -65,7 +71,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}
-		}
+	  }
 	},
 
 	//saving/updating the form
