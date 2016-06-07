@@ -442,7 +442,10 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 		bind : {
 			store : '{clientList}'
 		},
-		flex : 1
+		flex : 1,
+		listeners : {
+			itemdblclick : 'onClientGridSelected'
+		}
 	}, {
 		xtype : 'client-clientsform',
 		region : 'south',

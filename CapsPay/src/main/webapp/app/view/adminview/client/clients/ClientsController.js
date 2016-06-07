@@ -6,6 +6,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.client-clients-viewctrl',
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	
 	initViewModel : function(viewModel) {
 		var me = this;
 		var clientListStore = this.getStore('clientList');
@@ -47,6 +48,24 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			me.lookupReference('sickTimeAccrualField').hide();
 		}
 		
+	},
+	
+	onClientGridSelected : function() {
+		var me = this;
+		var selectedRecord  = me.lookupReference('clientsGrid').getSelectionModel().getSelection()[0].data;
+		var clientName = selectedRecord.clientName;
+		var clientId = selectedRecord.clientId;
+		var headerClientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+		headerClientCombo.setRawValue(clientName);
+		localStorage.setItem('clientId', '0');
+		localStorage.setItem('clientName', '');
+		//clear the header store combo
+		headerController.clearStoreData(false, true, true);
+    	// add code here on enter button 
+		headerController.closeClientTabs();
+    	Helper.setClientId(0);
+    	headerController.refreshClientList();
 	},
 	
 	// On Grid Data selection populate detail form
@@ -227,10 +246,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
 				
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true, false);
 			}
 		}
 	},
@@ -286,21 +305,31 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 									var uniqueFieldNameToSearch = modelObj.getIdProperty();
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									me.reloadGrid(currentGrid,	currentForm);
 									//call here to update the current client detail information
-									if(!isNew) {
-										var clientHeaderCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+									var clientHeaderCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+									if(isNew) {
 										if (clientHeaderCombo.getSelectedRecord() != undefined) {
 											if (clientHeaderCombo.getValue() == record.clientId) {
-												var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 												headerController.getTrackingKeyDetail(record.clientId, 0, record.trackingKeySetId);
 											}
 										}
 									}
-								}
-								else {
+								} else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid,	currentForm);
-									//me.lookupReference(me.getView().gridReference).reload();
+									var headerClientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+									headerClientCombo.setRawValue(record.clientName);
+									localStorage.setItem('clientId', '0');
+									localStorage.setItem('clientName', '');
+									//clear the header store combo
+									headerController.clearStoreData(false, true, true);
+							    	// add code here on enter button 
+									headerController.closeClientTabs();
+							    	Helper.setClientId(0);
+							    	headerController.refreshClientList();
 								}
 							}
 							else{
