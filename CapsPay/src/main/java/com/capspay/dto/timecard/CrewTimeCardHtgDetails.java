@@ -20,7 +20,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private static final long serialVersionUID = -7238174137410862629L;
 
 	private int isCommercialCard;
-	
+
 	// Contract
 	private String contractName;
 	private int timeRoundingPunchMinutes;
@@ -37,7 +37,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isNonUnion;
 	private int isForcePremOtBasedOn10;
 	private int isSameBumpOnPremiumDays;
-	
 
 	// Schedule
 	private int unionContractId;
@@ -46,29 +45,28 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isWeeklyOt; // Used for SAG
 	private int isOneIdleDayBreakWeek;
 	private int isPayProdFee;
-    private int isDisAllowPayHourly;
-    private int isDisAllowPayDaily;
-    private int isDisAllowPayWeekly;
-    private int isDisAllowPayHourlyGuarantee;
-    private BigDecimal hourlyOtCap;
-    private BigDecimal hourlyOtRate;
-    
-    private int isAllowBelowScaleRate;
+	private int isDisAllowPayHourly;
+	private int isDisAllowPayDaily;
+	private int isDisAllowPayWeekly;
+	private int isDisAllowPayHourlyGuarantee;
+	private BigDecimal hourlyOtCap;
+	private BigDecimal hourlyOtRate;
 
-    // Schedule occupation
-    private int scheduleOccupationId;
-    private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
-    private BigDecimal hourlyScaleOtRate = BigDecimal.ZERO;
-    
-    private BigDecimal distantScaleRate = BigDecimal.ZERO;
-    private BigDecimal distantScheduleScaleRate = BigDecimal.ZERO;
-    private BigDecimal distantScheduleScaleOtRate = BigDecimal.ZERO;
-    private BigDecimal prodFee = BigDecimal.ZERO;
-    private BigDecimal distantProdFee = BigDecimal.ZERO;
-    private BigDecimal benefitHourlyScaleRate = BigDecimal.ZERO;
-    private String prodFeeUnits;
+	private int isAllowBelowScaleRate;
+
+	// Schedule occupation
+	private int scheduleOccupationId;
+	private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
+	private BigDecimal hourlyScaleOtRate = BigDecimal.ZERO;
+
+	private BigDecimal distantScaleRate = BigDecimal.ZERO;
+	private BigDecimal distantScheduleScaleRate = BigDecimal.ZERO;
+	private BigDecimal distantScheduleScaleOtRate = BigDecimal.ZERO;
+	private BigDecimal prodFee = BigDecimal.ZERO;
+	private BigDecimal distantProdFee = BigDecimal.ZERO;
+	private BigDecimal benefitHourlyScaleRate = BigDecimal.ZERO;
+	private String prodFeeUnits;
 	private BigDecimal maxBasicHourlyRate = BigDecimal.ZERO;
-	
 
 	// For On call contracts
 	private int isOnCallIndicator;
@@ -84,8 +82,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isAllowPartialWeek;
 	private int isPayAtScaleRate;
 
-	
-	
 	// Minimum Call Setup
 	private BigDecimal minimumCallHours = BigDecimal.ZERO;
 	private BigDecimal rpvMinCallHours = BigDecimal.ZERO;
@@ -105,21 +101,19 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isBatchWaiveMp;
 
 	// From Current Time card
-	//private BigDecimal guaranteeHours = BigDecimal.ZERO;
+	// private BigDecimal guaranteeHours = BigDecimal.ZERO;
 	private BigDecimal previousDayTimeOut = BigDecimal.ZERO;
 	private String rateUnit;
 	private String timecardType;
 	private int timecardTypeId;
-	
+
 	// Client
 	private int payPremiumOtType;
 	private int isIgnorePremiumOt;
-	
-	
+
 	private BigDecimal dailyGuaranteeHours = BigDecimal.ZERO;
 	private BigDecimal dailyMinCall = BigDecimal.ZERO;
 	private BigDecimal otHourlyCap = BigDecimal.ZERO;
-
 
 	// For Day & Weekly calculation
 	private BigDecimal totalActualHours = BigDecimal.ZERO;
@@ -129,6 +123,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal totalWeeklyHours = BigDecimal.ZERO;
 	private BigDecimal totalWeeklyWorkedHours = BigDecimal.ZERO;
 	private BigDecimal totalMealHours = BigDecimal.ZERO;
+	private BigDecimal totalElapsedHours = BigDecimal.ZERO;
 
 	// Used for RV & NP calculation
 	private BigDecimal workStartTime = BigDecimal.ZERO;
@@ -146,13 +141,13 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	private int idleDays = 0;
 	private int consecutiveIdleDays = 0;
-	
+
 	private int firstDayToCount = -1;
-	
+
 	private String weekType = "LOCAL";
-	
+
 	private int resetWorkWeekForIdleDays = 0;
-	
+
 	// Project related data
 	private Integer projectSpecialRuleId;
 	private String projectSpecialRule;
@@ -160,27 +155,41 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private String budgetType;
 	private Integer projectCategoryId;
 	private String projectCategory;
-	
+
 	private int daysInWeek = 7;
 	private int numberOfDaysWorked = 0;
-	
+
 	private BigDecimal workWeekHours;
-	
+
 	private BigDecimal cdPayHours = BigDecimal.ZERO;
-	
+
 	private Map<String, HtgMpRule> mpRules = new HashMap<String, HtgMpRule>();
 	private Map<String, HtgNpRule> npRules = new HashMap<String, HtgNpRule>();
 	private Map<String, HtgRvRule> rvRules = new HashMap<String, HtgRvRule>();
 	private Map<String, HtgCodRule> codRules = new HashMap<String, HtgCodRule>();
 	private Map<String, HtgOtRule> otRules = new HashMap<String, HtgOtRule>();
 	private Map<String, HtgCdRule> cdRules = new HashMap<String, HtgCdRule>();
-	
+
 	private Map<String, HtgOtRule> otRuleByCd = new HashMap<String, HtgOtRule>();
-	
+
 	// OT details
 	private List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList = new ArrayList<HtgOtPremiumMultiplierDto>();
-	
-	
+
+	public int getIsCommercialCard() {
+		return isCommercialCard;
+	}
+
+	public void setIsCommercialCard(int isCommercialCard) {
+		this.isCommercialCard = isCommercialCard;
+	}
+
+	public String getContractName() {
+		return contractName;
+	}
+
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
 
 	public int getTimeRoundingPunchMinutes() {
 		return timeRoundingPunchMinutes;
@@ -188,6 +197,126 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setTimeRoundingPunchMinutes(int timeRoundingPunchMinutes) {
 		this.timeRoundingPunchMinutes = timeRoundingPunchMinutes;
+	}
+
+	public int getTimeRoundingDayMinutes() {
+		return timeRoundingDayMinutes;
+	}
+
+	public void setTimeRoundingDayMinutes(int timeRoundingDayMinutes) {
+		this.timeRoundingDayMinutes = timeRoundingDayMinutes;
+	}
+
+	public int getOtRoundingMinutes() {
+		return otRoundingMinutes;
+	}
+
+	public void setOtRoundingMinutes(int otRoundingMinutes) {
+		this.otRoundingMinutes = otRoundingMinutes;
+	}
+
+	public int getIsGoldTimeSupported() {
+		return isGoldTimeSupported;
+	}
+
+	public void setIsGoldTimeSupported(int isGoldTimeSupported) {
+		this.isGoldTimeSupported = isGoldTimeSupported;
+	}
+
+	public int getIsConsecutiveDayFromPreviousWeek() {
+		return isConsecutiveDayFromPreviousWeek;
+	}
+
+	public void setIsConsecutiveDayFromPreviousWeek(int isConsecutiveDayFromPreviousWeek) {
+		this.isConsecutiveDayFromPreviousWeek = isConsecutiveDayFromPreviousWeek;
+	}
+
+	public int getIsSundayDay7() {
+		return isSundayDay7;
+	}
+
+	public void setIsSundayDay7(int isSundayDay7) {
+		this.isSundayDay7 = isSundayDay7;
+	}
+
+	public BigDecimal getTravelMaxHours() {
+		return travelMaxHours;
+	}
+
+	public void setTravelMaxHours(BigDecimal travelMaxHours) {
+		this.travelMaxHours = travelMaxHours;
+	}
+
+	public BigDecimal getTravelMinHours() {
+		return travelMinHours;
+	}
+
+	public void setTravelMinHours(BigDecimal travelMinHours) {
+		this.travelMinHours = travelMinHours;
+	}
+
+	public int getIsHalfDayAllowed() {
+		return isHalfDayAllowed;
+	}
+
+	public void setIsHalfDayAllowed(int isHalfDayAllowed) {
+		this.isHalfDayAllowed = isHalfDayAllowed;
+	}
+
+	public int getIsNdbAllowed() {
+		return isNdbAllowed;
+	}
+
+	public void setIsNdbAllowed(int isNdbAllowed) {
+		this.isNdbAllowed = isNdbAllowed;
+	}
+
+	public int getIsDoesNotRequireHireLoacation() {
+		return isDoesNotRequireHireLoacation;
+	}
+
+	public void setIsDoesNotRequireHireLoacation(int isDoesNotRequireHireLoacation) {
+		this.isDoesNotRequireHireLoacation = isDoesNotRequireHireLoacation;
+	}
+
+	public int getIsNonUnion() {
+		return isNonUnion;
+	}
+
+	public void setIsNonUnion(int isNonUnion) {
+		this.isNonUnion = isNonUnion;
+	}
+
+	public int getIsForcePremOtBasedOn10() {
+		return isForcePremOtBasedOn10;
+	}
+
+	public void setIsForcePremOtBasedOn10(int isForcePremOtBasedOn10) {
+		this.isForcePremOtBasedOn10 = isForcePremOtBasedOn10;
+	}
+
+	public int getIsSameBumpOnPremiumDays() {
+		return isSameBumpOnPremiumDays;
+	}
+
+	public void setIsSameBumpOnPremiumDays(int isSameBumpOnPremiumDays) {
+		this.isSameBumpOnPremiumDays = isSameBumpOnPremiumDays;
+	}
+
+	public int getUnionContractId() {
+		return unionContractId;
+	}
+
+	public void setUnionContractId(int unionContractId) {
+		this.unionContractId = unionContractId;
+	}
+
+	public int getScheduleId() {
+		return scheduleId;
+	}
+
+	public void setScheduleId(int scheduleId) {
+		this.scheduleId = scheduleId;
 	}
 
 	public int getIsExemptIndicator() {
@@ -204,6 +333,166 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsWeeklyOt(int isWeeklyOt) {
 		this.isWeeklyOt = isWeeklyOt;
+	}
+
+	public int getIsOneIdleDayBreakWeek() {
+		return isOneIdleDayBreakWeek;
+	}
+
+	public void setIsOneIdleDayBreakWeek(int isOneIdleDayBreakWeek) {
+		this.isOneIdleDayBreakWeek = isOneIdleDayBreakWeek;
+	}
+
+	public int getIsPayProdFee() {
+		return isPayProdFee;
+	}
+
+	public void setIsPayProdFee(int isPayProdFee) {
+		this.isPayProdFee = isPayProdFee;
+	}
+
+	public int getIsDisAllowPayHourly() {
+		return isDisAllowPayHourly;
+	}
+
+	public void setIsDisAllowPayHourly(int isDisAllowPayHourly) {
+		this.isDisAllowPayHourly = isDisAllowPayHourly;
+	}
+
+	public int getIsDisAllowPayDaily() {
+		return isDisAllowPayDaily;
+	}
+
+	public void setIsDisAllowPayDaily(int isDisAllowPayDaily) {
+		this.isDisAllowPayDaily = isDisAllowPayDaily;
+	}
+
+	public int getIsDisAllowPayWeekly() {
+		return isDisAllowPayWeekly;
+	}
+
+	public void setIsDisAllowPayWeekly(int isDisAllowPayWeekly) {
+		this.isDisAllowPayWeekly = isDisAllowPayWeekly;
+	}
+
+	public int getIsDisAllowPayHourlyGuarantee() {
+		return isDisAllowPayHourlyGuarantee;
+	}
+
+	public void setIsDisAllowPayHourlyGuarantee(int isDisAllowPayHourlyGuarantee) {
+		this.isDisAllowPayHourlyGuarantee = isDisAllowPayHourlyGuarantee;
+	}
+
+	public BigDecimal getHourlyOtCap() {
+		return hourlyOtCap;
+	}
+
+	public void setHourlyOtCap(BigDecimal hourlyOtCap) {
+		this.hourlyOtCap = hourlyOtCap;
+	}
+
+	public BigDecimal getHourlyOtRate() {
+		return hourlyOtRate;
+	}
+
+	public void setHourlyOtRate(BigDecimal hourlyOtRate) {
+		this.hourlyOtRate = hourlyOtRate;
+	}
+
+	public int getIsAllowBelowScaleRate() {
+		return isAllowBelowScaleRate;
+	}
+
+	public void setIsAllowBelowScaleRate(int isAllowBelowScaleRate) {
+		this.isAllowBelowScaleRate = isAllowBelowScaleRate;
+	}
+
+	public int getScheduleOccupationId() {
+		return scheduleOccupationId;
+	}
+
+	public void setScheduleOccupationId(int scheduleOccupationId) {
+		this.scheduleOccupationId = scheduleOccupationId;
+	}
+
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
+	}
+
+	public BigDecimal getHourlyScaleOtRate() {
+		return hourlyScaleOtRate;
+	}
+
+	public void setHourlyScaleOtRate(BigDecimal hourlyScaleOtRate) {
+		this.hourlyScaleOtRate = hourlyScaleOtRate;
+	}
+
+	public BigDecimal getDistantScaleRate() {
+		return distantScaleRate;
+	}
+
+	public void setDistantScaleRate(BigDecimal distantScaleRate) {
+		this.distantScaleRate = distantScaleRate;
+	}
+
+	public BigDecimal getDistantScheduleScaleRate() {
+		return distantScheduleScaleRate;
+	}
+
+	public void setDistantScheduleScaleRate(BigDecimal distantScheduleScaleRate) {
+		this.distantScheduleScaleRate = distantScheduleScaleRate;
+	}
+
+	public BigDecimal getDistantScheduleScaleOtRate() {
+		return distantScheduleScaleOtRate;
+	}
+
+	public void setDistantScheduleScaleOtRate(BigDecimal distantScheduleScaleOtRate) {
+		this.distantScheduleScaleOtRate = distantScheduleScaleOtRate;
+	}
+
+	public BigDecimal getProdFee() {
+		return prodFee;
+	}
+
+	public void setProdFee(BigDecimal prodFee) {
+		this.prodFee = prodFee;
+	}
+
+	public BigDecimal getDistantProdFee() {
+		return distantProdFee;
+	}
+
+	public void setDistantProdFee(BigDecimal distantProdFee) {
+		this.distantProdFee = distantProdFee;
+	}
+
+	public BigDecimal getBenefitHourlyScaleRate() {
+		return benefitHourlyScaleRate;
+	}
+
+	public void setBenefitHourlyScaleRate(BigDecimal benefitHourlyScaleRate) {
+		this.benefitHourlyScaleRate = benefitHourlyScaleRate;
+	}
+
+	public String getProdFeeUnits() {
+		return prodFeeUnits;
+	}
+
+	public void setProdFeeUnits(String prodFeeUnits) {
+		this.prodFeeUnits = prodFeeUnits;
+	}
+
+	public BigDecimal getMaxBasicHourlyRate() {
+		return maxBasicHourlyRate;
+	}
+
+	public void setMaxBasicHourlyRate(BigDecimal maxBasicHourlyRate) {
+		this.maxBasicHourlyRate = maxBasicHourlyRate;
 	}
 
 	public int getIsOnCallIndicator() {
@@ -286,6 +575,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.isOnCallPayGoldOtOnly = isOnCallPayGoldOtOnly;
 	}
 
+	public int getIsAllowPartialWeek() {
+		return isAllowPartialWeek;
+	}
+
+	public void setIsAllowPartialWeek(int isAllowPartialWeek) {
+		this.isAllowPartialWeek = isAllowPartialWeek;
+	}
+
 	public int getIsPayAtScaleRate() {
 		return isPayAtScaleRate;
 	}
@@ -300,6 +597,22 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setMinimumCallHours(BigDecimal minimumCallHours) {
 		this.minimumCallHours = minimumCallHours;
+	}
+
+	public BigDecimal getRpvMinCallHours() {
+		return rpvMinCallHours;
+	}
+
+	public void setRpvMinCallHours(BigDecimal rpvMinCallHours) {
+		this.rpvMinCallHours = rpvMinCallHours;
+	}
+
+	public BigDecimal getRpvMinCallMultiplier() {
+		return rpvMinCallMultiplier;
+	}
+
+	public void setRpvMinCallMultiplier(BigDecimal rpvMinCallMultiplier) {
+		this.rpvMinCallMultiplier = rpvMinCallMultiplier;
 	}
 
 	public BigDecimal getScaleRate() {
@@ -326,6 +639,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.previousWeekHours = previousWeekHours;
 	}
 
+	public BigDecimal getPrevious1xWeekHours() {
+		return previous1xWeekHours;
+	}
+
+	public void setPrevious1xWeekHours(BigDecimal previous1xWeekHours) {
+		this.previous1xWeekHours = previous1xWeekHours;
+	}
+
 	public int getIsBatchWaiveMp() {
 		return isBatchWaiveMp;
 	}
@@ -333,14 +654,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	public void setIsBatchWaiveMp(int isBatchWaiveMp) {
 		this.isBatchWaiveMp = isBatchWaiveMp;
 	}
-
-	/*public BigDecimal getGuaranteeHours() {
-		return guaranteeHours;
-	}
-
-	public void setGuaranteeHours(BigDecimal guaranteeHours) {
-		this.guaranteeHours = guaranteeHours;
-	}*/
 
 	public BigDecimal getPreviousDayTimeOut() {
 		return previousDayTimeOut;
@@ -364,6 +677,70 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setTimecardType(String timecardType) {
 		this.timecardType = timecardType;
+	}
+
+	public int getTimecardTypeId() {
+		return timecardTypeId;
+	}
+
+	public void setTimecardTypeId(int timecardTypeId) {
+		this.timecardTypeId = timecardTypeId;
+	}
+
+	public int getPayPremiumOtType() {
+		return payPremiumOtType;
+	}
+
+	public void setPayPremiumOtType(int payPremiumOtType) {
+		this.payPremiumOtType = payPremiumOtType;
+	}
+
+	public int getIsIgnorePremiumOt() {
+		return isIgnorePremiumOt;
+	}
+
+	public void setIsIgnorePremiumOt(int isIgnorePremiumOt) {
+		this.isIgnorePremiumOt = isIgnorePremiumOt;
+	}
+
+	public BigDecimal getDailyGuaranteeHours() {
+		return dailyGuaranteeHours;
+	}
+
+	public void setDailyGuaranteeHours(BigDecimal dailyGuaranteeHours) {
+		this.dailyGuaranteeHours = dailyGuaranteeHours;
+	}
+
+	public BigDecimal getDailyMinCall() {
+		return dailyMinCall;
+	}
+
+	public void setDailyMinCall(BigDecimal dailyMinCall) {
+		this.dailyMinCall = dailyMinCall;
+	}
+
+	public BigDecimal getOtHourlyCap() {
+		return otHourlyCap;
+	}
+
+	public void setOtHourlyCap(BigDecimal otHourlyCap) {
+		this.otHourlyCap = otHourlyCap;
+	}
+
+	public BigDecimal getTotalActualHours() {
+		return totalActualHours;
+	}
+
+	public void setTotalActualHours(BigDecimal totalActualHours) {
+		this.totalActualHours = totalActualHours;
+	}
+
+	public BigDecimal getTotalOneXHours() {
+		return totalOneXHours;
+	}
+
+	public void setTotalOneXHours(BigDecimal totalOneXHours) {
+		this.totalOneXHours = totalOneXHours;
 	}
 
 	public BigDecimal getTotalHours() {
@@ -390,12 +767,28 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.totalWeeklyHours = totalWeeklyHours;
 	}
 
+	public BigDecimal getTotalWeeklyWorkedHours() {
+		return totalWeeklyWorkedHours;
+	}
+
+	public void setTotalWeeklyWorkedHours(BigDecimal totalWeeklyWorkedHours) {
+		this.totalWeeklyWorkedHours = totalWeeklyWorkedHours;
+	}
+
 	public BigDecimal getTotalMealHours() {
 		return totalMealHours;
 	}
 
 	public void setTotalMealHours(BigDecimal totalMealHours) {
 		this.totalMealHours = totalMealHours;
+	}
+
+	public BigDecimal getTotalElapsedHours() {
+		return totalElapsedHours;
+	}
+
+	public void setTotalElapsedHours(BigDecimal totalElapsedHours) {
+		this.totalElapsedHours = totalElapsedHours;
 	}
 
 	public BigDecimal getWorkStartTime() {
@@ -422,22 +815,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.hourlyBumpRate = hourlyBumpRate;
 	}
 
-	public int getIsGoldTimeSupported() {
-		return isGoldTimeSupported;
-	}
-
-	public void setIsGoldTimeSupported(int isGoldTimeSupported) {
-		this.isGoldTimeSupported = isGoldTimeSupported;
-	}
-
-	public BigDecimal getTotalWeeklyWorkedHours() {
-		return totalWeeklyWorkedHours;
-	}
-
-	public void setTotalWeeklyWorkedHours(BigDecimal totalWeeklyWorkedHours) {
-		this.totalWeeklyWorkedHours = totalWeeklyWorkedHours;
-	}
-
 	public int getIsCodChange() {
 		return isCodChange;
 	}
@@ -454,36 +831,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.previousDayMultiplier = previousDayMultiplier;
 	}
 
-	public int getIsConsecutiveDayFromPreviousWeek() {
-		return isConsecutiveDayFromPreviousWeek;
+	public BigDecimal getPreviousDayRate() {
+		return previousDayRate;
 	}
 
-	public void setIsConsecutiveDayFromPreviousWeek(int isConsecutiveDayFromPreviousWeek) {
-		this.isConsecutiveDayFromPreviousWeek = isConsecutiveDayFromPreviousWeek;
-	}
-
-	public int getIsSundayDay7() {
-		return isSundayDay7;
-	}
-
-	public void setIsSundayDay7(int isSundayDay7) {
-		this.isSundayDay7 = isSundayDay7;
-	}
-
-	public BigDecimal getTravelMaxHours() {
-		return travelMaxHours;
-	}
-
-	public void setTravelMaxHours(BigDecimal travelMaxHours) {
-		this.travelMaxHours = travelMaxHours;
-	}
-
-	public BigDecimal getTravelMinHours() {
-		return travelMinHours;
-	}
-
-	public void setTravelMinHours(BigDecimal travelMinHours) {
-		this.travelMinHours = travelMinHours;
+	public void setPreviousDayRate(BigDecimal previousDayRate) {
+		this.previousDayRate = previousDayRate;
 	}
 
 	public BigDecimal getPreviousGross() {
@@ -492,6 +845,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setPreviousGross(BigDecimal previousGross) {
 		this.previousGross = previousGross;
+	}
+
+	public int getPrevDistantDays() {
+		return prevDistantDays;
+	}
+
+	public void setPrevDistantDays(int prevDistantDays) {
+		this.prevDistantDays = prevDistantDays;
 	}
 
 	public int getIsFirstWeek() {
@@ -510,20 +871,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.isPreviousDayIdle = isPreviousDayIdle;
 	}
 
-	public int getIsOneIdleDayBreakWeek() {
-		return isOneIdleDayBreakWeek;
+	public int getIdleDays() {
+		return idleDays;
 	}
 
-	public void setIsOneIdleDayBreakWeek(int isOneIdleDayBreakWeek) {
-		this.isOneIdleDayBreakWeek = isOneIdleDayBreakWeek;
-	}
-
-	public int getPrevDistantDays() {
-		return prevDistantDays;
-	}
-
-	public void setPrevDistantDays(int prevDistantDays) {
-		this.prevDistantDays = prevDistantDays;
+	public void setIdleDays(int idleDays) {
+		this.idleDays = idleDays;
 	}
 
 	public int getConsecutiveIdleDays() {
@@ -534,28 +887,20 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.consecutiveIdleDays = consecutiveIdleDays;
 	}
 
-	public String getWeekType() {
-		return weekType;
-	}
-
-	public void setWeekType(String weekType) {
-		this.weekType = weekType;
-	}
-
-	public int getIdleDays() {
-		return idleDays;
-	}
-
-	public void setIdleDays(int idleDays) {
-		this.idleDays = idleDays;
-	}
-
 	public int getFirstDayToCount() {
 		return firstDayToCount;
 	}
 
 	public void setFirstDayToCount(int firstDayToCount) {
 		this.firstDayToCount = firstDayToCount;
+	}
+
+	public String getWeekType() {
+		return weekType;
+	}
+
+	public void setWeekType(String weekType) {
+		this.weekType = weekType;
 	}
 
 	public int getResetWorkWeekForIdleDays() {
@@ -566,12 +911,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.resetWorkWeekForIdleDays = resetWorkWeekForIdleDays;
 	}
 
-	public String getProjectCategory() {
-		return projectCategory;
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
 	}
 
-	public void setProjectCategory(String projectCategory) {
-		this.projectCategory = projectCategory;
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	public String getProjectSpecialRule() {
@@ -582,52 +927,44 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.projectSpecialRule = projectSpecialRule;
 	}
 
-	public int getIsHalfDayAllowed() {
-		return isHalfDayAllowed;
+	public String getBudgetId() {
+		return budgetId;
 	}
 
-	public void setIsHalfDayAllowed(int isHalfDayAllowed) {
-		this.isHalfDayAllowed = isHalfDayAllowed;
+	public void setBudgetId(String budgetId) {
+		this.budgetId = budgetId;
 	}
 
-	public int getIsNdbAllowed() {
-		return isNdbAllowed;
+	public String getBudgetType() {
+		return budgetType;
 	}
 
-	public void setIsNdbAllowed(int isNdbAllowed) {
-		this.isNdbAllowed = isNdbAllowed;
+	public void setBudgetType(String budgetType) {
+		this.budgetType = budgetType;
 	}
 
-	public int getIsDoesNotRequireHireLoacation() {
-		return isDoesNotRequireHireLoacation;
+	public Integer getProjectCategoryId() {
+		return projectCategoryId;
 	}
 
-	public void setIsDoesNotRequireHireLoacation(int isDoesNotRequireHireLoacation) {
-		this.isDoesNotRequireHireLoacation = isDoesNotRequireHireLoacation;
+	public void setProjectCategoryId(Integer projectCategoryId) {
+		this.projectCategoryId = projectCategoryId;
 	}
 
-	public int getTimeRoundingDayMinutes() {
-		return timeRoundingDayMinutes;
+	public String getProjectCategory() {
+		return projectCategory;
 	}
 
-	public void setTimeRoundingDayMinutes(int timeRoundingDayMinutes) {
-		this.timeRoundingDayMinutes = timeRoundingDayMinutes;
+	public void setProjectCategory(String projectCategory) {
+		this.projectCategory = projectCategory;
 	}
 
-	public int getUnionContractId() {
-		return unionContractId;
+	public int getDaysInWeek() {
+		return daysInWeek;
 	}
 
-	public void setUnionContractId(int unionContractId) {
-		this.unionContractId = unionContractId;
-	}
-
-	public int getScheduleId() {
-		return scheduleId;
-	}
-
-	public void setScheduleId(int scheduleId) {
-		this.scheduleId = scheduleId;
+	public void setDaysInWeek(int daysInWeek) {
+		this.daysInWeek = daysInWeek;
 	}
 
 	public int getNumberOfDaysWorked() {
@@ -638,20 +975,20 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.numberOfDaysWorked = numberOfDaysWorked;
 	}
 
-	public BigDecimal getRpvMinCallHours() {
-		return rpvMinCallHours;
+	public BigDecimal getWorkWeekHours() {
+		return workWeekHours;
 	}
 
-	public void setRpvMinCallHours(BigDecimal rpvMinCallHours) {
-		this.rpvMinCallHours = rpvMinCallHours;
+	public void setWorkWeekHours(BigDecimal workWeekHours) {
+		this.workWeekHours = workWeekHours;
 	}
 
-	public BigDecimal getRpvMinCallMultiplier() {
-		return rpvMinCallMultiplier;
+	public BigDecimal getCdPayHours() {
+		return cdPayHours;
 	}
 
-	public void setRpvMinCallMultiplier(BigDecimal rpvMinCallMultiplier) {
-		this.rpvMinCallMultiplier = rpvMinCallMultiplier;
+	public void setCdPayHours(BigDecimal cdPayHours) {
+		this.cdPayHours = cdPayHours;
 	}
 
 	public Map<String, HtgMpRule> getMpRules() {
@@ -686,14 +1023,6 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.codRules = codRules;
 	}
 
-	public int getIsPayProdFee() {
-		return isPayProdFee;
-	}
-
-	public void setIsPayProdFee(int isPayProdFee) {
-		this.isPayProdFee = isPayProdFee;
-	}
-
 	public Map<String, HtgOtRule> getOtRules() {
 		return otRules;
 	}
@@ -702,356 +1031,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.otRules = otRules;
 	}
 
-	public int getIsDisAllowPayHourly() {
-		return isDisAllowPayHourly;
-	}
-
-	public void setIsDisAllowPayHourly(int isDisAllowPayHourly) {
-		this.isDisAllowPayHourly = isDisAllowPayHourly;
-	}
-
-	public int getIsDisAllowPayDaily() {
-		return isDisAllowPayDaily;
-	}
-
-	public void setIsDisAllowPayDaily(int isDisAllowPayDaily) {
-		this.isDisAllowPayDaily = isDisAllowPayDaily;
-	}
-
-	public int getIsDisAllowPayWeekly() {
-		return isDisAllowPayWeekly;
-	}
-
-	public void setIsDisAllowPayWeekly(int isDisAllowPayWeekly) {
-		this.isDisAllowPayWeekly = isDisAllowPayWeekly;
-	}
-
-	public int getIsDisAllowPayHourlyGuarantee() {
-		return isDisAllowPayHourlyGuarantee;
-	}
-
-	public void setIsDisAllowPayHourlyGuarantee(int isDisAllowPayHourlyGuarantee) {
-		this.isDisAllowPayHourlyGuarantee = isDisAllowPayHourlyGuarantee;
-	}
-
-	public int getScheduleOccupationId() {
-		return scheduleOccupationId;
-	}
-
-	public void setScheduleOccupationId(int scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
-	}
-
 	public Map<String, HtgCdRule> getCdRules() {
 		return cdRules;
 	}
 
-	public int getIsAllowPartialWeek() {
-		return isAllowPartialWeek;
-	}
-
-	public void setIsAllowPartialWeek(int isAllowPartialWeek) {
-		this.isAllowPartialWeek = isAllowPartialWeek;
-	}
-
 	public void setCdRules(Map<String, HtgCdRule> cdRules) {
 		this.cdRules = cdRules;
-	}
-
-	public BigDecimal getTotalOneXHours() {
-		return totalOneXHours;
-	}
-
-	public void setTotalOneXHours(BigDecimal totalOneXHours) {
-		this.totalOneXHours = totalOneXHours;
-	}
-
-	public BigDecimal getTotalActualHours() {
-		return totalActualHours;
-	}
-
-	public void setTotalActualHours(BigDecimal totalActualHours) {
-		this.totalActualHours = totalActualHours;
-	}
-
-	public int getDaysInWeek() {
-		return daysInWeek;
-	}
-
-	public void setDaysInWeek(int daysInWeek) {
-		this.daysInWeek = daysInWeek;
-	}
-
-	public BigDecimal getWorkWeekHours() {
-		return workWeekHours;
-	}
-
-	public void setWorkWeekHours(BigDecimal workWeekHours) {
-		this.workWeekHours = workWeekHours;
-	}
-
-	public int getIsNonUnion() {
-		return isNonUnion;
-	}
-
-	public void setIsNonUnion(int isNonUnion) {
-		this.isNonUnion = isNonUnion;
-	}
-
-	public BigDecimal getHourlyOtCap() {
-		return hourlyOtCap;
-	}
-
-	public void setHourlyOtCap(BigDecimal hourlyOtCap) {
-		this.hourlyOtCap = hourlyOtCap;
-	}
-
-	public BigDecimal getHourlyOtRate() {
-		return hourlyOtRate;
-	}
-
-	public void setHourlyOtRate(BigDecimal hourlyOtRate) {
-		this.hourlyOtRate = hourlyOtRate;
-	}
-
-	public int getIsCommercialCard() {
-		return isCommercialCard;
-	}
-
-	public void setIsCommercialCard(int isCommercialCard) {
-		this.isCommercialCard = isCommercialCard;
-	}
-
-	public String getContractName() {
-		return contractName;
-	}
-
-	public void setContractName(String contractName) {
-		this.contractName = contractName;
-	}
-
-	public BigDecimal getCdPayHours() {
-		return cdPayHours;
-	}
-
-	public void setCdPayHours(BigDecimal cdPayHours) {
-		this.cdPayHours = cdPayHours;
-	}
-
-	public BigDecimal getDailyGuaranteeHours() {
-		return dailyGuaranteeHours;
-	}
-
-	public void setDailyGuaranteeHours(BigDecimal dailyGuaranteeHours) {
-		this.dailyGuaranteeHours = dailyGuaranteeHours;
-	}
-
-	public BigDecimal getDailyMinCall() {
-		return dailyMinCall;
-	}
-
-	public void setDailyMinCall(BigDecimal dailyMinCall) {
-		this.dailyMinCall = dailyMinCall;
-	}
-
-	public BigDecimal getOtHourlyCap() {
-		return otHourlyCap;
-	}
-
-	public void setOtHourlyCap(BigDecimal otHourlyCap) {
-		this.otHourlyCap = otHourlyCap;
-	}
-
-	public BigDecimal getMaxBasicHourlyRate() {
-		return maxBasicHourlyRate;
-	}
-
-	public void setMaxBasicHourlyRate(BigDecimal maxBasicHourlyRate) {
-		this.maxBasicHourlyRate = maxBasicHourlyRate;
-	}
-
-	public BigDecimal getHourlyScaleRate() {
-		return hourlyScaleRate;
-	}
-
-	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
-		this.hourlyScaleRate = hourlyScaleRate;
-	}
-
-	public BigDecimal getHourlyScaleOtRate() {
-		return hourlyScaleOtRate;
-	}
-
-	public void setHourlyScaleOtRate(BigDecimal hourlyScaleOtRate) {
-		this.hourlyScaleOtRate = hourlyScaleOtRate;
-	}
-
-	public BigDecimal getDistantScheduleScaleRate() {
-		return distantScheduleScaleRate;
-	}
-
-	public void setDistantScheduleScaleRate(BigDecimal distantScheduleScaleRate) {
-		this.distantScheduleScaleRate = distantScheduleScaleRate;
-	}
-
-	public BigDecimal getDistantScheduleScaleOtRate() {
-		return distantScheduleScaleOtRate;
-	}
-
-	public void setDistantScheduleScaleOtRate(BigDecimal distantScheduleScaleOtRate) {
-		this.distantScheduleScaleOtRate = distantScheduleScaleOtRate;
-	}
-
-	public BigDecimal getProdFee() {
-		return prodFee;
-	}
-
-	public void setProdFee(BigDecimal prodFee) {
-		this.prodFee = prodFee;
-	}
-
-	public BigDecimal getDistantProdFee() {
-		return distantProdFee;
-	}
-
-	public void setDistantProdFee(BigDecimal distantProdFee) {
-		this.distantProdFee = distantProdFee;
-	}
-
-	public BigDecimal getBenefitHourlyScaleRate() {
-		return benefitHourlyScaleRate;
-	}
-
-	public void setBenefitHourlyScaleRate(BigDecimal benefitHourlyScaleRate) {
-		this.benefitHourlyScaleRate = benefitHourlyScaleRate;
-	}
-
-	public String getProdFeeUnits() {
-		return prodFeeUnits;
-	}
-
-	public void setProdFeeUnits(String prodFeeUnits) {
-		this.prodFeeUnits = prodFeeUnits;
-	}
-
-	public int getTimecardTypeId() {
-		return timecardTypeId;
-	}
-
-	public void setTimecardTypeId(int timecardTypeId) {
-		this.timecardTypeId = timecardTypeId;
-	}
-
-	public BigDecimal getDistantScaleRate() {
-		return distantScaleRate;
-	}
-
-	public void setDistantScaleRate(BigDecimal distantScaleRate) {
-		this.distantScaleRate = distantScaleRate;
-	}
-
-	public int getIsAllowBelowScaleRate() {
-		return isAllowBelowScaleRate;
-	}
-
-	public void setIsAllowBelowScaleRate(int isAllowBelowScaleRate) {
-		this.isAllowBelowScaleRate = isAllowBelowScaleRate;
-	}
-
-	public BigDecimal getPreviousDayRate() {
-		return previousDayRate;
-	}
-
-	public void setPreviousDayRate(BigDecimal previousDayRate) {
-		this.previousDayRate = previousDayRate;
-	}
-
-	public int getPayPremiumOtType() {
-		return payPremiumOtType;
-	}
-
-	public void setPayPremiumOtType(int payPremiumOtType) {
-		this.payPremiumOtType = payPremiumOtType;
-	}
-
-	public int getIsIgnorePremiumOt() {
-		return isIgnorePremiumOt;
-	}
-
-	public void setIsIgnorePremiumOt(int isIgnorePremiumOt) {
-		this.isIgnorePremiumOt = isIgnorePremiumOt;
-	}
-
-	public int getOtRoundingMinutes() {
-		return otRoundingMinutes;
-	}
-
-	public void setOtRoundingMinutes(int otRoundingMinutes) {
-		this.otRoundingMinutes = otRoundingMinutes;
-	}
-
-	public BigDecimal getPrevious1xWeekHours() {
-		return previous1xWeekHours;
-	}
-
-	public void setPrevious1xWeekHours(BigDecimal previous1xWeekHours) {
-		this.previous1xWeekHours = previous1xWeekHours;
-	}
-
-	public Integer getProjectSpecialRuleId() {
-		return projectSpecialRuleId;
-	}
-
-	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
-		this.projectSpecialRuleId = projectSpecialRuleId;
-	}
-
-	public String getBudgetId() {
-		return budgetId;
-	}
-
-	public void setBudgetId(String budgetId) {
-		this.budgetId = budgetId;
-	}
-
-	public String getBudgetType() {
-		return budgetType;
-	}
-
-	public void setBudgetType(String budgetType) {
-		this.budgetType = budgetType;
-	}
-
-	public Integer getProjectCategoryId() {
-		return projectCategoryId;
-	}
-
-	public void setProjectCategoryId(Integer projectCategoryId) {
-		this.projectCategoryId = projectCategoryId;
-	}
-
-	public List<HtgOtPremiumMultiplierDto> getOtPremiumMultiplierList() {
-		return otPremiumMultiplierList;
-	}
-
-	public void setOtPremiumMultiplierList(List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList) {
-		this.otPremiumMultiplierList = otPremiumMultiplierList;
-	}
-
-	public int getIsForcePremOtBasedOn10() {
-		return isForcePremOtBasedOn10;
-	}
-
-	public void setIsForcePremOtBasedOn10(int isForcePremOtBasedOn10) {
-		this.isForcePremOtBasedOn10 = isForcePremOtBasedOn10;
-	}
-
-	public int getIsSameBumpOnPremiumDays() {
-		return isSameBumpOnPremiumDays;
-	}
-
-	public void setIsSameBumpOnPremiumDays(int isSameBumpOnPremiumDays) {
-		this.isSameBumpOnPremiumDays = isSameBumpOnPremiumDays;
 	}
 
 	public Map<String, HtgOtRule> getOtRuleByCd() {
@@ -1060,6 +1045,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setOtRuleByCd(Map<String, HtgOtRule> otRuleByCd) {
 		this.otRuleByCd = otRuleByCd;
+	}
+
+	public List<HtgOtPremiumMultiplierDto> getOtPremiumMultiplierList() {
+		return otPremiumMultiplierList;
+	}
+
+	public void setOtPremiumMultiplierList(List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList) {
+		this.otPremiumMultiplierList = otPremiumMultiplierList;
 	}
 
 }

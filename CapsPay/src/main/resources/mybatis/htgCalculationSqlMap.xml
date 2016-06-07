@@ -1079,12 +1079,12 @@
 		    COALESCE(cbt.Budget_Type, '') AS budgetType,
 		    cl.Ignore_Premium_Ot AS payPremiumOtType,
 		    pb.Is_Ignore_Premium_Ot AS isIgnorePremiumOt
-		FROM CapsPay.Pa_Batch pb
-		INNER JOIN CapsPay.Cl_Project cp ON cp.Project_Id = pb.Project_Id
-		INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = cp.Client_Id 
-		LEFT JOIN CapsPay.Cl_Project_Special_Rule cpsr ON cpsr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id AND cpsr.Is_Deleted = 0
-		LEFT JOIN CapsPay.Cl_Project_Category cpc ON cpc.Project_Category_Id = cp.Project_Category_Id AND cpc.Is_Deleted = 0
-		LEFT JOIN CapsPay.Cl_Budget_Type cbt ON cbt.Budget_Type_Id = cp.Budget_Type_Id AND cbt.Is_Deleted = 0
+		FROM CapsPay.Pa_Batch pb WITH (NOLOCK) 
+		INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK)  ON cp.Project_Id = pb.Project_Id
+		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = cp.Client_Id 
+		LEFT JOIN CapsPay.Cl_Project_Special_Rule cpsr WITH (NOLOCK) ON cpsr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id AND cpsr.Is_Deleted = 0
+		LEFT JOIN CapsPay.Cl_Project_Category cpc WITH (NOLOCK) ON cpc.Project_Category_Id = cp.Project_Category_Id AND cpc.Is_Deleted = 0
+		LEFT JOIN CapsPay.Cl_Budget_Type cbt WITH (NOLOCK) ON cbt.Budget_Type_Id = cp.Budget_Type_Id AND cbt.Is_Deleted = 0
 		WHERE pb.Is_Deleted = 0 
 		AND cp.Is_Deleted = 0
 		AND cl.Is_Deleted = 0
@@ -1097,12 +1097,59 @@
 		    t1.G_Mult AS multiplier,
 		    t1.Ot_Prem_Mult AS otPremiumMultiplier,
 		    t1.Ot_Prem_Mult_Dec AS otPremiumMultiplierDec
-		FROM CapsPay.Cl_Client_Ot_Prem_Mult t1
+		FROM CapsPay.Cl_Client_Ot_Prem_Mult t1 WITH (NOLOCK) 
 		WHERE t1.Is_Deleted = 0
 		AND t1.Ot_Premium_Based_On = #{otPremiumBasedOn}
 		AND (t1.Client_Id = #{clientId} OR t1.Client_Id = 0)
 		ORDER BY t1.Client_Id DESC, t1.G_Mult;
 	</select>
 	
+
+	<select id="getLongDayRuleDetails" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgLongDayRule">
 	
+	 <![CDATA[
+		SELECT 
+			ld.Number_Of_Hours AS numHours,
+			ld.Is_Elapsed_Hours AS isElapsed,
+			ld.Penalty_Start_Hours AS penaltyHours,
+			ld.Is_Include_Travel AS isIncludeTravel,
+			ld.Is_Replace_Hours_After_Penalty AS isReplaceHoursAfterPenalty,
+			ldd.Intervals AS intervals,
+			ldd.Length_Mins AS minutesLength,
+			CASE 
+				WHEN '5' = #{dayOfWeek} THEN 
+			  		ldd.day_5_type 
+			  	WHEN '6' = #{dayOfWeek} THEN 
+			   		ldd.Day_6_Type 
+			  	WHEN '7' = #{dayOfWeek} THEN 
+			   		ldd.Day_7_Type
+			  	WHEN 'H' = #{dayOfWeek} THEN 
+			   		ldd.Hol_Type
+			END AS dayType,
+
+		 	CASE 
+		 		WHEN '5' = #{dayOfWeek} THEN 
+		  			ldd.day_5_penalty 
+		  		WHEN '6' = #{dayOfWeek} THEN 
+		   			ldd.Day_6_Penalty 
+		  		WHEN '7' = #{dayOfWeek} THEN 
+		   			ldd.Day_7_Penalty
+		  		WHEN 'H' = #{dayOfWeek} THEN 
+		   			ldd.Hol_Penalty
+		 	END AS penaltyType
+		FROM CapsPay.Hg_Rule_Long_Day ld WITH (NOLOCK) 
+		INNER JOIN CapsPay.Hg_Rule_Long_Day_Detail ldd WITH (NOLOCK)  ON ldd.Rule_Long_Day_Id = ld.Rule_Long_Day_Id
+		WHERE ld.Is_Deleted = 0
+			AND ldd.Is_Deleted = 0
+			AND ld.Rule_Long_Day_Id = #{longDayRuleId}
+			AND ldd.Intervals > 0
+		    AND ldd.effective_date = (SELECT MAX(ldd2.effective_date)
+	                                 FROM   Capspay.Hg_Rule_Long_Day_Detail ldd2 WITH (NOLOCK) 
+	                                 WHERE  ldd2.is_deleted = 0
+	                                        AND ldd2.rule_long_day_id = ld.rule_long_day_id
+	                                        AND ldd2.effective_date <= #{effectiveDate} )
+		                                  
+		ORDER BY ldd.Band_Num
+		]]>         
+	</select>	
 </mapper>
