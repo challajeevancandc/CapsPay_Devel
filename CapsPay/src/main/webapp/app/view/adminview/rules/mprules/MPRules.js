@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 			'CapsPay.view.adminview.rules.mprules.MPRulesController',
 			'CapsPay.view.adminview.rules.mprules.MPRulesModel',
 			'CapsPay.view.adminview.rules.mprules.MPRulesForm',
+			'CapsPay.store.MpRuleInterval',
 			'Ext.grid.Panel', 'Ext.grid.filters.Filters',
 			'CapsPay.view.common.CustomGrid' ],
 	controller : 'rules-mprules-viewctrl',

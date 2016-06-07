@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'updateCount'
 		},
 		{
-			xtype : 'textfield',
+			xtype : 'customtextfield',
 			fieldLabel : 'Mp Name',
 			maxWidth : 510,
 			width : '50%',
@@ -728,10 +728,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval1Code'
 		}, {
@@ -755,10 +754,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval2Code'
 		}, {
@@ -782,10 +780,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval3Code'
 		}, {
@@ -809,10 +806,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval4Code'
 		}, {
@@ -836,10 +832,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval5Code'
 		}, {
@@ -935,10 +930,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval1Code'
 		}, {
@@ -962,10 +956,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval2Code'
 		}, {
@@ -989,10 +982,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval3Code'
 		}, {
@@ -1016,10 +1008,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval4Code'
 		}, {
@@ -1043,10 +1034,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			valueField : 'code',
 			displayField : 'value',
 			queryMode : 'local',
-			forceSelection : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval5Code'
 		}, {
@@ -1142,9 +1132,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			displayField : 'value',
 			queryMode : 'local',
 			selectOnFocus : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval1Code'
 		}, {
@@ -1168,9 +1158,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			displayField : 'value',
 			queryMode : 'local',
 			selectOnFocus : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval2Code'
 		}, {
@@ -1194,9 +1184,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			displayField : 'value',
 			queryMode : 'local',
 			selectOnFocus : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval3Code'
 		}, {
@@ -1220,9 +1210,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			displayField : 'value',
 			queryMode : 'local',
 			selectOnFocus : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval4Code'
 		}, {
@@ -1246,9 +1236,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			displayField : 'value',
 			queryMode : 'local',
 			selectOnFocus : true,
-			bind : {
-				store : '{intervalsComboList}'
-			},
+			store: {
+		        type: 'mpRuleInterval'
+		    },
 			padding : '5 0 0 15',
 			name : 'mealInterval5Code'
 		}, {
