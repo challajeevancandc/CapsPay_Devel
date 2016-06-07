@@ -82,6 +82,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			'eorId' : eorCmb.getValue()
 		});
 		clientListStore.load();
+		me.resetFormFields(me.lookupReference('clientsForm')); 
 		/*me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));*/
 		me.loadDefaultClientParentList();
 	},
