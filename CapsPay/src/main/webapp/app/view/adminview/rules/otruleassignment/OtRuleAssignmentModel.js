@@ -1,7 +1,7 @@
 Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel',
 		{
 			extend : 'Ext.app.ViewModel',
-			requires : [ 'CapsPay.model.rules.OtRuleAssignment' ],
+			requires : [ 'CapsPay.model.rules.OtRuleAssignment', 'CapsPay.model.setup.Contracts'],
 			alias : 'viewmodel.rules-otruleassignment-viewmodel',
 			stores : {
 				/* OT Rule Assignment store declaration */
@@ -14,6 +14,24 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 						reader : {
 							type : 'json',
 							rootProperty : '' //'AssignedOTRules'
+						}
+					}
+				},
+				contractList : {
+					model : 'CapsPay.model.setup.Contracts',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'contractController/getContractComboList',
+						extraParams : {
+							filterByParam : 'deleted',
+							orderByParam1 : 'contractName',
+							orderByParam2 : 'contractType'
+
+						},
+						reader : {
+							type : 'json',
+							rootProperty : ''
 						}
 					}
 				},

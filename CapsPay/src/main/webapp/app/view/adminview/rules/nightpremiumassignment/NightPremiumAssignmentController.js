@@ -200,6 +200,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					// Refreshing the grid data
 					onRefreshBtnClick : function(btn) {
 						var me = this;
+						me.lookupReference('gridNightPremiumContractCmb').getStore().load();
 						me.loadNightPremiumList(true);
 						me.reloadGrid(me.lookupReference('nightPremiumAssignmentGrid'), me.lookupReference('nightPremiumAssignmentForm'));
 					},

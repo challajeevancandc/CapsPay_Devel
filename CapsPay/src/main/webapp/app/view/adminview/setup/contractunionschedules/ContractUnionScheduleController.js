@@ -36,6 +36,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		}
 	},
 	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('contractNameCombo').getStore().load();
+		me.reloadGrid(me.lookupReference('contractUnionScheduleGrid'), me.lookupReference('contractUnionScheduleForm'));
+	},
+	
 	isContractUnionScheduleValid : function(nfGuaranteeHrs, cbHideGuaranteeHrs, cbOnCallInd,
 			cbPaySameAsNonExempt, cbPayGoldOTOnly, cbPayMP, cbPayNP, cbPayRV, cbPayLD,
 			cbVenueMaintCostcodeTime, venueMaintCostcodeValue) {

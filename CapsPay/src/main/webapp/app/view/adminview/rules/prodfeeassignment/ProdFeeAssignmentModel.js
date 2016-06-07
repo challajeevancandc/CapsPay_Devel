@@ -23,6 +23,25 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentMode
 				}
 			}
 		},
+		
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,

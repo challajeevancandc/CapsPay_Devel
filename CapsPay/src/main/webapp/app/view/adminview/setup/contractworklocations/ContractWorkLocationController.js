@@ -15,7 +15,8 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
 	onWorkLocationNameSelect : function(cmb, record, eOpts) {
-		this.lookupReference('txtLocationCode').setValue(record.get('locationCode'));
+		var me = this;
+		me.lookupReference('txtLocationCode').setValue(record.get('locationCode'));
 	},
 	
 	onContractNameSelect : function(cmb, rec, eOpts){
@@ -31,23 +32,28 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}		
-		if (refreshBtn != undefined){
+		if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(false);
 		}
 	},
-	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('gridContractWorkLocationCmb').getStore().load();
+		me.reloadGrid(me.lookupReference('contractWorkLocationGrid'), me.lookupReference('contractWorkLocationForm'));
+	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('contractWorkLocationForm');
-		this.currentGrid = this.lookupReference('contractWorkLocationGrid');
-		var contractCmb = this.lookupReference('gridContractWorkLocationCmb');
-		var formFieldValues = this.currentForm.getValues();
+		var me = this;
+		me.currentForm = me.lookupReference('contractWorkLocationForm');
+		me.currentGrid = me.lookupReference('contractWorkLocationGrid');
+		var contractCmb = me.lookupReference('gridContractWorkLocationCmb');
+		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractCmb.getValue();
-		if(this.currentForm.isValid()){
+		if(me.currentForm.isValid()){
 			if (formFieldValues.contractWorkLocationId != null && formFieldValues.contractWorkLocationId != '') { // update the record
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolationRuleAssignmentModel',
 {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.RestViolationRuleAssignment' ],
+	requires : [ 'CapsPay.model.rules.RestViolationRuleAssignment', 'CapsPay.model.setup.Contracts' ],
 	alias : 'viewmodel.rules-restviolationruleassignment-viewmodel',
 	stores : {
 		/* RestViolationRuleAssignment store declaration */
@@ -24,6 +24,26 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 				}
 			}
 		},
+		
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		//  union Local Combo 
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',

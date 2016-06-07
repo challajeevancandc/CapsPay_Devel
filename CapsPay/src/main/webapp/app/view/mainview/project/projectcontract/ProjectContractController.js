@@ -97,6 +97,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
 			},
 			onRefreshBtnClick : function(btn) {
 				var me = this;
+				me.lookupReference('contractCmb').getStore().load();
 				me.lookupReference('contractCmb').show();
 				me.lookupReference('copyContractsFieldContainer').hide();
 				me.reloadGrid(this.lookupReference('projectContractGrid'), this.lookupReference('projectContractForm'));

@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssignmentModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.ChangeOfDayAssignment' ],
+	requires : [ 'CapsPay.model.rules.ChangeOfDayAssignment', 'CapsPay.model.setup.Contracts' ],
 	alias : 'viewmodel.rules-changeofdayassignment-viewmodel',
 	stores : {
 		/* ChangeOfDayAssignment store declaration */
@@ -23,6 +23,25 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				}
 			}
 		},
+		
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,

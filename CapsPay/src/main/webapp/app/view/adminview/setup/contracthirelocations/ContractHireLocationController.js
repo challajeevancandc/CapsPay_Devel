@@ -36,6 +36,12 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 		}
 	},
 	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('contractNameCombo').getStore().load();
+		me.reloadGrid(me.lookupReference('contractHireLocationGrid'), me.lookupReference('contractHireLocationForm'));
+	},
+	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('contractHireLocationForm');
