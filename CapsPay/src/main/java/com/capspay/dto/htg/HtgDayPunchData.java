@@ -43,6 +43,8 @@ public class HtgDayPunchData implements Serializable {
 	
 	private int isWeeklyOt = 0;
 	
+	private int isSecondMeal = 0;
+	
 	public BigDecimal getPunchTime() {
 		return punchTime;
 	}
@@ -185,5 +187,13 @@ public class HtgDayPunchData implements Serializable {
 
 	public void setIsWeeklyOt(int isWeeklyOt) {
 		this.isWeeklyOt = isWeeklyOt;
+	}
+
+	public int getIsSecondMeal() {
+		return isSecondMeal;
+	}
+
+	public void setIsSecondMeal(int isSecondMeal) {
+		this.isSecondMeal = isSecondMeal;
 	}
 }
