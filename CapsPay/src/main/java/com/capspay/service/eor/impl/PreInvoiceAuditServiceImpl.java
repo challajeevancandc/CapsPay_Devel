@@ -244,31 +244,44 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			Map<Integer, List<GtnDeductionDto>> deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  // returns Map<Integer, List<GtnDeductionDto>>
 			
 			// Calculate EOR Taxes
-			boolean isSuccess = true;
-			isSuccess = gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser);
-			
-			if (!isSuccess) {
+			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser)) {
 				return "Errored";
 			}
 			
 			// Calculate Billing Taxes
-			isSuccess = gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser);
-			
-			if (!isSuccess) {
+			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser)) {
 				return "Errored";
 			}
 			
 			// Calculate Workers comp
-			gtnService.calculatedWorkersComp(eorId, invoiceGroupId, payDate, updateUser); 
+			if (!gtnService.calculatedWorkersComp(eorId, invoiceGroupId, payDate, updateUser)) {
+				return "Errored";
+			}
 			
 			// Calculate Fees // Add Conditions - isRecalcBilling/billingOK/
+			if (!gtnService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
+				return "Errored";	
+			}
+
+			// Calculate workers comp
+			if (!gtnService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
+				return "Errored";	
+			}
+
+			// Calculate fees on gross amount
+			if (!gtnService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
+				return "Errored";	
+			}
+
+			// Calculate fees on fringe amount
+			if (!gtnService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
+				return "Errored";
+			}
 			
-			
-			gtnService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
-			gtnService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
-			gtnService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
-			gtnService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
-			gtnService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser);
+			// Calculate batch level fees
+			if (!gtnService.processBatchLevelFee(invoiceGroupId, clientId, eorId, payDate, updateUser)) {
+				return "Errored";
+			}
 			
 			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX

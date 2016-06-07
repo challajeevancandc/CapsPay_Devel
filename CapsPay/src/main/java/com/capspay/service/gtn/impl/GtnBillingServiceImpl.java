@@ -69,7 +69,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	InvoiceMessage invoiceMessage = new InvoiceMessage();
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
+	public boolean processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("processFeeOnGross - Started");
 		try {
 			
@@ -201,6 +201,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								invoiceMessage.setCreatedUser(updateUser);
 								invoiceMessage.setCreatedDatetime(new Date());
 								this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+								return false;
 							}
 						}
 						
@@ -428,8 +429,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			}
 		} catch (BeansException e) {
 			e.printStackTrace();
+			return false;
 		}
 		logger.info("processFeeOnGross - Completed");
+		return true;
 	}
 	
 	private void adjustInvoiceTotalsWhenNecessary(GtnTimecardBillingDto gtnTimecardBillingDto) {
@@ -562,7 +565,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
+	public boolean processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("GtnBillingServiceImpl -> processFeeOnFringes");
 		logger.info("======================================================");
 		logger.info("GTN Fringes Billing Fees Started ");
@@ -650,6 +653,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							invoiceMessage.setInvoiceGroupId(invoiceGroupId);
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 							logger.info(invoiceMessage.getMessage());
+							return false;
 						}
 						
 						if (clientTotalGross.compareTo(gtnBillingFringeListDto.getNotBeforeClientTotalGross()) < 0) {
@@ -857,11 +861,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		logger.info("======================================================");
 		logger.info("GTN Fringes Billing Fees End ");
 		logger.info("======================================================");
+		return true;
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
+	public boolean processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("processFeeOnTaxes - Started");
 		int clientPayrollWeeks = 0;
 		Integer previousFeeTypeId = -1;
@@ -955,6 +960,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							invoiceMessage.setInvoiceGroupId(invoiceGroupId);
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 							logger.info(invoiceMessage.getMessage());
+							return false;
 						}
 						
 						if (clientTotalGross.compareTo(taxBillingListDto.getNotBeforeClientTotalGross()) < 0) {
@@ -1153,11 +1159,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			}
 		}
 		logger.info("processFeeOnTaxes Completed"); 
+		
+		return true;
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
+	public boolean processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("processBatchLevelFee started"); 
 		
 		Integer clientPayrollWeeks = 0;
@@ -1207,6 +1215,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							invoiceMessage.setInvoiceGroupId(invoiceGroupId);
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 							logger.info(invoiceMessage.getMessage());
+							return false;
 						}
 					}
 					previousFeeTypeId = batchLevelFeeListDto.getFeeTypeId();
@@ -1298,11 +1307,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			}
 		}
 		logger.info("processBatchLevelFee Completed"); 
+		return true;
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
+	public boolean processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("processFeesOnWComp Started"); 
 		
 		Integer clientPayrollWeeks = 0;
@@ -1388,6 +1398,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								invoiceMessage.setInvoiceGroupId(invoiceGroupId);
 								this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 								logger.info(invoiceMessage.getMessage());
+								return false;
 							}
 							
 							if (clientTotalGross.compareTo(wCompListDto.getNotBeforeClientTotalGross()) < 0) {
@@ -1588,6 +1599,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			}
 		}
 		logger.info("processFeesOnWComp Completed");
+		return true;
 	}
 
 	private void updateYTDFees(List<GtnBillingFeeDto> billingFeesYTDList, String country, String state, Integer feeTypeId, BigDecimal fee, BigDecimal calculatedOn) { 
