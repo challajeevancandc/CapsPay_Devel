@@ -205,7 +205,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	//Mailing Address fields
 	{
 		name : 'mailingEorEmployeeAddressId',
-		type : 'string'
+		type : 'int'
 	}, {
 		name : 'mailingAddressType',
 		type : 'string'

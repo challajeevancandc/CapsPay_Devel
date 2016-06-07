@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				layout : 'column',
 				items : [ {
 					columnWidth : 1.0,
-					maxWidth : 300,
+					maxWidth : 400,
 					xtype : 'fieldcontainer',
 					layout : 'vbox',
 					
@@ -202,6 +202,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				text : 'Delete',
 				handler : 'onEorEmployeeDeleteBtnClick',
 				iconCls : 'delete-icon',
+				disabled : true,
 				reference : 'tbDeleteBtn'
 			} ]
 		} ],
