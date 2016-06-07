@@ -17,16 +17,7 @@ Ext.define('CapsPay.model.rules.OtRuleDetail', {
 			name : 'isGoldTimeRound1stHour',
 			type : 'int'
 		}, {
-			name : 'goldTimeMealDeductionIndicator',
-			type : 'int'
-		}, {
 			name : 'isApplyOtCeiling',
-			type : 'int'
-		}, {
-			name : 'isMidNightChangeIn',
-			type : 'int'
-		}, {
-			name : 'isMidNightChangeOut',
 			type : 'int'
 		}, {
 			name : 'pastMidNightPercent',
@@ -44,7 +35,7 @@ Ext.define('CapsPay.model.rules.OtRuleDetail', {
 			name : 'otPremium',
 			type : 'float'
 		}, {
-			name : 'travelOutsideMcCountsToGold',
+			name : 'isTravelOutsideMcCountsToGold',
 			type : 'int'
 		}, {
 			name : 'shortWorkProrationPercent',
@@ -53,7 +44,7 @@ Ext.define('CapsPay.model.rules.OtRuleDetail', {
 			name : 'deleted',
 			type : 'int'
 		}, {
-			name : 'hasMultiGoldTimeRule',
+			name : 'isMultiGoldTimeRule',
 			type : 'int'
 		}, {
 			name: 'otRuleMultiplierDetailList'

@@ -16,11 +16,7 @@ Ext.define('CapsPay.model.rules.OtRuleDetailMultiplier', {
 			type: 'float'
 		}, {
 			name: 'ruleSortIndex',
-			type: 'int'
-		}, {
-			name: 'editable',
-			type: 'boolean',
-			defaultValue: false
+			type: 'int'		
 		}
     ]
 });
