@@ -118,7 +118,7 @@
 		                                            AND s.is_deleted = 0
 		WHERE   t1.schedule_id = #{contractUnionScheduleId}
 		        AND t1.Is_Deleted = 0
-		        AND t1.Is_Active = 1
+		        AND t1.Is_Active = #{isActive}
 		ORDER BY t1.occ_code;
      </select>
      

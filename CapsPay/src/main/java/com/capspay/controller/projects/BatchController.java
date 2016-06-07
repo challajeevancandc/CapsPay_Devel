@@ -81,7 +81,7 @@ public class BatchController {
 	@RequestMapping(value = "/batchController/saveOrUpdateBatch", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	BatchDto saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
-		logger.info("BatchFeeController -> saveOrUpdateBatch");
+		logger.info("BatchController -> saveOrUpdateBatch");
 		return batchService.saveOrUpdateBatch(batchDto);
 	}
 	

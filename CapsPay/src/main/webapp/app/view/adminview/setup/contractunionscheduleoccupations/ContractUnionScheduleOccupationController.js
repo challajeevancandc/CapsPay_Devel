@@ -100,10 +100,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		me.lookupReference('calcProdFeeField').setValue(me.defaultScheduleValues.isCalcProdFee);
 	},
 	
-	onRefreshrBtnClick : function(btn){
+	onRefreshBtnClick : function(btn){
 		var me = this ;
 		me.lookupReference('contractUnionScheduleOccupationForm').reset();
-		me.lookupReference('contractUnionScheduleOccupationGrid').getStore().reload();
+		var contractUnionScheduleId = me.lookupReference('contractUnionScheduleCombo').getValue();
+		if (contractUnionScheduleId) {
+			me.lookupReference('contractUnionScheduleOccupationGrid').getStore().reload();
+		}
 		// load default schedule values
 		me.lookupReference('guaranteeDaysField').setValue(me.defaultScheduleValues.guaranteeDays);
 		me.lookupReference('distantGuaranteeDaysField').setValue(me.defaultScheduleValues.distantGuaranteeDays);

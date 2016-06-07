@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.setup-contractunionscheduleoccupation-viewmodel',
-	requires : [ 'CapsPay.model.setup.ContractUnionScheduleOccupation' ],
+	requires : [ 'CapsPay.model.setup.ContractUnionScheduleOccupation', 'CapsPay.model.setup.Contracts'],
 	stores : {
 		setupContractUnionScheduleOccupationList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
@@ -16,6 +16,24 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+
+				},
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -35,6 +53,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				}
 			}
 		},
+		
 		contractUnionScheduleComboListByUnionId : {
 			model : 'CapsPay.model.setup.ContractUnionSchedule',
 			autoLoad : false,

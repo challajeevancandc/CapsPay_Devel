@@ -60,6 +60,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			});
 		}
 	},
+	
 	onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
 		var me = this;
 		me.clearComboStore(false, false, true, true);
@@ -76,7 +77,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				if(success){
 					if(contractUnionScheduleOccStore.getCount() == 1){
 						var selectedRecord = contractUnionScheduleOccStore.getAt(0);
-						var occupationCombo = me.lookupReference('scheduleOccupationCmb');
+						var occupationCombo = me.lookupReference('gridContractUnoinScheduleOccCmb');
 						occupationCombo.select(selectedRecord);
 						occupationCombo.fireEvent('select',occupationCombo,selectedRecord);
 					}
@@ -104,7 +105,15 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	onContractUnionLocalScheduleOccCodeSelect : function(cmb, rec,eOpts) {
 		var me = this;
 		me.clearComboStore(false, false, false, true);
-		var contractUnionScheduleOccCmb = me.lookupReference('gridContractUnoinScheduleOccCmb');
+		me.getOccupationScaleList();
+		
+		// Searching the save button
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+		if (saveBtn) {
+			// enabling save button
+			saveBtn.setDisabled(false);
+		}
+		/*var contractUnionScheduleOccCmb = me.lookupReference('gridContractUnoinScheduleOccCmb');
 		var store = me.getStore('setupContractUnionScheduleOccupationScaleList');
 		// populate Contract Union Schedule Occupation Scale list based upon Occ Code
 		if (contractUnionScheduleOccCmb.getValue()) {
@@ -120,6 +129,25 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				// enabling save button
 				saveBtn.setDisabled(false);
 			}
+		}*/
+	},
+	
+	onRefreshBtnClick : function(btn){
+		var me = this ;
+		me.getOccupationScaleList();
+	},
+	
+	getOccupationScaleList : function() {
+		var me = this ;
+		var contractUnionScheduleOccCmb = me.lookupReference('gridContractUnoinScheduleOccCmb');
+		var store = me.getStore('setupContractUnionScheduleOccupationScaleList');
+		// populate Contract Union Schedule Occupation Scale list based upon Occ Code
+		if (contractUnionScheduleOccCmb.getValue()) {
+			// To populate Contract Union Schedule Occupation List based on scheduleId
+			store.getProxy().setExtraParams({
+				'contractUnionScheduleOccupationId' : contractUnionScheduleOccCmb.getValue()
+			});
+			store.load();
 		}
 	},
 	
