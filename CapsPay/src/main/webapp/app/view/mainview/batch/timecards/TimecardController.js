@@ -753,7 +753,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
 					} else {
 						me.enableOrDisableAllButtons(true);
-						me.batchStatusUpdate(process);
+						me.batchStatusUpdateFeeOnly(process);
 					}
 				} else {
 					if(timecardscount == 0) {
@@ -877,6 +877,50 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				isZeroGross :  me.lookupReference('dspTotalGross').getValue()  <= 0 ? 1 : 0,
 				action : process
 		};
+		// Helper.sendAjaxRequest(me, 'timecardController/updateBatch', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : 'timecardController/updateBatch',
+			timeout: 360000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					//var result = Ext.decode(response.responseText);
+					me.enableOrDisableAllButtons(false);
+					me.updateBatchHeader();
+					me.getTimecardList();
+					me.setButtonsDisabled();
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
+	batchStatusUpdateFeeOnly : function(process) {
+		var me = this;
+		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		var paramsObject = {
+				batchId : batchId,
+				updateUser : Helper.getLoginUserId(),
+				batchStatus : me.lookupReference('hiddenBatchStatus').getValue(),
+				isFlagged : me.lookupReference('dspFlagged').getValue() <= 0 ? 0 : 1,
+				isErrored : me.lookupReference('dspErrors').getValue() <= 0 ? 0 : 1,
+				isContainTimecards : me.lookupReference('dspTimecards').getValue()  <= 0 ? 0 : 1,
+				isZeroGross :  0,
+				action : process
+		};
+		
 		// Helper.sendAjaxRequest(me, 'timecardController/updateBatch', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
