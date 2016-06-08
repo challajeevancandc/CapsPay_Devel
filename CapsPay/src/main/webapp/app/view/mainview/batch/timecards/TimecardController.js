@@ -2264,7 +2264,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		Helper.setComputeFlag(false);
 		var me = this;
 		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
-		if(batchInformation == null) {
+		if(batchInformation != null) {
 			me.batchStatus = batchInformation.get('batchStatus');
 		}
 		
