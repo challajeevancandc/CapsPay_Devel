@@ -91,7 +91,8 @@ CREATE TABLE Dbo.[Tc_Timecard_Gross]
 	Union_Id					  VARCHAR(20),
 	Project_Location_Id			  INT,
 	Expense_Location			  VARCHAR(50),
-     Occupation_Id				  INT
+     Occupation_Id				  INT,
+	Location_Id			       SMALLINT,
 	CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY CLUSTERED ( [timecard_gross_id] ASC )WITH (Pad_index = OFF, Statistics_norecompute = OFF, Ignore_dup_key = OFF, Allow_row_locks = On,
      Allow_page_locks = On) ON [PRIMARY]
   )
@@ -189,6 +190,7 @@ SELECT --DISTINCT
 	  pcg.idproject_location,
 	  pcg.expense_location,
 	  pcg.idOccupation,
+	  pcg.idLocation,
 	ROW_NUMBER()OVER(PARTITION BY pcg.idtimecard_gross ORDER BY pcg.idtimecard_gross) AS rownum,
        0 is_duplicate_tcg_id
 INTO   #tmp
@@ -335,7 +337,8 @@ INSERT INTO Dbo.Tc_Timecard_Gross
 		   union_id,
 Project_Location_Id,
 Expense_Location,
-Occupation_Id)
+Occupation_Id,
+Location_Id)
 SELECT idtimecard_gross,
        idtimecard_header,
        idtimecard_day,
@@ -422,7 +425,8 @@ SELECT idtimecard_gross,
 	  union_id,
 	idproject_location,
 	Expense_Location,
-	idOccupation
+	idOccupation,
+	idLocation
 FROM   #tmp
 WHERE  (rownum=1 OR is_duplicate_tcg_id = 0)
        AND idtimecard_gross IS NOT NULL
@@ -548,7 +552,8 @@ INSERT INTO Dbo.Tc_Timecard_Gross
 		   union_id,
 Project_Location_Id,
 Expense_Location,
-Occupation_Id)
+Occupation_Id,
+Location_Id)
 SELECT tcg.idtimecard_gross,
        tcg.idtimecard_header,
        tcg.idtimecard_day,
@@ -635,7 +640,8 @@ SELECT tcg.idtimecard_gross,
 	  NULL AS union_id,
 	  NULL AS idproject_location,
 	  NULL AS Expense_Location,
-	  NULL AS idOccupation
+	  NULL AS idOccupation,
+	  NULL AS idlocation
 FROM   dbo.Tc_Timecard_Gross_Old tcg
 JOIN   #remaining_tcg_ids r ON r.idtimecard_gross = tcg.idtimecard_gross
 LEFT OUTER JOIN dbo.Tc_Timecard_Header tch ON tch.idTimecard_header=tcg.idTimecard_header AND tch.Deleted=0 AND tch.timecard_type='HRC'
@@ -730,7 +736,8 @@ INSERT INTO Dbo.Tc_Timecard_Gross
 		   union_id,
 Project_Location_Id,
 Expense_Location,
-Occupation_Id)
+Occupation_Id,
+Location_Id)
 SELECT idtimecard_header,
        idtimecard_day,
        oldtracking_key,
@@ -816,7 +823,8 @@ SELECT idtimecard_header,
 	  union_id,
 	  idproject_location,
 	  Expense_Location,
-	  idOccupation
+	  idOccupation,
+	  idLocation
 FROM   #tmp
 WHERE  (is_duplicate_tcg_id = 0 OR rownum>1)
        AND idtimecard_gross IS NULL
@@ -910,7 +918,8 @@ SELECT --DISTINCT
 	  pcg.union_id,
 	  pcg.idproject_location,
 	  pcg.Expense_Location,
-	  pcg.idOccupation
+	  pcg.idOccupation,
+	  pcg.idLocation
      --  0 is_duplicate_tcg_id
 INTO #tmp_expense
 FROM   dbo.Pc_Pay_Card_Gross pcg
@@ -1009,5 +1018,6 @@ idUnionLocal,
 union_id,
 idproject_location,
 Expense_Location,
-idOccupation
+idOccupation,
+idLocation
 FROM #tmp_expense
