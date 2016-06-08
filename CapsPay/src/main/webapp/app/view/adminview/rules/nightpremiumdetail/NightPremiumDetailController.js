@@ -57,6 +57,13 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailCo
 				this.lookupReference('nightPremiumDetailGrid'),contractForm, formValues);
 	},
 	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('cmbNightPremiumGrid').getStore().load();
+		me.reloadGrid(me.lookupReference('nightPremiumDetailGrid'), me.lookupReference('nightPremiumDetailForm'));
+	},
+	
 	isValidContent : function() {
 		var premiumPercentageField = this.lookupReference('premiumPercentageField');
 		var workDayStartBeginField = this.lookupReference('workDayStartBeginField');

@@ -182,6 +182,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('contractComboForRVRuleAssignment').getStore().load();
+		me.lookupReference('restViolationRulecmb').getStore().load();
 		me.loadRestViolationRuleList(true);
 		me.reloadGrid(me.lookupReference('restViolationRuleAssignmentGrid'), me.lookupReference('restViolationRuleAssignmentForm'));
 	},

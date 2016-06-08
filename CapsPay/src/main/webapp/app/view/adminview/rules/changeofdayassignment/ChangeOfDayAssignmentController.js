@@ -183,6 +183,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('contractComboForChangeOfDayRuleAssignment').getStore().load();
+		me.lookupReference('ChangeOfDayRuleCmb').getStore().load();
 		me.loadChangeOfDayAssignmentRuleList(true);
 		me.reloadGrid(me.lookupReference('changeOfDayAssignmentGrid'), me.lookupReference('changeOfDayAssignmentForm'));
 	},
