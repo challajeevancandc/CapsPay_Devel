@@ -64,6 +64,7 @@ AS
                      AND (@P_Quarter = 5
                            OR ps.pay_period_q = @V_Pay_Period_Q)
                      AND (@P_Check_Status = 'A'
+				 OR(@P_Check_Status='C' AND @P_Check_Status = pp.payment_status AND pp.Cleared_Datetime IS NULL)
                            OR (@P_Check_Status = pp.payment_status))
 
           CREATE INDEX Ix_#tmp_pay_sheets_pay_sheet_id
