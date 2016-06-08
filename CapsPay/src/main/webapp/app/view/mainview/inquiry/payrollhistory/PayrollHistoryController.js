@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 			me.lookupReference('txtEmployee1').show();
 			me.lookupReference('txtEmployee').reset();
 			me.lookupReference('txtEmployee1').reset();
-		} else if (empSerch == 'EmployeeId' || empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
+		} else if (empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
 			me.lookupReference('txtSSN').hide();
 			me.lookupReference('txtEmployee').show();
 			me.lookupReference('txtEmployee1').hide();
@@ -267,10 +267,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 			}
 			params.searchBy = ssn +''+ lastName;
 			me.getEorEmployeeList(params);//ssn n lastname
-		} else if(searchType == "EmployeeId") {
-			var employeeId = me.lookupReference('txtEmployee').getValue();
-			params.searchBy = employeeId;
-			me.getEorEmployeeList(params);//emp id
 		} else if(searchType == "Phone") {
 			var phone = me.lookupReference('txtEmployee').getValue();
 			params.searchBy = phone;
@@ -306,12 +302,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		eorEmployeeSearchStore.getProxy().setExtraParams(params);
 		eorEmployeeSearchStore.load(function(records,operation,success) {
 			if (success) {
+				Ext.MessageBox.hide();
 				var selectedRecord = eorEmployeeSearchStore.getAt(0);
 				if (eorEmployeeSearchStore.getCount() == 0) {
 					payrollEmployeeSearchWindow.destroy();
 //									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
-					if (searchType == "EmployeeId") {
-						Helper.showMessage('No Employee','No Employee with EmployeeId like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
+					if (searchType == "SSN") {
+						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee','No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.',null,Ext.MessageBox.ERROR);
 					} else if (searchType == "Names") {
@@ -349,7 +346,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						if(params.searchType == "SSN4LastName") {
 							payrollEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
 							payrollEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-						} else if(params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
+						} else if(params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
 							payrollEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
 						} else {
 							payrollEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
