@@ -33,7 +33,7 @@ public class EmployeeInquiryDto implements Serializable {
 	private String voucherNumber;
 	private BigDecimal pensionHours;
 	private String paymentStatus;
-	private Integer totalCount;
+	private Integer offsetRecordsCount;
 	private Integer eorEmployeeId;
 	private String employeeName;
 	private Integer IsCheckNumbersAssigned;
@@ -239,12 +239,12 @@ public class EmployeeInquiryDto implements Serializable {
 		this.paymentStatus = paymentStatus;
 	}
 
-	public Integer getTotalCount() {
-		return totalCount;
+	public Integer getOffsetRecordsCount() {
+		return offsetRecordsCount;
 	}
 
-	public void setTotalCount(Integer totalCount) {
-		this.totalCount = totalCount;
+	public void setOffsetRecordsCount(Integer offsetRecordsCount) {
+		this.offsetRecordsCount = offsetRecordsCount;
 	}
 
 	public Integer getEorEmployeeId() {

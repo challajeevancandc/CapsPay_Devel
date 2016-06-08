@@ -297,15 +297,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					select : 'onBatchSelect'
 				}
 			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'Voucher #',
-				maxWidth : 250,
-				labelWidth : 120,
-				name : 'voucherNumber',
-				listeners : {
-					specialkey : 'onEnterKeyPressedVoucher'
-				}
-			}, {
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
 				items : [ {
@@ -433,7 +424,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		} ]
 	}, 
 	{
-		xtype : 'grid',
+		xtype : 'customgrid',
 		region : 'center',
 		viewConfig : {
 		
@@ -455,6 +446,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				}
 		}
 		},
+		enablePaging:{storeName : '{employeeList}'},
+		modelName : 'CapsPay.model.inquiry.Employee',
 		reference : 'employeeGrid',
 		/*enablePaging : {
 			storeName : '{employeeList}'
@@ -586,15 +579,33 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 		}, {
 			text : 'Invoice Number',
 			dataIndex : 'invoiceNumber',
-			minWidth : 80
+			minWidth : 80,
+			renderer : function(value) {
+				if(value == 0) {
+					value = ''; 
+				}
+				return value;
+			}
 		}, {
 			text : 'Check Number',
 			dataIndex : 'checkNumber',
-			minWidth : 80
+			minWidth : 80,
+			renderer : function(value) {
+				if(value == 0) {
+					value = ''; 
+				}
+				return value;
+			}
 		}, {
 			text : 'Check Date',
 			dataIndex : 'checkDate',
-			minWidth : 80
+			minWidth : 80,
+			renderer : function(value) {
+				if(value == '1970-01-01') {
+					value = ''; 
+				}
+				return value;
+			}
 		}, {
 			text : 'Rev Mask',
 			dataIndex : 'revMaskCorp',
