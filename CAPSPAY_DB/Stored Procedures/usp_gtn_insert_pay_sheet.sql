@@ -20,7 +20,9 @@ AS
       INSERT INTO Capspay.Ps_Pay_Sheet
                   (invoice_group_id,
                    eor_employee_id,
+			    Employee_Type_Id,
                    pay_date,
+			    State_W4_Effective_Date,
                    pay_year,
                    pay_year_month,
                    pay_period_d,
@@ -31,14 +33,28 @@ AS
                    pay_period_q,
                    pay_period_sa,
                    project_employee_id,
+			    Ssn,
+			    Eor_Loan_Out_Corp_Id,
+			    Is_Pay_To_Agent,
+			    Agent_Id,
+			    Pay_Frequency,
+			    Last_Name,
+			    First_Name,
+			    Middle_Initial,
+			    Payee,
+			    Eor_Employee_Address_Res_Id,
+			    Eor_Employee_Address_Mail_Id,
+			    Eor_Employee_W4_Fed_Id,
                    is_deleted,
                    update_count,
                    created_on,
                    updated_on,
                    updated_by)
-      SELECT     ig.invoice_group_id AS invoiceGroupId,
+      SELECT    DISTINCT ig.invoice_group_id AS invoiceGroupId,
                  COALESCE(tch.eor_employee_id, em.eor_employee_id) AS eorEmployeeId,
+			  emp.Employee_Type_Id,
                  @P_Pay_Date,
+			  emp_w4_fed.effective_date,
                  DATEPART(Yyyy, @P_Pay_Date) AS pay_year,
                  concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(Month, @P_Pay_Date), '00')) AS payYearMonth,
                  DATEPART(Yyyy, @P_Pay_Date) * 1000 + DATEPART(Dd, @P_Pay_Date) AS payPeriodDay,
@@ -58,7 +74,19 @@ AS
                                                        ELSE
                                                          2
                                                      END AS payPeriodSa,
-                 MIN(tch.project_employee_id) AS projectEmployeeId,
+                 tch.project_employee_id AS projectEmployeeId,
+			  emp_m.ssn,
+			  emp.Eor_Loan_Out_Corp_Id,
+			  emp.Is_Pay_To_Agent,
+			  emp.Agent_Id,
+			  emp.Pay_Frequency,
+			  emp_m.Last_Name,
+			  emp_m.First_Name,
+			  emp_m.Middle_Initial,
+			  CONCAT(emp_m.First_Name,' ',emp_m.Middle_Initial,' ',emp_m.Last_Name) AS payee,
+			  emp_addr_res.Eor_Employee_Address_Id,
+			  emp_addr_mail.Eor_Employee_Address_Id,
+			  emp_w4_fed.Eor_Employee_W4_Fed_Id,
                  0,
                  0,
                  GETDATE(),
@@ -75,11 +103,13 @@ AS
                                                     AND epe.is_deleted = 0
       INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
                                            AND em.is_deleted = 0
+      INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = em.Eor_Employee_Id AND emp.Is_Deleted=0
+	 INNER JOIN CapsPay.Eo_Eor_Employee_Address emp_addr_res ON emp_addr_res.Eor_Employee_Id = emp.Eor_Employee_Id AND emp_addr_res.Addr_Type='P' AND emp_addr_res.Is_Latest=1
+	 INNER JOIN CapsPay.Eo_Eor_Employee_Address emp_addr_mail ON emp_addr_mail.Eor_Employee_Id = emp.Eor_Employee_Id AND emp_addr_mail.Addr_Type='M' AND emp_addr_res.Is_Latest=1 AND emp_addr_mail.Is_Mailing_Active=1
+	 INNER JOIN CapsPay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON emp_w4_fed.Eor_Employee_Id = emp.Eor_Employee_Id AND emp_w4_fed.Is_Latest=1
+	 INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
       WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
                  AND COALESCE(tch.eor_employee_id, em.eor_employee_id) IS NOT NULL
-      GROUP      BY
-        ig.invoice_group_id,
-        COALESCE(tch.eor_employee_id, em.eor_employee_id)
 
       -- Insert PR_INVOICE_SHEET
       INSERT INTO Capspay.Pr_Invoice_Sheet
