@@ -208,9 +208,14 @@ public class HtgServiceImpl implements HtgService
 			// Check for meal length. Drop extra meals if possible.
 			
 			if (!"None".equals(mpRule.getRuleName())) {
+				int numMeals = 0;
+				BigDecimal runningTime = ZERO;
 				for (int i = 0; i < actualPunchList.size(); i++) {
 					HtgDayPunchData htgDayPunchData = actualPunchList.get(i);
+					
 					if (PUNCH_TYPE_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType())) {
+						boolean mealCancelled = false;
+						numMeals++;
 						if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMinimum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) < 0) {
 							// If meal taken is less than allowed minimum length of meal. then ignore this meal
 							htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
@@ -222,6 +227,8 @@ public class HtgServiceImpl implements HtgService
 							} else {
 								tch.getMessageList().add( new MessageDto(1, "Meal 1 is less than the Minimum Allowed and has been ignored on " + timecardDay.getGridDate()));
 							}
+							mealCancelled = true;
+							runningTime = runningTime.add(htgDayPunchData.getPunchTime());
 							
 						} else if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) > 0) {
 							// If meal taken is greater than allowed minimum length of meal. then correct the meal hours, rest will become the work hours
@@ -247,10 +254,33 @@ public class HtgServiceImpl implements HtgService
 								tch.getMessageList().add( new MessageDto(1, "Meal 1 is more than the Maximum allowed and has been reduced on " + timecardDay.getGridDate()));
 							}
 							
+							mealCancelled = true;
+							
 							htgDetails.setWorkedHours(htgDetails.getWorkedHours().add(extraMealHours));
 							htgDetails.setTotalHours(htgDetails.getTotalHours().add(extraMealHours));
 							htgDetails.setTotalMealHours(htgDetails.getTotalMealHours().subtract(extraMealHours));
+							
+							runningTime = runningTime.add(longMeal.getPunchTime());
+						} else if (!mealCancelled && numMeals > 1 && mpRule.getLastMealTotalWorkMinimum().compareTo(ZERO) > 0 && runningTime.compareTo(mpRule.getLastMealTotalWorkMinimum()) < 0) {
+							htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
+							htgDayPunchData.setIsActualWork(1);
+							runningTime = runningTime.add(htgDayPunchData.getPunchTime());
+							mealCancelled = true;
+							tch.getMessageList().add( new MessageDto(1, "Working Hours not sufficient for more than 1 Meal on " + timecardDay.getGridDate()));
+						} else if (!mealCancelled && numMeals > 1 && StringUtils.isNotBlank(mpRule.getOnly1MealWithinCode()) && mpRule.getOnly1MealWithinCode().equalsIgnoreCase("MC")) {
+							System.out.println(runningTime);
+							
+							if (runningTime.compareTo(timecardDay.getMinimumCallHours().add(mpRule.getOnly1MealWithinAmount())) < 0) {
+								tch.getMessageList().add( new MessageDto(1, "Only one Meal allowed within Minimum Call  plus " + mpRule.getOnly1MealWithinAmount() + " hours and has been ignored on " + timecardDay.getGridDate()));
+								htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
+								htgDayPunchData.setIsActualWork(1);
+								mealCancelled = true;
+							}
 						}
+						// More than 1 Meal restrictions
+						
+					} else {
+						runningTime = runningTime.add(htgDayPunchData.getPunchTime());
 					}
 				}
 			}
