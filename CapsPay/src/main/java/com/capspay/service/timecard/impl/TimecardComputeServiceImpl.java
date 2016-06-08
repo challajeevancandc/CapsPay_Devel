@@ -655,7 +655,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				String gridDate = tcd.getGridDate();
 				HtgCdRule cdRule = htgDetails.getCdRules().get(gridDate);
 
-				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0 || tcd.getIsHoliday() == 0) && cdRule != null
+				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0 || tcd.getIsHoliday() == 1) && cdRule != null
 						&& StringUtils.isNotBlank(cdRule.getPayCode())
 						&& !"NONE".equalsIgnoreCase(cdRule.getPayCode())) {
 					HtgOtRule otRule = htgDetails.getOtRules().get(gridDate);
