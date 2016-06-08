@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 				reader : {
 					type : 'json',
 					rootProperty : 'dataList',
-					totalProperty : 'dataTotals'
+					totalProperty : 'total'
 				}
 			}
 		},

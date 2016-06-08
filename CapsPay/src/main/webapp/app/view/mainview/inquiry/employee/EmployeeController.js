@@ -40,6 +40,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		me.lookupReference('totalPensionUnits').setValue(0.00);
 		me.lookupReference('totalAmount').setValue(0.00);
 		me.lookupReference('totalPaid').setValue(0.00);
+		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];   
+		me.getStore('employeeList').totalCount = me.getStore('employeeList').count(); //update the totalCount property of Store
+		pagingToolbar.onLoad();
+		pagingToolbar.updateInfo();
 		//code to reset the paging toolbar
 //		var pagingToolbar = Ext.ComponentQuery.query('pagingtoolbar', me.getView())[0];
 //		pagingToolbar.updateInfo();
@@ -142,9 +146,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		var eorEmployeeId = currentForm.eorEmployeeId;
 		var batchId = currentForm.batchId;
 		var checkNumber = currentForm.checkNumber;
+		
 		if ((eorEmployeeId == null || eorEmployeeId == undefined) && (batchId == null || batchId == undefined) && (checkNumber == null || checkNumber == undefined)) {
 			Helper.showMessage("Error", "You must enter either an SSN or a check number or a batch number.", Ext.MessageBox.ERROR);
 		} else {
+			me.getStore('employeeList').currentPage = 1;
 			me.getEmployeeDetails();
 			if (currentForm.clientId == null || currentForm.clientId == '') {
 				me.getClientList(eorEmployeeId);

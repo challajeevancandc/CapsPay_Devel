@@ -49,9 +49,9 @@ public class EmployeeInquiryController {
 						sortColumn, sortOrder, pageSize);
 		employeeInquiryDto = employeeInquirydetailsList.get(employeeInquirydetailsList.size() - 1);
 		employeeInquirydetailsList.remove(employeeInquirydetailsList.size() - 1);
-		totalRecords = employeeInquiryDto.getTotalCount();
-		ResponseList<EmployeeInquiryDto> responseDuplicatePaymentList = new ResponseList<EmployeeInquiryDto>(employeeInquirydetailsList, totalRecords, employeeInquiryDto, true);
-		return responseDuplicatePaymentList;
+		totalRecords = employeeInquiryDto.getOffsetRecordsCount();
+		ResponseList<EmployeeInquiryDto> employeeInquiryList = new ResponseList<EmployeeInquiryDto>(employeeInquirydetailsList, totalRecords, employeeInquiryDto, true);
+		return employeeInquiryList;
 	}
 	
 	@RequestMapping(value = "/employeeInquiryController/getClientListOfEmployee", method = RequestMethod.GET)
