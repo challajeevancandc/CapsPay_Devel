@@ -34,7 +34,7 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 			},
 			{
 				name : 'multiplier',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'contractName',

@@ -135,6 +135,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	onRefreshBtnClick : function(btn){
 		var me = this ;
 		me.lookupReference('gridContractNameCmb').getStore().load();
+		me.lookupReference('contractUnionScheduleOccupationScaleGrid').getStore().clearFilter();
 		me.getOccupationScaleList();
 	},
 	
