@@ -17,9 +17,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryModel',
 				eorEmployeeSearchComboList : {
 					fields : [ 'searchType', 'searchBy' ],
 					data : [ {
-						"searchType" : "EmployeeId",
-						"searchBy" : "Employee#"
-					}, {
 						"searchType" : "SSN",
 						"searchBy" : "SSN#"
 					}, {

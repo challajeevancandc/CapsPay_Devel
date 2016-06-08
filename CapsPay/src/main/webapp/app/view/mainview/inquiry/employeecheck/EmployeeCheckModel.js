@@ -47,9 +47,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 		eorEmployeeSearchComboList : {
 			fields : [ 'searchType', 'searchBy' ],
 			data : [ {
-				"searchType" : "EmployeeId",
-				"searchBy" : "Employee#"
-			}, {
 				"searchType" : "SSN",
 				"searchBy" : "SSN#"
 			}, {
