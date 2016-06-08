@@ -180,6 +180,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		onRefreshBtnClick : function(btn) {
 			var me = this;
 			me.lookupReference('contractComboForOtRuleAssignment').getStore().load();
+			me.lookupReference('otRuleCmb').getStore().load();
 			me.loadOTRuleList(true);
 			me.reloadGrid(me.lookupReference('otRuleAssignmentGrid'), me.lookupReference('otRuleAssignmentForm'));
 		},
