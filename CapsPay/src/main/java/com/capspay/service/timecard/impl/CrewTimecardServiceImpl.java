@@ -1254,6 +1254,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		crewTimeCardHtgDetails.setBudgetId(htgSpecialRuleDto.getBudgetId());
 		crewTimeCardHtgDetails.setPayPremiumOtType(htgSpecialRuleDto.getPayPremiumOtType());
 		crewTimeCardHtgDetails.setIsIgnorePremiumOt(htgSpecialRuleDto.getIsIgnorePremiumOt());
+		crewTimeCardHtgDetails.setIsAllowWalkingMeal(htgSpecialRuleDto.getIsAllowWalkingMeal());
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		

@@ -1078,7 +1078,8 @@
 		    cp.Budget_Type_Id AS budgetId,
 		    COALESCE(cbt.Budget_Type, '') AS budgetType,
 		    cl.Ignore_Premium_Ot AS payPremiumOtType,
-		    pb.Is_Ignore_Premium_Ot AS isIgnorePremiumOt
+		    pb.Is_Ignore_Premium_Ot AS isIgnorePremiumOt,
+		    pb.Is_Allow_Walking_Meals AS isAllowWalkingMeal
 		FROM CapsPay.Pa_Batch pb WITH (NOLOCK) 
 		INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK)  ON cp.Project_Id = pb.Project_Id
 		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = cp.Client_Id 

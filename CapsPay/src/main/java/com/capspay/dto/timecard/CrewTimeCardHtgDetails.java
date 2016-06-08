@@ -110,6 +110,9 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	// Client
 	private int payPremiumOtType;
 	private int isIgnorePremiumOt;
+	
+	// Batch
+	private int isAllowWalkingMeal = 0;
 
 	private BigDecimal dailyGuaranteeHours = BigDecimal.ZERO;
 	private BigDecimal dailyMinCall = BigDecimal.ZERO;
@@ -1053,6 +1056,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setOtPremiumMultiplierList(List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList) {
 		this.otPremiumMultiplierList = otPremiumMultiplierList;
+	}
+
+	public int getIsAllowWalkingMeal() {
+		return isAllowWalkingMeal;
+	}
+
+	public void setIsAllowWalkingMeal(int isAllowWalkingMeal) {
+		this.isAllowWalkingMeal = isAllowWalkingMeal;
 	}
 
 }

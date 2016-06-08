@@ -21,6 +21,8 @@ public class HtgSpecialRuleDto implements Serializable {
 	private int payPremiumOtType;
 	
 	private int isIgnorePremiumOt;
+	
+	private int isAllowWalkingMeal;
 
 	public Integer getProjectSpecialRuleId() {
 		return projectSpecialRuleId;
@@ -84,6 +86,14 @@ public class HtgSpecialRuleDto implements Serializable {
 
 	public void setIsIgnorePremiumOt(int isIgnorePremiumOt) {
 		this.isIgnorePremiumOt = isIgnorePremiumOt;
+	}
+
+	public int getIsAllowWalkingMeal() {
+		return isAllowWalkingMeal;
+	}
+
+	public void setIsAllowWalkingMeal(int isAllowWalkingMeal) {
+		this.isAllowWalkingMeal = isAllowWalkingMeal;
 	}
 
 }
