@@ -726,21 +726,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															fieldLabel : 'Address 1',
 															maxWidth : 320,
 															reference : 'mailingAddressLine1',
-															name : 'mailingAddressLine1'
+															name : 'mailingAddressLine1',
+															tabIndex: 12
+																
 														},
 														{
 															xtype : 'customtextfield',
 															fieldLabel : 'City',
 															maxWidth : 320,
 															reference : 'mailingCity',
-															name : 'mailingCity'
+															name : 'mailingCity',
+															tabIndex: 13
 														},
 														{
 															xtype : 'customtextfield',
 															fieldLabel : 'Zip',
 															maxWidth : 320,
 															reference : 'mailingZip',
-															name : 'mailingZip'
+															name : 'mailingZip',
+															tabIndex: 14
 														},
 												/*		{
 															xtype : 'displayfield',
@@ -766,7 +770,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															xtype : 'customtextfield',
 															fieldLabel : 'Address 2',
 															maxWidth : 320,
-															name : 'mailingAddressLine2'
+															name : 'mailingAddressLine2',
+															tabIndex: 12
 														},
 														{
 															xtype : 'container',
@@ -800,7 +805,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 																						'</tpl>'),
 																		queryMode : 'local',
 																		reference : 'stateComboMailing',
-																		name : 'mailingState'
+																		name : 'mailingState',
+																		tabIndex: 13
 																	},
 																	{
 																		xtype : 'combo',
@@ -821,7 +827,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 																		name : 'mailingCountry',
 																		listeners : {
 																			select : 'onCountryComboMailingSelect'
-																		}
+																		},
+																		tabIndex: 13
 																	} ]
 														},
 														{
@@ -837,7 +844,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															uncheckedValue : 0,
 															reference : 'isMailingActive',
 															name : 'mailingIsMailingActive',
-															boxLabel : 'Is Active'
+															boxLabel : 'Is Active',
+															tabIndex: 14
 														},
 														{
 															xtype : 'displayfield',
@@ -902,7 +910,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															listeners : {
 																select : 'onFilingComboSelect'
 															},
-															tabIndex: 13
+															tabIndex: 15
 														},
 														{
 															xtype : 'customnumberfield',
@@ -910,7 +918,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															maxWidth : 210,
 															reference : 'nfAdditionalWh',
 															name : 'w4FederalAdditionalWh',
-															tabIndex: 14
+															tabIndex: 16
 														},
 														{
 															xtype : 'checkbox',
@@ -919,7 +927,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															uncheckedValue : 0,
 															reference : 'cbSuiResState',
 															name : 'w4FederalIsSuiResState',
-															tabIndex: 15
+															tabIndex: 17
 														},
 														{
 															xtype : 'displayfield',
@@ -948,7 +956,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															decimalPrecision : 0,
 															reference : 'nfNumAllowances',
 															name : 'w4FederalNumAllowances',
-															tabIndex: 13
+															tabIndex: 15
 														},
 														{
 															xtype : 'checkbox',
@@ -957,7 +965,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															uncheckedValue : 0,
 															reference : 'cbFwtExempt',
 															name : 'w4FederalIsFwtExempt',
-															tabIndex: 14
+															tabIndex: 16
 														},
 														{
 															xtype : 'checkbox',
@@ -966,7 +974,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															uncheckedValue : 0,
 															reference : 'cbSpecifySuiState',
 															name : 'w4FederalIsSpecifySuiState',
-															tabIndex: 15
+															tabIndex: 17
 														},
 														{
 															xtype : 'displayfield',
@@ -994,7 +1002,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															listeners : {
 																change : 'onLookIRSStatusChange'
 															},
-															tabIndex: 13
+															tabIndex: 15
 														},
 														{
 															xtype : 'datefield',
@@ -1003,7 +1011,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															format : Helper.getDefaultDateFormat(),
 															reference : 'dtExemptExpiry',
 															name : 'w4FederalExemptExpiry',
-															tabIndex: 14
+															tabIndex: 16
 														},
 														{
 															xtype : 'combo',
@@ -1022,7 +1030,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															},
 															reference : 'cmbSuiState',
 															name : 'w4FederalSuiState',
-															tabIndex: 15
+															tabIndex: 17
 														},
 														{
 															xtype : 'displayfield',
@@ -1127,7 +1135,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 							// margin : '5 0 0 0',
 							width : '70%',
 							height : '20',
-							name : 'note'
+							name : 'note',
+							tabIndex: 18
 						}, {
 							xtype : 'container',
 							layout : 'hbox',

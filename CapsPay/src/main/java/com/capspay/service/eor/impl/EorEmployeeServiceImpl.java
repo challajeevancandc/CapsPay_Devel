@@ -353,6 +353,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeePermanentAddress.setpDeleted(0);
 					eorEmployeePermanentAddress.setpIsLatest(1);
 					eorEmployeePermanentAddress.setpIsMailingActive(0);
+					eorEmployeePermanentAddress.setpUpdateCount(eorEmployeeDataDto.getUpdateCount());
 					eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
 					BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
 
@@ -417,7 +418,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeMailingAddress.setMailingUpdateUser(eorEmployeeDataDto.getUpdateUser());
 					eorEmployeeMailingAddress.setMailingDeleted(0);
 					eorEmployeeMailingAddress.setMailingIsLatest(1);
-					eorEmployeeMailingAddress.setMailingIsMailingActive(0);
+					//eorEmployeeMailingAddress.setMailingIsMailingActive(0);
 					eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
 
 					BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
