@@ -1830,6 +1830,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (batchStatus == "Sent") {
 			batchStatus = "Imported";
 		}
+		// If batch is internal use 
+		if (batchStatus == "Open") {
+			var headerBatch = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
+			if (headerBatch != null) {
+				if (headerBatch.get('isInternalUse') == 1) {
+					batchStatus = "Open / Internal-only";
+				}
+			}
+		}
+		
 		return batchStatus;
 	},
 	
