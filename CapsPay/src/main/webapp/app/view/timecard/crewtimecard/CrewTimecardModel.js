@@ -36,9 +36,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 		eorEmployeeSearchComboList : {
 			fields : [ 'searchType', 'searchBy' ],
 			data : [ {
-				"searchType" : "EmployeeId",
-				"searchBy" : "Employee#"
-			}, {
 				"searchType" : "SSN",
 				"searchBy" : "SSN#"
 			}, {
