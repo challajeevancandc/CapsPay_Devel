@@ -62,6 +62,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			          {name : 'batchType',type : 'string'},
 			          {name : 'batchStatus',type : 'string'},
 			          {name : 'isEtcBatch',type : 'int'},
+			          {name : 'isInternalUse',type : 'int'},
 			          {name : 'eorId',type : 'int'},
 			          {name : 'batchDescription',type : 'string'}],
 			autoLoad : false,

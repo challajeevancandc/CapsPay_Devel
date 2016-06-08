@@ -15,6 +15,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private String clientName;
 	private Integer eorId;
 	private Integer isEtcBatch;
+	private Integer isInternalUse;
 	private Integer locationId; 
 
 	public Long getBatchId() {
@@ -87,6 +88,14 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setIsEtcBatch(Integer isEtcBatch) {
 		this.isEtcBatch = isEtcBatch;
+	}
+
+	public Integer getIsInternalUse() {
+		return isInternalUse;
+	}
+
+	public void setIsInternalUse(Integer isInternalUse) {
+		this.isInternalUse = isInternalUse;
 	}
 
 	public Integer getLocationId() {
