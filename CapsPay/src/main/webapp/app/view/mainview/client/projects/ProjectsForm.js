@@ -605,6 +605,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			maxWidth : 120,
 			inputValue : 1,
 			uncheckedValue : 0,
+			checked : true,
 			width : '20%',
 			margin : '0 0 0 10',
 			reference : 'isAllowWalkingMealsCb',
