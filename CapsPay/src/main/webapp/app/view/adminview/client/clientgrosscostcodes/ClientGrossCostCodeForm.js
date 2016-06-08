@@ -52,10 +52,16 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				displayField : 'description',
 				queryMode : 'local',
 				name : 'htgPayCode'
-			}, {
-				xtype : 'customtextfield',
+			},
+			{
+				xtype : 'numberfield',
 				fieldLabel : 'Multiplier',
 				maxLength : 5,
+				minValue: 0,
+				hideTrigger: true,
+				keyNavEnabled: false,
+				mouseWheelEnabled: false,
+				allowDecimals : false,
 				maxWidth : 250,
 				name : 'multiplier'
 			}, {

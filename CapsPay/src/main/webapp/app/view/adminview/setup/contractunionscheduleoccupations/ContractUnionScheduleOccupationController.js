@@ -108,6 +108,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		if (contractUnionScheduleId) {
 			me.lookupReference('contractUnionScheduleOccupationGrid').getStore().reload();
 		}
+		me.lookupReference('contractUnionScheduleOccupationGrid').getStore().clearFilter();
 		// load default schedule values
 		me.lookupReference('guaranteeDaysField').setValue(me.defaultScheduleValues.guaranteeDays);
 		me.lookupReference('distantGuaranteeDaysField').setValue(me.defaultScheduleValues.distantGuaranteeDays);
