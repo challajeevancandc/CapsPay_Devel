@@ -472,6 +472,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			};
 		}
 	    if (record.employeeTypeId != 2) {
+	    	record.w4FederalAdditionalWh = Ext.util.Format.number(record.w4FederalAdditionalWh,'0.00');
 	    	me.prevW4Federal = {
 	    	    	eorEmployeeW4FederalId : record.eorEmployeeW4FederalId,
 	    	    	w4FederalFilingStatus : record.w4FederalFilingStatus,
@@ -484,6 +485,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    	    	w4FederalSuiState : record.w4FederalSuiState,
 	    	    	w4FederalIsIrsStatusLock : record.w4FederalIsIrsStatusLock
 	    	};
+	    	
 	    }
 	},
 	
@@ -750,8 +752,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		
 		// check whether w4 federal is modified or not
 		var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getValues();
-		if (me.prevW4Federal != null) {
+		if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 			w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
+			w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
+			w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh,'0.00');
 			if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
 				w4FederalIsLatest = true;
 			}
