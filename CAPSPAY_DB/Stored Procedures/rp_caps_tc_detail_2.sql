@@ -366,6 +366,7 @@ AS
                               WHERE      days.timecard_header_id = @P_Timecard_Header_Id
                                          AND COALESCE(tcg.pay_type_code, '') NOT LIKE 'FR-%'
                                          AND COALESCE(tcg.pay_type_code, '') != 'PF'
+								 AND ISNULL(tch.Timecard_Type_Id,'')<>5
                               GROUP      BY
                                tch.timecard_header_id,
                                day_date,
