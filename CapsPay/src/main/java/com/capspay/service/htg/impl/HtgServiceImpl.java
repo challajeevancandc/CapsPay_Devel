@@ -267,13 +267,23 @@ public class HtgServiceImpl implements HtgService
 							runningTime = runningTime.add(htgDayPunchData.getPunchTime());
 							mealCancelled = true;
 							tch.getMessageList().add(new MessageDto(1, "Working Hours not sufficient for more than 1 Meal on " + timecardDay.getGridDate()));
-						} else if (!mealCancelled && numMeals > 1 && StringUtils.isNotBlank(mpRule.getOnly1MealWithinCode()) && mpRule.getOnly1MealWithinCode().equalsIgnoreCase("MC")) {
-							if (runningTime.compareTo(timecardDay.getMinimumCallHours().add(mpRule.getOnly1MealWithinAmount())) < 0) {
-								tch.getMessageList().add(new MessageDto(1, "Only one Meal allowed within Minimum Call  plus " + mpRule.getOnly1MealWithinAmount() + " hours and has been ignored on " + timecardDay.getGridDate()));
-								htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
-								htgDayPunchData.setIsActualWork(1);
-								mealCancelled = true;
+						} else if (!mealCancelled && numMeals > 1 && StringUtils.isNotBlank(mpRule.getOnly1MealWithinCode())) {
+							if (mpRule.getOnly1MealWithinCode().equalsIgnoreCase("MC")) {
+								if (runningTime.compareTo(timecardDay.getMinimumCallHours().add(mpRule.getOnly1MealWithinAmount())) < 0) {
+									tch.getMessageList().add(new MessageDto(1, "Only one Meal allowed within Minimum Call  plus " + mpRule.getOnly1MealWithinAmount() + " hours and has been ignored on " + timecardDay.getGridDate()));
+									htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
+									htgDayPunchData.setIsActualWork(1);
+									mealCancelled = true;
+								}
+							} else {
+								if (mpRule.getOnly1MealWithinAmount().compareTo(ZERO) > 0 && runningTime.compareTo(mpRule.getOnly1MealWithinAmount()) < 0) {
+									tch.getMessageList().add(new MessageDto(1, "Only one Meal allowed within " + mpRule.getOnly1MealWithinAmount() + " hours and has been ignored on " + timecardDay.getGridDate()));
+									htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
+									htgDayPunchData.setIsActualWork(1);
+									mealCancelled = true;
+								}
 							}
+							
 						} else if (!mealCancelled && htgDetails.getIsAllowWalkingMeal() == 1) {
 							int mealIndex = numMeals - 1;
 							
