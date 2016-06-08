@@ -877,7 +877,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				isZeroGross :  me.lookupReference('dspTotalGross').getValue()  <= 0 ? 1 : 0,
 				action : process
 		};
-		// Helper.sendAjaxRequest(me, 'timecardController/updateBatch', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'timecardController/updateBatch',
@@ -886,11 +885,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			params : paramsObject,
 			success : function(response) {
 				try {
-					//var result = Ext.decode(response.responseText);
-					me.enableOrDisableAllButtons(false);
-					me.updateBatchHeader();
-					me.getTimecardList();
-					me.setButtonsDisabled();
+					var result = Ext.decode(response.responseText);
+					if (result.errorMessage != null) {
+						me.enableOrDisableAllButtons(false);
+						Helper.showMessage('Error', result.errorMessage, null, Ext.MessageBox.ALERT);
+					} else {
+						me.enableOrDisableAllButtons(false);
+						me.updateBatchHeader();
+						me.getTimecardList();
+						me.setButtonsDisabled();
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -921,7 +925,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				action : process
 		};
 		
-		// Helper.sendAjaxRequest(me, 'timecardController/updateBatch', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'timecardController/updateBatch',
@@ -930,11 +933,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			params : paramsObject,
 			success : function(response) {
 				try {
-					//var result = Ext.decode(response.responseText);
-					me.enableOrDisableAllButtons(false);
-					me.updateBatchHeader();
-					me.getTimecardList();
-					me.setButtonsDisabled();
+					var result = Ext.decode(response.responseText);
+					if (result.errorMessage != null) {
+						me.enableOrDisableAllButtons(false);
+						Helper.showMessage('Error', result.errorMessage, null, Ext.MessageBox.ALERT);
+					} else {
+						me.enableOrDisableAllButtons(false);
+						me.updateBatchHeader();
+						me.getTimecardList();
+						me.setButtonsDisabled();
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
