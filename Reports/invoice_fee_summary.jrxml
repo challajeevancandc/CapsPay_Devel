@@ -597,7 +597,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="63"/>
+			<band height="4"/>
 			<band height="19">
 				<staticText>
 					<reportElement uuid="eb97a724-0db4-465c-be58-fa9bb24a2f14" x="416" y="0" width="57" height="12"/>
