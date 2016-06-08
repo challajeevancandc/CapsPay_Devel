@@ -19,8 +19,9 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 	gridReference : 'eorEmployeeSearchGrid',
 	modal : true,
 	autoShow : true,
-	width : 700,
+	width : 820,
 	height : 500,
+	layout: 'fit',
 	
 	title : 'Eor Employee Search',
 	layout : {
@@ -115,42 +116,42 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 		title : 'Search Results',
 		columns : [ {
 			xtype : 'rownumberer',
-			minWidth : 40
+			width : 40
 		},{
 			text : 'Last Name',
 			dataIndex : 'lastName',
-			minWidth : 150,
+			width : 120,
 			flex : 1
 		}, {
 			text : 'First Name',
 			dataIndex : 'firstName',
 			flex : 1,
-			minWidth : 150
+			width : 110
 		}, {
 			text : 'SSN',
 			dataIndex : 'ssn',
 			flex : 1,
-			minWidth : 150
+			width : 90
 		},  {
 			text : 'Employee Type',
 			dataIndex : 'employeeType',
 			flex : 1,
-			minWidth : 150
+			width : 130
 		},  {
 			text : 'State',
 			dataIndex : 'state',
-			flex : 1,
-			minWidth : 150
+			//flex : 1,
+			width : 60
 		},  {
 			text : 'Phone',
 			dataIndex : 'phone',
 			flex : 1,
-			minWidth : 150
+			width : 90
 		} , {
 			text : 'Corporation',
 			dataIndex : 'corporationName',
 			flex : 1,
-			minWidth : 150
+			width : 160
 		}] ,
 		bind : {
 			store : '{eorEmpolyeeSearchList}'

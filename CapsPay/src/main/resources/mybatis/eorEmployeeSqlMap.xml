@@ -738,7 +738,6 @@
 		       updated_on = GETDATE(),
 		       updated_by = #{updateUser}
 		WHERE  eor_employee_id = #{eorEmployeeId}
-		       AND update_count = #{updateCount}
   	</update>
   	
   	<update id="setClientEmployee" parameterType="java.lang.Integer">

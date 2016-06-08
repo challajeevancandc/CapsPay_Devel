@@ -845,6 +845,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 									if (btn === 'ok') {
 										me.onReloadEmployeeBtnClick();
 										Ext.MessageBox.hide();
+										var currentEmployee = record.lastName +', ' + record.firstName;
+										me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
+										me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
+										if (record.employeeTypeId == 2) {
+											me.lookupReference('dspCurrentCorporation').setValue(record.eorEmployeeCorporationDto.corpName);
+										}
+
 									}
 								}
 							});
