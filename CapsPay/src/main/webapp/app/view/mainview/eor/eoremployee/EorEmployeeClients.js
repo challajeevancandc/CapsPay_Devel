@@ -25,12 +25,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients', {
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
-		}, {
+		}, /*{
 			text : 'Employee Num',
 			minWidth : 200,
 			flex : 1,
 			dataIndex : 'ssn'
-		}, {
+		}, */{
 			text : 'Client Name',
 			minWidth : 200,
 			flex : 1,

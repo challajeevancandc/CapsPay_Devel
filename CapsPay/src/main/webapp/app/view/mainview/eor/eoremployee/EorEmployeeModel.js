@@ -368,7 +368,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		//Client Tab Starts
 		/* clients store declaration */
 		eorEmployeeClientListTab : {
-			fields : [{name:'ssn',type : 'string'},{name : 'clientName',type:'string'}],
+			fields : [/*{name:'ssn',type : 'string'},*/{name : 'clientName',type:'string'}],
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
