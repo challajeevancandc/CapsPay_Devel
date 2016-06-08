@@ -60,9 +60,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									reference : 'txtSSN',
 									width : '100%',
 									maxWidth : 100,
-									name : 'ssn',
+//									name : 'ssn',
 									maskType: 'ssn',
 									maskRe: /[+0-9]/,
+									hasFocus : true,
 									listeners : {
 										specialkey : 'onEnterKeyPressed'
 									}
