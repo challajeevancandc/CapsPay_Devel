@@ -269,12 +269,12 @@
     <select id="getEorEmployeeClientByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeClientDto">
     	SELECT     t1.eor_employee_id AS eorEmployeeId,
 		           t1.employee_id AS employeeId,
-		           CASE
+		           <!-- CASE
 		             WHEN t1.ssn = Emp_m.ssn THEN
 		               t1.am_employee_num
 		             ELSE
 		               t1.ssn
-		           END AS ssn,
+		           END AS ssn, -->
 		           t1.client_id AS clientId,
 		           t2.client_name AS clientName
 		FROM       Capspay.Em_Employee t1
