@@ -158,6 +158,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if ((hourTimecardDto.getClientEmployeeId() == null || hourTimecardDto.getClientEmployeeId() < 1)) {
 					BeanUtils.copyProperties(hourTimecardDto, clientEmployee);
 					clientEmployee.setDeleted(0);
+					clientEmployee.setAmEmployeeNumber(hourTimecardDto.getSsn());
+					clientEmployee.setIsCorpInd(0);
 					clientEmployee = hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
 					hourTimecardDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 				}
