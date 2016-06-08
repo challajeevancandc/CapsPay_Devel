@@ -23,7 +23,7 @@ AS
           SELECT 1 + CONVERT(DECIMAL(10, 2), row_number()
                                                OVER (
                                                  ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
-                 concat(SUM(tcg.g_hours), IIF(ISNULL(tch.Rate_Units,'')!='H',' Day(s) ',' Hours X '), format((tcg.g_mult / 100.00), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (', tcg.pay_type_code, ')') AS keyField,
+                 concat(SUM(tcg.g_hours), IIF(ISNULL(tcg.Pay_Type_Code,'') LIKE '%Day%',' Day(s) ',' Hours X '), format((tcg.g_mult / 100.00), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (', tcg.pay_type_code, ')') AS keyField,
                  SUM(tcg.g_gross) AS valueField
           FROM   Capspay.Tc_Timecard_Gross tcg
 		INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id=tcg.Timecard_Header_Id AND tch.Is_Deleted=0
@@ -32,6 +32,7 @@ AS
 			  AND tcg.pay_type_code NOT LIKE 'MP%'
 			  AND tcg.pay_type_code NOT LIKE 'RESTV%'
 			  AND tcg.pay_type_code NOT LIKE 'NP%'
+			  AND tcg.pay_type_code NOT LIKE 'LD%'
                  AND tcg.timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
             tcg.pay_type_code,
@@ -78,6 +79,18 @@ AS
           FROM   Capspay.Tc_Timecard_Gross tcg
           WHERE  tcg.is_deleted = 0
 			  AND tcg.pay_type_code LIKE 'NP%'
+                 AND tcg.timecard_header_id = @P_Timecard_Header_Id
+          GROUP  BY
+            tcg.pay_type_code
+		  HAVING SUM(tcg.g_gross)>0
+
+		INSERT INTO #tch_totals
+          SELECT 2.2 AS sortOrder,
+                 'Long Day Penalties (LD)' AS keyField,
+                 SUM(tcg.g_gross) AS valueField
+          FROM   Capspay.Tc_Timecard_Gross tcg
+          WHERE  tcg.is_deleted = 0
+			  AND tcg.pay_type_code LIKE 'LD%'
                  AND tcg.timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
             tcg.pay_type_code
