@@ -11,7 +11,7 @@
     		   t1.batch_status AS batchStatus,
     		   cl.eor_id AS eorId,
     		   CASE WHEN clt.client_type = 'VENUE'
-    		   		THEN CONCAT(t1.batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10))
+    		   		THEN CONCAT(t1.batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(REPLACE(Batch_Description,CHAR(10),' '),10))
     		   		ELSE CONCAT(t1.batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d/%y')) 
     		   END AS batchDescription,
     		   t1.is_deleted AS deleted,
@@ -37,7 +37,7 @@
      		   t1.is_etc_batch AS isEtcBatch,
      		   t1.Is_Internal_Use AS isInternalUse,
      		   0 AS eorId,
-     		   CONCAT(batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10)) as batchDescription,
+     		   CONCAT(batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(REPLACE(Batch_Description,CHAR(10),' '),10)) as batchDescription,
      		   t1.is_deleted AS deleted,
      		   t1.update_count as updateCount,
      		   t1.updated_by as updateUser,
@@ -57,7 +57,7 @@
 		        t1.batch_id AS batchId,
 		        t3.eor_id AS eorId,
 		        t1.Batch_Type AS batchType,
-		        t1.Batch_Description AS batchDescription,
+		        REPLACE(t1.Batch_Description,CHAR(10),' ') AS batchDescription,
 		        t1.Batch_Status AS batchStatus,
 		        t1.Is_Etc_Batch AS isEtcBatch,
 		        t1.Is_Internal_Use AS isInternalUse,
