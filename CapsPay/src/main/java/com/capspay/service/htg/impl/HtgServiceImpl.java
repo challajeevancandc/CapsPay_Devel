@@ -71,8 +71,6 @@ public class HtgServiceImpl implements HtgService
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 	
-	MessageDto errorMessage;
-	
 	@Override
 	public void applyHtgRules(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws Exception {
 		
@@ -205,11 +203,12 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 			BigDecimal extraMealHours = ZERO;
-			// Check for meal length. Drop extra meals if possible.
 			
+			// Check for meal length. Drop extra meals if possible.
 			if (!"None".equals(mpRule.getRuleName())) {
 				int numMeals = 0;
 				BigDecimal runningTime = ZERO;
+				BigDecimal hoursSincePriorMeal = ZERO;
 				for (int i = 0; i < actualPunchList.size(); i++) {
 					HtgDayPunchData htgDayPunchData = actualPunchList.get(i);
 					
@@ -223,9 +222,9 @@ public class HtgServiceImpl implements HtgService
 							
 							if (htgDayPunchData.getIsSecondMeal() == 1) 
 							{
-								tch.getMessageList().add( new MessageDto(1, "Meal 2 is less than the Minimum Allowed and has been ignored on " + timecardDay.getGridDate()));
+								tch.getMessageList().add(new MessageDto(1, "Meal 2 is less than the Minimum Allowed and has been ignored on " + timecardDay.getGridDate()));
 							} else {
-								tch.getMessageList().add( new MessageDto(1, "Meal 1 is less than the Minimum Allowed and has been ignored on " + timecardDay.getGridDate()));
+								tch.getMessageList().add(new MessageDto(1, "Meal 1 is less than the Minimum Allowed and has been ignored on " + timecardDay.getGridDate()));
 							}
 							mealCancelled = true;
 							runningTime = runningTime.add(htgDayPunchData.getPunchTime());
@@ -247,11 +246,12 @@ public class HtgServiceImpl implements HtgService
 							longMeal.setIsActualWork(1);
 							actualPunchList.add(i++, longMeal);
 							
+							hoursSincePriorMeal = ZERO;
 							if (htgDayPunchData.getIsSecondMeal() == 1) 
 							{
-								tch.getMessageList().add( new MessageDto(1, "Meal 2 is more than the Maximum allowed and has been reduced on " + timecardDay.getGridDate()));
+								tch.getMessageList().add(new MessageDto(1, "Meal 2 is more than the Maximum allowed and has been reduced on " + timecardDay.getGridDate()));
 							} else {
-								tch.getMessageList().add( new MessageDto(1, "Meal 1 is more than the Maximum allowed and has been reduced on " + timecardDay.getGridDate()));
+								tch.getMessageList().add(new MessageDto(1, "Meal 1 is more than the Maximum allowed and has been reduced on " + timecardDay.getGridDate()));
 							}
 							
 							mealCancelled = true;
@@ -266,21 +266,48 @@ public class HtgServiceImpl implements HtgService
 							htgDayPunchData.setIsActualWork(1);
 							runningTime = runningTime.add(htgDayPunchData.getPunchTime());
 							mealCancelled = true;
-							tch.getMessageList().add( new MessageDto(1, "Working Hours not sufficient for more than 1 Meal on " + timecardDay.getGridDate()));
+							tch.getMessageList().add(new MessageDto(1, "Working Hours not sufficient for more than 1 Meal on " + timecardDay.getGridDate()));
 						} else if (!mealCancelled && numMeals > 1 && StringUtils.isNotBlank(mpRule.getOnly1MealWithinCode()) && mpRule.getOnly1MealWithinCode().equalsIgnoreCase("MC")) {
-							System.out.println(runningTime);
-							
 							if (runningTime.compareTo(timecardDay.getMinimumCallHours().add(mpRule.getOnly1MealWithinAmount())) < 0) {
-								tch.getMessageList().add( new MessageDto(1, "Only one Meal allowed within Minimum Call  plus " + mpRule.getOnly1MealWithinAmount() + " hours and has been ignored on " + timecardDay.getGridDate()));
+								tch.getMessageList().add(new MessageDto(1, "Only one Meal allowed within Minimum Call  plus " + mpRule.getOnly1MealWithinAmount() + " hours and has been ignored on " + timecardDay.getGridDate()));
 								htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
 								htgDayPunchData.setIsActualWork(1);
 								mealCancelled = true;
 							}
+						} else if (!mealCancelled && htgDetails.getIsAllowWalkingMeal() == 1) {
+							int mealIndex = numMeals - 1;
+							
+							if (mealIndex < 0 || mpRule.getIsMeal2SameAsMeal1() == 1) {
+								mealIndex = 0;
+							}
+							
+							HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(mealIndex);
+							
+							if (hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
+									&& ((numMeals == 1 && timecardDay.getIsWalkingMeal1() == 1) || (numMeals > 1 && timecardDay.getIsWalkingMeal2() == 1))) { 
+								
+								
+								if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
+										&& hoursSincePriorMeal.add(mealDetail.getElapsedMaxHours()).compareTo(
+												mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
+									// Walking Meal in effect, meals must be paid
+									tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + timecardDay.getGridDate()));
+									htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
+									htgDayPunchData.setIsActualWork(1);
+									mealCancelled = true;
+								} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0) {
+									tch.getMessageList().add(new MessageDto(1, "Meal " + numMeals + " - outside of Walking grace period on " + timecardDay.getGridDate()));
+								}
+							}
 						}
+						
+						hoursSincePriorMeal = ZERO;
 						// More than 1 Meal restrictions
 						
 					} else {
 						runningTime = runningTime.add(htgDayPunchData.getPunchTime());
+						hoursSincePriorMeal = hoursSincePriorMeal.add(htgDayPunchData.getPunchTime());
+						
 					}
 				}
 			}
@@ -1029,13 +1056,11 @@ public class HtgServiceImpl implements HtgService
 						if ("NOTC".equals(result)) {
 							// TODO : Add error warning 9822
 							tch.setIsSucces(1);
-							errorMessage = new MessageDto(1, "No prior Time Card - Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate));
-							tch.getMessageList().add(errorMessage);
+							tch.getMessageList().add(new MessageDto(1, "No prior Time Card - Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate)));
 						} else {
 							// TODO : Add error warning 9828
 							tch.setIsSucces(1);
-							errorMessage = new MessageDto(1, result + " - Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate));
-							tch.getMessageList().add(errorMessage);
+							tch.getMessageList().add(new MessageDto(1, result + " - Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate)));
 						}
 					}
 				} else if ((dayIndex == 2 || (dayIndex == htgDetails.getFirstDayToCount() + 1)) && cdRule.getMustWorkBefore() == 2) {
@@ -1049,13 +1074,11 @@ public class HtgServiceImpl implements HtgService
 							if ("NOTC".equals(result)) {
 								// TODO : Add error warning 9822
 								tch.setIsSucces(1);
-								errorMessage = new MessageDto(1, "No prior TC - Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate));
-								tch.getMessageList().add(errorMessage);
+								tch.getMessageList().add(new MessageDto(1, "No prior TC - Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate)));
 							} else {
 								// TODO : Add error warning 9828
 								tch.setIsSucces(1);
-								errorMessage = new MessageDto(1, result + " Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate));
-								tch.getMessageList().add(errorMessage);
+								tch.getMessageList().add(new MessageDto(1, result + " Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate)));
 							}
 						}
 					} else {
@@ -1063,8 +1086,7 @@ public class HtgServiceImpl implements HtgService
 						processDay = false;
 						// TODO : Add error warning 9871
 						tch.setIsSucces(1);
-						errorMessage = new MessageDto(1, "Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate));
-						tch.getMessageList().add(errorMessage);
+						tch.getMessageList().add(new MessageDto(1, "Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate)));
 					}
 				} else if (!((cdRule.getMustWorkBefore() == 1 || cdRule.getMustWorkBefore() == 2) 							
 							&& ("WORK".equalsIgnoreCase(prevDayWorkStatus) || "HOA".equalsIgnoreCase(prevDayWorkStatus) || ("IDLE".equalsIgnoreCase(prevDayWorkStatus) && htgDetails.getIsOneIdleDayBreakWeek() == 1)))) {
@@ -1073,8 +1095,7 @@ public class HtgServiceImpl implements HtgService
 					// TODO : Add error warning 9899
 					processDay = false;
 					tch.setIsSucces(1);
-					errorMessage = new MessageDto(1, "Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate));
-					tch.getMessageList().add(errorMessage);
+					tch.getMessageList().add(new MessageDto(1, "Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate)));
 				}
 			} 
 			
@@ -1089,15 +1110,11 @@ public class HtgServiceImpl implements HtgService
 						processDay = false;
 						
 						if ("NOTC".equals(result)) {
-							// TODO : Add error warning 9929
 							tch.setIsSucces(1);
-							errorMessage = new MessageDto(1, "Next TC not found - Holiday Not Worked qualification for pay/pension cannot be determined on " + sdfShort.format(gDate));
-							tch.getMessageList().add(errorMessage);
+							tch.getMessageList().add(new MessageDto(1, "Next TC not found - Holiday Not Worked qualification for pay/pension cannot be determined on " + sdfShort.format(gDate)));
 						} else {
-							// TODO : Add error warning 9936
 							tch.setIsSucces(1);
-							errorMessage = new MessageDto(1, "No work in range - Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate));
-							tch.getMessageList().add(errorMessage);
+							tch.getMessageList().add(new MessageDto(1, "No work in range - Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate)));
 						}
 					}
 				} else if (!((cdRule.getMustWorkAfter() == 1 || cdRule.getMustWorkAfter() == 2) 							
@@ -1109,10 +1126,8 @@ public class HtgServiceImpl implements HtgService
 								|| ("IDLE".equalsIgnoreCase(tch.getTimecardDayList().get(dayIndex + 2).getWorkStatus()) && htgDetails.getIsOneIdleDayBreakWeek() == 1)))) {
 					//This HNW does not qualify to be paid
 					processDay = false;
-					// TODO : Add error warning 9968
 					tch.setIsSucces(1);
-					errorMessage = new MessageDto(1, "Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate));
-					tch.getMessageList().add(errorMessage);
+					tch.getMessageList().add(new MessageDto(1, "Holiday Not Worked does not qualify for pay/pension on " + sdfShort.format(gDate)));
 				}
 			}
 		}
@@ -1429,10 +1444,8 @@ public class HtgServiceImpl implements HtgService
 								hoursSincePriorMeal = ZERO;
 							}
 						} else {
-							// TODO: Warning message  "NDB does not occur within permitted interval # 12312
 							tch.setIsSucces(1);
-							errorMessage = new MessageDto(1, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate));
-							tch.getMessageList().add(errorMessage);
+							tch.getMessageList().add(new MessageDto(1, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate)));
 						}
 					}
 					
@@ -1450,8 +1463,7 @@ public class HtgServiceImpl implements HtgService
 						isApplyMp = false;
 						// TODO: Warning message  " Meal Penalties waived as within Grace Period on  # 12341
 						tch.setIsSucces(1);
-						errorMessage = new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate));
-						tch.getMessageList().add(errorMessage);
+						tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
 					} else if (mpRule.getIsGracePeriod2Diff() == 1) {
 						//Subsequent Meals
 						//Use Second Grace Period 
@@ -1459,10 +1471,8 @@ public class HtgServiceImpl implements HtgService
 								&& tcd.getIsApplyGracePeriod2() == 1
 								&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
 							isApplyMp = false;
-							// TODO: Warning message  " - Meal Penalties waived as within Second Grace Period on  #12358
 							tch.setIsSucces(1);
-							errorMessage = new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Second Grace Period on " + sdfShort.format(gDate));
-							tch.getMessageList().add(errorMessage);
+							tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Second Grace Period on " + sdfShort.format(gDate)));
 						}
 					} else {
 						//Use First Grace Period as a second Grace Period has not been defined 
@@ -1470,10 +1480,8 @@ public class HtgServiceImpl implements HtgService
 								&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
 							
 							isApplyMp = false;
-							// TODO: Warning message  " - - Meal Penalties waived as within Grace Period on  #12373 
 							tch.setIsSucces(1);
-							errorMessage = new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate));
-							tch.getMessageList().add(errorMessage);
+							tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
 						}
 					}
 					if (isApplyMp) {
@@ -1531,8 +1539,7 @@ public class HtgServiceImpl implements HtgService
 				} else  {
 					// TODO: Warning message  "NDB does not occur within permitted interval # 12312
 					tch.setIsSucces(1);
-					errorMessage = new MessageDto(1, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate));
-					tch.getMessageList().add(errorMessage);
+					tch.getMessageList().add(new MessageDto(1, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate)));
 				}
 				
 				// If wrap period
@@ -1549,8 +1556,7 @@ public class HtgServiceImpl implements HtgService
 					// TODO - Add logic to supress MP waive message
 					// TODO - Warning message - Meal Penalty waived as within Wrap Period on #12509
 					tch.setIsSucces(1);
-					errorMessage = new MessageDto(1, "Meal Penalty waived as within Wrap Period on " + sdfShort.format(gDate));
-					tch.getMessageList().add(errorMessage);
+					tch.getMessageList().add(new MessageDto(1, "Meal Penalty waived as within Wrap Period on " + sdfShort.format(gDate)));
 				} else {
 					calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
 				}
@@ -1572,8 +1578,7 @@ public class HtgServiceImpl implements HtgService
 				if (tcd.getIsApplyWrapPeriod() == 1) {
 					// TODO - Warning message -  Meal Penalties waived as within Wrap Period on #12554
 					tch.setIsSucces(1);
-					errorMessage = new MessageDto(1, "Meal "+ totalMeals +" - Meal Penalties waived as within Wrap Period on " + sdfShort.format(gDate));
-					tch.getMessageList().add(errorMessage);
+					tch.getMessageList().add(new MessageDto(1, "Meal "+ totalMeals +" - Meal Penalties waived as within Wrap Period on " + sdfShort.format(gDate)));
 				}
 				return;
 			}
@@ -2120,9 +2125,7 @@ public class HtgServiceImpl implements HtgService
 						elapsedMinHours = mpRule.getMealDetailList().get(1).getElapsedMinHours();
 					}
 				} else {
-					errorMessage = new MessageDto(1, "Meal 1 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate());
-					tch.getMessageList().add(errorMessage);
-
+					tch.getMessageList().add(new MessageDto(1, "Meal 1 occured before sufficient elapsed time and has been ignored on " + tcd.getGridDate()));
 					punchData.setIsActualWork(1);	
 					punchData.setIsGuaranteedWork(1);
 					punchData.setPunchType(punchType);
@@ -3155,11 +3158,8 @@ public class HtgServiceImpl implements HtgService
 		} else if (htgDetails.getIsCommercialCard() == 0) {
 			if (!tch.getRateUnit().equalsIgnoreCase("H") && htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
 				htgDetails.setDailyMinCall(new BigDecimal("8"));
-				
-				//TODO:  warning message #5490
 				tch.setIsSucces(1);
-				errorMessage = new MessageDto(1, "Minimum Call not designated for this Schedule. Program applied 8 hour Minimum Call on " + sdfShort.format(gDate));
-				tch.getMessageList().add(errorMessage);
+				tch.getMessageList().add(new MessageDto(1, "Minimum Call not designated for this Schedule. Program applied 8 hour Minimum Call on " + sdfShort.format(gDate)));
 			} else {
 				htgDetails.setDailyMinCall(BigDecimal.ZERO);
 			}
