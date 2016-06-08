@@ -105,7 +105,8 @@ AS
                                    WHERE  tch.timecard_header_id = @P_Timecard_Header_Id
                                           AND tch.is_deleted = 0) days ON days.timecard_header_id = tcd.timecard_header_id
                                                                           AND day_date = g_date
-                       WHERE      days.timecard_header_id = @P_Timecard_Header_Id) tch
+                       WHERE      days.timecard_header_id = @P_Timecard_Header_Id
+				   AND ISNULL(tch.Timecard_Type_Id,'')<>5) tch
       LEFT OUTER JOIN (SELECT DISTINCT
                               timecard_header_id AS timecard_header_id,
                               CASE

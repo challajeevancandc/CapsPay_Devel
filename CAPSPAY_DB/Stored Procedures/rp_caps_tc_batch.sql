@@ -376,6 +376,7 @@ AS
                          ELSE
                            0
                        END) = 1)
+				   AND ISNULL(tch.timecard_type_id,'')<>5
       ORDER      BY
         employeename,
         tch.start_of_week,
