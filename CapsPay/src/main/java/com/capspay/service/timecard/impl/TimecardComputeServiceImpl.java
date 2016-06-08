@@ -2067,8 +2067,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				t.setGridConsecutiveDay(0);
 			}
 
-			tcd.setGridDayNumber(1);
-			tcd.setGridConsecutiveDay(1);
+			tcd.setGridDayNumber(0);
+			tcd.setGridConsecutiveDay(0);
 		} else {
 			// There are overlapping time cards
 
