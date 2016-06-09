@@ -1677,6 +1677,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	@Transactional(readOnly = true)
 	public File pointZeroReport(int batchId, HttpServletResponse response) {
+		logger.info("SubmitReportServiceImpl -> pointZeroReport");
 		File pointZeroFile = null;
 		try {
 			String fileName = "pointzero_batch_" + batchId + ".csv";

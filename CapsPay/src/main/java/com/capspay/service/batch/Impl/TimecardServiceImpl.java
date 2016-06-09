@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -233,6 +234,24 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			report.setIsKodakReport(0);
 			// Long batchId = (Long) parameters.get("batch_key");
 			// Long timecardHeaderId = (Long) parameters.get("header_key");
+			return buildJasperReport(report, parameters);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public Map<String, String> auditReport(int batchId, int isOnlyFlagged) throws Exception {
+		logger.info("TimecardServiceImpl -> auditReport");
+		try {
+			Map<String, String> parameters = new HashMap<String, String>();
+			ReportComboDto report = new ReportComboDto();
+			report.setReportName("caps_batch_audit");
+			report.setFileName(report.getReportName());
+			parameters.put("batch_key", String.valueOf(batchId));
+			parameters.put("only_flagged", String.valueOf(isOnlyFlagged));
 			return buildJasperReport(report, parameters);
 		} catch (Exception e) {
 			e.printStackTrace();

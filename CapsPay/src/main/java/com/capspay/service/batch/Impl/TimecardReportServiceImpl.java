@@ -64,10 +64,23 @@ public class TimecardReportServiceImpl {
 			Map<String, Object> parameters = new HashMap<String, Object>();
 			parameters.put("SUBREPORT_DIR", reportDir);
 			// parameters.put("", reportFileName);
-			parameters.put("header_key", params.get("header_key") != null ? Long.valueOf(params.get("header_key")).longValue() : null);
-			parameters.put("batch_key", Long.valueOf(params.get("batch_key")).longValue());
-			parameters.put("only_flagged", Integer.parseInt(params.get("only_flagged")));
-			parameters.put("only_having_notes", Integer.parseInt(params.get("only_having_notes")));
+			String headerKey = params.get("header_key");
+			String batchKey = params.get("batch_key");
+			String onlyFlagged = params.get("only_flagged");
+			String onlyHavingNotes = params.get("only_having_notes");
+			
+			if(params.containsKey("header_key")){
+				parameters.put("header_key", headerKey != null ? Long.valueOf(headerKey).longValue() : null);
+			}
+			
+			parameters.put("batch_key", Long.valueOf(batchKey).longValue());
+			
+			parameters.put("only_flagged", Integer.parseInt(onlyFlagged));
+			
+			if(params.containsKey("only_having_notes")){
+				parameters.put("only_having_notes", onlyHavingNotes != null ? Integer.parseInt(onlyHavingNotes) : 0);
+			}
+			
 			if(params.containsKey("hide_gross") && params.get("hide_gross") != null) {
 				parameters.put("hide_gross", Integer.parseInt(params.get("hide_gross")));
 			}
