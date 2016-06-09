@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					valueField : 'clientId',
 					displayField : 'clientName',
 					queryMode : 'local',
-					forceSelection : true,
+					//forceSelection : true,
 					itemId : 'clientCombo',
 					reference : 'clientCombo',
 					listConfig : {
@@ -71,7 +71,8 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					name : 'clientId',
 					listeners : {
 						select : 'onClientSelect',
-						specialkey : 'onClientEnter'
+						specialkey : 'onClientEnter',
+						blur : 'onBlur'
 					}
 				}, {
 					xtype : 'combo',
