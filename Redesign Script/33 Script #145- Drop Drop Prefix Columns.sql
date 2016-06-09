@@ -626,3 +626,26 @@ Alter table CapsPay.Ps_Eor_Tax DROP Column Drop_Pay_Card_Void_Id
 GO
 Alter table CapsPay.Ps_Payment DROP Column Drop_Pay_Card_Void_Id
 GO
+
+Alter table CapsPay.Pr_Invoice_Group drop column Drop_Pay_Period_A
+GO
+Alter table capspay.Pr_Invoice_Group drop column Drop_Pay_Period_Bw
+GO
+Alter table capspay.Pr_Invoice_Group drop column Drop_Pay_Period_D
+GO
+Alter table capspay.Pr_Invoice_Group drop column Drop_Pay_Period_M
+GO
+Alter table capspay.Pr_Invoice_Group drop column Drop_Pay_Period_Q
+GO
+Alter table capspay.Pr_Invoice_Group drop column Drop_Pay_Period_Sa
+GO
+Alter table capspay.Pr_Invoice_Group drop column Drop_Pay_Period_Sm
+GO
+Alter table capspay.Pr_Invoice_Group drop column Drop_Pay_Period_W
+GO
+Alter table capspay.Aa_Eor_Sui drop column Drop_Is_Include_Other_State_Sui_Wages_In_Ytd
+GO
+Alter table capspay.Eo_Eor_Employee_Garnishment drop column Drop_Credit_Garnishment_Type
+GO
+Alter table capspay.Cl_Client_Sui drop column Drop_Is_Include_Other_State_Sui_Wages_In_Ytd
+GO
