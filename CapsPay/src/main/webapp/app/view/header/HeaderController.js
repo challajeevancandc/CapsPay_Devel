@@ -211,47 +211,6 @@ Ext.define('CapsPay.view.header.HeaderController', {
             },
             
             getCurrentProjectDetail : function(projectId) {
-            	//this.projectId // reprensenting the curren tproject id
-            	//Helper.getProjectId() // representing savedprojectid
-            	/*if ((this.currentProjectId.toString().length > 0) && (Helper.getProjectId() != this.currentProjectId)) {
-            		Helper.setProjectId(this.currentProjectId);
-            		var currentProjectDetailStore = this.getStore('currentProjectDetailList');
-            		currentProjectDetailStore.getProxy().setExtraParams({'projectId' : projectId});
-            		currentProjectDetailStore.load(function(store,records,success) {
-            			if (success) {
-            			}
-            		});
-            		
-            		Helper.getProjectId(this.currentProjectId)
-            		var me = this;
-            		var readOperationStore = Helper.getReadOperationStore('projectController/getCurrentProjectDetailByProjectId',{'projectId' : projectId});
-            		readOperationStore.fields = [{name : 'projectId'},{name : 'projectName'},{name : 'description'},{name : 'contractType'},{name : 'budget'},{name : 'allowWalkingMeals'},
-            		                         	{name : 'waiveMp'},{name : 'isNoBillingCutoffs'},{name : 'isEmailReportstoClient'},{name : 'isZipReports'},{name : 'isSendCheckToClient'},{name : 'checkStubDetail'},{name : 'optionToWaiveMp'},{name : 'jobNumber'},
-            		                         	{name : 'useFrenchHours'},{name : 'ignorePremiumOt'},{name : 'forceZeroScale'},{name : 'isActive'},{name : 'contactName'},{name : 'contactEmail'},{name : 'contactPhone'},{name : 'startOfProducersWeek'},
-            		                         	{name : 'amJobNumber'},{name : 'trackingKeySetId'},{name : 'clientId'},{name : 'unionJurisdictionId'},{name : 'wcompTypeCode'},{name : 'allowPayBelowScale'},{name : 'amDept'},{name : 'workZone'},
-            		                         	{name : 'defaultOnProd'},{name : 'defaultTimeIn'},{name : 'defaultTimeM1Out'},{name : 'defaultTimeM1In'},{name : 'defaultTimeOut'},{name : 'tk1Val'},{name : 'tk2Val'},{name : 'tk3Val'},
-            		                         	{name : 'tk4Val'},{name : 'tk5Val'},{name : 'tk1Name'},,{name : 'tk1Allow'},{name : 'tk2Name'},{name : 'tk2Allow'},{name : 'tk3Name'},{name : 'tk3Allow'},{name : 'tk4Name'},{name : 'tk4Allow'},{name : 'tk5Name'},
-            		                         	{name : 'tk5Allow'},{name : 'projectCategory'},{name : 'projectSpecialRule'},{name : 'projectUserId'},{name : 'locationId'},{name : 'useCostcodeMapping'},{name : 'travelAtOtPremRate'},{name : 'deleted'},{name : 'updateCount'}
-            		                         	,{name : 'updateDatetime'},{name : 'updateUser'},{name : 'reportGroupId'}
-            		                         	];
-            		readOperationStore.load(function(store, records, success) {
-            			 if (success) {
-        	                 var record = Ext.decode(records._response.responseText).d;
-        	                 if (record) {
-        	                	 this.contractType = record.get('contractType');
-        	                	 outerShell.currentProjectData = retData;
-        	 					outerShell.currentContractType = outerShell.currentProjectData
-        	 							.getContractType(0);
-
-        	 					if (Helper.isProjectUser() && !Helper.sVenueProjectUser()) {
-        	 						Helper.showScreen("Batches","Batches","book-icon","project-batches");
-        	 					}
-        	                 }
-            			 }
-            		});
-            		
-        		}*/
-            	
             	// setting project id
             	Helper.setProjectId(projectId);
         		var currentProjectDataStore = Helper.getStoreObject('projectController/getCurrentProjectDetailByProjectId','CapsPay.model.project.Batches',{'projectId' : projectId},false);
@@ -268,50 +227,6 @@ Ext.define('CapsPay.view.header.HeaderController', {
             },
             
             getCurrentClientDetail : function(clientId) {
-            	/*var me = this;
-            	var readOperationStore = Helper.getReadOperationStore('clientsController/getCurrentClientDetailByClientId',{'clientId' : clientId});
-            	
-            	readOperationStore.fields = [{name : 'clientId'},{name : 'clientName'},{name : 'clientType'},{name : 'trackingKeySetId'},{name : 'wcomp_type_code'},{name : 'amDept'},
-            	{name : 'userIdPrefix'},{name : 'timeCardSow'},{name : 'waiveMp'},{name : 'ignorePremiumOt'},{name : 'clientCoordinatorEmail'},{name : 'clientParentId'},{name : 'producersWeekSow'},{name : 'includeGoldHrsInWeeklyGty'},
-            	{name : 'useCostcodeMapping'},{name : 'hideGrossFromProjectUser'},{name : 'startOfProducersWeek'},{name : 'unlockCommercialOccPayRates'},{name : 'eorId'},{name : 'clientBillingPoolId'},{name : 'reportGroupId'},{name : 'diskFormatId'},
-            	{name : 'costGroupId'},{name : 'productLineId'},{name : 'wcGroupId'},{name : 'homeVenue'},{name : 'isAutoTimecardRefresh'},{name : 'isUseShowMaint'},{name : 'isSendCheckToClient'},{name : 'checkStubDetail'},
-            	{name : 'isNoBillingCutoffs'},{name : 'IS_CALC_FLAT_PERCENT'},{name : 'isAllowEmployeePunch'},{name : 'isForceSuiOnRes'},{name : 'isForceWcOnRes'},{name : 'isForceNoFringeCalc'},{name : 'isNoBillFutaCr'},{name : 'isActive'},
-            	{name : 'externalClientId'},{name : 'externalClientIdLen'},{name : 'creditLimit'},,{name : 'creditTerms'},{name : 'createDate'},{name : 'startOfWorkPeriod'},{name : 'deleted'},{name : 'updateCount'},{name : 'userId'},{name : 'updateDatetime'},{name : 'projectCount'},
-            	{name : 'wageBasePerClient'},{name : 'fienNumber'},{name : 'invoiceGroupCount'},{name : 'isSickTimeAccrual'}
-            	];
-            	readOperationStore.load(
-            	         function(store, records, success) {
-            	             if (success) {
-            	                 var record = Ext.decode(records._response.responseText).d;
-            	                 if (record) {
-            	                	 
-            	                	 if (Helper.getEorId() != record.get('eorId')) {
-            	                		 Helper.setEorId(result.get('eorId'));
-            	                		 var recordIndex = me.getStore('eorComboList').findExact('eorId', record.get('eorId'));
-            	                		 //select the eor value from eor header combo then it will fire the select event of eor combo
-            	                		 me.lookupReference('headerEorCombo').select(recordIndex);
-            	                	 }
-            	                	 if (this.lookupReference('headerProjectCombo')) {
-            	                		 me.getAllProjectComboList(result.get('clientId'),0);
-            	                	 }
-            	                	 if (!Helper.getIsAdminApp()) {
-            	                		 if (Helper.isClientUser()  && Helper.isProjectUser()) {
-                	                		 Helper.showScreen("Projects", "Projects", 'projects-icon', 'client-projects');
-                	                	 }
-            	                	 }
-            	                	 
-            	                	 if (record.get('clientType').toUpperCase() == 'VENUE' ) {
-            	                		// outerShell.ssnLabel = "EID";
-            	                	 }
-            	                	 else {
-            	                		 //outerShell.ssnLabel = "SSN";
-            	                	 }
-            	                	
-            	                 }
-            	             }
-            	         });*/
-            	
-            
         		var currentClientDataStore = Helper.getStoreObject('clientsController/getCurrentClientDetailByClientId','CapsPay.model.client.Clients',{'clientId' : clientId},false);
         		currentClientDataStore.load(function(records, operation,success) {
         			if (success) {
@@ -320,6 +235,21 @@ Ext.define('CapsPay.view.header.HeaderController', {
         	                 if (record) { 
         	                	 // setting current client data
         	                	 Helper.setCurrentClientData(record);
+        	                 }
+        				}
+        			}
+        		});
+            },
+            
+            getCurrentBatchDetail : function(batchId) {
+        		var currentBatchDataStore = Helper.getStoreObject('batchController/getCurrentBatchDetailByBatchId','CapsPay.model.project.Batches',{'batchId' : batchId},false);
+        		currentBatchDataStore.load(function(records, operation,success) {
+        			if (success) {
+        				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
+        					 var record = Ext.decode(operation._response.responseText)[0];
+        	                 if (record) { 
+        	                	 // setting current client data
+        	                	 Helper.setCurrentBatchData(record);
         	                 }
         				}
         			}
@@ -368,6 +298,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
     	                                				// storing the batchId
     	        	                     				localStorage.setItem('batchId', batchId);
     	        	                     				Helper.setBatchId(batchId);
+    	        	                     				me.getCurrentBatchDetail(batchId);
     	        	                    				//set the batch Number in batch combo
     	        	            						var headerBatchCombo = me.lookupReference('headerBatchCombo');
     	        	            						var selectedBatch = headerBatchCombo.findRecordByValue(batchId);
@@ -518,6 +449,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					Helper.removeDependentTabItem('isBatchHeaderDependent');
 	            	Helper.setBatchId(record.get('batchId'));
 	            	Helper.setBatchType(record.get('batchType'));
+	            	me.getCurrentBatchDetail(Helper.getBatchId());
 					/*var batchCombo = me.lookupReference('headerBatchCombo');
 					// search for batch
                 	var batchStore = me.getStore('batchComboList');
@@ -527,6 +459,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 	}
 				}
 			},
+			
 			loadClientAndProject : function(field) {
 				var me = this;
             	// store reset batch id
@@ -650,6 +583,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 				localStorage.setItem('batchType', selectedBatch.get('batchType')); 
                 				Helper.setBatchId(selectedBatch.get('batchId'));
                 				Helper.setBatchType(selectedBatch.get('batchType')); 
+                				me.getCurrentBatchDetail(Helper.getBatchId());
             				}
             			}	
             		}

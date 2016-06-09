@@ -38,6 +38,7 @@ Ext.define('CapsPay.util.Helper', {
 		externalUse : true,
 		currentClientData : null,
 		currentProjectData : null,
+		currentBatchData : null,
 		currentTrackingKeyData : null,
 		loginData : {},
 		//variable is used as global

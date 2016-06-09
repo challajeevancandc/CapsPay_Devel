@@ -15,6 +15,8 @@ public interface BatchDao {
 	
 	List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Integer clientId);
 	
+	List<BatchHeaderComboDto> getCurrentBatchDetailByBatchId(final Integer batchId);
+	
 	List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser);
 	
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId);

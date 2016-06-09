@@ -51,6 +51,19 @@ public class BatchController {
 		}
 		return batchHeaderComboDtoList;
 	}
+	
+	@RequestMapping(value = "/batchController/getCurrentBatchDetailByBatchId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<BatchHeaderComboDto> getCurrentBatchDetailByBatchId(final Integer batchId) throws Exception {
+		logger.info("batchController -> getCurrentBatchDetailByBatchId");
+		List<BatchHeaderComboDto> currentBatchDetailByBatchId = new ArrayList<BatchHeaderComboDto>();
+		try {
+			currentBatchDetailByBatchId = this.batchService.getCurrentBatchDetailByBatchId(batchId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return currentBatchDetailByBatchId;
+	}
 
 	@RequestMapping(value = "/batchController/getBatchList", method = RequestMethod.GET)
 	public @ResponseBody
