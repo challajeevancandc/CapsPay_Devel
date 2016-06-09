@@ -338,40 +338,46 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// getConsecutiveDayRuleDetails(tch, htgDetails,
 				// firstDataEntryDay, consecutiveDayNumber, dayNumber, i);
 
-				if (firstDataEntryDay != i) {
-					if (cdRule.getIsCountsToConsec() == 1) {
-						consecutiveDayNumber++;
+				// If work always increase the consecutive day and work day numbers
+				if (cdRule.getIsWork() == 1) {
+					consecutiveDayNumber++;
+					dayNumber++;
+				} else {
+					if (firstDataEntryDay != i) {
+						if (cdRule.getIsCountsToConsec() == 1) {
+							consecutiveDayNumber++;
+						}
+	
+						if (cdRule.getIsCountsToWorkWeek() == 1) {
+							dayNumber++;
+						}
+	
+						if (cdRule.getIsCountsToConsecIdle() == 1) {
+							htgDetails.setConsecutiveIdleDays(htgDetails.getConsecutiveIdleDays() + 1);
+						}
+	
+						// If Down/Idle and contract has set up to break work week for
+						// any Idle days or CD rule has set up to break week for 2 idle
+						// days
+						if (("DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) 
+								&& (htgDetails.getIsOneIdleDayBreakWeek() == 1 || (htgDetails.getIsPreviousDayIdle() == 1 && cdRule.getIsAnyIdleDayBreakWeek() == 1))) {
+							consecutiveDayNumber = 1;
+							dayNumber = 1;
+						}
 					}
-
-					if (cdRule.getIsCountsToWorkWeek() == 1) {
-						dayNumber++;
+	
+					if (StringUtils.isBlank(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
+						numIdleDays++;
+						htgDetails.setIsPreviousDayIdle(1);
 					}
-
-					if (cdRule.getIsCountsToConsecIdle() == 1) {
-						htgDetails.setConsecutiveIdleDays(htgDetails.getConsecutiveIdleDays() + 1);
-					}
-
-					// If Down/Idle and contract has set up to break work week for
-					// any Idle days or CD rule has set up to break week for 2 idle
-					// days
-					if (("DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) 
-							&& (htgDetails.getIsOneIdleDayBreakWeek() == 1 || (htgDetails.getIsPreviousDayIdle() == 1 && cdRule.getIsAnyIdleDayBreakWeek() == 1))) {
+	
+					if (numIdleDays >= 2 && cdRule.getIsAnyIdleDayBreakWeek() == 1) {
+						numIdleDays = 1;
 						consecutiveDayNumber = 1;
 						dayNumber = 1;
 					}
 				}
-
-				if (StringUtils.isBlank(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
-					numIdleDays++;
-					htgDetails.setIsPreviousDayIdle(1);
-				}
-
-				if (numIdleDays >= 2 && cdRule.getIsAnyIdleDayBreakWeek() == 1) {
-					numIdleDays = 1;
-					consecutiveDayNumber = 1;
-					dayNumber = 1;
-				}
-
+				
 				if (dayNumber > 7) {
 					dayNumber = 1;
 					consecutiveDayNumber = 1;
