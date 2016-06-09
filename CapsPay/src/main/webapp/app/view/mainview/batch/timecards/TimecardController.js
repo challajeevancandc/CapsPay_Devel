@@ -512,18 +512,50 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		}
 	},
+	
+	//Audit Report
 	onAuditReportBtnClick : function(btn) {
 		// write code for audit report
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
-			var reportName = "caps_batch_audit";
+			/*var reportName = "caps_batch_audit";
 			if (Helper.isVenueClient()) {
 				reportName = "caps_batch_audit_venue";
 			}
-			me.showBatchReport(reportName, Helper.getBatchId(), (me.lookupReference('cbFlagged').getValue() ? 1 : 0) , (me.lookupReference('cbNotes').getValue() ? 1 : 0), null);
+			me.showBatchReport(reportName, Helper.getBatchId(), (me.lookupReference('cbFlagged').getValue() ? 1 : 0) , (me.lookupReference('cbNotes').getValue() ? 1 : 0), null);*/
+//			int batchId, int isOnlyFlagged, int userId
+			var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
+			var paramsObject = {
+					batchId : batchId,
+					isOnlyFlagged : me.lookupReference('cbFlagged').getValue() ? 1 : 0,
+					userId : Helper.getLoginUserId()
+			};
+			me.sendAjaxRequestforAuditReport('timecardController/auditReport', paramsObject);
 		}
 		
 	},
+	
+	sendAjaxRequestforAuditReport : function(serviceUrl, paramsObject) {
+		var me = this;
+		window.open(serviceUrl+"?batchId="+paramsObject.batchId+"&isOnlyFlagged="+paramsObject.isOnlyFlagged+"&userId="+paramsObject.userId,"_blank");
+		return;
+		var win = Ext.create('Ext.window.Window', {
+            title: 'Reports',
+            items: [{
+                xtype: 'panel',
+                layout: 'fit',
+                id: 'reportPanel',
+                height: '100%',
+                width: '100%',
+                html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'			                   
+            }]
+        });
+        win.show();
+        me.PostToTarget(paramsObject, "pdfiframe", serviceUrl); 
+		return;
+	},
+	//Audit Report ends
+	
 	onPointZeroBtnClick : function(btn) {
 		// write code for point zero
 		var me = this;
