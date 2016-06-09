@@ -647,6 +647,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	    	
 	    	me.lookupReference('isUseCostcodeMappingCb').setValue(Helper.getCurrentClientData().useCostcodeMapping);
 	    	
+	    	me.lookupReference('txtStartOfProducersWeek').setValue(Helper.getCurrentClientData().startOfProducersWeek);
 	    	if ((Helper.getCurrentClientData().producersWeekSow == "SUNONLY")
 	    			|| (Helper.getCurrentClientData().producersWeekSow == "MONONLY")) {
 	    		var allowDay = 0;
