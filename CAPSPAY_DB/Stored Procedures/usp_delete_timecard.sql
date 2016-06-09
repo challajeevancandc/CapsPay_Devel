@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_delete_timecard] (@P_Tch_Id  VARCHAR(1000),
+CREATE PROCEDURE [CapsPay].[usp_delete_timecard] (@P_Tch_Id  VARCHAR(1000),
                                                 @P_User_Id INT,
                                                 @Return    INT Output)
 AS

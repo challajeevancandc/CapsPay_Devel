@@ -1,14 +1,9 @@
 SET Ansi_nulls ON
-
 Go
 
 SET Quoted_identifier ON
-
 Go
 
-DROP PROCEDURE [CapsPay].[usp_batch_audit]
-
-Go
 
 CREATE PROCEDURE [CapsPay].[usp_batch_audit] @P_Batch_Id     BIGINT,
                                              @P_Only_Flagged INT
