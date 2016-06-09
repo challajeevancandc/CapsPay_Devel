@@ -40,5 +40,7 @@ public interface TimecardService {
 	List<CrewTimecardHeaderDto> getCrewTimecardDtoList(Long batchId, Integer userId, Boolean onlyFlaggedTc) throws Exception;
 
 	public void updateBatchStatus(Long batchId, Integer updateUserId, String batchStatus);
+
+	public Map<String, String> auditReport(int batchId, int isOnlyFlagged) throws Exception;
 	
 }
