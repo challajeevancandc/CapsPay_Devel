@@ -46,11 +46,11 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		params.put("voucherNumber", voucherNumber == "" ? null : voucherNumber);
 		params.put("checkNumber", checkNumber == "" ? null : checkNumber);
 		params.put("isAllWorkDates", isAllWorkDates);
-		params.put("workStartDateFrom", workStartDateFrom);
-		params.put("workStartDateTo", workStartDateTo);
+		params.put("workStartDateFrom", workStartDateFrom == "" ? null : workStartDateFrom);
+		params.put("workStartDateTo", workStartDateTo == "" ? null : workStartDateTo);
 		params.put("isAllCheckDates", isAllCheckDates);
-		params.put("checkDateFrom", checkDateFrom);
-		params.put("checkDateTo", checkDateTo);
+		params.put("checkDateFrom", checkDateFrom  == "" ? null : checkDateFrom);
+		params.put("checkDateTo", checkDateTo  == "" ? null : checkDateTo);
 		params.put("consolidatedBy", consolidatedBy);
 		params.put("paymentStatus", paymentStatus);
 		params.put("orderBy", sortColumn+" "+sortOrder);
