@@ -886,6 +886,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 								} else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid,	currentForm);
+									var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+		
+									if (headerBatchCombo.getSelectedRecord() != undefined) {
+										if (headerBatchCombo.getValue() == record.batchId) {
+											headerController.getCurrentBatchDetail(record.batchId);
+										}
+									}
 									
 								}
 								me.lookupReference('batchDefaultListGrid').getStore().removeAll();
