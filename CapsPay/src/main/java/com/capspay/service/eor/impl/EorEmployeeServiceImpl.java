@@ -482,7 +482,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 					
 					if (eorEmployeeDataDto.getEorEmployeeCorporationId() == null || !eorEmployeeDataDto.getEorEmployeeCorporationId().equals(eorEmployeeCorporation.getEorEmployeeCorporationId())) {
-//						eorEmployeeData.setEorEmployeeCorporationId(eorEmployeeCorporation.getEorEmployeeCorporationId());
+						eorEmployeeData.setEorEmployeeCorporationId(eorEmployeeCorporation.getEorEmployeeCorporationId());
 						eorEmployeeDataDto.setEorEmployeeCorporationId(eorEmployeeCorporation.getEorEmployeeCorporationId());
 						this.eorEmployeeDao.updateEorEmployeeCorpByPrimaryKey(eorEmployeeDataDto.getEorEmployeeCorporationId(), eorEmployeeDataDto.getUpdateUser(), eorEmployeeDataDto.getEorEmployeeId());
 					}
