@@ -55,6 +55,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<BatchHeaderComboDto> getCurrentBatchDetailByBatchId(final Integer batchId) throws Exception {
+		logger.info("BatchServiceImpl -> getCurrentBatchDetailByBatchId");
+		try {
+			return batchDao.getCurrentBatchDetailByBatchId(batchId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	@Override
 	public List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) throws Exception {

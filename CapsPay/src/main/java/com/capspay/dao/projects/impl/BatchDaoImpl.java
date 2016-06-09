@@ -70,6 +70,12 @@ public class BatchDaoImpl implements BatchDao {
 		}
 		return batchHeaderComboDtoList;
 	}
+	
+	@Override
+	public List<BatchHeaderComboDto> getCurrentBatchDetailByBatchId(final Integer batchId) {
+		logger.info("BatchDaoImpl -> getCurrentBatchDetailByBatchId");
+		return sessionTemplate.selectList("batchHeaderComboSqlMap.getCurrentBatchDetailByBatchId", batchId);
+	}
 
 	@Override
 	public List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) {
