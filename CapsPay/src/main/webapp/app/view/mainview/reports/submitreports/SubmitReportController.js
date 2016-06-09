@@ -179,7 +179,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 											store : me.populateStore(record),
 											reference : 'fromRange'+ i,
-											listConfig : {          
+											listConfig : {   
+												minWidth : 430,
 									            getInnerTpl : function() {
 									                return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {sourceDisplayValue} </div>';
 									            }

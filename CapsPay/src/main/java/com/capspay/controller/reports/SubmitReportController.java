@@ -1,6 +1,7 @@
 package com.capspay.controller.reports;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -111,7 +112,37 @@ public class SubmitReportController extends ErrorHandlingController {
 		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
 		return preInvoiceAudit;
 	}
+	@RequestMapping(value = "/submitReportController/checkStubReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, String> checkStubReport(Integer checkNumber, Integer isBMP, Integer userId, Integer eorId, String userName) throws Exception {
+		logger.info("SubmitReportController -> generateReports");
+		Integer reportId = 0;
+		if(isBMP == 1){
+			String reportCode = "CHECK_GENERIC";
+			reportId = submitReportService.getCheckStubReportId(reportCode);
+		}
+		else {
+			String reportCode = "CHECK_GENERIC_BMP";
+			reportId = submitReportService.getCheckStubReportId(reportCode);
+		}
+		
+		Map<String, String> params = new HashMap<String, String>();
+		params.put("pCheckNumber_from", checkNumber.toString());
+		params.put("pCheckNumber_to", checkNumber.toString());
+		params.put("pUserId", userId+"");
+		params.put("peor",eorId+"");
+		params.put("idReport",reportId+"");
+		params.put("exportDirectory","/var/export_dir");
+		params.put("isCrystal","0");
+		params.put("pdfOnly","1");
+		params.put("reportName",userName);
+		params.put("reportSubmitType","UserSubmitted");
+		params.put("userViewable","1");
+		params.put("exportDirectory","1");
 
+		return this.submitReportService.buildReport(params);
+
+	}
 	@RequestMapping(value = "/submitReportController/getReportAuditIdByFuzzyName", method = RequestMethod.GET)
 	@ResponseBody
 	public Integer getReportAuditIdByFuzzyName(Integer invoiceGroupId) throws Exception {
