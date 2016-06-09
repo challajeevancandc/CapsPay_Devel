@@ -5,7 +5,7 @@
 <mapper namespace="employeeInquirySqlMap">
 	<select id="getEmployeeInquiryDetails" parameterType="java.util.Map" resultType="com.capspay.dto.inquiry.EmployeeInquiryDto">
 	
-		EXEC Capspay.usp_employee_inquiry_list #{eorEmployeeId}, #{clientId}, #{projectId}, #{unionId}, #{occupationId}, #{payType}, #{batchId}, #{voucherNumber}, #{checkNumber}, #{isAllWorkDates}, #{workStartDateFrom}, #{workStartDateTo}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{consolidatedBy}, #{paymentStatus}, #{orderBy}, #{startIndex}, #{pageSize};
+		EXEC Capspay.usp_employee_inquiry_list #{eorEmployeeId}, #{clientId}, #{projectId}, #{unionLocalId}, #{occupationCode}, #{payType}, #{batchId}, #{voucherNumber}, #{checkNumber}, #{isAllWorkDates}, #{workStartDateFrom}, #{workStartDateTo}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, #{consolidatedBy}, #{paymentStatus}, #{orderBy}, #{startIndex}, #{pageSize};
 		
 	</select>
 	
@@ -109,7 +109,7 @@
 		
 	</select>
 	
-	<select id="performanceComboListBasedOnScheduleOccupation" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.OccupationcodeComboDto">
+	<select id="performanceComboListBasedOnOccupation" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.OccupationcodeComboDto">
 	
 		SELECT  DISTINCT
 		        occ.project_employee_id AS projectEmployeeId,
@@ -137,6 +137,29 @@
 		ORDER BY occupationCode; 	
 		
 	</select>
+	
+	<select id="performanceComboListBasedOnScheduleOccupation" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.OccupationcodeComboDto">
+	
+        SELECT  DISTINCT
+                sched_occ.occ_code AS occupationCode,
+                CONCAT(sched_occ.occ_code, ' - ', sched_occ.[description]) AS description
+        FROM    Capspay.tc_timecard_header tch
+                INNER JOIN Capspay.tc_timecard_day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                          AND tcd.is_deleted = 0
+                INNER JOIN Capspay.tc_timecard_gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+                                                            AND tcg.timecard_header_id = tch.timecard_header_id
+                INNER JOIN Capspay.hg_schedule_occupation sched_occ ON ISNULL(tcg.schedule_occupation_id,
+                                                              tcd.schedule_occupation_id) = sched_occ.schedule_occupation_id
+                                                              AND sched_occ.is_deleted = 0
+                INNER JOIN Capspay.em_occupation occ ON ISNULL(tcd.occupation_id,
+                                                              tch.occupation_id) = occ.occupation_id
+                                                        AND occ.is_deleted = 0
+                INNER JOIN Capspay.vw_employee_keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
+        WHERE   emp_keys.eor_employee_id = #{eorEmployeeId}
+                AND tch.is_deleted = 0
+        ORDER BY occupationCode; 	
+		
+	</select>	
 	
 	<select id="payTypeComboList" parameterType="java.lang.String" resultType="com.capspay.dto.inquiry.PayTypeComboDto">
 	
