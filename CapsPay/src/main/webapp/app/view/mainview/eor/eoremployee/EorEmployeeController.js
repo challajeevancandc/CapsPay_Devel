@@ -183,7 +183,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				me.getEorEmployeeList(params);
 			}
 		} catch (e) {
-			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			Ext.log.error(this.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
 	},
@@ -234,11 +234,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 						eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
 					} else {
-						var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName');
+						 
+						var currentEmployee = selectedRecord.get('lastName') +', ' +selectedRecord.get('firstName') +' : ' + selectedRecord.get('ssn').substring(0, 3) + '-' + selectedRecord.get('ssn').substring(3, 5) + '-' + selectedRecord.get('ssn').substring(5,9);
 						me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 						me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
-						me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+						if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
+							me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+						}
+						
 						// close the window
 						me.loadEorEmployeeData(selectedRecord);
 						me.loadEorEmployeeDataNoteTabList(selectedRecord);
@@ -261,7 +265,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		});
 		me.lookupReference('empSearchCombo').setValue('SSN');
 		} catch (e) {
-			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			Ext.log.error(this.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
 		
@@ -849,7 +853,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 									if (btn === 'ok') {
 										me.onReloadEmployeeBtnClick();
 										Ext.MessageBox.hide();
-										var currentEmployee = record.lastName +', ' + record.firstName;
+										var currentEmployee = record.lastName +', ' + record.firstName + ' : ' + record.ssn.substring(0, 3) + '-' + record.ssn.substring(3, 5) + '-' + record.ssn.substring(5,9);
 										me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
 										me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 										if (record.employeeTypeId == 2) {

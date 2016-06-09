@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
         onBlur : function(field) {
     		var me =  this;
     		var clientCombo = me.lookupReference('clientCombo');
-    		if (!clientCombo.getRawValue()) {
+    		if (!clientCombo.getRawValue() || clientCombo.getRawValue() == '') {
     			me.getStore('projectComboList').removeAll();
     		}
     	},
