@@ -37,18 +37,18 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
             if (e.getKey() == e.ENTER) {
             	
             	Helper.setClientId(0);
-            	me.refreshClientList();	
+            	me.refreshClientList(true);	
+            	me.lookupReference('clientCombo').setValue(0);
             }
             me.lookupReference('projectCombo').clearValue();
-            
         },
 		onEnterClick : function(button, e, options) {
 			var me = this;
 	    	if(e.getKey() == e.ENTER) { 
-	    		me.fetchBatchInquiryList();
+	    		me.fetchBatchInquiryList(true);
 	    	}
 	    },
-        refreshClientList : function() {
+        refreshClientList : function(isEnter) {
         	var me = this;
         	var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
         	var clientCombo = me.lookupReference('clientCombo');
@@ -68,10 +68,22 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
             	}
         	} else {
         		if (Helper.getEorId() > 0) {
-        			me.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), clientCombo.getValue());
+        			if (isEnter) {
+        				me.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), 0);
+        			} else {
+        				me.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), clientCombo.getValue());
+        			}
         		}
         	}
         },
+        
+        onBlur : function(field) {
+    		var me =  this;
+    		var clientCombo = me.lookupReference('clientCombo');
+    		if (!clientCombo.getRawValue()) {
+    			me.getStore('projectComboList').removeAll();
+    		}
+    	},
 
     	getClientList : function(eorId,clientName, clientId) {
         	var me = this;
