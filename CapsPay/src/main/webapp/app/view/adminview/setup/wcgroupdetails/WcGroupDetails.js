@@ -142,6 +142,16 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			 	 return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
 			}
 		}, {
+			text : "Employee Worker's Comp",
+			minWidth : 120,
+			flex : 1,
+			dataIndex : 'isEmployeeWorkersComp',
+			align : 'center',
+			renderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
+			 	 var checked = parseInt(value);
+			 	 return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
+			}
+		}, {
 			text : 'Rate',
 			minWidth : 200,
 			flex : 1,
