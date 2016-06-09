@@ -152,7 +152,7 @@ WHERE t.wc_code_id IS null
 
 TRUNCATE TABLE Capspay.Cf_Wc_Code
 
-ALTER TABLE CapsPay.Cf_Wc_Code ALTER COLUMN Wc_Code INT
+--ALTER TABLE CapsPay.Cf_Wc_Code ALTER COLUMN Wc_Code INT
 
 SET IDENTITY_INSERT Capspay.Cf_wc_code ON
 
