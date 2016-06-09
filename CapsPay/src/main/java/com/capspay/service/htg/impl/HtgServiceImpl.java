@@ -450,8 +450,8 @@ public class HtgServiceImpl implements HtgService
 				&& !otRule.getLongDayRuleDeatils().isEmpty() 
 				&& otRule.getLongDayRuleDeatils().get(0).getNumHours().compareTo(ZERO) > 0) {
 			HtgLongDayRule longDayRule = otRule.getLongDayRuleDeatils().get(0);
-			if ((longDayRule.getIsElapsed() == 1 && timecardDay.getElapsedHours().compareTo(longDayRule.getNumHours()) <= 0)
-					|| (longDayRule.getIsElapsed() == 0 && htgDetails.getTotalHours().compareTo(longDayRule.getNumHours()) <= 0)) {
+			if ((longDayRule.getIsElapsed() == 1 && timecardDay.getElapsedHours().compareTo(longDayRule.getNumHours()) > 0)
+					|| (longDayRule.getIsElapsed() == 0 && htgDetails.getTotalHours().compareTo(longDayRule.getNumHours()) > 0)) {
 				modifiedPunchList = checkForLongDayRule(htgDetails, tch, timecardDay, modifiedPunchList, otRule, cdRule);	
 			}
 			
