@@ -40,7 +40,7 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
 		params.put("unionLocalId", unionLocalId);
-		params.put("occupationCode", occupationCode);
+		params.put("occupationCode", occupationCode == "" ? null : occupationCode);
 		params.put("payType", payType);
 		params.put("batchId", batchId);
 		params.put("voucherNumber", voucherNumber == "" ? null : voucherNumber);
