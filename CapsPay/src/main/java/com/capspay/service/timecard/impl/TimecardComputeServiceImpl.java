@@ -309,7 +309,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tcd.setPensionHours(cdRule.getPensionHours());
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) && "Work".equalsIgnoreCase(tcd.getWorkStatus())) {
 
-				if (firstDataEntryDay != i) {
+				// If work always increase the consecutive day and work day numbers
+				if (cdRule.getIsWork() == 1) {
+					consecutiveDayNumber++;
+					dayNumber++;
+				} else if (firstDataEntryDay != i) {
 					if (cdRule.getIsCountsToConsec() == 1) {
 						consecutiveDayNumber++;
 					}
@@ -317,14 +321,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					if (cdRule.getIsCountsToWorkWeek() == 1) {
 						dayNumber++;
 					}
-
-					if (dayNumber > 7) {
-						dayNumber = 1;
-						consecutiveDayNumber = 1;
-					}
-
 				}
 
+				if (dayNumber > 7) {
+					dayNumber = 1;
+					consecutiveDayNumber = 1;
+				}
+				
 				tcd.setGridDayNumber(dayNumber);
 				tcd.setGridConsecutiveDay(consecutiveDayNumber);
 				htgDetails.setIsPreviousDayIdle(0);
