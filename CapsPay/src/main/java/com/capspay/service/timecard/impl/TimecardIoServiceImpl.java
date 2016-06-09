@@ -88,7 +88,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			timecardHeader.setTimecardHeaderAdjustedFromId(null);
 		}
 
-		timecardHeader.setIsOverrideConsecDays(crewTimecardDto.getDayOverride() > 0 ? 1 : 0);
+		timecardHeader.setIsOverrideConsecDays(crewTimecardDto.getDayOverride());
 
 		timecardHeader.setUpdateDatetime(Calendar.getInstance().getTime());
 		timecardHeader.setCreatedBy(crewTimecardDto.getUpdateUser());

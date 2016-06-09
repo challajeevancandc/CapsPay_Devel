@@ -6388,7 +6388,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	
 	jobTitleRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
 		var me = this;
-		var jobTitleList = me.getStore('jobTitleComboList');
+		var jobTitleList = me.getStore('timecardDayJobTitleComboList');
 		var jobTitleRecord = jobTitleList.findRecord('occupationCode', value);
 		if(jobTitleRecord != null) {
 			return jobTitleRecord.get('jobTitle');
