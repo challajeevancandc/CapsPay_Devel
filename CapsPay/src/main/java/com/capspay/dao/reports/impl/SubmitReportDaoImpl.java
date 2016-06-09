@@ -288,5 +288,10 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		logger.info("SubmitReportDaoImpl -> getPointZeroData");
 		return sessionTemplate.selectList("reportSqlMap.getPointZeroData", batchId);
 	}
-
+	@Override
+	public Integer getCheckStubReportId (String reportCode) {
+		logger.info("SubmitReportDaoImpl -> getCheckStubReportId");
+		return sessionTemplate.selectOne("reportSqlMap.getCheckStubReportId", reportCode);
+	}
+	
 }

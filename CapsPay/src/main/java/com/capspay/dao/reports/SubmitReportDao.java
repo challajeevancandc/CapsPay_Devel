@@ -45,4 +45,6 @@ public interface SubmitReportDao {
 	Integer getBatchEntryAuditRowByFuzzyName(String fuzzyName);
 
 	List<PointZeroDto> getPointZeroData(int batchId);
+	
+	Integer getCheckStubReportId (String reportCode);
 }
