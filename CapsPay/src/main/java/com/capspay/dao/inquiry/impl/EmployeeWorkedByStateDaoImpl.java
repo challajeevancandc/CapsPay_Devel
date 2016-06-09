@@ -25,6 +25,9 @@ public class EmployeeWorkedByStateDaoImpl implements EmployeeWorkedByStateDao {
 			Integer weekStartDay, Integer pageOffset, Integer pageLimit) {
 		
 		logger.info("EmployeeWorkedByStateDaoImpl -> getEmployeeWorkedByStateList");
+		if (officeId == null || officeId == 0) {
+			officeId = null;
+		}
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("eorEmployeeId", eorEmployeeId);
 		parameters.put("officeId", officeId);
