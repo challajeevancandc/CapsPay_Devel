@@ -1,12 +1,14 @@
+SET Ansi_nulls ON
 
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+Go
 
-CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
-                                                        @p_Pass             INT, --1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
-                                                        @p_Accrual          INT
+SET Quoted_identifier ON
+
+Go
+
+ALTER PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
+                                                          @P_Pass               INT,--1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
+                                                          @P_Accrual            INT
 AS
   BEGIN
       SET Nocount ON;
@@ -59,8 +61,8 @@ AS
 
           --
           UPDATE Capspay.Tc_Timecard_Gross
-          SET    benefit_hourly_scale_rate = ISNULL(tcgsc.benefit_hourly_scale_rate,0),
-                 hourly_scale_rate = ISNULL(tcgsc.hourly_scale_rate,0)
+          SET    benefit_hourly_scale_rate = isnull(tcgsc.benefit_hourly_scale_rate, 0),
+                 hourly_scale_rate = isnull(tcgsc.hourly_scale_rate, 0)
           FROM   Capspay.Tc_Timecard_Gross tcg,
                  #tmp_tcg_scale_cards tcgsc
           WHERE  tcg.timecard_gross_id = tcgsc.timecard_gross_id
@@ -170,23 +172,22 @@ AS
                           sched_occ.[description] AS jobTitle,
                           pt.scale scaleMultiplier,
                           tcg.work_state AS workState,
-					 un.union_local_id AS unionLocalId,
-					 un.union_id AS unionId,
-					 tcg.project_location_id AS projectLocationId,
-					 tcg.location_id AS locationId,
-					 tcg.geocode AS geocode,
-					 tcg.occupation_id AS occupationId,
-					 tcg.tk1_val AS tk1Value,
-					 tcg.tk2_val AS tk2Value,
-					 tcg.tk3_val AS tk3Value,
-					 tcg.tk4_val AS tk4Value,
-					 tcg.tk5_val AS tk5Value,
-					 tcg.tk6_val AS tk6Value,
-					 tcg.tk7_val AS tk7Value,
-					 tcg.tk8_val AS tk8Value,
-					 tcg.tk9_val AS tk9Value,
-					 tcg.tk10_val AS tk10Value
-					 
+                          un.union_local_id AS unionLocalId,
+                          un.union_id AS unionId,
+                          tcg.project_location_id AS projectLocationId,
+                          tcg.location_id AS locationId,
+                          tcg.geocode AS geocode,
+                          tcg.occupation_id AS occupationId,
+                          tcg.tk1_val AS tk1Value,
+                          tcg.tk2_val AS tk2Value,
+                          tcg.tk3_val AS tk3Value,
+                          tcg.tk4_val AS tk4Value,
+                          tcg.tk5_val AS tk5Value,
+                          tcg.tk6_val AS tk6Value,
+                          tcg.tk7_val AS tk7Value,
+                          tcg.tk8_val AS tk8Value,
+                          tcg.tk9_val AS tk9Value,
+                          tcg.tk10_val AS tk10Value
           INTO            #tmp_tcg_cards
           FROM            #tmp_gross_lines tcg
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
@@ -303,7 +304,6 @@ AS
                      tcg.prev_timecard_type AS previousTimecardType,
                      tcg.tchupdatecount AS timecardHeaderUpdateCount,
                      tcg.timecard_day_id AS timecardDayId,
-                     tcg.work_start_date AS workStartDate,
                      tcg.dateworkstartdate AS dateWorkStartDate,
                      tcg.shortworkstartdate AS shortWorkStartDate,
                      tcg.schedule_occupation_id AS scheduleOccupationId,
@@ -366,7 +366,6 @@ AS
                      tcg.is_holiday AS isHoliday,
                      tcg.is_vacation AS isVacation,
                      --select tcg.*,
-                     COALESCE(tcg.timecard_day_id, 0) AS timecardDayId,
                      fra.fr_fringe_rule_assignment_id AS fringeRuleAssignmentId,
                      fr.fr_fringe_rule_id AS fringeRuleId,
                      fl.fr_fringe_line_id AS fringeLineId,
@@ -418,16 +417,6 @@ AS
                      frd.cap_project AS capProject,
                      frd.cap_annual AS capAnnual,
                      COALESCE(frd.cap_annual_per_client, 0.00) AS capAnnualPerClient,
-                     --frd.tk1_val AS tk1Val,
-                     --frd.tk2_val AS tk2Val,
-                     --frd.tk3_val AS tk3Val,
-                     --frd.tk4_val AS tk4Val,
-                     --frd.tk5_val AS tk5Val,
-                     --frd.tk6_val AS tk6Val,
-                     --frd.tk7_val AS tk7Val,
-                     --frd.tk8_val AS tk8Val,
-                     --frd.tk9_val AS tk9Val,
-                     --frd.tk10_val AS tk10Val,
                      CASE
                        WHEN tcg.work_end_date > COALESCE(frd.expiry_date, '2099-12-31') THEN
                          1
@@ -443,22 +432,40 @@ AS
                      END AS isMultiDayError,
                      tcg.jobtitle,
                      tcg.scalemultiplier,
-				tcg.unionLocalId,
-				tcg.unionId,
-				tcg.projectLocationId,
-				tcg.geocode,
-				tcg.locationId,
-				tcg.occupationId,
-				tcg.tk1Value,
-				tcg.tk2Value,
-				tcg.tk3Value,
-				tcg.tk4Value,
-				tcg.tk5Value,
-				tcg.tk6Value,
-				tcg.tk7Value,
-				tcg.tk8Value,
-				tcg.tk9Value,
-				tcg.tk10Value
+                     tcg.unionlocalid,
+                     tcg.unionid,
+                     tcg.projectlocationid,
+                     tcg.geocode,
+                     tcg.locationid,
+                     tcg.occupationid,
+                     tcg.tk1value,
+                     tcg.tk2value,
+                     tcg.tk3value,
+                     tcg.tk4value,
+                     tcg.tk5value,
+                     tcg.tk6value,
+                     tcg.tk7value,
+                     tcg.tk8value,
+                     tcg.tk9value,
+                     tcg.tk10value,
+                     row_number()OVER(ORDER      BY
+            tcg.client_id,
+            tcg.employee_id,
+            tcg.ssn,
+            tcg.batch_id,
+            tcg.start_of_week,
+            tcg.timecard_header_id,
+            tcg.work_start_date,
+            tcg.work_end_date,
+            COALESCE(tcg.timecard_day_id, 999999999),
+            fr.fr_fringe_rule_id,
+            ft.calc_order,
+            fl.fr_fringe_line_id,
+            fl.pay_type_code,
+            tcg.schedule_occupation_id,
+            tcg.pay_type_code,
+            tcg.multiplier) AS rownum
+          INTO       #tmp_fringe_results
           FROM       #tmp_tcg_cards tcg
           INNER JOIN Capspay.Fr_Fringe_Rule_Assignment fra ON tcg.contract_id = fra.contract_id
                                                               AND (fra.union_contract_id = tcg.union_contract_id
@@ -518,30 +525,57 @@ AS
                                                                 AND uc.effective_date <= tcg.work_start_date
                                                          ORDER  BY
                                                           uc.effective_date DESC)
-          -- New
-          ORDER      BY
-            tcg.client_id,
-            tcg.employee_id,
-            tcg.ssn,
-            tcg.batch_id,
-            tcg.start_of_week,
-            tcg.timecard_header_id,
-            tcg.work_start_date,
-            tcg.work_end_date,
-            COALESCE(tcg.timecard_day_id, 999999999),
-            fr.fr_fringe_rule_id,
-            ft.calc_order,
-            fl.fr_fringe_line_id,
-            fl.pay_type_code,
-            tcg.schedule_occupation_id,
-            tcg.pay_type_code,
-            tcg.multiplier
+
+          --Client Fringe Mapping for pay type codes FR-HOL FR-VAC
+          UPDATE #tmp_fringe_results
+          SET    tk1value = a.tk1mask,
+                 tk2value = a.tk2mask,
+                 tk3value = a.tk3mask,
+                 tk4value = a.tk4mask,
+                 tk5value = a.tk5mask,
+                 tk6value = a.tk6mask,
+                 tk7value = a.tk7mask,
+                 tk8value = a.tk8mask,
+                 tk9value = a.tk9mask,
+                 tk10value = a.tk10mask
+          FROM   #tmp_fringe_results t
+                 JOIN (SELECT     DISTINCT
+                                  Tcf.timecard_header_id,
+                                  Tcf.timecard_day_id,
+                                  Frm.tk1_val AS Tk1mask,
+                                  Frm.tk2_val AS Tk2mask,
+                                  Frm.tk3_val AS Tk3mask,
+                                  Frm.tk4_val AS Tk4mask,
+                                  Frm.tk5_val AS Tk5mask,
+                                  COALESCE(Frm.tk6_val, '') AS Tk6mask,
+                                  COALESCE(Frm.tk7_val, '') AS Tk7mask,
+                                  COALESCE(Frm.tk8_val, '') AS Tk8mask,
+                                  COALESCE(Frm.tk9_val, '') AS Tk9mask,
+                                  COALESCE(Frm.tk10_val, '') AS Tk10mask,
+						    Frl.pay_type_code AS Paytypecode
+                       FROM       Capspay.Fr_Fringe_Mapping frm
+                       INNER JOIN Capspay.Fr_Fringe_Line frl ON Frm.fr_fringe_type_id = Frl.fr_fringe_type_id
+                                                                AND Frm.fr_fringe_rule_id = Frl.fr_fringe_rule_id
+                                                                AND Frl.is_deleted = 0
+                       INNER JOIN Capspay.Tc_Fringe tcf ON Tcf.fr_fringe_line_id = Frl.fr_fringe_line_id
+                                                           AND Tcf.is_deleted = 0
+                       INNER JOIN Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_day_id = Tcf.timecard_day_id
+                                                                 AND Tcd.is_deleted = 0
+                       WHERE      Frm.client_id = 6652
+                                  AND Frm.is_deleted = 0
+                                  AND Tcf.timecard_header_id = 3399497
+                                  AND isnumeric (REPLACE(Tcd.tk1_val, '-', '')) = 1
+                                  AND (Frm.day_keys = 'all'
+                                        OR (REPLACE(Tcd.tk1_val, '-', '') BETWEEN REPLACE(Frm.tk1_from, '-', '') AND REPLACE(Frm.tk1_to, '-', '')))) AS a ON t.timecardheaderid = a.timecard_header_id
+                                                                                                                                                             AND t.timecarddayid = a.timecard_day_id
+																															  AND t.payTypeCode=a.Paytypecode
+                                                                                                                                                             AND t.paytypecode IN ('FR-HOL', 'FR-VAC')
+	   SELECT * FROM #tmp_fringe_results
       END Try
 
       BEGIN Catch
           THROW;
       END Catch
   END
-  GO
 
-
+Go 
