@@ -2062,7 +2062,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				}
 				deleteTimecardBtn.disable();
 				if(batchStatus == "Completed") {
-					if(Helpe.isClientUser() && !Helper.isProjectUser()) {
+					if(Helper.isClientUser() && !Helper.isProjectUser()) {
 						receivedByCapsBtn.show();
 						reOpenBatchBtn.show();
 					}
