@@ -56,7 +56,7 @@
 	        t1.producers_week_sow AS producersWeekSow,
 	        t1.is_use_costcode_mapping AS useCostcodeMapping,
 	        COALESCE(t1.is_hide_gross_from_project_user, 0) AS hideGrossFromProjectUser,
-	        COALESCE(t1.start_of_producers_week, '') AS startOfProducersWeek,
+	        t1.start_of_producers_week AS startOfProducersWeek,
 	        COALESCE(t1.is_unlock_comm_occ_pay_rates, 0) AS unlockCommercialOccPayRates,
 	        COALESCE(t1.eor_id, '') AS eorId,
 	        COALESCE(t1.client_billing_pool_id, '') AS clientBillingPoolId,

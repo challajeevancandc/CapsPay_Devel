@@ -19,6 +19,7 @@ import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
 
@@ -179,6 +180,13 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (client.getWaiveMp() == null) {
 				client.setWaiveMp(0);
 			}
+			if (client.getStartOfProducersWeek() == ApplicationConstants.EMPTY_STRING) {
+				client.setStartOfProducersWeek(null);
+			}
+			if (client.getStartOfWorkPeriod() == ApplicationConstants.EMPTY_STRING) {
+				client.setStartOfWorkPeriod(null);
+			}
+			
 			/*if (client.getIsUseShowMaint() == null) {
 				client.setIsUseShowMaint(0);
 			}*/
