@@ -310,6 +310,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					for (int i = 0; i < hourTimecardDto.getHourTimecardGrossList().size(); i++) {
 						
 						TimecardDayDto existingRecord = new TimecardDayDto();
+						projectEmployeeOccupation = new ProjectEmployeeOccupation();
 						HourTimecardGrossDto hourTimecardGross = new HourTimecardGrossDto();
 						
 						hourTimecardGross = hourTimecardDto.getHourTimecardGrossList().get(i);
