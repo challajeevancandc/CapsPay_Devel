@@ -2038,10 +2038,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	private void determineStartOfWeek(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, int dayInd) {
 		// Get previous time cards gross amount
+		CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(dayInd);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());
 		params.put("projectEmployeeId", crewTimecardDto.getProjectEmployeeId());
-		params.put("startOfWeek", crewTimecardDto.getTimecardDayList().get(dayInd).getGridDate());
+		params.put("startOfWeek", tcd.getGridDate());
 
 		BigDecimal previousTimecardGross = htgCalculationDao.getPreviousTimecardGross(params);
 		htgDetails.setPreviousGross(previousTimecardGross);
@@ -2055,11 +2056,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 
 		params.put("startOfWeek2", "2014-01-01");
-		params.put("effectiveDate", crewTimecardDto.getTimecardDayList().get(dayInd).getGridDate());
+		params.put("effectiveDate", tcd.getGridDate());
 
 		List<HtgPreviousTcDayDetails> previousTimecardDetails = htgCalculationDao.getPreviousTimecardDetails(params);
-
-		CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(dayInd);
 
 		// htgCalculationSqlMap -> getPreviousTimecardDayDetails
 		// TODO : Check max prior days
@@ -2076,8 +2075,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				t.setGridConsecutiveDay(0);
 			}
 
-			tcd.setGridDayNumber(0);
-			tcd.setGridConsecutiveDay(0);
+			if (tcd.getWorkStatus().equalsIgnoreCase("WORK")) {
+				tcd.setGridDayNumber(1);
+				tcd.setGridConsecutiveDay(1);
+			} else {
+				tcd.setGridDayNumber(0);
+				tcd.setGridConsecutiveDay(0);
+			}
 		} else {
 			// There are overlapping time cards
 
