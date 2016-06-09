@@ -20,9 +20,16 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 				type : 'int'
 			},
 			{
+				name : 'clientName',
+				type : 'string'
+			},
+			{
+				name : 'amCustomerNum',
+				type : 'string'
+			},
+			{
 				name : 'checkNumber',
 				type : 'string'
-					
 			},
 			{
 				name : 'bankNumber',
@@ -31,7 +38,6 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 			{
 				name : 'checkDate',
 				type : 'string'
-					
 			},
 			{
 				name : 'startDate',

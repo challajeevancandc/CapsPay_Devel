@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	alias : 'controller.inquiry-employeecheck-viewctrl',
 	requires : ['CapsPay.view.common.eoremployeesearch.EorEmployeeSearch'],
     eorEmployeeId : null,
+    
 	onCheckStubBtnClick : function(btn) {
 		var me = this;
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
@@ -46,17 +47,110 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			checkStubWin.down('#checkNumberitemId').setValue(selectedCheck.get('checkNumber'));
 			checkStubWin.down('#checkDateitemId').setValue(selectedCheck.get('checkDate'));
 			checkStubWin.down('#payeeNameitemId').setValue(selectedCheck.get('payeeName'));
+			
+			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+			var isBMP = selectedCheck.get('amCustomerNum').startsWith('BMP') ? 1 : 0;
+			var paramsObject = {
+					checkNumber : selectedCheck.get('checkNumber'),
+					isBMP : isBMP,
+					userId : Helper.getLoginUserId(),
+					eorId : eorId,
+					userName : Helper.getLoginData().userId
+			};
+			me.sendAjaxRequestForReport('submitReportController/checkStubReport', paramsObject);
 		} else {
 			Helper.showMessage("No Selection","Please select a check in the list below",btn,Ext.MessageBox.INFO);
 		}
 		
     },
     
- /*   // On Grid Data selection populate detail form
-	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+    sendAjaxRequestForReport : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 360000,
+			method : 'POST',
+			headers:{
+				"Accept":"application/json"
+			},
+			//jsonData:paramsObject,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+					if (result.reportAuditId) {
+						var param = {
+								auditReportId : result.reportAuditId,
+								userId : Helper.getLoginUserId()
+						}
+						me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
+	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
+		var me = this;
+		window.open(serviceUrl+"?auditReportId="+paramsObject.auditReportId+"&userId="+paramsObject.userId,"_blank");
+		return;
+		var win = Ext.create('Ext.window.Window', {
+            title: 'Reports',
+            items: [{
+                xtype: 'panel',
+                layout: 'fit',
+                id: 'reportPanel',
+                height: '100%',
+                width: '100%',
+                html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'			                   
+            }]
+        });
+        win.show();
+        me.PostToTarget(paramsObject, "pdfiframe", serviceUrl); 
+		return;
+	},
+	
+	PostToTarget : function (data, target, url) {
+	    /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
+	    /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
+	    /// <param name="target" type="String">Can be any of the following: _parent, _top, _child, _self, _blank or the frameID</param>
+	    //Reuse the Form also
+	    try {
+	        var pForm = $j('#formPost');
+	        pForm.remove();
+	        pForm = $j('<Form />').attr('id', 'formPost');
+	        $j('body').append(pForm);
+
+	        pForm.attr('action', url).attr('method', 'GET').attr('target', target);
+	        if (data.batches) pForm.batches = JSON.stringify(data.batches);
+	        for (var key in data) {
+	            var hdnVar = $j('<input />').attr('name', key).attr('value', data[key]).attr('type', 'hidden');
+	            pForm.append(hdnVar);
+
+	        }
+
+	        setTimeout(function () { pForm[0].submit(); }, 100);
+	    } catch (err) {
+	        console.log(err);
+	    }
+	},
+	
+    onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 		}
-	},*/
+	},
     onCheckDateChange : function(field,newVal,oldVal,eOpts){
 		this.enableDateField(field,'fromCheckDate','toCheckDate');
 	},
