@@ -154,6 +154,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			invoiceDate = DateUtil.getCurrentDate();
 		}
 		
+		if (DateUtil.parseDate(invoiceDate).before(DateUtil.getFullDate())) {
+			invoiceDate = DateUtil.getCurrentDate();
+		}
 		String[] batchArray = batchIds.split(",");
 		for (String strBatchId : batchArray) {
 			batchIdList.add(Long.parseLong(strBatchId));
@@ -183,6 +186,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			payDate = DateUtil.getCurrentDate();
 		}
 		
+		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
+			payDate = DateUtil.getCurrentDate();
+		}
+		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		
 		result.setInvoiceGroupId(invoiceGroupId);
@@ -199,6 +206,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 600)
 	public PreInvoiceAuditDto finalizeInvoiceGroup(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
 		if (StringUtils.isBlank(payDate)) {
+			payDate = DateUtil.getCurrentDate();
+		}
+		
+		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
 			payDate = DateUtil.getCurrentDate();
 		}
 		
