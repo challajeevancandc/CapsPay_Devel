@@ -1,5 +1,6 @@
 CREATE PROCEDURE Capspay.usp_reissue_check_timecards (@P_Reissue_Batch_Id BIGINT,
                                                       @P_Origial_Batch_Id BIGINT,
+										    @P_Original_Pay_Sheet_Id BIGINT,
                                                       @P_User_Id          INT)
 AS
     SET Nocount ON;
@@ -141,6 +142,7 @@ AS
              is_calc_error
       FROM   Capspay.Tc_Timecard_Header
       WHERE  batch_id = @P_Origial_Batch_Id
+	 AND Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
              AND is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Tk
@@ -180,6 +182,7 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tch.batch_id = @P_Origial_Batch_Id
+	 AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id AND tch.Is_Deleted=0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Adjustment
                   (timecard_header_adjustment_id,
@@ -497,6 +500,7 @@ AS
                                                        AND tch_new.is_deleted = 0
       WHERE      tcd.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
                  AND tch_new.batch_id = @P_Reissue_Batch_Id
 
       INSERT INTO Capspay.Tc_Timecard_Gross
@@ -679,6 +683,7 @@ AS
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcg.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Fringe
                   (fr_fringe_line_id,
@@ -748,6 +753,7 @@ AS
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcf.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Expense
                   (expense_definition_id,
@@ -849,6 +855,7 @@ AS
                                                        AND tch_new.is_deleted = 0
       WHERE      tce.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Other_Pay
                   (other_pay_definition_id,
@@ -942,6 +949,7 @@ AS
                                                        AND tch_new.is_deleted = 0
       WHERE      tco.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Timecard_Deduction
                   (timecard_header_id,
@@ -1019,6 +1027,7 @@ AS
                                                        AND tch_new.is_deleted = 0
       WHERE      tc_ded.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       --Negative timecards
       INSERT INTO Capspay.Tc_Timecard_Header
@@ -1150,6 +1159,7 @@ AS
              is_calc_error
       FROM   Capspay.Tc_Timecard_Header
       WHERE  batch_id = @P_Origial_Batch_Id
+	 AND Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
              AND is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Tk
@@ -1189,6 +1199,7 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tch.batch_id = @P_Origial_Batch_Id
+	 AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id AND tch.Is_Deleted=0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Adjustment
                   (timecard_header_adjustment_id,
@@ -1507,6 +1518,7 @@ AS
       WHERE      tcd.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
                  AND tch_new.batch_id = @P_Reissue_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Timecard_Gross
                   (timecard_header_id,
@@ -1688,6 +1700,7 @@ AS
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcg.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Fringe
                   (fr_fringe_line_id,
@@ -1757,6 +1770,7 @@ AS
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcf.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Expense
                   (expense_definition_id,
@@ -1858,6 +1872,7 @@ AS
                                                        AND tch_new.is_deleted = 0
       WHERE      tce.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Other_Pay
                   (other_pay_definition_id,
@@ -1951,6 +1966,7 @@ AS
                                                        AND tch_new.is_deleted = 0
       WHERE      tco.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Timecard_Deduction
                   (timecard_header_id,
@@ -2028,6 +2044,7 @@ AS
                                                        AND tch_new.is_deleted = 0
       WHERE      tc_ded.is_deleted = 0
                  AND tch.batch_id = @P_Origial_Batch_Id
+			  AND tch.Pay_Sheet_Id=@P_Original_Pay_Sheet_Id
 
       --Updating temp id null for reuse
       UPDATE Capspay.Tc_Timecard_Header
