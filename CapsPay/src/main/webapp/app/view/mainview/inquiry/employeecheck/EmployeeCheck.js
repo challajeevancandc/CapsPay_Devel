@@ -929,7 +929,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			store : '{employeeCheckList}'
 		},
 		listeners : {
-			itemdblclick : 'openFormrDetails'
+			itemdblclick : 'openFormrDetails',
+			itemclick : 'onGridRecordSelect'
 		},
 		flex : 1,
 		split : true

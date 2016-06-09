@@ -39,6 +39,8 @@ public class EmployeeCheckDto implements Serializable {
     private String batchId;
     private String projectId;
     private String clientId;
+    private String clientName;
+    private String amCustomerNum;
     private String invoiceNumber;
     private Integer offsetRecordsCount;
 
@@ -226,6 +228,18 @@ public class EmployeeCheckDto implements Serializable {
 	}
 	public void setClientId(String clientId) {
 		this.clientId = clientId;
+	}
+	public String getClientName() {
+		return clientName;
+	}
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+	public String getAmCustomerNum() {
+		return amCustomerNum;
+	}
+	public void setAmCustomerNum(String amCustomerNum) {
+		this.amCustomerNum = amCustomerNum;
 	}
 	public String getInvoiceNumber() {
 		return invoiceNumber;

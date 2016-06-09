@@ -227,6 +227,8 @@ AS
                           zz.batch_id AS batchId,
                           ig.project_id AS projectId,
                           ig.client_id AS clientId,
+						  cl.Client_Name AS clientName,
+						  cl.Am_Customer_Num AS amCustomerNum,
                           zz.Invoice_id AS invoiceNumber,
                           COALESCE(ps.ssn, '') AS payeeSSN,
                           COALESCE(ps.last_name, '') + ', '
@@ -253,10 +255,11 @@ AS
           LEFT OUTER JOIN Capspay.Ps_Payment ppr ON pp.ps_payment_reissue_from_id = ppr.ps_payment_id
                                                     AND ppr.is_deleted = 0
           LEFT OUTER JOIN Pay_sheet_gross_tax_non_tax pcx ON pcx.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
-		LEFT OUTER JOIN Pay_sheet_expense_tax_non_tax pc_expense ON pc_expense.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
-		LEFT OUTER JOIN Pay_sheet_other_pay_tax_non_tax pc_other_pay ON pc_other_pay.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
+		  LEFT OUTER JOIN Pay_sheet_expense_tax_non_tax pc_expense ON pc_expense.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
+		  LEFT OUTER JOIN Pay_sheet_other_pay_tax_non_tax pc_other_pay ON pc_other_pay.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
           LEFT OUTER JOIN Pay_sheet_pay_status ppv ON ppv.pay_sheet_id = ps.pay_sheet_id
           LEFT OUTER JOIN Pay_sheet_deductions pd ON pd.pay_sheet_id = ps.pay_sheet_id
+		  LEFT OUTER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id
           WHERE           pp.is_deleted = 0
           GROUP           BY
             pp.ps_payment_id,
@@ -265,6 +268,8 @@ AS
             ps.pay_date,
             pcx.startdate,
             pcx.enddate,
+			cl.Client_Name,
+			cl.Am_Customer_Num,
             iif(ig.is_checks_printed = 1, ig.pay_date, NULL),
             iif(ppv.payment_status = 'V', ppv.pay_date, NULL),
             iif(pp.payment_type = 'C'
@@ -326,6 +331,8 @@ AS
                  '' AS batchId,
                  0 AS projectId,
                  0 AS clientId,
+				 '' AS clientName,
+				 '' AS amCustomerNum,
                  0 AS invoiceNumber,
                  NULL AS payeeSSN,
                  NULL AS payeeName,
