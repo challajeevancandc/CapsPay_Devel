@@ -1,16 +1,14 @@
-SET Quoted_identifier ON
 
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,
                                                         @P_Client_Id       INT,
                                                         @P_Project_Id      INT,
                                                         @P_Union_Local_Id  INT,
-                                                        @P_Occ_Id          INT,
+                                                        @P_Occ_Code        VARCHAR(100),
                                                         @P_Pay_Type        INT,
                                                         @P_Batch_Id        BIGINT,
                                                         @P_Voucher_Num     VARCHAR(100),
@@ -164,8 +162,8 @@ AS
                                     OR Proj.project_id = @P_Project_Id)
                               AND (@P_Union_Local_Id IS NULL
                                     OR Un.union_local_id = @P_Union_Local_Id)
-                              AND (@P_Occ_Id IS NULL
-                                    OR Occ.occupation_id = @P_Occ_Id)
+                              AND (@P_Occ_Code IS NULL
+                                    OR Sched_occ.Occ_Code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
                                     OR Tcg.pay_type_id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
@@ -268,8 +266,8 @@ AS
                                     OR Proj.project_id = @P_Project_Id)
                               AND (@P_Union_Local_Id IS NULL
                                     OR Un.union_local_id = @P_Union_Local_Id)
-                              AND (@P_Occ_Id IS NULL
-                                    OR Occ.occupation_id = @P_Occ_Id)
+                              AND (@P_Occ_Code IS NULL
+                                    OR Sched_occ.Occ_Code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
                                     OR Tcg.pay_type_id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
@@ -378,8 +376,8 @@ AS
                                     OR Proj.project_id = @P_Project_Id)
                               AND (@P_Union_Local_Id IS NULL
                                     OR Un.union_local_id = @P_Union_Local_Id)
-                              AND (@P_Occ_Id IS NULL
-                                    OR Occ.occupation_id = @P_Occ_Id)
+                              AND (@P_Occ_Code IS NULL
+                                    OR sched_occ.Occ_Code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
                                     OR exp_def.expense_definition_id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
@@ -486,8 +484,8 @@ AS
                                     OR Proj.project_id = @P_Project_Id)
                               AND (@P_Union_Local_Id IS NULL
                                     OR Un.union_local_id = @P_Union_Local_Id)
-                              AND (@P_Occ_Id IS NULL
-                                    OR Occ.occupation_id = @P_Occ_Id)
+                              AND (@P_Occ_Code IS NULL
+                                    OR sched_occ.Occ_Code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
                                     OR other_pay_def.other_pay_definition_id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
@@ -605,4 +603,5 @@ AS
         DROP TABLE #tmp_pre_result;
   END
 
-Go 
+  GO
+
