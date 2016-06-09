@@ -209,11 +209,13 @@ public class HtgServiceImpl implements HtgService
 				int numMeals = 0;
 				BigDecimal runningTime = ZERO;
 				BigDecimal hoursSincePriorMeal = ZERO;
+				int mIndex = 0;
 				for (int i = 0; i < actualPunchList.size(); i++) {
 					HtgDayPunchData htgDayPunchData = actualPunchList.get(i);
 					
 					if (PUNCH_TYPE_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType())) {
 						boolean mealCancelled = false;
+						mIndex = i;
 						numMeals++;
 						if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMinimum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) < 0) {
 							// If meal taken is less than allowed minimum length of meal. then ignore this meal
@@ -296,33 +298,7 @@ public class HtgServiceImpl implements HtgService
 								}
 							}
 							
-						} else if (!mealCancelled && htgDetails.getIsAllowWalkingMeal() == 1) {
-							int mealIndex = numMeals - 1;
-							
-							if (mealIndex < 0 || mpRule.getIsMeal2SameAsMeal1() == 1) {
-								mealIndex = 0;
-							}
-							
-							HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(mealIndex);
-							
-							if (hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
-									&& ((numMeals == 1 && timecardDay.getIsWalkingMeal1() == 1) || (numMeals > 1 && timecardDay.getIsWalkingMeal2() == 1))) { 
-								
-								
-								if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
-										&& hoursSincePriorMeal.add(mealDetail.getElapsedMaxHours()).compareTo(
-												mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
-									// Walking Meal in effect, meals must be paid
-									tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + timecardDay.getGridDate()));
-									htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
-									htgDayPunchData.setIsActualWork(1);
-									mealCancelled = true;
-								} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0) {
-									tch.getMessageList().add(new MessageDto(1, "Meal " + numMeals + " - outside of Walking grace period on " + timecardDay.getGridDate()));
-								}
-							}
-						} 
-						
+						}
 						hoursSincePriorMeal = ZERO;
 						// More than 1 Meal restrictions
 						
@@ -1484,7 +1460,6 @@ public class HtgServiceImpl implements HtgService
 							&& tcd.getIsApplyGracePeriod1() == 1
 							&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
 						isApplyMp = false;
-						// TODO: Warning message  " Meal Penalties waived as within Grace Period on  # 12341
 						tch.setIsSucces(1);
 						tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
 					} else if (mpRule.getIsGracePeriod2Diff() == 1) {
@@ -1497,14 +1472,26 @@ public class HtgServiceImpl implements HtgService
 							tch.setIsSucces(1);
 							tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Second Grace Period on " + sdfShort.format(gDate)));
 						}
-					} else {
-						//Use First Grace Period as a second Grace Period has not been defined 
-						if (mpRule.getGracePeriod() > 0 && tcd.getIsApplyGracePeriod2() == 1
+					} else if (mpRule.getGracePeriod() > 0 && tcd.getIsApplyGracePeriod2() == 1
 								&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
-							
-							isApplyMp = false;
-							tch.setIsSucces(1);
-							tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
+						//Use First Grace Period as a second Grace Period has not been defined 
+						isApplyMp = false;
+						tch.setIsSucces(1);
+						tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
+					} else if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
+						if (hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
+								&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
+										|| (totalMeals == 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
+										|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
+							if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
+									&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(
+											mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
+								// Walking Meal in effect, meals must be paid
+								tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + tcd.getGridDate()));
+								hoursSincePriorMeal = ZERO;
+							} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0) {
+								tch.getMessageList().add(new MessageDto(1, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
+							}
 						}
 					}
 					if (isApplyMp) {
@@ -1560,7 +1547,6 @@ public class HtgServiceImpl implements HtgService
 						}
 					} 
 				} else  {
-					// TODO: Warning message  "NDB does not occur within permitted interval # 12312
 					tch.setIsSucces(1);
 					tch.getMessageList().add(new MessageDto(1, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate)));
 				}
@@ -1574,10 +1560,25 @@ public class HtgServiceImpl implements HtgService
 					temp = mealDetail.getElapsedMaxHours();
 				}
 				
+				// Check for walking meal 				
+				if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
+					if (hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
+							&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
+									|| (totalMeals == 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
+									|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
+						if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
+								&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(
+										mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
+							// Walking Meal in effect, meals must be paid
+							tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + tcd.getGridDate()));
+							hoursSincePriorMeal = ZERO;
+						} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0) {
+							tch.getMessageList().add(new MessageDto(1, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
+						}
+					}
+				}
+				
 				if (hoursSincePriorMeal.compareTo(temp) < 0 && tcd.getIsApplyWrapPeriod() == 1) {
-					
-					// TODO - Add logic to supress MP waive message
-					// TODO - Warning message - Meal Penalty waived as within Wrap Period on #12509
 					tch.setIsSucces(1);
 					tch.getMessageList().add(new MessageDto(1, "Meal Penalty waived as within Wrap Period on " + sdfShort.format(gDate)));
 				} else {
@@ -1594,6 +1595,24 @@ public class HtgServiceImpl implements HtgService
 				temp = temp.add(mealDetail.getElapsedMaxHours());
 			} else {
 				temp = temp.add(mealDetail.getElapsedMaxHours());
+			}
+			
+			// Check for walking meal 			
+			if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
+				if (hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
+						&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
+								|| (totalMeals == 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
+								|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
+					if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
+							&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(
+									mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
+						// Walking Meal in effect, meals must be paid
+						tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + tcd.getGridDate()));
+						hoursSincePriorMeal = ZERO;
+					} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0) {
+						tch.getMessageList().add(new MessageDto(1, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
+					}
+				}
 			}
 			
 			if (hoursSincePriorMeal.compareTo(temp) <= 0) {
