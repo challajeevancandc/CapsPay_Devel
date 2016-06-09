@@ -29,7 +29,7 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 	private SqlSessionTemplate sessionManager;
 
 	@Override
-	public List<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer unionLocalId, Integer occupationId, Integer payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates, 
+	public List<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId, Integer clientId, Integer projectId, Integer unionLocalId, String occupationCode, Integer payType, Long batchId, String voucherNumber, String checkNumber, Integer isAllWorkDates, 
 			String workStartDateFrom, String workStartDateTo, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer consolidatedBy, Integer paymentStatus, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize) {
 		
 		logger.info("EmployeeInquiryDaoImpl -> getEmployeeInquiryList");
@@ -40,7 +40,7 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
 		params.put("unionLocalId", unionLocalId);
-		params.put("occupationId", occupationId);
+		params.put("occupationCode", occupationCode);
 		params.put("payType", payType);
 		params.put("batchId", batchId);
 		params.put("voucherNumber", voucherNumber == "" ? null : voucherNumber);

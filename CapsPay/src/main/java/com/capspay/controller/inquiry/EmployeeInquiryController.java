@@ -32,7 +32,7 @@ public class EmployeeInquiryController {
 	public @ResponseBody
 	ResponseList<EmployeeInquiryDto> getEmployeeInquiryList(Integer eorEmployeeId,
 			Integer clientId, Integer projectId, Integer unionLocalId,
-			Integer occupationId, Integer payType, Long batchId,
+			String occupationCode, Integer payType, Long batchId,
 			String voucherNumber, String checkNumber, Integer isAllWorkDates,
 			String workStartDateFrom, String workStartDateTo,
 			Integer isAllCheckDates, String checkDateFrom, String checkDateTo,
@@ -42,7 +42,7 @@ public class EmployeeInquiryController {
 		EmployeeInquiryDto employeeInquiryDto = new EmployeeInquiryDto();
 		Integer totalRecords = 0;
 		List<EmployeeInquiryDto> employeeInquirydetailsList = this.employeeInquiryService.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId,
-						occupationId, payType, batchId, voucherNumber,
+				occupationCode, payType, batchId, voucherNumber,
 						checkNumber, isAllWorkDates, workStartDateFrom,
 						workStartDateTo, isAllCheckDates, checkDateFrom,
 						checkDateTo, consolidatedBy, paymentStatus, startIndex,

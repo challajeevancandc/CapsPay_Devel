@@ -305,7 +305,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 				'clientId' : currentForm.clientId,
 				'projectId' : currentForm.projectId,
 				'unionLocalId' : currentForm.unionLocalId,
-				'occupationId' : currentForm.occupationId,
+				'occupationCode' : currentForm.occupationCode,
 				'payType' : currentForm.payTypeId,
 				'batchId' : currentForm.batchId,
 				'voucherNumber' : currentForm.voucherNumber,
