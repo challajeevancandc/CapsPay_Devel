@@ -387,7 +387,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					var rHours = dayCodeForm.getForm().findField(rHoursId);
 					
 					multiplierObj.ruleMultiplier = rMultiplier && rMultiplier.getValue() ? rMultiplier.getValue() : multiplierObj.ruleMultiplier;
-					multiplierObj.ruleHours = rHours && rHours.getValue() ? rHours.getValue() : multiplierObj.ruleHours;					
+					multiplierObj.ruleHours = rHours && rHours.getValue() != undefined ? rHours.getValue() : multiplierObj.ruleHours;					
 				}
 				
 				// Add new multipliers
