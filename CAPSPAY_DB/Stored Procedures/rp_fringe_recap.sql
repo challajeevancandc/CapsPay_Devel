@@ -2,7 +2,8 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office            VARCHAR(50),
+
+CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office            VARCHAR(50),
                                             @P_Client_Id       VARCHAR(max),
                                             @P_Project_Id      VARCHAR(max),
                                             @P_Client_Prod_Job_Num_Id   VARCHAR(max),
