@@ -181,7 +181,7 @@ AS
                             AND (@P_All_Chk_Dates = 1
                                   OR (@P_Chk_Date_From IS NULL
                                        OR Ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                            AND (1900 > @P_Tax_Year
+                            AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL 
                                   OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
                                       AND (@P_Quarter = 5
                                             OR Ps.pay_period_q = @V_Pay_Period_Q)))
@@ -255,7 +255,7 @@ AS
                             AND (@P_All_Chk_Dates = 1
                                   OR (@P_Chk_Date_From IS NULL
                                        OR Ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                            AND (1900 > @P_Tax_Year
+                            AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL 
                                   OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
                                       AND (@P_Quarter = 5
                                             OR Ps.pay_period_q = @V_Pay_Period_Q)))
@@ -322,7 +322,7 @@ AS
                              AND (@P_All_Chk_Dates = 1
                                    OR (@P_Chk_Date_From IS NULL
                                         OR Ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                             AND (1900 > @P_Tax_Year
+                             AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL 
                                    OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
                                        AND (@P_Quarter = 5
                                              OR Ps.pay_period_q = @V_Pay_Period_Q)))) AS A

@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_emp_contrib] @P_Eor_Employee_Id INT,
+ALTER PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_emp_contrib] @P_Eor_Employee_Id INT,
                                                                               @P_Pay_Sheet_Id    BIGINT,
                                                                               @P_All_Chk_Dates   BIT,
                                                                               @P_Chk_Date_From   DATE,
@@ -80,7 +80,7 @@ AS
                                                                   AND tax_type.is_employer = 1
                                                                   AND tax_type.overhead_type IN('MED', 'FICA', 'FUI')
                                                                   AND tax_type.is_deleted = 0
-                                                                  AND (1900 > @P_Tax_Year
+                                                                  AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL
                                                                         OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
                   INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                                     AND tch.is_deleted = 0

@@ -119,7 +119,7 @@ AS
           INNER JOIN Capspay.Pr_Tax_Type tax_type ON eor_tax.tax_type_id = tax_type.tax_type_id
                                                      AND tax_type.is_state = 1
                                                      AND tax_type.is_deleted = 0
-                                                     AND (1900 > @P_Tax_Year
+                                                     AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL
                                                            OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                        AND tch.is_deleted = 0

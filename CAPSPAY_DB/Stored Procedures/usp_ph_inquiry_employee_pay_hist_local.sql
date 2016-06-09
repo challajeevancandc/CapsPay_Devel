@@ -51,7 +51,7 @@ AS
                                                      AND tax_type.is_local = 1
                                                      AND tax_type.is_employer = 0
                                                      AND tax_type.is_deleted = 0
-                                                     AND (1900 > @P_Tax_Year
+                                                     AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL
                                                            OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                 AND ps.eor_employee_id = @P_Eor_Employee_Id
