@@ -140,7 +140,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					store : '{clientComboList}'
 				},
 				listeners : {
-					select : 'onClientSelect'
+					select : 'onClientSelect',
+					blur : 'onClientBlur'
 				}
 			}, {
 				xtype : 'combo',

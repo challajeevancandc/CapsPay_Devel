@@ -363,6 +363,15 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		}
 	},
 	
+	onClientBlur : function () {
+		var me = this;
+		var clientCombo = me.lookupReference('clientCmb');
+		if (clientCombo.getRawValue() == "") {
+			me.getStore('projectComboList').removeAll();
+		}
+		me.getBatchList();
+	},
+	
 	onProjectSelect : function() {
 		var me = this;
 		var employeeBatchListStore = me.getStore('batchComboList');
