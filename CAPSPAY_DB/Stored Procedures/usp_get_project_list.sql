@@ -113,7 +113,7 @@ AS
                       COALESCE(t1.is_other_pay, '1') AS isSession,
                       COALESCE(t1.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
                       t1.signatory_number AS signatoryNumber,
-                      COALESCE(t1.client_billing_contact_id, 0) AS clientBillingContactId,
+                      COALESCE(cbc.client_billing_contact_id, 0) AS clientBillingContactId,
                       COALESCE(t1.wc_group_id, 0) AS wcGroupId,
                       COALESCE(t1.cost_group_id, '') AS costGroupId,
                       COALESCE(t1.default_tk1_val, '') AS defaultTK1Value,
@@ -190,6 +190,8 @@ AS
       AND loc4.rownum = 4
       LEFT OUTER JOIN Capspay.Cl_Department dpt ON dpt.department_id = t1.department_id
                                                    AND dpt.is_deleted = 0
+	 LEFT JOIN CapsPay.Cl_Client_Billing_Contact cbc ON cbc.Client_Billing_Contact_Id = t1.Client_Billing_Contact_Id 
+										 AND cbc.Is_Deleted = 0
       WHERE           t1.is_deleted = 0
                       AND t1.client_id = @P_Client_Id
 				  AND (@P_Project_Id IS NULL OR t1.Project_Id=@P_Project_Id)
