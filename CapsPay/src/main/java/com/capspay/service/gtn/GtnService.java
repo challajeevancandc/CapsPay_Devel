@@ -67,4 +67,6 @@ public interface GtnService {
 	boolean calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate,
 			Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception;
 
+	String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser);
+
 }

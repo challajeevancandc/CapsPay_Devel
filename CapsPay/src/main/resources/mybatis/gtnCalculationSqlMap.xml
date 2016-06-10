@@ -290,4 +290,8 @@
 		SET Status = #{status}
 		WHERE Invoice_Group_Id = #{invoiceGroupId}
 	 </update>
+	 
+	 <select id="reIssueChecks" parameterType="java.util.Map" resultType="java.lang.String">
+	 	EXEC Capspay.usp_reissue_check_pay_sheets #{invoiceGroupId}, #{payDate}, #{updateUser};
+	 </select> 
 </mapper>

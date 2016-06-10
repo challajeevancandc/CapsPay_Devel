@@ -141,7 +141,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 										if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) {
 											Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
 										} 
-										else if (selectedRecord.paymentType != 'D' && rdVoidCheck.getValue() == true) {
+										else if (!(selectedRecord.paymentType != 'D' && rdVoidCheck.getValue() == true)) {
 											Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
 										} 
 										else if (selectedRecord.payDate.substring(0,4) < previousYear) {
@@ -462,7 +462,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 						var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
 						var voidAdjustmentListStore = me.getStore('voidAdjustmentList');
-						if (me.lookupReference('txtEorEmployeeId').getValue() > 0) {
+						//if (me.lookupReference('txtEorEmployeeId').getValue() > 0) {
 							if (clientCmb) {
 								voidAdjustmentListStore.getProxy().setExtraParams({
 													//'ssn' : me.lookupReference('txtSSN').getValue(), // '569858015',
@@ -492,9 +492,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							} else {
 								voidAdjustmentListStore.removeAll();
 							}
-						} else {
+						/*} else {
 							Helper.showMessage('Error', "You must select an SSN", null, Ext.MessageBox.ERROR);
-						}
+						}*/
 					},
 					onEmpSearchComboSelect : function(cmb, record, eOpts) {
 						var me = this;

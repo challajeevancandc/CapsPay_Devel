@@ -18,7 +18,7 @@
 	
 	<select id="performVoidOrAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
 	
-	EXEC CAPSPAY.usp_adjust_timecard #{paySheetId}, #{batchId}, #{userId}, #{isNegativeOnly}, #{negativeType}, #{adjustmentType}, #{isAdjustBilling}, #{adjustEor}, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, #{isForceMtfRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isCheckReissue}, #{isNetReturned}, #{targetEorEmployeeId}, #{targetSsn}, #{message};
+	EXEC CAPSPAY.usp_reissue_check_timecards #{batchId}, #{paySheetId}, #{userId};
 	
 	</select>
 	
