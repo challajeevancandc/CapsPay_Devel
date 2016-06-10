@@ -204,7 +204,9 @@ public class TimecardController extends ErrorHandlingController {
 	public FileSystemResource pointZeroReport(int batchId, HttpServletResponse response) throws Exception {
 		logger.info("TimecardController -> pointZeroReport");
 		File report = submitReportService.pointZeroReport(batchId, response);
-		return new FileSystemResource(report);
+		FileSystemResource fileSystemResource = new FileSystemResource(report);
+		response.setHeader("Content-Disposition", "attachment;filename=\"" + report.getName() + "\";");
+		return fileSystemResource;
 	}
 	
 	@RequestMapping(value = "/timecardController/getTargetBatchList", method = RequestMethod.GET)

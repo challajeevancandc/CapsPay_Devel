@@ -565,7 +565,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		window.open(serviceUrl+"?batchId="+paramsObject.batchId,"_blank");
 		return;
-		var win = Ext.create('Ext.window.Window', {
+		/*var win = Ext.create('Ext.window.Window', {
             title: 'Reports',
             items: [{
                 xtype: 'panel',
@@ -578,7 +578,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         });
         win.show();
         me.PostToTarget(paramsObject, "pdfiframe", serviceUrl); 
-		return;
+		return;*/
 	},
 	
 	showBatchReport : function(reportName, batchId, isFlagged, isNotes, timecardHeaderId) {
