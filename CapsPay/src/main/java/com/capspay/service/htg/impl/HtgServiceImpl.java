@@ -1132,9 +1132,13 @@ public class HtgServiceImpl implements HtgService
 			}
 		}
 		
+		
+		
 		if (processDay 
 				&& !"HOLNOPAY".equalsIgnoreCase(tcd.getWorkStatus())
-				&& ("HOL".equalsIgnoreCase(tcd.getWorkStatus()) || htgDetails.getIsOnCallIndicator() == 0 || ("W".equals(tch.getRateUnit()) && tch.getGuaranteeDays() >= tcd.getGridConsecutiveDay())) ) {
+				&& (!"HOL".equalsIgnoreCase(tcd.getWorkStatus()) 
+						|| htgDetails.getIsOnCallIndicator() == 0 
+						|| ("W".equals(tch.getRateUnit()) && tch.getGuaranteeDays() >= tcd.getGridConsecutiveDay())) ) {
 			
 			if (cdRule.getConsecutiveDayPayBandId() == null || cdRule.getConsecutiveDayPayBandId() < 0) {
 				// No Pay Bands specified
