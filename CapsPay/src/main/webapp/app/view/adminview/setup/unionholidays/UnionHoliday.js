@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			cls : 'tbLblCls',
-			fieldLabel : 'Union  Local',
+			fieldLabel : 'Union Local',
 			labelSeparator : '',
 			maxWidth : 250,
 			bind : {
@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			valueField : 'unionLocalId',
 			displayField : 'unionId',
 			queryMode : 'local',
-			forceSelection : true,
+//			forceSelection : true,
 			name : 'unionLocalId',
 			reference : 'gridContractUnoinLocalCmb',
 			listeners : {
