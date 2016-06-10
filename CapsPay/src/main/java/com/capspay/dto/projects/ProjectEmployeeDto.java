@@ -29,7 +29,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer isActive;
 	private Integer isPayExpenseSepCheck;
 	private Integer deleted;
-	private Integer updateCount;
+	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;

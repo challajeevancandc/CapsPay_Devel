@@ -5,11 +5,11 @@
 <mapper namespace="projectEmployeeSqlMap">
     
     <select id="getProjectEmployeeList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
-	    EXEC Capspay.usp_get_proj_employee_list #{projectId}, #{filter}, #{orderCols}, #{startIndex}, #{pageSize}
+	    EXEC Capspay.usp_get_proj_employee_list #{projectId}, #{filter}, #{orderCols}, #{startIndex}, #{pageSize};
     </select>
     
     <select id="getProjectEmployeeOccupationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeOccupationDto">
-	    EXEC Capspay.usp_get_project_employee_occupation_list #{projectEmployeeId}
+	    EXEC Capspay.usp_get_project_employee_occupation_list #{projectEmployeeId};
     </select>
     
     <select id="getProjectEmployeeExpenseList" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeExpenseDto">

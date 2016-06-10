@@ -58,7 +58,7 @@
 		        t1.country AS country,
 		        t1.contact_title AS contactTitle,
 		        t1.contact_first_name AS contactFirst,
-        		CONCAT(t1.contact_first_name,' , ',t1.contact_last_name) AS contactLast,
+        		CONCAT(t1.contact_last_name,' , 't1.contact_first_name,) AS contactLast,
 		        t1.phone1 AS phone1,
 		        t1.phone2 AS phone2,
 		        t1.fax AS fax,
