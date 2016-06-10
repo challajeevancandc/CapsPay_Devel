@@ -962,16 +962,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var batchDefaultStore = batchDefaultGrid.getStore();
 		
 		var batchDefaultDtoList = [];
-		for (var i = 0; i < batchDefaultStore.data.items.length; i++) {
-			
+		for (var i = 0; i < batchDefaultStore.data.items.length; i++) {			
 			var record = batchDefaultStore.data.items[i].getData();//batchDefaultStore.data.items[i];
 			var sdate = me.changeShootDateFormat(record.shootDate.substring(0,10));
 			record.shootDate = sdate;
-			record.isNdbFlag = me.lookupReference('isNdbFlagCb').getValue() ? 1 : 0;
-			record.isWalkingMeal = me.lookupReference('isWalkingMealCb').getValue() ? 1 : 0;
-			record.isGraceMeal1 = me.lookupReference('isGraceMeal1Cb').getValue() ? 1 : 0;
-			record.isGraceMeal2 = me.lookupReference('isGraceMeal2Cb').getValue() ? 1 : 0;
-			record.isGraceWrap = me.lookupReference('isGraceWrapCb').getValue() ? 1 : 0;
+			record.isNdbFlag = record.isNdbFlag? 1 : 0;
+			record.isWalkingMeal = record.isWalkingMeal? 1 : 0;
+			record.isGraceMeal1 = record.isGraceMeal1? 1 : 0;
+			record.isGraceMeal2 = record.isGraceMeal2? 1 : 0;
+			record.isGraceWrap = record.isGraceWrap? 1 : 0;
 			record.updateDatetime = null;
 			batchDefaultDtoList.push(record);
 		}
