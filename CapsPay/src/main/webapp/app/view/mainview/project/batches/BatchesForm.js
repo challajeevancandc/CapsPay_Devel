@@ -263,8 +263,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 						border : true,
 						autoScroll : true,
 						plugins : [ {
-							ptype : 'rowediting',
-							clicksToMoveEditor : 1,
+							ptype : 'cellediting',
+							clicksToEdit : 1,
 							autoCancel : false,
 							pluginId : 'rowediting',
 							listeners : {
@@ -353,65 +353,65 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 									text : 'Ndb',
 									reference : 'isNdbFlagCol',
 									dataIndex : 'isNdbFlag',
-									flex : 1,
-									editor : {
+									flex : 1
+									/*editor : {
 										xtype : 'checkbox',
 										name : 'isNdbFlag',
 										reference : 'isNdbFlagCb',
 										cls : 'x-grid-checkheader-editor'
-									}
+									}*/
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Working Meal',
 									reference : 'isWalkingMealCol',
 									dataIndex : 'isWalkingMeal',
-									flex : 1,
-									editor : {
+									flex : 1
+									/*editor : {
 										xtype : 'checkbox',
 										name : 'isWalkingMeal',
 										reference : 'isWalkingMealCb',
 										cls : 'x-grid-checkheader-editor'
-									}
+									}*/
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Grace Meal1',
 									reference : 'isGraceMeal1Col',
 									dataIndex : 'isGraceMeal1',
-									flex : 1,
-									editor : {
+									flex : 1
+									/*editor : {
 										xtype : 'checkbox',
 										name : 'isGraceMeal1',
 										reference : 'isGraceMeal1Cb',
 										cls : 'x-grid-checkheader-editor'
-									}
+									}*/
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Grace Meal2',
 									reference : 'isGraceMeal2Col',
 									dataIndex : 'isGraceMeal2',
-									flex : 1,
-									editor : {
+									flex : 1
+									/*editor : {
 										xtype : 'checkbox',
 										name : 'isGraceMeal2',
 										reference : 'isGraceMeal2Cb',
 										cls : 'x-grid-checkheader-editor'
-									}
+									}*/
 								},
 								{
 									xtype : 'checkcolumn',
 									text : 'Grace Wrap',
 									reference : 'isGraceWrapCol',
 									dataIndex : 'isGraceWrap',
-									flex : 1,
-									editor : {
+									flex : 1
+									/*editor : {
 										xtype : 'checkbox',
 										name : 'isGraceWrap',
 										reference : 'isGraceWrapCb',
 										cls : 'x-grid-checkheader-editor'
-									}
+									}*/
 								},
 								{
 									text : 'Time In',
