@@ -31,10 +31,10 @@ public class OtRuleHeaderDetail implements Serializable {
 	private BigDecimal goldTimeAfter;
 
 	@Column(name = "Is_Gold_Time_Round_1St_Hour")
-	private Integer isGoldTimeRound1stHour;
+	private int isGoldTimeRound1stHour;
 
 	@Column(name = "Is_Apply_Ot_Ceiling")
-	private Integer isApplyOtCeiling;
+	private int isApplyOtCeiling;
 
 	@Column(name = "Past_Midnight_Percent")
 	private BigDecimal pastMidNightPercent;
@@ -46,22 +46,22 @@ public class OtRuleHeaderDetail implements Serializable {
 	private Integer travelMaxMultiplier;
 
 	@Column(name = "Is_Travel_In_Min_Call")
-	private Integer isTravelMinCall;
+	private int isTravelMinCall;
 
 	@Column(name = "Ot_Premium", precision = 7, scale = 6)
 	private BigDecimal otPremium;
 
 	@Column(name = "Is_Travel_Outside_Mc_Counts_To_Gold")
-	private Integer travelOutsideMcCountsToGold;
+	private int isTravelOutsideMcCountsToGold;
 
 	@Column(name = "Short_Week_Proration_Percent", precision = 9, scale = 6)
 	private BigDecimal shortWorkProrationPercent;
 
 	@Column(name = "Is_Deleted")
-	private Integer deleted;
+	private int deleted;
 
 	@Column(name = "Is_Multi_Gold_Time_Rule")
-	private Integer isMultiGoldTimeRule;
+	private int isMultiGoldTimeRule;
 
 	public Long getOtRuleDetailId() {
 		return otRuleDetailId;
@@ -95,19 +95,19 @@ public class OtRuleHeaderDetail implements Serializable {
 		this.goldTimeAfter = goldTimeAfter;
 	}
 
-	public Integer getIsGoldTimeRound1stHour() {
+	public int getIsGoldTimeRound1stHour() {
 		return isGoldTimeRound1stHour;
 	}
 
-	public void setIsGoldTimeRound1stHour(Integer isGoldTimeRound1stHour) {
+	public void setIsGoldTimeRound1stHour(int isGoldTimeRound1stHour) {
 		this.isGoldTimeRound1stHour = isGoldTimeRound1stHour;
 	}
 
-	public Integer getIsApplyOtCeiling() {
+	public int getIsApplyOtCeiling() {
 		return isApplyOtCeiling;
 	}
 
-	public void setIsApplyOtCeiling(Integer isApplyOtCeiling) {
+	public void setIsApplyOtCeiling(int isApplyOtCeiling) {
 		this.isApplyOtCeiling = isApplyOtCeiling;
 	}
 
@@ -135,11 +135,11 @@ public class OtRuleHeaderDetail implements Serializable {
 		this.travelMaxMultiplier = travelMaxMultiplier;
 	}
 
-	public Integer getIsTravelMinCall() {
+	public int getIsTravelMinCall() {
 		return isTravelMinCall;
 	}
 
-	public void setIsTravelMinCall(Integer isTravelMinCall) {
+	public void setIsTravelMinCall(int isTravelMinCall) {
 		this.isTravelMinCall = isTravelMinCall;
 	}
 
@@ -151,12 +151,12 @@ public class OtRuleHeaderDetail implements Serializable {
 		this.otPremium = otPremium;
 	}
 
-	public Integer getTravelOutsideMcCountsToGold() {
-		return travelOutsideMcCountsToGold;
+	public int getIsTravelOutsideMcCountsToGold() {
+		return isTravelOutsideMcCountsToGold;
 	}
 
-	public void setTravelOutsideMcCountsToGold(Integer travelOutsideMcCountsToGold) {
-		this.travelOutsideMcCountsToGold = travelOutsideMcCountsToGold;
+	public void setIsTravelOutsideMcCountsToGold(int isTravelOutsideMcCountsToGold) {
+		this.isTravelOutsideMcCountsToGold = isTravelOutsideMcCountsToGold;
 	}
 
 	public BigDecimal getShortWorkProrationPercent() {
@@ -167,19 +167,20 @@ public class OtRuleHeaderDetail implements Serializable {
 		this.shortWorkProrationPercent = shortWorkProrationPercent;
 	}
 
-	public Integer getDeleted() {
+	public int getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(Integer deleted) {
+	public void setDeleted(int deleted) {
 		this.deleted = deleted;
 	}
 
-	public Integer getIsMultiGoldTimeRule() {
+	public int getIsMultiGoldTimeRule() {
 		return isMultiGoldTimeRule;
 	}
 
-	public void setIsMultiGoldTimeRule(Integer isMultiGoldTimeRule) {
+	public void setIsMultiGoldTimeRule(int isMultiGoldTimeRule) {
 		this.isMultiGoldTimeRule = isMultiGoldTimeRule;
 	}
+
 }

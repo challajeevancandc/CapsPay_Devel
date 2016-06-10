@@ -12,17 +12,17 @@ public class OtRuleHeaderDetailDto implements Serializable {
 	private Integer otRuleHeaderId;
 	private String dayCode;
 	private BigDecimal goldTimeAfter;
-	private Integer isGoldTimeRound1stHour;
-	private Integer isApplyOtCeiling;
+	private int isGoldTimeRound1stHour;
+	private int isApplyOtCeiling;
 	private BigDecimal pastMidNightPercent;
 	private Integer travelMinMultiplier;
 	private Integer travelMaxMultiplier;
-	private Integer isTravelMinCall;
+	private int isTravelMinCall;
 	private BigDecimal otPremium;
-	private Integer isTravelOutsideMcCountsToGold;
+	private int isTravelOutsideMcCountsToGold;
 	private BigDecimal shortWorkProrationPercent;
-	private Integer isMultiGoldTimeRule;
-	private Integer deleted;
+	private int isMultiGoldTimeRule;
+	private int deleted;
 
 	List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList;
 
@@ -58,19 +58,19 @@ public class OtRuleHeaderDetailDto implements Serializable {
 		this.goldTimeAfter = goldTimeAfter;
 	}
 
-	public Integer getIsGoldTimeRound1stHour() {
+	public int getIsGoldTimeRound1stHour() {
 		return isGoldTimeRound1stHour;
 	}
 
-	public void setIsGoldTimeRound1stHour(Integer isGoldTimeRound1stHour) {
+	public void setIsGoldTimeRound1stHour(int isGoldTimeRound1stHour) {
 		this.isGoldTimeRound1stHour = isGoldTimeRound1stHour;
 	}
 
-	public Integer getIsApplyOtCeiling() {
+	public int getIsApplyOtCeiling() {
 		return isApplyOtCeiling;
 	}
 
-	public void setIsApplyOtCeiling(Integer isApplyOtCeiling) {
+	public void setIsApplyOtCeiling(int isApplyOtCeiling) {
 		this.isApplyOtCeiling = isApplyOtCeiling;
 	}
 
@@ -98,11 +98,11 @@ public class OtRuleHeaderDetailDto implements Serializable {
 		this.travelMaxMultiplier = travelMaxMultiplier;
 	}
 
-	public Integer getIsTravelMinCall() {
+	public int getIsTravelMinCall() {
 		return isTravelMinCall;
 	}
 
-	public void setIsTravelMinCall(Integer isTravelMinCall) {
+	public void setIsTravelMinCall(int isTravelMinCall) {
 		this.isTravelMinCall = isTravelMinCall;
 	}
 
@@ -114,11 +114,11 @@ public class OtRuleHeaderDetailDto implements Serializable {
 		this.otPremium = otPremium;
 	}
 
-	public Integer getIsTravelOutsideMcCountsToGold() {
+	public int getIsTravelOutsideMcCountsToGold() {
 		return isTravelOutsideMcCountsToGold;
 	}
 
-	public void setIsTravelOutsideMcCountsToGold(Integer isTravelOutsideMcCountsToGold) {
+	public void setIsTravelOutsideMcCountsToGold(int isTravelOutsideMcCountsToGold) {
 		this.isTravelOutsideMcCountsToGold = isTravelOutsideMcCountsToGold;
 	}
 
@@ -130,19 +130,19 @@ public class OtRuleHeaderDetailDto implements Serializable {
 		this.shortWorkProrationPercent = shortWorkProrationPercent;
 	}
 
-	public Integer getIsMultiGoldTimeRule() {
+	public int getIsMultiGoldTimeRule() {
 		return isMultiGoldTimeRule;
 	}
 
-	public void setIsMultiGoldTimeRule(Integer isMultiGoldTimeRule) {
+	public void setIsMultiGoldTimeRule(int isMultiGoldTimeRule) {
 		this.isMultiGoldTimeRule = isMultiGoldTimeRule;
 	}
 
-	public Integer getDeleted() {
+	public int getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(Integer deleted) {
+	public void setDeleted(int deleted) {
 		this.deleted = deleted;
 	}
 

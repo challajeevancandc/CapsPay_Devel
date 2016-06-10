@@ -205,9 +205,6 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 						if (otRuleDetail.getOtRuleDetailId() == null || otRuleDetail.getOtRuleDetailId() <= 0) {
 							otRuleDetail.setOtRuleDetailId(null);
 						}
-						if (otRuleHeaderDetailDto.getIsMultiGoldTimeRule() == null) {
-							otRuleDetail.setIsMultiGoldTimeRule(0);
-						}
 						otRuleDetail.setDeleted(otRule.getDeleted());
 						otRuleDetail.setOtRuleHeaderId(otRuleHeader.getOtRuleHeaderId());
 						otRuleDetail.setDeleted(otRuleDto.getDeleted());

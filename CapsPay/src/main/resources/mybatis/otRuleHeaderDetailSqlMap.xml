@@ -47,7 +47,7 @@
 	       COALESCE(otrd.is_apply_ot_ceiling, 0) AS isApplyOtCeiling,
 	       COALESCE(otrd.travel_min_mult, 0) AS travelMinMultiplier,
 	       COALESCE(otrd.travel_max_mult, 0) AS travelMaxMultiplier,
-	       COALESCE(otrd.is_travel_in_min_call, 0) AS travelMinCall,
+	       COALESCE(otrd.is_travel_in_min_call, 0) AS isTravelMinCall,
 	       COALESCE(otrd.ot_premium, 0) AS otPremium,
 	       COALESCE(otrd.is_travel_outside_mc_counts_to_gold, 0) AS isTravelOutsideMcCountsToGold,
 	       COALESCE(otrd.short_week_proration_percent, 0) AS shortWorkProrationPercent,
