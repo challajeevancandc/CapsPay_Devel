@@ -131,7 +131,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		params.put("pCheckNumber_to", checkNumber.toString());
 		params.put("pUserId", userId+"");
 		params.put("peor",eorId+"");
-		params.put("idReport",reportId+"");
+		params.put("reportId",reportId+"");
 		params.put("exportDirectory","/var/export_dir");
 		params.put("isCrystal","0");
 		params.put("pdfOnly","1");
