@@ -7364,7 +7364,7 @@ Alter table Tc_Timecard_Header Alter Column Is_New_Commercial bit
 GO
 Alter table Tc_Timecard_Header Alter Column Is_No_Pension bit
 GO
-Alter table Tc_Timecard_Header Alter Column Is_Override_Consec_Days TINYINT
+Alter table Tc_Timecard_Header Alter Column Is_Override_Consec_Days bit
 GO
 Alter table Tc_Timecard_Header Alter Column Is_Pay_Premium_Ot bit
 GO
