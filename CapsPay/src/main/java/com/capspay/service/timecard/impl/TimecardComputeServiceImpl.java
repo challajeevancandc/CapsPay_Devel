@@ -338,11 +338,21 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// getConsecutiveDayRuleDetails(tch, htgDetails,
 				// firstDataEntryDay, consecutiveDayNumber, dayNumber, i);
 
-				// If work always increase the consecutive day and work day numbers
+				// If not work check whether CD rule exists
 				if (cdRule.getIsWork() == 1) {
 					consecutiveDayNumber++;
 					dayNumber++;
+				} else if (cdRule != null && cdRule.getCdRuleId() > 0 
+						&& !("DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus()))) {
+					if (cdRule.getIsCountsToConsec() == 1) {
+						consecutiveDayNumber++;
+					}
+
+					if (cdRule.getIsCountsToWorkWeek() == 1) {
+						dayNumber++;
+					}
 				} else {
+					// If work always increase the consecutive day and work day numbers
 					if (firstDataEntryDay != i) {
 						if (cdRule.getIsCountsToConsec() == 1) {
 							consecutiveDayNumber++;
