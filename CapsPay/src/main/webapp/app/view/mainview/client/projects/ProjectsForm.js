@@ -164,7 +164,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'locationId1'
     	}, {
     		xtype : 'customtextfield',
-			fieldLabel : 'Zip1',
+			fieldLabel : 'Zip1 :',
 			hideTrigger : true,
 			labelWidth : 40,
 			maxLength : 10,
@@ -203,7 +203,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'locationId2'
     	}, {
     		xtype : 'customtextfield',
-			fieldLabel : 'Zip2',
+			fieldLabel : 'Zip2 :',
 			hideTrigger : true,
 			labelWidth : 40,
 			maxLength : 10,
@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'locationId3'
     	}, {
     		xtype : 'customtextfield',
-			fieldLabel : 'Zip3',
+			fieldLabel : 'Zip3 :',
 			hideTrigger : true,
 			labelWidth : 40,
 			maxLength : 10,
@@ -284,7 +284,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'locationId4'
     	}, {
     		xtype : 'customtextfield',
-			fieldLabel : 'Zip4',
+			fieldLabel : 'Zip4 :',
 			hideTrigger : true,
 			labelWidth : 40,
 			maxLength : 10,
