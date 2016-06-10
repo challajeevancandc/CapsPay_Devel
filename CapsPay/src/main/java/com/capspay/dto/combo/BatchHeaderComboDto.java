@@ -16,6 +16,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer eorId;
 	private Integer isEtcBatch;
 	private Integer isInternalUse;
+	private Integer isIgnorePremiumOT;
 	private Integer locationId; 
 
 	public Long getBatchId() {
@@ -96,6 +97,14 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setIsInternalUse(Integer isInternalUse) {
 		this.isInternalUse = isInternalUse;
+	}
+
+	public Integer getIsIgnorePremiumOT() {
+		return isIgnorePremiumOT;
+	}
+
+	public void setIsIgnorePremiumOT(Integer isIgnorePremiumOT) {
+		this.isIgnorePremiumOT = isIgnorePremiumOT;
 	}
 
 	public Integer getLocationId() {

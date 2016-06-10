@@ -2013,6 +2013,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('scaleOTRateField').hide();
 				me.lookupReference('distantScaleOtRateField').hide();
 			}
+			// if current Batch - Ignore Ot Premium is checked 
+			if (Helper.getCurrentBatchData().isIgnorePremiumOT == 1) {
+				me.lookupReference('payPremiumOTCheckBox').hide();
+				me.lookupReference('payPremiumOTCheckBox').setValue(false);
+			}
 			
 			me.lookupReference('taxFrequencyCombo').setValue(timecardHeaderRecord.get('taxFrequency'));
 			
