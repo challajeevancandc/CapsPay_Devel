@@ -494,6 +494,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						};
 						me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
 					}
+					else {
+						Helper.showMessage('', "The report could not be found in the database. Please confirm the report was processed and resubmit.", Ext.Msg.ALERT);	
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
