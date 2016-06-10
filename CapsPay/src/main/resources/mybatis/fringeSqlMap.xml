@@ -154,7 +154,7 @@
     </select>
      
     <select id="getFringeRuleDetailList" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.FringeRuleDetailDto">
-       EXEC capspay.usp_htg_get_fringe_rule_list #{timecardHeaderId}, #{pass}, #{calcAccruals};
+       EXEC capspay.usp_htg_get_fringe_rule_list #{timecardHeaderId}, #{pass}, #{calculateAccruals};
     </select>
      
     <select id="updateTimecardHeaderNoPensionFlag" parameterType="java.util.Map">
