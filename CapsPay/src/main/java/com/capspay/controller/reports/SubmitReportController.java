@@ -117,7 +117,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	public Map<String, String> checkStubReport(String checkNumber, Integer isBMP, Integer userId, Integer eorId, String userName) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
-		if(isBMP == 1){
+		if(isBMP == 0){
 			String reportCode = "CHECK_GENERIC";
 			reportId = submitReportService.getCheckStubReportId(reportCode);
 		}
