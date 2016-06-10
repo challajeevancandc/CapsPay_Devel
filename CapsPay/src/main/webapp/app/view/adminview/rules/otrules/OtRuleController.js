@@ -375,6 +375,17 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				var dayCodeForm = me.lookupReference(dayCodeFormId);
 				var dayCodeFormData = dayCodeForm.getValues();
 				
+				// Set other values to the detail record.			
+				ruleDetail.goldTimeAfter = dayCodeFormData.goldTimeAfter;
+				ruleDetail.isApplyOtCeiling = dayCodeFormData.isApplyOtCeiling;
+				ruleDetail.isGoldTimeRound1stHour = dayCodeFormData.isGoldTimeRound1stHour;
+				ruleDetail.isTravelMinCall = dayCodeFormData.isTravelMinCall; 
+				ruleDetail.otPremium = dayCodeFormData.otPremium;
+				ruleDetail.shortWorkProrationPercent = dayCodeFormData.shortWorkProrationPercent;
+				ruleDetail.travelMaxMultiplier = dayCodeFormData.travelMaxMultiplier;
+				ruleDetail.travelMinMultiplier = dayCodeFormData.travelMinMultiplier;
+				ruleDetail.isTravelOutsideMcCountsToGold = dayCodeFormData.isTravelOutsideMcCountsToGold;
+				
 				var multiplierList = ruleDetail.otRuleMultiplierDetailList;
 				
 				for (var m = 0; m < multiplierList.length; m++) {

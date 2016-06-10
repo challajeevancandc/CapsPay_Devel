@@ -876,7 +876,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelOutsideMcCountsToGold',
+			name:'isTravelOutsideMcCountsToGold',
 			fieldLabel : ''
 		}, {
 			columnWidth : .07,
@@ -1102,7 +1102,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelOutsideMcCountsToGold',
+			name:'isTravelOutsideMcCountsToGold',
 			fieldLabel : ''
 		}, {
 			columnWidth : .07,
@@ -1327,7 +1327,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelOutsideMcCountsToGold',
+			name:'isTravelOutsideMcCountsToGold',
 			fieldLabel : ''
 		}, {
 			columnWidth : .07,
@@ -1553,7 +1553,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelOutsideMcCountsToGold',
+			name:'isTravelOutsideMcCountsToGold',
 			fieldLabel : ''
 		}, {
 			columnWidth : .07,
