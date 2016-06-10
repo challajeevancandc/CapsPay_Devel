@@ -812,6 +812,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		me.reloadGrid(me.lookupReference('batchesGrid'), me.lookupReference('batchesForm'));
 		me.lookupReference('locationCmb').getStore().load();
+		me.lookupReference('processingOfficeCmb').getStore().load();
+		me.lookupReference('officeInvoiceCmb').getStore().load();
+		me.lookupReference('projectSpecialRuleIdCmb').getStore().load();
+		me.lookupReference('defaultWorkZoneCmb').getStore().load();
+		me.lookupReference('clientProductionJobNumberCmb').getStore().load();
 		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 		me.setFieldValues();
 	},
