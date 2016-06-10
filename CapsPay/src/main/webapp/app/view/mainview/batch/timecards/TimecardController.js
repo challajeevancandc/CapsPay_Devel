@@ -553,9 +553,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		// write code for point zero
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
-			me.showBatchReport("pointZero", Helper.getBatchId(), 0, 0, null);
+			var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
+			var paramsObject = {
+					batchId : batchId
+			};
+			me.sendAjaxRequestforPointZero('timecardController/pointZeroReport', paramsObject);
 		}
 	},
+	
+	sendAjaxRequestforPointZero : function(serviceUrl, paramsObject) {
+		var me = this;
+		window.open(serviceUrl+"?batchId="+paramsObject.batchId,"_blank");
+		return;
+		var win = Ext.create('Ext.window.Window', {
+            title: 'Reports',
+            items: [{
+                xtype: 'panel',
+                layout: 'fit',
+                id: 'reportPanel',
+                height: '100%',
+                width: '100%',
+                html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'			                   
+            }]
+        });
+        win.show();
+        me.PostToTarget(paramsObject, "pdfiframe", serviceUrl); 
+		return;
+	},
+	
 	showBatchReport : function(reportName, batchId, isFlagged, isNotes, timecardHeaderId) {
 		var me = this;
 		var paramsObject = {
