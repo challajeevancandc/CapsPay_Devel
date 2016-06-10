@@ -48,7 +48,7 @@ AS
                Work_start_date        DATE,
                Occ_code               VARCHAR(100),
                Tk1_val                VARCHAR(20),
-               Client_prod_job_num_id INT,
+               Client_prod_job_num_id VARCHAR(50),
                Lines                  VARCHAR(10)
             )
 
