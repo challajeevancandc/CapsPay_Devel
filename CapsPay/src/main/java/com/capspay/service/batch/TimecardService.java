@@ -15,7 +15,7 @@ public interface TimecardService {
 	
 	public TimecardDto getTimecardHeaderDetails(Long batchId, Integer isClientUser) throws Exception;
 	
-	public TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action) throws Exception;
+	public TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action, String text) throws Exception;
 	
 	public TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds) throws Exception;
 	
