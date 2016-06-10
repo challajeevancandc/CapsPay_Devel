@@ -1503,7 +1503,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			record.set("rvCalculatedGross", 0);
 			record.set("rvCalculatedHours", 0);
 			
-			record.set("cdRule", null);
+//			record.set("cdRule", null);
 			record.set("cdRuleId", 0);
 			record.set("cdRuleName", null);
 			record.set("codRuleId", null);
