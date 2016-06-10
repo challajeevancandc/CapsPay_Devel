@@ -912,6 +912,7 @@ public class HtgServiceImpl implements HtgService
 						pensionHours = pensionHours.subtract(punchData.getPunchTime());
 					} else {
 						tcg.setPensionHours(tcg.getPensionHours().add(pensionHours));
+						pensionHours = ZERO;
 					}
 					
 				}
@@ -1051,7 +1052,7 @@ public class HtgServiceImpl implements HtgService
 			
 			if (cdRule.getMustWorkBefore() > 0) {
 				// One day vochure card.
-				if (dayIndex == htgDetails.getFirstDayToCount() && htgDetails.getTimecardType().startsWith("1D")) {
+				if (dayIndex == htgDetails.getFirstDayToCount() || htgDetails.getTimecardType().startsWith("1D")) {
 					//Check has to be performed on prior TC
 					result = workedBeforeAfterOK(htgDetails, tch, tcd, true, dayIndex);
 					
