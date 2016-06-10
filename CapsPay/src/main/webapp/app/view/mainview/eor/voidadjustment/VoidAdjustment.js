@@ -172,7 +172,7 @@ Ext
 														bind : {
 															store : '{officeList}'
 														},
-														name : 'office'
+														name : 'officeId'
 													},
 													{
 														xtype : 'combo',
@@ -188,7 +188,7 @@ Ext
 														bind : {
 															store : '{bankAccountList}'
 														},
-														name : 'bankAccountId'
+														name : 'bankId'
 													} ]
 										},
 										{
@@ -234,12 +234,14 @@ Ext
 																	xtype : 'textfield',
 																	fieldLabel : 'From',
 																	margin : '0 0 0 10',
+																	name : 'invoiceGroupIdFrom',
 																	width : 120
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : 'To',
 																	margin : '0 0 0 10',
+																	name : 'invoiceGroupIdTo',
 																	width : 120
 																} ]
 													},
@@ -257,12 +259,14 @@ Ext
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
+																	name : 'batchIdFrom',
 																	width : 120
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
+																	name : 'batchIdTo',
 																	width : 120
 																} ]
 													},
@@ -280,12 +284,14 @@ Ext
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
+																	name : 'checkNumberFrom',
 																	width : 120
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
+																	name : 'checkNumberTo',
 																	width : 120
 																} ]
 													},
@@ -304,6 +310,7 @@ Ext
 																	fieldLabel : '',
 																	format : Helper.getDefaultDateFormat(),
 																	margin : '0 0 0 10',
+																	name : 'payDateFrom',
 																	width : 120
 																},
 																{
@@ -311,6 +318,7 @@ Ext
 																	fieldLabel : '',
 																	format : Helper.getDefaultDateFormat(),
 																	margin : '0 0 0 10',
+																	name : 'payDateTo',
 																	maxWidth : 120
 																} ]
 													} ]
