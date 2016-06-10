@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
+import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
@@ -39,6 +40,8 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.common.Note;
+import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardHeader;
@@ -79,6 +82,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
+	
+	@Autowired
+	NoteDao noteDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
@@ -141,10 +147,12 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action) throws Exception {
+	public TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action, String text) throws Exception {
 		logger.info("TimecardServiceImpl -> updateBatch");
 		TimecardDto timecardDto = new TimecardDto();
+		Note note = new Note();
 		try {
+			Batch batch = getEntityById(Batch.class, batchId);
 			// Approve Batch
 			if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
 				if (isErrored == 1) {
@@ -154,11 +162,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 					timecardDto.setErrorMessage("Cannot approve batch - there are cards with zero gross ");
 					timecardDto.setUpdateCount(-1);
 				} else {
-					this.timecardDao.approveBatch(batchId, updateUser);
+					timecardDao.approveBatch(batchId, updateUser);
 				}
 			} else if (action.equalsIgnoreCase("submit") || action.equalsIgnoreCase("submitF") || action.equalsIgnoreCase("submitC")) {
 				// Submit to CAPS (Received by CAPS)
-				this.timecardDao.submitBatch(batchId, updateUser);
+				timecardDao.submitBatch(batchId, updateUser);
 				// TODO : send email
 
 				/*
@@ -171,10 +179,27 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				 * this.timecardDao.submitBatch(batchId, updateUser); }
 				 */
 			} else if (action.equalsIgnoreCase("reviewBatch")) {
-				this.timecardDao.reviewBatch(batchId, updateUser);
+				timecardDao.reviewBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("ReOpen")) {
 				// Reopen Approved Batch
-				this.timecardDao.reOpenBatch(batchId, updateUser);
+				timecardDao.reOpenBatch(batchId, updateUser);
+			} else if (action.equalsIgnoreCase("reject")) {
+				if (batch.getIsEtcBatch() == 1) {
+					timecardDao.rejectEtcBatch(batchId, updateUser);
+					timecardDto.setBatchStatus("Submitted");
+				} else {
+					timecardDao.rejectBatch(batchId, updateUser);
+					timecardDto.setBatchStatus("Open");
+				}
+				note.setDeleted(0);
+				note.setNote(text);
+				note.setParentTable("BAT");
+				note.setUpdateCount(0);
+				note.setUpdateUser(updateUser);
+				note.setUpdateDatetime(new Date());
+				note.setParentKey(batchId);
+				note.setIsShowOnInvoice(0);
+				noteDao.saveOrUpdateNote(note);
 			}
 			return timecardDto;
 		} catch (Exception e) {

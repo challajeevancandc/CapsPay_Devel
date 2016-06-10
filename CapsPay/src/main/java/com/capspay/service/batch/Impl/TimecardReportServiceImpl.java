@@ -17,10 +17,11 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.utils.reports.ReportUtil;
 
 @PropertySource("file:///var/capspay/login.properties")
-public class TimecardReportServiceImpl {
+public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility {
 
 	@Autowired
 	Environment environment;

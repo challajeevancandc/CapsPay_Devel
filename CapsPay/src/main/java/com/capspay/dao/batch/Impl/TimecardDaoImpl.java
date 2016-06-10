@@ -260,4 +260,22 @@ public class TimecardDaoImpl implements TimecardDao {
 		batchStatusList = sessionTemplate.selectList("timecardSqlMap.getBatchStatus", batchId);
 		return batchStatusList;
 	}
+
+	@Override
+	public Integer rejectBatch(Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> reviewBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("timecardSqlMap.rejectBatch", params);
+	}
+
+	@Override
+	public Integer rejectEtcBatch(Long batchId, Integer updateUser) {
+		logger.info("TimecardDaoImpl -> reviewBatch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		return sessionTemplate.update("timecardSqlMap.rejectEtcBatch", params);
+	}
 }

@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if (me.isValidContent()) {
 //								var selectedRecord  = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0];
 //				me.updateBatch(me, "reviewBatch");
-				me.batchStatusUpdate("reviewBatch");
+				me.batchStatusUpdate("reviewBatch", null);
 			}
 		}
 		
@@ -825,7 +825,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							fn :  function(btn) {
 								if (btn === 'yes') {
 									me.enableOrDisableAllButtons(true);
-									me.batchStatusUpdate(process);
+									me.batchStatusUpdate(process, null);
 								} else {
 									return;
 								}
@@ -875,7 +875,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					fn :  function(btn) {
 						if (btn === 'yes') {
 							me.enableOrDisableAllButtons(true);
-							me.batchStatusUpdate(process);
+							me.batchStatusUpdate(process, null);
 						} else {
 							return;
 						}
@@ -903,7 +903,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								process = "reopenApp";
 							}
 							me.enableOrDisableAllButtons(true);
-							me.batchStatusUpdate(process);
+							me.batchStatusUpdate(process, null);
 						} else {
 							return;
 						}
@@ -914,7 +914,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		
 	},
 	
-	batchStatusUpdate : function(process) {
+	batchStatusUpdate : function(process, text) {
 		var me = this;
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var paramsObject = {
@@ -925,7 +925,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				isErrored : me.lookupReference('dspErrors').getValue() <= 0 ? 0 : 1,
 				isContainTimecards : me.lookupReference('dspTimecards').getValue()  <= 0 ? 0 : 1,
 				isZeroGross :  me.lookupReference('dspTotalGross').getValue()  <= 0 ? 1 : 0,
-				action : process
+				action : process,
+				text : text
 		};
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
@@ -1043,10 +1044,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
 			if (me.checkStatusToReopen()) {
-				Ext.Msg.prompt('Reject batch back to client?', 'Please enter a reason that will be saved as notes and emailed to the client:', function(btn, text){
-				    if (btn == 'ok'){
+				Ext.Msg.prompt('Reject batch back to client?', 'Please enter a reason that will be saved as notes and emailed to the client:', function(btn, text) {
+				    if (btn == 'ok') {
 				    	me.enableOrDisableAllButtons(true);
-				    	me.batchStatusUpdate('reject');
+				    	me.batchStatusUpdate('reject', text);
 				    }
 				},this, true);
 			}
@@ -1076,7 +1077,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						if (btn === 'yes') {
 							/*me.updateBatch(me, process);
 							me.getTimecardList();*/
-							me.batchStatusUpdate(process);
+							me.batchStatusUpdate(process, null);
 						} else {
 							return;
 						}

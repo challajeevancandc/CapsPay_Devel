@@ -175,7 +175,7 @@
       
 			UPDATE  CapsPay.pa_batch
 			SET     batch_status = 'Open',
-				    is_rxd_from_client = 0
+				    is_rxd_from_client = 0,
 			        updated_on = GETDATE(),
 			        updated_by = #{updateUser}
 			WHERE   batch_id = #{batchId}
@@ -187,7 +187,7 @@
 	   	  
 	   	   UPDATE  CapsPay.pa_batch
 			SET     batch_status = 'Submitted',
-				    is_rxd_from_client = 0
+				    is_rxd_from_client = 0,
 			        updated_on = GETDATE(),
 			        updated_by = #{updateUser},
 			        is_reviewed = 0

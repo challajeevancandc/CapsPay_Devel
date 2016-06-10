@@ -50,4 +50,9 @@ public interface TimecardDao {
 	
 	public List<TimecardDto> getBatchStatus(Long batchId);
 	
+	public Integer rejectBatch(Long batchId, Integer updateUser);
+	
+	public Integer rejectEtcBatch(Long batchId, Integer updateUser);
+	
+	
 }
