@@ -39,7 +39,7 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractId", contractId);
-		params.put("unionLocalId", unionLocalId);
+		params.put("unionLocalId", unionLocalId == null || unionLocalId == 0 ? null : unionLocalId);
 		unionHolidayDtoList = sqlSessionTemplate.selectList("unionHolidaySqlMap.getUnionHolidayList", params);
 		return unionHolidayDtoList;
 	}

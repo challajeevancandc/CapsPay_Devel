@@ -15,58 +15,69 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 		var me = this;
 		var contractNameCmb = me.lookupReference('gridContractNameCmb');
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-		
+		me.lookupReference('gridContractUnoinLocalCmb').clearValue();
 		if (contractNameCmb.getValue()) {
+			
 			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
-			unionLocalStore.load(function(records, operation, success){
+			unionLocalStore.load(function(records, operation, success) {
 				if(success) {
 					//clear store of grid
 					me.getStore('setupUnionHolidaysList').removeAll();
 					// reset form value
 					me.lookupReference('unionHolidayForm').reset();
-					if(records.length > 0) {
-						me.lookupReference('gridContractUnoinLocalCmb').select(unionLocalStore.first().data.unionLocalId);
-						me.lookupReference('gridContractUnoinLocalCmb').fireEvent('select');
-					}
 				}
 			});
 		}
+		
+		if (contractNameCmb.getValue()) {
+			me.getHolidays(false);
+		}
 	},
+	
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
+		var me = this;
+		me.getHolidays(true);
+	},
+	
+	getHolidays : function (isUnion) {
 		var me = this;
 		me.lookupReference('unionHolidayForm').reset();
 		var contractNameCmb = me.lookupReference('gridContractNameCmb');
-		var unionLocalId = me.lookupReference('gridContractUnoinLocalCmb').getValue();
 		var unionHolidayStore = me.getStore('setupUnionHolidaysList');
+		var unionLocalId = 0;
 		
-		if (unionLocalId) {
-			// To populate Contract Union Schedule List based on UnionLocalId
-			unionHolidayStore.getProxy().setExtraParams({
-				'contractId' : contractNameCmb.getValue(),
-				'unionLocalId' : unionLocalId
-			});
-			unionHolidayStore.load();
-			//Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-			var isAddGrp1Btn = Ext.ComponentQuery.query('button[text="Add Grp 1"]', me.getView())[0];
-			var isAddGrp2Btn = Ext.ComponentQuery.query('button[text="Add Grp 2"]', me.getView())[0];
-			var isAddGrp3Btn = Ext.ComponentQuery.query('button[text="Add Grp 3"]', me.getView())[0];
-			if (saveBtn) {
-				//enabling save button
-				saveBtn.setDisabled(false);
-			}
-			if (isAddGrp1Btn) {
-				isAddGrp1Btn.setDisabled(false);
-			}
-			if (isAddGrp2Btn) {
-				isAddGrp2Btn.setDisabled(false);
-			}
-			if (isAddGrp3Btn) {
-				isAddGrp3Btn.setDisabled(false);
-			}
+		if (isUnion) {
+			unionLocalId = me.lookupReference('gridContractUnoinLocalCmb').getValue();
+		} else {
+			unionLocalId = 0;
+		}
+		
+		// To populate Contract Union Schedule List based on UnionLocalId
+		unionHolidayStore.getProxy().setExtraParams({
+			'contractId' : contractNameCmb.getValue(),
+			'unionLocalId' : unionLocalId
+		});
+		unionHolidayStore.load();
+		//Searching the save button
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var isAddGrp1Btn = Ext.ComponentQuery.query('button[text="Add Grp 1"]', me.getView())[0];
+		var isAddGrp2Btn = Ext.ComponentQuery.query('button[text="Add Grp 2"]', me.getView())[0];
+		var isAddGrp3Btn = Ext.ComponentQuery.query('button[text="Add Grp 3"]', me.getView())[0];
+		if (saveBtn) {
+			//enabling save button
+			saveBtn.setDisabled(false);
+		}
+		if (isAddGrp1Btn) {
+			isAddGrp1Btn.setDisabled(false);
+		}
+		if (isAddGrp2Btn) {
+			isAddGrp2Btn.setDisabled(false);
+		}
+		if (isAddGrp3Btn) {
+			isAddGrp3Btn.setDisabled(false);
 		}
 	},
 	
