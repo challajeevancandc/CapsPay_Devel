@@ -18,6 +18,7 @@
     		   t1.update_count as updateCount,
     		   t1.is_etc_batch AS isEtcBatch,
     		   t1.Is_Internal_Use AS isInternalUse,
+    		   t1.Is_Ignore_Premium_Ot AS isIgnorePremiumOT,
     		   t1.updated_by as updateUser,
     		   t1.location_id AS locationId
       	FROM   capspay.pa_batch t1
@@ -36,6 +37,7 @@
      		   t1.batch_status AS batchStatus,
      		   t1.is_etc_batch AS isEtcBatch,
      		   t1.Is_Internal_Use AS isInternalUse,
+     		   t1.Is_Ignore_Premium_Ot AS isIgnorePremiumOT,
      		   0 AS eorId,
      		   CONCAT(batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(REPLACE(Batch_Description,CHAR(10),' '),10)) as batchDescription,
      		   t1.is_deleted AS deleted,
@@ -61,6 +63,7 @@
 		        t1.Batch_Status AS batchStatus,
 		        t1.Is_Etc_Batch AS isEtcBatch,
 		        t1.Is_Internal_Use AS isInternalUse,
+		        t1.Is_Ignore_Premium_Ot AS isIgnorePremiumOT,
 		        t1.is_deleted AS is_deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
@@ -92,6 +95,7 @@
     		   t1.update_count as updateCount,
     		   t1.is_etc_batch AS isEtcBatch,
     		   t1.Is_Internal_Use AS isInternalUse,
+    		   t1.Is_Ignore_Premium_Ot AS isIgnorePremiumOT,
     		   t1.updated_by as updateUser,
     		   t1.location_id AS locationId
       	FROM   capspay.pa_batch t1
