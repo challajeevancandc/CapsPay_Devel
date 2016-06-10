@@ -445,6 +445,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 				// Load OT Rule
 				HtgOtRule otRule = loadOtRule(tch, htgDetails, tcd);
+				
+				if (otRule == null) {
+					tch.setIsSucces(0);
+					tch.getMessageList().add(new MessageDto(1, "Overtime rule is not set up. Please contact system support"));
+				}
 				htgDetails.getOtRules().put(tcd.getGridDate(), otRule);
 				
 				// Load OT rule for CD set up
@@ -1265,16 +1270,16 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		otRule = htgCalculationDao.getOtRule(params);
 		
-		if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0) {
-			// Long date rule.
-			
-			if (!dayOfWeek.equalsIgnoreCase("H") && Integer.parseInt(dayOfWeek) < 5) {
-				dayOfWeek = "5";
-			}
-			otRule.setLongDayRuleDeatils(htgCalculationDao.getLongDayRuleDetails(otRule.getOtRuleLongDayId(), tcd.getGridDate(), dayOfWeek));
-		}
-
 		if (otRule != null) {
+			if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0) {
+				// Long date rule.
+				
+				if (!dayOfWeek.equalsIgnoreCase("H") && Integer.parseInt(dayOfWeek) < 5) {
+					dayOfWeek = "5";
+				}
+				otRule.setLongDayRuleDeatils(htgCalculationDao.getLongDayRuleDetails(otRule.getOtRuleLongDayId(), tcd.getGridDate(), dayOfWeek));
+			}
+			
 			otRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplier(otRule.getOtRuleDetailId()));
 			
 			if (!otRule.getDayCode().equals("5")) {
@@ -1283,10 +1288,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			tcd.setOtRuleId(otRule.getOtRuleId());
 			tcd.setOtRuleName(otRule.getRuleName());
-		} else {
-			// TODO : Throw Error message
 		}
-
 		return otRule;
 	}
 
