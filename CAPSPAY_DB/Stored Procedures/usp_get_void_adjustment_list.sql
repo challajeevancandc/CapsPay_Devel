@@ -1,7 +1,14 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
+
+DROP PROCEDURE [CapsPay].[usp_get_void_adjustment_list]
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_void_adjustment_list] (@P_Eor_Employee_Id       INT,
                                                            @P_Client_Id             INT,
@@ -120,7 +127,7 @@ AS
                               FROM       Capspay.Ps_Payment pp
                               INNER JOIN #tmp_pay_sheets zz ON Zz.pay_sheet_id = Pp.pay_sheet_id
                               WHERE      Pp.is_deleted = 0
-                                         AND Pp.payment_status != 'V'
+                                         AND isnull(Pp.payment_status, '') != 'V'
                               GROUP      BY
                                Pp.pay_sheet_id,
                                payment_status,
@@ -135,9 +142,9 @@ AS
                                              Proj.proj_name AS Proj_name
                              FROM            Capspay.Tc_Timecard_Header tch
                              INNER JOIN      #tmp_pay_sheets zz ON Zz.pay_sheet_id = Tch.pay_sheet_id
-                             INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
-                                                                                           AND ISNULL(tcha.is_negative_adjustment,0) = 0
-                                                                                           AND Tcha.is_deleted = 0
+                             --INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+                             --                                                              AND ISNULL(tcha.is_negative_adjustment,0) = 0
+                             --                                                              AND Tcha.is_deleted = 0
                              INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
                                                                     AND Pb.is_deleted = 0
                                                                     AND Pb.batch_status != 'open'
@@ -147,10 +154,10 @@ AS
                                                                      AND Cl.is_deleted = 0
                              LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj ON Tch_adj.timecard_header_id = Tch.timecard_header_adjusted_from_id
                                                                                    AND Tch_adj.is_deleted = 0
-                             INNER JOIN      Capspay.Tc_Timecard_Header tch_adj_void ON Tch_adj_void.timecard_header_id = Tch_adj.timecard_header_adjusted_from_id
-                                                                                        AND Tch_adj_void.is_deleted = 0
-                             INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha_adj_void ON Tcha_adj_void.timecard_header_adjustment_id = Tch_adj_void.timecard_header_id
-                                                                                                    AND Tcha_adj_void.void_type = 'Void'
+                             --INNER JOIN      Capspay.Tc_Timecard_Header tch_adj_void ON Tch_adj_void.timecard_header_id = Tch_adj.timecard_header_adjusted_from_id
+                             --                                                           AND Tch_adj_void.is_deleted = 0
+                             --INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha_adj_void ON Tcha_adj_void.timecard_header_adjustment_id = Tch_adj_void.timecard_header_id
+                             --                                                                       AND Tcha_adj_void.void_type = 'Void'
                              WHERE           --1 = @P_Reissue_Chk  AND 
                               Tch.is_deleted = 0
                              GROUP           BY
@@ -189,4 +196,4 @@ AS
         DROP TABLE #tmp_results
   END
 
-GO
+Go 

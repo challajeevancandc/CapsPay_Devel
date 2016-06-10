@@ -416,4 +416,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		logger.info("GtnServiceImpl -> saveOrUpdateMinorTrustFunds");
 		gtnCalculationDao.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
 	}
+
+
+	@Override
+	public String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser) {
+		logger.info("GtnServiceImpl -> reIssueChecks");
+		return gtnCalculationDao.reIssueChecks(invoiceGroupId, payDate, updateUser);
+	}
 }

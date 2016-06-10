@@ -396,10 +396,28 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("status", status);
 		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupStatus", params);
 	}
-
+	
+	@Override
+	public String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser) {
+		logger.info("GtnCalculationDaoImpl -> reIssueChecks");
+		Map<String, Object> params = new HashMap<String, Object>();
+		String result = "";
+		try {
+			params.put("invoiceGroupId", invoiceGroupId);
+			params.put("payDate", payDate);
+			params.put("updateUser", updateUser);
+			sessionTemplate.selectOne("gtnCalculationSqlMap.reIssueChecks", params);
+			result = "Processed";
+		} catch (Exception e) {
+			result = "Errored";
+		}
+		return result;
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
 	
 	
 }

@@ -122,6 +122,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Override
 	public PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updateUser) throws Exception {
+		int isFinalized = 0;
 		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
 		GtnBatchInfoDto batchInfo = gtnService.getBatchInfo(batchId);
 		
@@ -129,17 +130,22 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		Long invoiceGroupId = batchInfo.getInvoiceGroupId();
 		
 		final String payDate = DateUtil.getCurrentDate();
-		gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
+		
 		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		result.setInvoiceGroupId(invoiceGroupId);
 		result.setClientId(batchInfo.getClientId());
 		result.setEorId(batchInfo.getEorId());
 		result.setPayDate(payDate);
+		if ("Reissue-Checks".equals(batchInfo.getBatchType())) {
+			result.setStatus(gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser));
+			isFinalized = 1;
+		} else {
+			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
+			result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
+		}
 		
-		result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
-		
-		gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), 0);
+		gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
 		
 		return result;
 	}

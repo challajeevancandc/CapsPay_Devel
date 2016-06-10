@@ -105,5 +105,7 @@ public interface GtnCalculationDao {
 	Integer getAuditRowIdByName(String fileName, String fileExt);
 
 	void updateInvoiceGroupStatus(Long invoiceGroupId, String status);
+
+	String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser);
 	
 }
