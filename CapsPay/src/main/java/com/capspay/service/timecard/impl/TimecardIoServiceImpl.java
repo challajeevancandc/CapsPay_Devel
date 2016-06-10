@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -455,6 +456,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		if (crewTimecardDto.getEstimatedGross().compareTo(ZERO) > 0 && crewTimecardDto.getEstimatedGross().compareTo(totalEmployeeGross) != 0) {
 			timecardHeader.setIsFlagged(1);
+			crewTimecardDto.getMessageList().add(new MessageDto(0, "Estimated Gross does not match Calculated Gross, Time Card Flag has been set"));
 		} else {
 			timecardHeader.setIsFlagged(0);
 		}
