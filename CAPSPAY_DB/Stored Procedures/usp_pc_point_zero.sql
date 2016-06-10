@@ -38,9 +38,9 @@ AS
              END AS otBasedOnHrs,
              SUM(num_days) AS numDays,
              CONVERT(DECIMAL(20, 2), ROUND(daily_rate, 2)) AS dailyRate,
-             ROUND(SUM(ot150_hrs), 4) AS ot150Hrs,
-             ROUND(SUM(ot200_hrs), 4) AS ot200Hrs,
-             ROUND(SUM(ot300_hrs), 4) AS ot300Hrs,
+             CONVERT(DECIMAL(20, 4), ROUND(SUM(ot150_hrs), 4)) AS ot150Hrs,
+             CONVERT(DECIMAL(20, 4), ROUND(SUM(ot200_hrs), 4)) AS ot200Hrs,
+             CONVERT(DECIMAL(20, 4), ROUND(SUM(ot300_hrs), 4)) AS ot300Hrs,
              CONVERT(DECIMAL(20, 2), ROUND(SUM(misc_tax), 2)) AS miscTax,
              CONVERT(DECIMAL(20, 2), ROUND(SUM(misc_non_tax), 2)) AS miscNonTax
       FROM   (SELECT          tch.timecard_header_id,
