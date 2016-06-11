@@ -79,7 +79,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			long previousEorEmployeeId = -1;
 			Integer previousFeeTypeId = -1;
 			
-			BigDecimal clientTotalGross = new BigDecimal("0.00");
+			BigDecimal clientTotalGross = BigDecimal.ZERO;
 			List<GtnTimecardBillingDto> feesableGrossNonFlatList = new ArrayList<GtnTimecardBillingDto>();
 			BillingFee billingFee = new BillingFee();
 			
@@ -120,9 +120,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnTimecardBillingDto.setAmountBilledOnFees(gtnBillingFeeDto.getAmountBilledOn()); // setCalculatedOnFees
 						}
 					}
-					gtnTimecardBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-					gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-					gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+					gtnTimecardBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
+					gtnTimecardBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+					gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 					
 					logger.info("===================================================");
 					logger.info("Fees for Employee #: " + gtnTimecardBillingListDto.getSsn());
@@ -136,16 +136,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							logger.info("Gross Fees - Fee Type ID: " + gtnTimecardBillingListDto.getFeeTypeId());
 							logger.info("===================================================");
        		            	isFirstRowForEmployee = false;
-							gtnTimecardBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-							gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-							gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+							gtnTimecardBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
+							gtnTimecardBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+							gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 						}
 						
 						gtnTimecardBillingDto.setFeesable(new BigDecimal("0"));
 						gtnTimecardBillingDto.setCalculatedOn(new BigDecimal("0"));
 						
 						//if the fee needs the total client gross, fetch it.
-						if ((clientTotalGross.compareTo(new BigDecimal("0.00")) == 0) && gtnTimecardBillingListDto.getNotBeforeClientTotalGross().compareTo(new BigDecimal("0.00")) > 0) {
+						if ((clientTotalGross.compareTo(BigDecimal.ZERO) == 0) && gtnTimecardBillingListDto.getNotBeforeClientTotalGross().compareTo(BigDecimal.ZERO) > 0) {
 							
 							clientTotalGross = this.gtnBillingDao.getClientTotalGross(clientId);
 							//gtnTimecardBillingDto.setSumFeesableAmount(clientTotalGross);
@@ -189,8 +189,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								}
 								
 							} else {
-								gtnTimecardBillingDto.setFeesable(new BigDecimal("0.00"));
-								gtnTimecardBillingDto.setCalculatedOn(new BigDecimal("0.00"));
+								gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
+								gtnTimecardBillingDto.setCalculatedOn(BigDecimal.ZERO);
 								
 								//Insert Error Message into InvoiceMessages
 								invoiceMessage.setInvoiceGroupId(invoiceGroupId);
@@ -212,15 +212,15 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().multiply(gtnTimecardBillingDto.getCalculatedOn()).divide(originalAmountCalculatedOn, 2, RoundingMode.HALF_UP));
 						}
 						
-						if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+						if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 							//If Annual Limit specified, check YTD
 							
-							if (gtnTimecardBillingListDto.getFeeLimit() != null && gtnTimecardBillingDto.getFeeLimit().compareTo(new BigDecimal("0.00")) > 0) {
+							if (gtnTimecardBillingListDto.getFeeLimit() != null && gtnTimecardBillingDto.getFeeLimit().compareTo(BigDecimal.ZERO) > 0) {
 								
 								BigDecimal ytdFeesCalculatedOn = this.getYTDFeesCalculatedOn("US", gtnTimecardBillingListDto.getState(), gtnTimecardBillingListDto.getFeeTypeId());
 								
 								if (ytdFeesCalculatedOn.compareTo(gtnTimecardBillingDto.getFeeLimit()) >= 0) {
-									gtnTimecardBillingDto.setFeesable(new BigDecimal("0.00"));
+									gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
 								} else if (ytdFeesCalculatedOn.add(gtnTimecardBillingDto.getCalculatedOn()).compareTo(gtnTimecardBillingDto.getFeeLimit()) > 0) {
 									BigDecimal originalCalculatedOn = gtnTimecardBillingDto.getCalculatedOn();
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getFeeLimit().subtract(ytdFeesCalculatedOn));
@@ -266,11 +266,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								//gtnTimecardBillingListDto.setFeesable(gtnTimecardBillingDto.getFeesable());
 								if (!gtnTimecardBillingListDto.getFeeTypeId().equals(previousFeeTypeId)) {
 									
-									/*gtnTimecardBillingListDto.setFeesable(new BigDecimal("0.00"));
-									gtnTimecardBillingListDto.setCalculatedOn(new BigDecimal("0.00"));*/
+									/*gtnTimecardBillingListDto.setFeesable(BigDecimal.ZERO);
+									gtnTimecardBillingListDto.setCalculatedOn(BigDecimal.ZERO);*/
 									
 									//Fee changed
-									if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+									if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 										
 										gtnTimecardBillingDto.setIsFeeChange(true);
 										gtnTimecardBillingDto.setIsPersonChange(true);
@@ -282,9 +282,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										
 									}
 									
-									gtnTimecardBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-									gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-									gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+									gtnTimecardBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
+									gtnTimecardBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+									gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 									
 								} else if (gtnTimecardBillingListDto.getEorEmployeeId() != previousEorEmployeeId) {
 									//Employee changed
@@ -298,9 +298,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										gtnTimecardBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
 										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 										
-										gtnTimecardBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-										gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-										gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+										gtnTimecardBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
+										gtnTimecardBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+										gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 										
 									}
 								} else if (gtnTimecardBillingListDto.getWorkPeriod() != previousWorkPeriod) {
@@ -315,8 +315,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										
 										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 										
-										gtnTimecardBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-										gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+										gtnTimecardBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+										gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 										
 									}
 								} else if (gtnTimecardBillingListDto.getWorkStartDate() != previousWorkStartDate) {
@@ -331,7 +331,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										
 										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 										
-										gtnTimecardBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+										gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 									}
 								} else if (gtnTimecardBillingListDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
 									
@@ -357,7 +357,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 							}
 						}
-						if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0 || gtnTimecardBillingDto.getCalculatedOn().compareTo(new BigDecimal("0.00")) > 0) {
+						if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0 || gtnTimecardBillingDto.getCalculatedOn().compareTo(BigDecimal.ZERO) > 0) {
 							
 							// Save Info
 							gtnTimecardBillingDto.setBillingFeeId(null);
@@ -406,7 +406,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							billingFee.setIsFlat(0);
 							billingFee.setCountry("US");
 							billingFee.setWorkDate(gtnTimecardBillingDto.getWorkStartDate());
-							billingFee.setTaxableAmount(new BigDecimal("0.00"));
+							billingFee.setTaxableAmount(BigDecimal.ZERO);
 							billingFee.setLineType("F");
 							
 							billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
@@ -441,14 +441,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			adjustPersonTotalsWhenNecessary(gtnTimecardBillingDto);
 		}
 		if (gtnTimecardBillingDto.getIsFeeChange()) {
-			if ((gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) && (gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0)) {
+			if ((gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) && (gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(BigDecimal.ZERO) > 0)) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().subtract(feeTypeInvoiceFee.get(gtnTimecardBillingDto.getPreviousFeeTypeId()).add(gtnTimecardBillingDto.getFeesable()))));
 			}
 		}
 		
-		if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) {
+		if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
 			if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(feeTypeInvoiceFee.get(gtnTimecardBillingDto.getPreviousFeeTypeId())) <= 0) {
-				gtnTimecardBillingDto.setFeesable(new BigDecimal("0.00"));
+				gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
 			} else if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(feeTypeInvoiceFee.get(gtnTimecardBillingDto.getPreviousFeeTypeId()).add(gtnTimecardBillingDto.getFeesable())) < 0) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getCapTotalInvoiceAmount().subtract(feeTypeInvoiceFee.get(gtnTimecardBillingDto.getPreviousFeeTypeId())));
 			} else {
@@ -465,17 +465,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		adjustPersonPeriodTotalsWhenNecessary(gtnTimecardBillingDto);
 		
 		if (gtnTimecardBillingDto.getIsPersonChange()) {
-			if ((gtnTimecardBillingDto.getPreviousPersonMinimumInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) &&
+			if ((gtnTimecardBillingDto.getPreviousPersonMinimumInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) &&
 					(gtnTimecardBillingDto.getPreviousPersonMinimumInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee().add(gtnTimecardBillingDto.getFeesable())) > 0) &&
-					(gtnTimecardBillingDto.getPreviousRate().compareTo(new BigDecimal("0.00")) > 0)
+					(gtnTimecardBillingDto.getPreviousRate().compareTo(BigDecimal.ZERO) > 0)
 					) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousPersonMinimumInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonFee().add(gtnTimecardBillingDto.getFeesable()))));
 				
 			}
 		}
-		if (gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) {
+		if (gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
 			if (gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee()) <= 0) {
-				gtnTimecardBillingDto.setFeesable(new BigDecimal("0.00"));
+				gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
 			} else if (gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee().add(gtnTimecardBillingDto.getFeesable())) < 0) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonFee()));
 				gtnTimecardBillingDto.setFeeTypePersonFee(gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount());
@@ -495,17 +495,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 		if (gtnTimecardBillingDto.getIsPeriodChange()) {
 			if (
-					(gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) &&
+					(gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) &&
 					(gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonPeriodFee().add(gtnTimecardBillingDto.getFeesable())) > 0) &&
-					(gtnTimecardBillingDto.getPreviousRate().compareTo(new BigDecimal("0.00")) > 0)
+					(gtnTimecardBillingDto.getPreviousRate().compareTo(BigDecimal.ZERO) > 0)
 					) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonPeriodFee().add(gtnTimecardBillingDto.getFeesable()))));
 			}
 		}
-		if (gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) {
+		if (gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
 			
 			if (gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee()) <= 0) {
-				gtnTimecardBillingDto.setFeesable(new BigDecimal("0.00"));
+				gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
 			} else if (gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee().add(gtnTimecardBillingDto.getFeesable())) < 0) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonPeriodFee()));
 				gtnTimecardBillingDto.setFeeTypePersonPeriodFee(gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount());
@@ -521,16 +521,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	private void adjustPersonDayTotalsWhenNecessary(GtnTimecardBillingDto gtnTimecardBillingDto) {
 		logger.info("adjustPersonDayTotalsWhenNecessary - Started");
 		if (gtnTimecardBillingDto.getIsDayChange()) {
-			if ( (gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) &&
+			if ( (gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) &&
 					(gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeeTypePersonDayFee())) > 0) &&
-					(gtnTimecardBillingDto.getPreviousRate().compareTo(new BigDecimal("0.00")) > 0)
+					(gtnTimecardBillingDto.getPreviousRate().compareTo(BigDecimal.ZERO) > 0)
 					) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeeTypePersonDayFee()))));
 			}
 		}
-		if (gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(new BigDecimal("0.00")) > 0) {
+		if (gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
 			if (gtnTimecardBillingDto.getPreviousCapPersonDayInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonDayFee()) <= 0) {
-				gtnTimecardBillingDto.setFeesable(new BigDecimal("0.00"));
+				gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
 			} else if (gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeesable())) < 0) {
 				
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonDayFee()));
@@ -548,7 +548,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	//=========================================================================================
 	private BigDecimal getYTDFeesCalculatedOn(String country, String state, Integer wcCodeId) {
 		logger.info("getYTDFeesCalculatedOn - Started");
-		BigDecimal amount = new BigDecimal("0.00");
+		BigDecimal amount = BigDecimal.ZERO;
 		GtnTimecardBillingDto gtnTimecardBillingDto = new GtnTimecardBillingDto();
 
 		for (int i = 0; i <= lastYTDFeesForEmployee; i++) {
@@ -576,7 +576,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		String previousWorkStartDate = ApplicationConstants.EMPTY_STRING;
 		String previousWorkState   = ApplicationConstants.EMPTY_STRING;
 		long previousEorEmployeeId = -1;
-		BigDecimal clientTotalGross = new BigDecimal("0.00");
+		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> feesableFringeList = new ArrayList<GtnTimecardBillingDto>();
 		BillingFee billingFee = new BillingFee();
 		
@@ -621,7 +621,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					gtnBillingFringeDto.setCalculatedOn(new BigDecimal("0"));
 					
 					//if the fee needs the total client gross, fetch it.
-					if ((clientTotalGross.compareTo(new BigDecimal("0.00")) == 0) && (gtnBillingFringeListDto.getNotBeforeClientTotalGross().compareTo(new BigDecimal("0.00")) > 0)) {
+					if ((clientTotalGross.compareTo(BigDecimal.ZERO) == 0) && (gtnBillingFringeListDto.getNotBeforeClientTotalGross().compareTo(BigDecimal.ZERO) > 0)) {
 						clientTotalGross = this.gtnBillingDao.getClientTotalGross(clientId);
 					}
 					if ((clientPayrollWeeks >= gtnBillingFringeListDto.getNotBeforeClientPayrollWeeks()) && (clientTotalGross.add(gtnBillingFringeListDto.getSumFeesableAmount()).compareTo(gtnBillingFringeListDto.getNotBeforeClientTotalGross()) >= 0)) {
@@ -632,7 +632,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						} else if (gtnBillingFringeListDto.getRateType().equalsIgnoreCase("FLAT AMOUNT")) {
 							if (isFirstRowForEmployee || !previousFeeTypeId.equals(gtnBillingFringeListDto.getFeeTypeId())) {
 								gtnBillingFringeDto.setFeesable(gtnBillingFringeListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
-								gtnBillingFringeDto.setCalculatedOn(new BigDecimal("0.00"));
+								gtnBillingFringeDto.setCalculatedOn(BigDecimal.ZERO);
 							}
 						} else if (gtnBillingFringeListDto.getRateType().equalsIgnoreCase("PER PAID DAY")) {
 							if (gtnBillingFringeListDto.getWorkStartDate() != previousWorkStartDate || !gtnBillingFringeListDto.getFeeTypeId().equals(previousFeeTypeId)) {
@@ -645,8 +645,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								gtnBillingFringeDto.setCalculatedOn(gtnBillingFringeListDto.getSumFeesableAmount());
 							}
 						} else {
-							gtnBillingFringeDto.setFeesable(new BigDecimal("0.00"));
-							gtnBillingFringeDto.setCalculatedOn(new BigDecimal("0.00"));
+							gtnBillingFringeDto.setFeesable(BigDecimal.ZERO);
+							gtnBillingFringeDto.setCalculatedOn(BigDecimal.ZERO);
 							invoiceMessage.setSeverity(ApplicationConstants.ERROR);
 							invoiceMessage.setMessageType("GTN-FEEFRG");
 							invoiceMessage.setMessage("Employee - " + gtnBillingFringeListDto.getSsn() + " - " + gtnBillingFringeListDto.getLastName() + ", " + gtnBillingFringeListDto.getFirstName() + " - Fringe Fee - Unknown Fee Rate Type '" + gtnBillingFringeListDto.getRateType());
@@ -661,15 +661,15 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnBillingFringeDto.setCalculatedOn(gtnBillingFringeListDto.getNotBeforeClientTotalGross().subtract(clientTotalGross));
 							gtnBillingFringeDto.setFeesable(gtnBillingFringeDto.getFeesable().multiply(gtnBillingFringeDto.getCalculatedOn()).divide(originalCalculatedOnAmount, 2, RoundingMode.HALF_UP));
 						}
-						if (gtnBillingFringeDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+						if (gtnBillingFringeDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 							
 							//If Annual Limit specified, check YTD
-							if (gtnBillingFringeListDto.getFeeLimit().compareTo(new BigDecimal("0.00")) > 0) {
+							if (gtnBillingFringeListDto.getFeeLimit().compareTo(BigDecimal.ZERO) > 0) {
 								//Cap if necessary
 								BigDecimal ytdFeesCalculatedOn = this.getYTDFeesCalculatedOn("US", gtnBillingFringeListDto.getState(), gtnBillingFringeListDto.getFeeTypeId());
 								
 								if (ytdFeesCalculatedOn.compareTo(gtnBillingFringeListDto.getFeeLimit()) >= 0) {
-									gtnBillingFringeDto.setFeesable(new BigDecimal("0.00"));
+									gtnBillingFringeDto.setFeesable(BigDecimal.ZERO);
 								} else if (ytdFeesCalculatedOn.add(gtnBillingFringeDto.getCalculatedOn()).compareTo(gtnBillingFringeListDto.getFeeLimit()) > 0) {
 									
 									BigDecimal originalCalculatedOnAmount = gtnBillingFringeDto.getCalculatedOn();
@@ -710,7 +710,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							
 							if (!gtnBillingFringeListDto.getFeeTypeId().equals(previousFeeTypeId)) {
 								// Fee Changed
-								if (gtnBillingFringeDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+								if (gtnBillingFringeDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 									
 									gtnBillingFringeDto.setIsFeeChange(true);
 									gtnBillingFringeDto.setIsPersonChange(true);
@@ -720,12 +720,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									gtnBillingFringeDto.setPreviousFeeTypeId(previousFeeTypeId);
 									adjustInvoiceTotalsWhenNecessary(gtnBillingFringeDto);
 								}
-								gtnBillingFringeDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-								gtnBillingFringeDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-								gtnBillingFringeDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+								gtnBillingFringeDto.setFeeTypePersonFee(BigDecimal.ZERO);
+								gtnBillingFringeDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+								gtnBillingFringeDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 							} else if (gtnBillingFringeListDto.getEorEmployeeId() != previousEorEmployeeId) {
 								// Employee Changed
-								if (gtnBillingFringeDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+								if (gtnBillingFringeDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 									
 									gtnBillingFringeDto.setIsFeeChange(false);
 									gtnBillingFringeDto.setIsPersonChange(true);
@@ -735,14 +735,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									gtnBillingFringeDto.setPreviousFeeTypeId(previousFeeTypeId);
 									adjustInvoiceTotalsWhenNecessary(gtnBillingFringeDto);
 								}
-								gtnBillingFringeDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-								gtnBillingFringeDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-								gtnBillingFringeDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+								gtnBillingFringeDto.setFeeTypePersonFee(BigDecimal.ZERO);
+								gtnBillingFringeDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+								gtnBillingFringeDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 								
 							} else if (gtnBillingFringeListDto.getWorkPeriod() != previousWorkPeriod) {
 								
 								//Period Changed
-								if (gtnBillingFringeDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+								if (gtnBillingFringeDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 									
 									gtnBillingFringeDto.setIsFeeChange(false);
 									gtnBillingFringeDto.setIsPersonChange(false);
@@ -751,13 +751,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									gtnBillingFringeDto.setIsBatchFee(false);
 									adjustInvoiceTotalsWhenNecessary(gtnBillingFringeDto);
 								}
-								gtnBillingFringeDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-								gtnBillingFringeDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+								gtnBillingFringeDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+								gtnBillingFringeDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 								
 							} else if (!gtnBillingFringeListDto.getWorkStartDate().equals(previousWorkStartDate)) {
 								
 								//Day Changed
-								if (gtnBillingFringeDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+								if (gtnBillingFringeDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 									
 									gtnBillingFringeDto.setIsFeeChange(false);
 									gtnBillingFringeDto.setIsPersonChange(false);
@@ -766,9 +766,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									gtnBillingFringeDto.setIsBatchFee(false);
 									adjustInvoiceTotalsWhenNecessary(gtnBillingFringeDto);
 								}
-								gtnBillingFringeDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+								gtnBillingFringeDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 								
-							} else if (gtnBillingFringeDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+							} else if (gtnBillingFringeDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 								
 								gtnBillingFringeDto.setIsFeeChange(false);
 								gtnBillingFringeDto.setIsPersonChange(false);
@@ -777,11 +777,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								gtnBillingFringeDto.setIsBatchFee(false);
 								adjustInvoiceTotalsWhenNecessary(gtnBillingFringeDto);
 							}
-							gtnBillingFringeDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+							gtnBillingFringeDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 						}
 					} else {
 						gtnBillingFringeListDto = null;
-						if (gtnBillingFringeDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+						if (gtnBillingFringeDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 							
 							gtnBillingFringeDto.setIsFeeChange(true);
 							gtnBillingFringeDto.setIsPersonChange(true);
@@ -792,7 +792,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						}
  					}
 					
-					if (gtnBillingFringeDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0 || gtnBillingFringeDto.getCalculatedOn().compareTo(new BigDecimal("0.00")) > 0)  {
+					if (gtnBillingFringeDto.getFeesable().compareTo(BigDecimal.ZERO) > 0 || gtnBillingFringeDto.getCalculatedOn().compareTo(BigDecimal.ZERO) > 0)  {
 						// insert Fees On Fringes
 						
 						gtnBillingFringeDto.setFeeTypeId(previousFeeTypeId);
@@ -835,8 +835,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setIsFlat(0);
 						billingFee.setCountry("US");
 						billingFee.setWorkDate(gtnBillingFringeDto.getWorkStartDate());
-						billingFee.setTaxableAmount(new BigDecimal("0.00"));
-						billingFee.setTaxRate(new BigDecimal("0.00"));
+						billingFee.setTaxableAmount(BigDecimal.ZERO);
+						billingFee.setTaxRate(BigDecimal.ZERO);
 						billingFee.setLineType("R");
 						
 						billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
@@ -873,7 +873,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		String previousWorkStartDate = ApplicationConstants.EMPTY_STRING;
 		String previousWorkState   = ApplicationConstants.EMPTY_STRING;
 		long previousEorEmployeeId = -1;
-		BigDecimal clientTotalGross = new BigDecimal("0.00");
+		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> feesableTaxList = new ArrayList<GtnTimecardBillingDto>();
 		BillingFee billingFee = new BillingFee();
 		
@@ -884,9 +884,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 		feesableTaxList = this.gtnBillingDao.getFeesableTaxList(invoiceGroupId);
 		
-//		taxBillingDto.setFeeTypeTotalFee(new BigDecimal("0.00"));
-		taxBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-		taxBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+//		taxBillingDto.setFeeTypeTotalFee(BigDecimal.ZERO);
+		taxBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
+		taxBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 		
 		Integer i = 0 ;
 		if (feesableTaxList != null && !feesableTaxList.isEmpty()) {
@@ -922,11 +922,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				}
 				
 				while (taxBillingListDto != null && previousEorEmployeeId == taxBillingListDto.getEorEmployeeId()) {
-					taxBillingDto.setFeesable(new BigDecimal("0.00"));
-					taxBillingDto.setCalculatedOn(new BigDecimal("0.00"));
+					taxBillingDto.setFeesable(BigDecimal.ZERO);
+					taxBillingDto.setCalculatedOn(BigDecimal.ZERO);
 					
 					//if the fee needs the total client gross, fetch it.
-					if (clientTotalGross.compareTo(new BigDecimal("0.00")) == 0 && taxBillingListDto.getNotBeforeClientTotalGross().compareTo(new BigDecimal("0.00")) > 0) {
+					if (clientTotalGross.compareTo(BigDecimal.ZERO) == 0 && taxBillingListDto.getNotBeforeClientTotalGross().compareTo(BigDecimal.ZERO) > 0) {
 						clientTotalGross = this.gtnBillingDao.getClientTotalGross(clientId);
 					}
 					
@@ -938,7 +938,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						} else if (taxBillingListDto.getRateType().equalsIgnoreCase("FLAT AMOUNT")) {
 							if (isFirstRowForEmployee || !previousFeeTypeId.equals(taxBillingListDto.getFeeTypeId())) {
 								taxBillingDto.setFeesable(taxBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
-								taxBillingDto.setCalculatedOn(new BigDecimal("0.00"));
+								taxBillingDto.setCalculatedOn(BigDecimal.ZERO);
 							}
 						} else if (taxBillingListDto.getRateType().equalsIgnoreCase("PER PAID DAY")) {
 							if (!taxBillingListDto.getWorkStartDate().equals(previousWorkStartDate) || !previousFeeTypeId.equals(taxBillingListDto.getFeeTypeId())) {
@@ -951,8 +951,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								taxBillingDto.setCalculatedOn(taxBillingListDto.getSumFeesableAmount());
 							}
 						} else {
-							taxBillingDto.setFeesable(new BigDecimal("0.00"));
-							taxBillingDto.setCalculatedOn(new BigDecimal("0.00"));
+							taxBillingDto.setFeesable(BigDecimal.ZERO);
+							taxBillingDto.setCalculatedOn(BigDecimal.ZERO);
 							invoiceMessage.setSeverity(ApplicationConstants.ERROR);
 							invoiceMessage.setMessageType("GTN-FEETAX");
 							invoiceMessage.setDeleted(0);
@@ -969,13 +969,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							taxBillingDto.setFeesable(taxBillingDto.getFeesable().multiply(taxBillingDto.getCalculatedOn()).divide(originalCalculatedOn, 2, RoundingMode.HALF_UP)); //Prorate Fee amount
 						}
 						
-						if (taxBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+						if (taxBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 							//If Annual Limit specified, check YTD
-							if (taxBillingListDto.getFeeLimit().compareTo(new BigDecimal("0.00")) > 0) {
+							if (taxBillingListDto.getFeeLimit().compareTo(BigDecimal.ZERO) > 0) {
 								//Cap if necessary
 								BigDecimal ytdFeesCalculatedOn = this.getYTDFeesCalculatedOn("US", taxBillingListDto.getState(), taxBillingListDto.getFeeTypeId());
 								if (ytdFeesCalculatedOn.compareTo(taxBillingListDto.getFeeLimit()) >= 0) {
-									taxBillingDto.setFeesable(new BigDecimal("0.00"));
+									taxBillingDto.setFeesable(BigDecimal.ZERO);
 								} else if (ytdFeesCalculatedOn.add(taxBillingDto.getCalculatedOn()).compareTo(taxBillingListDto.getFeeLimit()) > 0) {
 									BigDecimal originalCalculatedOn = taxBillingDto.getCalculatedOn();
 									taxBillingDto.setCalculatedOn(taxBillingListDto.getFeeLimit().subtract(ytdFeesCalculatedOn));
@@ -1012,7 +1012,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						if (taxBillingListDto != null) {
 							if (!taxBillingListDto.getFeeTypeId().equals(previousFeeTypeId)) {
 								// Fee Changed
-								if (taxBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+								if (taxBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 									
 									taxBillingDto.setIsFeeChange(true);
 									taxBillingDto.setIsPersonChange(true);
@@ -1022,12 +1022,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									taxBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
 									adjustInvoiceTotalsWhenNecessary(taxBillingDto);
 								}
-								taxBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-								taxBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-								taxBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+								taxBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
+								taxBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+								taxBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 							} else if (taxBillingListDto.getEorEmployeeId() != previousEorEmployeeId) {
 								// Employee Changed
-								if (taxBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+								if (taxBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 									
 									taxBillingDto.setIsFeeChange(false);
 									taxBillingDto.setIsPersonChange(true);
@@ -1037,14 +1037,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									taxBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
 									adjustInvoiceTotalsWhenNecessary(taxBillingDto);
 								}
-								taxBillingDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-								taxBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-								taxBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+								taxBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
+								taxBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+								taxBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 								
 							} else if (taxBillingListDto.getWorkPeriod() != previousWorkPeriod) {
 								
 								//Period Changed
-								if (taxBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+								if (taxBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 									
 									taxBillingDto.setIsFeeChange(false);
 									taxBillingDto.setIsPersonChange(false);
@@ -1053,13 +1053,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									taxBillingDto.setIsBatchFee(false);
 									adjustInvoiceTotalsWhenNecessary(taxBillingDto);
 								}
-								taxBillingDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-								taxBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+								taxBillingDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+								taxBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 								
 							} else if (!taxBillingListDto.getWorkStartDate().equals(previousWorkStartDate)) {
 								
 								//Day Changed
-								if (taxBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+								if (taxBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 									
 									taxBillingDto.setIsFeeChange(false);
 									taxBillingDto.setIsPersonChange(false);
@@ -1068,9 +1068,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									taxBillingDto.setIsBatchFee(false);
 									adjustInvoiceTotalsWhenNecessary(taxBillingDto);
 								}
-								taxBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+								taxBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 								
-							} else if (taxBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+							} else if (taxBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 								
 								taxBillingDto.setIsFeeChange(false);
 								taxBillingDto.setIsPersonChange(false);
@@ -1079,11 +1079,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								taxBillingDto.setIsBatchFee(false);
 								adjustInvoiceTotalsWhenNecessary(taxBillingDto);
 							}
-							taxBillingDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+							taxBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 						}
 					} else {
 						taxBillingListDto = null;
-						if (taxBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+						if (taxBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 							
 							taxBillingDto.setIsFeeChange(true);
 							taxBillingDto.setIsPersonChange(true);
@@ -1094,7 +1094,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						}
  					}
 					
-					if (taxBillingDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0 || taxBillingDto.getCalculatedOn().compareTo(new BigDecimal("0.00")) > 0)  {
+					if (taxBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0 || taxBillingDto.getCalculatedOn().compareTo(BigDecimal.ZERO) > 0)  {
 						
 						
 						taxBillingDto.setFeeTypeId(previousFeeTypeId);
@@ -1170,7 +1170,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 		Integer clientPayrollWeeks = 0;
 		Integer previousFeeTypeId = -1;
-		BigDecimal clientTotalGross = new BigDecimal("0.00");
+		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> batchLevelFeeList = new ArrayList<GtnTimecardBillingDto>();
 		BatchBillingFee batchBillingFee = new BatchBillingFee();
 		
@@ -1193,10 +1193,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				
 				while (batchLevelFeeListDto != null && batchLevelFeeListDto.getBatchId() == previousBatchId) {
 					
-					batchLevelFeeDto.setFeesable(new BigDecimal("0.00"));
-					batchLevelFeeDto.setCalculatedOn(new BigDecimal("0.00"));
+					batchLevelFeeDto.setFeesable(BigDecimal.ZERO);
+					batchLevelFeeDto.setCalculatedOn(BigDecimal.ZERO);
 					
-					if (clientTotalGross.compareTo(new BigDecimal("0.00")) == 0 && batchLevelFeeListDto.getNotBeforeClientTotalGross().compareTo(new BigDecimal("0.00")) > 0) {
+					if (clientTotalGross.compareTo(BigDecimal.ZERO) == 0 && batchLevelFeeListDto.getNotBeforeClientTotalGross().compareTo(BigDecimal.ZERO) > 0) {
 						clientTotalGross = this.gtnBillingDao.getClientTotalGross(clientId);
 					}
 					
@@ -1204,10 +1204,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 
 						if (batchLevelFeeListDto.getRateType().equalsIgnoreCase("FLAT AMOUNT")) {
 							batchLevelFeeDto.setFeesable(batchLevelFeeListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
-							batchLevelFeeDto.setCalculatedOn(new BigDecimal("0.00"));
+							batchLevelFeeDto.setCalculatedOn(BigDecimal.ZERO);
 						} else {
-							batchLevelFeeDto.setFeesable(new BigDecimal("0.00"));
-							batchLevelFeeDto.setCalculatedOn(new BigDecimal("0.00"));
+							batchLevelFeeDto.setFeesable(BigDecimal.ZERO);
+							batchLevelFeeDto.setCalculatedOn(BigDecimal.ZERO);
 							invoiceMessage.setSeverity(ApplicationConstants.ERROR);
 							invoiceMessage.setMessageType("GTN-FEEBAT");
 							invoiceMessage.setDeleted(0);
@@ -1255,7 +1255,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						adjustInvoiceTotalsWhenNecessary(batchLevelFeeDto);
 						batchLevelFeeListDto = null;
 					}
-					if (batchLevelFeeDto.getFeesable().compareTo(new BigDecimal("0.00")) != 0)  {
+					if (batchLevelFeeDto.getFeesable().compareTo(BigDecimal.ZERO) != 0)  {
 						
 						batchLevelFeeDto.setFeeTypeId(previousFeeTypeId);
 						BeanUtils.copyProperties(batchLevelFeeDto, batchBillingFee);
@@ -1320,7 +1320,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		String previousWorkStartDate = ApplicationConstants.EMPTY_STRING;
 		String previousWorkState   = ApplicationConstants.EMPTY_STRING;
 		long previousEorEmployeeId = -1;
-		BigDecimal clientTotalGross = new BigDecimal("0.00");
+		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> wCompFeeList = new ArrayList<GtnTimecardBillingDto>();
 		BillingFee billingFee = new BillingFee();
 		
@@ -1361,11 +1361,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					}
 					
 					while (wCompListDto != null && previousEorEmployeeId == wCompListDto.getEorEmployeeId()) {
-						wCompDto.setFeesable(new BigDecimal("0.00"));
-						wCompDto.setCalculatedOn(new BigDecimal("0.00"));
+						wCompDto.setFeesable(BigDecimal.ZERO);
+						wCompDto.setCalculatedOn(BigDecimal.ZERO);
 						
 						//if the fee needs the total client gross, fetch it.
-						if (clientTotalGross.compareTo(new BigDecimal("0.00")) == 0 && wCompListDto.getNotBeforeClientTotalGross().compareTo(new BigDecimal("0.00")) > 0) {
+						if (clientTotalGross.compareTo(BigDecimal.ZERO) == 0 && wCompListDto.getNotBeforeClientTotalGross().compareTo(BigDecimal.ZERO) > 0) {
 							clientTotalGross = this.gtnBillingDao.getClientTotalGross(clientId);
 						}
 						
@@ -1376,7 +1376,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							} else if (wCompListDto.getRateType().equalsIgnoreCase("FLAT AMOUNT")) {
 								if (isFirstRowForEmployee || !previousFeeTypeId.equals(wCompListDto.getFeeTypeId())) {
 									wCompDto.setFeesable(wCompListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
-									wCompDto.setCalculatedOn(new BigDecimal("0.00"));
+									wCompDto.setCalculatedOn(BigDecimal.ZERO);
 								}
 							} else if (wCompListDto.getRateType().equalsIgnoreCase("PER PAID DAY")) {
 								if (!wCompListDto.getWorkStartDate().equals(previousWorkStartDate) || !previousFeeTypeId.equals(wCompListDto.getFeeTypeId())) {
@@ -1389,8 +1389,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									wCompDto.setCalculatedOn(wCompListDto.getSumFeesableAmount());
 								}
 							} else {
-								wCompDto.setFeesable(new BigDecimal("0.00"));
-								wCompDto.setCalculatedOn(new BigDecimal("0.00"));
+								wCompDto.setFeesable(BigDecimal.ZERO);
+								wCompDto.setCalculatedOn(BigDecimal.ZERO);
 								invoiceMessage.setSeverity(ApplicationConstants.ERROR);
 								invoiceMessage.setMessageType("GTN-FEETAX");
 								invoiceMessage.setDeleted(0);
@@ -1407,14 +1407,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								wCompDto.setFeesable(wCompDto.getFeesable().multiply(wCompDto.getCalculatedOn()).divide(originalCalculatedOn, 2, RoundingMode.HALF_UP)); //Prorate Fee amount
 							}
 							
-							if (wCompDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+							if (wCompDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 								//If Annual Limit specified, check YTD
-								if (wCompListDto.getFeeLimit().compareTo(new BigDecimal("0.00")) > 0) {
+								if (wCompListDto.getFeeLimit().compareTo(BigDecimal.ZERO) > 0) {
 									//Cap if necessary
 									BigDecimal ytdFeesCalculatedOn = this.getYTDFeesCalculatedOn("US", wCompListDto.getState(), wCompListDto.getFeeTypeId());
 									
 									if (ytdFeesCalculatedOn.compareTo(wCompListDto.getFeeLimit()) >= 0) {
-										wCompDto.setFeesable(new BigDecimal("0.00"));
+										wCompDto.setFeesable(BigDecimal.ZERO);
 									} else if (ytdFeesCalculatedOn.add(wCompDto.getCalculatedOn()).compareTo(wCompListDto.getFeeLimit()) > 0) {
 										BigDecimal originalCalculatedOn = wCompDto.getCalculatedOn();
 										wCompDto.setCalculatedOn(wCompListDto.getFeeLimit().subtract(ytdFeesCalculatedOn));
@@ -1451,7 +1451,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							if (wCompListDto != null) {
 								if (!wCompListDto.getFeeTypeId().equals(previousFeeTypeId)) {
 									// Fee Changed
-									if (wCompDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+									if (wCompDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 										
 										wCompDto.setIsFeeChange(true);
 										wCompDto.setIsPersonChange(true);
@@ -1461,12 +1461,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										wCompDto.setPreviousFeeTypeId(previousFeeTypeId);
 										adjustInvoiceTotalsWhenNecessary(wCompDto);
 									}
-									wCompDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-									wCompDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-									wCompDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+									wCompDto.setFeeTypePersonFee(BigDecimal.ZERO);
+									wCompDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+									wCompDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 								} else if (wCompListDto.getEorEmployeeId() != previousEorEmployeeId) {
 									// Employee Changed
-									if (wCompDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+									if (wCompDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 										
 										wCompDto.setIsFeeChange(false);
 										wCompDto.setIsPersonChange(true);
@@ -1476,14 +1476,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										wCompDto.setPreviousFeeTypeId(previousFeeTypeId);
 										adjustInvoiceTotalsWhenNecessary(wCompDto);
 									}
-									wCompDto.setFeeTypePersonFee(new BigDecimal("0.00"));
-									wCompDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-									wCompDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+									wCompDto.setFeeTypePersonFee(BigDecimal.ZERO);
+									wCompDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+									wCompDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 									
 								} else if (wCompListDto.getWorkPeriod() != previousWorkPeriod) {
 									
 									//Period Changed
-									if (wCompDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+									if (wCompDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 										
 										wCompDto.setIsFeeChange(false);
 										wCompDto.setIsPersonChange(false);
@@ -1492,13 +1492,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										wCompDto.setIsBatchFee(false);
 										adjustInvoiceTotalsWhenNecessary(wCompDto);
 									}
-									wCompDto.setFeeTypePersonPeriodFee(new BigDecimal("0.00"));
-									wCompDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+									wCompDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+									wCompDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 									
 								} else if (!wCompListDto.getWorkStartDate().equals(previousWorkStartDate)) {
 									
 									//Day Changed
-									if (wCompDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+									if (wCompDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 										
 										wCompDto.setIsFeeChange(false);
 										wCompDto.setIsPersonChange(false);
@@ -1507,9 +1507,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										wCompDto.setIsBatchFee(false);
 										adjustInvoiceTotalsWhenNecessary(wCompDto);
 									}
-									wCompDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+									wCompDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 									
-								} else if (wCompDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+								} else if (wCompDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 									
 									wCompDto.setIsFeeChange(false);
 									wCompDto.setIsPersonChange(false);
@@ -1518,11 +1518,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									wCompDto.setIsBatchFee(false);
 									adjustInvoiceTotalsWhenNecessary(wCompDto);
 								}
-								wCompDto.setFeeTypePersonDayFee(new BigDecimal("0.00"));
+								wCompDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 							}
 						} else {
 							wCompListDto = null;
-							if (wCompDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0) {
+							if (wCompDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 								
 								wCompDto.setIsFeeChange(true);
 								wCompDto.setIsPersonChange(true);
@@ -1533,7 +1533,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							}
 	 					}
 						
-						if (wCompDto.getFeesable().compareTo(new BigDecimal("0.00")) > 0 || wCompDto.getCalculatedOn().compareTo(new BigDecimal("0.00")) > 0)  {
+						if (wCompDto.getFeesable().compareTo(BigDecimal.ZERO) > 0 || wCompDto.getCalculatedOn().compareTo(BigDecimal.ZERO) > 0)  {
 							
 							wCompDto.setFeeTypeId(previousFeeTypeId);
 							BeanUtils.copyProperties(wCompDto, billingFee);
@@ -1576,7 +1576,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							billingFee.setIsFlat(0);
 							billingFee.setCountry("US");
 							billingFee.setWorkDate(wCompDto.getWorkStartDate());
-							billingFee.setTaxableAmount(new BigDecimal("0.00"));
+							billingFee.setTaxableAmount(BigDecimal.ZERO);
 							billingFee.setLineType("R");
 							
 							billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
@@ -1607,8 +1607,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 		GtnBillingFeeDto billingFeeDto = new GtnBillingFeeDto();
 		
-		BigDecimal previousAmount = new BigDecimal("0.00");
-		BigDecimal previousCalculatedOnFee = new BigDecimal("0.00");
+		BigDecimal previousAmount = BigDecimal.ZERO;
+		BigDecimal previousCalculatedOnFee = BigDecimal.ZERO;
 		
 		for (int i = 0; i < billingFeesYTDList.size(); i++) {
 
