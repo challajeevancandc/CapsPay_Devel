@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -38,6 +39,7 @@ import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
@@ -50,6 +52,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	
 	@Autowired
 	private ExpenseDao expenseDao;
+	
+	@Autowired
+	DeductionService deductionService;
 
 	private static final Logger logger = LoggerFactory.getLogger(TimecardIoServiceImpl.class);
 
@@ -413,6 +418,13 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 
 		}
+		// save One time deductions
+		if (crewTimecardDto.getDeductions() != null && !crewTimecardDto.getDeductions().isEmpty()) {
+			for (TimecardDeductionDto timecardDeductionDto : crewTimecardDto.getDeductions()) {
+				deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
+			}
+		}
+		
 		//save expense 
 		if (crewTimecardDto.getExpenseList() != null) {
 
@@ -435,9 +447,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				} else {
 					expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
 				}
-				
-				
-
 				expense.setUpdateDatetime(new Date());
 				expense.setUpdateUser(crewTimecardDto.getUpdateUser());
 				this.expenseDao.saveOrUpdateExpense(expense);
