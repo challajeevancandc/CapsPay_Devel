@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
                                                  @P_Proc_Return_Code INT Output
@@ -2924,7 +2924,7 @@ AS
                        created_by,
                        invoice_group_id,
                        severity)
-          SELECT     inv.invoice_id,
+          SELECT     DISTINCT inv.invoice_id,
                      invs.invoice_sheet_id,
                      process_type,
                      concat(emp_m.ssn, ' - ', emp_m.first_name, ' ', emp_m.last_name, t1.err_message) AS compute_msg,
@@ -2934,13 +2934,13 @@ AS
                      t1.invoice_group_id,
                      t1.severity
           FROM       #tmp_invalid_timecards t1
-          INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = t1.invoice_group_id
+          Left JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = t1.invoice_group_id
                                                AND inv.is_deleted = 0
-          INNER JOIN Capspay.Pr_Invoice_Sheet invs ON invs.invoice_id = inv.invoice_id
+          Left JOIN Capspay.Pr_Invoice_Sheet invs ON invs.invoice_id = inv.invoice_id
                                                       AND invs.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = t1.eor_employee_id
+          Left JOIN Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = t1.eor_employee_id
                                                    AND eo.is_deleted = 0
-          INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = eo.eor_employee_master_id
+          Left JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = eo.eor_employee_master_id
                                                              AND emp_m.is_deleted = 0
 
           SELECT @V_Bad_Rows = COUNT(invoice_group_id)
