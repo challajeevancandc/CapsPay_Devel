@@ -47,9 +47,10 @@ AS
                       STUFF((SELECT     DISTINCT
                                         concat(',', iif(sched_occ.is_active = 1, sched_occ.occ_code, NULL))
                              FROM       Capspay.Tc_Timecard_Header Itch
-                             LEFT JOIN  Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
+                             LEFT JOIN  Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Itch.timecard_header_id
                                                                        AND Tcd.is_deleted = 0
-                             LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = isnull(Tcd.occupation_id, Tch.occupation_id)
+					    LEFT JOIN CapsPay.Tc_Timecard_Gross tcg ON tcd.Timecard_Day_Id=tcg.Timecard_Day_Id AND tcg.Is_Deleted=0
+                             LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.Occupation_Id,Tcd.occupation_id, Itch.occupation_id)
                                                                      AND Occ.is_deleted = 0
                              INNER JOIN Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                                     AND Sched_occ.is_deleted = 0
@@ -65,9 +66,10 @@ AS
                       STUFF((SELECT     DISTINCT
                                         concat(',', iif(sched_occ.is_active = 1, sched_occ.[description], NULL))
                              FROM       Capspay.Tc_Timecard_Header Itch
-                             LEFT JOIN  Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
+                             LEFT JOIN  Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Itch.timecard_header_id
                                                                        AND Tcd.is_deleted = 0
-                             LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = isnull(Tcd.occupation_id, Tch.occupation_id)
+                             LEFT JOIN CapsPay.Tc_Timecard_Gross tcg ON tcd.Timecard_Day_Id=tcg.Timecard_Day_Id AND tcg.Is_Deleted=0
+					    LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.Occupation_Id,Tcd.occupation_id, Itch.occupation_id)
                                                                      AND Occ.is_deleted = 0
                              INNER JOIN Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                                     AND Sched_occ.is_deleted = 0
