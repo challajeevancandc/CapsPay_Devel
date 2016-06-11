@@ -2,6 +2,7 @@ package com.capspay.dto.htg;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.capspay.dto.timecard.TimecardGrossDto;
@@ -129,7 +130,7 @@ public class HtgTimecardDayDto implements Serializable {
 	private BigDecimal paid1xHours = BigDecimal.ZERO;
 	private BigDecimal paidAllHours = BigDecimal.ZERO;
 
-	private List<TimecardGrossDto> timecardGrossList;
+	private List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
 
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
