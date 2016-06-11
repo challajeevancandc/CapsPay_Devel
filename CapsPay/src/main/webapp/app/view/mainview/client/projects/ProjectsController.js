@@ -229,6 +229,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
 									var projectHeaderCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 									headerController.clearStoreData(false, true, true);
+									Helper.removeDependentTabItem('isProjectHeaderDependent');
 									headerController.getAllProjectComboList(record.clientId, 0);
 //									projectId = selectedRecord.projectId;
 									projectHeaderCombo.setValue(record.projectId);
