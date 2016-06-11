@@ -717,6 +717,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{projectCategoryList}'
 			},
+			reference : 'projectCategoryCmb',
 			name : 'projectCategoryId'
 		}, {
 			fieldLabel : 'Cost Group',
@@ -731,6 +732,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{costGroupComboList}'
 			},
+			reference : 'costGroupCmb',
 			name : 'costGroupId'
 		} ]
 	}, {
@@ -755,6 +757,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			listConfig : {
 				minWidth : 150
 			},
+			reference : 'budgetTypeCmb',
 			name : 'budgetTypeId'
 		}, {
 			fieldLabel : 'Hiring Location',
@@ -772,6 +775,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{hireLocationList}'
 			},
+			reference : 'hireLocationCmb',
 			name : 'hireLocationId'
 		}, {
 			fieldLabel : 'Project Special Rule',
@@ -827,6 +831,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{clientBillingContactComboList}'
 			},
+			reference : 'clientBillingContactCmb',
 			name : 'clientBillingContactId'
 		},  {
 			fieldLabel : 'Disk Format',
@@ -933,6 +938,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{wcGroupComboList}'
 			},
+			reference : 'wcGroupCmb',
 			name : 'wcGroupId'
 		}, {
 			fieldLabel : 'Earning Type is Session',
@@ -978,6 +984,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{clientProdJobNumberComboList}'
 			},
+			reference : 'clientProductionJobNumberCmb',
 			name : 'clientProductionJobNumberId'
 		}, {
 			xtype : 'textfield',

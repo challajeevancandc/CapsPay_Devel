@@ -232,10 +232,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 									Helper.removeDependentTabItem('isProjectHeaderDependent');
 									headerController.getAllProjectComboList(record.clientId, 0);
 //									projectId = selectedRecord.projectId;
-									projectHeaderCombo.setValue(record.projectId);
 									localStorage.setItem('projectId', record.projectId);
-									
-									
+                     				Helper.setProjectId(record.projectId);
+                     				projectHeaderCombo.setValue(record.projectId);
+                     				//load the tracking key detail
+                     				headerController.getTrackingKeyDetail(record.clientId, record.projectId, record.trackingKeySetId);									
 								}
 								me.clearFields();
 							}
@@ -278,8 +279,32 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		});
 		store.load();
 		me.lookupReference('projectsGrid').getStore().clearFilter(); 
+		me.allComboReload();
 		me.resetFormFields(me.lookupReference('projectsForm'));
 		me.clearFields();
+	},
+	
+	allComboReload : function() {
+		var me = this;
+		me.lookupReference('contractTypeCmb').getStore().load();
+		me.lookupReference('cmbLocationId1').getStore().load();
+		me.lookupReference('cmbLocationId2').getStore().load();
+		me.lookupReference('cmbLocationId3').getStore().load();
+		me.lookupReference('cmbLocationId4').getStore().load();
+		me.lookupReference('trackingKeySetIdCmb').getStore().load();
+		me.lookupReference('defaultWorkZoneCmb').getStore().load();
+		me.lookupReference('amDepartmentCmb').getStore().load();
+		me.lookupReference('projectCategoryCmb').getStore().load();
+		me.lookupReference('costGroupCmb').getStore().load();
+		me.lookupReference('budgetTypeCmb').getStore().load();
+		me.lookupReference('hireLocationCmb').getStore().load();
+		me.lookupReference('projectSpecialRuleCb').getStore().load();
+		me.lookupReference('reportGroupIdCmb').getStore().load();
+		me.lookupReference('clientBillingContactCmb').getStore().load();
+		me.lookupReference('diskFormatIdCmb').getStore().load();
+		me.lookupReference('txtCreditTerms').getStore().load();
+		me.lookupReference('wcGroupCmb').getStore().load();
+		me.lookupReference('clientProductionJobNumberCmb').getStore().load();
 	},
 	
 	isValidate : function() {
