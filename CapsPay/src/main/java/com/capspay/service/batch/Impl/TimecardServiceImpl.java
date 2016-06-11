@@ -151,14 +151,20 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> updateBatch");
 		TimecardDto timecardDto = new TimecardDto();
 		Note note = new Note();
+		Long isContainZeroGross;
+//		Long isFlaggedBatch;
+//		Long isErroredBatch;
+		
 		try {
 			Batch batch = getEntityById(Batch.class, batchId);
 			// Approve Batch
 			if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
+				isContainZeroGross = timecardDao.isZeroGross(batchId);
+				
 				if (isErrored == 1) {
 					timecardDto.setErrorMessage("Cannot approve batch - there are cards with errors ");
 					timecardDto.setUpdateCount(-1);
-				} else if (isZeroGross == 1) {
+				} else if (isContainZeroGross != null && isContainZeroGross > 0) {
 					timecardDto.setErrorMessage("Cannot approve batch - there are cards with zero gross ");
 					timecardDto.setUpdateCount(-1);
 				} else {

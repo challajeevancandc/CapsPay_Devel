@@ -516,5 +516,36 @@
                 AND pb.Is_Deleted = 0    
      
      </select>
+     
+     <select id="isZeroGross" parameterType="java.lang.Long" resultType="java.lang.Long">
+     
+		SELECT MAX(timecard_header_id) AS zeroGrossCard
+		FROM   Capspay.Tc_Timecard_Header WITH ( Nolock )
+		WHERE  batch_id = #{batchId}
+		       AND is_deleted = 0
+		       AND COALESCE(timecard_type_id, '') != 5
+		       AND COALESCE(total_gross, 0) = 0; 
+     
+     </select>
+
+     <!-- <select id="isFlagged" parameterType="java.lang.Long" resultType="java.lang.Long">
+     
+		SELECT MAX(timecard_header_id) AS isFlagged
+		FROM   Capspay.Tc_Timecard_Header WITH ( Nolock )
+		WHERE  batch_id = #{batchId}
+		       AND is_deleted = 0
+		       AND is_flagged = 1; 
+     
+     </select>
+     
+	<select id="isErrored" parameterType="java.lang.Long" resultType="java.lang.Long">
+	
+		SELECT MAX(t1.timecard_header_id) AS isErrored
+		FROM   Capspay.Tc_Timecard_Header t1 WITH ( Nolock )
+		WHERE  t1.batch_id = #{batchId}
+		       AND t1.is_deleted = 0
+		       AND t1.is_calc_error = 1;	
+	
+	</select>   -->  
     
     </mapper>

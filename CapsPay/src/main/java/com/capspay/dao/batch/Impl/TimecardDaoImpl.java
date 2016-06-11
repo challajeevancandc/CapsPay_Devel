@@ -278,4 +278,22 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("updateUser", updateUser);
 		return sessionTemplate.update("timecardSqlMap.rejectEtcBatch", params);
 	}
+
+	@Override
+	public Long isZeroGross(Long batchId) {
+		logger.info("TimecardDaoImpl -> isZeroGross");
+		return sessionTemplate.selectOne("timecardSqlMap.isZeroGross", batchId);
+	}
+
+	/*@Override
+	public Long isFlagged(Long batchId) {
+		logger.info("TimecardDaoImpl -> isZeroGross");
+		return sessionTemplate.selectOne("timecardSqlMap.isFlagged", batchId);
+	}
+
+	@Override
+	public Long isErrored(Long batchId) {
+		logger.info("TimecardDaoImpl -> isErrored");
+		return sessionTemplate.selectOne("timecardSqlMap.isErrored", batchId);
+	}*/
 }
