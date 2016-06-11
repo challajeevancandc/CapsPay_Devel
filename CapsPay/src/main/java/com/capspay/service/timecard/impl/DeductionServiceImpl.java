@@ -95,7 +95,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		timecardDeduction.setTk10Value(timecardDeduction.getTk10Value() == null || timecardDeduction.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk10Value());
 		timecardDeduction.setBatchDeductionId(timecardDeduction.getBatchDeductionId() == null || timecardDeduction.getBatchDeductionId() == 0 ? null : timecardDeduction.getBatchDeductionId());
 		timecardDeduction.setContractUnionDeductionId(timecardDeduction.getContractUnionDeductionId() == null || timecardDeduction.getContractUnionDeductionId() == 0 ? null : timecardDeduction.getContractUnionDeductionId());
-		
+		timecardDeduction.setEorEmployeeDeductionId(timecardDeductionDto.getEorEmployeeDeductionId() == null || timecardDeductionDto.getEorEmployeeDeductionId() == 0 ? null :timecardDeductionDto.getEorEmployeeDeductionId());
 		timecardDeduction.setUpdateDatetime(new Date());
 		timecardDeduction = this.deductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 		
