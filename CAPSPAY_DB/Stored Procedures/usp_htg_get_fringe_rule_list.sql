@@ -543,7 +543,7 @@ AS
         SET    tk1value = frm.tk1_val
         FROM   #tmp_fringe_results t
                INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk1value BETWEEN frm.tk1_from AND frm.tk1_to        
+        WHERE  REPLACE(t.tk1value, '-', '') BETWEEN frm.tk1_from AND frm.tk1_to
 
           SELECT *
           FROM   #tmp_fringe_results
