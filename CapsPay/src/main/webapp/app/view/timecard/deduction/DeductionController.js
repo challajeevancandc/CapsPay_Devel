@@ -202,7 +202,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 					delete timecardDeduction.data.id;
 					deductionStore.add(timecardDeduction.data);
 					delete timecardDeduction.data.id;
-					me.timecardController.deductionList.push(timecardDeduction.data);
+					me.timecardController.tempDeductionList.push(timecardDeduction.data);
 				} else {
 					var selectedIndex = me.lookupReference('deductionWindowGrid').getSelectionModel().selectionStartIdx;
 					deductionStore.removeAt(selectedIndex);
@@ -211,8 +211,8 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 					timecardDeduction.set('updateDatetime', null);
 					deductionStore.add(timecardDeduction.data);
 					delete timecardDeduction.data.id;
-					me.timecardController.deductionList.splice(selectedIndex, 1);
-					me.timecardController.deductionList.push(timecardDeduction.data);
+					me.timecardController.tempDeductionList.splice(selectedIndex, 1);
+					me.timecardController.tempDeductionList.push(timecardDeduction.data);
 				}
 				me.onClearBtnClick();
 				
@@ -253,7 +253,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 								var deductionStore = me.lookupReference('deductionWindowGrid').getStore();
 								var selectedIndex = me.lookupReference('deductionWindowGrid').getSelectionModel().selectionStartIdx;
 								deductionStore.removeAt(selectedIndex);
-								me.timecardController.deductionList.splice(selectedIndex, 1);
+								me.timecardController.tempDeductionList.splice(selectedIndex, 1);
 								me.onClearBtnClick();
 							} else {
 								//Showing the progress bar
