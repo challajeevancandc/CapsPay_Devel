@@ -796,12 +796,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						tcg.setMultiplier(100);
 						tcg.setCalcPayRate(tcd.getHourlyPayRate());
 						tcg.setGross(BigDecimal.ZERO);
-						tcg.setPensionHours(cdRule.getPensionHours());
+						
 						tcg.setHourlyPayRate(tcd.getHourlyPayRate());
+						
+						if ("PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
+							tcg.setPensionHours(tcg.getHours());
+						} else if ("HALF".equalsIgnoreCase(cdRule.getPensionCode())) {
+							tcg.setHours(tcg.getHours().divide(new BigDecimal("2.00"), 2, RoundingMode.HALF_UP));
+							tcg.setPensionHours(tcg.getHours());
+						} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode())) {
+							tcg.setPensionHours(cdRule.getPensionHours());
+						}
  						tcd.getTimecardGrossList().add(tcg);
 					}
-					
-					
 				}
 
 			} 
