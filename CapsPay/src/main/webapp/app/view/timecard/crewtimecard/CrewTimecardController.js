@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	deleteTimecardData : [],
 	showTotalFlag : [],
 	expenseList : [],
-	deductionList : [],
+	tempDeductionList : [],
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -1537,6 +1537,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			Ext.MessageBox.hide();
 			//to clear expense list
 			me.expenseList = [];
+			//to clear deduction list
+			me.tempDeductionList = [];
+			
 			//setting totals
 			if (me.showTotalFlag == 1) {
 				me.showTotalFlag = 0;
@@ -4245,14 +4248,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			
 			//send Deduction list if TC computing first time 
-			if (me.deductionList.length > 0) {
-				for (var i = 0; i < me.deductionList.length; i++) {
-					me.deductionList[i].timecardDeductionId = 0;
-					me.deductionList[i].timecardHeaderId = 0;
-					me.deductionList[i].updateDatetime = null;
-					delete me.deductionList[i].id;
+			if (me.tempDeductionList.length > 0) {
+				for (var i = 0; i < me.tempDeductionList.length; i++) {
+					me.tempDeductionList[i].timecardDeductionId = 0;
+					me.tempDeductionList[i].timecardHeaderId = 0;
+					me.tempDeductionList[i].updateDatetime = null;
+					delete me.tempDeductionList[i].id;
 				}
-				crewTimecardData.deductions = me.deductionList;
+				crewTimecardData.deductions = me.tempDeductionList;
 			}
 			
 			if(me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
@@ -4611,7 +4614,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						Helper.setComputeFlag(true);
 						me.showTotalFlag = 1;
 						me.expenseList = [];
-						me.deductionList = [];
+						me.tempDeductionList = [];
 						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
 						/*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
 						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
@@ -4924,8 +4927,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		deductionController.defaultDeductionDate = expDate;
 		
 		if (me.crewTimecardData.timecardHeaderId == null) {
-			if (me.deductionList.length > 0) {
-				deductionController.getStore('timecardDeductionList').loadData(me.deductionList);
+			if (me.tempDeductionList.length > 0) {
+				deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);
 			}
 		} else if(me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0) {
 			deductionController.getDeductionList(me.crewTimecardData.timecardHeaderId);
