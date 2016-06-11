@@ -551,8 +551,7 @@ AS
                                   COALESCE(Frm.tk7_val, '') AS Tk7mask,
                                   COALESCE(Frm.tk8_val, '') AS Tk8mask,
                                   COALESCE(Frm.tk9_val, '') AS Tk9mask,
-                                  COALESCE(Frm.tk10_val, '') AS Tk10mask,
-						    Frl.pay_type_code AS Paytypecode
+                                  COALESCE(Frm.tk10_val, '') AS Tk10mask,frl.fr_fringe_line_id
                        FROM       Capspay.Fr_Fringe_Mapping frm
                        INNER JOIN Capspay.Fr_Fringe_Line frl ON Frm.fr_fringe_type_id = Frl.fr_fringe_type_id
                                                                 AND Frm.fr_fringe_rule_id = Frl.fr_fringe_rule_id
@@ -568,8 +567,9 @@ AS
                                   AND (Frm.day_keys = 'all'
                                         OR (REPLACE(Tcd.tk1_val, '-', '') BETWEEN REPLACE(Frm.tk1_from, '-', '') AND REPLACE(Frm.tk1_to, '-', '')))) AS a ON t.timecardheaderid = a.timecard_header_id
                                                                                                                                                              AND t.timecarddayid = a.timecard_day_id
-																															  AND t.payTypeCode=a.Paytypecode
-                                                                                                                                                             AND t.paytypecode IN ('FR-HOL', 'FR-VAC')
+																															  --AND t.payTypeCode=a.Paytypecode
+																															  AND t.fr_fringe_line_id=fr_fringe_line_id
+                                                                                                                                                             AND t.fringePayTypeCode IN ('FR-HOL', 'FR-VAC')
 	   SELECT * FROM #tmp_fringe_results
       END Try
 
