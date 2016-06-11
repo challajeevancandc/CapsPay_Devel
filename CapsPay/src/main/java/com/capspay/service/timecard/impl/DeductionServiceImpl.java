@@ -75,6 +75,9 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 			timecardDeduction.setUpdateCount(timecardDeductionDto.getUpdateCount() + 1);
 		}
 		
+		if (timecardDeductionDto.getCalculatedOn().equalsIgnoreCase("F")) {
+			timecardDeduction.setAmount(timecardDeductionDto.getCalculateRate());
+		}
 		if ((timecardDeductionDto.getEorEmployeeDeductionId() != null && timecardDeductionDto.getEorEmployeeDeductionId() > 0) || (timecardDeductionDto.getContractUnionDeductionId() != null && timecardDeductionDto.getContractUnionDeductionId() > 0)) {
 			timecardDeduction.setIsOneTimeDeduction(0);
 		} else {
