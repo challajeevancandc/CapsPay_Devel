@@ -54,5 +54,10 @@ public interface TimecardDao {
 	
 	public Integer rejectEtcBatch(Long batchId, Integer updateUser);
 	
+	Long isZeroGross(Long batchId);
+	
+	/*Long isFlagged(Long batchId);
+	
+	Long isErrored(Long batchId);*/
 	
 }
