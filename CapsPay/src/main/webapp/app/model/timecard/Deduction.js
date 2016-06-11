@@ -6,9 +6,10 @@
 
 Ext.define('CapsPay.model.timecard.Deduction', {
 	extend : 'Ext.data.Model',
-	idProperty : 'timecardDeductionId',
+//	idProperty : 'timecardDeductionId',
 	fields : [ {
 		name : 'timecardDeductionId',
+		defaultValue : 0,
 		type : 'int'
 	}, {
 		name : 'timecardHeaderId'  ,

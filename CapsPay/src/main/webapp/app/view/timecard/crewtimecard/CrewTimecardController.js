@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	deleteTimecardData : [],
 	showTotalFlag : [],
 	expenseList : [],
+	deductionList : [],
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -4243,6 +4244,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				crewTimecardData.expenseList = me.expenseList;
 			}
 			
+			//send Deduction list if TC computing first time 
+			if (me.deductionList.length > 0) {
+				for (var i = 0; i < me.deductionList.length; i++) {
+					me.deductionList[i].timecardDeductionId = 0;
+					me.deductionList[i].timecardHeaderId = 0;
+					me.deductionList[i].updateDatetime = null;
+					delete me.deductionList[i].id;
+				}
+				crewTimecardData.deductions = me.deductionList;
+			}
+			
 			if(me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
 				var timecardDayList = [];
 				// Check for manual delete 
@@ -4599,6 +4611,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						Helper.setComputeFlag(true);
 						me.showTotalFlag = 1;
 						me.expenseList = [];
+						me.deductionList = [];
 						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
 						/*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
 						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
@@ -4900,15 +4913,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var deductionView = null;
 		deductionView = Ext.create('CapsPay.view.timecard.deduction.Deduction');
 		var deductionController = deductionView.getController();
-		if(me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0) {
-			deductionController.timecardController = me;
-			deductionController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
-			deductionController.batchStatus = me.crewTimecardData.batchStatus;
-			var expDate = me.getLastWorkedDate();
-			if (expDate == null || expDate == '') {
-				expDate = me.crewTimecardData.startOfWeek;
+		deductionController.timecardController = me;
+		
+		deductionController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
+		deductionController.batchStatus = me.crewTimecardData.batchStatus;
+		var expDate = me.getLastWorkedDate();
+		if (expDate == null || expDate == '') {
+			expDate = me.crewTimecardData.startOfWeek;
+		}
+		deductionController.defaultDeductionDate = expDate;
+		
+		if (me.crewTimecardData.timecardHeaderId == null) {
+			if (me.deductionList.length > 0) {
+				deductionController.getStore('timecardDeductionList').loadData(me.deductionList);
 			}
-			deductionController.defaultDeductionDate = expDate;
+		} else if(me.crewTimecardData != null && me.crewTimecardData.timecardHeaderId != null && me.crewTimecardData.timecardHeaderId > 0) {
 			deductionController.getDeductionList(me.crewTimecardData.timecardHeaderId);
 			if (me.isOpen(me.crewTimecardData.batchStatus)) {
 				deductionController.lookupReference('clearButton').enable();

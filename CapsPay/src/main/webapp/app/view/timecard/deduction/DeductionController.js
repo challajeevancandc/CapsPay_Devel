@@ -190,13 +190,138 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		}
 		formFieldValues.description =  me.lookupReference('deductionTypeCombo').getRawValue();
 		if (me.currentForm.isValid() && me.isRateValid()) {
-			if (formFieldValues.timecardDeductionId != null && formFieldValues.timecardDeductionId != '') { // update the record
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
-			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
-			}	
+			
+			if (formFieldValues.timecardHeaderId == null) {
+				var timecardDeduction = Ext.create('CapsPay.model.timecard.Deduction');
+				Ext.apply(timecardDeduction.data, formFieldValues);
+				var deductionStore = me.lookupReference('deductionWindowGrid').getStore();
+				
+				if (formFieldValues.updateCount == "") {
+					timecardDeduction.set('timecardDeductionId', 0);
+					timecardDeduction.set('updateDatetime', null);
+					delete timecardDeduction.data.id;
+					deductionStore.add(timecardDeduction.data);
+					delete timecardDeduction.data.id;
+					me.timecardController.deductionList.push(timecardDeduction.data);
+				} else {
+					var selectedIndex = me.lookupReference('deductionWindowGrid').getSelectionModel().selectionStartIdx;
+					deductionStore.removeAt(selectedIndex);
+					delete timecardDeduction.data.id;
+					timecardDeduction.set('timecardDeductionId' , 0);
+					timecardDeduction.set('updateDatetime', null);
+					deductionStore.add(timecardDeduction.data);
+					delete timecardDeduction.data.id;
+					me.timecardController.deductionList.splice(selectedIndex, 1);
+					me.timecardController.deductionList.push(timecardDeduction.data);
+				}
+				me.onClearBtnClick();
+				
+			} else {
+				if (formFieldValues.timecardDeductionId != null && formFieldValues.timecardDeductionId != '') { // update the record
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+				} else { // new record saving
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false);
+				}
+				me.getDeductionList(me.timecardHeaderId);
+			}
 		}
-		me.getDeductionList(me.timecardHeaderId);
+		
+	},
+	
+	onDeleteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('timecardDeductionForm');
+		me.currentGrid = me.lookupReference('deductionWindowGrid');
+		var formFieldValues = me.currentForm.getValues();
+		if (me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0] != undefined) {
+			var selectedRecord  = me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0].data;
+			if(selectedRecord.isOneTimeDeduction == 1) {
+				if (!me.currentForm.isValid()) {
+					return;
+				}
+				formFieldValues.deleted = 1;
+				delete selectedRecord.id;
+				selectedRecord.updateDatetime = null;
+				Ext.Msg.show({
+					title : 'Confirm',
+					msg : 'Are you sure you want to delete this row?',
+					buttons : Ext.Msg.YESNO,
+					icon : Ext.Msg.QUESTION,
+					fn : function(btn) {
+						if (btn === 'yes') {
+							if (selectedRecord.timecardDeductionId == 0) {
+								var deductionStore = me.lookupReference('deductionWindowGrid').getStore();
+								var selectedIndex = me.lookupReference('deductionWindowGrid').getSelectionModel().selectionStartIdx;
+								deductionStore.removeAt(selectedIndex);
+								me.timecardController.deductionList.splice(selectedIndex, 1);
+								me.onClearBtnClick();
+							} else {
+								//Showing the progress bar
+								me.showProgressWindow('Updating, please wait...', 'Updating...');
+								//submiting the record
+								me.submitFormDetails(Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, selectedRecord, false);
+							}
+						} else {
+							return;
+						}
+					}
+
+				});
+				/*formFieldValues.timecardHeaderId = me.timecardHeaderId;
+				this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, formFieldValues, false);*/
+			} else {
+				Helper.showMessage('Information', "You can only delete One-Time Deductions on this screen, use the 'Not Taken' Checkbox to disable a regular Deduction for this Timecard", null, Ext.MessageBox.INFO);
+			}
+		} 
+	},
+	
+	/*function is called to save/delete/update/duplicate the form */
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		//Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout: 360000,
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						if(currentGrid.modelName != undefined ) {
+							var modelObj = Ext.create(currentGrid.modelName);
+							// copy all record data to model object
+							Ext.apply(modelObj.data,record);
+							var uniqueFieldNameToSearch = modelObj.getIdProperty();
+							var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+							me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+							me.reloadGrid(currentGrid,	currentForm);
+						}
+						else{
+							//Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+						}
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	
 	isRateValid : function() {
@@ -262,25 +387,6 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		return true;
 	},
 	
-	onDeleteBtnClick : function(btn) {
-		var me = this;
-		me.currentForm = me.lookupReference('timecardDeductionForm');
-		me.currentGrid = me.lookupReference('deductionWindowGrid');
-		var formFieldValues = me.currentForm.getValues();
-		if (me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0] != undefined) {
-			var selectedRecord  = me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0].data;
-			if(selectedRecord.isOneTimeDeduction == 1) {
-				if (!me.currentForm.isValid()) {
-					return;
-				}
-				formFieldValues.deleted = 1;
-				formFieldValues.timecardHeaderId = me.timecardHeaderId;
-				this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, formFieldValues, false);
-			} else {
-				Helper.showMessage('Information', "You can only delete One-Time Deductions on this screen, use the 'Not Taken' Checkbox to disable a regular Deduction for this Timecard", null, Ext.MessageBox.INFO);
-			}
-		} 
-	},
 	onRefreshListBtnClick : function(btn) {
 		var me= this;
 		me.lookupReference('deleteButton').disable();
