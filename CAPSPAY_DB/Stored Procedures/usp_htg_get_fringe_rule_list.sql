@@ -1,10 +1,7 @@
-SET Ansi_nulls ON
-
-Go
-
-SET Quoted_identifier ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
                                                          @P_Pass               INT,--1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
@@ -532,26 +529,8 @@ AS
                  Frm.tk8_val,
                  Frm.tk9_val,
                  Frm.tk10_val,
-                 CONVERT(INT, REPLACE(Frm.tk1_from, '-', '')) AS Tk1_from,
-                 CONVERT(INT, REPLACE(Frm.tk1_to, '-', '')) AS Tk1_to,
-                 CONVERT(INT, REPLACE(Frm.tk2_from, '-', '')) AS Tk2_from,
-                 CONVERT(INT, REPLACE(Frm.tk2_to, '-', '')) AS Tk2_to,
-                 CONVERT(INT, REPLACE(Frm.tk3_from, '-', '')) AS Tk3_from,
-                 CONVERT(INT, REPLACE(Frm.tk3_to, '-', '')) AS Tk3_to,
-                 CONVERT(INT, REPLACE(Frm.tk4_from, '-', '')) AS Tk4_from,
-                 CONVERT(INT, REPLACE(Frm.tk4_to, '-', '')) AS Tk4_to,
-                 CONVERT(INT, REPLACE(Frm.tk5_from, '-', '')) AS Tk5_from,
-                 CONVERT(INT, REPLACE(Frm.tk5_to, '-', '')) AS Tk5_to,
-                 CONVERT(INT, REPLACE(Frm.tk6_from, '-', '')) AS Tk6_from,
-                 CONVERT(INT, REPLACE(Frm.tk6_to, '-', '')) AS Tk6_to,
-                 CONVERT(INT, REPLACE(Frm.tk7_from, '-', '')) AS Tk7_from,
-                 CONVERT(INT, REPLACE(Frm.tk7_to, '-', '')) AS Tk7_to,
-                 CONVERT(INT, REPLACE(Frm.tk8_from, '-', '')) AS Tk8_from,
-                 CONVERT(INT, REPLACE(Frm.tk8_to, '-', '')) AS Tk8_to,
-                 CONVERT(INT, REPLACE(Frm.tk9_from, '-', '')) AS Tk9_from,
-                 CONVERT(INT, REPLACE(Frm.tk9_to, '-', '')) AS Tk9_to,
-                 CONVERT(INT, REPLACE(Frm.tk10_from, '-', '')) AS Tk10_from,
-                 CONVERT(INT, REPLACE(Frm.tk10_to, '-', '')) AS Tk10_to,
+                 REPLACE(Frm.tk1_from, '-', '') AS Tk1_from,
+                 REPLACE(Frm.tk1_to, '-', '') AS Tk1_to,
                  Frl.pay_type_code
           INTO   #tmp_client_fringe_mapping
           FROM   Capspay.Fr_Fringe_Line Frl
@@ -564,61 +543,7 @@ AS
         SET    tk1value = frm.tk1_val
         FROM   #tmp_fringe_results t
                INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk1value BETWEEN frm.tk1_from AND frm.tk1_to
-
-        UPDATE #tmp_fringe_results
-        SET    tk2value = frm.tk2_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk2value BETWEEN frm.tk2_from AND frm.tk2_to
-
-        UPDATE #tmp_fringe_results
-        SET    tk3value = frm.tk3_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk3value BETWEEN frm.tk3_from AND frm.tk3_to
-
-        UPDATE #tmp_fringe_results
-        SET    tk4value = frm.tk4_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk4value BETWEEN frm.tk4_from AND frm.tk4_to
-
-        UPDATE #tmp_fringe_results
-        SET    tk5value = frm.tk5_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk5value BETWEEN frm.tk5_from AND frm.tk5_to
-
-        UPDATE #tmp_fringe_results
-        SET    tk6value = frm.tk6_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk6value BETWEEN frm.tk6_from AND frm.tk6_to
-
-        UPDATE #tmp_fringe_results
-        SET    tk7value = frm.tk7_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk7value BETWEEN frm.tk7_from AND frm.tk7_to
-
-        UPDATE #tmp_fringe_results
-        SET    tk8value = frm.tk8_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk8value BETWEEN frm.tk8_from AND frm.tk8_to
-
-        UPDATE #tmp_fringe_results
-        SET    tk9value = frm.tk9_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk9value BETWEEN frm.tk9_from AND frm.tk9_to
-
-        UPDATE #tmp_fringe_results
-        SET    tk10value = frm.tk10_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  t.tk10value BETWEEN frm.tk10_from AND frm.tk10_to
+        WHERE  t.tk1value BETWEEN frm.tk1_from AND frm.tk1_to        
 
           SELECT *
           FROM   #tmp_fringe_results
@@ -629,4 +554,3 @@ AS
       END Catch
   END
 
-Go 
