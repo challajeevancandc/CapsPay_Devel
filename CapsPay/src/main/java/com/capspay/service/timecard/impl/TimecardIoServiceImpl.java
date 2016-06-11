@@ -421,6 +421,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		// save One time deductions
 		if (crewTimecardDto.getDeductions() != null && !crewTimecardDto.getDeductions().isEmpty()) {
 			for (TimecardDeductionDto timecardDeductionDto : crewTimecardDto.getDeductions()) {
+				if (timecardDeductionDto.getTimecardHeaderId() == null || timecardDeductionDto.getTimecardHeaderId() == 0) {
+					timecardDeductionDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+				}
 				deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
 			}
 		}
