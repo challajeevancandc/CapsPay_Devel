@@ -7,14 +7,14 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
-                                                    @P_Last_Name      VARCHAR(45),
-                                                    @P_Show_Flagged   BIT,
-                                                    @P_Show_Errors    BIT,
-                                                    @P_Show_Notes     BIT,
-                                                    @P_Order_By       VARCHAR(100),
-                                                    @P_Is_Client_User BIT,
-                                                    @P_Pageoffset     SMALLINT,
-                                                    @P_Pagelimit      SMALLINT)
+                                                   @P_Last_Name      VARCHAR(45),
+                                                   @P_Show_Flagged   BIT,
+                                                   @P_Show_Errors    BIT,
+                                                   @P_Show_Notes     BIT,
+                                                   @P_Order_By       VARCHAR(100),
+                                                   @P_Is_Client_User BIT,
+                                                   @P_Pageoffset     SMALLINT,
+                                                   @P_Pagelimit      SMALLINT)
 AS
     SET Nocount ON
     SET TRANSACTION Isolation Level READ Uncommitted
@@ -115,7 +115,7 @@ AS
                       iif(@P_Is_Client_User = 1, NULL, isnull(tch_adj_from.batch_id, '')) AS batchAdjustedFrom,
                       iif(@P_Is_Client_User = 1, NULL, isnull(tch.batch_id, '')) AS batchAdjustedTo,
                       iif(@P_Is_Client_User = 1, NULL, isnull(tc_n.nt_count, 0)) AS notes,
-                      iif(@P_Is_Client_User = 1, NULL, isnull(emp.eor_employee_id, '')) AS eorEmployeeId,
+                      iif(@P_Is_Client_User = 1, NULL, isnull(tch.eor_employee_id, '')) AS eorEmployeeId,
                       iif(@P_Is_Client_User = 1, NULL, isnull(emp.pay_frequency, '')) AS payFrequency,
                       iif(@P_Is_Client_User = 1, NULL, CASE
                                                          WHEN isnull(emp.pay_frequency, '') = 'W' THEN
