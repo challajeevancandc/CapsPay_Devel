@@ -259,6 +259,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 								//Showing the progress bar
 								me.showProgressWindow('Updating, please wait...', 'Updating...');
 								//submiting the record
+								selectedRecord.deleted = formFieldValues.deleted;
 								me.submitFormDetails(Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, selectedRecord, false);
 							}
 						} else {
