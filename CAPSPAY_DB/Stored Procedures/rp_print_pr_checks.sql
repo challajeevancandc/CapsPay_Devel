@@ -1,4 +1,3 @@
-
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -22,7 +21,8 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT
                                                 @P_Display_Deductions    VARCHAR(5),-- Used for pDeductionsDisplay parameter in subreport stored procedure
                                                 @P_Is_Sent_To_Gl_Only    VARCHAR(5),
                                                 @P_Order_By              VARCHAR(50),
-                                                @P_Show_Dd_Details       BIT
+                                                @P_Show_Dd_Details       BIT,
+									   @P_Is_Check_Stub	        BIT=0
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -505,6 +505,20 @@ AS
       CREATE INDEX Ix_#temp_filter_eor_employee_eor_employee_id
         ON #temp_filter_eor_employee(eor_employee_id)
 
+IF @P_Is_Check_Stub=1
+BEGIN
+      INSERT INTO #tmp_filter_pr_invoice_group
+                  (invoice_group_id)
+      SELECT     DISTINCT
+                 ps.invoice_group_id
+      FROM       CapsPay.Ps_Payment pp
+      INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = pp.Pay_Sheet_Id
+                                            AND ps.is_deleted = 0
+      WHERE      @P_Check_Number_To = pp.check_number
+			  AND pp.Is_Deleted=0
+END
+ELSE
+BEGIN
       INSERT INTO #tmp_filter_pr_invoice_group
                   (invoice_group_id)
       SELECT     DISTINCT
@@ -548,7 +562,7 @@ AS
                        OR @P_Check_Date_To >= ps.pay_date)
                  AND (isnull(@P_Is_Sent_To_Gl_Only, '') != 'true'
                        OR ig.is_sent_to_accounting = 1)
-
+				   END
       CREATE TABLE #tmp_filter_ps_pay_sheet_master
         (
            pay_sheet_id BIGINT
