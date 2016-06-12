@@ -37,38 +37,40 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			return false;
 		} else {
 			if (me.eorEmployeeChangeOrNot()) {
-				if (newTab.getReference() == "deductionsTab") {
-	//				me.lookupReference('tbSaveBtn').setDisabled(true);
-					var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-					var clientStore = me.getStore('clientTKComboList');
-					clientStore.getProxy().setExtraParams({
-						'eorId' : eorId
-					});
-					clientStore.load();
-					me.loadEorEmployeeDeductionTabList();
-					me.loadEorEmployeeDeductionNoteTabList();
-				} else if (newTab.getReference() == "directDepositTab") {
-	//				me.lookupReference('tbSaveBtn').setDisabled(true);
-					me.loadEorEmployeeDirectDepositTabList();
-					me.loadEorEmployeeDirectDepositNoteTabList();
-				} else if (newTab.getReference() == "garnishmentsTab") {
-	//				me.lookupReference('tbSaveBtn').setDisabled(true);
-					me.loadEorEmployeeGarnishmentTabList();
-					me.loadEorEmployeeGarnishmentNoteTabList();
-				} else if (newTab.getReference() == "stateW4Tab") {
-	//				me.lookupReference('tbSaveBtn').setDisabled(true);
-					me.loadEorEmployeeStateW4TabList();
-				} else if (newTab.getReference() == "eorEmployeeTrustFund") {
-	//				me.lookupReference('tbSaveBtn').setDisabled(true);
-					me.loadEorEmployeeTrustFundTabList();
-					me.loadEorEmployeeMinorTrustFundNoteTabList();
-				} else if (newTab.getReference() == "eorEmployeeData") {
-	//				me.lookupReference('tbSaveBtn').setDisabled(false);
-				} else if (newTab.getReference() == "eorEmployeeCorporation") {
-	//				me.lookupReference('tbSaveBtn').setDisabled(false);
-					/*if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
-						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
-					}*/
+				if (me.isEorEmployeeModified(newTab.getReference())) {
+					if (newTab.getReference() == "deductionsTab") {
+		//				me.lookupReference('tbSaveBtn').setDisabled(true);
+						var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+						var clientStore = me.getStore('clientTKComboList');
+						clientStore.getProxy().setExtraParams({
+							'eorId' : eorId
+						});
+						clientStore.load();
+						me.loadEorEmployeeDeductionTabList();
+						me.loadEorEmployeeDeductionNoteTabList();
+					} else if (newTab.getReference() == "directDepositTab") {
+		//				me.lookupReference('tbSaveBtn').setDisabled(true);
+						me.loadEorEmployeeDirectDepositTabList();
+						me.loadEorEmployeeDirectDepositNoteTabList();
+					} else if (newTab.getReference() == "garnishmentsTab") {
+		//				me.lookupReference('tbSaveBtn').setDisabled(true);
+						me.loadEorEmployeeGarnishmentTabList();
+						me.loadEorEmployeeGarnishmentNoteTabList();
+					} else if (newTab.getReference() == "stateW4Tab") {
+		//				me.lookupReference('tbSaveBtn').setDisabled(true);
+						me.loadEorEmployeeStateW4TabList();
+					} else if (newTab.getReference() == "eorEmployeeTrustFund") {
+		//				me.lookupReference('tbSaveBtn').setDisabled(true);
+						me.loadEorEmployeeTrustFundTabList();
+						me.loadEorEmployeeMinorTrustFundNoteTabList();
+					} else if (newTab.getReference() == "eorEmployeeData") {
+		//				me.lookupReference('tbSaveBtn').setDisabled(false);
+					} else if (newTab.getReference() == "eorEmployeeCorporation") {
+		//				me.lookupReference('tbSaveBtn').setDisabled(false);
+						/*if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
+							me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
+						}*/
+					}
 				}
 			} else {
 				if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
@@ -86,6 +88,88 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		} else {
 			return false;
 		}
+	},
+	
+	isEorEmployeeModified : function(tab) {
+		var me = this;
+		if ((tab == 'eorEmployeeData' || tab == 'eorEmployeeCorporation')) {
+			return true;
+		}
+		if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
+			// check whether permanent address is modified or not
+			var validateMsg = "";
+			var msgTitle = "";
+			var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getValues();
+			permanentAddressList.pEorEmployeeAddressId = parseInt(permanentAddressList.pEorEmployeeAddressId);
+			if (me.prevPermanentAddress != null) {
+				if (!Ext.Object.equals(me.prevPermanentAddress, permanentAddressList)) {
+					validateMsg = 'Changes have been made to the Permanent Address Data but not saved.<br/>';
+					msgTitle = 'Permanent Address Data';
+					me.showValidateMessage(validateMsg, msgTitle, 'PR');
+				}
+			} 
+	
+			// check whether mailing address is modified or not
+			var mailingAddressList = me.lookupReference('eorEmployeeDataMailingForm').getValues();
+			mailingAddressList.mailingEorEmployeeAddressId = parseInt(mailingAddressList.mailingEorEmployeeAddressId);
+			if (me.prevMailingAddress != null) {
+				if (!Ext.Object.equals(me.prevMailingAddress, mailingAddressList)) {
+					validateMsg = 'Changes have been made to the Mailing Address Data but not saved.<br/>';
+					msgTitle = 'Mailing Address Data';
+					me.showValidateMessage(validateMsg, msgTitle, 'Mailing');
+				}
+			} else if (mailingAddressList.mailingAddressLine1 != "" || mailingAddressList.mailingCity != '' || mailingAddressList.mailingState != '' ||  mailingAddressList.mailingZip != '') {
+				validateMsg = 'Changes have been made to the Mailing Address Data but not saved.<br/>';
+				msgTitle = 'Mailing Address Data';
+				me.showValidateMessage(validateMsg, msgTitle, 'Mailing');
+			}
+			
+			// check whether w4 federal is modified or not
+			var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getValues();
+			if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
+				w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
+				w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
+				if (w4FedList.w4FederalExemptExpiry == "") {
+					w4FedList.w4FederalExemptExpiry = null;
+				}
+				w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh,'0.00');
+				if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
+					validateMsg = 'Changes have been made to the W4 Federal Data but not saved.<br/>';
+					msgTitle = 'W4 Federal Data';
+					me.showValidateMessage(validateMsg, msgTitle, 'W4Federal');
+				}
+			}
+			return true;
+		} else {
+			return true;
+		}
+	},
+	
+	showValidateMessage : function(validateMsg, msgTitle, formPanel) {
+		var me = this;
+		validateMsg += "Press 'Yes' to save the data and move to the next tab.<br/>Press 'No' to return to the current tab and changes rolled back.<br/>Press 'Cancel' to simply return to the current tab.";
+		Ext.Msg.show({
+			title : '<b>' + msgTitle,
+			msg : validateMsg,
+			buttons : Ext.Msg.YESNOCANCEL,
+//			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//Showing the progress bar
+					me.eorEMployeeSaveModifiedData();
+//					me.showProgressWindow('Updating, please wait...', 'Updating...');
+				} else if (btn === 'no') {
+					//Showing the progress bar
+					/*me.showProgressWindow('Updating, please wait...', 'Updating...');*/
+					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
+					me.lookupReference('eorEmployeeDataForm').loadRecord(me.eorEmployeeDataDetail);
+				} else {
+					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
+					return;
+				}
+			}
+
+		});
 	},
 	
     onEorEmployeeDataRender : function(field) {
@@ -350,6 +434,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
 		me.prevW4Federal = null;
+		me.eorEmployeeDataDetail = null;
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
@@ -422,6 +507,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					var eorEmployeeDataRecord = Ext.create('CapsPay.model.eor.EorEmployeeData',{});
 					Ext.apply(eorEmployeeDataRecord.data, result[0]);
 					me.lookupReference('eorEmployeeDataForm').reset();
+					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
 					me.lookupReference('eorEmployeeDataForm').loadRecord(eorEmployeeDataRecord);
 					if (eorEmployeeDataRecord.data.mailingCountry == null) {
 						me.lookupReference('mailingCountry').setValue('US');
@@ -491,6 +577,154 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    	};
 	    	
 	    }
+	},
+	
+	eorEMployeeSaveModifiedData : function() {
+		var me = this;
+		var permanentAddressIsLatest = false;
+		var mailingAddressIsLatest = false;
+		var w4FederalIsLatest = false;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		
+		// check whether permanent address is modified or not
+		var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getValues();
+		permanentAddressList.pEorEmployeeAddressId = parseInt(permanentAddressList.pEorEmployeeAddressId);
+		if (me.prevPermanentAddress != null) {
+			if (!Ext.Object.equals(me.prevPermanentAddress, permanentAddressList)) {
+				permanentAddressIsLatest = true;
+			}
+		} else {
+			permanentAddressIsLatest = true;
+		}
+
+		// check whether mailing address is modified or not
+		var mailingAddressList = me.lookupReference('eorEmployeeDataMailingForm').getValues();
+		mailingAddressList.mailingEorEmployeeAddressId = parseInt(mailingAddressList.mailingEorEmployeeAddressId);
+		if (me.prevMailingAddress != null) {
+			if (!Ext.Object.equals(me.prevMailingAddress, mailingAddressList)) {
+				mailingAddressIsLatest = true;
+			}
+		} else if (mailingAddressList.mailingAddressLine1 != "" || mailingAddressList.mailingCity != '' || mailingAddressList.mailingState != '' ||  mailingAddressList.mailingZip != '') {
+			mailingAddressIsLatest = true;
+		}
+		
+		// check whether w4 federal is modified or not
+		var w4FedList = me.lookupReference('eorEmployeeDataFederalForm').getValues();
+		if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
+			w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
+			w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
+			if (w4FedList.w4FederalExemptExpiry == "") {
+				w4FedList.w4FederalExemptExpiry = null;
+			}
+			w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh,'0.00');
+			if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
+				w4FederalIsLatest = true;
+			}
+		} else {
+			w4FederalIsLatest = true;
+		}
+
+		var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
+		
+		//Corporation Tab data
+		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
+//			if (me.isEorCorpTabValid()) {
+			w4FederalIsLatest = false;
+			var eorEmployeeCorp = me.lookupReference('eorEmployeeCorporationForm').getValues();
+			eorEmployeeCorp.eorId = eorId;
+			eorEmployeeCorp.deleted = 0;
+			
+			var eorEmployeeCorporationStateDtoList = [];
+			var corpStateArr = [];
+			for (var i = 0; i < 10; i++) {
+				var eorEmployeeCorporationStateForm = me.lookupReference('eorEmployeeCorporationStateForm'+i).getValues();
+				eorEmployeeCorporationStateForm.deleted = 0;
+				if (eorEmployeeCorporationStateForm.state != '' && eorEmployeeCorporationStateForm.state != null) {
+					eorEmployeeCorporationStateDtoList.push(eorEmployeeCorporationStateForm);
+					corpStateArr.push(eorEmployeeCorporationStateForm.state);
+				}
+			}
+			var sortArr = corpStateArr.slice().sort();
+			for (var i = 0; i < corpStateArr.length - 1; i++) {
+				
+				if (sortArr[i + 1] == sortArr[i]) {
+					Helper.showMessage('Corporation Data Error', "Corporation States Cannot be Duplicated", null, Ext.MessageBox.INFO);
+					return false;
+				}
+			}
+			// for existing corp state list deleting 
+			if (me.deleteCorpState.length > 0) {
+				for (var i = 0; i < me.deleteCorpState.length; i++) {
+					eorEmployeeCorporationStateDtoList.push(me.deleteCorpState[i]);
+				}
+			}
+			eorEmployeeCorp.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
+			currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
+//			}
+		}
+		
+		//I9 Tab data
+		if (currentForm.eorEmployeeId != "") {
+			var eorEmployeeI9Form = me.lookupReference('eorEmployeeI9Form').getValues();
+			currentForm.eorEmployeeI9Dto = eorEmployeeI9Form;
+		}
+		 
+		
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid()) {
+			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
+				if (me.isEorEmployeeMailingAddress()) {
+					return false;
+				}
+			}
+			currentForm.eorId = eorId;
+			currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
+			currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
+			currentForm.w4FederalNumAllowances = me.lookupReference('nfNumAllowances').getValue();
+			currentForm.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
+			currentForm.deleted = 0;
+			currentForm.employeeDeleted = 0;
+			currentForm.isSsnVerified = 0;
+			currentForm.permanentAddressIsLatest = permanentAddressIsLatest ? 1 : 0;
+			currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
+			currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
+			currentForm.updateUser = Helper.getLoginUserId();
+			this.showProgressWindow('Updating, please wait...', 'Updating...');
+			Ext.Ajax.request({
+				url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
+				timeout: 360000,
+				method : 'POST',
+				jsonData : currentForm,
+				success : function(response) {
+					try {
+						var record = Ext.decode(response.responseText);
+						Ext.MessageBox.hide();
+						me.deleteCorpState = [];
+						me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
+						me.loadEorEmployeeData();
+						Ext.MessageBox.hide();
+						var currentEmployee = record.lastName +', ' + record.firstName + ' : ' + record.ssn.substring(0, 3) + '-' + record.ssn.substring(3, 5) + '-' + record.ssn.substring(5,9);
+						me.lookupReference('txtEorEmployeeId').setValue(record.eorEmployeeId);
+						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
+						if (record.employeeTypeId == 2) {
+							me.lookupReference('dspCurrentCorporation').setValue(record.eorEmployeeCorporationDto.corpName);
+						}
+						me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
+						me.lookupReference('tbDeleteBtn').setDisabled(false);
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
+			});
+		}
 	},
 	
 	loadEorEmployeeDeductionTabList : function() {
@@ -759,6 +993,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 			w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
 			w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
+			if (w4FedList.w4FederalExemptExpiry == "") {
+				w4FedList.w4FederalExemptExpiry = null;
+			}
 			w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh,'0.00');
 			if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
 				w4FederalIsLatest = true;
@@ -1423,6 +1660,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					me.prevMailingAddress = null;
 					me.prevPermanentAddress = null;
 					me.prevW4Federal = null;
+					me.eorEmployeeDataDetail = null;
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 					me.lookupReference('tbDeleteBtn').setDisabled(true);
 					me.getStore('eorEmployeeDataNoteList').removeAll();
