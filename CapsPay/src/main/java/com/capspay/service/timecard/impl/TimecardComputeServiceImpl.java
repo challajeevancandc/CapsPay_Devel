@@ -340,6 +340,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				htgDetails.setIsPreviousDayIdle(0);
 				numIdleDays = 0;
 				isResetDays = false;
+				htgDetails.setConsecutiveIdleDays(0);
 			} else {
 				// If there is no work status, check for CD rule whether to
 				// count towards work, consecutive or idle days
@@ -386,6 +387,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							dayNumber = 1;
 							consecutiveDayNumber = 1;
 							isResetDays = true;
+							htgDetails.setConsecutiveIdleDays(0);
 						}
 
 						tcd.setGridConsecutiveDay(consecutiveDayNumber);
@@ -394,7 +396,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						// any Idle days or CD rule has set up to break week for 2 idle
 						// days
 						if (("DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) 
-								&& (htgDetails.getIsOneIdleDayBreakWeek() == 1 || (numIdleDays >= 2 && htgDetails.getIsPreviousDayIdle() == 1 && cdRule.getIsAnyIdleDayBreakWeek() == 1))) {
+								&& (htgDetails.getIsOneIdleDayBreakWeek() == 1 || (htgDetails.getConsecutiveIdleDays() >= 2 && htgDetails.getIsPreviousDayIdle() == 1 && cdRule.getIsAnyIdleDayBreakWeek() == 1))) {
 							consecutiveDayNumber = 1;
 							dayNumber = 1;
 							isResetDays = true;
@@ -406,11 +408,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						htgDetails.setIsPreviousDayIdle(1);
 					}
 	
-					if (numIdleDays >= 2 && cdRule.getIsAnyIdleDayBreakWeek() == 1) {
+					if (htgDetails.getConsecutiveIdleDays() >= 2 && cdRule.getIsAnyIdleDayBreakWeek() == 1) {
 						numIdleDays = 1;
 						consecutiveDayNumber = 1;
 						dayNumber = 1;
 						isResetDays = true;
+						htgDetails.setConsecutiveIdleDays(1);
 					}
 				}
 			}

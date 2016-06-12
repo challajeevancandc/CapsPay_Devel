@@ -2590,8 +2590,8 @@ public class HtgServiceImpl implements HtgService
 				punchData.setIsOnGoldTime(0);
 				punchData.setIsCalculated(1);
 				punchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
-				correctPunchList.add(punchData);
 				
+				correctPunchList.add(punchData);
 
 				boolean resetBands = false;
 				
@@ -2668,9 +2668,8 @@ public class HtgServiceImpl implements HtgService
 							// hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
 							hoursWorked = hoursWorked.add(htgDayPunchData.getPunchTime());
 							punchData.setPunchTime(htgDayPunchData.getPunchTime());
-
+							
 							// Mark punch data as completed
-							htgDayPunchData.setPunchTime(ZERO);
 							htgDayPunchData.setIsCalculated(1);
 							break;
 						} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
@@ -2688,8 +2687,10 @@ public class HtgServiceImpl implements HtgService
 							otRuleMultiplier = otRuleDetailMultipliers.get(++i);
 							otRule.setCurrentIndicator(i);
 						}  else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) >= 0) {
+							// Load next OT rule grid details
 							otRuleMultiplier = otRuleDetailMultipliers.get(++i);
 							otRule.setCurrentIndicator(i);
+							correctPunchList.remove(punchData);
 						}
 					} else {
 						
@@ -2700,7 +2701,6 @@ public class HtgServiceImpl implements HtgService
 						} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
 							System.out.println("Allocated partial Meal hours " + otRuleMultiplier.getRuleHours().subtract(hoursWorked) + " in " + otRuleMultiplier.getRuleMultiplier() + "X");
 						}
-						
 						htgDayPunchData.setPunchTime(ZERO);
 						htgDayPunchData.setIsCalculated(1);
 					}
