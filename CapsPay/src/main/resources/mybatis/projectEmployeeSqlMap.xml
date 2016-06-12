@@ -141,6 +141,15 @@
 	 	 INNER JOIN Capspay.Em_Employee clientEmployee ON clientEmployee.employee_id = projectEmployee.employee_id
 	 	                                                  AND clientEmployee.is_deleted = 0
 	 	                                                  AND projectEmployee.is_deleted = 0
-	 	 WHERE      projectEmployee.project_employee_id = #{projecEmployeeId}
+	 	 WHERE      projectEmployee.project_employee_id = #{projectEmployeeId}
+    </select>
+    
+    <select id="getTimecardsWithProjectEmployeeId" parameterType="java.util.Map" resultType="java.lang.Long">
+    
+		SELECT Timecard_Header_Id AS timecardHeaderId
+		FROM    CapsPay.Tc_Timecard_Header
+		WHERE   Project_Employee_Id = #{projectEmployeeId}
+		        AND Batch_Id = #{batchId}
+		        AND Is_Deleted = 0;    
     </select>
 </mapper>

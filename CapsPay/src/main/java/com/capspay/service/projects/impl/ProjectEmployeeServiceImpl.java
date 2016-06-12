@@ -1,6 +1,7 @@
 
 package com.capspay.service.projects.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -366,7 +367,16 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Create New timecard
 			if (projectEmployeeDto.getBatchId() != null && projectEmployeeDto.getBatchId() > 0 && projectEmployeeDto.getDeleted() == 0) {
-				createTimeCardHeader(projectEmployeeDto);
+				List<Long> timecardHeaderIdsList = new ArrayList<Long>();
+				timecardHeaderIdsList = projectEmployeeDao.getTimecardsWithProjectEmployeeId(projectEmployeeDto.getBatchId(), projectEmployeeDto.getProjectEmployeeId());
+				if (timecardHeaderIdsList != null && !timecardHeaderIdsList.isEmpty()) {
+					for (Long timecardHeaderId : timecardHeaderIdsList) {
+						projectEmployeeDto.setTimecardHeaderId(timecardHeaderId);
+						createTimecardHeader(projectEmployeeDto);
+					}
+				} else {
+					createTimecardHeader(projectEmployeeDto);
+				}
 			}
 			return projectEmployeeDto;
 		} catch (Exception e) {
@@ -375,8 +385,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 	}
 
-	private void createTimeCardHeader(ProjectEmployeeDto projectEmployeeDto) {
-		//Long batchId = batchDao.getOpenBatchForProjectId(projectEmployeeDto.getProjectId());
+	private void createTimecardHeader(ProjectEmployeeDto projectEmployeeDto) {
+		
 		try {
 			if (projectEmployeeDto.getBatchId() != null) {
 				
@@ -384,6 +394,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				Batch batch = getEntityById(Batch.class, projectEmployeeDto.getBatchId());
 				
 				if (batch != null && batch.getBatchStatus().equalsIgnoreCase("Open")) {
+					
 					TimecardHeader timecardHeader = new TimecardHeader();
 					timecardHeader.setBatchId(projectEmployeeDto.getBatchId());
 					timecardHeader.setCreatedBy(projectEmployeeDto.getUpdateUser());
@@ -399,6 +410,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setIsPayPremiumOT(projectEmployeeDto.getIsPayPremiumOT());
 					timecardHeader.setStartOfWeek(batch.getWorkStartDate());
 					timecardHeader.setContractId(projectEmployeeDto.getContractId());
+					
+					if (projectEmployeeDto.getTimecardHeaderId() != null) {
+						timecardHeader.setTimecardHeaderId(projectEmployeeDto.getTimecardHeaderId());
+					}
 					
 					if (projectEmployeeDto.getProjectEmployeeOccupationDtoList() != null && !projectEmployeeDto.getProjectEmployeeOccupationDtoList().isEmpty()) {
 						

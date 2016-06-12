@@ -23,6 +23,7 @@ import com.capspay.model.projects.ProjectEmployeeOccupation;
 
 @Repository
 public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
+	
 	public static final Logger logger = LoggerFactory.getLogger(ProjectEmployeeDaoImpl.class);
 
 	@PersistenceContext
@@ -188,6 +189,15 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	public ProjectEmployeeDto getProjectEmployeeById(Integer projectEmployeeId) {
 		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeById");
 		return sessionTemplate.selectOne("projectEmployeeSqlMap.getProjectEmployeeById", projectEmployeeId);
+	}
+
+	@Override
+	public List<Long> getTimecardsWithProjectEmployeeId(Long batchId, Integer projectEmployeeId) {
+		logger.info("ProjectEmployeeDaoImpl -> getTimecardsWithProjectEmployeeId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("projectEmployeeId", projectEmployeeId);
+		return sessionTemplate.selectList("projectEmployeeSqlMap.getTimecardsWithProjectEmployeeId", params);
 	}
 
 }

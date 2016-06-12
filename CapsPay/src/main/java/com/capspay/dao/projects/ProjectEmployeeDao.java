@@ -40,4 +40,7 @@ public interface ProjectEmployeeDao {
     ProjectEmployeeDto getProjectEmployeeByProjectIdAndEorEmployeeId(Integer projectId, Integer eorEmployeeID);
 
 	ProjectEmployeeDto getProjectEmployeeById(Integer projectEmployeeId);
+	
+	List<Long> getTimecardsWithProjectEmployeeId(Long batchId, Integer projectEmployeeId);
+	
 }
