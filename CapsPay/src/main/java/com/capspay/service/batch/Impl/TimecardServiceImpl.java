@@ -152,6 +152,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		TimecardDto timecardDto = new TimecardDto();
 		Note note = new Note();
 		Long isContainZeroGross;
+		Integer isContainNullEorEmployee;
 //		Long isFlaggedBatch;
 //		Long isErroredBatch;
 		
@@ -159,7 +160,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			Batch batch = getEntityById(Batch.class, batchId);
 			// Approve Batch
 			if (action.equalsIgnoreCase("Approve") || action.equalsIgnoreCase("approveF")) {
+				//check timecards which have ZERO gross
 				isContainZeroGross = timecardDao.isZeroGross(batchId);
+				
+				// check timecards/ Client employees that has eor Employee as null
+				isContainNullEorEmployee = timecardDao.getTimecardsWithNullEorEmployee(batchId);
 				
 				if (isErrored == 1) {
 					timecardDto.setErrorMessage("Cannot approve batch - there are cards with errors ");
@@ -167,6 +172,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				} else if (isContainZeroGross != null && isContainZeroGross > 0) {
 					timecardDto.setErrorMessage("Cannot approve batch - there are cards with zero gross ");
 					timecardDto.setUpdateCount(-1);
+				} else if (isContainNullEorEmployee != null && isContainNullEorEmployee > 0) {
+					timecardDto.setErrorMessage("Cannot approve batch - there are cards with null Eor Employee. Please Match and try again");
 				} else {
 					timecardDao.approveBatch(batchId, updateUser);
 				}
@@ -306,7 +313,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			Integer newClientEmployeeId = null;
 			ClientEmployeeDto newClientEmployeeDto = null;
 			EorEmployeeDataDto newEorEmployeeDto = null;
-			if (newEorEmployeeId != null && !oldEorEmployeeId.equals(newEorEmployeeId)) {
+			if (newEorEmployeeId != null && (oldEorEmployeeId == null || !oldEorEmployeeId.equals(newEorEmployeeId))) {
 				oldProjectEmployeeDto = projectEmployeeDao.getProjectEmployeeById(oldProjectEmployeeId);
 				oldClientEmployeeId = oldProjectEmployeeDto.getClientEmployeeId();
 				projectId = oldProjectEmployeeDto.getProjectId();
