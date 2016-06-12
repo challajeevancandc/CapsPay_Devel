@@ -1106,17 +1106,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 			}
 
-			if ((tcd.getHourlyPayRate().compareTo(scaleRate) < 0) 
+			if ((timecardDay.getHourlyPayRate().compareTo(scaleRate) < 0) 
 					  && (originalTch.getIsAllowPayBelowScale() == 0)
-					  && (((tcd.getWorkStatus().equalsIgnoreCase("WORK")) 
-						  || (tcd.getWorkStatus().equalsIgnoreCase("HOA")))		//Work or HOA
+					  && (((timecardDay.getWorkStatus().equalsIgnoreCase("WORK")) 
+						  || (timecardDay.getWorkStatus().equalsIgnoreCase("HOA")))		//Work or HOA
 						  || (((originalTch.getClientType().equalsIgnoreCase("COMMERCIAL")) || (originalTch.getClientType().equalsIgnoreCase("FEATURE")))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
-							&& ((tcd.getWorkStatus().equalsIgnoreCase("TRVD"))
-		  				      || ((tcd.getWorkStatus().equalsIgnoreCase("IDLE")) && (!cdRule.getPayCode().equalsIgnoreCase("NONE"))) 														
-							  || ((tcd.getWorkStatus().startsWith("HOL")) && (!cdRule.getPayCode().equalsIgnoreCase("NONE"))))))) {
+							&& ((timecardDay.getWorkStatus().equalsIgnoreCase("TRVD"))
+		  				      || ((timecardDay.getWorkStatus().equalsIgnoreCase("IDLE")) && (!cdRule.getPayCode().equalsIgnoreCase("NONE"))) 														
+							  || ((timecardDay.getWorkStatus().startsWith("HOL")) && (!cdRule.getPayCode().equalsIgnoreCase("NONE"))))))) {
 				originalTch.setIsSucces(0);
-				originalTch.getMessageList().add(new MessageDto(0, "Hourly Negotiated Rate (" + tcd.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + tcd.getGridDate()));
-				return;
+				originalTch.getMessageList().add(new MessageDto(0, "Hourly Negotiated Rate (" + timecardDay.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + timecardDay.getGridDate()));
+				//return;
 			}
 		}
 		
