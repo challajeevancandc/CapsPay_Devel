@@ -153,9 +153,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 										else if (processingYear != selectedRecord.payDate.substring(0,4)) {
 											Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
 										}
+										else {
+											me.performVoidAdjustment(me);
+										} 
 									} else if (newBatchId == null) {
 										Ext.Msg.alert("Error","Please select a valid Adjustment Batch.");
 									}
+									else {
+										me.performVoidAdjustment(me);
+									}
+									
 								}
 						}
 					}
@@ -163,7 +170,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						Ext.Msg.alert("Error","No rows are selected!");
 					}
 					},
-					performVoidAdjustment : function() {
+					performVoidAdjustment : function(me) {
 						var selectedRecords  = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();//[0].data;
 						var paySheetIds = [];
 						for(var i = 0; i < selectedRecords.length; i++) {
@@ -198,7 +205,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						} else {
 							var paramsObject = {
 									//paySheetId : selectedRecord.paySheetId,
-									paySheetIds : paySheetIds,
+									paySheetId : paySheetIds[0],
 									batchId : newBatchId,
 									userId : Helper.getLoginUserId(),
 									isNegativeOnly : adjustmentType == 'CUSTOMER_VOID' ? 1 : 0,
