@@ -59,13 +59,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 											},
 											items : [
 													{
-														xtype : 'textfield',
+														xtype : 'hiddenfield',
 														hidden : true,
 														reference : 'eorEmployeeMasterId',
 														name : 'eorEmployeeMasterId'
 													},
 													{
-														xtype : 'textfield',
+														xtype : 'hiddenfield',
 														hidden : true,
 														reference : 'eorEmployeeId',
 														name : 'eorEmployeeId'
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 														name : 'employeeUpdateCount'
 													},
 													{
-														xtype : 'textfield',
+														xtype : 'hiddenfield',
 														hidden : true,
 														name : 'eorEmployeeCorporationId'
 													},
@@ -167,7 +167,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 																	tabIndex: 6
 																},
 																{
-																	xtype : 'textfield',
+																	xtype : 'hiddenfield',
 																	fieldLabel : 'Agent Id',
 																	hidden : true,
 																	reference : 'nfAgentId',
@@ -727,8 +727,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															maxWidth : 320,
 															reference : 'mailingAddressLine1',
 															name : 'mailingAddressLine1',
-															tabIndex: 12
-																
+															tabIndex: 12																
 														},
 														{
 															xtype : 'customtextfield',

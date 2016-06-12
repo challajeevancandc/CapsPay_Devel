@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			'CapsPay.model.eor.StateParams'],
     eorEmployeeDataDetail : null,
     isBillableDeduction : false,
+    prevEorEmployeeData : null,
     prevMailingAddress : null,
     prevPermanentAddress : null,
     prevW4Federal : null,
@@ -90,6 +91,44 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 	},
 	
+	eorEmployeeDataList : function () {
+		var me = this;
+		var eorEmployeeDataList = me.lookupReference('eorEmployeeDataDetails').getValues();
+		eorEmployeeDataList.eorEmployeeMasterId = parseInt(eorEmployeeDataList.eorEmployeeMasterId);
+		eorEmployeeDataList.eorEmployeeId = parseInt(eorEmployeeDataList.eorEmployeeId);
+		eorEmployeeDataList.agentNum = me.lookupReference('nfAgentNumber').getValue();
+		eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
+		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getValue();
+		if (eorEmployeeDataList.termDate == "") {
+			eorEmployeeDataList.termDate = null;
+		}
+		if (eorEmployeeDataList.clientHireDate == "") {
+			eorEmployeeDataList.clientHireDate = null;
+		}
+		if (eorEmployeeDataList.rehireDate == "") {
+			eorEmployeeDataList.rehireDate = null;
+		}
+		if (eorEmployeeDataList.nraExpiryDate == "") {
+			eorEmployeeDataList.nraExpiryDate = null;
+		}
+		if (eorEmployeeDataList.agentId == "") {
+			eorEmployeeDataList.agentId = null;
+		}
+		if (eorEmployeeDataList.agentNum == "") {
+			eorEmployeeDataList.agentNum = null;
+		}
+		if (eorEmployeeDataList.agentName == "") {
+			eorEmployeeDataList.agentName = null;
+		}
+		if (eorEmployeeDataList.clientId == "") {
+			eorEmployeeDataList.clientId = null;
+		}
+		delete eorEmployeeDataList.employeeUpdateCount;
+		delete eorEmployeeDataList.eorEmployeeCorporationId;
+		delete eorEmployeeDataList.updateCount;
+		return eorEmployeeDataList;
+	},
+	
 	isEorEmployeeModified : function(tab) {
 		var me = this;
 		if ((tab == 'eorEmployeeData' || tab == 'eorEmployeeCorporation')) {
@@ -99,29 +138,45 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			// check whether permanent address is modified or not
 			var validateMsg = "";
 			var msgTitle = "";
+			
+			var eorEmployeeDataList = me.eorEmployeeDataList();
+			if (me.prevEorEmployeeData != null) {
+				if (!Ext.Object.equals(me.prevEorEmployeeData, eorEmployeeDataList)) {
+					validateMsg = 'Changes have been made to the Eor Employee Data but not saved.<br/>';
+					msgTitle = 'Eor Employee Data';
+					me.showValidateMessage(validateMsg, msgTitle);
+				}
+			}
+			
 			var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getValues();
 			permanentAddressList.pEorEmployeeAddressId = parseInt(permanentAddressList.pEorEmployeeAddressId);
+			if (permanentAddressList.pAddressLine1 == "") {
+				permanentAddressList.pAddressLine1 = null;
+			}
 			if (me.prevPermanentAddress != null) {
 				if (!Ext.Object.equals(me.prevPermanentAddress, permanentAddressList)) {
 					validateMsg = 'Changes have been made to the Permanent Address Data but not saved.<br/>';
 					msgTitle = 'Permanent Address Data';
-					me.showValidateMessage(validateMsg, msgTitle, 'PR');
+					me.showValidateMessage(validateMsg, msgTitle);
 				}
 			} 
 	
 			// check whether mailing address is modified or not
 			var mailingAddressList = me.lookupReference('eorEmployeeDataMailingForm').getValues();
 			mailingAddressList.mailingEorEmployeeAddressId = parseInt(mailingAddressList.mailingEorEmployeeAddressId);
+			if (mailingAddressList.mailingAddressLine1 == "") {
+				mailingAddressList.mailingAddressLine1 = null;
+			}
 			if (me.prevMailingAddress != null) {
 				if (!Ext.Object.equals(me.prevMailingAddress, mailingAddressList)) {
 					validateMsg = 'Changes have been made to the Mailing Address Data but not saved.<br/>';
 					msgTitle = 'Mailing Address Data';
-					me.showValidateMessage(validateMsg, msgTitle, 'Mailing');
+					me.showValidateMessage(validateMsg, msgTitle);
 				}
 			} else if (mailingAddressList.mailingAddressLine1 != "" || mailingAddressList.mailingCity != '' || mailingAddressList.mailingState != '' ||  mailingAddressList.mailingZip != '') {
 				validateMsg = 'Changes have been made to the Mailing Address Data but not saved.<br/>';
 				msgTitle = 'Mailing Address Data';
-				me.showValidateMessage(validateMsg, msgTitle, 'Mailing');
+				me.showValidateMessage(validateMsg, msgTitle);
 			}
 			
 			// check whether w4 federal is modified or not
@@ -136,7 +191,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
 					validateMsg = 'Changes have been made to the W4 Federal Data but not saved.<br/>';
 					msgTitle = 'W4 Federal Data';
-					me.showValidateMessage(validateMsg, msgTitle, 'W4Federal');
+					me.showValidateMessage(validateMsg, msgTitle);
 				}
 			}
 			return true;
@@ -145,7 +200,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 	},
 	
-	showValidateMessage : function(validateMsg, msgTitle, formPanel) {
+	showValidateMessage : function(validateMsg, msgTitle) {
 		var me = this;
 		validateMsg += "Press 'Yes' to save the data and move to the next tab.<br/>Press 'No' to return to the current tab and changes rolled back.<br/>Press 'Cancel' to simply return to the current tab.";
 		Ext.Msg.show({
@@ -575,8 +630,42 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    	    	w4FederalSuiState : record.w4FederalSuiState,
 	    	    	w4FederalIsIrsStatusLock : record.w4FederalIsIrsStatusLock
 	    	};
-	    	
 	    }
+	    
+	    me.prevEorEmployeeData = {
+	    		eorEmployeeMasterId : record.eorEmployeeMasterId,
+	    		eorEmployeeId : record.eorEmployeeId,
+	    		ssn : record.ssn,
+	    		lastName : record.lastName,
+	    		firstName : record.firstName,
+	    		gender : record.gender,
+	    		birthDate : record.birthDate,
+	    		email : record.email,
+	    		isPayToAgent : record.isPayToAgent,
+	    		agentId : record.agentId,
+	    		agentNum : record.agentNum,
+	    		agentName : record.agentName,
+	    		payFrequency : record.payFrequency,
+	    		homeVenue : record.homeVenue,
+	    		clientId : record.clientId,
+	    		employeeStatus : record.employeeStatus,
+	    		citizenStatus : record.citizenStatus,
+	    		eorHireDate : record.eorHireDate,
+	    		phone1 : record.phone1,
+	    		phone2 : record.phone2,
+	    		isExpenseOnSepCheck : record.isExpenseOnSepCheck,
+	    		homeDivision : record.homeDivision,
+	    		clientHireDate : record.clientHireDate,
+	    		termDate : record.termDate, // optional
+	    		middleInitial : record.middleInitial,
+	    		employeeTypeId : record.employeeTypeId,
+	    		nraExpiryDate : record.nraExpiryDate, // optional
+	    		ethnicity : record.ethnicity,
+	    		warningMessage : record.warningMessage,
+	    		checkMemo : record.checkMemo,
+	    		homeDepartment : record.homeDepartment,
+	    		rehireDate : record.rehireDate
+	    };
 	},
 	
 	eorEMployeeSaveModifiedData : function() {
@@ -589,6 +678,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		// check whether permanent address is modified or not
 		var permanentAddressList = me.lookupReference('eorEmployeeDataPRForm').getValues();
 		permanentAddressList.pEorEmployeeAddressId = parseInt(permanentAddressList.pEorEmployeeAddressId);
+		if (permanentAddressList.pAddressLine1 == "") {
+			permanentAddressList.pAddressLine1 = null;
+		}
 		if (me.prevPermanentAddress != null) {
 			if (!Ext.Object.equals(me.prevPermanentAddress, permanentAddressList)) {
 				permanentAddressIsLatest = true;
@@ -600,6 +692,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		// check whether mailing address is modified or not
 		var mailingAddressList = me.lookupReference('eorEmployeeDataMailingForm').getValues();
 		mailingAddressList.mailingEorEmployeeAddressId = parseInt(mailingAddressList.mailingEorEmployeeAddressId);
+		if (mailingAddressList.mailingAddressLine1 == "") {
+			mailingAddressList.mailingAddressLine1 = null;
+		}
 		if (me.prevMailingAddress != null) {
 			if (!Ext.Object.equals(me.prevMailingAddress, mailingAddressList)) {
 				mailingAddressIsLatest = true;
