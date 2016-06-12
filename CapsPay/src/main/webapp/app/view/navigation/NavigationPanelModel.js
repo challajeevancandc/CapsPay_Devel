@@ -29,6 +29,28 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
 			 listeners : {
 				 load : 'onMenuRender'
 			 }
+		},
+		
+		getMenuList : {
+			type : 'tree',
+			model : 'CapsPay.model.NavigationMenuList',
+			autoLoad : true,
+			rootVisible : false,
+			defaultRootProperty : 'children',
+			root : {
+				text : 'CapsPay'
+			},
+			 proxy: {
+		         type: 'ajax',
+		         url:CapsPay.util.Helper.getServicePath()+'CapsPayMenuList.json',
+		         reader: {
+		             type: 'json',
+		             rootProperty: 'children'
+		         }
+		     },
+			 listeners : {
+				 load : 'onMenuRender'
+			 }
 		}
 
 		/*,

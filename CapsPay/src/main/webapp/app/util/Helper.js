@@ -442,8 +442,10 @@ Ext.define('CapsPay.util.Helper', {
 	removeDependentTabItem : function (dependencyValue) {
 		// get tabPanel object
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var navController = Ext.ComponentQuery.query('navigationpanel')[0].getController();
 		// get the navigation panel store(treepanel) and remove the dependent pages based upon Eor selection
-		var menuListStore = Ext.ComponentQuery.query('#menuList')[0].getStore();
+		var menuListStore = navController.getStore('getMenuList');
+		/*var menuListStore = Ext.ComponentQuery.query('#menuList')[0].getStore();*/
 		var menuItemCount = menuListStore.getCount();
 		for(var i = 0 ; i < menuItemCount ; i++) {
 			var record =  menuListStore.getAt(i);

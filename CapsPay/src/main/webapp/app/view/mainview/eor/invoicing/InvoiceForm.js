@@ -52,7 +52,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			valueField : 'printerId',
 			displayField : 'printerName',
 			queryMode : 'local',
-			forceSelection : true,
 			bind : {
 				store : '{reportPrinterList}'
 			},
@@ -74,7 +73,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			fieldLabel : 'Check Printer',
 			valueField : 'printerId',
 			displayField : 'printerName',
-			forceSelection : true,
 			queryMode : 'local',
 			reference : 'cmbCheckPrinter',
 			bind : {
@@ -113,7 +111,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			valueField : 'bankAccountId',
 			displayField : 'bankName',
 			queryMode : 'local',
-			forceSelection : true,
 			reference : 'cmbBankName',
 			listConfig : {
 				minWidth : 500
