@@ -815,7 +815,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					Helper.showMessage('Error','You must select occupation',null,Ext.MessageBox.ERROR);
 					return false;
 				}
-				if (payRate.getRawValue().length < 1 || payRate <= 0) {
+				if (payRate.getRawValue().length < 1 || payRate.getValue() <= 0) {
 					Helper.showMessage('Error','You must enter a pay rate',null,Ext.MessageBox.ERROR);
 					return false;
 				}
