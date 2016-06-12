@@ -60,7 +60,7 @@ CREATE TABLE Dbo.[Tc_Timecard_Gross]
      [Is_Override_Pay_Amount]        BIT NULL,
      [Work_State]                    [VARCHAR](20) NULL,
      [Actual_Work_Hours]             [DECIMAL](9, 2) NOT NULL DEFAULT 0,
-     [Sort_Order]                    BIT NOT NULL  DEFAULT 0,
+     [Sort_Order]                    INT NOT NULL  DEFAULT 0,
      [Is_Multiple]                   BIT NOT NULL DEFAULT 0,
      [Is_Usage]                      BIT NOT NULL DEFAULT 0,
      Exp_Mask                        VARCHAR(30),
