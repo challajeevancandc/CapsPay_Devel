@@ -90,6 +90,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer occupationInUse;
 	private Integer totalCount;
 	private Long batchId;
+	private Long timecardHeaderId;
 	
 	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
 	
@@ -715,6 +716,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
+	}
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
 	}
 
 	public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationDtoList() {
