@@ -285,6 +285,12 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectOne("timecardSqlMap.isZeroGross", batchId);
 	}
 
+	@Override
+	public Integer getTimecardsWithNullEorEmployee(Long batchId) {
+		logger.info("TimecardDaoImpl -> getTimecardsWithNullEorEmployee");
+		return sessionTemplate.selectOne("timecardSqlMap.getTimecardsWithNullEorEmployee", batchId);
+	}
+
 	/*@Override
 	public Long isFlagged(Long batchId) {
 		logger.info("TimecardDaoImpl -> isZeroGross");

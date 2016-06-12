@@ -527,6 +527,16 @@
 		       AND COALESCE(total_gross, 0) = 0; 
      
      </select>
+     
+     <select id="getTimecardsWithNullEorEmployee" parameterType="java.lang.Long" resultType="java.lang.Integer">
+     
+		SELECT  COUNT(Timecard_Header_Id)
+		FROM    Capspay.Tc_Timecard_Header WITH ( Nolock )
+		WHERE   batch_id = #{batchId}
+		        AND ( eor_employee_id IS NULL OR eor_employee_id = 0 )
+		        AND is_deleted = 0;      
+     
+     </select>
 
      <!-- <select id="isFlagged" parameterType="java.lang.Long" resultType="java.lang.Long">
      

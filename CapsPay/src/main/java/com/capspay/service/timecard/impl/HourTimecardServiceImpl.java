@@ -312,7 +312,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						TimecardDayDto existingRecord = new TimecardDayDto();
 						projectEmployeeOccupation = new ProjectEmployeeOccupation();
 						HourTimecardGrossDto hourTimecardGross = new HourTimecardGrossDto();
-						
+						ProjectEmployeeOccupationDto detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 						hourTimecardGross = hourTimecardDto.getHourTimecardGrossList().get(i);
 						
 						// Check Existing time card day record with same work start date
@@ -489,15 +489,15 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									} else {
 										// Create EmOccupation
 										timecardGrossDto.setOccupationId(null);
-										BeanUtils.copyProperties(timecardGrossDto, projectEmployeeOccupationDto);
-										projectEmployeeOccupationDto.setUpdateCount(0);
-										projectEmployeeOccupationDto.setUpdateDatetime(new Date());
-										projectEmployeeOccupationDto.setRateUnits(hourTimecardDto.getRateUnit());
-										projectEmployeeOccupationDto.setPayRate(hourTimecardDto.getPayRate());
-										projectEmployeeOccupationDto.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
-										projectEmployeeOccupationDto.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
-										projectEmployeeOccupationDto.setDeleted(0);
-										BeanUtils.copyProperties(projectEmployeeOccupationDto, projectEmployeeOccupation);
+										BeanUtils.copyProperties(timecardGrossDto, detailProjectEmployeeOccupationDto);
+										detailProjectEmployeeOccupationDto.setUpdateCount(0);
+										detailProjectEmployeeOccupationDto.setUpdateDatetime(new Date());
+										detailProjectEmployeeOccupationDto.setRateUnits(hourTimecardDto.getRateUnit());
+										detailProjectEmployeeOccupationDto.setPayRate(hourTimecardDto.getPayRate());
+										detailProjectEmployeeOccupationDto.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
+										detailProjectEmployeeOccupationDto.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
+										detailProjectEmployeeOccupationDto.setDeleted(0);
+										BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, projectEmployeeOccupation);
 										occupationId = saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 										
 										timecardGrossDto.setOccupationId(occupationId);

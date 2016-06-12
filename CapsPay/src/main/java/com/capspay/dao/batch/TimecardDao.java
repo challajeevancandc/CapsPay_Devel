@@ -56,6 +56,8 @@ public interface TimecardDao {
 	
 	Long isZeroGross(Long batchId);
 	
+	Integer getTimecardsWithNullEorEmployee(Long batchId);
+	
 	/*Long isFlagged(Long batchId);
 	
 	Long isErrored(Long batchId);*/
