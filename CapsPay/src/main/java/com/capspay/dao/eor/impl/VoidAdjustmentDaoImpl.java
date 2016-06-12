@@ -73,7 +73,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("isReIssuechecks", isReIssuechecks);
 		params.put("startIndex", null);
 		params.put("pageSize", null);
-		return sessionTemplate.selectOne("voidAdjustmentSqlMap.getVoidAdjustmentListTotalCount", params);
+		return sessionTemplate.selectList("voidAdjustmentSqlMap.getVoidAdjustmentListTotalCount", params).size();
 	}
 
 	@Override
