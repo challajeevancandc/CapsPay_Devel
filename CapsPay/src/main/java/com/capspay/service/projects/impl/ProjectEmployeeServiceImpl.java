@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
@@ -275,24 +276,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					} else {
 						// update or delete row
 						boolean okToUpdate = true;
-						/*if (projectEmployeeDto.getDeleted() == 1) {
-							// To check employee in use or not
-							String inUse = (String) this.projectEmployeeDao.checkEmployeeInUse(projectEmployeeDto.getProjectEmployeeId());
-							if ((inUse == null) || (inUse.length() == 0)) {
-								okToUpdate = true;
-							} else {
-								okToUpdate = false;
-								if ((inUse.length() == 10) && (inUse.contains(ApplicationConstants.HYPHEN))) {
-									projectEmployeeDto.setUpdateCount(-6);
-									projectEmployeeDto.setMessage("Cannot delete employee - it has card-swipe punches on this date: " + inUse);
-									return projectEmployeeDto;
-								} else {
-									projectEmployeeDto.setUpdateCount(-7);
-									projectEmployeeDto.setMessage("Cannot delete employee - it is in use in batch " + inUse);
-									return projectEmployeeDto;
-								}
-							}
-						}*/
+						
 						if (okToUpdate) {
 							if (projectEmployeeDto.getDeleted() == 1) {
 								this.projectEmployeeDao.deleteEmProjectEmployeeByPrimaryKey(projectEmployeeDto.getProjectEmployeeId(), projectEmployeeDto.getUpdateUser());
@@ -365,17 +349,17 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 			}
 			
-			// Create New timecard
+			// Create new / Update timecard
 			if (projectEmployeeDto.getBatchId() != null && projectEmployeeDto.getBatchId() > 0 && projectEmployeeDto.getDeleted() == 0) {
 				List<Long> timecardHeaderIdsList = new ArrayList<Long>();
 				timecardHeaderIdsList = projectEmployeeDao.getTimecardsWithProjectEmployeeId(projectEmployeeDto.getBatchId(), projectEmployeeDto.getProjectEmployeeId());
 				if (timecardHeaderIdsList != null && !timecardHeaderIdsList.isEmpty()) {
 					for (Long timecardHeaderId : timecardHeaderIdsList) {
 						projectEmployeeDto.setTimecardHeaderId(timecardHeaderId);
-						createTimecardHeader(projectEmployeeDto);
+						saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 					}
 				} else {
-					createTimecardHeader(projectEmployeeDto);
+					saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 				}
 			}
 			return projectEmployeeDto;
@@ -385,8 +369,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 	}
 
-	private void createTimecardHeader(ProjectEmployeeDto projectEmployeeDto) {
-		
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	private void saveOrUpdateExternalTimecardHeader(ProjectEmployeeDto projectEmployeeDto) {
+		logger.info("ProjectEmployeeServiceImpl -> saveOrUpdateExternalTimecardHeader");
 		try {
 			if (projectEmployeeDto.getBatchId() != null) {
 				
@@ -402,7 +387,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setEorEmployeeId(clientEmployee.getEorEmployeeId());
 					timecardHeader.setHireLocationId(projectEmployeeDto.getHireLocationId() == null || projectEmployeeDto.getHireLocationId() == 0 ? null : projectEmployeeDto.getHireLocationId());
 					timecardHeader.setProjectEmployeeId(projectEmployeeDto.getProjectEmployeeId());
-					timecardHeader.setTimecardTypeId(3); // Hardcoded to Crew time card
+					timecardHeader.setTimecardTypeId(projectEmployeeDto.getTimecardTypeId()); 
 					timecardHeader.setLocationId(batch.getLocationId());
 					timecardHeader.setProjectLocationId(batch.getProjectLocationId());
 					timecardHeader.setClientProductionJobNumberId(batch.getClientProductionJobNumberId());
