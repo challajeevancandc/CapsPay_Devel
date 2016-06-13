@@ -1595,6 +1595,7 @@ public class HtgServiceImpl implements HtgService
 				&& hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
 				&& mealDetail.getElapsedMaxHours().compareTo(ZERO) > 0) {
 			
+			temp = BigDecimal.ZERO;
 			if ((tcd.getIsApplyWrapPeriod() == 1 || TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) && mpRule.getWrapGracePeriod() > 0) {
 				temp = new BigDecimal(mpRule.getWrapGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
 				temp = temp.add(mealDetail.getElapsedMaxHours());
