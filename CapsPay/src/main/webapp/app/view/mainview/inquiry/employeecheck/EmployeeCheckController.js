@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 								auditReportId : result.reportAuditId,
 								userId : Helper.getLoginUserId()
 						}
-						me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+						me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation

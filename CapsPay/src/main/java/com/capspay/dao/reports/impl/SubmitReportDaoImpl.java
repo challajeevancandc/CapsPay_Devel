@@ -190,6 +190,23 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	}
 
 	@Override
+	public SubmitReportAudit insertSubmitReportAuditRow(SubmitReportAudit auditRow) {
+		logger.info("SubmitReportDaoImpl -> insertReportAuditRow");
+		try {
+			Integer auditRowId = (Integer) sessionTemplate.selectOne("reportAuditSqlMap.getSubmitReportAuditRowIdByName", auditRow);
+			if (auditRowId != null && auditRowId != 0) {
+				auditRow.setReportAuditId(auditRowId);
+			}
+
+			auditRow = entityManager.merge(auditRow);
+		} catch (Exception ex) {
+			logger.error(ex.getLocalizedMessage());
+			ex.printStackTrace();
+		}
+		return auditRow;
+	}
+
+	@Override
 	public ReportAudit updateReportAuditRow(ReportAudit auditRow) {
 		logger.info("SubmitReportDaoImpl -> updateReportAuditRow");
 		try {
@@ -228,6 +245,22 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 			List<Object> selectList = sessionTemplate.selectList("reportAuditSqlMap.getAuditRowById", auditReportId);
 			if (selectList.size() > 0) {
 				auditRow = (ReportAudit) selectList.get(0);
+			}
+		} catch (Exception ex) {
+			logger.error(ex.getLocalizedMessage());
+			ex.printStackTrace();
+		}
+		return auditRow;
+	}
+	
+	@Override
+	public SubmitReportAudit getAuditRowByIdForSubmitReports(Integer auditReportId) {
+		logger.info("SubmitReportDaoImpl -> getAuditRowById");
+		SubmitReportAudit auditRow = null;
+		try {
+			List<Object> selectList = sessionTemplate.selectList("reportAuditSqlMap.getAuditRowByIdForSubmitReports", auditReportId);
+			if (selectList.size() > 0) {
+				auditRow = (SubmitReportAudit) selectList.get(0);
 			}
 		} catch (Exception ex) {
 			logger.error(ex.getLocalizedMessage());
