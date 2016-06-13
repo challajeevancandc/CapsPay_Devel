@@ -52,7 +52,8 @@
 		        t1.employee_id AS clientEmployeeId,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.updated_by AS updateUser
+		        t1.updated_by AS updateUser,
+		        t1.Eor_Employee_Id AS eorEmployeeId
 		FROM    capspay.em_employee t1
 		WHERE   t1.is_deleted = 0
 		        AND t1.client_id = #{clientId}

@@ -12,6 +12,10 @@
 	    EXEC Capspay.usp_get_project_employee_occupation_list #{projectEmployeeId};
     </select>
     
+    <select id="getProjectEmployeeSearchByLookUp" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
+    	EXEC Capspay.usp_get_proj_employee_lookup #{clientEmployeeId}, #{projectId} 
+    </select>
+    
     <select id="getProjectEmployeeExpenseList" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeExpenseDto">
     	SELECT  t1.project_employee_expense_id AS projectEmployeeExpenseId,
 		        t1.project_employee_id AS projectEmployeeId,
