@@ -180,17 +180,17 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
 						var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
 						var targetEmployeeId = me.lookupReference('dspTargetEmployee').getValue();
-						var voidCheckRd = me.lookupReference('rdVoidCheck').getValue();
-						var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect').getValue();
-						var isAdjustBilling = me.lookupReference('cbBilling').getValue();
-						var isAdjustEor = me.lookupReference('cbEOR').getValue();
-						var isUseOriginalResidentGeoCode = me.lookupReference('cbOrigResidentAddress').getValue();
-						var isUseOriginalFederalStateW4 = me.lookupReference('cbOrigFedStateW4').getValue();
-						var isRefundOriginalFees = me.lookupReference('cbRefundOrigFees').getValue();
-						var isForceMtfRefund = me.lookupReference('cbForceMTFRefund').getValue();
-						var isReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup').getValue();
-						var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue();
-						var isNetReturned = me.lookupReference('cbNetReturned').getValue();
+						var voidCheckRd = me.lookupReference('rdVoidCheck').getValue() == true ? 1 : 0;
+						var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect').getValue() == true ? 1 : 0;
+						var isAdjustBilling = me.lookupReference('cbBilling').getValue() == true ? 1 : 0;
+						var isAdjustEor = me.lookupReference('cbEOR').getValue() == true ? 1 : 0;
+						var isUseOriginalResidentGeoCode = me.lookupReference('cbOrigResidentAddress').getValue() == true ? 1 : 0;
+						var isUseOriginalFederalStateW4 = me.lookupReference('cbOrigFedStateW4').getValue() == true ? 1 : 0;
+						var isRefundOriginalFees = me.lookupReference('cbRefundOrigFees').getValue() == true ? 1 : 0;
+						var isForceMtfRefund = me.lookupReference('cbForceMTFRefund').getValue() == true ? 1 : 0;
+						var isReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup').getValue() == true ? 1 : 0;
+						var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue() == true ? 1 : 0;
+						var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
 						
 						if (adjustmentType == 'WAGE_MOVE') {
 							var paramsObject = {
