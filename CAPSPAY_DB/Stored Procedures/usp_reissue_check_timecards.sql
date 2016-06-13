@@ -1,5 +1,5 @@
 CREATE PROCEDURE Capspay.usp_reissue_check_timecards (@P_Reissue_Batch_Id      BIGINT,
-                                                      @P_Original_Pay_Sheet_Id BIGINT,
+                                                      @P_Original_Pay_Sheet_Id VARCHAR(Max),
                                                       @P_User_Id               INT)
 AS
     SET Nocount ON;
@@ -10,6 +10,20 @@ AS
                     WHERE  batch_id = @P_Reissue_Batch_Id
                            AND batch_type = 'Reissue-Checks')
         RETURN;
+
+      --Loading pay_sheet parameters into table to query further
+      DECLARE @Sql NVARCHAR(Max);
+
+      CREATE TABLE #tmp_pay_sheet_id
+        (
+           pay_sheet_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_pay_sheet_id Select '
+               + REPLACE(@P_Original_Pay_Sheet_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
 
       --Positive timecards
       INSERT INTO Capspay.Tc_Timecard_Header
@@ -76,72 +90,72 @@ AS
                    timecard_type_id,
                    prev_timecard_type_id,
                    is_calc_error)
-      SELECT location_id,
-             project_location_id,
-             client_prod_job_num_id,
-             created_by,
-             start_of_week,
-             contract_id,
-             is_no_pension,
-             occupation_id,
-             pay_rate,
-             rate_units,
-             hourly_pay_rate,
-             is_pay_premium_ot,
-             ot_premium_based_on,
-             hourly_ot_rate,
-             prior_period_work_days,
-             is_override_consec_days,
-             guarantee_hours,
-             guarantee_days,
-             min_call_hrs,
-             is_payout_holiday,
-             is_payout_vacation,
-             is_payout_ot_only,
-             is_payout_st_only,
-             total_gross,
-             total_expenses,
-             total_otherpay,
-             estimated_gross,
-             pay_freq,
-             voucher_number,
-             is_new_commercial,
-             hire_location_id,
-             is_allow_partial_work_week,
-             NULL AS pay_sheet_id,
-             is_deductions_calced,
-             is_fringes_calced,
-             timecard_header_id AS Temp_Id,
-             is_deleted,
-             0 AS Update_Count,
-             GETDATE() AS Updated_On,
-             @P_User_Id AS Updated_By,
-             @P_Reissue_Batch_Id,
-             project_employee_id,
-             eor_employee_id,
-             timecard_header_id Timecard_Header_Adjusted_From_Id,
-             1 AS Is_Reduce_Fwt_To_Avoid_Recoup,
-             1 AS Is_Reduce_Swt_To_Avoid_Recoup,
-             resident_geocode,
-             work_period_d,
-             work_period_w,
-             work_period_bw,
-             work_period_sm,
-             work_period_m,
-             work_period_q,
-             work_period_sa,
-             work_period_a,
-             check_memo,
-             is_flagged,
-             is_cfwt_exempt,
-             is_sick_time_accrual,
-             union_local_id,
-             timecard_type_id,
-             prev_timecard_type_id,
-             is_calc_error
-      FROM   Capspay.Tc_Timecard_Header
-      WHERE  pay_sheet_id = @P_Original_Pay_Sheet_Id
-             AND is_deleted = 0
+      SELECT     location_id,
+                 project_location_id,
+                 client_prod_job_num_id,
+                 created_by,
+                 start_of_week,
+                 contract_id,
+                 is_no_pension,
+                 occupation_id,
+                 pay_rate,
+                 rate_units,
+                 hourly_pay_rate,
+                 is_pay_premium_ot,
+                 ot_premium_based_on,
+                 hourly_ot_rate,
+                 prior_period_work_days,
+                 is_override_consec_days,
+                 guarantee_hours,
+                 guarantee_days,
+                 min_call_hrs,
+                 is_payout_holiday,
+                 is_payout_vacation,
+                 is_payout_ot_only,
+                 is_payout_st_only,
+                 total_gross,
+                 total_expenses,
+                 total_otherpay,
+                 estimated_gross,
+                 pay_freq,
+                 voucher_number,
+                 is_new_commercial,
+                 hire_location_id,
+                 is_allow_partial_work_week,
+                 NULL AS pay_sheet_id,
+                 is_deductions_calced,
+                 is_fringes_calced,
+                 timecard_header_id AS Temp_Id,
+                 is_deleted,
+                 0 AS Update_Count,
+                 GETDATE() AS Updated_On,
+                 @P_User_Id AS Updated_By,
+                 @P_Reissue_Batch_Id,
+                 project_employee_id,
+                 eor_employee_id,
+                 timecard_header_id Timecard_Header_Adjusted_From_Id,
+                 1 AS Is_Reduce_Fwt_To_Avoid_Recoup,
+                 1 AS Is_Reduce_Swt_To_Avoid_Recoup,
+                 resident_geocode,
+                 work_period_d,
+                 work_period_w,
+                 work_period_bw,
+                 work_period_sm,
+                 work_period_m,
+                 work_period_q,
+                 work_period_sa,
+                 work_period_a,
+                 check_memo,
+                 is_flagged,
+                 is_cfwt_exempt,
+                 is_sick_time_accrual,
+                 union_local_id,
+                 timecard_type_id,
+                 prev_timecard_type_id,
+                 is_calc_error
+      FROM       Capspay.Tc_Timecard_Header tch
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
+      WHERE      tch.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Tk
                   (timecard_header_id,
@@ -175,12 +189,12 @@ AS
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By
       FROM       Capspay.Tc_Timecard_Header tch
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch.timecard_header_id = tch_tk.timecard_header_id
                                                          AND tch_tk.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      WHERE      tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
-                 AND tch.is_deleted = 0
+      WHERE      tch.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Adjustment
                   (timecard_header_adjustment_id,
@@ -202,27 +216,29 @@ AS
                    created_on,
                    updated_by,
                    updated_on)
-      SELECT timecard_header_id AS Timecard_Header_Adjustment_Id,
-             0 AS Is_Negative_Adjustment,
-             0 AS Is_Adjust_Billing,
-             0 AS Is_Adjust_EOR,
-             0 AS Is_Void_Check,
-             0 AS Is_Net_Returned,
-             0 AS Is_Adjust_Orig_Geocode,
-             0 AS Is_Adjust_Orig_Fed_State_W4,
-             0 AS Is_Adjust_Pending_EOR_Tax,
-             1 AS Is_Check_Reissue,
-             0 AS Is_Force_Mtf_Refund,
-             'REISSUE_CHECK' AS Adjustment_Type,
-             'Void' AS Void_Type,
-             0 AS Is_Deleted,
-             0 AS Update_Count,
-             @P_User_Id AS Created_By,
-             GETDATE() AS Created_On,
-             @P_User_Id AS Updated_By,
-             GETDATE() AS Updated_On
-      FROM   Capspay.Tc_Timecard_Header
-      WHERE  batch_id = @P_Reissue_Batch_Id
+      SELECT     timecard_header_id AS Timecard_Header_Adjustment_Id,
+                 0 AS Is_Negative_Adjustment,
+                 0 AS Is_Adjust_Billing,
+                 0 AS Is_Adjust_EOR,
+                 0 AS Is_Void_Check,
+                 0 AS Is_Net_Returned,
+                 0 AS Is_Adjust_Orig_Geocode,
+                 0 AS Is_Adjust_Orig_Fed_State_W4,
+                 0 AS Is_Adjust_Pending_EOR_Tax,
+                 1 AS Is_Check_Reissue,
+                 0 AS Is_Force_Mtf_Refund,
+                 'REISSUE_CHECK' AS Adjustment_Type,
+                 'Void' AS Void_Type,
+                 0 AS Is_Deleted,
+                 0 AS Update_Count,
+                 @P_User_Id AS Created_By,
+                 GETDATE() AS Created_On,
+                 @P_User_Id AS Updated_By,
+                 GETDATE() AS Updated_On
+      FROM       Capspay.Tc_Timecard_Header tch
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
+      WHERE      batch_id = @P_Reissue_Batch_Id
+                 AND tch.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Day
                   (timecard_header_id,
@@ -494,10 +510,10 @@ AS
       FROM       Capspay.Tc_Timecard_Day tcd
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tcd.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
                  AND tch_new.batch_id = @P_Reissue_Batch_Id
 
       INSERT INTO Capspay.Tc_Timecard_Gross
@@ -672,6 +688,7 @@ AS
       FROM       Capspay.Tc_Timecard_Gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
@@ -679,7 +696,6 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_header_id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcg.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Fringe
                   (fr_fringe_line_id,
@@ -741,6 +757,7 @@ AS
       FROM       Capspay.Tc_Fringe tcf
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcf.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
@@ -748,7 +765,6 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_header_id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcf.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Expense
                   (expense_definition_id,
@@ -846,10 +862,10 @@ AS
       FROM       Capspay.Tc_Expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tce.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Other_Pay
                   (other_pay_definition_id,
@@ -939,10 +955,10 @@ AS
       FROM       Capspay.Tc_Other_Pay tco
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tco.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Timecard_Deduction
                   (timecard_header_id,
@@ -1016,10 +1032,10 @@ AS
       FROM       Capspay.Tc_Timecard_Deduction tc_ded
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tc_ded.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       --Negative timecards
       INSERT INTO Capspay.Tc_Timecard_Header
@@ -1086,72 +1102,72 @@ AS
                    timecard_type_id,
                    prev_timecard_type_id,
                    is_calc_error)
-      SELECT location_id,
-             project_location_id,
-             client_prod_job_num_id,
-             created_by,
-             start_of_week,
-             contract_id,
-             is_no_pension,
-             occupation_id,
-             -pay_rate,
-             rate_units,
-             -hourly_pay_rate,
-             is_pay_premium_ot,
-             ot_premium_based_on,
-             -hourly_ot_rate,
-             prior_period_work_days,
-             is_override_consec_days,
-             -guarantee_hours,
-             -guarantee_days,
-             -min_call_hrs,
-             is_payout_holiday,
-             is_payout_vacation,
-             is_payout_ot_only,
-             is_payout_st_only,
-             -total_gross,
-             -total_expenses,
-             -total_otherpay,
-             -estimated_gross,
-             pay_freq,
-             voucher_number,
-             is_new_commercial,
-             hire_location_id,
-             is_allow_partial_work_week,
-             pay_sheet_id,
-             is_deductions_calced,
-             is_fringes_calced,
-             timecard_header_id AS Temp_Id,
-             is_deleted,
-             0 AS Update_Count,
-             GETDATE() AS Updated_On,
-             @P_User_Id AS Updated_By,
-             @P_Reissue_Batch_Id,
-             project_employee_id,
-             eor_employee_id,
-             timecard_header_id Timecard_Header_Adjusted_From_Id,
-             1 AS Is_Reduce_Fwt_To_Avoid_Recoup,
-             1 AS Is_Reduce_Swt_To_Avoid_Recoup,
-             resident_geocode,
-             work_period_d,
-             work_period_w,
-             work_period_bw,
-             work_period_sm,
-             work_period_m,
-             work_period_q,
-             work_period_sa,
-             work_period_a,
-             check_memo,
-             is_flagged,
-             is_cfwt_exempt,
-             is_sick_time_accrual,
-             union_local_id,
-             timecard_type_id,
-             prev_timecard_type_id,
-             is_calc_error
-      FROM   Capspay.Tc_Timecard_Header
-      WHERE  pay_sheet_id = @P_Original_Pay_Sheet_Id
-             AND is_deleted = 0
+      SELECT     location_id,
+                 project_location_id,
+                 client_prod_job_num_id,
+                 created_by,
+                 start_of_week,
+                 contract_id,
+                 is_no_pension,
+                 occupation_id,
+                 -pay_rate,
+                 rate_units,
+                 -hourly_pay_rate,
+                 is_pay_premium_ot,
+                 ot_premium_based_on,
+                 -hourly_ot_rate,
+                 prior_period_work_days,
+                 is_override_consec_days,
+                 -guarantee_hours,
+                 -guarantee_days,
+                 -min_call_hrs,
+                 is_payout_holiday,
+                 is_payout_vacation,
+                 is_payout_ot_only,
+                 is_payout_st_only,
+                 -total_gross,
+                 -total_expenses,
+                 -total_otherpay,
+                 -estimated_gross,
+                 pay_freq,
+                 voucher_number,
+                 is_new_commercial,
+                 hire_location_id,
+                 is_allow_partial_work_week,
+                 pay_sheet_id,
+                 is_deductions_calced,
+                 is_fringes_calced,
+                 timecard_header_id AS Temp_Id,
+                 is_deleted,
+                 0 AS Update_Count,
+                 GETDATE() AS Updated_On,
+                 @P_User_Id AS Updated_By,
+                 @P_Reissue_Batch_Id,
+                 project_employee_id,
+                 eor_employee_id,
+                 timecard_header_id Timecard_Header_Adjusted_From_Id,
+                 1 AS Is_Reduce_Fwt_To_Avoid_Recoup,
+                 1 AS Is_Reduce_Swt_To_Avoid_Recoup,
+                 resident_geocode,
+                 work_period_d,
+                 work_period_w,
+                 work_period_bw,
+                 work_period_sm,
+                 work_period_m,
+                 work_period_q,
+                 work_period_sa,
+                 work_period_a,
+                 check_memo,
+                 is_flagged,
+                 is_cfwt_exempt,
+                 is_sick_time_accrual,
+                 union_local_id,
+                 timecard_type_id,
+                 prev_timecard_type_id,
+                 is_calc_error
+      FROM       Capspay.Tc_Timecard_Header tch
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
+      WHERE      tch.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Tk
                   (timecard_header_id,
@@ -1185,12 +1201,12 @@ AS
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By
       FROM       Capspay.Tc_Timecard_Header tch
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch.timecard_header_id = tch_tk.timecard_header_id
                                                          AND tch_tk.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      WHERE      tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
-                 AND tch.is_deleted = 0
+      WHERE      tch.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Adjustment
                   (timecard_header_adjustment_id,
@@ -1212,27 +1228,28 @@ AS
                    created_on,
                    updated_by,
                    updated_on)
-      SELECT timecard_header_id AS Timecard_Header_Adjustment_Id,
-             1 AS Is_Negative_Adjustment,
-             0 AS Is_Adjust_Billing,
-             0 AS Is_Adjust_EOR,
-             1 AS Is_Void_Check,
-             0 AS Is_Net_Returned,
-             0 AS Is_Adjust_Orig_Geocode,
-             0 AS Is_Adjust_Orig_Fed_State_W4,
-             0 AS Is_Adjust_Pending_EOR_Tax,
-             1 AS Is_Check_Reissue,
-             0 AS Is_Force_Mtf_Refund,
-             'REISSUE_CHECK' AS Adjustment_Type,
-             'Void' AS Void_Type,
-             0 AS Is_Deleted,
-             0 AS Update_Count,
-             @P_User_Id AS Created_By,
-             GETDATE() AS Created_On,
-             @P_User_Id AS Updated_By,
-             GETDATE() AS Updated_On
-      FROM   Capspay.Tc_Timecard_Header
-      WHERE  batch_id = @P_Reissue_Batch_Id
+      SELECT     timecard_header_id AS Timecard_Header_Adjustment_Id,
+                 1 AS Is_Negative_Adjustment,
+                 0 AS Is_Adjust_Billing,
+                 0 AS Is_Adjust_EOR,
+                 1 AS Is_Void_Check,
+                 0 AS Is_Net_Returned,
+                 0 AS Is_Adjust_Orig_Geocode,
+                 0 AS Is_Adjust_Orig_Fed_State_W4,
+                 0 AS Is_Adjust_Pending_EOR_Tax,
+                 1 AS Is_Check_Reissue,
+                 0 AS Is_Force_Mtf_Refund,
+                 'REISSUE_CHECK' AS Adjustment_Type,
+                 'Void' AS Void_Type,
+                 0 AS Is_Deleted,
+                 0 AS Update_Count,
+                 @P_User_Id AS Created_By,
+                 GETDATE() AS Created_On,
+                 @P_User_Id AS Updated_By,
+                 GETDATE() AS Updated_On
+      FROM       Capspay.Tc_Timecard_Header tch
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
+      WHERE      batch_id = @P_Reissue_Batch_Id
 
       INSERT INTO Capspay.Tc_Timecard_Day
                   (timecard_header_id,
@@ -1504,11 +1521,11 @@ AS
       FROM       Capspay.Tc_Timecard_Day tcd
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tcd.is_deleted = 0
                  AND tch_new.batch_id = @P_Reissue_Batch_Id
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Timecard_Gross
                   (timecard_header_id,
@@ -1682,6 +1699,7 @@ AS
       FROM       Capspay.Tc_Timecard_Gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcg.timecard_day_id
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
@@ -1689,7 +1707,6 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_header_id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcg.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Fringe
                   (fr_fringe_line_id,
@@ -1751,6 +1768,7 @@ AS
       FROM       Capspay.Tc_Fringe tcf
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcf.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
@@ -1758,7 +1776,6 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_header_id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcf.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Expense
                   (expense_definition_id,
@@ -1856,10 +1873,10 @@ AS
       FROM       Capspay.Tc_Expense tce
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tce.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Other_Pay
                   (other_pay_definition_id,
@@ -1949,10 +1966,10 @@ AS
       FROM       Capspay.Tc_Other_Pay tco
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tco.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       INSERT INTO Capspay.Tc_Timecard_Deduction
                   (timecard_header_id,
@@ -2026,10 +2043,10 @@ AS
       FROM       Capspay.Tc_Timecard_Deduction tc_ded
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
                                                    AND tch.is_deleted = 0
+      INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tc_ded.is_deleted = 0
-                 AND tch.pay_sheet_id = @P_Original_Pay_Sheet_Id
 
       --Updating temp id null for reuse
       UPDATE Capspay.Tc_Timecard_Header
