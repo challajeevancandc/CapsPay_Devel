@@ -683,7 +683,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						var param = {
 								auditReportId : result.reportAuditId,
 								userId : Helper.getLoginUserId()
-						}
+						};
 						me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
 					}
 				} catch (ex) {

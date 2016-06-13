@@ -272,7 +272,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					baseDir = new File(eorExportDirectory, parametersCopy.get("userName"));
 			} else if (report.getExportDirectory() != null && !report.getExportDirectory().isEmpty()) {
 				baseDir = new File(eorExportDirectory, report.getExportDirectory());
-				useOutPath = true;
 			} else {
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 				useOutPath = true;
@@ -638,7 +637,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
 		StringBuffer call = new StringBuffer();
-		call.append("{call ").append("CapsPay." + storedProcedure).append("(");
+		call.append("EXEC ").append("CapsPay." + storedProcedure).append(" ");
 
 		List<String> paramKeys = new ArrayList<String>();
 		Iterator<String> keyItr = paramsCopy.keySet().iterator();
@@ -662,7 +661,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
-		call.append(")}");
 
 		Connection con = null;
 		CallableStatement cs = null;
