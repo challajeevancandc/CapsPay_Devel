@@ -3321,7 +3321,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	hideOtPrem : function() {
 		var me = this;
 		me.lookupReference('payPremiumOTCheckBox').hide();
-		me.lookupReference('payPremiumOTCheckBox').setValue(0);
+		if (me.crewTimecardData.timecardHeaderId != null) {
+			me.lookupReference('payPremiumOTCheckBox').setValue(0);
+		}
+		
 	},
 	/**
 	 * Check and hide ot prem.

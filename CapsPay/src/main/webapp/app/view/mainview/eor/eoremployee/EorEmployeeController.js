@@ -158,6 +158,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if (eorEmployeeI9Form.expiryDateC == "") {
 				eorEmployeeI9Form.expiryDateC = null;
 			}
+			delete eorEmployeeI9Form.updateCount;
 			if (me.prevEorEmployeeI9 != null) {
 				if (!Ext.Object.equals(me.prevEorEmployeeI9, eorEmployeeI9Form)) {
 					validateMsg = 'Changes have been made to the I9 Data but not saved.<br/>';
@@ -258,12 +259,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 //			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
-					//Showing the progress bar
 					me.eorEMployeeSaveModifiedData();
-//					me.showProgressWindow('Updating, please wait...', 'Updating...');
 				} else if (btn === 'no') {
-					//Showing the progress bar
-					/*me.showProgressWindow('Updating, please wait...', 'Updating...');*/
 					if (tabpanel == 'i9') {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeI9'),true);
 						me.lookupReference('eorEmployeeI9Form').reset();
@@ -956,6 +953,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if (eorEmployeeI9Form.expiryDateC == "") {
 				eorEmployeeI9Form.expiryDateC = null;
 			}
+			delete eorEmployeeI9Form.updateCount;
 			if (me.prevEorEmployeeI9 != null) {
 				if (!Ext.Object.equals(me.prevEorEmployeeI9, eorEmployeeI9Form)) {
 					currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
@@ -1352,6 +1350,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			if (eorEmployeeI9Form.expiryDateC == "") {
 				eorEmployeeI9Form.expiryDateC = null;
 			}
+			delete eorEmployeeI9Form.updateCount;
 			if (me.prevEorEmployeeI9 != null) {
 				if (!Ext.Object.equals(me.prevEorEmployeeI9, eorEmployeeI9Form)) {
 					currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
