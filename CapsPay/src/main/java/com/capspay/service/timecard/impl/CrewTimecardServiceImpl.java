@@ -474,6 +474,21 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
 			//Get header detail
 			timecardHeaderDto = this.crewTimecardDao.getCrewTimecardHeaderDetail(timecardHeaderId);
+			
+			// added this code to check timecard start of week ('SUNPRIOR')
+			Calendar cal = Calendar.getInstance();
+			Date tempDate = sdf.parse(timecardHeaderDto.getStartOfWeek());
+			tempDate = new Date(tempDate.getTime() + (4 * 3600000));
+			if (timecardHeaderDto.getTimecardSOW().equals("SUNPRIOR")) {
+				// back date start of week to Sunday prior
+				cal.setTime(tempDate);
+				int dow = cal.get(Calendar.DAY_OF_WEEK) - 1;
+				if (dow != 0) {
+					tempDate = new Date(tempDate.getTime() - (dow * 24 * 3600000));
+					timecardHeaderDto.setStartOfWeek(sdf.format(new Date(tempDate.getTime())));
+				}
+			}
+			//End of Sun prior code
 			if (timecardHeaderDto != null) {
 				timecardHeaderDto = processCrewTimecardHeaderDetail(timecardHeaderId, timecardType, timecardHeaderDto);
 			}
