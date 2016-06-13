@@ -136,6 +136,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		BeanUtils.copyProperties(crewTimecardDto, timecardHeader);
 
 		BigDecimal totalEmployeeGross = ZERO;
+		
+		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
 
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
