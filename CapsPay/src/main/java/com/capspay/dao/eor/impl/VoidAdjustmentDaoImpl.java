@@ -104,12 +104,12 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 
 	@Override
-	public String performVoidAdjustment(Integer paySheetId, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
+	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
 		logger.info("VoidAdjustmentDaoImpl -> performVoidAdjustment");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
 		String message = ApplicationConstants.EMPTY_STRING;
-		params.put("paySheetId", paySheetId);
+		params.put("paySheetIds", paySheetIds);
 		params.put("batchId", batchId);
 		params.put("userId", userId);
 		params.put("isNegativeOnly", isNegativeOnly);

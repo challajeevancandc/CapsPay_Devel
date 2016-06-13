@@ -172,9 +172,15 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					},
 					performVoidAdjustment : function(me) {
 						var selectedRecords  = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();//[0].data;
-						var paySheetIds = [];
+						var paySheetIds = "";
 						for(var i = 0; i < selectedRecords.length; i++) {
-							paySheetIds.push(selectedRecords[i].get('paySheetId'));
+							if(selectedRecords[i].get('paySheetId')) {
+								if(paySheetIds.length > 0) {
+									paySheetIds = paySheetIds + ",";
+								}
+								paySheetIds = paySheetIds + selectedRecords[i].get('paySheetId');
+							}
+							
 						}
 						
 						var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
@@ -205,7 +211,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						} else {
 							var paramsObject = {
 									//paySheetId : selectedRecord.paySheetId,
-									paySheetId : paySheetIds[0],
+									paySheetIds : paySheetIds,
 									batchId : newBatchId,
 									userId : Helper.getLoginUserId(),
 									isNegativeOnly : adjustmentType == 'CUSTOMER_VOID' ? 1 : 0,
