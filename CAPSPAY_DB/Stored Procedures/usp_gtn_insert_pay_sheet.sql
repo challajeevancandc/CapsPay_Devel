@@ -104,11 +104,11 @@ AS
       INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
                                            AND em.is_deleted = 0
       INNER JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = em.Eor_Employee_Id AND emp.Is_Deleted=0
-	 Left JOIN CapsPay.Eo_Eor_Employee_Address emp_addr_res ON emp_addr_res.Eor_Employee_Id = emp.Eor_Employee_Id AND emp_addr_res.Addr_Type='P' AND emp_addr_res.Is_Latest=1
-	 Left JOIN CapsPay.Eo_Eor_Employee_Address emp_addr_mail ON emp_addr_mail.Eor_Employee_Id = emp.Eor_Employee_Id AND emp_addr_mail.Addr_Type='M' AND emp_addr_res.Is_Latest=1 AND emp_addr_mail.Is_Mailing_Active=1
-	 Left JOIN CapsPay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON emp_w4_fed.Eor_Employee_Id = emp.Eor_Employee_Id AND emp_w4_fed.Is_Latest=1
+	 Left JOIN CapsPay.Eo_Eor_Employee_Address emp_addr_res ON emp_addr_res.Eor_Employee_Id = emp.Eor_Employee_Id AND emp_addr_res.Addr_Type='P' AND emp_addr_res.Is_Latest=1 AND emp_addr_res.Is_Deleted=0
+	 Left JOIN CapsPay.Eo_Eor_Employee_Address emp_addr_mail ON emp_addr_mail.Eor_Employee_Id = emp.Eor_Employee_Id AND emp_addr_mail.Addr_Type='M' AND emp_addr_res.Is_Latest=1 AND emp_addr_mail.Is_Mailing_Active=1 AND emp_addr_mail.Is_Deleted=0
+	 Left JOIN CapsPay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON emp_w4_fed.Eor_Employee_Id = emp.Eor_Employee_Id AND emp_w4_fed.Is_Latest=1 AND emp_w4_fed.Is_Deleted=0
 	 INNER JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
-      WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
+      WHERE      ig.invoice_group_id = @P_Invoice_Group_Id AND ig.Is_Deleted=0
                  AND COALESCE(tch.eor_employee_id, em.eor_employee_id) IS NOT NULL
 
       -- Insert PR_INVOICE_SHEET
