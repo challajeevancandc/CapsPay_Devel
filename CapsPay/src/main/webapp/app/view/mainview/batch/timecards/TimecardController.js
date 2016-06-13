@@ -2038,7 +2038,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 			
 			reviewBatchBtn.hide();
-			if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
+//			if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
+				if(Helper.isOpen(batchStatus)) {
 				if(!Helper.isClientUser()) {
 					clearBtn.enable();
 					saveBtn.enable();
@@ -2591,7 +2592,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if(batchInformation.get('isEtcBatch') == 1 && batchInformation.get('batchStatus') == "Submitted" ) {
 				return ;
 			}
-			if(Helper.isOpen(batchInformation.get('batchStatus')) && batchInformation.get('batchType').toUpperCase() != "Reissue-Checks".toUpperCase()) {
+//			if(Helper.isOpen(batchInformation.get('batchStatus')) && batchInformation.get('batchType').toUpperCase() != "Reissue-Checks".toUpperCase()) {
+			if(Helper.isOpen(batchInformation.get('batchStatus'))) {
 				editTimecardBtn.enable();
 				editTimecardBtn.show();
 				deleteTimecardBtn.show();
@@ -2688,7 +2690,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			if(Helper.isCommercialClient() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
 				me.lookupReference('newTimecardBtn').show();
 				//me.lookupReference('newTimecardBtnSep').show();
-				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
+//				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
+				if(Helper.isOpen(batchStatus)) {
 					me.lookupReference('newTimecardBtn').show();
 				}
 				if(!Helper.isVenueClient())  {
@@ -2712,7 +2715,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			} else {
 				me.lookupReference('newHourcardBtn').show();
 				//me.lookupReference('newHourcardBtnSep').show();
-				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
+//				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
+				if(Helper.isOpen(batchStatus)) {
 					me.lookupReference('newHourcardBtn').show();
 					var timecardsGrid = me.lookupReference('timecardGrid');
 					if(timecardsGrid.getSelection() != null && timecardsGrid.getSelection().length > 0) {
