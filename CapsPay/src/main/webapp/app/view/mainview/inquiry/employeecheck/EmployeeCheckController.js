@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 		var me = this;
 		var selectedCheck = me.lookupReference('employeeCheckGrid').getSelection()[0];
 		if(selectedCheck != undefined) {
-			var checkStubWin = Ext.create('Ext.window.Window', {
+/*			var checkStubWin = Ext.create('Ext.window.Window', {
 				width : 250,
 				height : 120,
 				closable : true,
@@ -46,13 +46,15 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			
 			checkStubWin.down('#checkNumberitemId').setValue(selectedCheck.get('checkNumber'));
 			checkStubWin.down('#checkDateitemId').setValue(selectedCheck.get('checkDate'));
-			checkStubWin.down('#payeeNameitemId').setValue(selectedCheck.get('payeeName'));
+			checkStubWin.down('#payeeNameitemId').setValue(selectedCheck.get('payeeName'));*/
+			Helper.showMessage("","Check# " +selectedCheck.get('checkNumber')+ " is generating. Please wait ",btn,Ext.MessageBox.INFO);
 			
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			var isBMP = selectedCheck.get('amCustomerNum').startsWith('BMP') ? 1 : 0;
 			var paramsObject = {
 					checkNumber : selectedCheck.get('checkNumber'),
 					isBMP : isBMP,
+					isCheckStub : 1,
 					userId : Helper.getLoginUserId(),
 					eorId : eorId,
 					userName : Helper.getLoginData().userId
