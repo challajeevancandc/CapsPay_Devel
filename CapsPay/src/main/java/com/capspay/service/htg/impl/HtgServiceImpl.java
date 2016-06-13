@@ -1556,6 +1556,7 @@ public class HtgServiceImpl implements HtgService
 					tch.getMessageList().add(new MessageDto(1, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate)));
 				}
 				
+				temp = BigDecimal.ZERO;
 				// If wrap period
 				if ((tcd.getIsApplyWrapPeriod() == 1 || tcd.getIsAutoApplyWrapGrace() == 1)
 						&& mpRule.getGracePeriod() > 0) {
@@ -1565,14 +1566,18 @@ public class HtgServiceImpl implements HtgService
 					temp = mealDetail.getElapsedMaxHours();
 				}
 				
+				if (temp.compareTo(ZERO) == 0) {
+					temp = mealDetail.getElapsedMaxHours();
+				}
+				
 				// Check for walking meal 				
 				if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
-					if (hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
+					if (hoursSincePriorMeal.compareTo(temp) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
 							&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
 									|| (totalMeals == 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
 									|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
 						if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
-								&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(
+								&& hoursSincePriorMeal.subtract(temp).compareTo(
 										mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
 							// Walking Meal in effect, meals must be paid
 							tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + tcd.getGridDate()));
