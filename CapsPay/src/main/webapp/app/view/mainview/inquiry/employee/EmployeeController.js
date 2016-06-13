@@ -577,6 +577,16 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 //						eorEmployeeSearchWindow.destroy();
 						me.getEmployeeDetails();
 						me.getClientList(selectedRecord.get('eorEmployeeId'));
+						me.lookupReference('clientCmb').clearValue();
+						me.lookupReference('projectCmb').clearValue();
+						me.lookupReference('batchCmb').clearValue();
+						me.lookupReference('unionCmb').clearValue();
+						me.lookupReference('perfCmb').clearValue();
+						me.lookupReference('payTypeCmbd').clearValue();
+						me.getPerformanceTypeComboList();
+						me.getPayTypeComboList();
+						me.getUnionLocalComboList();
+						me.getBatchList();
 						me.getPerformanceTypeComboList();
 						me.getPayTypeComboList();
 						me.getUnionLocalComboList();

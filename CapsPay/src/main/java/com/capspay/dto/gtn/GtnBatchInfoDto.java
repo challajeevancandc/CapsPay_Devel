@@ -35,7 +35,7 @@ public class GtnBatchInfoDto implements Serializable {
 	
 	private Integer projectId;
 	
-	private Date payDate;
+	private String payDate;
 	
 	public Long getBatchId() {
 		return batchId;
@@ -133,11 +133,11 @@ public class GtnBatchInfoDto implements Serializable {
 		this.projectId = projectId;
 	}
 
-	public Date getPayDate() {
+	public String getPayDate() {
 		return payDate;
 	}
 
-	public void setPayDate(Date payDate) {
+	public void setPayDate(String payDate) {
 		this.payDate = payDate;
 	}
 

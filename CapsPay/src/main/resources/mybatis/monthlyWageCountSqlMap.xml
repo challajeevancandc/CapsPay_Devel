@@ -6,7 +6,7 @@
     
     <select id="getMonthlyWageCountList" resultType="com.capspay.dto.inquiry.MonthlyWageCountDto" parameterType = "java.util.Map">
     
-    	EXEC CapsPay.usp_get_monthly_wage_count #{eorId}, #{isAllWorkDates}, #{workStartDate}, #{workEndDate}, #{isAllCheckDates}, #{checkDateFrom}, #{workEndDate}, null;
+    	EXEC CapsPay.usp_get_monthly_wage_count #{eorId}, #{isAllWorkDates}, #{workStartDate}, #{workEndDate}, #{isAllCheckDates}, #{checkDateFrom}, #{checkDateTo}, null;
     
 		<!-- SELECT  workState,
 		        SUM(monthToDateGross) AS monthToDateGross,

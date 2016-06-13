@@ -291,6 +291,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				maxWidth : 400,
 				labelWidth : 120,
 				name : 'batchId',
+				reference : 'batchCmb',
 				bind : {
 					store : '{batchComboList}'
 				},
