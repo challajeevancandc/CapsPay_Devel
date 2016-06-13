@@ -353,10 +353,19 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			if (projectEmployeeDto.getBatchId() != null && projectEmployeeDto.getBatchId() > 0 && projectEmployeeDto.getDeleted() == 0) {
 				List<Long> timecardHeaderIdsList = new ArrayList<Long>();
 				timecardHeaderIdsList = projectEmployeeDao.getTimecardsWithProjectEmployeeId(projectEmployeeDto.getBatchId(), projectEmployeeDto.getProjectEmployeeId());
+				
 				if (timecardHeaderIdsList != null && !timecardHeaderIdsList.isEmpty()) {
+					
 					for (Long timecardHeaderId : timecardHeaderIdsList) {
-						projectEmployeeDto.setTimecardHeaderId(timecardHeaderId);
-						saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
+						
+						TimecardHeader existingTimecard = new TimecardHeader();
+						existingTimecard = getEntityById(TimecardHeader.class, timecardHeaderId);
+						
+						if (existingTimecard.getTimecardTypeId() == projectEmployeeDto.getTimecardTypeId()) {
+							projectEmployeeDto.setTimecardHeaderId(timecardHeaderId);
+							projectEmployeeDto.setTotalGross(existingTimecard.getTotalGross());
+							saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
+						}
 					}
 				} else {
 					saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
@@ -416,6 +425,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					}
 					
 					timecardHeader.setUpdateDatetime(new Date());
+					timecardHeader.setTotalGross(projectEmployeeDto.getTotalGross());
 					timecardHeader.setUpdateUser(projectEmployeeDto.getUpdateUser());
 					timecardHeader.setUpdateCount(0);
 					timecardHeader.setDeleted(0);

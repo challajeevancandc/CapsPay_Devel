@@ -42,6 +42,17 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 		me.getHolidays(true);
 	},
 	
+	onRefreshBtnClick : function() {
+		var me = this;
+		var unionLocalId = me.lookupReference('gridContractUnoinLocalCmb').getRawValue();
+		me.lookupReference('unionHolidayGrid').getStore().removeAll();
+		if (unionLocalId != '' && unionLocalId.length > 0) {
+			me.getHolidays(true);
+		} else {
+			me.getHolidays(false);
+		}
+	},
+	
 	getHolidays : function (isUnion) {
 		var me = this;
 		me.lookupReference('unionHolidayForm').reset();

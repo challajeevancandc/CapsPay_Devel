@@ -18,8 +18,7 @@
 		                                                        AND su.is_deleted = 0
 		WHERE   t1.is_deleted = 0
 		        AND t1.contract_id = #{contractId}
-		        AND (#{unionLocalId} IS NULL OR t1.union_local_id = #{unionLocalId})
-		ORDER BY t2.holiday_code; 
+		        AND ( ( #{unionLocalId} IS NOT NULL AND t1.union_local_id = #{unionLocalId}) OR ( #{unionLocalId} IS NULL AND t1.union_local_id IS NULL)); 
 
     </select>
     
