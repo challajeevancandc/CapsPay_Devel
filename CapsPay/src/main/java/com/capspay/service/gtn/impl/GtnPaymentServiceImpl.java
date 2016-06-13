@@ -3,6 +3,7 @@ package com.capspay.service.gtn.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -19,6 +20,7 @@ import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnPaymentService;
 import com.capspay.service.gtn.GtnService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service
 @Transactional
@@ -34,7 +36,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public void processEmployeePayments(Long invoiceGroupId, Integer updateUser) throws Exception {
+	public boolean processEmployeePayments(Long invoiceGroupId, Integer updateUser) throws Exception {
 		logger.info("processEmployeePayments - Started");
 		List<GtnPaymentDto> paymentList = gtnCalculationService.getPaymentList(invoiceGroupId);
 		
@@ -287,12 +289,21 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         				// Insert Calculated Payment
         				checkForPayments(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevPaySheetId, prevIsPayExpenseSepCheck, net, updateUser);
         			} else if (net.compareTo(BigDecimal.ZERO) < 0 && !"Void".equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
-        				// TODO : Invoice message
+        				if (net.compareTo(deductions) < 0) {
+        					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
+    								"Employee - " + prevName + " SSN " + prevSsn + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + "), reduce Deduction(s)");
+        				} else {
+        					gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.ERROR, updateUser, 
+    								"Employee - " + prevName + " SSN " + prevSsn + " - Insufficient Funds (" + net.abs().setScale(2,  RoundingMode.HALF_UP) + ")");
+        				}
+						
+        				return false;
         			}
             	}
 			}
 		}
 		logger.info("processEmployeePayments - Completed");
+		return true;
 	}
 	
 	private void updatePaySheetNet(final Long paySheetId, BigDecimal netAmount, int updateUser) throws Exception {

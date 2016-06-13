@@ -308,7 +308,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
 			
 			// process employee payment
-			paymentService.processEmployeePayments(invoiceGroupId, updateUser);
+			if (!paymentService.processEmployeePayments(invoiceGroupId, updateUser)) {
+				return "Errored";
+			}
 			
 			PostGtnDto postGtnDto = new PostGtnDto();
 			postGtnDto.setInvoiceGroupId(invoiceGroupId);
