@@ -17,7 +17,7 @@ public class DuplicatePaymentDto implements Serializable {
 	private String performanceType;
 	private String paymentType;
 	private String costCode;
-	private Integer clientProjectJobNumber;
+	private String clientProjectJobNumber;
 	private BigDecimal payUnits;
 	private BigDecimal payRate;
 	private BigDecimal payAmount;
@@ -99,11 +99,11 @@ public class DuplicatePaymentDto implements Serializable {
 		this.costCode = costCode;
 	}
 
-	public Integer getClientProjectJobNumber() {
+	public String getClientProjectJobNumber() {
 		return clientProjectJobNumber;
 	}
 
-	public void setClientProjectJobNumber(Integer clientProjectJobNumber) {
+	public void setClientProjectJobNumber(String clientProjectJobNumber) {
 		this.clientProjectJobNumber = clientProjectJobNumber;
 	}
 
