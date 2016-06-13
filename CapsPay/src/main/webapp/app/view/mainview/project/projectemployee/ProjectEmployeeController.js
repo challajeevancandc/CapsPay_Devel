@@ -1239,7 +1239,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
 					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 					me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
-					lookupEmployeeSearchWindow.destroy();
+					me.checkProjectEmployeeExistOrNot(selectedRecord, lookupEmployeeSearchViewController);
+//					lookupEmployeeSearchWindow.destroy();
 				}
 			}
 		});
@@ -1248,7 +1249,141 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     	// pass parent controller to pop up window
 		lookupEmployeeSearchViewController.parentViewController = me;
 	},	
-    
+	
+	checkProjectEmployeeExistOrNot : function(selectedRecord, me) {
+		var me = this;
+		var projectId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var params = {
+			projectId : projectId,
+			clientEmployeeId : selectedRecord.get('clientEmployeeId')
+		};
+		me.sendAjaxRequestForProjectEmployeeData('projectEmployeeController/getProjectEmployeeSearchByLookUp', params);
+	},
+	
+	sendAjaxRequestForProjectEmployeeData : function(serviceUrl, paramsObject) {
+		var me = this;
+		Helper.showProgressWin('Loading...','Please wait...');
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 360000,
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var employeeSearchView = Ext.ComponentQuery.query('lookupEmployeeSearchWindow')[0];
+					if (employeeSearchView != undefined) {
+						employeeSearchView.destroy();
+					}
+					var result = Ext.decode(response.responseText);
+					if (result[0].projectEmployeeId != null) {
+						result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
+						
+						var projectEmployeeDataRecord = Ext.create('CapsPay.model.project.ProjectEmployee',{});
+						Ext.apply(projectEmployeeDataRecord.data, result[0]);
+						me.loadOccupationList(projectEmployeeDataRecord);
+					}
+					
+					Ext.MessageBox.hide();					
+					/*if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
+						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
+					}*/
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+
+	loadOccupationList : function(selectedRecord) {
+		var me = this;
+		//Getting the current form object
+		Helper.showProgressWin('Loading...','Please wait...');
+		var me =  this;
+		// store feeTypeId
+		me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
+		
+		me.currentForm = me.lookupReference('projectEmployeeForm');
+		
+		// load record in form
+		me.currentForm.loadRecord(selectedRecord);
+		// calling this mixin function to enable the toolbar
+		// buttons like save/delete/duplicate
+		me.loadDependentComboStore(selectedRecord);
+		me.enableButtonsOnRecordSelection(me.currentForm);
+		me.enableOrDisableButtons(false, false);
+		
+		me.lookupReference('txtLastName').setReadOnly(true);
+		me.lookupReference('txtFirstName').setReadOnly(true);
+		me.lookupReference('txtSSN').setReadOnly(true);
+		me.lookupReference('btnReimbursement').show();
+		if (selectedRecord.get('occupationInUse') == 1) {
+			me.lookupReference('contractNameCmb').setDisabled(true);
+			me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
+			me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
+		} else {
+			me.lookupReference('contractNameCmb').setDisabled(false);
+			me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
+			me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+		}
+		var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
+		
+		if (clientEmpBtn != undefined) {
+			clientEmpBtn.setDisabled(false);
+		}
+		me.modifiedRecords = [];
+		var occ0 = me.lookupReference('occ0');
+    	var occ1 = me.lookupReference('occ1');
+    	var occ2 = me.lookupReference('occ2');
+    	var occ3 = me.lookupReference('occ3');
+    	var occ4 = me.lookupReference('occ4');
+    	var occ5 = me.lookupReference('occ5');
+    	var occ6 = me.lookupReference('occ6');
+    	var occ7 = me.lookupReference('occ7');
+		var projectEmployeeOccupationStore = me.getStore('occupationListStore');
+		projectEmployeeOccupationStore.getProxy().setExtraParams({
+			projectEmployeeId : selectedRecord.get('projectEmployeeId')
+		});
+		me.lookupReference('projectemployeeoccupationform').reset();
+		projectEmployeeOccupationStore.load(function(records,operation,success) {
+			if (success) {
+				Ext.MessageBox.hide();
+				if (records.length > 0) {
+					var occMax = records.length - 1;
+					me.modifiedRecords = records;
+					//populate the occupation list
+					me.lookupReference('projectemployeeoccupationform').reset();
+					for (var i = 0; i < me.modifiedRecords.length; i++) {
+		        		var occupationModel = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation');
+		        		Ext.apply(occupationModel.data, me.modifiedRecords[i].data);
+		        		me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
+					}
+					me.occIndexMax = occMax;
+					occ0.enable();
+					occ1.enable();
+					occ2.enable();
+					occ3.enable();
+					occ4.enable();
+					occ5.enable();
+					occ6.enable();
+					occ7.enable();
+					me.occIndex=0;
+					me.setOccButtons();
+				}
+			}
+		});
+	
+	},
+	
 	onClearBtnClick : function(btn) {
 		var me = this ;
 		me.resetFormFields(this.lookupReference('projectEmployeeForm'));

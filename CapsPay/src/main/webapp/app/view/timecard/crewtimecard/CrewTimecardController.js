@@ -1601,7 +1601,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 														
 				}  else {
-					//set default status if holidayColumn
+					//set default work status as 'HOL' if holidayColumn is checked
 					for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
 						var record = crewTimecardData.timecardDayList[i];
 						if (record.timecardDayId == null) {

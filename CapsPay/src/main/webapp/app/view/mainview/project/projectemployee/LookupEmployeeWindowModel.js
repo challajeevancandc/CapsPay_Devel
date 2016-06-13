@@ -23,6 +23,20 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowMo
 					rootProperty : ''
 				}
 			}
+		},
+		
+		projectEmployeeSearchByLookupEmployee : {
+			model : 'CapsPay.model.project.ProjectEmployee',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'projectEmployeeController/getProjectEmployeeSearchByLookUp',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	/* declaration end */
 	}

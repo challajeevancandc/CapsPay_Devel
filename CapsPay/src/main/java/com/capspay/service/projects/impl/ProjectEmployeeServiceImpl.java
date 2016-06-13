@@ -92,6 +92,18 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
 	@Override
+	public List<ProjectEmployeeDto> getProjectEmployeeSearchByLookUp(Integer projectId, Integer clientEmployeeId) throws Exception {
+		logger.info("ProjectEmployeeServiceImpl -> getProjectEmployeeSearchByLookUp");
+		try {
+			List<ProjectEmployeeDto> projectEmployeeSearchByLookUp = projectEmployeeDao.getProjectEmployeeSearchByLookUp(projectId, clientEmployeeId);
+			return projectEmployeeSearchByLookUp;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
 	public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception {
 		logger.info("ProjectEmployeeServiceImpl -> getProjectEmployeeList");
 		try {

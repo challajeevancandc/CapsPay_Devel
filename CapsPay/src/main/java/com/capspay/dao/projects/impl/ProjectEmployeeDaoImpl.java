@@ -67,6 +67,15 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	}
 
 	@Override
+	public List<ProjectEmployeeDto> getProjectEmployeeSearchByLookUp(Integer projectId, Integer clientEmployeeId) {
+		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeSearchByLookUp");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("clientEmployeeId", clientEmployeeId);
+		return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeSearchByLookUp", params);
+	}
+	
+	@Override
 	public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) {
 		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeExpenseList");
 		Map<String, Object> params = new HashMap<String, Object>();

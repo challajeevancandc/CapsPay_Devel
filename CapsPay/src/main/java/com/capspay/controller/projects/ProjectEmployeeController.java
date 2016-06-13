@@ -47,6 +47,18 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 		}
     }
 
+    @RequestMapping(value = "/projectEmployeeController/getProjectEmployeeSearchByLookUp", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ProjectEmployeeDto> getProjectEmployeeSearchByLookUp(Integer projectId, Integer clientEmployeeId) throws Exception {
+		logger.info("projectEmployeeController -> getProjectEmployeeSearchByLookUp");
+		try {
+			List<ProjectEmployeeDto> projectEmployeeSearchByLookUp = projectEmployeeService.getProjectEmployeeSearchByLookUp(projectId, clientEmployeeId);
+			return projectEmployeeSearchByLookUp;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+    
 	@RequestMapping(value = "/projectEmployeeController/getProjectEmployeeExpenseList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Integer projectEmployeeId) throws Exception {
