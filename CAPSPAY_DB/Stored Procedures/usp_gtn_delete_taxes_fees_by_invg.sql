@@ -1,14 +1,17 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_delete_taxes_fees_by_invg] @P_Invoice_Group_Id BIGINT,
-                                                       @P_User_Id          INT
+                                                               @P_User_Id          INT
 AS
   BEGIN
       SET Nocount ON;
-	 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       IF OBJECT_ID('tempdb..#tmp_timecard_billing') IS NOT NULL
         DROP TABLE #tmp_timecard_billing;
@@ -24,8 +27,10 @@ AS
       INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.timecard_header_id
                                                     AND tch.is_deleted = 0
       WHERE      tcb.is_deleted = 0
-                 AND sheet.invoice_group_id = @P_Invoice_Group_Id              
-	 CREATE INDEX IX_#tmp_timecard_billing_timecard_billing_id ON #tmp_timecard_billing(Timecard_Billing_Id,Line_Type);
+                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
+
+      CREATE INDEX Ix_#tmp_timecard_billing_timecard_billing_id
+        ON #tmp_timecard_billing(timecard_billing_id, line_type);
 
       IF OBJECT_ID('tempdb..#tmp_timecard_eor_tax') IS NOT NULL
         DROP TABLE #tmp_timecard_eor_tax;
@@ -42,10 +47,10 @@ AS
                  AND sheet.is_deleted = 0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
-     CREATE INDEX IX_#tmp_timecard_eor_tax_ps_eor_tax_id ON #tmp_timecard_eor_tax(ps_eor_tax_id);
+      CREATE INDEX Ix_#tmp_timecard_eor_tax_ps_eor_tax_id
+        ON #tmp_timecard_eor_tax(ps_eor_tax_id);
 
-
-	 IF OBJECT_ID('tempdb..#tmp_timecard_billing_wc') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_timecard_billing_wc') IS NOT NULL
         DROP TABLE #tmp_timecard_billing_wc;
 
       --Retrieving the worker comp list
@@ -60,11 +65,10 @@ AS
                  AND sheet.is_deleted = 0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
-     CREATE INDEX IX_#tmp_timecard_billing_wc ON #tmp_timecard_billing_wc(timecard_billing_workers_comp_id);
+      CREATE INDEX Ix_#tmp_timecard_billing_wc
+        ON #tmp_timecard_billing_wc(timecard_billing_workers_comp_id);
 
-
-	
-	 IF OBJECT_ID('tempdb..#tmp_timecard_billing_deductions') IS NOT NULL
+      IF OBJECT_ID('tempdb..#tmp_timecard_billing_deductions') IS NOT NULL
         DROP TABLE #tmp_timecard_billing_deductions;
 
       --Retrieving the Deductions list
@@ -79,37 +83,52 @@ AS
                  AND sheet.is_deleted = 0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
-     CREATE INDEX IX_#tmp_timecard_billing_deduction ON #tmp_timecard_billing_deductions(timecard_billing_deduction_id);
+      CREATE INDEX Ix_#tmp_timecard_billing_deduction
+        ON #tmp_timecard_billing_deductions(timecard_billing_deduction_id);
 
-    --Drop the billing taxes and fees
-    UPDATE Capspay.Tc_Timecard_Billing_Fee
-    SET    is_deleted = 1
-    FROM   Capspay.Tc_Timecard_Billing_Fee tcb
-		  INNER JOIN #tmp_timecard_billing t ON t.timecard_billing_id = tcb.timecard_billing_fee_id
+      --Delete the billing taxes and fees
+      UPDATE Capspay.Tc_Timecard_Billing_Fee
+      SET    is_deleted = 1
+      FROM   Capspay.Tc_Timecard_Billing_Fee tcb
+             INNER JOIN #tmp_timecard_billing t ON t.timecard_billing_id = tcb.timecard_billing_fee_id
+                                                   AND t.timecard_header_id = tcb.timecard_header_id
 
-    UPDATE Capspay.Tc_Timecard_Billing_Tax
-    SET    is_deleted = 1
-    FROM   Capspay.Tc_Timecard_Billing_Tax tax
-		  INNER JOIN #tmp_timecard_billing t ON t.timecard_billing_id = tax.timecard_billing_tax_id
+      UPDATE Capspay.Tc_Timecard_Billing_Tax
+      SET    is_deleted = 1
+      FROM   Capspay.Tc_Timecard_Billing_Tax tax
+             INNER JOIN #tmp_timecard_billing t ON t.timecard_billing_id = tax.timecard_billing_tax_id
+                                                   AND t.timecard_header_id = tax.timecard_header_id
 
-    --Drop eor taxes
-    UPDATE Capspay.Ps_Eor_Tax
-    SET    is_deleted = 1
-    FROM   Capspay.Ps_Eor_Tax tax
-		  INNER JOIN #tmp_timecard_eor_tax t ON t.ps_eor_tax_id = tax.ps_eor_tax_id
+      --Delete eor taxes
+      UPDATE Capspay.Ps_Eor_Tax
+      SET    is_deleted = 1
+      FROM   Capspay.Ps_Eor_Tax tax
+             INNER JOIN #tmp_timecard_eor_tax t ON t.ps_eor_tax_id = tax.ps_eor_tax_id
 
-    --Drop workers comp 
-    UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
-    SET    is_deleted = 1
-    FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcbw
-		  INNER JOIN #tmp_timecard_billing_wc t ON t.timecard_billing_workers_comp_id = tcbw.timecard_billing_workers_comp_id 
+      --Delete workers comp 
+      UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
+      SET    is_deleted = 1
+      FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcbw
+             INNER JOIN #tmp_timecard_billing_wc t ON t.timecard_billing_workers_comp_id = tcbw.timecard_billing_workers_comp_id
+                                                      AND t.timecard_header_id = tcbw.timecard_header_id
 
-    --Drop deductions  
-    UPDATE Capspay.Tc_Timecard_Billing_Deduction
-    SET    is_deleted = 1
-    FROM   Capspay.Tc_Timecard_Billing_Deduction tcbw
-		  INNER JOIN #tmp_timecard_billing_deductions t ON t.timecard_billing_deduction_id = tcbw.timecard_billing_deduction_id 
-      
+      --Delete deductions  
+      UPDATE Capspay.Tc_Timecard_Billing_Deduction
+      SET    is_deleted = 1
+      FROM   Capspay.Tc_Timecard_Billing_Deduction tcbw
+             INNER JOIN #tmp_timecard_billing_deductions t ON t.timecard_billing_deduction_id = tcbw.timecard_billing_deduction_id
+                                                              AND t.timecard_header_id = tcbw.timecard_header_id
+
+      --Delete batch fees
+      UPDATE pb_billing
+      SET    is_deleted = 1
+      FROM   Capspay.Pr_Invoice inv
+             INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                               AND pb.is_deleted = 0
+             INNER JOIN Capspay.Pa_Batch_Billing pb_billing ON pb_billing.batch_id = pb.batch_id
+                                                               AND pb_billing.is_deleted = 0
+      WHERE  inv.invoice_group_id = @P_Invoice_Group_Id
+             AND inv.is_deleted = 0
   END
 
-GO
+Go
