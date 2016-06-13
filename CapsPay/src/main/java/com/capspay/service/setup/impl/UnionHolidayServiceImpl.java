@@ -64,13 +64,15 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			} else {
 				unionHoliday.setUpdateCount(unionHolidayDto.getUpdateCount() + 1);
 			}
+			
+			unionHoliday.setUnionLocalId(unionHolidayDto.getUnionLocalId() == null || unionHolidayDto.getUnionLocalId() == 0 ? null : unionHolidayDto.getUnionLocalId());
 			unionHoliday.setUpdateDatetime(new Date());
 			unionHoliday = unionHolidayDao.saveOrUpdateUnionHoliday(unionHoliday);
-			BeanUtils.copyProperties(unionHoliday, unionHolidayDto);
 			
 			//Reading UnionHoliday By Id
 			if (unionHolidayDto.getDeleted() != 1) {
-				unionHolidayDto = unionHolidayDao.getUnionHolidayListById(unionHolidayDto.getUnionHolidayId());
+				unionHoliday = getEntityById(UnionHoliday.class, unionHoliday.getUnionHolidayId());
+				BeanUtils.copyProperties(unionHoliday, unionHolidayDto);
 			}
 			return unionHolidayDto;
 		} catch (Exception e) {
