@@ -230,8 +230,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.remove("eorExportDir");
 
 		// Default fileExt is PDF
-		if (parameters.get("reportFormat") == null) {
+		if (parameters.get("rptFmt") == null) {
 			parameters.put("reportFormat", "PDF");
+			parameters.put("rptFmt", "PDF");
+		} else {
+			parameters.put("reportFormat", parameters.get("rptFmt"));
 		}
 
 		// Create a list of reports to run
@@ -638,12 +641,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
 		StringBuffer call = new StringBuffer();
-		call.append("{call ").append(storedProcedure).append("(");
+		call.append("{call ").append("CapsPay." + storedProcedure).append("(");
 
 		List<String> paramKeys = new ArrayList<String>();
 		Iterator<String> keyItr = paramsCopy.keySet().iterator();
 		String comma = "";
-		if (report.isDiskExport()) {
+		if (report.isDiskExport() == false) {
 			paramKeys.add("pInvoice_from");
 			paramKeys.add("pInvoice_to");
 			paramKeys.add("preportFormat");
@@ -674,13 +677,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			Object contextConn = null;
 			if (dbConnectorNum > 0) {
 				try {
-					contextConn = context.lookup("java:/comp/env/jdbc/report-submit" + dbConnectorNum);
+					contextConn = context.lookup("java:/comp/env/jdbc/capspayReport" + dbConnectorNum);
 				} catch (Exception e) {
 					dbConnectorNum = 0;
 				}
 			}
 			if ((dbConnectorNum == 0) || (contextConn == null)) {
-				contextConn = context.lookup("java:/comp/env/jdbc/report-submit");
+				contextConn = context.lookup("java:/comp/env/jdbc/capspayReport");
 			}
 
 			DataSource dataSource = (DataSource) contextConn;
@@ -753,7 +756,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		return results;
 		
-		}
+	 }
 
 	private static String buildParamsToSV(Map<String, String> params,
 			Set<String> keys) {
