@@ -2511,7 +2511,11 @@ public class HtgServiceImpl implements HtgService
 				&& otRule.getIsGoldOnElapsed() == 1
 				&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0) {
 			BigDecimal goldHours = crewTimeCardHtgDetails.getTotalHours().subtract(otRule.getGoldTimeAfterHours());
+			BigDecimal roundedGoldHours = goldHours; 
 			
+			if (otRule.getIsGoldTimeRound1stHour() == 1) {
+				roundedGoldHours = roundedGoldHours.setScale(0, RoundingMode.UP);
+			}
 			// For gold time - take last multiplier from the list 
 			otRuleMultiplier = otRuleDetailMultipliers.get(otRuleDetailMultipliers.size() - 1);
 			otRule.setCurrentIndicator(otRuleDetailMultipliers.size() - 1);
@@ -2546,16 +2550,20 @@ public class HtgServiceImpl implements HtgService
 						if (htgDayPunchData.getPunchTime().compareTo(goldHours) <= 0)  {
 							hoursWorked = hoursWorked.add(htgDayPunchData.getPunchTime());
 							goldHours = goldHours.subtract(htgDayPunchData.getPunchTime());
+							roundedGoldHours = roundedGoldHours.subtract(htgDayPunchData.getPunchTime());
 							htgDayPunchData.setIsCalculated(1);
 							punchData.setPunchTime(htgDayPunchData.getPunchTime());
 						} else {
 							// Partial hours
 							hoursWorked = hoursWorked.add(goldHours);
-							punchData.setPunchTime(goldHours);
-							punchData.setStartTime(htgDayPunchData.getEndTime().subtract(goldHours));
+							punchData.setPunchTime(roundedGoldHours);
+							punchData.setStartTime(htgDayPunchData.getEndTime().subtract(roundedGoldHours));
+							
 							htgDayPunchData.setEndTime(htgDayPunchData.getEndTime().subtract(goldHours));
 							htgDayPunchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(goldHours));
+							roundedGoldHours = roundedGoldHours.subtract(goldHours);
 							goldHours = BigDecimal.ZERO;
+							
 							break;
 						}
 					} else {
