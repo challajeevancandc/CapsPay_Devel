@@ -1416,6 +1416,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 
 		List<CrewTimeCardHtgDetails> contractInfoList = htgCalculationDao.getContractInformation(params);
 		
+		if (contractInfoList == null || !contractInfoList.isEmpty()) {
+			tch.getMessageList().add(new MessageDto(0, "Error - No Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
+			return crewTimeCardHtgDetails;
+		}
+		
 		if (contractInfoList.size() > 1) {
 			// This happens for Feature clients, get contract information by loading project employee's schedule Id
 			params.put("projectEmployeeId", tch.getProjectEmployeeId());

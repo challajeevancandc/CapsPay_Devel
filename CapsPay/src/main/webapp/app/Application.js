@@ -401,7 +401,10 @@ Ext.define('CapsPay.Application', {
    				message = 'Server is not available. Please login after sometime.';
    			} else if (response.status == 401) {
    				message = 'Un-authorized access.';
+   			} else if (response.status == 400) {
+   				message = "Invalid opearation. Please contact capspay system support.";
    			}
+        	
         	// show message if any thing happend wrong
         	if(response.status != -1) {
 	        	Ext.Msg.show({
@@ -410,20 +413,23 @@ Ext.define('CapsPay.Application', {
 	    			buttons : Ext.Msg.OK,
 	    			icon : Ext.Msg.Error,
 	    			fn : function(btn) {
-	    				var mainView = Ext.ComponentQuery.query('app-main')[0];
-	    				if (mainView) {
-	    					mainView.destroy();
+	    				console.log(response.status);
+	    				if (response.status != 400) {
+		    				var mainView = Ext.ComponentQuery.query('app-main')[0];
+		    				if (mainView) {
+		    					mainView.destroy();
+		    				}
+		    				Ext.WindowManager.each(function(cmp) {
+		    					cmp.destroy(); 
+		    				});
+		    				// clear the session storage
+		    				sessionStorage.removeItem("CapsPayLoggedIn");
+		    				//resetting the params on error
+		    				Helper.setIsAdminApp(true);
+		    				Ext.Ajax.setDefaultHeaders({'securedToken': ''});
+		    				// Open login window
+		    				Ext.widget('login');
 	    				}
-	    				Ext.WindowManager.each(function(cmp) {
-	    					cmp.destroy(); 
-	    				});
-	    				// clear the session storage
-	    				sessionStorage.removeItem("CapsPayLoggedIn");
-	    				//resetting the params on error
-	    				Helper.setIsAdminApp(true);
-	    				Ext.Ajax.setDefaultHeaders({'securedToken': ''});
-	    				// Open login window
-	    				Ext.widget('login');
 	    			}
 	    		});
         	}

@@ -54,6 +54,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				BeanUtils.copyProperties(hourTimecardDto, timecardHeaderDto);
 				hourTimecardDto.setTotalGross(timecardHeaderDto.getTotalEmployeeGross());
 				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			} 
+			
+			if (timecardHeaderDto == null) {
+				throw new Exception("Invalid timecard. please contact capspay system support");
 			}
 			return timecardHeaderDto;
 		} catch (Exception e) {

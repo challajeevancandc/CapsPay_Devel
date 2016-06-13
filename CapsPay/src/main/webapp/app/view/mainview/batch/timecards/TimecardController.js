@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			'CapsPay.view.common.note.NoteWindow',
 			'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow',
 			'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow',
+			'CapsPay.view.mainview.batch.timecards.TimecardForm',
 			'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow'],
 			processStatus : null,
 			batchStatus : null,
@@ -1238,37 +1239,47 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 	},
 	onGridRecordSelect : function (view, selectedRecord, item, index, event, eOpts ) {
-		var me = this;
-		me.currentForm = me.lookupReference('timecardForm');
-		var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
-		if(Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord() != null) {
-			var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');	            		
-    		me.lookupReference('lastName').setReadOnly(true);
-    		me.lookupReference('firstName').setReadOnly(true);
-    		me.lookupReference('ssn').setReadOnly(true);
-			if(selectedRecord != undefined) {
-				if(me.lookupReference('lookupEmployeeBtn')) {
-					me.lookupReference('lookupEmployeeBtn').disable();
+		try {
+			var me = this;
+			me.currentForm = me.lookupReference('timecardForm');
+			var matchBtn = Ext.ComponentQuery.query('button[text="Match"]', me.getView())[0];
+			if(Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord() != null) {
+				var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');	            		
+	    		me.lookupReference('lastName').setReadOnly(true);
+	    		me.lookupReference('firstName').setReadOnly(true);
+	    		me.lookupReference('ssn').setReadOnly(true);
+				if(selectedRecord != undefined) {
+					if(me.lookupReference('lookupEmployeeBtn')) {
+						me.lookupReference('lookupEmployeeBtn').disable();
+					}
+					
+					me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
+					
+					if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) 
+					{
+						me.lookupReference('timecardForm').loadRecord(selectedRecord);
+						me.setButtonsEnabled();
+					}
+					
+				} else {
+					me.setButtonsDisabled();
+					if(me.lookupReference('lookupEmployeeBtn')) {
+						me.lookupReference('lookupEmployeeBtn').enable();
+					}
 				}
-				me.lookupReference('timecardForm').loadRecord(selectedRecord);
-				me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
-				me.setButtonsEnabled();
-			} else {
-				me.setButtonsDisabled();
-				if(me.lookupReference('lookupEmployeeBtn')) {
-					me.lookupReference('lookupEmployeeBtn').enable();
-				}
-			}
-			
-			if (batchStatus == "Open" || batchStatus == "Approved" || batchStatus == "Submitted" || batchStatus == "InReview" ) {
-				if(batchStatus != "Adjustment") {
-					matchBtn.show();
+				
+				if (batchStatus == "Open" || batchStatus == "Approved" || batchStatus == "Submitted" || batchStatus == "InReview" ) {
+					if(batchStatus != "Adjustment") {
+						matchBtn.show();
+					} else {
+						matchBtn.hide();
+					}
 				} else {
 					matchBtn.hide();
 				}
-			} else {
-				matchBtn.hide();
 			}
+		} catch(e) {
+			console.log(e);
 		}
 	},
 	
@@ -1322,25 +1333,33 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 	},*/
 	loadOccupationcodeList : function (projectEmployeeId, selectedRecord) {
-		var me = this;
-		var occupationCodeListStore = me.getStore('occupationCodeList');
-		occupationCodeListStore.getProxy().setExtraParams({
-			'projectEmployeeId' : projectEmployeeId
-		});
-		occupationCodeListStore.load(function(records, operation, success) {
-			if(success) {
-				if(me.lookupReference('timecardForm')) {
-					if(selectedRecord.get('occupationCode') != null && selectedRecord.get('occupationCode') != "") {
-						//set job title if not found in  job title combo
-						var jobTitleStore = me.getStore('occupationCodeList');
-						var jobTitle = jobTitleStore.findRecord('occupationCode', selectedRecord.get('occupationCode'));
-						if(jobTitle != null && me.lookupReference('occupationCodeCmb') != undefined) {
-							me.lookupReference('occupationCodeCmb').setValue(jobTitle.get('occupationId'));
+		try {
+			var me = this;
+			var occupationCodeListStore = me.getStore('occupationCodeList');
+			occupationCodeListStore.getProxy().setExtraParams({
+				'projectEmployeeId' : projectEmployeeId
+			});
+			occupationCodeListStore.load(function(records, operation, success) {
+				if(success) {
+					if(me.lookupReference('timecardForm')) {
+						if(selectedRecord.get('occupationCode') != null && selectedRecord.get('occupationCode') != "") {
+							//set job title if not found in  job title combo
+							var jobTitleStore = me.getStore('occupationCodeList');
+							var jobTitle = jobTitleStore.findRecord('occupationCode', selectedRecord.get('occupationCode'));
+							if(jobTitle != null && me.lookupReference('occupationCodeCmb') != undefined) {
+								console.log(me.lookupReference('occupationCodeCmb').getStore());
+								if (me.lookupReference('occupationCodeCmb').getStore() != undefined)
+								{
+									me.lookupReference('occupationCodeCmb').setValue(jobTitle.get('occupationId'));
+								}
+							}
 						}
 					}
 				}
-			}
-		});
+			});
+		} catch (e) {
+			console.log(e);
+		}
 	},
 	
 	openTimecard : function (payCardId, timecardId, batchId, timecardType, previousTimecardType, onlyFlagged) {

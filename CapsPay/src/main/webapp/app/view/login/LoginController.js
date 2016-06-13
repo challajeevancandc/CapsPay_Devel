@@ -53,7 +53,9 @@ Ext.define('CapsPay.view.login.LoginController', {
 						}
 						// end 
 						// Remove Login Window
-						me.getView().destroy();
+						if (me.getView() != undefined) {
+							me.getView().destroy();
+						}
 						// Add the main view to the viewport
 						Ext.widget('app-main');
 						// Display login user
