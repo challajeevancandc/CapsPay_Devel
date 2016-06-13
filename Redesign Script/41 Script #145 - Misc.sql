@@ -33,3 +33,8 @@ CREATE TABLE [CapsPay].[Rp_Submit_Report_Audit](
 	[Batch_Id] [BIGINT] NULL,
 	[Is_Error] [BIT] NULL
 ) ON [PRIMARY]
+
+
+UPDATE CapsPay.Cl_Client
+SET Start_Of_Producers_Week=NULL
+WHERE YEAR(Start_Of_Producers_Week)<1970
