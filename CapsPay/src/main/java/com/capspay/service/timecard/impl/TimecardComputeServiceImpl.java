@@ -792,10 +792,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							
 							// Set Hourly Pay Rate for Week based on Days 1 - 5 Grid
 							calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i);
-							
-							if (originalTch.getIsSucces() == 0) {
-								return tch;
-							}
 						}
 						
 						//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
@@ -1114,8 +1110,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							&& ((timecardDay.getWorkStatus().equalsIgnoreCase("TRVD"))
 		  				      || ((timecardDay.getWorkStatus().equalsIgnoreCase("IDLE")) && (!cdRule.getPayCode().equalsIgnoreCase("NONE"))) 														
 							  || ((timecardDay.getWorkStatus().startsWith("HOL")) && (!cdRule.getPayCode().equalsIgnoreCase("NONE"))))))) {
-				originalTch.setIsSucces(0);
-				originalTch.getMessageList().add(new MessageDto(0, "Hourly Negotiated Rate (" + timecardDay.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + timecardDay.getGridDate()));
+				
+				if (timecardDay.getIsRateLessThanScale() == 0) {
+					originalTch.setIsCalcError(1);
+					timecardDay.setIsRateLessThanScale(1);
+					originalTch.getMessageList().add(new MessageDto(0, "Hourly Negotiated Rate (" + timecardDay.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + timecardDay.getGridDate()));
+				}
 				//return;
 			}
 		}

@@ -131,6 +131,8 @@ public class HtgTimecardDayDto implements Serializable {
 	private BigDecimal paidAllHours = BigDecimal.ZERO;
 
 	private List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
+	
+	private int isRateLessThanScale;
 
 	public Integer getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
@@ -842,5 +844,13 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setTimecardGrossList(List<TimecardGrossDto> timecardGrossList) {
 		this.timecardGrossList = timecardGrossList;
+	}
+
+	public int getIsRateLessThanScale() {
+		return isRateLessThanScale;
+	}
+
+	public void setIsRateLessThanScale(int isRateLessThanScale) {
+		this.isRateLessThanScale = isRateLessThanScale;
 	}
 }
