@@ -526,12 +526,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			buildStartEvent.setEndTime();
+			SubmitReportAudit submitReportAudit= new SubmitReportAudit();
 			if (auditRow != null) {
 				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
 				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
-					this.gtnCalculationService.saveReportAuditRow(auditRow);
+					//this.gtnCalculationService.saveReportAuditRow(auditRow);
+					BeanUtils.copyProperties(submitReportAudit, auditRow);
+					submitReportDao.saveSubmitReportAuditRow(submitReportAudit);
 				}
 
 				// TODO: will need to handle user viewerable options.
@@ -637,7 +640,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
 		StringBuffer call = new StringBuffer();
-		call.append("EXEC ").append("CapsPay." + storedProcedure).append(" ");
+		call.append("{call ").append("CapsPay." + storedProcedure).append("(");
 
 		List<String> paramKeys = new ArrayList<String>();
 		Iterator<String> keyItr = paramsCopy.keySet().iterator();
@@ -661,6 +664,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
+		call.append(")}");
 
 		Connection con = null;
 		CallableStatement cs = null;
@@ -1265,6 +1269,123 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return resultFile;
 	}
 
+	@Override
+	public File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response) {
+		
+		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
+		SubmitReportAudit auditRow = new SubmitReportAudit();
+		File resultFile = null;
+		String inputFilename = null;
+		boolean isCrystal = false;
+		boolean isTcReport = false;
+		
+		try {
+			if (auditReportId != null) {
+				auditRow = submitReportDao.getAuditRowByIdForSubmitReports(auditReportId);
+				isCrystal = auditRow.isCrystal();
+			} else {
+				// for TC report
+				isTcReport = true;
+				auditRow.setFileName(tcReportName.substring(0, tcReportName.indexOf(ApplicationConstants.STR_PERIOD)));
+				auditRow.setFileExt("jprint");
+			}
+			
+			inputFilename = auditRow.getFileName() + ApplicationConstants.STR_PERIOD + auditRow.getFileExt();
+
+			// Streams the export directly to the client.
+			ReportEvent startEvent = new ReportEvent("'" + inputFilename + "' Client Stream start isCrystal = " + isCrystal);
+			reportEvents.add(startEvent);
+
+			// Export all .jprint files to PDF if they don't already exist
+			if (auditRow.getFileExt().equals("jprint")) {
+				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
+				if (jprintFile.exists() && jprintFile.canRead() && jprintFile.length() != 0) {
+					/**
+					 * This will create a new report in the format of PDF so it
+					 * is logged as a new report and not an update to the
+					 * intermediate .jprint
+					 */
+					if (!isTcReport) {
+						auditRow.setFileExt("pdf");
+						auditRow.setReportSubmitType("User Submitted");
+						auditRow.setUserViewable(true);
+						auditRow.setViewerId(userId); // who viewed the report
+						submitReportDao.insertSubmitReportAuditRow(auditRow);
+					}
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
+					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
+					response.setContentType("application/pdf");
+					response.setHeader("Content-Disposition", "inline; filename=\"" + auditRow.getFileName() + ".pdf\"");
+					startEvent.setEndTime();
+					/**
+					 * Update the database
+					 */
+					if (!isTcReport) {
+						auditRow.setReportCompleteDatetime(startEvent.getEndTime().toDate());
+						auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
+						auditRow.setBuildElapTime(new Time(startEvent.elapsedMilliSeconds()));
+						auditRow.setViewerId(userId); // who viewed the report this is a new report so it can only have been viewed once, now.
+						auditRow.setViewedCount(1);
+
+						submitReportDao.saveSubmitReportAuditRow(auditRow);
+					}
+				} else {
+					// Jprint file not found
+					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+				}
+			} else {
+				String contentDisposition = "attachment";
+				resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename);
+				if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+
+					// Set the ContentType
+					String fileExt = auditRow.getFileExt();
+					if (fileExt.equalsIgnoreCase("PDF")) {
+						response.setContentType("application/pdf");
+						contentDisposition = "inline";
+					} else if (fileExt.equalsIgnoreCase("CSV") || fileExt.equalsIgnoreCase("XLS")) {
+						response.setContentType("application/xls");
+					} else if (fileExt.equalsIgnoreCase("TXT")) {
+						contentDisposition = "attachment";
+						response.setContentType("text/plain");
+					}
+					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + auditRow.getFileName() + ApplicationConstants.STR_PERIOD + fileExt + "\"");
+
+					if (isTcReport) {
+						startEvent.setEndTime();
+						auditRow.setViewedCount(auditRow.getViewedCount() + 1);
+						auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
+						auditRow.setViewerId(userId); // who viewed the report
+						submitReportDao.saveSubmitReportAuditRow(auditRow);
+					}
+				} else {
+					// File not found
+					response.setContentType("application/text");
+					response.setHeader("Content-Disposition", "inline; filename=\"error.pdf\"");
+					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+				}
+			}
+		} catch (Exception e) {
+			logger.debug(e.toString(), e);
+			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
+			reportEvents.add(reportError);
+			try {
+				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+			} catch (Exception ex) {
+				logger.error(ex.toString(), ex);
+				ex.printStackTrace();
+			}
+		} finally {
+			if (logger.isDebugEnabled()) {
+				logger.debug("******************* ReportControllerService EVENTS");
+				for (ReportEvent event : reportEvents) {
+					logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
+				}
+				logger.debug("******************* END ReportControllerService EVENTS");
+			}
+		}
+		return resultFile;
+	}
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {

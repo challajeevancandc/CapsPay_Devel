@@ -22,6 +22,8 @@ public interface SubmitReportService {
 	Map<String, String> buildReport(Map<String, String> parameters) throws Exception;
 
 	File displayReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
+	
+	File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
 
 	PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception;
 	
