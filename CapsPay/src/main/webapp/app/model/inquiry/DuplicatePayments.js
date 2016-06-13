@@ -53,7 +53,7 @@ Ext.define('CapsPay.model.inquiry.DuplicatePayments', {
 			},
 			{
 				name : 'clientProjectJobNumber',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'payUnits',
