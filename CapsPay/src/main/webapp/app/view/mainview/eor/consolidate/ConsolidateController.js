@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						me.lookupReference('toDate').reset();
 						me.lookupReference('fromDate').reset();
 						me.lookupReference('invoiceDate').setValue(new Date());
-						me.lookupReference('consolidateListGrid').clearFilters(true);
+						me.lookupReference('consolidateListGrid').getStore().clearFilter();
 						me.getStore('consolidateBatchList').removeAll();
 						me.getStore('consolidateBatchList').currentPage = 1;
 						me.fetchConsolidateList();
