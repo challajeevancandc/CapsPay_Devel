@@ -188,6 +188,11 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 				otRuleHeader.setUpdateDatetime(new Date());
 				otRuleHeader.setUpdateUser(otRule.getUpdateUser());
 				otRuleHeader.setDeleted(otRuleDto.getDeleted());
+				
+				if (otRuleHeader.getOtRuleLongDayId() == null || otRuleHeader.getOtRuleLongDayId() == 0) {
+					otRuleHeader.setOtRuleLongDayId(null);
+				}
+				
 				otRuleHeader = otRuleDao.saveOrUpdateOtRuleHeader(otRuleHeader);
 				
 				//BeanUtils.copyProperties(otRuleHeader, otRuleDto.getOtRuleHeaderDto());
