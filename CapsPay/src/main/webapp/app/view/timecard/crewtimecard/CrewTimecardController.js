@@ -1601,7 +1601,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 														
 				}  else {
-				
+					//set default status if holidayColumn
+					for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
+						var record = crewTimecardData.timecardDayList[i];
+						if (record.timecardDayId == null) {
+							if(record.isContractUnionHoliday == 1 && record.isHoliday == 1) {
+								crewTimecardData.timecardDayList[i].workStatus = 'HOL';
+								crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL';
+							}
+						}
+					}
 					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 					for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
 						var record = me.getStore('timecardDayList').getAt(i);
