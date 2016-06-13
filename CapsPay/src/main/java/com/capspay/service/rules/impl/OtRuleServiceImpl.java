@@ -7,9 +7,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.beanutils.BeanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -85,7 +85,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			List<OtRuleDto> otRuleDtoList = new ArrayList<OtRuleDto>();
 			for (OtRule otRule : otRuleList) {
 				OtRuleDto otRuleDto = new OtRuleDto();
-				BeanUtils.copyProperties(otRule, otRuleDto);
+				BeanUtils.copyProperties(otRuleDto, otRule);
 				otRuleDtoList.add(otRuleDto);
 			}
 			return otRuleDtoList;
@@ -159,7 +159,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 				checkConcurrencyControl(otRule.getUpdateCount(), otRuleDto.getUpdateCount());
 			}
 			
-			BeanUtils.copyProperties(otRuleDto, otRule);
+			BeanUtils.copyProperties(otRule, otRuleDto);
 			// Saving Hg_Ot_rule
 			if (otRule.getOtRuleId() == null || otRule.getOtRuleId() <= 0) {
 				otRule.setOtRuleId(null);
@@ -175,7 +175,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (otRuleDto.getOtRuleHeaderDto() != null && otRule.getOtRuleId() != null) {
 				
 				OtRuleHeader otRuleHeader = new OtRuleHeader();
-				BeanUtils.copyProperties(otRuleDto.getOtRuleHeaderDto(), otRuleHeader);
+				BeanUtils.copyProperties(otRuleHeader, otRuleDto.getOtRuleHeaderDto());
 				
 				if (otRuleHeader.getOtRuleHeaderId() == null || otRuleHeader.getOtRuleHeaderId() <= 0) {
 					otRuleHeader.setOtRuleHeaderId(null);
@@ -200,7 +200,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 						OtRuleHeaderDetail otRuleDetail = new OtRuleHeaderDetail();
 						OtRuleHeaderDetail otRuleHeaderDetail = new OtRuleHeaderDetail();
 
-						BeanUtils.copyProperties(otRuleHeaderDetailDto, otRuleDetail);
+						BeanUtils.copyProperties(otRuleDetail, otRuleHeaderDetailDto);
 
 						if (otRuleDetail.getOtRuleDetailId() == null || otRuleDetail.getOtRuleDetailId() <= 0) {
 							otRuleDetail.setOtRuleDetailId(null);
@@ -236,7 +236,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 								}
 								
 								OtRuleMultiplierDetail otRuleMultiplierDetail = new OtRuleMultiplierDetail();
-								BeanUtils.copyProperties(otRuleMultiplierDetailDto, otRuleMultiplierDetail);
+								BeanUtils.copyProperties(otRuleMultiplierDetail, otRuleMultiplierDetailDto);
 								
 								if (otRuleMultiplierDetail.getRuleMultiplierDetailId() == null || otRuleMultiplierDetail.getRuleMultiplierDetailId() < 1) {
 									otRuleMultiplierDetail.setRuleMultiplierDetailId(null);
@@ -256,7 +256,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 				}
 			}
-			BeanUtils.copyProperties(otRule, otRuleDto);
+			BeanUtils.copyProperties(otRuleDto, otRule);
 			return otRuleDto;
 		} catch (Exception e) {
 			e.printStackTrace();
