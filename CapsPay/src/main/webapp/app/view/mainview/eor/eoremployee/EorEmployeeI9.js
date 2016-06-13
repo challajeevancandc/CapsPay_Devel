@@ -59,9 +59,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					maxWidth:300,
 					margin : '5 0 0 0',
 					reference : 'listADocumentCombo',
-					listeners : {
-						select : 'onComboASelect'
-					},
 					listConfig : {
 						minWidth : 600
 					},
@@ -133,9 +130,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					maxWidth:300,
 					margin : '5 0 0 0',
 					reference : 'listBDocumentCombo',
-					listeners : {
-						select : 'onComboBSelect'
-					},
 					listConfig : {
 						minWidth : 600
 					},
@@ -196,9 +190,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 					maxWidth:300,
 					margin : '5 0 0 0',
 					reference : 'listCDocumentCombo',
-					listeners : {
-						select : 'onComboCSelect'
-					},
 					listConfig : {
 						minWidth : 600
 					},
