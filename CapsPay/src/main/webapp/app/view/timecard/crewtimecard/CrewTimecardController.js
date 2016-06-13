@@ -2021,6 +2021,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (Helper.getCurrentBatchData().isIgnorePremiumOT == 1) {
 				me.lookupReference('payPremiumOTCheckBox').hide();
 				me.lookupReference('payPremiumOTCheckBox').setValue(false);
+			} else {
+				if (timecardHeaderRecord.get('timecardHeaderId') == null) {
+					me.lookupReference('payPremiumOTCheckBox').setValue(true);
+				}
 			}
 			
 			me.lookupReference('taxFrequencyCombo').setValue(timecardHeaderRecord.get('taxFrequency'));
