@@ -267,7 +267,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					if (tabpanel == 'i9') {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeI9'),true);
 						me.lookupReference('eorEmployeeI9Form').reset();
-						me.lookupReference('eorEmployeeI9Form').loadRecord(me.eorEmployeeI9Detail);
+						if (me.eorEmployeeI9Detail != null) {
+							me.lookupReference('eorEmployeeI9Form').loadRecord(me.eorEmployeeI9Detail);
+						}
 					} else {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
 						me.lookupReference('eorEmployeeDataForm').loadRecord(me.eorEmployeeDataDetail);
@@ -786,7 +788,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				expiryDateC : record.expiryDateC,
 				issuingAuthorityA : record.issuingAuthorityA,
 				issuingAuthorityB : record.issuingAuthorityB,
-				issuingAuthorityC : record.issuingAuthorityC,
+				issuingAuthorityC : record.issuingAuthorityC
 		};
 	},
 	
