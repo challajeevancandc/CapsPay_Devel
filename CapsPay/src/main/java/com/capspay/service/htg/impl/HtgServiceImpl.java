@@ -846,6 +846,11 @@ public class HtgServiceImpl implements HtgService
 		TimecardGrossDto tcg = null;
 		
 		BigDecimal pensionHours = cdRule.getPensionHours();
+		
+		if (timecardDay.getPensionHours().compareTo(ZERO) > 0) {
+			pensionHours = timecardDay.getPensionHours();
+		}
+		
 		// Normal hours
 		for (HtgDayPunchData punchData : modifiedPunchList) {
 			if (PUNCH_TYPE_WORK.equals(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(punchData.getPunchType())) {
