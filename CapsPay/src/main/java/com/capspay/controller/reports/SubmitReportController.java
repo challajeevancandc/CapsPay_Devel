@@ -114,7 +114,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/submitReportController/checkStubReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> checkStubReport(String checkNumber, Integer isBMP, Integer userId, Integer eorId, String userName) throws Exception {
+	public Map<String, String> checkStubReport(String checkNumber, Integer isBMP, Integer isCheckStub, Integer userId, Integer eorId, String userName) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
 		if(isBMP == 0){
@@ -131,6 +131,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		params.put("pCheckNumber_to", checkNumber.toString());
 		params.put("pUserId", userId+"");
 		params.put("peor",eorId+"");
+		params.put("pCheckStub",isCheckStub+"");
 		params.put("reportId",reportId+"");
 		params.put("exportDirectory","/var/export_dir");
 		params.put("isCrystal","0");
