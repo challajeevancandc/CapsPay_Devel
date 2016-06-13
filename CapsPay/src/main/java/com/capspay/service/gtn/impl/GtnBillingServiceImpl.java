@@ -1231,7 +1231,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					if (i < batchLevelFeeList.size()) {
 						batchLevelFeeListDto = batchLevelFeeList.get(i);
 						
-						BeanUtils.copyProperties(batchLevelFeeListDto, batchLevelFeeDto);
+						//BeanUtils.copyProperties(batchLevelFeeListDto, batchLevelFeeDto);
 						
 						if (batchLevelFeeListDto != null) {
 							if (!batchLevelFeeListDto.getFeeTypeId().equals(previousFeeTypeId)) {
