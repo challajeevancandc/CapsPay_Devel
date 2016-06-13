@@ -2125,7 +2125,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Get previous time cards gross amount
 		CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(dayInd);
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());
+		
+		if (crewTimecardDto.getTimecardHeaderId() != null) {
+			params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());	
+		} else {
+			params.put("timecardHeaderId", 0);	
+		}
+		
 		params.put("projectEmployeeId", crewTimecardDto.getProjectEmployeeId());
 		params.put("startOfWeek", tcd.getGridDate());
 
