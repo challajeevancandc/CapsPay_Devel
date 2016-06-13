@@ -26,6 +26,7 @@ public class ContractUnionScheduleComboDto implements Serializable {
 	private int deleted;
 	private int updateCount;
 	private Integer updateUser;
+	private Integer timeCardTypeId;
 
 	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
@@ -180,6 +181,14 @@ public class ContractUnionScheduleComboDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getTimeCardTypeId() {
+		return timeCardTypeId;
+	}
+
+	public void setTimeCardTypeId(Integer timeCardTypeId) {
+		this.timeCardTypeId = timeCardTypeId;
 	}
 
 }

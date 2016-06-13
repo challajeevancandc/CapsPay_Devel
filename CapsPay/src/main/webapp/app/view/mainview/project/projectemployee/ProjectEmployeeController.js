@@ -1332,6 +1332,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.currentForm = me.lookupReference('projectEmployeeForm');
 		me.currentGrid = me.lookupReference('projectEmployeeGrid');
 		var formFieldValues = me.prepareRequestObject();
+		formFieldValues.timecardTypeId = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('timeCardTypeId');
 		//Mixin - function to save the form
 		if (me.currentForm.isValid() && me.occupationRowValidate()) {
 			if (formFieldValues.projectEmployeeId != null && formFieldValues.projectEmployeeId != '') { // update the record

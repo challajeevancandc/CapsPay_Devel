@@ -77,29 +77,30 @@
     </select>
     
     <select id="getContractUnionScheduleComboListByContractUnionId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ContractUnionScheduleComboDto">
-		SELECT  t1.schedule_id AS contractUnionScheduleId ,
-		        t1.schedule_code AS scheduleCode ,
-		        t1.schedule_name AS scheduleName ,
-		        t1.guarantee_days AS guaranteeDays ,
-		        t1.guarantee_hrs AS guaranteeHours ,
-		        t1.distant_guarantee_days AS distantGuaranteeDays ,
-		        t1.distant_guarantee_hrs AS distantGuaranteeHours ,
-		        t1.union_contract_id AS contractUnionId ,
-		        t1.is_exempt_ind AS isExemptInd ,
-		        t1.is_scale_ot_ind AS isUseScaleOTRate ,
-		        t1.is_pay_prod_fee AS isPayProdFee ,
-		        t1.is_hide_guarantee_hrs AS isHideGuaranteeHours ,
-		        t1.is_disallow_pay_hourly AS isDisallowPayHourlyOnTimeCard ,
-		        t1.is_disallow_pay_daily AS isDisallowPayDailyOnTimeCard ,
-		        t1.is_disallow_pay_weekly AS isDisallowPayWeeklyOnTimeCard ,
-		        t1.is_disallow_hourly_guarantee AS isDisallowPayHourlyGuaranteesOnTimeCard ,
-		        t1.is_deleted AS is_deleted ,
-		        t1.update_count AS updateCount ,
-		        t1.updated_by AS updateUser
+		SELECT  t1.schedule_id AS contractUnionScheduleId,
+		        t1.schedule_code AS scheduleCode,
+		        t1.schedule_name AS scheduleName,
+		        t1.guarantee_days AS guaranteeDays,
+		        t1.guarantee_hrs AS guaranteeHours,
+		        t1.distant_guarantee_days AS distantGuaranteeDays,
+		        t1.distant_guarantee_hrs AS distantGuaranteeHours,
+		        t1.union_contract_id AS contractUnionId,
+		        t1.is_exempt_ind AS isExemptInd,
+		        t1.is_scale_ot_ind AS isUseScaleOTRate,
+		        t1.is_pay_prod_fee AS isPayProdFee,
+		        t1.is_hide_guarantee_hrs AS isHideGuaranteeHours,
+		        t1.is_disallow_pay_hourly AS isDisallowPayHourlyOnTimeCard,
+		        t1.is_disallow_pay_daily AS isDisallowPayDailyOnTimeCard,
+		        t1.is_disallow_pay_weekly AS isDisallowPayWeeklyOnTimeCard,
+		        t1.is_disallow_hourly_guarantee AS isDisallowPayHourlyGuaranteesOnTimeCard,
+		        t1.is_deleted AS is_deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
+			    t1.timecard_type_id AS timeCardTypeId
 		FROM    capspay.hg_schedule t1
 		WHERE   is_deleted = 0
 		        AND t1.union_contract_id = #{contractUnionId}
-		ORDER BY t1.schedule_code ,
+		ORDER BY t1.schedule_code,
 		        t1.schedule_name;
     </select>
     
