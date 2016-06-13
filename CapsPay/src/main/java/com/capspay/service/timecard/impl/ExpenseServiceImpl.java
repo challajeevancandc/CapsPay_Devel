@@ -97,10 +97,7 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 				expenseDto = expenseDao.checkForDuplicateTimecardExpense(expenseDto);
 			}
 			
-				if (StringUtils.isNotBlank(expenseDto.getTk1Value())) {
-					expenseDto.setTk1Value(StringUtils.leftPad(expenseDto.getTk1Value(), 3, "0"));
-				}
-					//Save/Update/Delete
+				//Save/Update/Delete
 				expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
 				BeanUtils.copyProperties(expenseDto, expense);
 				

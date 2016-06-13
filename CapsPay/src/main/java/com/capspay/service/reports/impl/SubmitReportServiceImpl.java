@@ -272,6 +272,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					baseDir = new File(eorExportDirectory, parametersCopy.get("userName"));
 			} else if (report.getExportDirectory() != null && !report.getExportDirectory().isEmpty()) {
 				baseDir = new File(eorExportDirectory, report.getExportDirectory());
+				useOutPath = true;
 			} else {
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 				useOutPath = true;
@@ -600,10 +601,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName);
 
-			String invNum = paramsCopy.get("pInvoice_from");
-			String invNum2 = paramsCopy.get("pInvoice");
-			String idEor = paramsCopy.get("peor");
-
 		paramsCopy.put("uniqFilename", uniqueFilename);
 
 		String reportFormat = paramsCopy.get("reportFormat");
@@ -630,7 +627,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			auditRow.setReportAuditId(reportAudit.getReportAuditId());
 		}
 		// Update params with the newly created id
-		paramsCopy.put("idReportAudit", auditRow.getReportAuditId() + "");
+		paramsCopy.put("reportAuditId", auditRow.getReportAuditId() + "");
 
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		ReportEvent buildStart = new ReportEvent("'" + rptName + "' Build Start");
@@ -726,7 +723,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			buildStart.setEndTime();
 
 			// TODO: will need to handle user viewerable options.
-			results.put("idReportAudit", auditRow.getReportAuditId() + "");
+			results.put("reportAuditId", auditRow.getReportAuditId() + "");
 			results.put("fileExt", paramsCopy.get("fileExt"));
 
 			}
