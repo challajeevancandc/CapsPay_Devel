@@ -1356,6 +1356,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			crewTimeCardHtgDetails.setIsCommercialCard(0);
 		}
 		
+		// Force premium pay based on contract setup
+		if (crewTimeCardHtgDetails.getIsForcePremOtBasedOn10() == 1) {
+			tch.setIsPayPremiumOt(1);
+		}
  
 		if (tch.getIsPayPremiumOt() == 1 && tch.getGuaranteeHours().compareTo(new BigDecimal("12")) <= 0 && !tch.getRateUnit().equals("W")) {
 			// Load premium OT multipliers
