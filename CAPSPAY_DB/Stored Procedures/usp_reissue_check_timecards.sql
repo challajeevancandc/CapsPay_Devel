@@ -1134,7 +1134,7 @@ AS
                  is_new_commercial,
                  hire_location_id,
                  is_allow_partial_work_week,
-                 pay_sheet_id,
+                 tch.pay_sheet_id,
                  is_deductions_calced,
                  is_fringes_calced,
                  timecard_header_id AS Temp_Id,
