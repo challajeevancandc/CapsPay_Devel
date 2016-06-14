@@ -1,6 +1,6 @@
 CREATE PROCEDURE Capspay.usp_reissue_check_timecards (@P_Reissue_Batch_Id      BIGINT,
-                                                      @P_Original_Pay_Sheet_Id VARCHAR(Max),
-                                                      @P_User_Id               INT)
+                                                     @P_Original_Pay_Sheet_Id VARCHAR(Max),
+                                                     @P_User_Id               INT)
 AS
     SET Nocount ON;
 
@@ -1036,6 +1036,46 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
       WHERE      tc_ded.is_deleted = 0
+
+      --Updating temp id null for reuse
+      UPDATE Capspay.Tc_Timecard_Header
+      SET    temp_id = NULL
+      WHERE  batch_id = @P_Reissue_Batch_Id
+
+      UPDATE Capspay.Tc_Timecard_Day
+      SET    temp_id = NULL
+      FROM   Capspay.Tc_Timecard_Day tcd
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
+                                                          AND tch.is_deleted = 0
+      WHERE  tch.batch_id = @P_Reissue_Batch_Id
+
+      UPDATE Capspay.Tc_Timecard_Gross
+      SET    temp_id = NULL
+      FROM   Capspay.Tc_Timecard_Gross tcg
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                          AND tch.is_deleted = 0
+      WHERE  tch.batch_id = @P_Reissue_Batch_Id
+
+      UPDATE Capspay.Tc_Fringe
+      SET    temp_id = NULL
+      FROM   Capspay.Tc_Fringe tcf
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcf.timecard_header_id
+                                                          AND tch.is_deleted = 0
+      WHERE  tch.batch_id = @P_Reissue_Batch_Id
+
+      UPDATE Capspay.Tc_Expense
+      SET    temp_id = NULL
+      FROM   Capspay.Tc_Expense tce
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tce.timecard_header_id
+                                                          AND tch.is_deleted = 0
+      WHERE  tch.batch_id = @P_Reissue_Batch_Id
+
+      UPDATE Capspay.Tc_Other_Pay
+      SET    temp_id = NULL
+      FROM   Capspay.Tc_Other_Pay tco
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tco.timecard_header_id
+                                                          AND tch.is_deleted = 0
+      WHERE  tch.batch_id = @P_Reissue_Batch_Id
 
       --Negative timecards
       INSERT INTO Capspay.Tc_Timecard_Header
