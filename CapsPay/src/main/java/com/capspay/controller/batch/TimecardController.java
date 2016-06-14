@@ -31,6 +31,7 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -55,6 +56,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	HtgDeductionService htgDeductionService;
+	
+	@Autowired
+	FringeService fringeService;
 	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -276,6 +280,17 @@ public class TimecardController extends ErrorHandlingController {
 					hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 					crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+					if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
+						if (!result) {
+							crewTimecardDto.setFringeStatus("fringeError");
+						}
+					} else {
+						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
+						if (!result) {
+							crewTimecardDto.setFringeStatus("fringeError");
+						}
+					}
 				}
 				timecardService.updateBatchStatus(batchId, userId, "Open");
 			}
