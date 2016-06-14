@@ -112,7 +112,6 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					},
 					maxWidth : 180,
 					width : '50%',
-					forceSelection : true,
 					valueField : 'state',
 					displayField : 'state',
 					queryMode : 'local',
