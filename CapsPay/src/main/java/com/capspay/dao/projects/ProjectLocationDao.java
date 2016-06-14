@@ -22,4 +22,6 @@ public interface ProjectLocationDao {
 	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId);
 
 	List<ProjectLocationDto> getProjectWorkLocationComboList(Integer projectId, Integer isExternalUser);
+
+	String getGeoCodeByProjectLocationId(int projectLocationId);
 }

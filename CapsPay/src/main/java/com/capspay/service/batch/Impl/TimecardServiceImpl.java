@@ -22,6 +22,7 @@ import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
+import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.LookupEmployeeData;
@@ -35,6 +36,7 @@ import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
@@ -85,6 +87,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	NoteDao noteDao;
+	
+	@Autowired
+	ProjectLocationDao projectLocationDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
@@ -698,6 +703,16 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public void processCrewTimecard(Integer userId, CrewTimecardHeaderDto crewTimecardDto) throws Exception, ParseException, IllegalAccessException, InvocationTargetException {
 		crewTimecardDto.setUpdateUser(userId);
 		crewTimecardDto = crewTimecardService.processCrewTimecardHeaderDetail(crewTimecardDto.getTimecardHeaderId(), "CREW", crewTimecardDto);
+		if (crewTimecardDto.getProjectLocationId() > 0 && (crewTimecardDto.getGeocode() == null || crewTimecardDto.getGeocode().trim().isEmpty())) {
+			String geocode = projectLocationDao.getGeoCodeByProjectLocationId(crewTimecardDto.getProjectLocationId());
+			crewTimecardDto.setGeocode(geocode);
+		}
+		for (CrewTimecardDayDto crewTimecardDayDto : crewTimecardDto.getTimecardDayList()) {
+			if (crewTimecardDayDto.getProjectLocationId() > 0 && (crewTimecardDayDto.getGeocode() == null || crewTimecardDayDto.getGeocode().trim().isEmpty())) {
+				String geocode = projectLocationDao.getGeoCodeByProjectLocationId(crewTimecardDayDto.getProjectLocationId());
+				crewTimecardDayDto.setGeocode(geocode);
+			}
+		}
 	}
 
 	@Override
