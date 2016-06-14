@@ -165,6 +165,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 
 	/*common code is used to provide the refresh ( grid list) functionality in the any form*/
 	reloadGrid : function(currentGrid, currentForm) { //onRefreshBtnClick
+		var me = this;
 		/*//Showing the progress bar
 		this.showProgressWindow('Loading, please wait...', 'Loading...');*/
 		//Searching the delete button
@@ -176,7 +177,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		//resetting the form on refresh button click
 		currentForm.reset();
 		//Disabling the buttons like delete and duplicate when list reload
-		this.disableButtonsOnListReload(currentForm);
+		me.disableButtonsOnListReload(currentForm);
 		// clearing the store of grid
 		currentGrid.getStore().removeAll();
 		// To remove the all filters from grid columns
@@ -184,19 +185,25 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 //			currentGrid.clearFilters(true);
 			currentGrid.getStore().clearFilter();
 			//reload the store of grid
-			currentGrid.getStore().load(function() {
+			currentGrid.getStore().load(function(records, operation, success) {
 				//Hide the progress bar upon success of operation
 				//Ext.MessageBox.hide();
-				//enable refresh button
-				if(refreshBtn != undefined) {
-					refreshBtn.enable();
+				if(success) {
+					//enable refresh button
+					if(refreshBtn != undefined) {
+						refreshBtn.enable();
+					}	
 				}
+				
 			});
 		} else {
 			currentGrid.getStore().clearFilter();
-			currentGrid.getStore().load(function() {
-				if(refreshBtn != undefined) {
-					refreshBtn.enable();
+			currentGrid.getStore().load(function(records, operation, success) {
+				if(success) {
+					//enable refresh button
+					if(refreshBtn != undefined) {
+						refreshBtn.enable();
+					}	
 				}
 			});
 		}

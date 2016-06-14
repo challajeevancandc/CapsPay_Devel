@@ -55,14 +55,14 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 		var me = this;
 		me.resetFormFields(me.lookupReference('holidayDateForm'));
 		var selectedHolidayYear = me.lookupReference('gridHolidayYearCmb').getValue();
+		var gridStore = me.lookupReference('holidayDateGrid').getStore();
+		gridStore.clearFilter();
 		if (me.lookupReference('gridHolidayYearCmb').getRawValue().trim() == "") {
-			var gridStore = me.lookupReference('holidayDateGrid').getStore();
 			gridStore.getProxy().setExtraParams({
 				'isCopyPreviousYear' : false
 			});
 			gridStore.load();
 		} else {
-			var gridStore = me.lookupReference('holidayDateGrid').getStore();
 			gridStore.getProxy().setExtraParams({
 				'year' : selectedHolidayYear,
 				'isCopyPreviousYear' : false
