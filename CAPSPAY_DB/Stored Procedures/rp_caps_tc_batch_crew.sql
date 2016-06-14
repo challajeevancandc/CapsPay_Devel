@@ -354,11 +354,11 @@ AS
                                                                          END)) fringe_PF ON tch.timecard_header_id = fringe_PF.fringe_pf_timecard_header_id
       INNER JOIN      Capspay.Aa_Eor eor ON cl.eor_id = eor.eor_id
                                             AND eor.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office LA ON LA.office_abrev = 'LA'
+      LEFT JOIN       Capspay.Ax_Office LA ON LA.office_abrev = 1 --office_abrev='LA'
                                               AND LA.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office CH ON CH.office_abrev = 'CH'
+      LEFT JOIN       Capspay.Ax_Office CH ON CH.office_abrev = 6 --office_abrev='CH'
                                               AND CH.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office NY ON NY.office_abrev = 'NY'
+      LEFT JOIN       Capspay.Ax_Office NY ON NY.office_abrev = 3 --office_abrev='NY'
                                               AND NY.is_deleted = 0
       WHERE           (@P_Batch_Id IS NULL
                         OR tch.batch_id = @P_Batch_Id)
