@@ -32,21 +32,31 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 		}
 	},
 	changePasswordValid : function() {
-		var isChangeSecurityQuestionsCb = this.lookupReference('isChangeSecurityQuestionsCb').getValue();
-		var isChangePasswordCb = this.lookupReference('isChangePasswordCb').getValue();
+		var me = this;
+		var isChangeSecurityQuestionsCb = me.lookupReference('isChangeSecurityQuestionsCb').getValue();
+		var isChangePasswordCb = me.lookupReference('isChangePasswordCb').getValue();
 		
-		var cmbSecurityQuestionId1 = this.lookupReference('cmbSecurityQuestionId1').getValue();
-		var cmbSecurityQuestionId2 = this.lookupReference('cmbSecurityQuestionId2').getValue();
-		var cmbSecurityQuestionId3 = this.lookupReference('cmbSecurityQuestionId3').getValue();
+		var cmbSecurityQuestionId1 = me.lookupReference('cmbSecurityQuestionId1').getValue();
+		var cmbSecurityQuestionId2 = me.lookupReference('cmbSecurityQuestionId2').getValue();
+		var cmbSecurityQuestionId3 = me.lookupReference('cmbSecurityQuestionId3').getValue();
 		
 		if (isChangePasswordCb) {
-			if ((this.lookupReference('txtNewPassword').getValue() == '') 
-					|| (this.lookupReference('txtConfirmNewPassword').getValue() == '')) {
+			if ((me.lookupReference('txtNewPassword').getValue() == '') 
+					|| (me.lookupReference('txtConfirmNewPassword').getValue() == '')) {
 				Helper.showMessage('Error','New Password and Confirm Password should not be empty.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
 			
-			if ((this.lookupReference('txtNewPassword').getValue()) == (this.lookupReference('txtCurrentPassword').getValue())) {
+			var regExp = /((?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*\W).{8,16})/;
+			if(!regExp.test(me.lookupReference('txtNewPassword').getValue())) {
+				Helper.showMessage('Error', "New Password must contain atleast 1 Lowercase/Uppercase letter, 1 number and 1 special character", null, Ext.MessageBox.INFO);
+				return ;
+			}
+			if ((me.lookupReference('txtNewPassword').getValue()) != (me.lookupReference('txtConfirmNewPassword').getValue())) {
+				Helper.showMessage('Error',"You must reenter the new password in the 'Confirm New Password' field",null,Ext.MessageBox.ERROR);
+				return false;
+			}
+			if ((me.lookupReference('txtNewPassword').getValue()) == (me.lookupReference('txtCurrentPassword').getValue())) {
 				Helper.showMessage('Error','New password cannot be same as old password.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
@@ -63,9 +73,9 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 				Helper.showMessage('Error','Security Questions should not be repeat.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
-			if ((this.lookupReference('txtSecurityAnswer1').getValue() == '') 
-					|| (this.lookupReference('txtSecurityAnswer2').getValue() == '') 
-					|| (this.lookupReference('txtSecurityAnswer3').getValue() == '')) {
+			if ((me.lookupReference('txtSecurityAnswer1').getValue() == '') 
+					|| (me.lookupReference('txtSecurityAnswer2').getValue() == '') 
+					|| (me.lookupReference('txtSecurityAnswer3').getValue() == '')) {
 				Helper.showMessage('Error','Security Answers should not be empty.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
@@ -75,14 +85,14 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 	},
 	
 	onChangePasswordButtonClick: function(button, e, options) {
+		var me = this;
         var changePasswordFormPanel = this.lookupReference('changePasswordForm');
-        var user = this.lookupReference('userId').getValue();
-    	if (changePasswordFormPanel.isValid() && this.changePasswordValid()) {
-    		var me=this;
+        var user = me.lookupReference('userId').getValue();
+    	if (me.changePasswordValid() && changePasswordFormPanel.isValid()) {
     		var changePasswordForm = changePasswordFormPanel.getValues(); 
-    		changePasswordForm.userId = this.lookupReference('userId').getValue();
-    		changePasswordForm.isChangePassword = this.lookupReference('isChangePasswordCb').getValue();
-    		changePasswordForm.isChangeSecurityQuestions = this.lookupReference('isChangeSecurityQuestionsCb').getValue();
+    		changePasswordForm.userId = me.lookupReference('userId').getValue();
+    		changePasswordForm.isChangePassword = me.lookupReference('isChangePasswordCb').getValue();
+    		changePasswordForm.isChangeSecurityQuestions = me.lookupReference('isChangeSecurityQuestionsCb').getValue();
 
     	    Ext.Ajax.request({
     	        url: 'loginController/changePassword',
