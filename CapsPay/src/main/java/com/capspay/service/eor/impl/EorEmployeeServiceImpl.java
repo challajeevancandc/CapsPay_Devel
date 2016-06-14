@@ -157,7 +157,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (existingFedId > 0) {
 					String corpName = eorEmployeeDataDto.getEorEmployeeCorporationDto().getCorpName();
 					eorEmployeeDataDto.setMessage(corpName + " corporation for Employee " + eorEmployeeDataDto.getSsn() + " is already in use.");
-					eorEmployeeDataDto.setpUpdateCount(-1);
+//					eorEmployeeDataDto.setpUpdateCount(-1);
 
 				}
 			}
@@ -192,7 +192,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						type = "as an active CORP ";
 						addOn = "Only one corp can be active at a time.";
 					}
-					eorEmployeeDataDto.setpUpdateCount(-1);
+//					eorEmployeeDataDto.setpUpdateCount(-1);
 					eorEmployeeDataDto.setMessage("SSN " + eorEmployeeDataDto.getSsn() + " already exists " + type + "and cannot be duplicated. " + addOn);
 					return eorEmployeeDataDto;
 				}
@@ -324,7 +324,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getEorId(),
 							eorEmployeeDataDto.getEorEmployeeId());
 					if ((otherSsn != null) && (!otherSsn.isEmpty())) {
-						eorEmployeeDataDto.setpUpdateCount(-1);
+//						eorEmployeeDataDto.setpUpdateCount(-1);
 						eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
 						return eorEmployeeDataDto;
 					}
@@ -518,11 +518,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (eorEmployeeDataDto.getEorEmployeeI9Dto() != null) {
 					EorEmployeeI9 eorEmployeeI9 = new EorEmployeeI9();
 					BeanUtils.copyProperties(eorEmployeeDataDto.getEorEmployeeI9Dto(), eorEmployeeI9);
-/*					// Concurrency Control
-					if (eorEmployeeI9.getEorEmployeeI9Id() != null && eorEmployeeI9.getEorEmployeeI9Id() > 0) {
-						eorEmployeeI9 = getEntityById(EorEmployeeI9.class, eorEmployeeI9.getEorEmployeeI9Id());
-						checkConcurrencyControl(eorEmployeeI9.getUpdateCount(), eorEmployeeI9.getUpdateCount());
-					}*/
 					
 					if (eorEmployeeI9.getExpiryDateA().equals(ApplicationConstants.EMPTY_STRING)) {
 						eorEmployeeI9.setExpiryDateA(null);
