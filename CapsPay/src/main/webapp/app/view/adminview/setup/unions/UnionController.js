@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-union-viewctrl',
+
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			var me = this;

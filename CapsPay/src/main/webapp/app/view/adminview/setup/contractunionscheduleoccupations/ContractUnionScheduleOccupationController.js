@@ -103,7 +103,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	onRefreshBtnClick : function(btn){
 		var me = this ;
 		me.lookupReference('gridContractNameCmb').getStore().load();
+		me.lookupReference('gridContractUnoinLocalCmb').getStore().load();
+		me.lookupReference('contractUnionScheduleCombo').getStore().load();
 		me.lookupReference('contractUnionScheduleOccupationForm').reset();
+		me.refreshFormCombos(me.lookupReference('contractUnionScheduleOccupationForm'));
 		var contractUnionScheduleId = me.lookupReference('contractUnionScheduleCombo').getValue();
 		if (contractUnionScheduleId) {
 			me.lookupReference('contractUnionScheduleOccupationGrid').getStore().reload();

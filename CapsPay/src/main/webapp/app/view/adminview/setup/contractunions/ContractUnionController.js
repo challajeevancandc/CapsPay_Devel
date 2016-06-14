@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-contractunion-viewctrl',
 	selectedContractUnion : null,
+
 	onGridContractNameSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var store = this.getStore('setupContractUnionList');
