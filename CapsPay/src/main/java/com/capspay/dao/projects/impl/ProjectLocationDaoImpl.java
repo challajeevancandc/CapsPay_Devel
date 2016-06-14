@@ -88,6 +88,12 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationComboList", projectId);
 	}
 	
+	@Override
+	public String getGeoCodeByProjectLocationId(int projectLocationId) {
+		logger.info("ProjectLocationDaoImpl -> getGeoCodeByProjectLocationId");
+		return sessionTemplate.selectOne("projectLocationSqlMap.getGeoCodeByProjectLocationId", projectLocationId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

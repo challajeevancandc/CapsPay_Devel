@@ -154,4 +154,11 @@
 		        t2.loc_name;
 	</select>
 	
+	<select id="getGeoCodeByProjectLocationId" parameterType="java.lang.Integer" resultType="java.lang.String">
+		SELECT projectLocation.geocode
+		FROM   Capspay.Cl_Project_Location projectLocation
+		WHERE  project_location_id = #{projectLocationId}
+			   AND projectLocation.is_deleted = 0		
+	</select>
+	
 </mapper>
