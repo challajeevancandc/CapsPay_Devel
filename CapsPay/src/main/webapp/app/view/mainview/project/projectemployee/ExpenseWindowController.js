@@ -50,28 +50,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 		//Disabling the buttons like delete and duplicate when list reload
 		this.disableButtonsOnListReload(currentForm);
 		// clearing the store of grid
-		currentGrid.getStore().removeAll();
-		// To remove the all filters from grid columns
-		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
-			currentGrid.clearFilters(true);
-			//enable refresh button
+		//reload the store of grid
+		currentGrid.getStore().load(function() {
 			if(refreshBtn != undefined) {
 				refreshBtn.enable();
 			}
-			//Hide the progress bar upon success of operation
-			//Ext.MessageBox.hide();
-		} else {
-			currentGrid.clearFilters(true);
-			//reload the store of grid
-			currentGrid.getStore().load(function() {
-				//Hide the progress bar upon success of operation
-				//Ext.MessageBox.hide();
-				//enable refresh button
-				if(refreshBtn != undefined) {
-					refreshBtn.enable();
-				}
-			});
-		}
+		});
 	},
 	
 	setExpenseWindowTrackingKeys : function() {

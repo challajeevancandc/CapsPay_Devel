@@ -117,7 +117,6 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				store : '{stateComboList}'
 			},
 			maxWidth : 350,
-			forceSelection : true,
 			reference : 'stateCombo',
 			tpl: Ext.create('Ext.XTemplate',
 	                  '<tpl for=".">',

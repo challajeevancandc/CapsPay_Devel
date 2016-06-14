@@ -37,7 +37,6 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Report',
-		forceSelection : true,
 		allowBlank : false,
 		maxWidth : 400,
 		valueField : 'reportId',

@@ -69,6 +69,9 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 					type : 'json',
 					rootProperty : ''
 				}
+			},
+			listeners : {
+				load : 'setDefaultOffice'
 			}
 		}
 	}

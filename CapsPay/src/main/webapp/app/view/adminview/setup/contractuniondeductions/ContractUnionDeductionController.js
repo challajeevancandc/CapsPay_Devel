@@ -189,7 +189,9 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractUnionId = me.lookupReference('gridContractUnoinLocalCmb').getValue();
 		formFieldValues.deductionType = me.lookupReference('deductionTypeCmb').getRawValue();
-		formFieldValues.description = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
+		if (me.lookupReference('deductionTypeCmb').getSelectedRecord() != null) {
+			formFieldValues.description = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
+		}
 		
 		if (me.currentForm.isValid() && me.isContractUnionDeductionValid(me.lookupReference('cbIsActive'), me.lookupReference('cmbInActiveReason'),me.lookupReference('cbZeroNetCheck'),
 				me.lookupReference('nfNetCheckMinimum'))) {

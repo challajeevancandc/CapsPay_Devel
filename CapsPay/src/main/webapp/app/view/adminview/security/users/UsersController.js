@@ -13,6 +13,13 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.security-users-viewctrl',
 	previousSelectedRoles : [],
+
+	setDefaultOffice : function(store, records, success) {
+		// setting the Office COMBO default value
+		var me = this;
+		me.lookupReference('officeListCombo').setValue(store.first().data.officeId);
+
+	},
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {

@@ -63,10 +63,11 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				bind : { 
 					store : '{deductionTypeComboList}' 
 				},
+				forceSelection : true,
 				valueField : 'deductionTypeId',
 				displayField : 'deductionTypeDescription',
 				queryMode : 'local',
-//				allowBlank : false,
+				allowBlank : false,
 				reference : 'deductionTypeCmb',
 				name : 'deductionTypeId',
 				listeners : {
@@ -114,7 +115,6 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				valueField : 'deductPayValue',
 				displayField : 'deductPayDescription',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'payCycle'
 			}, {
 				xtype : 'customnumberfield',

@@ -34,6 +34,9 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterModel', {
 					type : 'json',
 					rootProperty : ''
 				}
+			},
+			listeners : {
+				load : 'setDefaultOffice'
 			}
 		}
 	}
