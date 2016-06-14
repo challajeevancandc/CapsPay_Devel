@@ -225,28 +225,25 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			//update holiday
 			crewTimecardDto = updateHolidays(crewTimecardDto);
 			
-			// Reading Employee timecard details that match with SSN
+			// Reading Employee time card details that match with SSN
 			employeeTimecardList = this.crewTimecardDao.getCrewTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
 			
-			boolean isEmployeeTimecardExist = false;
-			for(CrewTimecardHeaderDto crewTimecardHeaderDto : employeeTimecardList) {
-				isEmployeeTimecardExist = true;
-				crewTimecardDto.setSsn(crewTimecardHeaderDto.getSsn());
-				crewTimecardDto.setFirstName(crewTimecardHeaderDto.getFirstName());
-				crewTimecardDto.setLastName(crewTimecardHeaderDto.getLastName());
-				crewTimecardDto.setEmployeeTypeName(crewTimecardHeaderDto.getEmployeeTypeName());
-				crewTimecardDto.setEorEmployeeId(crewTimecardHeaderDto.getEorEmployeeId());
-				crewTimecardDto.setEmployeeId(crewTimecardHeaderDto.getEmployeeId());
-				crewTimecardDto.setFullAddress(crewTimecardHeaderDto.getFullAddress());
-				crewTimecardDto.setCorporationName(crewTimecardHeaderDto.getCorporationName());
-				crewTimecardDto.setUnionId(crewTimecardHeaderDto.getUnionId());
-				crewTimecardDto.setContractUnionId(crewTimecardHeaderDto.getContractUnionId());
-				crewTimecardDto.setOccupationId(crewTimecardHeaderDto.getOccupationId());
-				crewTimecardDto.setOccupationCode(crewTimecardHeaderDto.getOccupationCode());
-				crewTimecardDto.setJobTitle(crewTimecardHeaderDto.getJobTitle());
-				
-				//Same Project - OK to use rate info
-				if (projectId.equals(crewTimecardHeaderDto.getProjectId())) {
+			if (employeeTimecardList != null && !employeeTimecardList.isEmpty()) {
+				for(CrewTimecardHeaderDto crewTimecardHeaderDto : employeeTimecardList) {
+					crewTimecardDto.setSsn(crewTimecardHeaderDto.getSsn());
+					crewTimecardDto.setFirstName(crewTimecardHeaderDto.getFirstName());
+					crewTimecardDto.setLastName(crewTimecardHeaderDto.getLastName());
+					crewTimecardDto.setEmployeeTypeName(crewTimecardHeaderDto.getEmployeeTypeName());
+					crewTimecardDto.setEorEmployeeId(eorEmployeeId);
+					crewTimecardDto.setEmployeeId(crewTimecardHeaderDto.getEmployeeId());
+					crewTimecardDto.setFullAddress(crewTimecardHeaderDto.getFullAddress());
+					crewTimecardDto.setCorporationName(crewTimecardHeaderDto.getCorporationName());
+					crewTimecardDto.setUnionId(crewTimecardHeaderDto.getUnionId());
+					crewTimecardDto.setContractUnionId(crewTimecardHeaderDto.getContractUnionId());
+					crewTimecardDto.setOccupationId(crewTimecardHeaderDto.getOccupationId());
+					crewTimecardDto.setOccupationCode(crewTimecardHeaderDto.getOccupationCode());
+					crewTimecardDto.setJobTitle(crewTimecardHeaderDto.getJobTitle());
+					
 					crewTimecardDto.setProjectEmployeeId(crewTimecardHeaderDto.getProjectEmployeeId());
 					crewTimecardDto.setNegotiationRate(crewTimecardHeaderDto.getPayRate());
 					crewTimecardDto.setHourlyPayRate(crewTimecardHeaderDto.getHourlyPayRate());
@@ -258,22 +255,21 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					crewTimecardDto.setGuaranteeHours(crewTimecardHeaderDto.getGuaranteeHours());
 					crewTimecardDto.setGuaranteeDays(crewTimecardHeaderDto.getGuaranteeDays());
 					crewTimecardDto.setIsAllowPartialWorkWeek(crewTimecardHeaderDto.getIsAllowPartialWorkWeek());
-				} else {
-					crewTimecardDto.setProjectEmployeeId(0);
-					crewTimecardDto.setNegotiationRate(ZERO); 
-					crewTimecardDto.setHourlyPayRate(ZERO);
-					crewTimecardDto.setRateUnit("");
-					crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
-					crewTimecardDto.setPayPremiumOTBasedOn(ZERO);
-					crewTimecardDto.setHourlyOTRate(ZERO);
-					crewTimecardDto.setMinCallHours(ZERO);
-					crewTimecardDto.setGuaranteeHours(ZERO);
-					crewTimecardDto.setGuaranteeDays(0);
-					crewTimecardDto.setIsAllowPartialWorkWeek(0);
+					
+					break;
 				}
-			}
-			
-			if(!isEmployeeTimecardExist) {
+			} else {
+				crewTimecardDto.setProjectEmployeeId(0);
+				crewTimecardDto.setNegotiationRate(ZERO); 
+				crewTimecardDto.setHourlyPayRate(ZERO);
+				crewTimecardDto.setRateUnit("");
+				crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
+				crewTimecardDto.setPayPremiumOTBasedOn(ZERO);
+				crewTimecardDto.setHourlyOTRate(ZERO);
+				crewTimecardDto.setMinCallHours(ZERO);
+				crewTimecardDto.setGuaranteeHours(ZERO);
+				crewTimecardDto.setGuaranteeDays(0);
+				crewTimecardDto.setIsAllowPartialWorkWeek(0);
 				crewTimecardDto.setUnionId("");
 				crewTimecardDto.setEmployeeId(0);
 				crewTimecardDto.setContractUnionId(0);
@@ -290,6 +286,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				crewTimecardDto.setGuaranteeDays(0);
 				crewTimecardDto.setIsAllowPartialWorkWeek(0);
 			}
+			
 			//Get grid buttons and columns information
 			crewTimecardDto = getGridButtonsInformation(crewTimecardDto);
 
