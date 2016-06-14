@@ -54,6 +54,8 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('holidayDateForm'));
+		// refresh combos in form
+		me.refreshFormCombos(me.lookupReference('holidayDateForm'));
 		var selectedHolidayYear = me.lookupReference('gridHolidayYearCmb').getValue();
 		var gridStore = me.lookupReference('holidayDateGrid').getStore();
 		gridStore.clearFilter();
