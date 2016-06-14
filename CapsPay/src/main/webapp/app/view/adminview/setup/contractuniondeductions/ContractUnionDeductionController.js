@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('gridContractNameCmb').getStore().load();
-		me.lookupReference('deductionTypeCmb').getStore().load();
+		me.lookupReference('gridContractUnoinLocalCmb').getStore().load();
 		me.reloadGrid(me.lookupReference('contractUnionDeductionGrid'), me.lookupReference('contractUnionDeductionForm'));
 	},
 	

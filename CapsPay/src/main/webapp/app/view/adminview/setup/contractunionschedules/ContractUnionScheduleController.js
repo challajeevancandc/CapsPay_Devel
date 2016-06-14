@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('contractNameCombo').getStore().load();
+		me.lookupReference('unionLocalCombo').getStore().load();
 		me.reloadGrid(me.lookupReference('contractUnionScheduleGrid'), me.lookupReference('contractUnionScheduleForm'));
 	},
 	
