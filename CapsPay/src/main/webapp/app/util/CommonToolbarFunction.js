@@ -9,7 +9,6 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		if(fields.length > 0) {
 			fields.items.forEach(function(component) {
 				 if(component.xtype == 'combobox' || component.xtype == 'combo') {
-					 debugger;
 					 var store = component.store,
 					     proxy = store.proxy;
 					 if(proxy && store.autoLoad == true ) {

@@ -401,6 +401,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Country',
+					forceSelection : true,
 					margin : '5 0 0 0',
 					//allowBlank : false,
 					listConfig : {
