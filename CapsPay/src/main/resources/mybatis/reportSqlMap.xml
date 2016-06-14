@@ -123,7 +123,7 @@
 	  WHERE     t1.Is_Deleted = 0
 	            ${searchValue}
 	  ORDER BY ${orderBy}
-	            OFFSET 0 ROWS FETCH NEXT 2000 ROWS ONLY;
+	            OFFSET 0 ROWS FETCH NEXT 3000 ROWS ONLY;
     </select>
     
      <select id="getSourceSqlData" parameterType="com.capspay.dto.reports.ReportParamsDto" resultType="com.capspay.dto.reports.ParamsComboDto">	
