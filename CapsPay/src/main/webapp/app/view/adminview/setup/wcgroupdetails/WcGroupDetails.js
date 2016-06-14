@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-wcgroupdetails',
 	title : 'W/C Group Details',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters', 'Ext.ux.CheckColumn',

@@ -18,6 +18,24 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			});
 		}
 	},
+	
+	// code to refresh form combos on refresh button click
+	refreshCombosInView : function() {
+		var me = this,
+		//form = currentForm.getForm(),
+		fields = Ext.ComponentQuery.query('combo', me.getView());//form.getFields();
+		if(fields.length > 0) {
+			fields.forEach(function(component) {
+				 if(component.xtype == 'combobox' || component.xtype == 'combo') {
+					 var store = component.store,
+					     proxy = store.proxy;
+					 if(proxy && store.autoLoad == true ) {
+						 store.load(); 
+					 }
+				 }
+			});
+		}
+	},
 
 	// Reseting the form
 	onClearBtnClick : function(btn) {
@@ -198,6 +216,8 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		
 		// refresh combos in form
 	    me.refreshFormCombos(currentForm);
+	    
+	   // me.refreshCombosInView();
 		
 		
 		//Disabling the buttons like delete and duplicate when list reload
