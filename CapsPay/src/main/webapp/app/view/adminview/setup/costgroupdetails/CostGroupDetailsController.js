@@ -300,6 +300,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		} else {
 			me.reloadGrid(me.lookupReference('overheadTypeGrid'), me.lookupReference('overheadTypeForm'));
 		}
+		me.lookupReference('costGroupCmb').getStore().load();
+		me.lookupReference('categoryTypeCmb').getStore().load();
+		me.lookupReference('overheadCategoryTypeCmb').getStore().load();
+		me.lookupReference('overheadTypeCmb').getStore().load();
 		var categoryTypeByCostCodeStore = me.getStore('categoryTypeComboListByCostGroup');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var costGroupCmb = me.lookupReference('costGroupCmb');	
