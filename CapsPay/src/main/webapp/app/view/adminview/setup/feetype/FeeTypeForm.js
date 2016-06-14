@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	scrollable : true,
 	layout : {
 		type : 'anchor',
-		//align : 'stretch',
+		align : 'stretch',
 		pack : 'start'
 	},
 	fieldDefaults :{
@@ -46,7 +46,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		items : [ {
 			columnWidth : 0.4,
 			xtype : 'container',
-			layout : 'vbox',
+			layout : {
+				type : 'vbox',
+				pack : 'start',
+				align : 'stretch'
+			},
 			defaults : {
 				labelWidth : 170,
 				width : '100%'
@@ -62,7 +66,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Description',
-				maxWidth : 500,
+				maxWidth : 480,
 				maxLength : 40,
 				allowBlank : false,
 				name : 'description'
@@ -70,7 +74,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Contract',
-				maxWidth : 500,
+				maxWidth : 480,
 				bind : {
 					store : '{contractList}'
 				},
@@ -85,7 +89,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Acct Code',
-				maxWidth : 500,
+				maxWidth : 480,
 				bind : {
 					store : '{revenueGlAccountList}'
 				},
@@ -136,7 +140,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Overhead Type',
-				maxWidth : 500,
+				maxWidth : 480,
 				bind : {
 					store : '{overheadTypeList}'
 				},
@@ -151,7 +155,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'CostCode Overhead Type',
-				maxWidth : 500,
+				maxWidth : 480,
 				bind : {
 					store : '{costCodeOverheadTypeList}'
 				},
@@ -166,7 +170,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'UploadFiles Overhead Type',
-				maxWidth : 500,
+				maxWidth : 480,
 				bind : {
 					store : '{uploadFilesOverheadTypeList}'
 				},
@@ -217,8 +221,12 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			} ]
 		}, {
 			columnWidth : 0.6,
-			xtype : 'panel',
-			layout : 'vbox',
+			xtype : 'container',
+			layout : {
+				type : 'vbox',
+				pack : 'start',
+				align : 'stretch'
+			},
 			border : false,
 			bodyPadding : '0 0 0 10',
 			items : [ {
