@@ -2030,10 +2030,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (Helper.getCurrentBatchData().isIgnorePremiumOT == 1) {
 				me.lookupReference('payPremiumOTCheckBox').hide();
 				me.lookupReference('payPremiumOTCheckBox').setValue(false);
-			} else {
-				if (timecardHeaderRecord.get('timecardHeaderId') == null) {
-					me.lookupReference('payPremiumOTCheckBox').setValue(true);
-				}
 			}
 			
 			me.lookupReference('taxFrequencyCombo').setValue(timecardHeaderRecord.get('taxFrequency'));
@@ -3330,10 +3326,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	hideOtPrem : function() {
 		var me = this;
 		me.lookupReference('payPremiumOTCheckBox').hide();
-		if (me.crewTimecardData.timecardHeaderId != null) {
-			me.lookupReference('payPremiumOTCheckBox').setValue(0);
-		}
-		
+		me.lookupReference('payPremiumOTCheckBox').setValue(0);
 	},
 	/**
 	 * Check and hide ot prem.
@@ -3368,6 +3361,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			 throw e;
 		}
 	},
+	
 	onJobTitleSelect : function(combo, record) {
 		var me = this;
 		if (me.crewTimecardData.jobTitle == record.get('jobTitle')) {
