@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController'
 			auditReportId : reportAuditId,
 			userId : Helper.getLoginUserId()
 	        };
-			me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+			me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
 			
 			
 			
@@ -99,7 +99,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerController'
 			var reportInterval = me.lookupReference('gridReportIntervalCmb').getValue();
 			var searchOptional = me.lookupReference('gridSearchOptionCmb').getRawValue();
 			var searchText = me.lookupReference('searchrfeild').getValue();
-			var reportType = me.lookupReference('gridReportTypesCmb').getRawValue();
+			var reportType = me.lookupReference('gridReportTypesCmb').getValue();
 			var programTypes = me.lookupReference('gridProgramTypesCmb').getValue();
 			
 			var reportManagerListStore = me.getStore('reportManagerList');

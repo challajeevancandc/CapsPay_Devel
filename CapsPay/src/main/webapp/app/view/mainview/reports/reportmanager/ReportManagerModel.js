@@ -72,13 +72,13 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManagerModel', {
 				"reportTypes" : "All",
 				"reportTypesDescription" : "All"
 			}, {
-				"reportTypes" : "USER_SUBMITTED",
+				"reportTypes" : "User Submitted",
 				"reportTypesDescription" : "User Submitted"
 			}, {
-				"reportTypes" : "SCHEDULED",
+				"reportTypes" : "Scheduled",
 				"reportTypesDescription" : "Scheduled"
 			}, {
-				"reportTypes" : "AUTOMATIC",
+				"reportTypes" : "Automatic",
 				"reportTypesDescription" : "Automatic"
 			}
 			// ...
