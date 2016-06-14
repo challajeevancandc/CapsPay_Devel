@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		}
 		me.setDefaultValue(record);
 	},
+	
 	setDefaultValue :  function(record) {
 		var me = this;
 		if (record.get('calculateBy') != undefined && record.get('calculateBy').toString().length > 0) {
@@ -40,7 +41,13 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		if (record.get('calculateRate') != undefined && record.get('calculateRate').toString().length > 0) {
 			me.lookupReference('calculateRateField').setValue(record.get('calculateRate'));
 		}
+		me.lookupReference('capWorkPeriodAmount').setValue(record.get('capWorkPeriodAmount'));
+		me.lookupReference('capCheckAmount').setValue(record.get('capCheckAmount'));
+		me.lookupReference('capYtdAmount').setValue(record.get('capYtdAmount'));
+		me.lookupReference('capMonthAmount').setValue(record.get('capMonthAmount'));
+		me.lookupReference('capLifetimeAmount').setValue(record.get('capLifeTimeAmount'));
 	},
+	
 	onVendorNumberChange : function(field, newValue, oldValue) {
 		var me = this;
 		if (newValue.length <= 0) {
@@ -49,6 +56,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			me.lookupReference('txtVendorNumber').setValue('');
 		}
 	},
+	
 	isActiveChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
 		if (newValue) {
@@ -58,6 +66,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			me.lookupReference('cmbInActiveReason').setDisabled(false);
 		}
 	},
+	
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var contractNameCmb = me.lookupReference('gridContractNameCmb');
@@ -86,6 +95,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('gridContractNameCmb').getStore().load();
+		me.lookupReference('deductionTypeCmb').getStore().load();
 		me.reloadGrid(me.lookupReference('contractUnionDeductionGrid'), me.lookupReference('contractUnionDeductionForm'));
 	},
 	
@@ -102,6 +112,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			me.enableButtonsOnRecordSelection(me.currentForm);
 		}
 	},
+	
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var contractUnionCmb = me.lookupReference('gridContractUnoinLocalCmb');
@@ -124,6 +135,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			saveBtn.setDisabled(false);
 		}
 	},
+	
 	onFindVendorBtnClick : function(btn) {
 		//To Open the vendor search window and populate vendor list
 		var me = this;
