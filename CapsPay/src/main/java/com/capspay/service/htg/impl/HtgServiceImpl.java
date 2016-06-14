@@ -958,6 +958,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setGross(timecardDay.getMpAmount());
 			tcg.setPensionHours(BigDecimal.ZERO);
 			tcg.setHourlyPayRate(timecardDay.getMpAmount());
+			tcg.setPayRate(timecardDay.getMpAmount());
 			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
 			timecardGrossList.add(tcg);
 		}
@@ -1872,7 +1873,7 @@ public class HtgServiceImpl implements HtgService
 						|| (npDetail.getIsPayOnGoldTime() == 1 && punchData.getIsOnGoldTime() == 1))) {
 					// Check whether punch time is within NP rule detail
 					if ((punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) <= 0 && punchData.getEndTime().compareTo(npDetail.getWorkDayStartBegin()) > 0)
-							|| (punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) >= 0 && punchData.getEndTime().compareTo(npDetail.getWorkDayStartEnd()) < 0)) {
+							|| (punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) >= 0 && punchData.getStartTime().compareTo(npDetail.getWorkDayStartEnd()) < 0)) {
 						BigDecimal start = ZERO;
 						BigDecimal end = ZERO;
 						BigDecimal percentage = npDetail.getPremiumPercentage().add(MULTIPLIER_100X);
