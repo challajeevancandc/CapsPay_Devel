@@ -13,6 +13,13 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.lookupReference('wcGroupCmb').getStore().load();
+		me.reloadGrid(me.lookupReference(me.getView().gridReference),	me.lookupReference(me.getView().formReference));
+	},
+	
 	onWcCodeSelect : function(cmb, rec, eOpts) {
 		if (cmb.getSelectedRecord()) {
 			this.lookupReference('wcCodeDescription').setValue(cmb.getSelectedRecord().get('description'));

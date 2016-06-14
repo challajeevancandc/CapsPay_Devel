@@ -41,6 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		anchor : '80%',
+		margin : '0 0 5px 0',
 		defaults : {
 			labelWidth : 100
 		},
@@ -71,7 +72,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		} ]
 	}, {
 		xtype : 'container',
-		margin : '0 0 5 0',
+		margin : '5px 0 5 0',
 		layout : 'hbox',
 		anchor : '80%',
 		defaults : {
@@ -80,7 +81,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		items : [ {
 			xtype : 'customtextfield',
 			fieldLabel : 'Sub W/C Code',
-			anchor : '70%',
+			width : '70%',
 			maxLength : 20,
 			maxWidth : 210,
 			name : 'subWorkersCompCode'
