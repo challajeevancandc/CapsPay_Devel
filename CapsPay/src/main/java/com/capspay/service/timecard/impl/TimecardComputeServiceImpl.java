@@ -1675,6 +1675,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		HtgNpRule npRule = htgCalculationDao.getNpRule(params);
 
 		if (npRule != null) {
+			tcd.setNpRuleId(npRule.getNightPremiumId());
+			tcd.setNpRuleName(npRule.getDescription());
 			npRule.setNpRuleDetailList(htgCalculationDao.getNpRuleDetails(npRule.getNightPremiumId()));
 		}
 		return npRule;
