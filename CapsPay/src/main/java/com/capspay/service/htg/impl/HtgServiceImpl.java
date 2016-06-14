@@ -1868,7 +1868,7 @@ public class HtgServiceImpl implements HtgService
 				//Check Rate and OT Indicators
 				
 				if (!((npDetail.getMaximumHourlyRate().compareTo(ZERO) > 0 && npDetail.getMaximumHourlyRate().compareTo(tcd.getHourlyPayRate()) < 0)
-						|| (npDetail.getIsPayOn1xOnly() == 1 && punchData.getMultiplier().compareTo(MULTIPLIER_100X) > 0)
+						|| (npDetail.getIsPayOn1xOnly() == 1 && punchData.getMultiplier().compareTo(MULTIPLIER_100X) == 0)
 						|| (npDetail.getIsPayWorkedOnly() == 1 && punchData.getIsActualWork() == 0)
 						|| (npDetail.getIsPayOnGoldTime() == 1 && punchData.getIsOnGoldTime() == 1))) {
 					// Check whether punch time is within NP rule detail
