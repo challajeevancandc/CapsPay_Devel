@@ -2322,19 +2322,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}*/
 		
 		
-		/*if (restTime.compareTo(rvRule.getDailyBand3()) < 0) {
+		if (restTime.compareTo(rvRule.getDailyBand3()) < 0 && rvRule.getIsMultiBand() == 0) {
 			ruleDurationDaily = rvRule.getDurationDaily3();
 			rulePaymentDaily = rvRule.getPaymentDaily3();
-		} else if (restTime.compareTo(rvRule.getDailyBand2()) < 0) {
+		} else if (restTime.compareTo(rvRule.getDailyBand2()) < 0 && rvRule.getIsMultiBand() == 0) {
 			ruleDurationDaily = rvRule.getDurationDaily2();
 			rulePaymentDaily = rvRule.getPaymentDaily2();
 		} else {
 			ruleDurationDaily = rvRule.getDurationDaily1();
 			rulePaymentDaily = rvRule.getPaymentDaily1();
 		}
-*/		
-		ruleDurationDaily = rvRule.getDurationDaily1();
-		rulePaymentDaily = rvRule.getPaymentDaily1();
+
+/*		ruleDurationDaily = rvRule.getDurationDaily1();
+		rulePaymentDaily = rvRule.getPaymentDaily1();*/
 
 		// If rule says no penalty
 		if ("NONE".equalsIgnoreCase(ruleDurationDaily) || "N/A".equalsIgnoreCase(ruleDurationDaily)) {
