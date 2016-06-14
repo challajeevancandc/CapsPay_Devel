@@ -16,7 +16,9 @@ AS
                                   batch_id,
                                   is_deleted,
                                   project_id
-                           FROM   CapsPay.pa_batch) pb ON pb.batch_id = txt.parent_key
+                           FROM   CapsPay.pa_batch
+					  ORDER BY Batch_Id OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY
+					  ) pb ON pb.batch_id = txt.parent_key
                                                           AND pb.is_deleted = 0
                JOIN       CapsPay.cl_project proj ON proj.project_id = pb.project_id
                                                      AND proj.is_deleted = 0
@@ -142,6 +144,6 @@ AS
                                                  END)
                       AND (@p_Is_Client_User =0 OR pb.is_internal_use = 0)
       ORDER           BY
-        pb.batch_id DESC
+        pb.batch_id DESC OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY
   END
 GO
