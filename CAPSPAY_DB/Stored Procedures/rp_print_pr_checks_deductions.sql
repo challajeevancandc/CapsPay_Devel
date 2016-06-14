@@ -8,7 +8,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_deductions] @P_Pay_Sheet_Id      
                                                            @P_Return_Rows               INT,
                                                            @P_Check_Page                BIGINT,
                                                            @P_Column                    INT,
-                                                           @P_Deductions_Display        VARCHAR(10)
+                                                           @P_Display_Deductions        BIT
 AS
 
     SET Nocount ON;
@@ -413,8 +413,8 @@ AS
              ytd_deduction_amount,
              is_ytd
       FROM   #tworking
-      WHERE  ((isnull(@P_Deductions_Display, 'true') = 'true')
-               OR (isnull(@P_Deductions_Display, 'true') = 'false'
+      WHERE  ((isnull(@P_Display_Deductions, 1) = 1)
+               OR (isnull(@P_Display_Deductions, 1) = 0
                    AND isnull(#tworking.current_deduction_amount, 0) <> 0))
              AND (COALESCE(ytd_deduction_amount, 0) != 0
                    OR COALESCE(current_deduction_amount, 0) < 0)

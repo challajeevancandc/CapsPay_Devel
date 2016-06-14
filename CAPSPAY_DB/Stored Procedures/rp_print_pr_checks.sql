@@ -18,7 +18,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT
                                                 @P_Check_Date_From       DATE,
                                                 @P_Check_Date_To         DATE,
                                                 @P_Print_Check           BIT=1,
-                                                @P_Display_Deductions    VARCHAR(5),-- Used for pDeductionsDisplay parameter in subreport stored procedure
+                                                @P_Display_Deductions    BIT,-- Used for pDeductionsDisplay parameter in subreport stored procedure
                                                 @P_Is_Sent_To_Gl_Only    VARCHAR(5),
                                                 @P_Order_By              VARCHAR(50),
                                                 @P_Show_Dd_Details       BIT,
@@ -2546,7 +2546,7 @@ BEGIN
                                                                 AND ded.is_void_check = #tworking.void_status
 
       -- Modified to display all the deductions on the check.	
-      IF (isnull(@P_Display_Deductions, 'true') = 'true')
+      IF (isnull(@P_Display_Deductions, 1) = 1)
         UPDATE #tworking
         SET    deduction_rows = (SELECT     COUNT(DISTINCT tax.tax_type_id)
                                  FROM       Capspay.Ps_Eor_Tax tax
@@ -2564,8 +2564,8 @@ BEGIN
                                  FROM   #tmp_deduction_working
                                  WHERE  pay_sheet_id = #tworking.pay_sheet_id
                                         AND ps_payment_id = #tworking.ps_payment_id
-                                        AND ((ISNULL(@P_Display_Deductions, 'true') = 'true')
-                                              OR (ISNULL(@P_Display_Deductions, 'true') = 'false'
+                                        AND ((ISNULL(@P_Display_Deductions, 1) = 1)
+                                              OR (ISNULL(@P_Display_Deductions, 1) = 0
                                                   AND ISNULL(current_deduction_amount, 0) <> 0))
                                         AND (separate_expense_check_flag IS NULL
                                               OR separate_expense_check_flag = 0) -- Don't print any deductions if it is a seperate expense check
