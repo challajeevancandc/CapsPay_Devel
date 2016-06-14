@@ -1,5 +1,23 @@
 Ext.define('CapsPay.util.CommonToolbarFunction', {
 	extend : 'Ext.Mixin',
+	
+	// code to refresh form combos on refresh button click
+	refreshFormCombos : function(currentForm) {
+		var me = this,
+		form = currentForm.getForm(),
+		fields = form.getFields();
+		if(fields.length > 0) {
+			fields.items.forEach(function(component) {
+				 if(component.xtype == 'combobox' || component.xtype == 'combo') {
+					 var store = component.store,
+					     proxy = store.proxy;
+					 if(proxy) {
+						 store.load(); 
+					 }
+				 }
+			});
+		}
+	},
 
 	// Reseting the form
 	onClearBtnClick : function(btn) {
@@ -176,6 +194,10 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		}
 		//resetting the form on refresh button click
 		currentForm.reset();
+		
+		// refresh combos in form
+		me.refreshFormCombos(currentForm);
+		
 		//Disabling the buttons like delete and duplicate when list reload
 		me.disableButtonsOnListReload(currentForm);
 		// clearing the store of grid
