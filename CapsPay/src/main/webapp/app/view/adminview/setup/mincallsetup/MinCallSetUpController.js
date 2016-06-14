@@ -262,7 +262,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.loadMincallSetupList(true);
+		me.loadMincallSetupList(false);
 		me.lookupReference('mincalsetupContractNameCmb').getStore().load();
 		me.reloadGrid(me.lookupReference('minCallSetUpGrid'), me.lookupReference('minCallSetUpForm'));
 	},

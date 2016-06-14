@@ -85,7 +85,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
                 '</tpl>'
 		),
 		queryMode : 'local',
-		forceSelection : true,
+		//forceSelection : true,
+		editable : true,
 		reference : 'occupationCodeCmb',
 		name : 'contractUnionScheduleOccupationId'
 	}, {
@@ -95,7 +96,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'lookupId',
 		displayField : 'value',
 		queryMode : 'local',
-		forceSelection : true,
+		//forceSelection : true,
 		reference : 'budgetCmb',
 		maxWidth : 300,
 		bind : {
@@ -112,7 +113,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'lookupId',
 		displayField : 'value',
 		queryMode : 'local',
-		forceSelection : true,
+		//forceSelection : true,
 		maxWidth : 400,
 		listConfig : {
 			minWidth : 250
@@ -129,7 +130,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'lookupId',
 		displayField : 'value',
 		queryMode : 'local',
-		forceSelection : true,
+		//forceSelection : true,
 		maxWidth : 400,
 //		listConfig : {
 //			minWidth : 250
@@ -146,7 +147,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'workZone',
 		displayField : 'workZone',
 		queryMode : 'local',
-		forceSelection : true,
+		//forceSelection : true,
 		maxWidth : 400,
 		listConfig : {
 			minWidth : 300
@@ -196,7 +197,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 	    valueField : 'dayNumber',
 	    displayField : 'description',
 		queryMode : 'local',
-		forceSelection : true,
+		//forceSelection : true,
 		maxWidth : 400,
 //		listConfig : {
 //			minWidth : 300
@@ -209,7 +210,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		valueField : 'dayOfWeek',
 		displayField : 'dayOfWeekDescription',
 		queryMode : 'local',
-		forceSelection : true,
+		//forceSelection : true,
 		maxWidth : 400,
 //		listConfig : {
 //			minWidth : 200
