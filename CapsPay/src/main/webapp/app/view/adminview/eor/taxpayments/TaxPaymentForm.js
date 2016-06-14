@@ -171,7 +171,6 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			allowBlank : false,
 			disabled : true,
 			reference : 'cmbCheckType',
-			forceSelection : true,
 			listeners : {
 				change : 'cmbCheckTypeSelect'
 			}
@@ -214,8 +213,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		name : 'bankId',
 //		allowBlank : false,
 		disabled : true,
-		reference : 'cmbBank',
-		forceSelection : true
+		reference : 'cmbBank'
 	}, {
 		xtype : 'customnegitivenumberfield',
 		fieldLabel : 'Amount',

@@ -49,9 +49,6 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		valueField : 'workStatus',
 		displayField : 'workStatusDescription',
 		queryMode : 'local',
-		forceSelection : true,
-		//anchor:'40%',
-		//maxLength:20,
 		name : 'htgPayCode'
 	}, {
 		xtype : 'combo',
@@ -137,6 +134,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		}
 	}, {
 		fieldLabel : 'Schedule',
+		selectOnFocus : true,
 		maxWidth : 350,
 		bind : {
 			store : '{contractUnionScheduleComboListByUnionId}'
@@ -152,6 +150,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		}
 	}, {
 		fieldLabel : 'Occ Code',
+		selectOnFocus : true,
 		maxWidth : 400,
 		bind : {
 			store : '{contractUnionScheduleOccupationComboListByScheduleId}'
@@ -166,7 +165,6 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
                 '</tpl>'
 		),
 		queryMode : 'local',
-		forceSelection : true,
 		reference : 'contractUnoinScheduleOccupationCmb',
 		name : 'contractUnionScheduleOccupationId'
 	}, {
@@ -178,7 +176,6 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		valueField : 'includeGoldHrsInWeeklyGty',
 		displayField : 'description',
 		queryMode : 'local',
-		forceSelection : true,
 		name : 'includeGoldHrsInWeeklyGty'
 	}, {
 		xtype : 'numberfield',

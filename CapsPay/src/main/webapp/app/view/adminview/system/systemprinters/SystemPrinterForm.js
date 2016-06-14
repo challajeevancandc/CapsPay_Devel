@@ -54,7 +54,6 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		reference : 'officeListCombo',
 		maxWidth : 300,
 		labelWidth : 100,
-		forceSelection : true,
 		name : 'officeId'
 	}, {
 		xtype : 'container',

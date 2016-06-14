@@ -43,7 +43,6 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 		xtype : 'combobox',
 		fieldLabel : 'Internal Status Code',
 		selectOnFocus : true,
-		forceSelection : true,
 		bind : {
 			store : '{dayTypeComboList}'
 		},

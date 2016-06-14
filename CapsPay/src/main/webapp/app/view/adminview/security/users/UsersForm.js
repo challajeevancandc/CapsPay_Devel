@@ -79,6 +79,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			bind : {
 				store : '{officeList}'
 			},
+			reference : 'officeListCombo',
 			name : 'officeId'
 		}, {
 			xtype : 'checkbox',

@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				listConfig : {
 					minWidth : 300
 				},
-				//value : 'US',
+				value : 'US',
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
