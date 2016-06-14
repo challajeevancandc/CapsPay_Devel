@@ -385,7 +385,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		var radioGrp = Ext.create('Ext.form.FieldSet', {
 			title : record.get('parameterPrompt'),
 			autoHeight : true,
-			layout : 'hbox',
+			//layout : 'hbox',
 			items : [ {
 				xtype : 'radiogroup',
 				reference : 'rdGrp' + i
@@ -663,7 +663,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		Map<String, String> myMap =gson.fromJson(params, type);*/
 		//Helper.sendAjaxRequest(me, 'submitReportController/displayReport', me.prepareRequestObject(), me.lookupReference('formSubmitReport'), null, false, '', false);
 		// write code after submit button click
-			me.sendAjaxRequest('submitReportController/submitReport', params);
+		Helper.showProgressWin('Working,Please wait...');
+		me.sendAjaxRequest('submitReportController/submitReport', params);
 	},
 	sendAjaxRequest : function(serviceUrl, paramsObject) {
 		var me = this;
@@ -685,6 +686,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								userId : Helper.getLoginUserId()
 						};
 						me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
+						Ext.MessageBox.hide();
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
