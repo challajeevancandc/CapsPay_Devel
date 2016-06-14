@@ -122,6 +122,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
+				reference : 'capLifetimeAmount',
 				/*allowBlank : false,*/
 				name : 'capLifetimeAmount'
 			}, {
@@ -130,6 +131,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
+				reference : 'capMonthAmount',
 				/*allowBlank : false,*/
 				name : 'capMonthAmount'
 			}, {
@@ -254,6 +256,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
+				reference : 'capYtdAmount',
 				/*allowBlank : false,*/
 				name : 'capYtdAmount'
 			}, {
@@ -262,6 +265,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
+				reference : 'capCheckAmount',
 				/*allowBlank : false,*/
 				name : 'capCheckAmount'
 			}, {
@@ -340,11 +344,13 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap YTD Catch-up Amount',
 				decimalPrecision : 2,
+				reference : 'capYtdCatchupAmount',
 				name : 'capYtdCatchupAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Work Period Amount',
 				decimalPrecision : 2,
+				reference : 'capWorkPeriodAmount',
 				/*allowBlank : false,*/
 				name : 'capWorkPeriodAmount'
 			}, {
