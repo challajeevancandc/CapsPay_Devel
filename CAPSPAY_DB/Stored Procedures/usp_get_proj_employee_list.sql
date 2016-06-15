@@ -110,7 +110,7 @@ AS
                                                                       AND proj_emp.is_deleted = 0
                    INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                                                            AND occ.is_deleted = 0
-                   WHERE      proj_emp.Project_Id = @P_Project_Id)
+                   WHERE      proj_emp.Project_Id = @P_Project_Id AND tch.Is_Deleted=0)
           --Results Loading
           SELECT          Proj_emp.project_employee_id AS projectEmployeeId,
                           Cl_emp.last_name AS lastName,
