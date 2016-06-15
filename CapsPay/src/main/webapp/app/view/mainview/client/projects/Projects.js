@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.mainview.client.projects.Projects', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'client-projects',
 	title : 'Projects',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
