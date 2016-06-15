@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-categorytype',
 	title : 'Category Type',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',

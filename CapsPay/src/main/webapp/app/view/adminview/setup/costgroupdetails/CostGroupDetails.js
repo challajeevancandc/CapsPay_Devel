@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-costgroupdetails',
 	title : 'Cost Group',
 	requires : ['Ext.grid.filters.Filters', 

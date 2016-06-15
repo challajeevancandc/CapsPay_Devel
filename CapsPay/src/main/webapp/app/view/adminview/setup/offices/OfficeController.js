@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-office-viewctrl',
+	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			var me = this;

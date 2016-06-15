@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-holidaydates',
 	title : 'Holiday Dates',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',

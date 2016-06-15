@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefit',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-contractunionbenefit',
 	title : 'Contract-Union-BenefitGroups',
 	requires : [

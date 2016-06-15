@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-paymenttype',
 	title : 'Payment Type',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',

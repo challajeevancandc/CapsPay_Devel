@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
 				{
-					extend : 'Ext.container.Container',
+					extend : 'Ext.form.Panel',
 					xtype : 'setup-deductionlimit',
 					title : 'Deduction Limits',
 					requires : [

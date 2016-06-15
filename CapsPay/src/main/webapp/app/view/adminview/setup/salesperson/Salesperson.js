@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-salesperson',
 	title : 'Salesperson',
 	requires : [ 'Ext.container.Container',

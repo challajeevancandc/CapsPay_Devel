@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-deductiontype',
 	title : 'Deduction Types',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',

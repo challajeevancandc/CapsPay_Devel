@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.ContractUnionScheduleOccupation',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-contractunionscheduleoccupation',
 	title : 'Contract-Union-Schedule-Occs',
 	requires : [

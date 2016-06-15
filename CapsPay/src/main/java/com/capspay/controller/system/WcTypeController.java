@@ -45,8 +45,7 @@ public class WcTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/wcTypeController/saveOrUpdateWcType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	WcTypeDto saveOrUpdateWcType(@RequestBody WcTypeDto wcTypeDto)
-			throws Exception {
+	WcTypeDto saveOrUpdateWcType(@RequestBody WcTypeDto wcTypeDto) throws Exception {
 		try {
 			logger.info("WcTypeController -> saveOrUpdateWcType");
 			wcTypeDto = this.wcTypeService.saveOrUpdateWcType(wcTypeDto);
@@ -59,8 +58,7 @@ public class WcTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/wcTypeController/getWcTypeComboListByContractType", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType)
-			throws Exception {
+	List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) throws Exception {
 		logger.info("WcTypeController -> getWcTypeComboListByContractType");
 		List<WcTypeComboDto> wcTypeComboDtoList = new ArrayList<WcTypeComboDto>();
 		try {

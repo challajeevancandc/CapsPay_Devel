@@ -17,11 +17,13 @@
     </select>
     
     <select id="getWcTypeComboList" resultType="com.capspay.dto.combo.WcTypeComboDto">
-		SELECT t1.work_comp_type as workersCompensationType
-      	FROM   capspay.ax_work_comp_def t1
-      	WHERE  t1.is_deleted = 0
-      	GROUP BY t1.work_comp_type
-      	ORDER BY t1.work_comp_type;
+		SELECT t1.work_comp_type AS workersCompensationType
+		FROM   Capspay.Ax_Work_Comp_Def t1
+		WHERE  t1.is_deleted = 0
+		GROUP  BY
+		  t1.work_comp_type
+		ORDER  BY
+		  t1.work_comp_type;
     </select>
 </mapper>
 

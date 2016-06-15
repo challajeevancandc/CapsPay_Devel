@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-mincallsetup',
 	title : 'Contract-Unions',
 	requires : [ 'Ext.container.Container',

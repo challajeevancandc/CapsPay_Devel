@@ -38,7 +38,6 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('contractNameCombo').getStore().load();
 		me.reloadGrid(me.lookupReference('contractHireLocationGrid'), me.lookupReference('contractHireLocationForm'));
 	},
 	
@@ -61,13 +60,13 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 		if (saveBtn != undefined){
 			saveBtn.setDisabled(true);
 		}
+		/*var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 		if (refreshBtn != undefined){
 			refreshBtn.setDisabled(true);
-		}
+		}*/
 	}
 
 });

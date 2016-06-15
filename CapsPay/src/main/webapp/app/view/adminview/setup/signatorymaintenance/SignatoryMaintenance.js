@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenance',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-signatorymaintenance',
 	title : 'Signatory Maintenance',
 	requires : [

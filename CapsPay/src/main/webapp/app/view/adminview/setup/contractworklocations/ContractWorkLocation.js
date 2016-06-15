@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocation',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-contractworklocations',
 	title : 'Contract Work Locations',
 	requires : [

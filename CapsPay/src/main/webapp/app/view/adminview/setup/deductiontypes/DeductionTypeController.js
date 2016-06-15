@@ -16,39 +16,42 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 	onDeductionClassSelect : function(cmb, rec, eOpts){
 		var me = this;
 		me.resetFormFields(me.lookupReference('deductionTypeForm'));
-		var store = this.getStore('setupDeductionTypeList');
+		var store = me.getStore('setupDeductionTypeList');
 		// load contract hire location list based upon contract id
 		Helper.getStoreRecordsBasedUponId(store, cmb);
 	},
 	
 	onUnionDeductionChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
 		if (newValue) {
-			this.lookupReference('cbIsAllowForBatch').setValue(false);
-			this.lookupReference('cbIsAllowForTc').setValue(false);
+			me.lookupReference('cbIsAllowForBatch').setValue(false);
+			me.lookupReference('cbIsAllowForTc').setValue(false);
 		}
 
 	},
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		if(this.lookupReference('gridDeductionClassCmb').getRawValue().trim() == "") {
-			var gridStore = this.lookupReference('deductionTypeGrid').getStore();
+		var me = this;
+		if(me.lookupReference('gridDeductionClassCmb').getRawValue().trim() == "") {
+			var gridStore = me.lookupReference('deductionTypeGrid').getStore();
 			gridStore.getProxy().setExtraParams({});
 		}
-		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
+		me.reloadGrid(me.lookupReference('deductionTypeGrid'), me.lookupReference('deductionTypeForm'));
 	},
 	
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('deductionTypeForm');
-		this.currentGrid = this.lookupReference('deductionTypeGrid');
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.deductionClass = this.lookupReference('deductionClassCmb').getRawValue();
+		var me = this;
+		me.currentForm = me.lookupReference('deductionTypeForm');
+		me.currentGrid = me.lookupReference('deductionTypeGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.deductionClass = me.lookupReference('deductionClassCmb').getRawValue();
 		// update the record
 		if (formFieldValues.deductionTypeId != null && formFieldValues.deductionTypeId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
 	
 	}

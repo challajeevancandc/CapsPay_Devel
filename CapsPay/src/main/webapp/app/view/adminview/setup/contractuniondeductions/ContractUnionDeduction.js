@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDeduction',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-contractuniondeduction',
 	title : 'Contract-Union-Deductions',
 	requires : [
