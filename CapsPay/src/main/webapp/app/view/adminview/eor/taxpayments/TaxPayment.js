@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'eor-taxpayment',
 	title : 'Tax Payments',
 	requires : [ 'Ext.container.Container',
