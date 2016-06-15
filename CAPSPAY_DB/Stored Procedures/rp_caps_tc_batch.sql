@@ -154,19 +154,19 @@ AS
                    st.parent_key,
                    st.comment) txt ON txt.timecard_header_id = tch.timecard_header_id
       LEFT JOIN  (SELECT timecard_header_id AS exp_timecard_header_id,
-                         car_code AS CAR_Code,
+                         MAX(car_code) AS CAR_Code,
                          SUM(isnull(car_amount, 0)) AS CAR_Amount,
-                         kit1_code AS KIT1_Code,
+                         MAX(kit1_code) AS KIT1_Code,
                          SUM(isnull(kit1_amount, 0)) AS KIT1_Amount,
-                         kit2_code AS KIT2_Code,
+                         MAX(kit2_code) AS KIT2_Code,
                          SUM(isnull(kit2_amount, 0)) AS KIT2_Amount,
-                         kit3_code AS KIT3_Code,
+                         MAX(kit3_code) AS KIT3_Code,
                          SUM(isnull(kit3_amount, 0)) AS KIT3_Amount,
-                         pd_code AS PD_Code,
+                         MAX(pd_code) AS PD_Code,
                          SUM(isnull(pd_amount, 0)) AS PD_Amount,
-                         mil_code AS MIL_Code,
+                         MAX(mil_code) AS MIL_Code,
                          SUM(isnull(mil_amount, 0)) AS MIL_Amount,
-                         ot_code AS OT_Code,
+                         MAX(ot_code) AS OT_Code,
                          SUM(isnull(ot_amount, 0)) AS OT_Amount
                   FROM   (SELECT timecard_header_id,
                                  CASE
@@ -270,14 +270,7 @@ AS
                            aicp_code,
                            expense_code) exp_rollup
                   GROUP  BY
-                   timecard_header_id,
-                   car_code,
-                   kit1_code,
-                   kit2_code,
-                   kit3_code,
-                   pd_code,
-                   mil_code,
-                   ot_code) expense ON tch.timecard_header_id = expense.Exp_timecard_header_id
+                   timecard_header_id) expense ON tch.timecard_header_id = expense.Exp_timecard_header_id
       LEFT JOIN  (SELECT     tch.timecard_header_id AS loc_cnttimecard_header_id,
                              COUNT(DISTINCT tcd.location_id) AS num_locs
                   FROM       Capspay.Tc_Timecard_Header tch
