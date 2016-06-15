@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 	{
-		extend : 'Ext.container.Container',
+		extend : 'Ext.form.Panel',
 		xtype : 'system-paytypemapping',
 		title : 'PayType Mapping',
 

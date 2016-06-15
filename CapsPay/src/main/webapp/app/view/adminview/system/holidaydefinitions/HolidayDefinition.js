@@ -4,14 +4,14 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinition',
-	{
-		extend : 'Ext.container.Container',
+Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinition', {
+		extend : 'Ext.form.Panel',
 		xtype : 'system-holidaydefinition',
 		title : 'Holiday Definitions',
 
 		requires : [
 				'Ext.container.Container',
+				'Ext.form.Panel',
 				'CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionModel',
 				'CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionController',
 				'CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionForm' ],

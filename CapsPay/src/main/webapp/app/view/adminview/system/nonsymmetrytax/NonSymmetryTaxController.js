@@ -241,18 +241,18 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	
     	if(taxTypeCombo == null || taxTypeCombo == "") {
     		Ext.Msg.alert('Non Symmetry Tax Error', 'A valid Tax Type must be selected.');
-    		taxTypeCombo.focus();
+    		me.lookupReference('taxTypeCombo').focus();
     		return false;
     	}
     	else if((taxRateField == null || taxRateField == 0)
 				&& (taxTypeReplaceCombo == null || taxTypeReplaceCombo == "") ) {
     		Ext.Msg.alert('Non Symmetry Tax Error', 'Tax Rate can not be 0 or blank if Tax Type To Replace is not selected.');
-    		taxRateField.focus();
+    		me.lookupReference('taxRateField').focus();
     		return false;
     	}
     	else if(effectiveDateField == null || effectiveDateField == "") {
     		Ext.Msg.alert('Non Symmetry Tax Error', 'Effective Date can not be blank.');
-    		effectiveDateField.focus();
+    		me.lookupReference('effectiveDateField').focus();
     		return false;
     	}
     	

@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySet',
 	{
-		extend : 'Ext.container.Container',
+		extend : 'Ext.form.Panel',
 		xtype : 'system-trackingkeyset',
 		title : 'Expense Definition',
 

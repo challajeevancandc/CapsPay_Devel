@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinter', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'system-systemprinter',
 	title : 'System Printers',
 

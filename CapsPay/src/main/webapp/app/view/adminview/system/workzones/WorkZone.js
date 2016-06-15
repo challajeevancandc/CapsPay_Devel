@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'system-workzone',
 	title : 'Work Zones by Contract Type',
 

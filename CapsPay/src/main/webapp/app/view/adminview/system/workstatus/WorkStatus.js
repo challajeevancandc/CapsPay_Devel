@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'system-workstatus',
 	title : 'Work Status by Contract Type',
 

@@ -4,11 +4,8 @@
  * @author svangara
  */
 
-Ext
-		.define(
-				'CapsPay.view.adminview.system.wcmapping.WcMapping',
-				{
-					extend : 'Ext.container.Container',
+Ext.define('CapsPay.view.adminview.system.wcmapping.WcMapping', {
+					extend : 'Ext.form.Panel',
 					xtype : 'system-wcmapping',
 					title : 'Workers Comp Mapping',
 

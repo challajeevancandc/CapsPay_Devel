@@ -4,13 +4,14 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocation', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'system-hirelocation',
 	title : 'Hire Locations',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.hirelocation.HireLocationModel',
-			'CapsPay.view.adminview.system.hirelocation.HireLocationController',
-			'CapsPay.view.adminview.system.hirelocation.HireLocationForm' ],
+	             'Ext.form.Panel',
+				'CapsPay.view.adminview.system.hirelocation.HireLocationModel',
+				'CapsPay.view.adminview.system.hirelocation.HireLocationController',
+				'CapsPay.view.adminview.system.hirelocation.HireLocationForm' ],
 	controller : 'system-hirelocation-viewctrl',
 	viewModel : {
 		type : 'system-hirelocation-viewmodel'
