@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				valueField : 'contractUnionScheduleId',
 				displayField : 'scheduleCode',
 				queryMode : 'local',
-				forceSelection : true,
+				//forceSelection : true,
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',
 				listeners : {
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		                  '</tpl>'
 				),
 				queryMode : 'local',
-				forceSelection : true,
+				//forceSelection : true,
 				reference : 'contractUnoinScheduleOccupationCmb',
 				name : 'contractUnionScheduleOccupationId'
 			}, {
@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				},
 				maxWidth : 400,
 				queryMode : 'local',
-				forceSelection : true,
+				//forceSelection : true,
 				valueField : 'hireLocationId',
 				displayField : 'hireLocationName',
 				name : 'hireLocationId',
@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				valueField : 'workZone',
 				displayField : 'workZone',
 				queryMode : 'local',
-				forceSelection : true,
+				//forceSelection : true,
 				name : 'workZone',
 				reference : 'workZoneCmb'
 			}, {
@@ -181,7 +181,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				},
 				maxWidth : 400,
 				allowBlank : false,
-				forceSelection : true,
+				//forceSelection : true,
 				valueField : 'otherPayDefinitionId',
 				displayField : 'otherPayCode',
 				queryMode : 'local',

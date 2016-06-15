@@ -15,6 +15,23 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	
 	populateContractComboListForClient : function(cmb, rec, eOpts) {
 		var me = this;
+		me.loadContractCombo();
+		/*var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
+		var store = me.getStore('contractComboListForClient');
+		if (clientCmb.getValue()) {
+			store.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'contractType' : contractType
+			});
+			store.load();
+		}*/
+		// set Tracking key
+		Helper.setTrackingKeys(me);
+	},
+	
+	loadContractCombo : function() {
+		var me = this;
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
 		var store = me.getStore('contractComboListForClient');
@@ -25,8 +42,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			});
 			store.load();
 		}
-		// set Tracking key
-		Helper.setTrackingKeys(me);
 	},
 	
 	onContractSelect : function(cmb, rec, eOpts, isGridListReload) {
@@ -207,7 +222,19 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.loadExpenseCostCodeMappingList(true);
-		me.reloadGrid(me.lookupReference('clientExpenseCostCodeGrid'), me.lookupReference('clientExpenseCostCodeForm'));
+		me.loadAllCombos();
+		//me.reloadGrid(me.lookupReference('clientExpenseCostCodeGrid'), me.lookupReference('clientExpenseCostCodeForm'));
+	},
+	
+	loadAllCombos : function() {
+		var me = this;
+		me.resetFormFields(me.lookupReference('clientExpenseCostCodeForm'));
+		me.loadContractCombo();
+		me.getStore('budgetList').load();
+		me.getStore('hiringLocationComboList').load();
+		me.getStore('workZoneComboList').load();
+		me.getStore('expenseComboList').load();
+		
 	},
 		
 	// Reseting the form
@@ -345,12 +372,13 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	initViewModel : function(viewModel) {
 		var me = this;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
+		//var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		if (refreshBtn != undefined) {
+		
+		/*if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(true);
-		}
+		}*/
 	}
 });
