@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				},
 				maxWidth : 400,
 				/*allowBlank : false,*/
-				forceSelection : true,
+				//forceSelection : true,
 				valueField : 'contractUnionScheduleId',
 				displayField : 'scheduleCode',
 				queryMode : 'local',
@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				},
 				maxWidth : 400,
 				/*allowBlank : false,*/
-				forceSelection : true,
+				//forceSelection : true,
 				valueField : 'contractUnionScheduleOccupationId',
 				displayField : 'occupationCode',
 				tpl: Ext.create('Ext.XTemplate',

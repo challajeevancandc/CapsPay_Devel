@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				forceSelection : true,
+				//forceSelection : true,
 				valueField : 'dayNumber',
 				displayField : 'description',
 				queryMode : 'local',
@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				forceSelection : true,
+				//forceSelection : true,
 				valueField : 'contractId',
 				displayField : 'contractName',
 				reference : 'contractNameCmb',

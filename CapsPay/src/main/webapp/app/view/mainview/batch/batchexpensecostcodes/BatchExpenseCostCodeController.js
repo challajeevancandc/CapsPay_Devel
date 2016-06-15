@@ -15,7 +15,8 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 	alias : 'controller.batch-batchexpensecostcode-viewctrl',
 	populateContractComboListForClient : function(cmb, rec, eOpts) {
 		var me = this;
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		me.loadContractCombo();
+		/*var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
 		var store = me.getStore('contractComboListForClient');
 		if (clientCmb.getValue()) {
@@ -24,9 +25,22 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				'contractType' : contractType
 			});
 			store.load();
-		}
+		}*/
 		Helper.setTrackingKeys(me);
-	}, 
+	},
+	loadContractCombo : function() {
+		var me = this;
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var contractType = clientCmb.getSelectedRecord().get('clientType');
+		var store = me.getStore('contractComboListForClient');
+		if (clientCmb.getValue()) {
+			store.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'contractType' : contractType
+			});
+			store.load();
+		}
+	},
 	onContractSelect : function(cmb, rec, eOpts, isGridListReload) {
 		this.loadExpenseCostCodeMappingList(true);
 	},
@@ -196,8 +210,21 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.loadExpenseCostCodeMappingList(true);
-		this.reloadGrid(this.lookupReference('batchExpenseCostCodeGrid'), this.lookupReference('batchExpenseCostCodeForm'));
+		var me = this;
+		me.loadExpenseCostCodeMappingList(true);
+		me.loadAllCombos();
+		//this.reloadGrid(this.lookupReference('batchExpenseCostCodeGrid'), this.lookupReference('batchExpenseCostCodeForm'));
+	},
+	
+	loadAllCombos : function() {
+		var me = this;
+		me.resetFormFields(me.lookupReference('batchExpenseCostCodeForm'));
+		me.loadContractCombo();
+		me.getStore('budgetList').load();
+		me.getStore('hiringLocationComboList').load();
+		me.getStore('workZoneComboList').load();
+		me.getStore('expenseComboList').load();
+		
 	},
 	
 	// Deleting the form
@@ -389,11 +416,11 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 	// initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+		//var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
-		if (refreshBtn != undefined) {
+		/*if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(true);
-		}
+		}*/
 	}
 });
