@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.security.users.Users', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'security-users',
 	title : 'Users',
 	requires : [ 'Ext.container.Container',

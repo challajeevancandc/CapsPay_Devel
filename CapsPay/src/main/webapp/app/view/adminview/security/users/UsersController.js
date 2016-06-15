@@ -101,9 +101,11 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		// code to clear filters and store reload
+		/*// code to clear filters and store reload
 		me.lookupReference('usersGrid').getStore().clearFilter();
 		me.lookupReference('usersForm').reset();
+		*/
+		me.reloadGrid(me.lookupReference('usersGrid'),	me.lookupReference('usersForm'));
 		me.clientRenderer();
 		me.getRoleList(null);
 	},
