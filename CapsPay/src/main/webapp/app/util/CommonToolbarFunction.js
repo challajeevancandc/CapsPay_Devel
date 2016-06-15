@@ -29,7 +29,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				 if(component.xtype == 'combobox' || component.xtype == 'combo') {
 					 var store = component.store,
 					     proxy = store.proxy;
-					 if(proxy && store.autoLoad == true ) {
+					 if(proxy) {
 						 store.load(); 
 					 }
 				 }
@@ -215,9 +215,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		
 		
 		// refresh combos in form
-	    me.refreshFormCombos(currentForm);
+	   // me.refreshFormCombos(currentForm);
 	    
-	   // me.refreshCombosInView();
+	    me.refreshCombosInView();
 		
 		
 		//Disabling the buttons like delete and duplicate when list reload
@@ -227,7 +227,27 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		// To remove the all filters from grid columns
 		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
 //			currentGrid.clearFilters(true);
-			currentGrid.getStore().clearFilter();
+			if(currentGrid.getStore().remoteFilter && currentGrid.getStore().getFilters().length > 0) {
+				currentGrid.getStore().clearFilter();
+				if(refreshBtn != undefined) {
+					refreshBtn.enable();
+				}
+			} else {
+				//reload the store of grid
+				currentGrid.getStore().load(function(records, operation, success) {
+					//Hide the progress bar upon success of operation
+					//Ext.MessageBox.hide();
+					if(success) {
+						//enable refresh button
+						if(refreshBtn != undefined) {
+							refreshBtn.enable();
+						}	
+					}
+					
+				});
+			}
+			
+			/*currentGrid.getStore().clearFilter();
 			//reload the store of grid
 			currentGrid.getStore().load(function(records, operation, success) {
 				//Hide the progress bar upon success of operation
@@ -239,7 +259,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 					}	
 				}
 				
-			});
+			});*/
 		} else {
 			currentGrid.getStore().clearFilter();
 			currentGrid.getStore().load(function(records, operation, success) {
