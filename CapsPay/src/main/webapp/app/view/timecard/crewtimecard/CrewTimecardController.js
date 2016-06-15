@@ -1784,10 +1784,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				} else {
 					me.lookupReference('computedByInfoLbl').setValue("Last Computed By: "+ timecardHeaderRecord.get('userId') + " On  : "+ timecardHeaderRecord.get('updateDatetime'));
 				}
-				
-				if(timecardHeaderRecord.get('isCalcError') == 1) {
-					Helper.showMessage('Error', 'Error in Timecard', null, Ext.MessageBox.ERROR);
-				}
 			}
 			
 			//show/hide holidaycolumns
