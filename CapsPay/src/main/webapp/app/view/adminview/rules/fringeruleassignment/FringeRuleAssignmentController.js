@@ -12,11 +12,13 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	
 	onFringeRuleSelect : function(field, newValue, oldValue) {
 		var me = this;
 		if (field.getSelectedRecord())
 			me.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('fringeDescription'));
 	},
+	
 	onContractNameSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.resetFormFields(me.lookupReference('fringeRuleAssignmentForm'));
@@ -180,8 +182,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('contractComboForFringeRuleAssignment').getStore().load();
-		me.lookupReference('fringeRuleField').getStore().load();
 		me.loadFringeRuleAssignmentList(true);
 		me.reloadGrid(me.lookupReference('fringeRuleAssignmentGrid'), me.lookupReference('fringeRuleAssignmentForm'));
 	},
