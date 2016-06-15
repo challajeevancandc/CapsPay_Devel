@@ -5108,7 +5108,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if(!me.isEditable) {
 			// dont allow user to edit if batch is not open state
 			return false;
-		} else {
+		} 
+		/*else {
 			if(Helper.getClientType() == "COMMERCIAL" && me.crewTimecardData != null && me.crewTimecardData.isUnlockCommOccPayRates == 0) {
 				var dataIndex = context.column.dataIndex;
 				if(dataIndex == 'payRate' || dataIndex == 'scaleOTRate' || dataIndex == 'guaranteeHours') {
@@ -5117,7 +5118,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					//if((jobTitle != null || me.crewTimecardData.contractUnionScheduleOccupationId == jobTitle) && (index < 0 || me.crewTimecardData.isOvertimeExempt != 0 || me.crewTimecardData.negotiationRate == 0) && )
 				}
 			}
-		}
+		}*/
 		
 		return true;
 	},
