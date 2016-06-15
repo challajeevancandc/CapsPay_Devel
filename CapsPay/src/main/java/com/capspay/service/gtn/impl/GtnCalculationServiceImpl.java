@@ -864,8 +864,6 @@ import com.symmetry.ste.FederalFilingStatus;
 					
 					tax.setState(gtnData.getResState());
 					
-					
-					
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
 				}
 			}
