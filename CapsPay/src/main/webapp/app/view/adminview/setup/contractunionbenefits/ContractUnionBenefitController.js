@@ -47,8 +47,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('contractNameCombo').getStore().load();
-		me.lookupReference('unionLocalCombo').getStore().load();
 		me.reloadGrid(me.lookupReference('contractUnionBenefitGrid'), me.lookupReference('contractUnionBenefitForm'));
 	},
 	

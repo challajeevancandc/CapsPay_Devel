@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadType',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-overheadtype',
 	title : 'Overhead Type',
 	requires : [

@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-benefitgroup',
 	title : 'Benefit Group',
 	requires : [

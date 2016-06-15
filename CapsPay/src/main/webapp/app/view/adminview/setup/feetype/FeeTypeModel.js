@@ -185,6 +185,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 		wcTypeComboList : {
 			model : 'CapsPay.model.system.WcType',
 			autoLoad : true,
+			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'wcTypeController/getWcTypeComboListByContractType',

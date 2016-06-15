@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-futacreditreduction',
 	title : 'FUTA Credit Reduction',
 	requires : [

@@ -13,12 +13,18 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.reloadGrid(me.lookupReference('feeTypeGrid'), me.lookupReference('feeTypeForm'));
+	},
+	
 	// For Overhead type combo store
 	onOverheadTypeViewRender : function() {
+		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var overheadTypeStore = this.getStore('overheadTypeList');
-		var costCodeOverheadTypeStore = this.getStore('costCodeOverheadTypeList');
-		var uploadFilesOverheadTypeStore = this.getStore('uploadFilesOverheadTypeList');
+		var overheadTypeStore = me.getStore('overheadTypeList');
+		var costCodeOverheadTypeStore = me.getStore('costCodeOverheadTypeList');
+		var uploadFilesOverheadTypeStore = me.getStore('uploadFilesOverheadTypeList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(overheadTypeStore, eorCmb);
 		Helper.getStoreRecordsBasedUponId(costCodeOverheadTypeStore, eorCmb);
@@ -42,17 +48,17 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store feeTypeId
-			this.feeTypeId = selectedRecord.get('feeTypeId');
+			me.feeTypeId = selectedRecord.get('feeTypeId');
 			//Getting the current form object
-			this.currentForm = this.lookupReference('feeTypeForm');
+			me.currentForm = me.lookupReference('feeTypeForm');
 			// load record in form
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 			
 			//Load effective dated rows combo store
-			var feeWorkersCompensationListStore = this.getStore('feeWorkersCompensationList');
+			var feeWorkersCompensationListStore = me.getStore('feeWorkersCompensationList');
 			feeWorkersCompensationListStore.getProxy().setExtraParams({
 				feeTypeId : selectedRecord.get('feeTypeId')
 			});
@@ -112,7 +118,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		
 		var formFieldValues = feeTypesForm;		
 //		if(this.currentForm.isValid()) {
-		if(me.currentForm.isValid() && this.isFeeTypeValid()){
+		if(me.currentForm.isValid() && me.isFeeTypeValid()){
 			// update the record
 			if (formFieldValues.feeTypeId != null && formFieldValues.feeTypeId != '') { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -123,7 +129,8 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	},
 	
 	isFeeTypeValid : function() {
-		if(this.lookupReference('cbBasedOnWcomp').getValue() && this.lookupReference('workersCompensationType').getValue().length <= 0) {
+		var me = this;
+		if(me.lookupReference('cbBasedOnWcomp').getValue() && me.lookupReference('workersCompensationType').getValue().length <= 0) {
 			Helper.showMessage('Error','You must select at least one WComp Type',null,Ext.MessageBox.ERROR);
 //			cmbWCompType1.focus();
 			return false;

@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScale',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-contractunionscheduleoccupationscale',
 	title : 'Contract-Union-Schedule-Occ-Scale',
 	requires : [

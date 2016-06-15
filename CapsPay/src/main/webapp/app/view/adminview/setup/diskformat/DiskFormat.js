@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormat', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-diskformat',
 	title : 'Disk Format',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',

@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-productline',
 	title : 'Product Line',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',

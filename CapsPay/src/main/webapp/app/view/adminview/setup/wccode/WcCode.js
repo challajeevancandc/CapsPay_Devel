@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-wccode',
 	title : 'W/C Code',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',

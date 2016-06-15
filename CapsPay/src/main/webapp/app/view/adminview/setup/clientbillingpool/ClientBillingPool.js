@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-clientbillingpool',
 	title : 'Client Billing Pool',
 	requires : [

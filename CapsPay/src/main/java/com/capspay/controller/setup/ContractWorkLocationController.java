@@ -27,7 +27,7 @@ public class ContractWorkLocationController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractWorkLocationDto> getContractWorkLocationList(@RequestParam Integer contractId) throws Exception {
+	public List<ContractWorkLocationDto> getContractWorkLocationList(Integer contractId) throws Exception {
 		logger.info("ContractWorkLocationController -> getContractWorkLocationList");
 		List<ContractWorkLocationDto> contractWorkLocationList = new ArrayList<ContractWorkLocationDto>();
 		try {

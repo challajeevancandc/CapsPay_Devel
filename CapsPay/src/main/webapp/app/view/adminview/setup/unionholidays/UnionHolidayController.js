@@ -44,7 +44,8 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 	
 	onRefreshBtnClick : function() {
 		var me = this;
-		me.refreshFormCombos(me.lookupReference('unionHolidayForm'));
+		me.lookupReference('unionHolidayForm').reset();
+		me.refreshCombosInView();
 		var unionLocalId = me.lookupReference('gridContractUnoinLocalCmb').getRawValue();
 		me.lookupReference('unionHolidayGrid').getStore().removeAll();
 		if (unionLocalId != '' && unionLocalId.length > 0) {

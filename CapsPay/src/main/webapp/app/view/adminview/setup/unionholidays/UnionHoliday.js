@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'setup-unionholidays',
 	title : 'Union Holidays',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',

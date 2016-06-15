@@ -218,7 +218,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('gridContractNameCombo').getStore().load();
 		me.reloadGrid(me.lookupReference('contractUnionGrid'), me.lookupReference('contractUnionForm'));
 	},
 	
