@@ -81,6 +81,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.refreshCombosInView();
 		me.loadWorkZoneList();
 		me.lookupReference('workZoneForm').reset();
 	},
@@ -115,9 +116,10 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		if (refreshBtn != undefined) {					
+		
+		/*if (refreshBtn != undefined) {					
 			refreshBtn.setDisabled(true);
-		}
+		}*/
 	}
 	
 });

@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'system-stateminimumwage',
 	title : 'State Minimum Wages',
 	requires : [ 'Ext.container.Container',

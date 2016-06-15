@@ -5,13 +5,14 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'system-nonsymmetrytax',
 	title : 'Non-Symmetry Tax',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel',
-			'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxController',
-			'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm' 
+	             'Ext.form.Panel',
+				'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel',
+				'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxController',
+				'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm' 
 			],
 	controller : 'system-nonsymmetrytax-viewctrl',
 	viewModel : {

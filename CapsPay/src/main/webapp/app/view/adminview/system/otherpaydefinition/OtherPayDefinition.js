@@ -5,12 +5,13 @@
  */
 Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition',
 	{
-		extend : 'Ext.container.Container',
+		extend : 'Ext.form.Panel',
 		xtype : 'system-otherpaydefinition',
 		title : 'Other Pay Definition',
 
 		requires : [
 				'Ext.container.Container',
+				'Ext.form.Panel',
 				'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionModel',
 				'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionController',
 				'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionForm' ],

@@ -5,7 +5,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'system-wctype',
 	title : 'Workers Comp',
 

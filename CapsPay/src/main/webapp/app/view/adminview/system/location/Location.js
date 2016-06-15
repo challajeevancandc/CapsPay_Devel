@@ -5,13 +5,14 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.location.Location', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'system-location',
 	title : 'Locations',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.location.LocationModel',
-			'CapsPay.view.adminview.system.location.LocationController',
-			'CapsPay.view.adminview.system.location.LocationForm' ],
+	             'Ext.form.Panel',
+				'CapsPay.view.adminview.system.location.LocationModel',
+				'CapsPay.view.adminview.system.location.LocationController',
+				'CapsPay.view.adminview.system.location.LocationForm' ],
 	controller : 'system-location-viewctrl',
 	viewModel : {
 		type : 'system-location-viewmodel'

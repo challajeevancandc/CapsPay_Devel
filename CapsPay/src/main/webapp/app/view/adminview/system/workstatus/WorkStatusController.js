@@ -81,6 +81,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.refreshCombosInView();
 		me.loadWorkStatus();
 		me.lookupReference('workStatusForm').reset();
 	},
@@ -110,12 +111,13 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	initViewModel : function(viewModel) {
 		var me = this;
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
+		//var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
+		/*
 		if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(true);
-		}
+		}*/
 	}
 });

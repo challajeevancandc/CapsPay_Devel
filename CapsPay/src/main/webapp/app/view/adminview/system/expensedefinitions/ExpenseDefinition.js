@@ -5,14 +5,15 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'system-expensedefinition',
 	title : 'Expense Definition',
 
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionModel',
-			'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionController',
-			'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionForm' ],
+	             'Ext.form.Panel',
+				'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionModel',
+				'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionController',
+				'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionForm' ],
 	controller : 'system-expensedefinition-viewctrl',
 	viewModel : {
 		type : 'system-expensedefinition-viewmodel'

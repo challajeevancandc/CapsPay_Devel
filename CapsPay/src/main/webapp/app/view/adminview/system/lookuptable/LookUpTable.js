@@ -6,11 +6,12 @@
 
 Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTable',
 				{
-					extend : 'Ext.container.Container',
+					extend : 'Ext.form.Panel',
 					xtype : 'system-lookuptable',
 					title : 'Lookup Table',
 					requires : [
 							'Ext.container.Container',
+							'Ext.form.Panel',
 							'CapsPay.view.adminview.system.lookuptable.LookUpTableModel',
 							'CapsPay.view.adminview.system.lookuptable.LookUpTableController',
 							'CapsPay.view.adminview.system.lookuptable.LookUpTableForm' ],

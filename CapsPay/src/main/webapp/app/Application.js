@@ -54,6 +54,7 @@ Ext.define('CapsPay.Application', {
 				 'CapsPay.view.common.signatory.SignatorySearchWindow',
 				 
 				/*common field used */
+				'Ext.form.Panel',
 				'Ext.form.field.Date',
 				'Ext.form.field.Checkbox',
 				'Ext.form.field.Display',

@@ -6,11 +6,12 @@
 
 Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxLocation',
 				{
-					extend : 'Ext.container.Container',
+					extend : 'Ext.form.Panel',
 					xtype : 'system-nonsymmetrytaxlocation',
 					title : 'Non-Symmetry Tax Location',
 					requires : [
 							'Ext.container.Container',
+							'Ext.form.Panel',
 							'CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxLocationModel',
 							'CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxLocationController',
 							'CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxLocationForm' ],
