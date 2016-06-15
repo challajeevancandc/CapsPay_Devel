@@ -33,7 +33,7 @@ public class WorkStatusController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/workStatusController/getWorkStatusList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkStatusDto> getWorkStatusList(@RequestParam String contractType, @RequestParam Integer unionLocalId) throws Exception {
+	List<WorkStatusDto> getWorkStatusList( String contractType,  Integer unionLocalId) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusList");
 		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
 		try {
