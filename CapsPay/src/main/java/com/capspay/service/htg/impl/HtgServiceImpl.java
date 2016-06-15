@@ -396,12 +396,12 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// Check against guarantee days
-		if (timecardDay.getIsHalfDay() == 0) {
+		if (timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals("WORK1")) {
 			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList);
 		}
 		
 		// check for OREG
-		if ((timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) && timecardDay.getIsHalfDay() == 0) {
+		if ((timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) && timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals("WORK1")) {
 			modifiedPunchList = checkOreg(tch, timecardDay, htgDetails, modifiedPunchList);
 		}
 		
@@ -1225,16 +1225,6 @@ public class HtgServiceImpl implements HtgService
 		}
 		punchData.setPunchType(PUNCH_TYPE_WORK);
 		
-		// Load OT rule based on CD rule set up
-		if (payCode.equals("GUAR")
-				|| payCode.equals("MCALL")
-				|| payCode.equals("MCALD")
-				|| payCode.equals("FLATG")
-				|| payCode.equals("HALF")) {
-		
-			
-		}
-		
 		if (payCode.startsWith("FLAT") 
 				|| payCode.startsWith("WG/3") 
 				|| payCode.startsWith("WG/5") 
@@ -1280,8 +1270,23 @@ public class HtgServiceImpl implements HtgService
 			punchData.setPunchTime(tcd.getMinimumCallHours());
 			htgDetails.setCdPayHours(punchData.getPunchTime());
 		} else {
-			if (payCode.equals("WORK")) {
-				htgDetails.setCdPayHours(punchData.getPunchTime());
+			if (payCode.startsWith("WORK")) {
+				
+				if (tcd.getWorkStatus().equals("TRVD")) {
+					if (htgDetails.getTravelMinHours().compareTo(ZERO) > 0 && htgDetails.getTravelMinHours().compareTo(punchData.getPunchTime()) > 0) {
+						punchData.setPunchTime(htgDetails.getTravelMinHours());	
+					} else if (htgDetails.getTravelMaxHours().compareTo(ZERO) > 0 && htgDetails.getTravelMaxHours().compareTo(punchData.getPunchTime()) < 0) {
+						punchData.setPunchTime(htgDetails.getTravelMaxHours());	 
+					}
+				}
+				if (payCode.equalsIgnoreCase("WORK1")) {
+					// WORK1 - Actual Hours all at 1X
+					htgDetails.setCdPayHours(punchData.getPunchTime());
+					punchData.setMultiplier(MULTIPLIER_100X);
+				} else if (payCode.equalsIgnoreCase("WORKD") || payCode.equalsIgnoreCase("WORKG")) {
+					// WORKD - Actual Hours using OT Grid of day
+					// WORKG - Actual Hours using OT Grid (Day 1 - 5)
+				} 
 			}
 		}
 		

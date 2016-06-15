@@ -491,7 +491,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							|| cdRule.getPayCode().equals("MCALL")
 							|| cdRule.getPayCode().equals("MCALD")
 							|| cdRule.getPayCode().equals("FLATG")
-							|| cdRule.getPayCode().equals("HALF"))) {
+							|| cdRule.getPayCode().equals("HALF")
+							|| cdRule.getPayCode().equals("WORKG"))) {
 				
 					HtgOtRule tempOtRule = htgCalculationDao.getOtRuleByRuleForDay1to5(otRule.getOtRuleHeaderId());
 					tempOtRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierForDay1to5(otRule.getOtRuleHeaderId()));
