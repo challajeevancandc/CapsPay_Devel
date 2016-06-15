@@ -1634,8 +1634,8 @@ public class HtgServiceImpl implements HtgService
 			if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
 				if (hoursSincePriorMeal.compareTo(temp) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
 						&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
-								|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
-								|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
+								|| (totalMeals >= 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
+								|| (totalMeals >= 1 && tcd.getIsWalkingMeal2() == 1))) { 
 					if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
 							&& hoursSincePriorMeal.subtract(temp).compareTo(
 									mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
