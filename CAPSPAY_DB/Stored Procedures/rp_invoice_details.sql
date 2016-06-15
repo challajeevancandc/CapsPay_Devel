@@ -464,6 +464,7 @@ AS
                         AND sheet.Is_Deleted = 0
              INNER JOIN CapsPay.Cf_Fee_Type feeType
                      ON fees.Fee_Type_Id = feeType.Fee_Type_Id
+				    AND feeType.Status = 'A'
 			 INNER JOIN CapsPay.Cl_Project clp	
 					ON batch.Project_Id = clp.Project_Id
 					and clp.Is_Deleted = 0
