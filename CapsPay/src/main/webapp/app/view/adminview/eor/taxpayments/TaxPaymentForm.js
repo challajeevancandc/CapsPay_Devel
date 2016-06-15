@@ -40,12 +40,14 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		}, {
 			xtype : 'tbseparator',
 			reference : 'refreshBtnSep'
-		}, {
+		}
+		/*, {
 			text : 'Clear Filter',
 			iconCls : 'clearFilter-icon',
 			handler : 'onClearFilterBtnClick',
 			reference : 'clearFilterBtn'
-		} ]
+		}*/
+		]
 	} ],
 	defaults : {
 		labelWidth : 130,
