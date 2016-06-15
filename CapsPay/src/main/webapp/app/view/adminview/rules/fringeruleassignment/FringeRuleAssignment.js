@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignment', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'rules-fringeruleassignment',
 	title : 'Fringe Rule Assignment',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
