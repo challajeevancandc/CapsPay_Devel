@@ -1270,7 +1270,7 @@ public class HtgServiceImpl implements HtgService
 			punchData.setPunchTime(tcd.getMinimumCallHours());
 			htgDetails.setCdPayHours(punchData.getPunchTime());
 		} else {
-			if (payCode.startsWith("WORK")) {
+			if (payCode.startsWith("WORK") && punchData.getPunchTime().compareTo(ZERO) > 0) {
 				
 				if (tcd.getWorkStatus().equals("TRVD")) {
 					if (htgDetails.getTravelMinHours().compareTo(ZERO) > 0 && htgDetails.getTravelMinHours().compareTo(punchData.getPunchTime()) > 0) {
