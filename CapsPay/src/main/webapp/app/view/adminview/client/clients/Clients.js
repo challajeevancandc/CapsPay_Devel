@@ -4,7 +4,7 @@
  */
 
 Ext.define('CapsPay.view.adminview.client.clients.Clients', {
-	extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'client-clients',
 	title : 'Clients',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',

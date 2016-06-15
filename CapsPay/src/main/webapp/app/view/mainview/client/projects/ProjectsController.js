@@ -277,14 +277,18 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			'clientId' : clientCmb.getValue(),
 			'projectId' : null
 		});
-		store.load();
+		
+		/*store.load();
+		
 		me.lookupReference('projectsGrid').getStore().clearFilter(); 
 		me.allComboReload();
-		me.resetFormFields(me.lookupReference('projectsForm'));
+		me.resetFormFields(me.lookupReference('projectsForm'));*/
+		me.reloadGrid(me.lookupReference('projectsGrid'),	me.lookupReference('projectsForm'));
+		
 		me.clearFields();
 	},
 	
-	allComboReload : function() {
+	/*allComboReload : function() {
 		var me = this;
 		me.lookupReference('contractTypeCmb').getStore().load();
 		me.lookupReference('cmbLocationId1').getStore().load();
@@ -305,7 +309,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.lookupReference('txtCreditTerms').getStore().load();
 		me.lookupReference('wcGroupCmb').getStore().load();
 		me.lookupReference('clientProductionJobNumberCmb').getStore().load();
-	},
+	},*/
 	
 	isValidate : function() {
 		var me = this;

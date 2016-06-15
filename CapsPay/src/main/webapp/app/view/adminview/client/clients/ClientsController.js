@@ -95,14 +95,14 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var me = this;
 		var clientListStore = this.getStore('clientList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		me.lookupReference('clientsGrid').getStore().clearFilter();
+		//me.lookupReference('clientsGrid').getStore().clearFilter();
 		clientListStore.getProxy().setExtraParams({
 			'clientId' : null,
 			'eorId' : eorCmb.getValue()
 		});
-		clientListStore.load();
-		me.resetFormFields(me.lookupReference('clientsForm')); 
-		/*me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));*/
+		//clientListStore.load();
+		//me.resetFormFields(me.lookupReference('clientsForm')); 
+		me.reloadGrid(me.lookupReference('clientsGrid'), me.lookupReference('clientsForm'));
 		me.loadDefaultClientParentList();
 	},
 	loadDefaultClientParentList : function() {
