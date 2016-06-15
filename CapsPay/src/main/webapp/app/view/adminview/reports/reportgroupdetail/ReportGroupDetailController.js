@@ -57,12 +57,12 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 			 */
 			initViewModel : function(viewModel) {
 				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-				var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+				//var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 				if (saveBtn != undefined) {
 					saveBtn.setDisabled(true);
 				}
-				if (refreshBtn != undefined) {
+				/*if (refreshBtn != undefined) {
 					refreshBtn.setDisabled(true);
-				}
+				}*/
 			}
 		});
