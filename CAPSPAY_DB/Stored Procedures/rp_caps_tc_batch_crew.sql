@@ -65,19 +65,19 @@ AS
                       tch.hourly_ot_rate,
                       tch.total_gross,
                       car_code,
-                      isnull(car_amount, 0) AS CAR_Amount,
+                      car_amount AS CAR_Amount,
                       kit1_code,
-                      isnull(kit1_amount, 0) AS KIT1_Amount,
+                      kit1_amount AS KIT1_Amount,
                       kit2_code,
-                      isnull(kit2_amount, 0) AS KIT2_Amount,
+                      kit2_amount AS KIT2_Amount,
                       kit3_code,
-                      isnull(kit3_amount, 0) AS KIT3_Amount,
+                      kit3_amount AS KIT3_Amount,
                       pd_code,
-                      isnull(pd_amount, 0) AS PD_Amount,
+                      pd_amount AS PD_Amount,
                       mil_code,
-                      isnull(mil_amount, 0) AS MIL_Amount,
+                      mil_amount AS MIL_Amount,
                       ot_code,
-                      isnull(ot_amount, 0) AS OT_Amount,
+                      ot_amount AS OT_Amount,
                       COALESCE(txt.comment, '') AS notesText,
                       '' AS fringe_pay_type_code_VAC,
                       '' AS fringe_costcode_VAC,
@@ -151,7 +151,7 @@ AS
       LEFT JOIN       (SELECT st.parent_key AS timecard_header_id,
                               COUNT(*) AS notes,
                               st.comment AS comment
-                       FROM   Su_Text st
+                       FROM   CapsPay.Su_Text st
                        WHERE  st.is_deleted = 0
                               AND (parent_table = 'TCH')
                               AND LEN(RTRIM(LTRIM(st.comment))) > 0
@@ -159,19 +159,19 @@ AS
                         st.parent_key,
                         st.comment) txt ON txt.timecard_header_id = tch.timecard_header_id
       LEFT JOIN       (SELECT timecard_header_id AS exp_timecard_header_id,
-                              car_code AS CAR_Code,
-                              SUM(isnull(car_amount, 0)) AS CAR_Amount,
-                              kit1_code AS KIT1_Code,
-                              SUM(isnull(kit1_amount, 0)) AS KIT1_Amount,
-                              kit2_code AS KIT2_Code,
-                              SUM(isnull(kit2_amount, 0)) AS KIT2_Amount,
-                              kit3_code AS KIT3_Code,
-                              SUM(isnull(kit3_amount, 0)) AS KIT3_Amount,
-                              pd_code AS PD_Code,
-                              SUM(isnull(pd_amount, 0)) AS PD_Amount,
-                              mil_code AS MIL_Code,
-                              SUM(isnull(mil_amount, 0)) AS MIL_Amount,
-                              ot_code AS OT_Code,
+                              MAX(car_code) AS CAR_Code,
+                              SUM(car_amount) AS CAR_Amount,
+                              MAX(kit1_code) AS KIT1_Code,
+                              SUM(kit1_amount) AS KIT1_Amount,
+                              MAX(kit2_code) AS KIT2_Code,
+                              SUM(kit2_amount) AS KIT2_Amount,
+                              MAX(kit3_code) AS KIT3_Code,
+                              SUM(kit3_amount) AS KIT3_Amount,
+                              MAX(pd_code) AS PD_Code,
+                              SUM(pd_amount) AS PD_Amount,
+                              MAX(mil_code) AS MIL_Code,
+                              SUM(mil_amount) AS MIL_Amount,
+                              MAX(ot_code) AS OT_Code,
                               SUM(isnull(ot_amount, 0)) AS OT_Amount
                        FROM   (SELECT timecard_header_id,
                                       CASE
@@ -275,14 +275,7 @@ AS
                                 aicp_code,
                                 expense_code) exp_rollup
                        GROUP  BY
-                        timecard_header_id,
-                        car_code,
-                        kit1_code,
-                        kit2_code,
-                        kit3_code,
-                        pd_code,
-                        mil_code,
-                        ot_code) expense ON tch.timecard_header_id = expense.exp_timecard_header_id
+                        timecard_header_id) expense ON tch.timecard_header_id = expense.exp_timecard_header_id
       LEFT JOIN       (SELECT     tch.timecard_header_id AS loc_cnttimecard_header_id,
                                   COUNT(DISTINCT tcd.location_id) AS num_locs
                        FROM       Capspay.Tc_Timecard_Header tch
@@ -354,11 +347,11 @@ AS
                                                                          END)) fringe_PF ON tch.timecard_header_id = fringe_PF.fringe_pf_timecard_header_id
       INNER JOIN      Capspay.Aa_Eor eor ON cl.eor_id = eor.eor_id
                                             AND eor.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office LA ON LA.office_abrev = 1 --office_abrev='LA'
+      LEFT JOIN       Capspay.Ax_Office LA ON LA.Office_Id = 1 --office_abrev='LA'
                                               AND LA.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office CH ON CH.office_abrev = 6 --office_abrev='CH'
+      LEFT JOIN       Capspay.Ax_Office CH ON CH.Office_Id = 6 --office_abrev='CH'
                                               AND CH.is_deleted = 0
-      LEFT JOIN       Capspay.Ax_Office NY ON NY.office_abrev = 3 --office_abrev='NY'
+      LEFT JOIN       Capspay.Ax_Office NY ON NY.Office_Id = 3 --office_abrev='NY'
                                               AND NY.is_deleted = 0
       WHERE           (@P_Batch_Id IS NULL
                         OR tch.batch_id = @P_Batch_Id)
