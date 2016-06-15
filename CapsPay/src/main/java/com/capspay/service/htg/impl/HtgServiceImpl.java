@@ -1463,36 +1463,46 @@ public class HtgServiceImpl implements HtgService
 				
 			
 				
-				if (hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0) {
+				if (hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
+						&& ((totalMeals == 1 && tcd.getIsWaiveMp1() == 0) || (totalMeals > 1 && tcd.getIsWaiveMp2() == 0))) {
+					// Calculate MPs unless Waived
+					
 					boolean isApplyMp = true;
 					
-					if (totalMeals == 1 
-							&& mpRule.getGracePeriod() > 0
+					if (totalMeals == 1) {
+						if (mpRule.getGracePeriod() > 0
 							&& tcd.getIsApplyGracePeriod1() == 1
 							&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
-						isApplyMp = false;
-						tch.setIsSucces(1);
-						tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
-					} else if (mpRule.getIsGracePeriod2Diff() == 1) {
-						//Subsequent Meals
-						//Use Second Grace Period 
-						if (mpRule.getGracePeriod2() > 0 
-								&& tcd.getIsApplyGracePeriod2() == 1
-								&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
 							isApplyMp = false;
 							tch.setIsSucces(1);
-							tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Second Grace Period on " + sdfShort.format(gDate)));
+							tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
 						}
-					} else if (mpRule.getGracePeriod() > 0 && tcd.getIsApplyGracePeriod2() == 1
+					} else {
+						if (mpRule.getIsGracePeriod2Diff() == 1) {
+							//Subsequent Meals
+							//Use Second Grace Period 
+							if (mpRule.getGracePeriod2() > 0 
+									&& tcd.getIsApplyGracePeriod2() == 1
+									&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
+								isApplyMp = false;
+								tch.setIsSucces(1);
+								tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Second Grace Period on " + sdfShort.format(gDate)));
+							} 
+						} else {
+							if (mpRule.getGracePeriod() > 0 && tcd.getIsApplyGracePeriod2() == 1
 								&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
-						//Use First Grace Period as a second Grace Period has not been defined 
-						isApplyMp = false;
-						tch.setIsSucces(1);
-						tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
-					} else if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
+								//Use First Grace Period as a second Grace Period has not been defined 
+								isApplyMp = false;
+								tch.setIsSucces(1);
+								tch.getMessageList().add(new MessageDto(1, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
+							} 
+						}
+					}
+					
+					if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
 						if (hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
-								&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
-										|| (totalMeals == 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
+								&& ((totalMeals > 1 && tcd.getIsWalkingMeal1() == 1) 
+										|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
 										|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
 							if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
 									&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(
@@ -1505,6 +1515,7 @@ public class HtgServiceImpl implements HtgService
 							}
 						}
 					}
+					
 					if (isApplyMp) {
 						// Calculate meal penalty
 						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
@@ -1579,8 +1590,8 @@ public class HtgServiceImpl implements HtgService
 				// Check for walking meal 				
 				if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
 					if (hoursSincePriorMeal.compareTo(temp) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
-							&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
-									|| (totalMeals == 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
+							&& ((totalMeals > 1 && tcd.getIsWalkingMeal1() == 1) 
+									|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
 									|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
 						if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
 								&& hoursSincePriorMeal.subtract(temp).compareTo(
@@ -1623,7 +1634,7 @@ public class HtgServiceImpl implements HtgService
 			if (crewTimeCardHtgDetails.getIsAllowWalkingMeal() == 1) {
 				if (hoursSincePriorMeal.compareTo(temp) > 0 && mpRule.getLastMealWalkingAllowed() == 1 
 						&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
-								|| (totalMeals == 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
+								|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
 								|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
 					if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
 							&& hoursSincePriorMeal.subtract(temp).compareTo(
