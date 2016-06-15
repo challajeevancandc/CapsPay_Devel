@@ -1,9 +1,19 @@
+--ALTER PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
+--                                                       @P_Is_Recalc_Billing BIT,
+--                                                       @P_User_Id           INT,
+--                                                       @P_Return_Code       INT Output,
+--                                                       @P_Error_Employees   VARCHAR(200) Output
+--AS
+--  BEGIN
+--  PRINT 'test'
+--  END
+
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
                                                        @P_Is_Recalc_Billing BIT,
                                                        @P_User_Id           INT,
                                                        @P_Return_Code       INT Output,
@@ -548,6 +558,9 @@ AS
                                                     AND tcb.work_period_w = rate.work_period_w
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON rate.timecard_header_id = tch.timecard_header_id
                                                              AND tch.is_deleted = 0
+			 /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
+			   as taxes will be loaded only with one of the timecard*/
+			 INNER JOIN (SELECT DISTINCT timecard_header_id FROM CapsPay.Vw_Timecard_Billing WHERE Line_Type='T' AND is_deleted=3) tcb2 ON tcb2.Timecard_Header_Id=tch.Timecard_Header_Id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
                 INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
@@ -761,6 +774,9 @@ AS
                                                             AND tcb.work_period_w = rate.work_period_w
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON rate.timecard_header_id = tch.timecard_header_id
                                                              AND tch.is_deleted = 0
+			 /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
+			   as taxes will be loaded only with one of the timecard*/
+			 INNER JOIN (SELECT DISTINCT timecard_header_id FROM CapsPay.Vw_Timecard_Billing WHERE Line_Type='T' AND is_deleted=3) tcb2 ON tcb2.Timecard_Header_Id=tch.Timecard_Header_Id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
                 INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
@@ -1477,7 +1493,7 @@ AS
                                                                                                                                   AND
                                                  isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
           LEFT OUTER JOIN #tmp_missing_state_taxes zzmiss ON tcb.timecard_header_id = zzmiss.timecard_header_id
-                                                             AND tcb.tax_type_id = zzmiss.tax_type_id
+                                                             AND tcb.tax_type_id = zzmiss.tax_type_id		
           WHERE           (isnull(tcb.work_state, '') = ''
                             OR tcb.is_force_sui = 1
                             OR zzmiss.timecard_header_id IS NOT NULL)
