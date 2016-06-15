@@ -37,16 +37,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			iconCls : 'refresh-icon',
 			handler : 'onRefreshBtnClick',
 			reference : 'refreshBtn'
-		}, {
-			xtype : 'tbseparator',
-			reference : 'refreshBtnSep'
 		}
-		/*, {
-			text : 'Clear Filter',
-			iconCls : 'clearFilter-icon',
-			handler : 'onClearFilterBtnClick',
-			reference : 'clearFilterBtn'
-		}*/
 		]
 	} ],
 	defaults : {
