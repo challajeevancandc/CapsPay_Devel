@@ -863,15 +863,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				}*/
 				
 				//check for force hours
-				if(timecardDayDto.getRvHoursOverride() != null && timecardDayDto.getRvHoursOverride().doubleValue() > 0) {
+				if(timecardDayDto.getRvHoursOverride() != null && timecardDayDto.getRvHoursOverride().compareTo(ZERO) > 0) {
 					crewTimecardDto.setIsForceHoursFound(1);
 				} else {
-					if(timecardDayDto.getRvHours() != null && timecardDayDto.getRvHours().doubleValue() > 0) {
+					if(timecardDayDto.getRvHours() != null && timecardDayDto.getRvHours().compareTo(ZERO) > 0) {
 						crewTimecardDto.setIsForceFound(1);
 					} 
-					/*else {
-						crewTimecardDto.setIsForceFound(0);
-					}*/
 				}
 				
 				////check for work location button

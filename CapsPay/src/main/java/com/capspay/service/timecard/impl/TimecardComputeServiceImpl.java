@@ -533,6 +533,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				tcd.setTotalGross(tcd.getTotalGross().setScale(2, RoundingMode.HALF_UP));
 
+				tcd.setRvHours(ZERO);
 				if (tcd.getTimeOut().compareTo(ZERO) != 0 && (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) && tcd.getForceAlreadyProcessed() == 0) {
 					checkForRestViolations(htgDetails, tch, tcd, i);
 				}
@@ -2647,14 +2648,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setRvCalculatedGross(invadedGross);
 			} else {
 				tcd.setRvCalculatedGross(rvRule.getRvTotalCap());
-
-				// TODO: Rest Violation occurred, but penalty capped on @ line
-				// @4848
+				tch.getMessageList().add(new MessageDto(0, "Rest Violation occurred, but penalty capped on " + tcd.getGridDate()));
 			}
+			
+			if (rvRule.getIsAllowOverrides() == 1) {
+				if (tcd.getRvHoursOverride().compareTo(ZERO) == 0) {
+					tcd.setRvHoursOverride(rvRule.getDailyBand1());
+				}
+			}
+			
+			tcd.setRvHours(rvRule.getDailyBand1());
 
 		} else {
-			// TOOD: Rest Violation occurred, but penalty calculated to zero or
-			// less on " + sdfmdy.format(tcd.getG_Date(i)), "", "Info", -1);
+			tch.getMessageList().add(new MessageDto(0, "Rest Violation occurred, but penalty calculated to zero or less on " + tcd.getGridDate()));
 			return;
 		}
 	}

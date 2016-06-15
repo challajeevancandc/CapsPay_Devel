@@ -1945,7 +1945,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : "Turnaround",
-												dataIndex : 'rvHours',
+												dataIndex : 'rvHoursOverride',
 												reference : 'forceHoursColumn',
 												renderer : 'renderFloatValue',
 												flex : 1,
@@ -1960,16 +1960,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : 'Turnaround',
-												dataIndex : 'rvHoursOverride',
+												dataIndex : 'rvHours',
 												reference : 'forceColumn',
 												flex : 1,
 												align : 'center',
 												renderer : function(value, metaData) {
-													if ("Y" == value) {
-														return "<bold><span style='color:red;'>"
-																+ value + "</span></bold>";
-													} else {
-														return value;
+													console.log(value);
+													if (value != undefined && value > 0) {
+														return "<bold><span style='color:red;'> Y </span></bold>";
 													}
 												},
 												minWidth : 100
