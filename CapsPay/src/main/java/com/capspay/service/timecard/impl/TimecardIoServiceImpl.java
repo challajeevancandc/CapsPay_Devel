@@ -222,6 +222,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				timecardDay.setTk10Value(timecardDay.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDay.getTk10Value());
 				
 				timecardDay.setDeleted(timecardDayDto.getDeleted() == 1 ? 1 : 0);
+				
+				if (!crewTimecardDto.getRateUnit().equals("W")) {
+					if (crewTimecardDto.getNegotiationRate().compareTo(timecardDay.getPayRate()) == 0) {
+						timecardDay.setPayRate(ZERO);
+					}
+				}
+				
+				
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
