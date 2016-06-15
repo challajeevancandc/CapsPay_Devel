@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				name : 'taxCalPeriod',
 				checked : true,
 				inputValue : 1,
-				id : 'ytdCalculation',
+				//id : 'ytdCalculation',
 				reference : 'ytdCalculation',
 				listeners : {
 					change : 'populateTaxPayment'
@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				name : 'taxCalPeriod',
 				inputValue : 2,
 				reference : 'firstQtr',
-				id : 'firstQtr',
+				//id : 'firstQtr',
 				listeners : {
 					change : 'populateTaxPayment'
 				}
@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				inputValue : 3,
 				margin : '0 0 0 10',
 				reference : 'secondQtr',
-				id : 'secondQtr',
+				//id : 'secondQtr',
 				listeners : {
 					change : 'populateTaxPayment'
 				}
@@ -125,7 +125,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				name : 'taxCalPeriod',
 				inputValue : 4,
 				reference : 'thirdQtr',
-				id : 'thirdQtr',
+				//id : 'thirdQtr',
 				listeners : {
 					change : 'populateTaxPayment'
 				}
@@ -134,7 +134,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				name : 'taxCalPeriod',
 				inputValue : 5,
 				reference : 'fourthQtr',
-				id : 'fourthQtr',
+				//id : 'fourthQtr',
 				listeners : {
 					change : 'populateTaxPayment'
 				}

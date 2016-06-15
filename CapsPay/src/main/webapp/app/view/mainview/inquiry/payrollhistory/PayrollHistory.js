@@ -286,7 +286,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																	name : 'taxCalPeriod',
 																	inputValue : 5,
 																	maxWidth : 50,
-																	id : 'ytdCalculation',
+																	//id : 'ytdCalculation',
 																	checked : true
 																},
 																{
@@ -298,27 +298,27 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																{
 																	boxLabel : '1st',
 																	name : 'taxCalPeriod',
-																	inputValue : 1,
-																	id : 'firstQtr'
+																	inputValue : 1//,
+																	//id : 'firstQtr'
 																},
 																{
 																	boxLabel : '2nd',
 																	name : 'taxCalPeriod',
 																	inputValue : 2,
-																	margin : '0 0 0 10',
-																	id : 'secondQtr'
+																	margin : '0 0 0 10'//,
+																	//id : 'secondQtr'
 																},
 																{
 																	boxLabel : '3rd',
 																	name : 'taxCalPeriod',
-																	inputValue : 3,
-																	id : 'thirdQtr'
+																	inputValue : 3//,
+																	//id : 'thirdQtr'
 																},
 																{
 																	boxLabel : '4th',
 																	name : 'taxCalPeriod',
-																	inputValue : 4,
-																	id : 'fourthQtr'
+																	inputValue : 4//,
+																	//id : 'fourthQtr'
 																} ],
 																listeners : {
 																	change : 'onDataSelect'
