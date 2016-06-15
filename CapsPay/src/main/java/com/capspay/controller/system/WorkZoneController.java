@@ -32,7 +32,7 @@ public class WorkZoneController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/workZoneController/getWorkZoneList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkZoneDto> getWorkZoneList(@RequestParam String contractType, @RequestParam Integer unionLocalId) throws Exception {
+	List<WorkZoneDto> getWorkZoneList( String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneList");
 		List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
