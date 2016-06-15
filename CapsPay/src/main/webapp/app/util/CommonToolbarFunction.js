@@ -1,22 +1,76 @@
 Ext.define('CapsPay.util.CommonToolbarFunction', {
 	extend : 'Ext.Mixin',
 	
+	
+	resetPage : function(currentGrid, currentForm) {
+		var me = this;
+		//Searching the refresh button
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', currentForm)[0];
+		//disbale refresh button
+		if(refreshBtn != undefined) {
+			refreshBtn.disable();
+		}
+		//resetting the form on refresh button click
+		currentForm.reset();
+		// refresh combos in form
+	    me.refreshAutoLoadCombos();
+		
+		//Disabling the buttons like delete and duplicate when list reload
+		me.disableButtonsOnListReload(currentForm);
+		// clearing the store of grid
+		currentGrid.getStore().removeAll();
+		// To remove the all filters from grid columns
+		if(currentGrid.down('pagingtoolbar') != undefined && (currentGrid.getStore().remoteFilter)) {
+//			currentGrid.clearFilters(true);
+			if(currentGrid.getStore().remoteFilter && currentGrid.getStore().getFilters().length > 0) {
+				currentGrid.getStore().clearFilter();
+				if(refreshBtn != undefined) {
+					refreshBtn.enable();
+				}
+			} else {
+				//reload the store of grid
+				currentGrid.getStore().load(function(records, operation, success) {
+					//Hide the progress bar upon success of operation
+					//Ext.MessageBox.hide();
+					if(success) {
+						//enable refresh button
+						if(refreshBtn != undefined) {
+							refreshBtn.enable();
+						}	
+					}
+					
+				});
+			}
+		} else {
+			currentGrid.getStore().clearFilter();
+			currentGrid.getStore().load(function(records, operation, success) {
+				if(success) {
+					//enable refresh button
+					if(refreshBtn != undefined) {
+						refreshBtn.enable();
+					}	
+				}
+			});
+		}
+	},
+	
 	// code to refresh form combos on refresh button click
-	refreshFormCombos : function(currentForm) {
+	refreshAutoLoadCombos : function(currentForm) {
 		var me = this,
-		form = currentForm.getForm(),
-		fields = form.getFields();
+		//form = currentForm.getForm(),
+		fields = Ext.ComponentQuery.query('combo', me.getView());//form.getFields();
 		if(fields.length > 0) {
-			fields.items.forEach(function(component) {
+			fields.forEach(function(component) {
 				 if(component.xtype == 'combobox' || component.xtype == 'combo') {
 					 var store = component.store,
 					     proxy = store.proxy;
-					 if(proxy && store.autoLoad == true ) {
+					 if(proxy && store.autoLoad == true) {
 						 store.load(); 
 					 }
 				 }
 			});
 		}
+		
 	},
 	
 	// code to refresh form combos on refresh button click
