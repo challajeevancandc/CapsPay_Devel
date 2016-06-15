@@ -45,16 +45,16 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardHeaderDetail");
 		CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
-		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+//		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, timecardType);
-			if (timecardHeaderDto != null && timecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
+			/*if (timecardHeaderDto != null && timecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
 				// Re-Calculate Deductions  
 				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 				BeanUtils.copyProperties(hourTimecardDto, timecardHeaderDto);
 				hourTimecardDto.setTotalGross(timecardHeaderDto.getTotalEmployeeGross());
 				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-			} 
+			}*/
 			
 			if (timecardHeaderDto == null) {
 				throw new Exception("Invalid timecard. please contact capspay system support");
@@ -70,14 +70,16 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	CrewTimecardHeaderDto saveOrUpdateCrewTimecard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		
-		//HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
-			/*// Calculate Deductions  
-			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-			BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
-			hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
-			htgDeductionService.calculateHtgDeductions(hourTimecardDto);*/
+			if (crewTimecardHeaderDto != null && crewTimecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
+				// Re-Calculate Deductions  
+				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+				BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
+				hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
+				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			}
 			
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
