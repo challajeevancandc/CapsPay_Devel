@@ -99,8 +99,8 @@ AS
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
            work_start_date   DATE,
-           tk1_val           VARCHAR(20),
-           PRIMARY KEY(idpay_card_gross)
+           tk1_val           VARCHAR(20)
+           --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_billings_std_earn
@@ -108,24 +108,24 @@ AS
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
            work_start_date   DATE,
-           tk1_val           VARCHAR(20),
-           PRIMARY KEY(idpay_card_gross)
+           tk1_val           VARCHAR(20)
+           --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_billings_on_tk1
         (
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
-           tk1_val           VARCHAR(20),
-           PRIMARY KEY(idpay_card_gross)
+           tk1_val           VARCHAR(20)
+           --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_billings_on_tk1_std_earn
         (
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
-           tk1_val           VARCHAR(20),
-           PRIMARY KEY(idpay_card_gross)
+           tk1_val           VARCHAR(20)
+           --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_fringes
@@ -134,8 +134,8 @@ AS
            idtimecard_header BIGINT,
            idtimecard_day    BIGINT,
            work_start_date   DATE,
-           tk1_val           VARCHAR(20),
-           PRIMARY KEY(idpay_card_gross)
+           tk1_val           VARCHAR(20)
+           --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_fringes_std_earn
@@ -144,24 +144,24 @@ AS
            idtimecard_header BIGINT,
            idtimecard_day    BIGINT,
            work_start_date   DATE,
-           tk1_val           VARCHAR(20),
-           PRIMARY KEY(idpay_card_gross)
+           tk1_val           VARCHAR(20)
+           --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_fringes_on_tk1
         (
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
-           tk1_val           VARCHAR(20),
-           PRIMARY KEY(idpay_card_gross)
+           tk1_val           VARCHAR(20)
+           --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #tmax_pay_card_gross_fringes_on_tk1_std_earn
         (
            idpay_card_gross  BIGINT,
            idtimecard_header BIGINT,
-           tk1_val           VARCHAR(20),
-           PRIMARY KEY(idpay_card_gross)
+           tk1_val           VARCHAR(20)
+           --PRIMARY KEY(idpay_card_gross)
         )
 
       CREATE TABLE #stt_earnings
@@ -2847,19 +2847,19 @@ AS
                                               AND Ps_Payment.is_deleted = 0
       WHERE  #tworking.record_type = 'BatchBilling'
 
-      ---- 2014-07-31: backfill work_date, original_work_date, week_ending_date to fill in null values
-      --UPDATE #tworking
-      --SET    work_date = Pc_Pay_Card_Gross.work_start_date
-      --FROM   #tworking
-      --       JOIN Pc_Pay_Card_Gross ON #tworking.idpay_card_gross_related = Pc_Pay_Card_Gross.idpay_card_gross
-      --                                 AND #tworking.work_date IS NULL
-      --                                 AND #tworking.idpay_card_gross_related IS NOT NULL
-      --UPDATE #tworking
-      --SET    original_work_date = Pc_Pay_Card_Gross.work_start_date
-      --FROM   #tworking
-      --       JOIN Pc_Pay_Card_Gross ON #tworking.idpay_card_gross_related = Pc_Pay_Card_Gross.idpay_card_gross
-      --                                 AND #tworking.original_work_date IS NULL
-      --                                 AND #tworking.idpay_card_gross_related IS NOT NULL
+      -- 2014-07-31: backfill work_date, original_work_date, week_ending_date to fill in null values
+      UPDATE #tworking
+      SET    work_date = tcg.work_start_date
+      FROM   #tworking
+             JOIN CapsPay.Tc_Timecard_Gross tcg ON #tworking.idpay_card_gross_related = tcg.Timecard_Gross_Id
+                                       AND #tworking.work_date IS NULL
+                                       AND #tworking.idpay_card_gross_related IS NOT NULL
+      UPDATE #tworking
+      SET    original_work_date = tcg.work_start_date
+      FROM   #tworking
+             JOIN CapsPay.Tc_Timecard_Gross tcg ON #tworking.idpay_card_gross_related = tcg.Timecard_Gross_Id
+                                       AND #tworking.original_work_date IS NULL
+                                       AND #tworking.idpay_card_gross_related IS NOT NULL
       UPDATE #tworking
       SET    week_ending_date = iif(DATEPART(Dw, work_date) = 7, work_date, DATEADD(Dd, 7 - (DATEPART(Dw, work_date)), work_date))
       WHERE  week_ending_date IS NULL
