@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 	isEnableFringes : false,
 	onPayTypeSelect : function(cmb, record, eOpts) {
 		var me = this;
-		me.lookupReference('payTypeTextField').clearValue();
+		me.lookupReference('payTypeTextField').reset();
 	},
 	
 	onEnterKeyPressed : function(field, e) {
@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 		payTypeSearchStore.getProxy().setExtraParams({
 			'searchByColumn' : me.lookupReference('payTypeSearchCombo').getValue(),
 			'searchByValue' : me.lookupReference('payTypeTextField').getValue().trim(),
-			'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 1 : 0))
+			'isFringeable' : (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
 		});
 		payTypeSearchStore.load(function(records,operation,success) {
 			if(success) {
