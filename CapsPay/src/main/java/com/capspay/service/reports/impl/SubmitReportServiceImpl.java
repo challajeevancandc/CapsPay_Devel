@@ -2060,9 +2060,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 	}
 
-	public Integer getCheckStubReportId (String reportCode) {
+	public Integer getCheckStubReportId (Integer clientId) {
 		logger.info("SubmitReportServiceImpl -> getCheckStubReportId");
-		return submitReportDao.getCheckStubReportId(reportCode);
+		return submitReportDao.getCheckStubReportId(clientId);
 	}
 	public GtnCalculationService getGtnCalculationService() {
 		return gtnCalculationService;
