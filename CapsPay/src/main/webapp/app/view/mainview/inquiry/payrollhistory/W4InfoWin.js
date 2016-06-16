@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 	layout : 'fit',
 	items : [ {
 		xtype : 'form',
+		reference : 'w4InfoForm',
 		itemId : 'w4InfoItemId',
 		bodyPadding : 5,
 		layout : {
@@ -24,12 +25,22 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Name',
+			itemId : 'nameItemId',
 			name : 'name'
 
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Marital Status',
-			name : 'maritalStatus'
+			name : 'maritalStatus',
+			renderer : function(value) {
+				if(value == '1') {
+					value = 'Married'; 
+				}
+				else {
+					value = 'Single'; 
+				}
+				return value;
+			}
 		}, {
 			xtype : 'container',
 			layout : 'column',
@@ -65,7 +76,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'SUTA State',
-					name : 'stateSutaState'
+					name : 'suiState'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Allowances',
@@ -84,13 +95,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 					labelSeparator : '',
 					labelStyle : 'font-weight:bold;'
 				}, {
-					xtype : 'displayfield',
 					fieldLabel : 'Tax State',
-					name : 'locatTaxState'
+					name : 'stateTaxState'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Local Code',
-					name : 'localCode'
+					name : 'suiState'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Allowances',

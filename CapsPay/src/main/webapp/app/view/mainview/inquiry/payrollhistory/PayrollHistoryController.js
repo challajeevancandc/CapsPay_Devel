@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 	alias : 'controller.inquiry-payrollhistory-viewctrl',
 	requires:['CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin','CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo'],
 	employeePayrollHistoryResult : null,
+	w4InfoWindow : null,
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -106,7 +107,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 						employeeSearchView.destroy();
 					}
 					Ext.MessageBox.hide();
-					var result = me.employeePayrollHistoryResult = Ext.decode(response.responseText);
+					me.employeePayrollHistoryResult = Ext.decode(response.responseText);
+					var result = Ext.decode(response.responseText);
+					me.w4InfoWindow = result.payrollHistoryW4Information;
 					me.getStore('taxDeductionList').loadData(result.payrollHistoryDeductions);
 					me.getStore('localTaxList').loadData(result.payrollHistoryLocal);
 					me.getStore('stateTaxList').loadData(result.payrollHistoryState);
@@ -206,16 +209,19 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		var me = this;
 		var w4Window = Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin');
 		var w4Record = Ext.create('Ext.data.Model',{});
-		Ext.apply(w4Record.data, me.employeePayrollHistoryResult.payrollHistoryW4Information);
+		Ext.apply(w4Record.data, me.employeePayrollHistoryResult.payrollHistoryW4Information[0]);
 		w4Window.down('#w4InfoItemId').loadRecord(w4Record);
+		w4Window.down('#nameItemId').setValue(me.lookupReference('dspCurrentEmployee').getValue());
 	},
 	onEFTInfoBtnClick : function(btn){
-		//Write code here for EFT info
+		//Write code here for EFT info 
 		var me = this;
 		var eFTWindow =  Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo');
-		var eftRecord = Ext.create('Ext.data.Model',{});
-		Ext.apply(eftRecord.data, me.employeePayrollHistoryResult.payrollHistoryEftInformation);
-		eFTWindow.down('#eftDetailItemId').loadRecord(eftRecord);
+		eFTWindow.down('#eftDetailWinGridItemId').getStore().loadData(me.employeePayrollHistoryResult.payrollHistoryEftInformation);
+		eFTWindow.down('#nameItemId').setValue(me.lookupReference('dspCurrentEmployee').getValue());
+//		var eftRecord = Ext.create('Ext.data.Model',{});
+//		Ext.apply(eftRecord.data, me.employeePayrollHistoryResult.payrollHistoryEftInformation[0]);
+//		eFTWindow.down('#eftDetailItemId').loadRecord(eftRecord);
 	},
 	onEnterKeyPressed : function(field, e) {
 		var me = this;
