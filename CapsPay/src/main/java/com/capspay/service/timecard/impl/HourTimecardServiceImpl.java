@@ -448,7 +448,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								projectEmployeeOccupationDto = hourTimecardDao.getOccupationDetail(timecardGrossDto.getProjectEmployeeId(), timecardGrossDto.getContractUnionScheduleOccupationId());
 								
 								if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-									timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+									//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 									timecardGrossDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
 									timecardGrossDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
 								} else {
@@ -466,7 +466,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									occupationId = saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 									
 									timecardGrossDto.setOccupationId(occupationId);
-									timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+									//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 									timecardGrossDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
 								}
 								
@@ -477,7 +477,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								if (projectEmployeeForTimecardDto == null) {
 									ProjectEmployee detailPrjEmployee = new ProjectEmployee();
 									hourTimecardGross.setProjectEmployeeId(null);
-									BeanUtils.copyProperties(hourTimecardGross, detailPrjEmployee);
+									BeanUtils.copyProperties(timecardGrossDto, detailPrjEmployee);
 									detailPrjEmployee.setClientEmployeeId(hourTimecardDto.getClientEmployeeId());
 									detailPrjEmployee.setHireLocationId(hourTimecardDto.getHireLocationId());
 									detailPrjEmployee.setIsActive(1);
@@ -489,8 +489,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									BeanUtils.copyProperties(detailPrjEmployee, timecardGrossDto);
 									
 //									// Create EmOccupation
-									hourTimecardDto.setOccupationId(null);
-									BeanUtils.copyProperties(hourTimecardDto, detailProjectEmployeeOccupationDto);
+									timecardGrossDto.setOccupationId(null);
+									BeanUtils.copyProperties(timecardGrossDto, detailProjectEmployeeOccupationDto);
 									detailProjectEmployeeOccupationDto.setRateUnits(hourTimecardDto.getRateUnit());
 									detailProjectEmployeeOccupationDto.setPayRate(hourTimecardDto.getPayRate());
 									detailProjectEmployeeOccupationDto.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
@@ -499,7 +499,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, projectEmployeeOccupation);
 									occupationId = saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 									timecardGrossDto.setOccupationId(occupationId);
-									hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+//									hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+									//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 									
 								} else if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
 									
@@ -507,7 +508,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									projectEmployeeOccupationDto = hourTimecardDao.getOccupationDetail(timecardGrossDto.getProjectEmployeeId(), timecardGrossDto.getContractUnionScheduleOccupationId());
 									
 									if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-										timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+										//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 										timecardGrossDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
 										timecardGrossDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
 									} else {
@@ -525,7 +526,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										occupationId = saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
 										
 										timecardGrossDto.setOccupationId(occupationId);
-										timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+										//timecardGrossDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 										timecardGrossDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
 									}
 								}
