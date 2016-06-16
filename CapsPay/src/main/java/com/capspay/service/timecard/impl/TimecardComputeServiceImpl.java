@@ -2908,6 +2908,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 
 	private void getRatesForRestViolations(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, int i, boolean useMc) {
+	
 		if (useMc) {
 			//When using MC, always use Scale Rate
 			if (tcd.getHourlyScaleRate().compareTo(ZERO) != 0) {
@@ -2921,6 +2922,83 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				rate = tcd.getPayRate();
 			} else {
 				rate = tch.getNegotiationRate();
+			}
+			
+		}
+		
+		if (tch.getRateUnit().equals("W") && !useMc) {
+			// TODO: check functionality
+			if (tch.getGuaranteeDays() != 0) {
+				rate = rate.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
+			} else {
+				// Assume 5 days
+				rate = rate.divide(new BigDecimal(5), 6, RoundingMode.HALF_UP);
+			}
+		} else if (tch.getRateUnit().equals("H") || useMc) {
+			BigDecimal hours = BigDecimal.ZERO;
+			if (useMc) {
+				if (tcd.getMinimumCallHours().compareTo(ZERO) > 0) {
+					hours = tcd.getMinimumCallHours();
+				} else {
+					hours = tch.getMinCallHours();
+				}
+			} else {
+				if (tcd.getGuaranteeHours().compareTo(ZERO) > 0) {
+					hours = tcd.getGuaranteeHours();
+				} else {
+					hours = tch.getGuaranteeHours();
+				}
+			}
+			
+			BigDecimal dayRate = BigDecimal.ZERO;
+			BigDecimal priorHours = BigDecimal.ZERO;
+			BigDecimal tempRate = rate;
+			
+			if (tch.getRateUnit().equals("H") || (useMc && hours.compareTo(ZERO) > 0)) {
+				// Calculate Daily Rate using OT Grid
+				
+				HtgOtRule otRule = htgDetails.getOtRules().get(tcd.getGridDate());
+				List<OtRuleMultiplierDetailDto> otMultipliers = otRule.getOtRuleMultiplierDetailList();
+				
+				for (OtRuleMultiplierDetailDto otMultiplierDto : otMultipliers) {
+					
+					if (hours.compareTo(otMultiplierDto.getRuleHours()) <= 0) {
+						BigDecimal temp = hours;
+						temp = temp.subtract(priorHours);
+						temp = temp.multiply(otMultiplierDto.getRuleMultiplier());
+						temp = temp.multiply(tempRate);
+						temp  = temp.divide(HtgConstants.MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
+						dayRate = dayRate.add(temp);
+						break;
+					} else {
+						BigDecimal temp = otMultiplierDto.getRuleHours();
+						temp = temp.subtract(priorHours);
+						temp = temp.multiply(otMultiplierDto.getRuleMultiplier());
+						temp = temp.multiply(tempRate);
+						temp  = temp.divide(HtgConstants.MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
+						dayRate = dayRate.add(temp);
+						priorHours = priorHours.add(otMultiplierDto.getRuleHours());
+					}
+				}
+				
+				rate = dayRate;
+			} else {
+				if (useMc) {
+					if (hours.compareTo(ZERO) == 0) {
+						tch.getMessageList().add(new MessageDto(0, "Rest Violation Rule uses MC, but MC has not been set on " + tcd.getGridDate()));
+					} 
+					
+					if (rate.compareTo(ZERO) == 0) {
+						tch.getMessageList().add(new MessageDto(0, "Rest Violation Rule uses Scale Rate, but Scale Rate has not been set on " + tcd.getGridDate()));
+					}
+				} else {
+					if (tcd.getPayRate().compareTo(ZERO) == 0) {
+						rate = tcd.getPayRate();
+					} else {
+						rate = tch.getNegotiationRate();
+					}
+					
+				}
 			}
 			
 		}
