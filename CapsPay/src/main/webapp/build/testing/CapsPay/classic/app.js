@@ -315967,10 +315967,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			checkStubWin.down('#payeeNameitemId').setValue(selectedCheck.get('payeeName'));*/
             Helper.showMessage("", "Check# " + selectedCheck.get('checkNumber') + " is generating. Please wait ", btn, Ext.MessageBox.INFO);
             var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-            var isBMP = selectedCheck.get('amCustomerNum').startsWith('BMP') ? 1 : 0;
+            var clientId = selectedCheck.get('clientId');
             var paramsObject = {
                     checkNumber: selectedCheck.get('checkNumber'),
-                    isBMP: isBMP,
+                    clientId: clientId,
                     isCheckStub: 1,
                     userId: Helper.getLoginUserId(),
                     eorId: eorId,
@@ -319854,6 +319854,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
     items: [
         {
             xtype: 'form',
+            reference: 'w4InfoForm',
             itemId: 'w4InfoItemId',
             bodyPadding: 5,
             layout: {
@@ -319865,12 +319866,21 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
                 {
                     xtype: 'displayfield',
                     fieldLabel: 'Name',
+                    itemId: 'nameItemId',
                     name: 'name'
                 },
                 {
                     xtype: 'displayfield',
                     fieldLabel: 'Marital Status',
-                    name: 'maritalStatus'
+                    name: 'maritalStatus',
+                    renderer: function(value) {
+                        if (value == '1') {
+                            value = 'Married';
+                        } else {
+                            value = 'Single';
+                        }
+                        return value;
+                    }
                 },
                 {
                     xtype: 'container',
@@ -319916,7 +319926,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
                                 {
                                     xtype: 'displayfield',
                                     fieldLabel: 'SUTA State',
-                                    name: 'stateSutaState'
+                                    name: 'suiState'
                                 },
                                 {
                                     xtype: 'displayfield',
@@ -319941,14 +319951,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
                                     labelStyle: 'font-weight:bold;'
                                 },
                                 {
-                                    xtype: 'displayfield',
                                     fieldLabel: 'Tax State',
-                                    name: 'locatTaxState'
+                                    name: 'stateTaxState'
                                 },
                                 {
                                     xtype: 'displayfield',
                                     fieldLabel: 'Local Code',
-                                    name: 'localCode'
+                                    name: 'suiState'
                                 },
                                 {
                                     xtype: 'displayfield',
@@ -319989,7 +319998,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
         {
             xtype: 'form',
             itemId: 'eftDetailItemId',
-            bodyPadding: 5,
             layout: {
                 type: 'vbox',
                 align: 'stretch',
@@ -319999,10 +320007,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
                 {
                     xtype: 'displayfield',
                     fieldLabel: 'Name',
+                    itemId: 'nameItemId',
                     name: 'name'
                 },
                 {
                     xtype: 'grid',
+                    itemId: 'eftDetailWinGridItemId',
                     reference: 'eftDetailWinGrid',
                     flex: 1,
                     autoScroll: true,
@@ -320035,14 +320045,19 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
                             minWidth: 150
                         }
                     ],
-                    bind: {
-                        store: '{employeeEftAccountList}'
+                    store: {
+                        model: 'CapsPay.model.inquiry.EFTAccount'
                     }
                 }
             ]
         }
     ]
 });
+/*
+		    ,
+			bind : {
+				store : '{employeeEftAccountList}'
+			}*/
 
 /**
  * Main's inquiry - Payroll History viewcontroller
@@ -320053,6 +320068,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
     extend: Ext.app.ViewController,
     alias: 'controller.inquiry-payrollhistory-viewctrl',
     employeePayrollHistoryResult: null,
+    w4InfoWindow: null,
     onEmpSearchComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var empSerch = cmb.getValue();
@@ -320143,7 +320159,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
                         employeeSearchView.destroy();
                     }
                     Ext.MessageBox.hide();
-                    var result = me.employeePayrollHistoryResult = Ext.decode(response.responseText);
+                    me.employeePayrollHistoryResult = Ext.decode(response.responseText);
+                    var result = Ext.decode(response.responseText);
+                    me.w4InfoWindow = result.payrollHistoryW4Information;
                     me.getStore('taxDeductionList').loadData(result.payrollHistoryDeductions);
                     me.getStore('localTaxList').loadData(result.payrollHistoryLocal);
                     me.getStore('stateTaxList').loadData(result.payrollHistoryState);
@@ -320241,17 +320259,20 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
         var me = this;
         var w4Window = Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin');
         var w4Record = Ext.create('Ext.data.Model', {});
-        Ext.apply(w4Record.data, me.employeePayrollHistoryResult.payrollHistoryW4Information);
+        Ext.apply(w4Record.data, me.employeePayrollHistoryResult.payrollHistoryW4Information[0]);
         w4Window.down('#w4InfoItemId').loadRecord(w4Record);
+        w4Window.down('#nameItemId').setValue(me.lookupReference('dspCurrentEmployee').getValue());
     },
     onEFTInfoBtnClick: function(btn) {
-        //Write code here for EFT info
+        //Write code here for EFT info 
         var me = this;
         var eFTWindow = Ext.create('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo');
-        var eftRecord = Ext.create('Ext.data.Model', {});
-        Ext.apply(eftRecord.data, me.employeePayrollHistoryResult.payrollHistoryEftInformation);
-        eFTWindow.down('#eftDetailItemId').loadRecord(eftRecord);
+        eFTWindow.down('#eftDetailWinGridItemId').getStore().loadData(me.employeePayrollHistoryResult.payrollHistoryEftInformation);
+        eFTWindow.down('#nameItemId').setValue(me.lookupReference('dspCurrentEmployee').getValue());
     },
+    //		var eftRecord = Ext.create('Ext.data.Model',{});
+    //		Ext.apply(eftRecord.data, me.employeePayrollHistoryResult.payrollHistoryEftInformation[0]);
+    //		eFTWindow.down('#eftDetailItemId').loadRecord(eftRecord);
     onEnterKeyPressed: function(field, e) {
         var me = this;
         if (e.getKey() == e.ENTER) {
@@ -360540,51 +360561,52 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     var trackingKeydData = Helper.getCurrentProjectData();
                     // Only need to validate for Commercials as other
                     // Industries use/show time card defaults
+                    var regExp = /^[0-9]*$/;
                     if ((workStatus != "" && workStatus.toUpperCase() != "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) {
                         if (trackingKeydData.tk1Name.startsWith('AICP')) {
-                            if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || parseInt(record.get('tk1Value')) <= 0)) {
+                            if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || parseInt(record.get('tk1Value')) <= 0 || !regExp.test(record.get('tk1Value')))) {
                                 isValid = false;
                                 errorList.push("Numeric " + trackingKeydData.tk1Name + " is required on " + dayOfWeek + " " + gridDate);
                             }
                         } else {
-                            if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0)) {
+                            if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || !regExp.test(record.get('tk1Value')))) {
                                 isValid = false;
                                 errorList.push(trackingKeydData.tk1Name + " is required on " + dayOfWeek + " " + gridDate);
                             }
                         }
-                        if (trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && (record.get('tk2Value') == null || record.get('tk2Value').trim().length <= 0)) {
+                        if (trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && (record.get('tk2Value') == null || record.get('tk2Value').trim().length <= 0 || !regExp.test(record.get('tk2Value')))) {
                             isValid = false;
                             errorList.push(trackingKeydData.tk2Name + " is required on " + dayOfWeek + " " + gridDate);
                         }
-                        if (trackingKeydData.tk3Allow == 1 && trackingKeydData.tk3Req == 1 && (record.get('tk3Value') == null || record.get('tk3Value').trim().length <= 0)) {
+                        if (trackingKeydData.tk3Allow == 1 && trackingKeydData.tk3Req == 1 && (record.get('tk3Value') == null || record.get('tk3Value').trim().length <= 0 || !regExp.test(record.get('tk3Value')))) {
                             isValid = false;
                             errorList.push(trackingKeydData.tk3Name + " is required on " + dayOfWeek + " " + gridDate);
                         }
-                        if (trackingKeydData.tk4Allow == 1 && trackingKeydData.tk4Req == 1 && (record.get('tk4Value') == null || record.get('tk4Value').trim().length <= 0)) {
+                        if (trackingKeydData.tk4Allow == 1 && trackingKeydData.tk4Req == 1 && (record.get('tk4Value') == null || record.get('tk4Value').trim().length <= 0 || !regExp.test(record.get('tk4Value')))) {
                             isValid = false;
                             errorList.push(trackingKeydData.tk4Name + " is required on " + dayOfWeek + " " + gridDate);
                         }
-                        if (trackingKeydData.tk5Allow == 1 && trackingKeydData.tk5Req == 1 && (record.get('tk5Value') == null || record.get('tk5Value').trim().length <= 0)) {
+                        if (trackingKeydData.tk5Allow == 1 && trackingKeydData.tk5Req == 1 && (record.get('tk5Value') == null || record.get('tk5Value').trim().length <= 0 || !regExp.test(record.get('tk5Value')))) {
                             isValid = false;
                             errorList.push(trackingKeydData.tk5Name + " is required on " + dayOfWeek + " " + gridDate);
                         }
-                        if (trackingKeydData.tk6Allow == 1 && trackingKeydData.tk6Req == 1 && (record.get('tk6Value') == null || record.get('tk6Value').trim().length <= 0)) {
+                        if (trackingKeydData.tk6Allow == 1 && trackingKeydData.tk6Req == 1 && (record.get('tk6Value') == null || record.get('tk6Value').trim().length <= 0 || !regExp.test(record.get('tk6Value')))) {
                             isValid = false;
                             errorList.push(trackingKeydData.tk6Name + " is required on " + dayOfWeek + " " + gridDate);
                         }
-                        if (trackingKeydData.tk7Allow == 1 && trackingKeydData.tk7Req == 1 && (record.get('tk7Value') == null || record.get('tk7Value').trim().length <= 0)) {
+                        if (trackingKeydData.tk7Allow == 1 && trackingKeydData.tk7Req == 1 && (record.get('tk7Value') == null || record.get('tk7Value').trim().length <= 0 || !regExp.test(record.get('tk7Value')))) {
                             isValid = false;
                             errorList.push(trackingKeydData.tk7Name + " is required on " + dayOfWeek + " " + gridDate);
                         }
-                        if (trackingKeydData.tk8Allow == 1 && trackingKeydData.tk8Req == 1 && (record.get('tk8Value') == null || record.get('tk8Value').trim().length <= 0)) {
+                        if (trackingKeydData.tk8Allow == 1 && trackingKeydData.tk8Req == 1 && (record.get('tk8Value') == null || record.get('tk8Value').trim().length <= 0 || !regExp.test(record.get('tk8Value')))) {
                             isValid = false;
                             errorList.push(trackingKeydData.tk8Name + " is required on " + dayOfWeek + " " + gridDate);
                         }
-                        if (trackingKeydData.tk9Allow == 1 && trackingKeydData.tk9Req == 1 && (record.get('tk9Value') == null || record.get('tk9Value').trim().length <= 0)) {
+                        if (trackingKeydData.tk9Allow == 1 && trackingKeydData.tk9Req == 1 && (record.get('tk9Value') == null || record.get('tk9Value').trim().length <= 0 || !regExp.test(record.get('tk9Value')))) {
                             isValid = false;
                             errorList.push(trackingKeydData.tk9Name + " is required on " + dayOfWeek + " " + gridDate);
                         }
-                        if (trackingKeydData.tk10Allow == 1 && trackingKeydData.tk10Req == 1 && (record.get('tk10Value') == null || record.get('tk10Value').trim().length <= 0)) {
+                        if (trackingKeydData.tk10Allow == 1 && trackingKeydData.tk10Req == 1 && (record.get('tk10Value') == null || record.get('tk10Value').trim().length <= 0 || !regExp.test(record.get('tk10Value')))) {
                             isValid = false;
                             errorList.push(trackingKeydData.tk10Name + " is required on " + dayOfWeek + " " + gridDate);
                         }
