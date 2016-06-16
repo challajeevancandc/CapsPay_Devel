@@ -218572,7 +218572,6 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
     onRefreshBtnClick: function(btn) {
         var me = this;
         me.lookupReference('effectiveDateList').getStore().removeAll();
-        me.lookupReference('longDayRuleCombo').getStore().load();
         me.reloadGrid(me.lookupReference('otRulesGrid'), me.lookupReference('otRulesForm'));
     },
     prepareRequestObject: function() {
@@ -219321,6 +219320,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                     valueField: 'weekTotalCalcMethod',
                                     displayField: 'weekTotalCalcMethod',
                                     queryMode: 'local',
+                                    forceSelection: true,
                                     allowBlank: false,
                                     // listConfig : {
                                     // minWidth : 200
@@ -219371,6 +219371,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                     valueField: 'weekTotalDaysToCount',
                                     displayField: 'weekTotalDaysToCount',
                                     queryMode: 'local',
+                                    forceSelection: true,
                                     allowBlank: false,
                                     // listConfig : {
                                     // minWidth : 200
@@ -221854,7 +221855,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -221868,7 +221868,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -221882,7 +221881,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -221896,7 +221894,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -221910,7 +221907,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -221924,7 +221920,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -221938,7 +221933,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -221952,7 +221946,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222023,7 +222016,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222037,7 +222029,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222051,7 +222042,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222065,7 +222055,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222079,7 +222068,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222093,7 +222081,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222107,7 +222094,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222121,7 +222107,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222192,7 +222177,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222206,7 +222190,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222220,7 +222203,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222234,7 +222216,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222248,7 +222229,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222262,7 +222242,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222276,7 +222255,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222290,7 +222268,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
                             columnWidth: 0.07,
                             xtype: 'combo',
                             selectOnFocus: true,
-                            forceSelection: true,
                             valueField: 'value',
                             displayField: 'value',
                             queryMode: 'local',
@@ -222553,6 +222530,20 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
             });
         }
     },
+    onContractUnionLocalBlur: function() {
+        var me = this;
+        var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+        if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+            me.clearComboStore(false, true, true, false);
+        }
+    },
+    onContractUnionLocalScheduleBlur: function() {
+        var me = this;
+        var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+        if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+            me.clearComboStore(false, false, true, false);
+        }
+    },
     onContractUnionLocalScheduleSelect: function(cmb, rec, eOpts) {
         var me = this;
         me.clearComboStore(false, false, true, false);
@@ -222644,8 +222635,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
     // Refreshing the grid data
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.lookupReference('contractComboForOtRuleAssignment').getStore().load();
-        me.lookupReference('otRuleCmb').getStore().load();
         me.loadOTRuleList(true);
         me.reloadGrid(me.lookupReference('otRuleAssignmentGrid'), me.lookupReference('otRuleAssignmentForm'));
     },
@@ -222796,11 +222785,11 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
         if (saveBtn != undefined) {
             saveBtn.setDisabled(true);
         }
-        if (refreshBtn != undefined) {
-            refreshBtn.setDisabled(true);
-        }
     }
 });
+/*if (refreshBtn != undefined) {
+			refreshBtn.setDisabled(true);
+		}*/
 
 Ext.define('CapsPay.model.rules.OtRuleAssignment', {
     extend: Ext.data.Model,
@@ -223186,14 +223175,14 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
                 minWidth: 300
             },
             maxWidth: 400,
-            forceSelection: true,
             valueField: 'contractUnionId',
             displayField: 'unionId',
             queryMode: 'local',
             name: 'contractUnionId',
             reference: 'contractUnoinLocalCmb',
             listeners: {
-                select: 'onContractUnionLocalSelect'
+                select: 'onContractUnionLocalSelect',
+                blur: 'onContractUnionLocalBlur'
             }
         },
         {
@@ -223207,11 +223196,11 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
             valueField: 'contractUnionScheduleId',
             displayField: 'scheduleCode',
             queryMode: 'local',
-            forceSelection: true,
             name: 'contractUnionScheduleId',
             reference: 'contractUnoinScheduleCmb',
             listeners: {
-                select: 'onContractUnionLocalScheduleSelect'
+                select: 'onContractUnionLocalScheduleSelect',
+                blur: 'onContractUnionLocalScheduleBlur'
             }
         },
         {
@@ -223232,21 +223221,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
             queryMode: 'local',
             name: 'contractUnionScheduleOccupationId'
         },
-        /*
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Occ Code',
-				maxWidth : 400,
-				bind : {
-					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
-				},
-				valueField : 'contractUnionScheduleOccupationId',
-				displayField : 'occupationCode',
-				queryMode : 'local',
-				forceSelection : true,
-				reference : 'scheduleOccupationCmb',
-				name : 'contractUnionScheduleOccupationId'
-			*/
         {
             xtype: 'combo',
             selectOnFocus: true,
@@ -223273,7 +223247,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
             fieldLabel: 'Special Rule',
             anchor: '100%',
             maxWidth: 325,
-            forceSelection: true,
             listConfig: {
                 minWidth: 250
             },
@@ -223290,7 +223263,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
             displayField: 'name',
             valueField: 'state',
             fieldLabel: 'Work State',
-            forceSelection: true,
             anchor: '100%',
             maxWidth: 325,
             bind: {
@@ -223309,7 +223281,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
             valueField: 'lookupId',
             displayField: 'value',
             queryMode: 'local',
-            forceSelection: true,
             maxWidth: 325,
             bind: {
                 store: '{projectCategoryComboList}'
@@ -223331,7 +223302,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
             valueField: 'workZone',
             displayField: 'workZone',
             queryMode: 'local',
-            forceSelection: true,
             name: 'workZone',
             reference: 'workZoneCmb'
         },
@@ -223342,7 +223312,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
             anchor: '100%',
             valueField: 'prodValue',
             displayField: 'prodValue',
-            forceSelection: true,
             queryMode: 'local',
             maxWidth: 325,
             bind: {
@@ -223363,7 +223332,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
                 minWidth: 300
             },
             queryMode: 'local',
-            forceSelection: true,
             valueField: 'holidayCode',
             displayField: 'holidayCode',
             reference: 'holidayNameCmb',
@@ -223390,7 +223358,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
                 {
                     xtype: 'combo',
                     selectOnFocus: true,
-                    forceSelection: true,
                     fieldLabel: 'Day Type',
                     valueField: 'workStatus',
                     displayField: 'workStatusDescription',
@@ -223416,7 +223383,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
                     valueField: 'workStatusDescription',
                     reference: 'workStatusDescriptionCmb',
                     padding: '0 0 0 20',
-                    forceSelection: true,
                     bind: {
                         store: '{dayTypeStatusComboList}'
                     },
@@ -223435,7 +223401,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
             fieldLabel: 'Day Number',
             anchor: '100%',
             maxWidth: 325,
-            forceSelection: true,
             bind: {
                 store: '{dayNumberComboList}'
             },
@@ -223450,7 +223415,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
             fieldLabel: 'Day of Week',
             anchor: '100%',
             maxWidth: 325,
-            forceSelection: true,
             bind: {
                 store: '{dayOfWeekComboList}'
             },
@@ -224492,7 +224456,6 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
                                             valueField: 'code',
                                             displayField: 'value',
                                             queryMode: 'local',
-                                            forceSelection: true,
                                             bind: {
                                                 store: '{only1MealComboList}'
                                             },
@@ -226019,6 +225982,20 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
             });
         }
     },
+    onContractUnionLocalBlur: function() {
+        var me = this;
+        var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+        if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+            me.clearComboStore(false, true, true, false);
+        }
+    },
+    onContractUnionLocalScheduleBlur: function() {
+        var me = this;
+        var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+        if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+            me.clearComboStore(false, false, true, false);
+        }
+    },
     loadDependentComboStore: function(selectedRecord) {
         var me = this;
         var unionLocalStore = me.getStore('contractUnionComboListByContractId');
@@ -226074,8 +226051,6 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
     // Refreshing the grid data
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.lookupReference('contractComboForMPRuleAssignment').getStore().load();
-        me.lookupReference('mpRuleCmb').getStore().load();
         me.loadMealPenaltyRuleList(true);
         me.reloadGrid(me.lookupReference('mpRuleAssignmentGrid'), me.lookupReference('mpRuleAssignmentForm'));
     },
@@ -226226,11 +226201,11 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
         if (saveBtn != undefined) {
             saveBtn.setDisabled(true);
         }
-        if (refreshBtn != undefined) {
-            refreshBtn.setDisabled(true);
-        }
     }
 });
+/*if (refreshBtn != undefined) {
+			refreshBtn.setDisabled(true);
+		}*/
 
 Ext.define('CapsPay.model.rules.MPRuleAssignment', {
     extend: Ext.data.Model,
@@ -226567,7 +226542,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
                             name: 'contractUnionId',
                             reference: 'contractUnoinLocalCmb',
                             listeners: {
-                                select: 'onContractUnionLocalSelect'
+                                select: 'onContractUnionLocalSelect',
+                                blur: 'onContractUnionLocalBlur'
                             }
                         },
                         {
@@ -226584,7 +226560,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
                             name: 'contractUnionScheduleId',
                             reference: 'contractUnoinScheduleCmb',
                             listeners: {
-                                select: 'onContractUnionLocalScheduleSelect'
+                                select: 'onContractUnionLocalScheduleSelect',
+                                blur: 'onContractUnionLocalScheduleBlur'
                             }
                         },
                         {
@@ -228199,7 +228176,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
                                     valueField: 'consecutiveDayPayBandId',
                                     displayField: 'payBandName',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     reference: 'payBandCombo1',
                                     bind: {
                                         store: '{payBandList}',
@@ -228220,7 +228196,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
                                     valueField: 'payCode',
                                     displayField: 'payCodeDesc',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     reference: 'payCodeCombo1',
                                     store: {
                                         type: 'paycode'
@@ -228413,7 +228388,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
                                     valueField: 'consecutiveDayPayBandId',
                                     displayField: 'payBandName',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     reference: 'payBandCombo2',
                                     bind: {
                                         store: '{payBandList}',
@@ -228434,7 +228408,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
                                     valueField: 'payCode',
                                     displayField: 'payCodeDesc',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     reference: 'payCodeCombo2',
                                     store: {
                                         type: 'paycode'
@@ -228628,7 +228601,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
                                     valueField: 'consecutiveDayPayBandId',
                                     displayField: 'payBandName',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     reference: 'payBandCombo3',
                                     bind: {
                                         store: '{payBandList}',
@@ -228649,7 +228621,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
                                     valueField: 'payCode',
                                     displayField: 'payCodeDesc',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     reference: 'payCodeCombo3',
                                     store: {
                                         type: 'paycode'
@@ -228842,7 +228813,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
                                     valueField: 'consecutiveDayPayBandId',
                                     displayField: 'payBandName',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     reference: 'payBandCombo4',
                                     bind: {
                                         store: '{payBandList}',
@@ -228863,7 +228833,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
                                     valueField: 'payCode',
                                     displayField: 'payCodeDesc',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     reference: 'payCodeCombo4',
                                     store: {
                                         type: 'paycode'
@@ -229682,7 +229651,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
                                     valueField: 'payCode',
                                     displayField: 'payCodeDesc',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     store: {
                                         type: 'paycode'
                                     },
@@ -229701,7 +229669,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
                                     valueField: 'value',
                                     displayField: 'value',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     store: {
                                         type: 'payrate'
                                     },
@@ -229772,7 +229739,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
                                     valueField: 'payCode',
                                     displayField: 'payCodeDesc',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     store: {
                                         type: 'paycode'
                                     },
@@ -229790,7 +229756,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
                                     valueField: 'value',
                                     displayField: 'value',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     store: {
                                         type: 'payrate'
                                     },
@@ -229860,7 +229825,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
                                     valueField: 'payCode',
                                     displayField: 'payCodeDesc',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     store: {
                                         type: 'paycode'
                                     },
@@ -229878,7 +229842,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
                                     valueField: 'value',
                                     displayField: 'value',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     store: {
                                         type: 'payrate'
                                     },
@@ -229948,7 +229911,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
                                     valueField: 'payCode',
                                     displayField: 'payCodeDesc',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     store: {
                                         type: 'paycode'
                                     },
@@ -229966,7 +229928,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
                                     valueField: 'value',
                                     displayField: 'value',
                                     queryMode: 'local',
-                                    forceSelection: true,
                                     store: {
                                         type: 'payrate'
                                     },
@@ -230257,6 +230218,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
             });
         }
     },
+    onContractUnionLocalBlur: function() {
+        var me = this;
+        var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+        if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+            me.clearComboStore(false, true, true, false);
+        }
+    },
+    onContractUnionLocalScheduleBlur: function() {
+        var me = this;
+        var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+        if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+            me.clearComboStore(false, false, true, false);
+        }
+    },
     loadDependentComboStore: function(selectedRecord) {
         var me = this;
         var unionLocalStore = me.getStore('contractUnionComboListByContractId');
@@ -230308,8 +230283,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
     // Refreshing the grid data
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.lookupReference('contractComboForConsecDayRuleAssignment').getStore().load();
-        me.lookupReference('ConsecDayRuleCmb').getStore().load();
         me.loadConsecDayRuleList(true);
         me.reloadGrid(me.lookupReference('consecDayRuleAssignmentGrid'), me.lookupReference('consecDayRuleAssignmentForm'));
     },
@@ -230460,11 +230433,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
         if (saveBtn != undefined) {
             saveBtn.setDisabled(true);
         }
-        if (refreshBtn != undefined) {
-            refreshBtn.setDisabled(true);
-        }
     }
 });
+/*if (refreshBtn != undefined) {
+			refreshBtn.setDisabled(true);
+		}*/
 
 /**
  * ConsecDayRuleAssignment model
@@ -230859,7 +230832,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
                             name: 'contractUnionId',
                             reference: 'contractUnoinLocalCmb',
                             listeners: {
-                                select: 'onContractUnionLocalSelect'
+                                select: 'onContractUnionLocalSelect',
+                                blur: 'onContractUnionLocalBlur'
                             }
                         },
                         {
@@ -230876,7 +230850,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
                             name: 'contractUnionScheduleId',
                             reference: 'contractUnoinScheduleCmb',
                             listeners: {
-                                select: 'onContractUnionLocalScheduleSelect'
+                                select: 'onContractUnionLocalScheduleSelect',
+                                blur: 'onContractUnionLocalScheduleBlur'
                             }
                         },
                         {
@@ -231000,7 +230975,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
                 {
                     xtype: 'combo',
                     selectOnFocus: true,
-                    forceSelection: true,
                     fieldLabel: 'Day Type',
                     valueField: 'workStatus',
                     displayField: 'workStatusDescription',
@@ -231026,7 +231000,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
                     valueField: 'workStatusDescription',
                     reference: 'workStatusDescriptionCmb',
                     padding: '0 0 0 20',
-                    forceSelection: true,
                     bind: {
                         store: '{dayTypeStatusComboList}'
                     },
@@ -232350,7 +232323,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
                                             valueField: 'rvMultiplierCap',
                                             displayField: 'rvMultiplierCapDesc',
                                             queryMode: 'local',
-                                            forceSelection: true,
                                             bind: {
                                                 store: '{rvMultiplierCapList}'
                                             },
@@ -233211,6 +233183,20 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
             });
         }
     },
+    onContractUnionLocalBlur: function() {
+        var me = this;
+        var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+        if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+            me.clearComboStore(false, true, true, false);
+        }
+    },
+    onContractUnionLocalScheduleBlur: function() {
+        var me = this;
+        var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+        if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+            me.clearComboStore(false, false, true, false);
+        }
+    },
     loadDependentComboStore: function(selectedRecord) {
         var me = this;
         var unionLocalStore = me.getStore('contractUnionComboListByContractId');
@@ -233262,8 +233248,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
     // Refreshing the grid data
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.lookupReference('contractComboForRVRuleAssignment').getStore().load();
-        me.lookupReference('restViolationRulecmb').getStore().load();
         me.loadRestViolationRuleList(true);
         me.reloadGrid(me.lookupReference('restViolationRuleAssignmentGrid'), me.lookupReference('restViolationRuleAssignmentForm'));
     },
@@ -233413,11 +233397,11 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
         if (saveBtn != undefined) {
             saveBtn.setDisabled(true);
         }
-        if (refreshBtn != undefined) {
-            refreshBtn.setDisabled(true);
-        }
     }
 });
+/*if (refreshBtn != undefined) {
+			refreshBtn.setDisabled(true);
+		}*/
 
 /**
  * Rest Violation Rule Assignment model
@@ -233785,7 +233769,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
                             name: 'contractUnionId',
                             reference: 'contractUnoinLocalCmb',
                             listeners: {
-                                select: 'onContractUnionLocalSelect'
+                                select: 'onContractUnionLocalSelect',
+                                blur: 'onContractUnionLocalBlur'
                             }
                         },
                         {
@@ -233802,7 +233787,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
                             name: 'contractUnionScheduleId',
                             reference: 'contractUnoinScheduleCmb',
                             listeners: {
-                                select: 'onContractUnionLocalScheduleSelect'
+                                select: 'onContractUnionLocalScheduleSelect',
+                                blur: 'onContractUnionLocalScheduleBlur'
                             }
                         },
                         {
@@ -234567,7 +234553,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailCo
     // Refreshing the grid data
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.lookupReference('cmbNightPremiumGrid').getStore().load();
         me.reloadGrid(me.lookupReference('nightPremiumDetailGrid'), me.lookupReference('nightPremiumDetailForm'));
     },
     isValidContent: function() {
@@ -235207,9 +235192,9 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
     extend: Ext.app.ViewController,
     alias: 'controller.rules-nightpremiumassignment-viewctrl',
     /*
-					 * this mixin provides the save/delete/update/clear/refresh
-					 * functionality on respective button click
-					 */
+	 * this mixin provides the save/delete/update/clear/refresh
+	 * functionality on respective button click
+	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -235328,6 +235313,20 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
             });
         }
     },
+    onContractUnionLocalBlur: function() {
+        var me = this;
+        var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+        if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+            me.clearComboStore(false, true, true, false);
+        }
+    },
+    onContractUnionLocalScheduleBlur: function() {
+        var me = this;
+        var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+        if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+            me.clearComboStore(false, false, true, false);
+        }
+    },
     onDayTypeSelect: function(cmb, rec, eOpts) {
         var me = this;
         // var dayTypeCmb = me.lookupReference('dayTypeCmb');
@@ -235395,8 +235394,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
     // Refreshing the grid data
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.lookupReference('gridNightPremiumContractCmb').getStore().load();
-        me.lookupReference('nightPremiumRuleCmb').getStore().load();
         me.loadNightPremiumList(true);
         me.reloadGrid(me.lookupReference('nightPremiumAssignmentGrid'), me.lookupReference('nightPremiumAssignmentForm'));
     },
@@ -235547,11 +235544,11 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
         if (saveBtn != undefined) {
             saveBtn.setDisabled(true);
         }
-        if (refreshBtn != undefined) {
-            refreshBtn.setDisabled(true);
-        }
     }
 });
+/*if (refreshBtn != undefined) {
+			refreshBtn.setDisabled(true);
+		}*/
 
 /**
  * NightPremiumAssignment model
@@ -235885,14 +235882,14 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
                             },
                             maxWidth: 400,
                             //allowBlank : false,
-                            //forceSelection : true,
                             valueField: 'contractUnionId',
                             displayField: 'unionId',
                             queryMode: 'local',
                             name: 'contractUnionId',
                             reference: 'contractUnoinLocalCmb',
                             listeners: {
-                                select: 'onContractUnionLocalSelect'
+                                select: 'onContractUnionLocalSelect',
+                                blur: 'onContractUnionLocalBlur'
                             }
                         },
                         {
@@ -235907,11 +235904,11 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
                             valueField: 'contractUnionScheduleId',
                             displayField: 'scheduleCode',
                             queryMode: 'local',
-                            //forceSelection : true,
                             name: 'contractUnionScheduleId',
                             reference: 'contractUnoinScheduleCmb',
                             listeners: {
-                                select: 'onContractUnionLocalScheduleSelect'
+                                select: 'onContractUnionLocalScheduleSelect',
+                                blur: 'onContractUnionLocalScheduleBlur'
                             }
                         },
                         {
@@ -235939,7 +235936,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
                             valueField: 'lookupId',
                             displayField: 'value',
                             queryMode: 'local',
-                            //forceSelection : true,
                             maxWidth: 300,
                             bind: {
                                 store: '{budgetList}'
@@ -235959,7 +235955,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
                             fieldLabel: 'Special Rule',
                             anchor: '100%',
                             maxWidth: 300,
-                            //forceSelection : true,
                             listConfig: {
                                 minWidth: 250
                             },
@@ -235977,7 +235972,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
                             valueField: 'lookupId',
                             displayField: 'value',
                             queryMode: 'local',
-                            //forceSelection : true,
                             maxWidth: 300,
                             bind: {
                                 store: '{projectCategoryComboList}'
@@ -235999,14 +235993,12 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
                             valueField: 'workZone',
                             displayField: 'workZone',
                             queryMode: 'local',
-                            //forceSelection : true,
                             name: 'workZone',
                             reference: 'workZoneCmb'
                         },
                         {
                             xtype: 'combo',
                             selectOnFocus: true,
-                            //forceSelection : true,
                             fieldLabel: 'Prod',
                             anchor: '30%',
                             maxWidth: 200,
@@ -237712,8 +237704,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
     },
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.lookupReference('gridFringeRuleCmb').getStore().load();
-        me.lookupReference('fringeTypeCombo').getStore().load();
         me.lookupReference('effectiveDateList').getStore().removeAll();
         me.reloadGrid(me.lookupReference('fringeRuleLinesGrid'), me.lookupReference('fringeRuleLinesForm'));
     },
@@ -238997,6 +238987,20 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
             });
         }
     },
+    onContractUnionLocalBlur: function() {
+        var me = this;
+        var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+        if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+            me.clearComboStore(false, true, true, false);
+        }
+    },
+    onContractUnionLocalScheduleBlur: function() {
+        var me = this;
+        var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+        if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+            me.clearComboStore(false, false, true, false);
+        }
+    },
     loadDependentComboStore: function(selectedRecord) {
         var me = this;
         var unionLocalStore = me.getStore('contractUnionComboListByContractId');
@@ -239208,11 +239212,11 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
         if (saveBtn != undefined) {
             saveBtn.setDisabled(true);
         }
-        if (refreshBtn != undefined) {
-            refreshBtn.setDisabled(true);
-        }
     }
 });
+/*if (refreshBtn != undefined) {
+			refreshBtn.setDisabled(true);
+		}*/
 
 /**
  * FringeRuleAssignment model
@@ -239607,7 +239611,8 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
                             name: 'contractUnionId',
                             reference: 'contractUnoinLocalCmb',
                             listeners: {
-                                select: 'onContractUnionLocalSelect'
+                                select: 'onContractUnionLocalSelect',
+                                blur: 'onContractUnionLocalBlur'
                             }
                         },
                         {
@@ -239624,7 +239629,8 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
                             name: 'contractUnionScheduleId',
                             reference: 'contractUnoinScheduleCmb',
                             listeners: {
-                                select: 'onContractUnionLocalScheduleSelect'
+                                select: 'onContractUnionLocalScheduleSelect',
+                                blur: 'onContractUnionLocalScheduleBlur'
                             }
                         },
                         {
@@ -239771,7 +239777,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
                 {
                     xtype: 'combo',
                     selectOnFocus: true,
-                    forceSelection: true,
                     queryMode: 'local',
                     displayField: 'workStatusDescription',
                     valueField: 'workStatusDescription',
@@ -241131,6 +241136,20 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
             });
         }
     },
+    onContractUnionLocalBlur: function() {
+        var me = this;
+        var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+        if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+            me.clearComboStore(false, true, true, false);
+        }
+    },
+    onContractUnionLocalScheduleBlur: function() {
+        var me = this;
+        var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+        if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+            me.clearComboStore(false, false, true, false);
+        }
+    },
     loadDependentComboStore: function(selectedRecord) {
         var me = this;
         var unionLocalStore = me.getStore('contractUnionComboListByContractId');
@@ -241182,8 +241201,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
     // Refreshing the grid data
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.lookupReference('contractComboForChangeOfDayRuleAssignment').getStore().load();
-        me.lookupReference('ChangeOfDayRuleCmb').getStore().load();
         me.loadChangeOfDayAssignmentRuleList(true);
         me.reloadGrid(me.lookupReference('changeOfDayAssignmentGrid'), me.lookupReference('changeOfDayAssignmentForm'));
     },
@@ -241340,11 +241357,11 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
         if (saveBtn != undefined) {
             saveBtn.setDisabled(true);
         }
-        if (refreshBtn != undefined) {
-            refreshBtn.setDisabled(true);
-        }
     }
 });
+/*if (refreshBtn != undefined) {
+			refreshBtn.setDisabled(true);
+		}*/
 
 /**
  * ChangeOfDayAssignment model
@@ -241741,7 +241758,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
                             name: 'contractUnionId',
                             reference: 'contractUnoinLocalCmb',
                             listeners: {
-                                select: 'onContractUnionLocalSelect'
+                                select: 'onContractUnionLocalSelect',
+                                blur: 'onContractUnionLocalBlur'
                             }
                         },
                         {
@@ -241758,7 +241776,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
                             name: 'contractUnionScheduleId',
                             reference: 'contractUnoinScheduleCmb',
                             listeners: {
-                                select: 'onContractUnionLocalScheduleSelect'
+                                select: 'onContractUnionLocalScheduleSelect',
+                                blur: 'onContractUnionLocalScheduleBlur'
                             }
                         },
                         {
@@ -241912,7 +241931,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
                 {
                     xtype: 'combo',
                     selectOnFocus: true,
-                    forceSelection: true,
                     queryMode: 'local',
                     displayField: 'workStatusDescription',
                     valueField: 'workStatusDescription',
@@ -242373,6 +242391,20 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentCont
             });
         }
     },
+    onContractUnionLocalBlur: function() {
+        var me = this;
+        var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+        if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+            me.clearComboStore(false, true, true, false);
+        }
+    },
+    onContractUnionLocalScheduleBlur: function() {
+        var me = this;
+        var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+        if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+            me.clearComboStore(false, false, true, false);
+        }
+    },
     // On Grid Data selection populate detail form
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         if (selectedRecord != undefined) {
@@ -242438,7 +242470,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentCont
     // Refreshing the grid data
     onRefreshBtnClick: function(btn) {
         var me = this;
-        me.lookupReference('gridProdFeeAssignmentContractCmb').getStore().load();
         me.loadProdFeeList(true);
         me.reloadGrid(me.lookupReference('prodFeeAssignmentGrid'), me.lookupReference('prodFeeAssignmentForm'));
     },
@@ -243019,14 +243050,14 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
                 minWidth: 300
             },
             maxWidth: 400,
-            forceSelection: true,
             valueField: 'contractUnionId',
             displayField: 'unionId',
             queryMode: 'local',
             name: 'contractUnionId',
             reference: 'contractUnoinLocalCmb',
             listeners: {
-                select: 'onContractUnionLocalSelect'
+                select: 'onContractUnionLocalSelect',
+                blur: 'onContractUnionLocalBlur'
             }
         },
         {
@@ -243040,11 +243071,11 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
             valueField: 'contractUnionScheduleId',
             displayField: 'scheduleCode',
             queryMode: 'local',
-            forceSelection: true,
             name: 'contractUnionScheduleId',
             reference: 'contractUnoinScheduleCmb',
             listeners: {
-                select: 'onContractUnionLocalScheduleSelect'
+                select: 'onContractUnionLocalScheduleSelect',
+                blur: 'onContractUnionLocalScheduleBlur'
             }
         },
         {
@@ -243063,7 +243094,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
             displayField: 'occupationCode',
             tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>'),
             queryMode: 'local',
-            forceSelection: true,
             name: 'contractUnionScheduleOccupationId'
         },
         {
@@ -243093,7 +243123,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
             //				anchor : '100%',
             maxWidth: 400,
             reference: 'specialRuleCmb',
-            forceSelection: true,
             listConfig: {
                 minWidth: 250
             },
@@ -243110,7 +243139,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
             valueField: 'lookupId',
             displayField: 'value',
             queryMode: 'local',
-            forceSelection: true,
             reference: 'projectCategoryCmb',
             maxWidth: 400,
             bind: {
@@ -243132,7 +243160,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
             valueField: 'workZone',
             displayField: 'workZone',
             queryMode: 'local',
-            forceSelection: true,
             name: 'workZone',
             reference: 'workZoneCmb'
         },
@@ -243148,7 +243175,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
             bind: {
                 store: '{prodComboList}'
             },
-            forceSelection: true,
             name: 'prod'
         },
         {
@@ -243194,7 +243220,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
                     },
                     width: '30%',
                     width: 150,
-                    forceSelection: true,
                     name: 'workStatusDescription'
                 }
             ]
@@ -243208,7 +243233,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
             fieldLabel: 'Day Number',
             //				anchor : '100%',
             maxWidth: 400,
-            forceSelection: true,
             bind: {
                 store: '{dayNumberComboList}'
             },
@@ -243223,7 +243247,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
             fieldLabel: 'Day of Week',
             //				anchor : '100%',
             maxWidth: 400,
-            forceSelection: true,
             bind: {
                 store: '{dayOfWeekComboList}'
             },
@@ -327005,6 +327028,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         if (eorEmployeeDataList.clientId == "") {
             eorEmployeeDataList.clientId = null;
         }
+        if (eorEmployeeDataList.ethnicity == "") {
+            eorEmployeeDataList.ethnicity = null;
+        }
         delete eorEmployeeDataList.employeeUpdateCount;
         delete eorEmployeeDataList.eorEmployeeCorporationId;
         delete eorEmployeeDataList.updateCount;
@@ -327100,6 +327126,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
                 if (w4FedList.w4FederalExemptExpiry == "") {
                     w4FedList.w4FederalExemptExpiry = null;
+                }
+                if (w4FedList.w4FederalSuiState == "") {
+                    w4FedList.w4FederalSuiState = null;
                 }
                 w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh, '0.00');
                 if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
@@ -327729,6 +327758,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             if (w4FedList.w4FederalExemptExpiry == "") {
                 w4FedList.w4FederalExemptExpiry = null;
             }
+            if (w4FedList.w4FederalSuiState == "") {
+                w4FedList.w4FederalSuiState = null;
+            }
             w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh, '0.00');
             if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
                 w4FederalIsLatest = true;
@@ -328102,6 +328134,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
             if (w4FedList.w4FederalExemptExpiry == "") {
                 w4FedList.w4FederalExemptExpiry = null;
+            }
+            if (w4FedList.w4FederalSuiState == "") {
+                w4FedList.w4FederalSuiState = null;
             }
             w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh, '0.00');
             if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
@@ -336448,6 +336483,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
         me.fetchConsolidateList();
         me.lookupReference('btnGenerateInvoice').disable();
         me.lookupReference('notes').disable();
+        me.lookupReference('clientBillingPoolCmb').getStore().load();
     },
     onGenerateInvoiceBtnClick: function(btn) {
         var me = this;
@@ -348201,7 +348237,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
     isEnableFringes: false,
     onPayTypeSelect: function(cmb, record, eOpts) {
         var me = this;
-        me.lookupReference('payTypeTextField').clearValue();
+        me.lookupReference('payTypeTextField').reset();
     },
     onEnterKeyPressed: function(field, e) {
         var me = this;
@@ -348215,7 +348251,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
         payTypeSearchStore.getProxy().setExtraParams({
             'searchByColumn': me.lookupReference('payTypeSearchCombo').getValue(),
             'searchByValue': me.lookupReference('payTypeTextField').getValue().trim(),
-            'isFringeable': (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 1 : 0))
+            'isFringeable': (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
         });
         payTypeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -368564,5 +368600,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
