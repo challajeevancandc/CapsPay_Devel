@@ -122,17 +122,11 @@ public class SubmitReportController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/submitReportController/checkStubReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> checkStubReport(String checkNumber, Integer isBMP, Integer isCheckStub, Integer userId, Integer eorId, String userName) throws Exception {
+	public Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
-		if(isBMP == 0){
-			String reportCode = "CHECK_GENERIC";
-			reportId = submitReportService.getCheckStubReportId(reportCode);
-		}
-		else {
-			String reportCode = "CHECK_GENERIC_BMP";
-			reportId = submitReportService.getCheckStubReportId(reportCode);
-		}
+
+		reportId = submitReportService.getCheckStubReportId(clientId);
 		
 		Map<String, String> params = new HashMap<String, String>();
 		params.put("pCheckNumber_from", checkNumber.toString());

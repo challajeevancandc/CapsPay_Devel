@@ -108,12 +108,12 @@
     </select>
     
     
-    <select id="getCheckStubReportId" parameterType="java.lang.String" resultType="java.lang.Integer">		
+<!--     <select id="getCheckStubReportId" parameterType="java.lang.String" resultType="java.lang.Integer">		
       SELECT    t1.Report_Id AS reportId
       FROM      CapsPay.rp_report t1
       WHERE     t1.Is_Deleted = 0
                 AND t1.Report_Code = #{reportCode}
-    </select>    
+    </select>    --> 
     
      <select id="getSqlData" parameterType="java.util.Map" resultType="com.capspay.dto.reports.ParamsComboDto">		
 	  SELECT DISTINCT
@@ -132,6 +132,15 @@
     
      <select id="getParamDefaultSqlData" parameterType="java.lang.String" resultType="java.lang.String">
       ${value};
+    </select>
+    
+    <select id="getCheckStubReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT  Rp.Report_Id
+		FROM    Capspay.Rp_report rp
+		        INNER JOIN Capspay.Rp_report_group_detail rpd ON Rpd.Report_id = Rp.Report_id
+		        INNER JOIN Capspay.Cl_client cl ON Cl.Report_group_id = Rpd.Report_group_id
+		WHERE   Cl.Client_id = #{clientId}
+		        AND Rp.Is_check = 1;     
     </select>
     
     <select id="getReportGroupAutomationDetailByName" parameterType="java.lang.String" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">

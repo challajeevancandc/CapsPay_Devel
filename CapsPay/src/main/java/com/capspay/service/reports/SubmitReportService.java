@@ -33,7 +33,7 @@ public interface SubmitReportService {
 
 	File pointZeroReport(int batchId, HttpServletResponse response);
 	
-	Integer getCheckStubReportId (String reportCode);
+	Integer getCheckStubReportId (Integer clientId);
 	
 //	Map<String, String> buildJasperReport(Map<String, String> parameters, ReportComboDto report, File baseDir, boolean useOutPath) throws Exception;
 }

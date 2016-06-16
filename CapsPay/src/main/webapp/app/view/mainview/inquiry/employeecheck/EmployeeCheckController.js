@@ -50,10 +50,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			Helper.showMessage("","Check# " +selectedCheck.get('checkNumber')+ " is generating. Please wait ",btn,Ext.MessageBox.INFO);
 			
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-			var isBMP = selectedCheck.get('amCustomerNum').startsWith('BMP') ? 1 : 0;
+			var clientId =  selectedCheck.get('clientId');
 			var paramsObject = {
 					checkNumber : selectedCheck.get('checkNumber'),
-					isBMP : isBMP,
+					clientId : clientId,
 					isCheckStub : 1,
 					userId : Helper.getLoginUserId(),
 					eorId : eorId,
