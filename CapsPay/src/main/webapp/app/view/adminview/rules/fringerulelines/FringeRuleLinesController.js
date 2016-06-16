@@ -303,8 +303,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('gridFringeRuleCmb').getStore().load();
-		me.lookupReference('fringeTypeCombo').getStore().load();
 		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.reloadGrid(me.lookupReference('fringeRuleLinesGrid'), me.lookupReference('fringeRuleLinesForm'));
 	},

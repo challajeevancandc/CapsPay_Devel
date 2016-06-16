@@ -322,7 +322,6 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('effectiveDateList').getStore().removeAll();
-		me.lookupReference('longDayRuleCombo').getStore().load();
 		me.reloadGrid(me.lookupReference('otRulesGrid'), me.lookupReference('otRulesForm'));
 	},
 	

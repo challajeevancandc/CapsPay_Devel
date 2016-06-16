@@ -48,14 +48,14 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					minWidth : 300
 				},
 				maxWidth : 400,
-				forceSelection : true,
 				valueField : 'contractUnionId',
 				displayField : 'unionId',
 				queryMode : 'local',
 				name : 'contractUnionId',
 				reference : 'contractUnoinLocalCmb',
 				listeners : {
-					select : 'onContractUnionLocalSelect'
+					select : 'onContractUnionLocalSelect',
+					blur : 'onContractUnionLocalBlur'
 				}
 			}, {
 				xtype : 'combo',
@@ -68,11 +68,11 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				valueField : 'contractUnionScheduleId',
 				displayField : 'scheduleCode',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',
 				listeners : {
-					select : 'onContractUnionLocalScheduleSelect'
+					select : 'onContractUnionLocalScheduleSelect',
+					blur : 'onContractUnionLocalScheduleBlur'
 				}
 			}, {
 				xtype : 'combo',
@@ -96,7 +96,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 		                  '</tpl>'
 				),
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
@@ -124,7 +123,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 //				anchor : '100%',
 				maxWidth : 400,
 				reference : 'specialRuleCmb',
-				forceSelection : true,
 				listConfig : {
 					minWidth : 250
 				},
@@ -140,7 +138,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				valueField : 'lookupId',
 				displayField : 'value',
 				queryMode : 'local',
-				forceSelection : true,
 				reference : 'projectCategoryCmb',
 				maxWidth : 400,
 				bind : {
@@ -161,7 +158,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				valueField : 'workZone',
 				displayField : 'workZone',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'workZone',
 				reference : 'workZoneCmb'
 			}, {
@@ -176,7 +172,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				bind : {
 					store : '{prodComboList}'
 				},
-				forceSelection : true,
 				name : 'prod'
 			},  {
 				xtype : 'fieldcontainer',
@@ -214,12 +209,11 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					valueField : 'workStatusDescription',
 					reference : 'workStatusDescriptionCmb',
 					padding : '0 0 0 20',
-					 bind : {
-					 store : '{dayTypeStatusComboList}'
-					 },
+					bind : {
+						store : '{dayTypeStatusComboList}'
+					},
 					width : '30%',
 					width : 150,
-					forceSelection : true,
 					name : 'workStatusDescription'
 				} ]
 			}, {
@@ -231,7 +225,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				fieldLabel : 'Day Number',
 //				anchor : '100%',
 				maxWidth : 400,
-				forceSelection : true,
 				bind : {
 					store : '{dayNumberComboList}'
 				},
@@ -245,7 +238,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				fieldLabel : 'Day of Week',
 //				anchor : '100%',
 				maxWidth : 400,
-				forceSelection : true,
 				bind : {
 					store : '{dayOfWeekComboList}'
 				},

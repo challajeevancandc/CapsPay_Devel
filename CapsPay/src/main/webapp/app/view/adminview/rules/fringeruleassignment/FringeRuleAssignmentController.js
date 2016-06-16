@@ -135,6 +135,22 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 		}
 	},
 	
+	onContractUnionLocalBlur : function() {
+		var me = this;
+		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+			me.clearComboStore(false, true, true, false);
+		}
+	},
+	
+	onContractUnionLocalScheduleBlur : function() {
+		var me = this;
+		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+			me.clearComboStore(false, false, true, false);
+		}
+	},
+	
 	loadDependentComboStore : function(selectedRecord) {
 		var me = this;
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
@@ -352,9 +368,9 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		if (refreshBtn != undefined) {
+		/*if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(true);
-		}
+		}*/
 	}
 
 });

@@ -338,7 +338,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.reloadGrid(me.lookupReference(me.getView().gridReference),	me.lookupReference(me.getView().formReference));
+		me.reloadGrid(me.lookupReference(me.getView().gridReference), me.lookupReference(me.getView().formReference));
 		// clear the effective date combo
 		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.enableAndDisablePayBandDependentField('payBandCombo1', 'payCodeCombo1', 'payRateSrcCombo1', 'payHoursField1');

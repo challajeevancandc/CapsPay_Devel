@@ -164,7 +164,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					valueField : 'payCode',
 			   					displayField : 'payCodeDesc',
 			   					queryMode : 'local',
-			   					forceSelection : true,
 			   					store : {
 			   						type: 'paycode'
 			   					},
@@ -183,7 +182,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					valueField : 'value',
 			   					displayField : 'value',
 			   					queryMode : 'local',
-			   					forceSelection : true,
 			   					store : {
 			   						type: 'payrate'
 			   					},
@@ -254,7 +252,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					valueField : 'payCode',
 			   					displayField : 'payCodeDesc',
 			   					queryMode : 'local',
-			   					forceSelection : true,
 			   					store : {
 			   						type: 'paycode'
 			   					},
@@ -272,7 +269,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					valueField : 'value',
 			   					displayField : 'value',
 			   					queryMode : 'local',
-			   					forceSelection : true,
 			   					store : {
 			   						type: 'payrate'
 			   					},
@@ -342,7 +338,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					valueField : 'payCode',
 			   					displayField : 'payCodeDesc',
 			   					queryMode : 'local',
-			   					forceSelection : true,
 			   					store : {
 			   						type: 'paycode'
 			   					},
@@ -360,7 +355,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					valueField : 'value',
 			   					displayField : 'value',
 			   					queryMode : 'local',
-			   					forceSelection : true,
 			   					store : {
 			   						type: 'payrate'
 			   					},
@@ -430,7 +424,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					valueField : 'payCode',
 			   					displayField : 'payCodeDesc',
 			   					queryMode : 'local',
-			   					forceSelection : true,
 			   					store : {
 			   						type: 'paycode'
 			   					},
@@ -448,7 +441,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					valueField : 'value',
 			   					displayField : 'value',
 			   					queryMode : 'local',
-			   					forceSelection : true,
 			   					store : {
 			   						type: 'payrate'
 			   					},

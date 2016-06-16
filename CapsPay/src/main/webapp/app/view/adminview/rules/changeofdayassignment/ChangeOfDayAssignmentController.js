@@ -13,80 +13,80 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
-		onChangeOfDaySelect : function(field, newValue, oldValue) {
-			var me = this;
-			if(field.getSelectedRecord())
-				me.lookupReference('changeOfDayDescription').setValue(field.getSelectedRecord().get('description'));
-		},
+	onChangeOfDaySelect : function(field, newValue, oldValue) {
+		var me = this;
+		if(field.getSelectedRecord())
+			me.lookupReference('changeOfDayDescription').setValue(field.getSelectedRecord().get('description'));
+	},
+	
+	onContractNameSelect : function(cmb, rec, eOpts) {
+		var me = this;
+		me.resetFormFields(me.lookupReference('changeOfDayAssignmentForm'));
+		me.loadChangeOfDayAssignmentRuleList(true);
+	},
+	
+	loadChangeOfDayAssignmentRuleList : function(isGridListReload) {
+		var me = this;
+		me.clearComboStore(true, true, true, true);
+		var contractNameCmb = me.lookupReference('contractComboForChangeOfDayRuleAssignment');
+		if (contractNameCmb.getSelectedRecord())
+		me.lookupReference('txtContractType').setValue(contractNameCmb.getSelectedRecord().get('contractType'));
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+		var store = me.getStore('changeOfDayAssignmentList');
 		
-		onContractNameSelect : function(cmb, rec, eOpts) {
-			var me = this;
-			me.resetFormFields(me.lookupReference('changeOfDayAssignmentForm'));
-			me.loadChangeOfDayAssignmentRuleList(true);
-		},
-		
-		loadChangeOfDayAssignmentRuleList : function(isGridListReload) {
-			var me = this;
-			me.clearComboStore(true, true, true, true);
-			var contractNameCmb = me.lookupReference('contractComboForChangeOfDayRuleAssignment');
-			if (contractNameCmb.getSelectedRecord())
-			me.lookupReference('txtContractType').setValue(contractNameCmb.getSelectedRecord().get('contractType'));
-			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-			var store = me.getStore('changeOfDayAssignmentList');
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
 			
-			if (contractNameCmb.getValue()) {
-				// To populate Union Local Combo based on contractID
-				unionLocalStore.getProxy().setExtraParams({
+			unionLocalStore.load(function(records,operation,success){
+				if(success){
+					if(unionLocalStore.getCount() == 1){
+						var selectedRecord = unionLocalStore.getAt(0);
+						var unionCombo = me.lookupReference('contractUnoinLocalCmb');
+						unionCombo.select(selectedRecord);
+						unionCombo.fireEvent('select',unionCombo,selectedRecord);
+					}
+				}
+			});
+			
+			if(isGridListReload) {
+				store.removeAll();
+				store.getProxy().setExtraParams({
 					'contractId' : contractNameCmb.getValue()
 				});
-				
-				unionLocalStore.load(function(records,operation,success){
-					if(success){
-						if(unionLocalStore.getCount() == 1){
-							var selectedRecord = unionLocalStore.getAt(0);
-							var unionCombo = me.lookupReference('contractUnoinLocalCmb');
-							unionCombo.select(selectedRecord);
-							unionCombo.fireEvent('select',unionCombo,selectedRecord);
-						}
-					}
-				});
-				
-				if(isGridListReload) {
-					store.removeAll();
-					store.getProxy().setExtraParams({
-						'contractId' : contractNameCmb.getValue()
-					});
-					store.load();
-				}
-				
-				me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
-				// Searching the save button
-				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
-				var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
-				if (saveBtn) {
-					// enabling save button
-					saveBtn.setDisabled(false);
-				}
-				if (refreshBtn) {
-					// enabling refresh button
-					refreshBtn.setDisabled(false);
-				}
+				store.load();
 			}
 			
-		},
-		
-		populateWorkZone : function(contractType) {
-			var me = this;
-			var workZoneStore = me.getStore('workZoneComboList');
-			if (contractType) {
-				// To populate WORK zone List based on UnionLocalId and contractType
-				workZoneStore.getProxy().setExtraParams({
-					'contractType' : contractType,
-					'unionLocalId' : 0
-				});
-				workZoneStore.load();
+			me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
+			// Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', me.getView())[0];
+			if (saveBtn) {
+				// enabling save button
+				saveBtn.setDisabled(false);
 			}
-		},
+			if (refreshBtn) {
+				// enabling refresh button
+				refreshBtn.setDisabled(false);
+			}
+		}
+		
+	},
+	
+	populateWorkZone : function(contractType) {
+		var me = this;
+		var workZoneStore = me.getStore('workZoneComboList');
+		if (contractType) {
+			// To populate WORK zone List based on UnionLocalId and contractType
+			workZoneStore.getProxy().setExtraParams({
+				'contractType' : contractType,
+				'unionLocalId' : 0
+			});
+			workZoneStore.load();
+		}
+	},
 		
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
@@ -132,6 +132,22 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					}
 				}
 			});
+		}
+	},
+	
+	onContractUnionLocalBlur : function() {
+		var me = this;
+		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+			me.clearComboStore(false, true, true, false);
+		}
+	},
+	
+	onContractUnionLocalScheduleBlur : function() {
+		var me = this;
+		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+			me.clearComboStore(false, false, true, false);
 		}
 	},
 	
@@ -182,8 +198,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('contractComboForChangeOfDayRuleAssignment').getStore().load();
-		me.lookupReference('ChangeOfDayRuleCmb').getStore().load();
 		me.loadChangeOfDayAssignmentRuleList(true);
 		me.reloadGrid(me.lookupReference('changeOfDayAssignmentGrid'), me.lookupReference('changeOfDayAssignmentForm'));
 	},
@@ -349,8 +363,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		if (refreshBtn != undefined) {
+		/*if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(true);
-		}
+		}*/
 	}
 });

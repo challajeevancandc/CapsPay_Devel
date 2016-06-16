@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+
 	onMpRuleSelect : function(field, newValue, oldValue) {
 		var me = this;
 		if (field.getSelectedRecord())
@@ -70,6 +71,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		}
 		
 	},
+	
 	populateWorkZone : function(contractType) {
 		var me = this;
 		var workZoneStore = me.getStore('workZoneComboList');
@@ -82,6 +84,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 			workZoneStore.load();
 		}
 	},
+	
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, true, true, false);
@@ -105,6 +108,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 			});
 		}
 	},
+	
 	onContractUnionLocalScheduleSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		me.clearComboStore(false, false, true, false);
@@ -127,6 +131,22 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 					}
 				}
 			});
+		}
+	},
+	
+	onContractUnionLocalBlur : function() {
+		var me = this;
+		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+			me.clearComboStore(false, true, true, false);
+		}
+	},
+	
+	onContractUnionLocalScheduleBlur : function() {
+		var me = this;
+		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+			me.clearComboStore(false, false, true, false);
 		}
 	},
 	
@@ -181,8 +201,6 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('contractComboForMPRuleAssignment').getStore().load();
-		me.lookupReference('mpRuleCmb').getStore().load();
 		me.loadMealPenaltyRuleList(true);
 		me.reloadGrid(me.lookupReference('mpRuleAssignmentGrid'), me.lookupReference('mpRuleAssignmentForm'));
 	},
@@ -344,8 +362,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		if (refreshBtn != undefined) {
+		/*if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(true);
-		}
+		}*/
 	}
 });

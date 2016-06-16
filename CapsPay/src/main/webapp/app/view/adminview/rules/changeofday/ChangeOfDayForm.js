@@ -169,9 +169,9 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 					valueField : 'hrsCondition',
 					displayField : 'hrsConditionDesc',
 					queryMode : 'local',
-					 listConfig : {
-					 minWidth : 255
-					 },
+					listConfig : {
+						minWidth : 255
+					},
 					bind : {
 						store : '{elapsedHrConditionList}'
 					},

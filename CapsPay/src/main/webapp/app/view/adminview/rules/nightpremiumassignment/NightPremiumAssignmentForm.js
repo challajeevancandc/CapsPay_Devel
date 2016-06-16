@@ -60,14 +60,14 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						},
 						maxWidth : 400,
 						//allowBlank : false,
-						//forceSelection : true,
 						valueField : 'contractUnionId',
 						displayField : 'unionId',
 						queryMode : 'local',
 						name : 'contractUnionId',
 						reference : 'contractUnoinLocalCmb',
 						listeners : {
-							select : 'onContractUnionLocalSelect'
+							select : 'onContractUnionLocalSelect',
+							blur : 'onContractUnionLocalBlur'
 						}
 					}, {
 						xtype : 'combo',
@@ -81,11 +81,11 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						valueField : 'contractUnionScheduleId',
 						displayField : 'scheduleCode',
 						queryMode : 'local',
-						//forceSelection : true,
 						name : 'contractUnionScheduleId',
 						reference : 'contractUnoinScheduleCmb',
 						listeners : {
-							select : 'onContractUnionLocalScheduleSelect'
+							select : 'onContractUnionLocalScheduleSelect',
+							blur : 'onContractUnionLocalScheduleBlur'
 						}
 					}, {
 						xtype : 'combo',
@@ -117,7 +117,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						valueField : 'lookupId',
 						displayField : 'value',
 						queryMode : 'local',
-						//forceSelection : true,
 						maxWidth : 300,
 						bind : {
 							store : '{budgetList}'
@@ -136,7 +135,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						fieldLabel : 'Special Rule',
 						anchor : '100%',
 						maxWidth : 300,
-						//forceSelection : true,
 						listConfig : {
 							minWidth : 250
 						},
@@ -153,7 +151,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						valueField : 'lookupId',
 						displayField : 'value',
 						queryMode : 'local',
-						//forceSelection : true,
 						maxWidth : 300,
 						bind : {
 							store : '{projectCategoryComboList}'
@@ -174,13 +171,11 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						valueField : 'workZone',
 						displayField : 'workZone',
 						queryMode : 'local',
-						//forceSelection : true,
 						name : 'workZone',
 						reference : 'workZoneCmb'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
-						//forceSelection : true,
 						fieldLabel : 'Prod',
 						anchor : '30%',
 						maxWidth : 200,
