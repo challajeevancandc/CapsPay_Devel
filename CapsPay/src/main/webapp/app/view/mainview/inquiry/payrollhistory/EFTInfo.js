@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
 	extend : 'Ext.window.Window',
+	requires : ['CapsPay.model.inquiry.EFTAccount'],
 	viewModel : {
 		type : 'inquiry-payrollhistory-viewmodel'
 	},
@@ -18,7 +19,6 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
 	items:[{
 		xtype:'form',
 		itemId : 'eftDetailItemId',
-		bodyPadding : 5,
 		layout : {
 			type : 'vbox',
 			align : 'stretch',
@@ -27,10 +27,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
 		items : [ {
 			xtype:'displayfield',
 			fieldLabel:'Name',
+			itemId : 'nameItemId',
 			name:'name'
 			
 		}, {
 			xtype : 'grid',
+			itemId : 'eftDetailWinGridItemId',
 			reference : 'eftDetailWinGrid',
 			flex : 1,
 			autoScroll : true,
@@ -59,9 +61,16 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.EFTInfo', {
 				minWidth : 150
 			}
 			],
+
+		store : {
+			model : 'CapsPay.model.inquiry.EFTAccount'
+		}
+		
+		/*
+		    ,
 			bind : {
 				store : '{employeeEftAccountList}'
-			}
+			}*/
 		}
 
 		]
