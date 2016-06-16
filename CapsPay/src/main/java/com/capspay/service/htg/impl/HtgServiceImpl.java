@@ -862,7 +862,7 @@ public class HtgServiceImpl implements HtgService
 					
 					tcg.setIsActualWork(1);
 					
-					if (htgDetails.getIsScaleOtIndicator() == 1 && punchData.getMultiplier().intValue() > 100) {
+					if (htgDetails.getIsScaleOtIndicator() == 1) {
 						tcg.setMultiplier(100);
 						punchPayAmount = punchData.getPunchTime().multiply(timecardDay.getHourlyOtRate());
 						tcg.setGross(tcg.getGross().add(punchPayAmount));

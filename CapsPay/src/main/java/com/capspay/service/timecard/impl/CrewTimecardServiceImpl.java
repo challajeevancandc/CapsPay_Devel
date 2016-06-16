@@ -1457,6 +1457,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		tch.setTimecardType(crewTimeCardHtgDetails.getTimecardType());
 		tch.setTimecardTypeId(crewTimeCardHtgDetails.getTimecardTypeId());
 		
+		tch.setIsScaleOT(crewTimeCardHtgDetails.getIsScaleOtIndicator());
 		if (tch.getRateUnit().equalsIgnoreCase("H")) {
 			if (crewTimeCardHtgDetails.getIsDisAllowPayHourly() == 1) {
 				tch.setIsSucces(0);
