@@ -7,36 +7,36 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[rp_stt_earnings] @P_Eor_Id                   TINYINT,
-                                            @P_Invoice_Group_Id_From    INT,
-                                            @P_Invoice_Group_Id_To      INT,
-                                            @P_Invoice_Id_From          INT,
-                                            @P_Invoice_Id_To            INT,
-                                            @P_Invoice_Number_From      BIGINT,
-                                            @P_Invoice_Number_To        BIGINT,
-                                            @P_Batch_Id_From            INT,
-                                            @P_Batch_Id_To              INT,
-                                            @P_Office_Id_From           INT,
-                                            @P_Office_Id_To             INT,
-                                            @P_Process_Center_Name_From VARCHAR(45),
-                                            @P_Process_Center_Name_To   VARCHAR(45),
-                                            @P_Client_Id                VARCHAR(Max),
-                                            @P_Project_Id               VARCHAR(Max),
-                                            @P_Union_Local_Id_From      INT,
-                                            @P_Union_Local_Id_To        INT,
-                                            @P_Union_Id_From            VARCHAR(20),
-                                            @P_Union_Id_To              VARCHAR(20),
-                                            @P_Contract_Id_From         INT,
-                                            @P_Contract_Id_To           INT,
-                                            @P_Contract_Name_From       VARCHAR(128),
-                                            @P_Contract_Name_To         VARCHAR(128),
-                                            @P_Invoice_Date_From        DATE,
-                                            @P_Invoice_Date_To          DATE,
-                                            @P_Check_Date_From          DATE,
-                                            @P_Check_Date_To            DATE,
-                                            @P_Work_Start_Date_From     DATE,
-                                            @P_Work_Start_Date_To       DATE,
-                                            @P_Work_State_From          VARCHAR(20),
-                                            @P_Work_State_To            VARCHAR(20)
+                                             @P_Invoice_Group_Id_From    INT,
+                                             @P_Invoice_Group_Id_To      INT,
+                                             @P_Invoice_Id_From          INT,
+                                             @P_Invoice_Id_To            INT,
+                                             @P_Invoice_Number_From      BIGINT,
+                                             @P_Invoice_Number_To        BIGINT,
+                                             @P_Batch_Id_From            INT,
+                                             @P_Batch_Id_To              INT,
+                                             @P_Office_Id_From           INT,
+                                             @P_Office_Id_To             INT,
+                                             @P_Process_Center_Name_From VARCHAR(45),
+                                             @P_Process_Center_Name_To   VARCHAR(45),
+                                             @P_Client_Id                VARCHAR(Max),
+                                             @P_Project_Id               VARCHAR(Max),
+                                             @P_Union_Local_Id_From      INT,
+                                             @P_Union_Local_Id_To        INT,
+                                             @P_Union_Id_From            VARCHAR(20),
+                                             @P_Union_Id_To              VARCHAR(20),
+                                             @P_Contract_Id_From         INT,
+                                             @P_Contract_Id_To           INT,
+                                             @P_Contract_Name_From       VARCHAR(128),
+                                             @P_Contract_Name_To         VARCHAR(128),
+                                             @P_Invoice_Date_From        DATE,
+                                             @P_Invoice_Date_To          DATE,
+                                             @P_Check_Date_From          DATE,
+                                             @P_Check_Date_To            DATE,
+                                             @P_Work_Start_Date_From     DATE,
+                                             @P_Work_Start_Date_To       DATE,
+                                             @P_Work_State_From          VARCHAR(20),
+                                             @P_Work_State_To            VARCHAR(20)
 AS
   BEGIN
       SET Nocount ON;
@@ -172,15 +172,13 @@ AS
                        invoice_group_finalized_date)
           SELECT     Tcg.timecard_gross_id AS Pay_card_gross_id,
                      Tc_Timecard_Header.timecard_header_id AS Pay_card_id,
-                     -- pc_pay_card.is_negative_adjustment,
-                     0 AS Is_negative_adjustment,
+                     ISNULL(tcha.is_negative_adjustment,0) AS Is_negative_adjustment,
                      Pa_Batch.batch_id,
                      Pr_Invoice.invoice_id,
                      Pa_Batch.batch_type,
                      Pr_Invoice.invoice_num,
                      Pr_Invoice_Group.pay_date AS Invoice_date,
                      Pr_Invoice_Group.invoice_group_id,
-                     -- pc_pay_card.Timecard_header_Id,
                      Tc_Timecard_Header.timecard_header_id,
                      Tcg.timecard_day_id,
                      Ps_Pay_Sheet.pay_sheet_id,
@@ -275,8 +273,7 @@ AS
                      Pr_Pay_Type.is_vacation AS Pay_type_is_vacation,
                      Pr_Pay_Type.is_holiday AS Pay_type_is_holiday,
                      Pr_Pay_Type.is_expense AS Pay_type_is_expense,
-                     -- pr_pay_type.is_session AS pay_type_is_session,
-                     0 AS Pay_type_is_session,
+                     Pr_Pay_Type.is_other_pay AS pay_type_is_session,
                      Tcg.union_local_id,
                      Ax_Union_Local.union_id,
                      Ax_Union_Local.description AS Union_description,
@@ -362,6 +359,7 @@ AS
           LEFT JOIN  [CapsPay].Eo_Eor_Loan_Out_Corp ON Eo_Eor_Loan_Out_Corp.eor_loan_out_corp_id = Ps_Pay_Sheet.eor_loan_out_corp_id
           LEFT JOIN  [CapsPay].Em_Project_Employee ON Em_Project_Employee.project_employee_id = Tcg.project_employee_id
           LEFT JOIN  [CapsPay].Em_Employee ON Em_Employee.employee_id = Em_Project_Employee.employee_id
+		LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Adjustment_Id=Tc_Timecard_Header.Timecard_Header_Id AND tcha.Is_Deleted=0
           WHERE      (Aa_Eor.eor_id = @P_Eor_Id)
                      AND (@P_Invoice_Group_Id_From IS NULL
                            OR (Pr_Invoice_Group.invoice_group_id >= @P_Invoice_Group_Id_From
@@ -1099,10 +1097,10 @@ AS
                                AND Ofc.process_center_name <= @P_Process_Center_Name_To))
                      AND (@P_Client_Id IS NULL
                            OR (cl.client_id IN (SELECT *
-                                                       FROM   #tmp_client_id)))
+                                                FROM   #tmp_client_id)))
                      AND (@P_Project_Id IS NULL
                            OR (proj.project_id IN (SELECT *
-                                                         FROM   #tmp_project_id)))
+                                                   FROM   #tmp_project_id)))
                      AND (@P_Union_Local_Id_From IS NULL
                            OR (Tch.union_local_id >= @P_Union_Local_Id_From
                                AND Tch.union_local_id <= @P_Union_Local_Id_To))
@@ -1458,10 +1456,10 @@ AS
                                AND Ofc.process_center_name <= @P_Process_Center_Name_To))
                      AND (@P_Client_Id IS NULL
                            OR (cl.client_id IN (SELECT *
-                                                       FROM   #tmp_client_id)))
+                                                FROM   #tmp_client_id)))
                      AND (@P_Project_Id IS NULL
                            OR (proj.project_id IN (SELECT *
-                                                         FROM   #tmp_project_id)))
+                                                   FROM   #tmp_project_id)))
                      AND (@P_Union_Local_Id_From IS NULL
                            OR (Tch.union_local_id >= @P_Union_Local_Id_From
                                AND Tch.union_local_id <= @P_Union_Local_Id_To))
