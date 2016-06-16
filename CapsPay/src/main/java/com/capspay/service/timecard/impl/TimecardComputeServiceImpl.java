@@ -865,6 +865,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tcd.setPayRate(htgTcd.getPayRate());
 				}
 				
+				tcd.setHourlyOtRate(htgTcd.getHourlyOtRate());
 				tcd.setHourlyPayRate(htgTcd.getHourlyPayRate());
 				tcd.setLastUsedMultiplier(htgTcd.getLastUsedMultiplier());
 				tcd.setLastUsedRate(htgTcd.getLastUsedRate());
@@ -2776,7 +2777,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					// assumes 11/10!
 					multiplier = multiplier.multiply(new BigDecimal("1.1"));
 				}
-			} else if (rulePaymentDaily.length() > 6 && rulePaymentDaily.substring(0, 4).equals("SCALE")) {
+			} else if (rulePaymentDaily.length() > 6 && rulePaymentDaily.substring(0, 5).equals("SCALE")) {
 				multiplier = new BigDecimal(rulePaymentDaily.substring(6, rulePaymentDaily.length() - 1));
 
 				if (tcd.getHourlyScaleRate().compareTo(ZERO) > 0) {
