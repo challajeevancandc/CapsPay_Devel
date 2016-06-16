@@ -196,11 +196,47 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeDataDto.setMessage("SSN " + eorEmployeeDataDto.getSsn() + " already exists " + type + "and cannot be duplicated. " + addOn);
 					return eorEmployeeDataDto;
 				}
-				if (eorEmployeeDataDto.getNraExpiryDate() == ApplicationConstants.EMPTY_STRING) {
+				if (eorEmployeeDataDto.getNraExpiryDate().equals(ApplicationConstants.EMPTY_STRING)) {
 					eorEmployeeDataDto.setNraExpiryDate(null);
 				}
-				if (eorEmployeeDataDto.getTermDate() == ApplicationConstants.EMPTY_STRING) {
+				if (eorEmployeeDataDto.getTermDate().equals(ApplicationConstants.EMPTY_STRING)) {
 					eorEmployeeDataDto.setTermDate(null);
+				}
+				if (eorEmployeeDataDto.getEthnicity().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setEthnicity(null);
+				}
+				if (eorEmployeeDataDto.getCitizenStatus().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setCitizenStatus(null);
+				}
+				if (eorEmployeeDataDto.getEmployeeStatus().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setEmployeeStatus(null);
+				}
+				if (eorEmployeeDataDto.getCheckMemo().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setCheckMemo(null);
+				}
+				if (eorEmployeeDataDto.getWarningMessage().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setWarningMessage(null);
+				}
+				if (eorEmployeeDataDto.getMiddleInitial().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setMiddleInitial(null);
+				}
+				if (eorEmployeeDataDto.getHomeDepartment().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setHomeDepartment(null);
+				}
+				if (eorEmployeeDataDto.getHomeDivision().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setHomeDivision(null);
+				}
+				if (eorEmployeeDataDto.getHomeVenue().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setHomeVenue(null);
+				}
+				if (eorEmployeeDataDto.getEmail().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setEmail(null);
+				}
+				if (eorEmployeeDataDto.getPhone1().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setPhone1(null);
+				}
+				if (eorEmployeeDataDto.getPhone2().equals(ApplicationConstants.EMPTY_STRING)) {
+					eorEmployeeDataDto.setPhone2(null);
 				}
 				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeMaster);
 
@@ -344,6 +380,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (eorEmployeePermanentAddress.getpEorEmployeeAddressId() != null) {
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "P");
 					}
+					if (eorEmployeePermanentAddress.getpAddressLine1().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeePermanentAddress.setpAddressLine1(null);
+					}
+					if (eorEmployeePermanentAddress.getpAddressLine2().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeePermanentAddress.setpAddressLine2(null);
+					}
 					eorEmployeePermanentAddress.setpEorEmployeeAddressId(null);
 					eorEmployeePermanentAddress.setpEffectiveDate(effctiveDate);
 					eorEmployeePermanentAddress.setpAddressType("P");
@@ -410,6 +452,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (eorEmployeeMailingAddress.getMailingEorEmployeeAddressId() != null) {
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
 					}
+					if (eorEmployeeMailingAddress.getMailingAddressLine1().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeMailingAddress.setMailingAddressLine1(null);
+					}
+					if (eorEmployeeMailingAddress.getMailingAddressLine2().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeMailingAddress.setMailingAddressLine2(null);
+					}
 					eorEmployeeMailingAddress.setMailingEorEmployeeAddressId(null);
 					eorEmployeeMailingAddress.setMailingEffectiveDate(effctiveDate);
 					eorEmployeeMailingAddress.setMailingAddressType("M");
@@ -434,6 +482,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 					if (eorEmployeeW4Federal.getW4FederalExemptExpiry().equals(ApplicationConstants.EMPTY_STRING)) {
 						eorEmployeeW4Federal.setW4FederalExemptExpiry(null);
+					}
+					if (eorEmployeeW4Federal.getW4FederalSuiState().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeW4Federal.setW4FederalSuiState(null);
+					}
+					if (eorEmployeeW4Federal.getW4FederalFilingStatus().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeW4Federal.setW4FederalFilingStatus(null);
 					}
 					if (eorEmployeeW4Federal.getW4FedEorEmployeeId() == null) {
 						eorEmployeeW4Federal.setW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
@@ -527,6 +581,33 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 					if (eorEmployeeI9.getExpiryDateC().equals(ApplicationConstants.EMPTY_STRING)) {
 						eorEmployeeI9.setExpiryDateC(null);
+					}
+					if (eorEmployeeI9.getDocumentA().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setDocumentA(null);
+					}
+					if (eorEmployeeI9.getDocumentB().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setDocumentB(null);
+					}
+					if (eorEmployeeI9.getDocumentC().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setDocumentC(null);
+					}
+					if (eorEmployeeI9.getDocumentNumberA().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setDocumentNumberA(null);
+					}
+					if (eorEmployeeI9.getDocumentNumberB().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setDocumentNumberB(null);
+					}
+					if (eorEmployeeI9.getDocumentNumberC().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setDocumentNumberC(null);
+					}
+					if (eorEmployeeI9.getIssuingAuthorityA().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setIssuingAuthorityA(null);
+					}
+					if (eorEmployeeI9.getIssuingAuthorityB().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setIssuingAuthorityB(null);
+					}
+					if (eorEmployeeI9.getIssuingAuthorityC().equals(ApplicationConstants.EMPTY_STRING)) {
+						eorEmployeeI9.setIssuingAuthorityC(null);
 					}
 					
 					// Save/Update/Delete Eor Employee I9
