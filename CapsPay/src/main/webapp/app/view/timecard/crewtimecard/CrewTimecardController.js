@@ -6004,61 +6004,62 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var trackingKeydData = Helper.getCurrentProjectData();
 					// Only need to validate for Commercials as other
 					// Industries use/show time card defaults
+					var regExp = /^[0-9]*$/;
 					if((workStatus != "" && workStatus.toUpperCase() != "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) {
 						if(trackingKeydData.tk1Name.startsWith('AICP')) {
 							if(trackingKeydData.tk1Allow == 1 
-							&& trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || parseInt(record.get('tk1Value')) <= 0)) {
+							&& trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || parseInt(record.get('tk1Value')) <= 0 || !regExp.test(record.get('tk1Value')))) {
 								isValid = false;
 								errorList.push("Numeric "+ trackingKeydData.tk1Name + " is required on "+ dayOfWeek + " " + gridDate);
 							}
 						} else {
-							if(trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 )) {
+							if(trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || !regExp.test(record.get('tk1Value')))) {
 								isValid = false;
 								errorList.push(trackingKeydData.tk1Name + " is required on "+ dayOfWeek + " " + gridDate);
 							}
 						}
 						
-						if(trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && (record.get('tk2Value') == null || record.get('tk2Value').trim().length <= 0)) {
+						if(trackingKeydData.tk2Allow == 1 && trackingKeydData.tk2Req == 1 && (record.get('tk2Value') == null || record.get('tk2Value').trim().length <= 0 || !regExp.test(record.get('tk2Value')))) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk2Name + " is required on "+ dayOfWeek + " " + gridDate);
 						}
 						
-						if(trackingKeydData.tk3Allow == 1 && trackingKeydData.tk3Req == 1 && (record.get('tk3Value') == null || record.get('tk3Value').trim().length <= 0 )) {
+						if(trackingKeydData.tk3Allow == 1 && trackingKeydData.tk3Req == 1 && (record.get('tk3Value') == null || record.get('tk3Value').trim().length <= 0 || !regExp.test(record.get('tk3Value')))) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk3Name + " is required on "+ dayOfWeek + " " + gridDate);
 						}
 						
-						if(trackingKeydData.tk4Allow == 1 && trackingKeydData.tk4Req == 1 && (record.get('tk4Value') == null || record.get('tk4Value').trim().length <= 0 )) {
+						if(trackingKeydData.tk4Allow == 1 && trackingKeydData.tk4Req == 1 && (record.get('tk4Value') == null || record.get('tk4Value').trim().length <= 0 || !regExp.test(record.get('tk4Value')))) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk4Name + " is required on "+ dayOfWeek + " " + gridDate);
 						}
 						
-						if(trackingKeydData.tk5Allow == 1 && trackingKeydData.tk5Req == 1 && (record.get('tk5Value') == null || record.get('tk5Value').trim().length <= 0 )) {
+						if(trackingKeydData.tk5Allow == 1 && trackingKeydData.tk5Req == 1 && (record.get('tk5Value') == null || record.get('tk5Value').trim().length <= 0 || !regExp.test(record.get('tk5Value')))) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk5Name + " is required on "+ dayOfWeek + " " + gridDate);
 						}
 						
-						if(trackingKeydData.tk6Allow == 1 && trackingKeydData.tk6Req == 1 && (record.get('tk6Value') == null || record.get('tk6Value').trim().length <= 0 )) {
+						if(trackingKeydData.tk6Allow == 1 && trackingKeydData.tk6Req == 1 && (record.get('tk6Value') == null || record.get('tk6Value').trim().length <= 0 || !regExp.test(record.get('tk6Value')))) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk6Name + " is required on "+ dayOfWeek + " " + gridDate);
 						}
 						
-						if(trackingKeydData.tk7Allow == 1 && trackingKeydData.tk7Req == 1 && (record.get('tk7Value') == null || record.get('tk7Value').trim().length <= 0 )) {
+						if(trackingKeydData.tk7Allow == 1 && trackingKeydData.tk7Req == 1 && (record.get('tk7Value') == null || record.get('tk7Value').trim().length <= 0 || !regExp.test(record.get('tk7Value')))) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk7Name + " is required on "+ dayOfWeek + " " + gridDate);
 						}
 						
-						if(trackingKeydData.tk8Allow == 1 && trackingKeydData.tk8Req == 1 && (record.get('tk8Value') == null || record.get('tk8Value').trim().length <= 0 )) {
+						if(trackingKeydData.tk8Allow == 1 && trackingKeydData.tk8Req == 1 && (record.get('tk8Value') == null || record.get('tk8Value').trim().length <= 0 || !regExp.test(record.get('tk8Value')))) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk8Name + " is required on "+ dayOfWeek + " " + gridDate);
 						}
 						
-						if(trackingKeydData.tk9Allow == 1 && trackingKeydData.tk9Req == 1 && (record.get('tk9Value') == null || record.get('tk9Value').trim().length <= 0)) {
+						if(trackingKeydData.tk9Allow == 1 && trackingKeydData.tk9Req == 1 && (record.get('tk9Value') == null || record.get('tk9Value').trim().length <= 0 || !regExp.test(record.get('tk9Value')))) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk9Name + " is required on "+ dayOfWeek + " " + gridDate);
 						}
 						
-						if(trackingKeydData.tk10Allow == 1 && trackingKeydData.tk10Req == 1 && (record.get('tk10Value') == null || record.get('tk10Value').trim().length <= 0)) {
+						if(trackingKeydData.tk10Allow == 1 && trackingKeydData.tk10Req == 1 && (record.get('tk10Value') == null || record.get('tk10Value').trim().length <= 0 || !regExp.test(record.get('tk10Value')))) {
 							isValid = false;
 							errorList.push(trackingKeydData.tk10Name + " is required on "+ dayOfWeek + " " + gridDate);
 						}
