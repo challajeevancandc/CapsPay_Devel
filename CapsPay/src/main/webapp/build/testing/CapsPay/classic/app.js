@@ -327049,9 +327049,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         if (eorEmployeeDataList.clientId == "") {
             eorEmployeeDataList.clientId = null;
         }
-        if (eorEmployeeDataList.ethnicity == "") {
-            eorEmployeeDataList.ethnicity = null;
-        }
         delete eorEmployeeDataList.employeeUpdateCount;
         delete eorEmployeeDataList.eorEmployeeCorporationId;
         delete eorEmployeeDataList.updateCount;
@@ -327147,9 +327144,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
                 if (w4FedList.w4FederalExemptExpiry == "") {
                     w4FedList.w4FederalExemptExpiry = null;
-                }
-                if (w4FedList.w4FederalSuiState == "") {
-                    w4FedList.w4FederalSuiState = null;
                 }
                 w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh, '0.00');
                 if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
@@ -327779,9 +327773,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             if (w4FedList.w4FederalExemptExpiry == "") {
                 w4FedList.w4FederalExemptExpiry = null;
             }
-            if (w4FedList.w4FederalSuiState == "") {
-                w4FedList.w4FederalSuiState = null;
-            }
             w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh, '0.00');
             if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
                 w4FederalIsLatest = true;
@@ -328155,9 +328146,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
             if (w4FedList.w4FederalExemptExpiry == "") {
                 w4FedList.w4FederalExemptExpiry = null;
-            }
-            if (w4FedList.w4FederalSuiState == "") {
-                w4FedList.w4FederalSuiState = null;
             }
             w4FedList.w4FederalAdditionalWh = Ext.util.Format.number(me.prevW4Federal.w4FederalAdditionalWh, '0.00');
             if (!Ext.Object.equals(me.prevW4Federal, w4FedList)) {
@@ -368622,5 +368610,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
