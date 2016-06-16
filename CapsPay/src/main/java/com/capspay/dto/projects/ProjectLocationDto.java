@@ -31,6 +31,7 @@ public class ProjectLocationDto implements Serializable {
 	private String userId;
 	private String message;
 	private String batchUse;
+	private int isProjectForm = 0;
 
 	public String getLocationState() {
 		return locationState;
@@ -214,6 +215,14 @@ public class ProjectLocationDto implements Serializable {
 
 	public void setBatchUse(String batchUse) {
 		this.batchUse = batchUse;
+	}
+
+	public int getIsProjectForm() {
+		return isProjectForm;
+	}
+
+	public void setIsProjectForm(int isProjectForm) {
+		this.isProjectForm = isProjectForm;
 	}
 	
 }

@@ -232,6 +232,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			if (project.getDeleted() != 1) {
 				ProjectLocationDto projectLocationDto = new ProjectLocationDto();
+				
 				// Project Location 1
 				if (projectDto.getLocationId1() != null) {
 					if (projectDto.getProjectLocationId1() == null || projectDto.getProjectLocationId1() <= 0) {
@@ -251,8 +252,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
-
-					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
+					projectLocationDto.setIsProjectForm(1);
+					projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
 					if (projectLocationDto.getGeocode() == null
 							|| projectLocationDto.getGeocode().isEmpty()) {
@@ -283,7 +284,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
-
+					projectLocationDto.setIsProjectForm(2);
 					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
 					if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
@@ -314,7 +315,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
-
+					projectLocationDto.setIsProjectForm(3);
 					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
 					if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
@@ -345,7 +346,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setUpdateUser(projectDto.getUpdateUser());
 					projectLocationDto.setUpdateDatetime(new Date());
 					projectLocationDto.setDeleted(0);
-
+					projectLocationDto.setIsProjectForm(4);
 					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
 					if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {

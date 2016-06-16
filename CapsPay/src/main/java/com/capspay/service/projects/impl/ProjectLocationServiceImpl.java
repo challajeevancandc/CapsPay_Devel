@@ -104,7 +104,11 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 						projectLocationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
 						projectLocationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
 					} else {
-						throw new Exception("Not able to geocode address. Please verify");
+						if (projectLocationDto.getIsProjectForm() != 0) {
+							throw new Exception("Project is created without location "+projectLocationDto.getIsProjectForm()+" . Please contact system support.");
+						} else {
+							throw new Exception("Not able to geocode address. Please verify");
+						}
 					}
 				}
 				BeanUtils.copyProperties(projectLocationDto, projectLocation);
