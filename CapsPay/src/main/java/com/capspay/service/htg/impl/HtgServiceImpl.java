@@ -236,7 +236,7 @@ public class HtgServiceImpl implements HtgService
 							extraMealHours = htgDayPunchData.getPunchTime().subtract(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP));
 							
 							htgDayPunchData.setPunchTime(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP));
-							htgDayPunchData.setEndTime(htgDayPunchData.getEndTime().subtract(mpRule.getMealLengthMaximum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)));
+							htgDayPunchData.setEndTime(htgDayPunchData.getEndTime().subtract(extraMealHours));
 							
 							HtgDayPunchData longMeal = new HtgDayPunchData();
 							
@@ -246,7 +246,9 @@ public class HtgServiceImpl implements HtgService
 							longMeal.setIsLongMeal(1);
 							longMeal.setPunchType(PUNCH_TYPE_WORK);
 							longMeal.setIsActualWork(1);
-							actualPunchList.add(i++, longMeal);
+							longMeal.setIsMealCancelled(1);
+
+							actualPunchList.add(++i, longMeal);
 							
 							hoursSincePriorMeal = ZERO;
 							if (htgDayPunchData.getIsSecondMeal() == 1) 
@@ -256,6 +258,7 @@ public class HtgServiceImpl implements HtgService
 								tch.getMessageList().add(new MessageDto(1, "Meal 1 is more than the Maximum allowed and has been reduced on " + timecardDay.getGridDate()));
 							}
 							
+							htgDayPunchData.setIsMealCancelled(1);
 							mealCancelled = true;
 							
 							htgDetails.setWorkedHours(htgDetails.getWorkedHours().add(extraMealHours));
@@ -1531,7 +1534,9 @@ public class HtgServiceImpl implements HtgService
 			} else {
 				// Calculate hours before meal
 				// TODO: Check the functionality of meal cancelled;
-				if ((punchData.getIsActualWork() == 1 || (punchData.getIsTravel() == 1 && mpRule.getIsPortalToPortal() == 1))
+				if (punchData.getIsMealCancelled() == 1) {
+					hoursSincePriorMeal = ZERO;
+				} else if ((punchData.getIsActualWork() == 1 || (punchData.getIsTravel() == 1 && mpRule.getIsPortalToPortal() == 1))
 						&& (punchData.getIsTravel() == 0 || mpRule.getIsPortalToPortal() == 1) && punchData.getIsLongMeal() == 0) {
 					//Use Set Dismissal time for calculating MPs
 					if (punchData.getEndTime().compareTo(tcd.getTimeOut()) == 0 && tcd.getTimeSetDismissal().compareTo(ZERO) > 0 
@@ -2557,6 +2562,7 @@ public class HtgServiceImpl implements HtgService
 				punchData.setEndTime(htgDayPunchData.getEndTime());
 				punchData.setIsActualWork(htgDayPunchData.getIsActualWork());
 				punchData.setIsGuaranteedWork(htgDayPunchData.getIsGuaranteedWork());
+				punchData.setIsMealCancelled(htgDayPunchData.getIsMealCancelled());
 				punchData.setIsTravel(htgDayPunchData.getIsTravel());
 				punchData.setIsOnGoldTime(1);
 				punchData.setIsCalculated(1);
@@ -2627,6 +2633,7 @@ public class HtgServiceImpl implements HtgService
 				punchData.setEndTime(htgDayPunchData.getEndTime());
 				punchData.setIsActualWork(htgDayPunchData.getIsActualWork());
 				punchData.setIsGuaranteedWork(htgDayPunchData.getIsGuaranteedWork());
+				punchData.setIsMealCancelled(htgDayPunchData.getIsMealCancelled());
 				punchData.setIsTravel(htgDayPunchData.getIsTravel());
 				punchData.setIsOnGoldTime(0);
 				punchData.setIsCalculated(1);
