@@ -380,6 +380,23 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						}
 						
 					}
+					
+					if (StringUtils.isBlank(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
+						numIdleDays++;
+						htgDetails.setIsPreviousDayIdle(1);
+						
+						if (cdRule.getIsCountsToConsecIdle() == 1) {
+							htgDetails.setConsecutiveIdleDays(htgDetails.getConsecutiveIdleDays() + 1);
+						}
+					}
+	
+					if (htgDetails.getConsecutiveIdleDays() >= 2 && cdRule.getIsAnyIdleDayBreakWeek() == 1) {
+						numIdleDays = 1;
+						consecutiveDayNumber = 1;
+						dayNumber = 1;
+						isResetDays = true;
+						htgDetails.setConsecutiveIdleDays(1);
+					}
 
 					tcd.setGridConsecutiveDay(consecutiveDayNumber);
 					tcd.setGridDayNumber(dayNumber);
