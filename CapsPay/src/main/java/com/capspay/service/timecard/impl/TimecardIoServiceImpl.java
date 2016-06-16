@@ -196,7 +196,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					}
 				}
 
-				timecardDay.setGrindIndex(timecardDayDto.getGridIndex());
+				timecardDay.setGridIndex(timecardDayDto.getGridIndex());
 				timecardDay.setGridDayOfWeek(timecardDayDto.getGridDayNumber());
 				timecardDay.setGridWorkDayNumber(timecardDayDto.getGridConsecutiveDay());
 

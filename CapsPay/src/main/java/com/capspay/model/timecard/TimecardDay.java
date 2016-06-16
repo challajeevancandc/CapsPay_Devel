@@ -26,7 +26,7 @@ public class TimecardDay implements Serializable {
 	private Long timecardHeaderId;
 
 	@Column(name = "G_Grid_Index")
-	private Integer grindIndex;
+	private Integer gridIndex;
 
 	@Column(name = "Location_Id")
 	private Integer locationId;
@@ -431,12 +431,12 @@ public class TimecardDay implements Serializable {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
-	public Integer getGrindIndex() {
-		return grindIndex;
+	public Integer getGridIndex() {
+		return gridIndex;
 	}
 
-	public void setGrindIndex(Integer grindIndex) {
-		this.grindIndex = grindIndex;
+	public void setGridIndex(Integer gridIndex) {
+		this.gridIndex = gridIndex;
 	}
 
 	public Integer getLocationId() {
