@@ -2816,7 +2816,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				subtractMultiplier = new BigDecimal("1");
 			} else if (rulePaymentDaily.endsWith("MULT") || rulePaymentDaily.endsWith("RATE")) {
 				additionalMultiplier = BigDecimal.ZERO;
-			} else if (rulePaymentDaily.endsWith("MULT")) {
+			} else if (rulePaymentDaily.startsWith("PREVXGRD+")) {
 				additionalMultiplier = new BigDecimal(rulePaymentDaily.substring(9, 10));
 			} else {
 				// Use Grid
