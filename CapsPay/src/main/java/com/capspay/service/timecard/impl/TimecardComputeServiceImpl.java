@@ -363,8 +363,22 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 					
 					if (dayNumber > 7) {
-						dayNumber = 1;
-						consecutiveDayNumber = 1;
+						if (StringUtils.isBlank(tcd.getWorkStatus()) || "DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
+							dayNumber = 0;
+							consecutiveDayNumber = 0;
+							if (cdRule.getIsCountsToConsec() == 1) {
+								consecutiveDayNumber++;
+							}
+
+							if (cdRule.getIsCountsToWorkWeek() == 1) {
+								dayNumber++;
+							}
+							
+						} else {
+							dayNumber = 1;
+							consecutiveDayNumber = 1;
+						}
+						
 					}
 
 					tcd.setGridConsecutiveDay(consecutiveDayNumber);
