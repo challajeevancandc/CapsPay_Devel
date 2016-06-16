@@ -472,6 +472,7 @@
 			SELECT  TOP 1 
 					tcd.timecard_day_id AS timecardDayId,
 			        tcd.timecard_header_id AS timecardHeaderId,
+			        tcd.g_grid_index AS gridIndex,
 			        tcd.tk1_val AS tk1Value,
 			        tcd.tk2_val AS tk2Value,
 			        tcd.tk3_val AS tk3Value,
@@ -489,7 +490,7 @@
 			        tcd.schedule_occupation_id AS contractUnionScheduleOccupationId,
 			        tcd.g_date AS gridDate,
 			        tcd.g_day_of_week AS gridDayOfWeek,
-			        tcd.g_work_day_num AS day,
+			        tcd.g_work_day_num AS gridDayNumber,
 			        tcd.work_status AS workStatus,
 			        ISNULL(tcg.pay_rate, tcd.pay_rate) AS payRate,
 			        ISNULL(tcg.hourly_pay_rate, tcd.hourly_pay_rate) AS hourlyPayRate,

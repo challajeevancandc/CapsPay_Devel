@@ -372,10 +372,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setWorkStatus(hourTimecardGross.getWorkStatus());
 							timecardDay.setIsProduction(hourTimecardGross.getIsProduction());
 							timecardDay.setClientProductionJobNumberId(hourTimecardGross.getClientProductionJobNumberId());
-							timecardDay.setGridWorkDayNumber(hourTimecardGrossDto.getDay());
+							timecardDay.setGridWorkDayNumber(timecardDayDto.getGridDayNumber());
 							timecardDay.setIsWaiveMp1(1);
 							timecardDay.setIsWaiveMp2(1);
-							timecardDay.setGridDayOfWeek(1);
+							timecardDay.setGridDayOfWeek(timecardDayDto.getGridDayOfWeek());
 							
 							// Setting defaults - as these are required for CREW TC
 							timecardDay.setGuaranteeHours(BigDecimal.ZERO);
