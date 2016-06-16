@@ -50,7 +50,6 @@ import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
-import com.capspay.utils.GtnConstants;
 import com.capspay.utils.HtgConstants;
 
 @Transactional(readOnly = true)
@@ -476,6 +475,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 				// Load OT Rule
 				HtgOtRule otRule = loadOtRule(tch, htgDetails, tcd);
+				
+				if (tch.getIsSucces() == 0) {
+					return;
+				}
 				
 				if (otRule == null) {
 					tch.setIsSucces(0);
@@ -1368,6 +1371,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 			
 			otRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplier(otRule.getOtRuleDetailId()));
+			
+			
+			if (htgDetails.getIsScaleOtIndicator() == 1 && !otRule.getOtRuleMultiplierDetailList().isEmpty() && otRule.getOtRuleMultiplierDetailList().size() > 1) {
+				tch.getMessageList().add(new MessageDto(1, "Invalid OT Rule, only 1X can be specified when Scale OT Rate used on " + tcd.getGridDate()));
+				tch.setIsSucces(0);
+			}
 			
 			if (!otRule.getDayCode().equals("5")) {
 				otRule.setOtRuleMultiplierDetailListFor1to5(htgCalculationDao.getOtRuleMultiplierForDay1to5(otRule.getOtRuleHeaderId()));
