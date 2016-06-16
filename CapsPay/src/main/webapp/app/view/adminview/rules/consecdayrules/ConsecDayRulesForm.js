@@ -376,7 +376,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					valueField : 'consecutiveDayPayBandId',
 					displayField : 'payBandName',
 					queryMode : 'local',
-					forceSelection : true,
 					reference : 'payBandCombo1',
 					bind : {
 						store : '{payBandList}',
@@ -396,7 +395,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
-					forceSelection : true,
 					reference : 'payCodeCombo1',
 					store : {
 						type: 'paycode'
@@ -578,7 +576,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					valueField : 'consecutiveDayPayBandId',
 					displayField : 'payBandName',
 					queryMode : 'local',
-					forceSelection : true,
 					reference : 'payBandCombo2',
 					bind : {
 						store : '{payBandList}',
@@ -599,7 +596,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
-					forceSelection : true,
 					reference : 'payCodeCombo2',
 					store : {
 						type: 'paycode'
@@ -782,7 +778,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					valueField : 'consecutiveDayPayBandId',
 					displayField : 'payBandName',
 					queryMode : 'local',
-					forceSelection : true,
 					reference : 'payBandCombo3',
 					bind : {
 						store : '{payBandList}',
@@ -803,7 +798,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
-					forceSelection : true,
 					reference : 'payCodeCombo3',
 					store : {
 						type: 'paycode'
@@ -986,7 +980,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					valueField : 'consecutiveDayPayBandId',
 					displayField : 'payBandName',
 					queryMode : 'local',
-					forceSelection : true,
 					reference : 'payBandCombo4',
 					bind : {
 						store : '{payBandList}',
@@ -1007,7 +1000,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
-					forceSelection : true,
 					reference : 'payCodeCombo4',
 					store : {
 						type: 'paycode'

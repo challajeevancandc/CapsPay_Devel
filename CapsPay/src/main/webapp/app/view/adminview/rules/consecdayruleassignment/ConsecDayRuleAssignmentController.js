@@ -150,6 +150,22 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		}
 	},
 	
+	onContractUnionLocalBlur : function() {
+		var me = this;
+		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+			me.clearComboStore(false, true, true, false);
+		}
+	},
+	
+	onContractUnionLocalScheduleBlur : function() {
+		var me = this;
+		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+			me.clearComboStore(false, false, true, false);
+		}
+	},
+	
 	loadDependentComboStore : function(selectedRecord){
 		var me = this;
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
@@ -197,8 +213,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('contractComboForConsecDayRuleAssignment').getStore().load();
-		me.lookupReference('ConsecDayRuleCmb').getStore().load();
 		me.loadConsecDayRuleList(true);
 		me.reloadGrid(me.lookupReference('consecDayRuleAssignmentGrid'), me.lookupReference('consecDayRuleAssignmentForm'));
 	},
@@ -360,8 +374,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
 		}
-		if (refreshBtn != undefined) {
+		/*if (refreshBtn != undefined) {
 			refreshBtn.setDisabled(true);
-		}
+		}*/
 	}
 });

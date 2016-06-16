@@ -145,6 +145,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						me.fetchConsolidateList();
 						me.lookupReference('btnGenerateInvoice').disable();
 						me.lookupReference('notes').disable();
+						me.lookupReference('clientBillingPoolCmb').getStore().load();
 					},
 					
 					onGenerateInvoiceBtnClick : function(btn) {

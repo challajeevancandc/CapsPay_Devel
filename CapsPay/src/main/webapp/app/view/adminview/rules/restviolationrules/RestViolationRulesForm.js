@@ -185,7 +185,6 @@ Ext
 									valueField : 'rvMultiplierCap',
 									displayField : 'rvMultiplierCapDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									bind : {
 										store : '{rvMultiplierCapList}'
 									},

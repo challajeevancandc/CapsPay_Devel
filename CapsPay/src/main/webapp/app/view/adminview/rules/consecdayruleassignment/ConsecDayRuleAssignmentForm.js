@@ -67,7 +67,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				name : 'contractUnionId',
 				reference : 'contractUnoinLocalCmb',
 				listeners : {
-					select : 'onContractUnionLocalSelect'
+					select : 'onContractUnionLocalSelect',
+					blur : 'onContractUnionLocalBlur'
 				}
 			}, {
 				xtype : 'combo',
@@ -83,7 +84,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',
 				listeners : {
-					select : 'onContractUnionLocalScheduleSelect'
+					select : 'onContractUnionLocalScheduleSelect',
+					blur : 'onContractUnionLocalScheduleBlur'
 				}
 			}, {
 				xtype : 'combo',
@@ -204,7 +206,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		items : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
-			forceSelection : true,
 			fieldLabel : 'Day Type',
 			valueField : 'workStatus',
 			displayField : 'workStatusDescription',
@@ -229,10 +230,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			valueField : 'workStatusDescription',
 			reference : 'workStatusDescriptionCmb',
 			padding : '0 0 0 20',
-			forceSelection : true,
-			 bind : {
-			 store : '{dayTypeStatusComboList}'
-			 },
+			bind : {
+				store : '{dayTypeStatusComboList}'
+			},
 			width : '30%',
 			width : 150,
 			name : 'workStatusDescription'

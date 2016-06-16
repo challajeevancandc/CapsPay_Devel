@@ -182,7 +182,6 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 				valueField : 'code',
 				displayField : 'value',
 				queryMode : 'local',
-				forceSelection : true,
 				bind : {
 					store : '{only1MealComboList}'
 				},

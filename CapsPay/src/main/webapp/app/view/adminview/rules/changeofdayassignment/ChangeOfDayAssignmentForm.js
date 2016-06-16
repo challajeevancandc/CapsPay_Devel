@@ -67,7 +67,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						name : 'contractUnionId',
 						reference : 'contractUnoinLocalCmb',
 						listeners : {
-							select : 'onContractUnionLocalSelect'
+							select : 'onContractUnionLocalSelect',
+							blur : 'onContractUnionLocalBlur'
 						}
 					}, {
 						xtype : 'combo',
@@ -83,7 +84,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						name : 'contractUnionScheduleId',
 						reference : 'contractUnoinScheduleCmb',
 						listeners : {
-							select : 'onContractUnionLocalScheduleSelect'
+							select : 'onContractUnionLocalScheduleSelect',
+							blur : 'onContractUnionLocalScheduleBlur'
 						}
 					}, {
 						xtype : 'combo',
@@ -233,7 +235,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
-					forceSelection : true,
 					queryMode : 'local',
 					displayField : 'workStatusDescription',
 					valueField : 'workStatusDescription',

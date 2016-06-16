@@ -312,6 +312,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				    			valueField : 'weekTotalCalcMethod',
 				    			displayField : 'weekTotalCalcMethod',
 				    			queryMode : 'local',
+				    			forceSelection : true,
 				    			allowBlank : false,
 				    			// listConfig : {
 				    			// minWidth : 200
@@ -358,6 +359,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			    			valueField : 'weekTotalDaysToCount',
 			    			displayField : 'weekTotalDaysToCount',
 			    			queryMode : 'local',
+			    			forceSelection : true,
 			    			allowBlank :  false,
 			    			// listConfig : {
 			    			// minWidth : 200

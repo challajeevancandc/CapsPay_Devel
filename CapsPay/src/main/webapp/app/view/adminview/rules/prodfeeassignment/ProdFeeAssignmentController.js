@@ -120,6 +120,22 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentCont
 		}
 	},
 	
+	onContractUnionLocalBlur : function() {
+		var me = this;
+		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		if (contractUnionCmb == '' || contractUnionCmb.length < 1) {
+			me.clearComboStore(false, true, true, false);
+		}
+	},
+	
+	onContractUnionLocalScheduleBlur : function() {
+		var me = this;
+		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		if (contractUnionScheduleCmb == '' || contractUnionScheduleCmb.length < 1) {
+			me.clearComboStore(false, false, true, false);
+		}
+	},
+	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
@@ -182,7 +198,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentCont
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('gridProdFeeAssignmentContractCmb').getStore().load();
 		me.loadProdFeeList(true);
 		me.reloadGrid(me.lookupReference('prodFeeAssignmentGrid'), me.lookupReference('prodFeeAssignmentForm'));
 	},
