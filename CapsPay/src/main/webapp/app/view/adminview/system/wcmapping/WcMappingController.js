@@ -42,16 +42,26 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
 	
  // overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('wcMappingForm');
-		this.currentGrid = this.lookupReference('wcMappingGrid');
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.workersCompensationId = this.lookupReference('workersCompensationCombo').getValue();
+		var me = this;
+		me.currentForm = me.lookupReference('wcMappingForm');
+		me.currentGrid = me.lookupReference('wcMappingGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.workersCompensationId = me.lookupReference('workersCompensationCombo').getValue();
 		// Mixin - function to save the form
+		
+		for (var i = 0 ; i < me.currentGrid.getStore().getCount(); i++) {
+			if ((formFieldValues.workersCompenastionMappingId == null || formFieldValues.workersCompenastionMappingId == '' || 
+					formFieldValues.workersCompenastionMappingId != me.currentGrid.getStore().getAt(i).get('workersCompenastionMappingId'))
+					&& me.currentGrid.getStore().getAt(i).get('state') == me.lookupReference('stateCombo').getValue()) {
+				Helper.showMessage('','Cannot insert mapping for that state - it is already mapped to ' +me.currentGrid.getStore().getAt(i).get('workersCompensationCode'), null ,Ext.MessageBox.ERROR);
+				return;
+			}
+		}
 		// update the record
 		if (formFieldValues.workersCompenastionMappingId != null && formFieldValues.workersCompenastionMappingId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 		}
 	},
 	/*
@@ -59,7 +69,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
 	 * button when viewmodel is initializing
 	 */
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	}
