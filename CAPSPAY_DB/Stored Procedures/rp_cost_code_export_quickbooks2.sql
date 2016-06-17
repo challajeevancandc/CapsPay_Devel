@@ -1,30 +1,32 @@
+DROP PROCEDURE [CapsPay].[rp_cost_code_export_quickbooks2]
+GO
 SET QUOTED_IDENTIFIER OFF
 GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_quickbooks2] @pInvoice_from VARCHAR(50),
-                                                         @pInvoice_to   VARCHAR(50),
-                                                         @pRptFmt       VARCHAR(50),
-                                                         @pUserId       BIGINT,
-                                                         @peor          BIGINT
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_quickbooks2]  @P_Invoice_Number_From BIGINT,
+                                                        @P_Invoice_Number_To   BIGINT,
+                                                        @P_Rpt_Format          VARCHAR(50),
+                                                        @P_User_Id             INT,
+                                                        @P_Eor_Id              TINYINT
 AS
     SPROC:
 
   BEGIN
   /*
   
-  EXEC [CapsPay].[rp_cost_code_export_quickbooks2] @pInvoice_from = '1000480862',
-  	@pInvoice_to = '1000480862',
-  	@pRptFmt = 'TXT',
-  	@pUserId = 707,
-  	@peor = 1;
+  EXEC [CapsPay].[rp_cost_code_export_quickbooks2] @P_Invoice_Number_From = '1000480862',
+  	@P_Invoice_Number_To = '1000480862',
+  	@P_Rpt_Format = 'TXT',
+  	@P_User_Id = 707,
+  	@P_Eor_Id = 1;
 
-  EXEC  [CapsPay].[rp_cost_code_export_quickbooks2] @pInvoice_from = '1000572428',
-  	@pInvoice_to = '1000572428',
-  	@pRptFmt = 'TXT',
-  	@pUserId = 707,
-  	@peor = 1;
+  EXEC  [CapsPay].[rp_cost_code_export_quickbooks2] @P_Invoice_Number_From = '1000572428',
+  	@P_Invoice_Number_To = '1000572428',
+  	@P_Rpt_Format = 'TXT',
+  	@P_User_Id = 707,
+  	@P_Eor_Id = 1;
 
 
     
@@ -236,7 +238,7 @@ AS
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
-      IF @peor IS NULL
+      IF @P_Eor_Id IS NULL
         BEGIN
             SELECT data_record
             FROM   #tExport
@@ -246,7 +248,7 @@ AS
             RETURN;
         END;
 
-      IF UPPER(@pRptFmt) = 'CSV'
+      IF UPPER(@P_Rpt_Format) = 'CSV'
         SET @SWGV_field_delimiter = '|';
       ELSE
         SET @SWGV_field_delimiter = '|';
@@ -254,20 +256,20 @@ AS
       SET @SWGV_username = (SELECT concat(first_Name, ' ', last_name)
                             FROM   [CapsPay].sys_security_user
                             WHERE  Is_deleted = 0
-                                   AND Security_user_Id = @pUserId);
+                                   AND Security_user_Id = @P_User_Id);
 
       EXECUTE [CapsPay].rp_stt_cost_code_export
         NULL,
         NULL,
         NULL,
         NULL,
-        @pInvoice_from,
-        @pInvoice_to,
+        @P_Invoice_Number_From,
+        @P_Invoice_Number_To,
         NULL,
         NULL,
         NULL,
         NULL,
-        @peor;
+        @P_Eor_Id;
 
       INSERT INTO #tResult
                   (record_type,
