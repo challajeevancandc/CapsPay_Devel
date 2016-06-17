@@ -1275,18 +1275,16 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 						employeeSearchView.destroy();
 					}
 					var result = Ext.decode(response.responseText);
-					if (result[0].projectEmployeeId != null) {
-						result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
-						
-						var projectEmployeeDataRecord = Ext.create('CapsPay.model.project.ProjectEmployee',{});
-						Ext.apply(projectEmployeeDataRecord.data, result[0]);
-						me.loadOccupationList(projectEmployeeDataRecord);
+					if (result.length > 0 ) {
+						if (result[0].projectEmployeeId != null) {
+							result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
+							
+							var projectEmployeeDataRecord = Ext.create('CapsPay.model.project.ProjectEmployee',{});
+							Ext.apply(projectEmployeeDataRecord.data, result[0]);
+							me.loadOccupationList(projectEmployeeDataRecord);
+						}
 					}
-					
 					Ext.MessageBox.hide();					
-					/*if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
-						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
-					}*/
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
