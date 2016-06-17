@@ -173,7 +173,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											valueField : 'sourceReportValue',
 											displayField : 'sourceDisplayValue',
 											name : name + '_from',
-											queryMode : 'local',
+											/*queryMode : 'remote',*/
 											//multiSelect : true,
 											disabled : true,
 											//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -663,7 +663,18 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		Map<String, String> myMap =gson.fromJson(params, type);*/
 		//Helper.sendAjaxRequest(me, 'submitReportController/displayReport', me.prepareRequestObject(), me.lookupReference('formSubmitReport'), null, false, '', false);
 		// write code after submit button click
-		Helper.showProgressWin('Working,Please wait...');
+//		Helper.showProgressWin('Working,Please wait...');
+	    Ext.MessageBox.show({
+			msg: 'Working,Please wait...',
+			progressText: 'Working...',
+			width:300,
+			wait:true,
+			waitConfig: {interval:200}
+	    });
+	    setTimeout(function(){
+	        Ext.MessageBox.hide();
+	        Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
+	    }, 8000);
 		me.sendAjaxRequest('submitReportController/submitReport', params);
 	},
 	sendAjaxRequest : function(serviceUrl, paramsObject) {
