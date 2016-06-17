@@ -342,7 +342,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	xtype : 'combo',
 																	margin : '0 0 0 5',
 																	fieldLabel :'Job Title',
-																	width : 200,
+																	width : 340,
 																	selectOnFocus : true,
 																	//allowBlank : false,
 																	//forceSelection : true,

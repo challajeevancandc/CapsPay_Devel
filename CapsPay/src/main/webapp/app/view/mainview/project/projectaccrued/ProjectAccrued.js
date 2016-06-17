@@ -67,10 +67,10 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			displayField : 'fringeTypes',
 			queryMode : 'local',
 			width : '30%',
-			maxWidth : 250,
+			maxWidth : 380,
 			labelSeparator : '',
 			listConfig : {
-				minWidth : 350
+				minWidth : 310
 			},
 			bind : {
 				store : '{fringeTypeList}'
