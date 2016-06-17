@@ -130,7 +130,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
 			if(me.checkStatusOpen()) {
-				me.lookupReference('timecardForm').reset();
+				if (me.lookupReference('timecardForm')) {
+					me.lookupReference('timecardForm').reset();
+				}
 				me.setButtonsDisabled();
 				me.lookupReference('lastName').setReadOnly(false);
         		me.lookupReference('firstName').setReadOnly(false);
@@ -1796,7 +1798,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     		me.lookupReference('cbFlagged').setValue(false);
 			me.lookupReference('cbErrors').setValue(false);
 			me.lookupReference('cbNotes').setValue(false);
-			me.lookupReference('timecardForm').reset();
+			
+			if (me.lookupReference('timecardForm')) {
+				me.lookupReference('timecardForm').reset();
+			}
 			me.lookupReference('timecardGrid').getStore().removeAll();
     		me.lookupReference('timecardGrid').getStore().loadPage(1);
     		//me.manageToolbarButtons(isEtcBatch, batchType, batchStatus, headerBatchId);
