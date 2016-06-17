@@ -180,7 +180,7 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private int contractId;
     
-   // private String contractName;
+    private String contractName;
     
     private int scheduleId;
     
@@ -876,6 +876,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setContractId(int contractId) {
 		this.contractId = contractId;
+	}
+
+	public String getContractName() {
+		return contractName;
+	}
+
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
 	}
 
 	public int getScheduleId() {
