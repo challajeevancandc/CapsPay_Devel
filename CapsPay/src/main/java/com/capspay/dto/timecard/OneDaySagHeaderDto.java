@@ -340,6 +340,8 @@ public class OneDaySagHeaderDto implements Serializable {
     private List<TimecardOccupationComboDto> occupationList;
     
     private List<WorkStatusComboDto> workStatusList;
+    
+    private List<PayDetailDto> payDetailList;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1476,6 +1478,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setWorkStatusList(List<WorkStatusComboDto> workStatusList) {
 		this.workStatusList = workStatusList;
+	}
+
+	public List<PayDetailDto> getPayDetailList() {
+		return payDetailList;
+	}
+
+	public void setPayDetailList(List<PayDetailDto> payDetailList) {
+		this.payDetailList = payDetailList;
 	}
 
 	
