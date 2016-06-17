@@ -571,6 +571,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setIsProduction(hourTimecardGross.getIsProduction());
 							timecardGrossDto.setDayNumber(hourTimecardGross.getDay());
 							timecardGrossDto.setHourlyOtRate(hourTimecardGrossDto.getHourlyOTRate());
+							timecardGrossDto.setHourlyPayRate(hourTimecardGross.getPayRate());
 							BeanUtils.copyProperties(timecardGrossDto, timecardGross);
 							timecardGross.setPayRate(hourTimecardGross.getPayRate());
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);

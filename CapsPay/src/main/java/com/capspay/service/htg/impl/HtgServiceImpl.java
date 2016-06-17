@@ -2525,10 +2525,7 @@ public class HtgServiceImpl implements HtgService
 			}
 		}
 		
-		
-		
 		return dayPunchDataList;
-		
 	}
 	
 	
