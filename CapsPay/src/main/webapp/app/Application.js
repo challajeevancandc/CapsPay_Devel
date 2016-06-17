@@ -22,12 +22,25 @@ Ext.override(Ext.Date,{
 
 Ext.override(Ext.form.field.ComboBox,{
 	 beforeBlur: function () {
-        	 var r = this.findRecord(this.displayField, this.getRawValue()); 
-        	 if (!r.data) {
-        		 this.lastSelection = [];
-        		 this.setValue('');
-        	 }
-        	 this.callOverridden();
+		 var me = this;
+		 
+		 if (me.store) {
+			 var r = me.findRecord(me.displayField, me.getRawValue()); 
+			 if (!r.data) {
+				 me.lastSelection = [];
+				 me.setValue('');
+			 }
+		 }
+    	 me.callOverridden();
+     },
+     
+     doLocalQuery: function(queryPlan) {
+    	 var me = this, store = me.getStore();
+    	 
+    	 if (store) {
+    		 me.callParent(arguments);
+    	 }
+    	 
      }
 });
 
