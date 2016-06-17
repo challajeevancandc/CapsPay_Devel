@@ -387,7 +387,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 								tcg.setPayRate(crewTimecardDto.getNegotiationRate());
 							}
 
-							if (!"RESTV".equals(tcg.getPayTypeCode())) {
+							if (!"RESTV".equals(tcg.getPayTypeCode()) && !tcg.getPayTypeCode().equals("MP")) {
 								if (timecardDayDto.getHourlyPayRate().compareTo(ZERO) > 0) {
 									if (crewTimecardDto.getIsScaleOT() == 0) {
 										tcg.setCalcPayRate(timecardDayDto.getHourlyPayRate());
