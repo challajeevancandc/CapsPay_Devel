@@ -199292,7 +199292,7 @@ Ext.define('CapsPay.view.header.Header', {
                         align: 'stretch',
                         pack: 'start'
                     },
-                    enableOverflow: true,
+                    //enableOverflow : true,
                     items: [
                         // change label to display
                         // the maintenance message
@@ -199342,7 +199342,7 @@ Ext.define('CapsPay.view.header.Header', {
                 {
                     xtype: 'toolbar',
                     cls: 'appMainHeaderId',
-                    enableOverflow: true,
+                    //enableOverflow : true,
                     // border:false,
                     items: [
                         {
@@ -199557,6 +199557,8 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
             if (Ext.ComponentQuery.query(itemSelector, tabPanel)[0] != undefined) {
                 // updating the url for routing
                 this.redirectTo(hash);
+                /*var activeView = Ext.ComponentQuery.query(itemSelector,tabPanel)[0];
+					activeView.getController().onRefreshBtnClick();*/
                 // to refresh only for invoice and pre-invoice screen
                 if (nodeText == 'Pre-InvoiceAudit') {
                     var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
@@ -203004,7 +203006,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
             {
                 xtype: 'toolbar',
                 dock: 'top',
-                enableOverflow: true,
+                //enableOverflow : true,
                 items: tbarItems
             }
         ];
@@ -203089,7 +203091,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
                     bind: {
                         store: me.enablePaging.storeName
                     },
-                    enableOverflow: true,
+                    //enableOverflow : true,
                     prependButtons: true,
                     cls: 'pagingCls',
                     layout: {
@@ -203105,7 +203107,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
                     bind: {
                         store: me.enablePaging.storeName
                     },
-                    enableOverflow: true,
+                    //enableOverflow : true,
                     prependButtons: false,
                     cls: 'pagingCls',
                     layout: {
@@ -273187,7 +273189,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
         {
             xtype: 'toolbar',
             dock: 'top',
-            enableOverflow: true,
+            //enableOverflow : true,
             defaults: {
                 xtype: 'button'
             },
@@ -290077,8 +290079,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
             valueField: 'occupationId',
             displayField: 'occupationCode',
             queryMode: 'local',
-            maxWidth: 150,
-            width: '20%',
+            maxWidth: 225,
+            width: '40%',
             name: 'occupationId',
             reference: 'occupationCodeCmb',
             bind: {
@@ -293465,7 +293467,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
             dockedItems: [
                 {
                     xtype: 'toolbar',
-                    enableOverflow: true,
+                    //enableOverflow : true,
                     dock: 'top',
                     defaults: {
                         xtype: 'displayfield',
@@ -294524,7 +294526,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
             items: [
                 {
                     columnWidth: 0.5,
-                    maxWidth: 600,
+                    maxWidth: 700,
                     xtype: 'container',
                     layout: 'vbox',
                     items: [
@@ -294544,8 +294546,8 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
                                     bind: {
                                         store: '{feeTypeComboList}'
                                     },
-                                    maxWidth: 400,
-                                    width: '60%',
+                                    maxWidth: 450,
+                                    width: '70%',
                                     allowBlank: false,
                                     forceSelection: true,
                                     valueField: 'feeTypeId',
@@ -304061,7 +304063,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             labelWidth: 130,
                             // margin : '0 0 0 10',
                             width: '35%',
-                            maxWidth: 200,
+                            maxWidth: 380,
                             forceSelection: true,
                             valueField: 'contractId',
                             displayField: 'contractName',
@@ -307153,6 +307155,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             } else {
                 me.enableOrDisableButtons(false, false, false, false, false, false);
             }
+            me.lookupReference('shootDaysCmb').clearValue();
             var batchDefaultStore = me.getStore('batchDefaultListStore');
             batchDefaultStore.getProxy().setExtraParams({
                 batchId: selectedRecord.get('batchId')
@@ -307175,6 +307178,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         var me = this;
         me.resetFormFields(me.lookupReference('batchesForm'));
         me.lookupReference('batchDefaultListGrid').getStore().removeAll();
+        me.lookupReference('shootDaysCmb').reset();
         me.setShootDateField();
         me.setFieldValues();
     },
@@ -307451,7 +307455,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
         {
             xtype: 'toolbar',
             dock: 'top',
-            enableOverflow: true,
+            //enableOverflow : true,
             defaults: {
                 xtype: 'button'
             },
@@ -309249,10 +309253,10 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
                     displayField: 'fringeTypes',
                     queryMode: 'local',
                     width: '30%',
-                    maxWidth: 250,
+                    maxWidth: 380,
                     labelSeparator: '',
                     listConfig: {
-                        minWidth: 350
+                        minWidth: 310
                     },
                     bind: {
                         store: '{fringeTypeList}'
@@ -310801,7 +310805,7 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
             items: [
                 {
                     columnWidth: 0.5,
-                    maxWidth: 600,
+                    maxWidth: 700,
                     xtype: 'container',
                     layout: 'vbox',
                     items: [
@@ -310821,8 +310825,8 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
                                     bind: {
                                         store: '{feeTypeComboList}'
                                     },
-                                    maxWidth: 400,
-                                    width: '60%',
+                                    maxWidth: 450,
+                                    width: '70%',
                                     allowBlank: false,
                                     forceSelection: true,
                                     valueField: 'feeTypeId',
@@ -336319,7 +336323,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
                 {
                     xtype: 'toolbar',
                     dock: 'top',
-                    enableOverflow: true,
+                    //enableOverflow : true,
                     defaults: {
                         xtype: 'button'
                     },
@@ -341624,7 +341628,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
                 {
                     xtype: 'toolbar',
                     dock: 'top',
-                    enableOverflow: true,
+                    //enableOverflow : true,
                     reference: 'invoiceBottomToolbar',
                     items: [
                         {
@@ -345504,7 +345508,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 valueField: 'sourceReportValue',
                                 displayField: 'sourceDisplayValue',
                                 name: name + '_from',
-                                queryMode: 'local',
+                                /*queryMode : 'remote',*/
                                 //multiSelect : true,
                                 disabled: true,
                                 //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -346001,7 +346005,20 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		Map<String, String> myMap =gson.fromJson(params, type);*/
         //Helper.sendAjaxRequest(me, 'submitReportController/displayReport', me.prepareRequestObject(), me.lookupReference('formSubmitReport'), null, false, '', false);
         // write code after submit button click
-        Helper.showProgressWin('Working,Please wait...');
+        //		Helper.showProgressWin('Working,Please wait...');
+        Ext.MessageBox.show({
+            msg: 'Working,Please wait...',
+            progressText: 'Working...',
+            width: 300,
+            wait: true,
+            waitConfig: {
+                interval: 200
+            }
+        });
+        setTimeout(function() {
+            Ext.MessageBox.hide();
+            Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
+        }, 8000);
         me.sendAjaxRequest('submitReportController/submitReport', params);
     },
     sendAjaxRequest: function(serviceUrl, paramsObject) {
@@ -348391,18 +348408,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
     onSubmitBtnClick: function() {
         var me = this;
         var payTypeSearchStore = me.getStore('payTypeSearchList');
-        payTypeSearchStore.getProxy().setExtraParams({
-            'searchByColumn': me.lookupReference('payTypeSearchCombo').getValue(),
-            'searchByValue': me.lookupReference('payTypeTextField').getValue().trim(),
-            'isFringeable': (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
-        });
-        payTypeSearchStore.load(function(records, operation, success) {
-            if (success) {
-                if (payTypeSearchStore.getCount() == 0) {
-                    Helper.showMessage('Error', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.ERROR);
+        if (me.lookupReference('payTypeTextField').getValue().trim() != "") {
+            payTypeSearchStore.getProxy().setExtraParams({
+                'searchByColumn': me.lookupReference('payTypeSearchCombo').getValue(),
+                'searchByValue': me.lookupReference('payTypeTextField').getValue().trim(),
+                'isFringeable': (sessionStorage.getItem("tc_forceNoFringeCalculation") == 1 ? null : (me.isEnableFringes ? 0 : 1))
+            });
+            payTypeSearchStore.load(function(records, operation, success) {
+                if (success) {
+                    if (payTypeSearchStore.getCount() == 0) {
+                        Helper.showMessage('Error', 'This Pay Type cannot be found or is an Employee Fringe Type. Please enter a valid Pay Type.', null, Ext.MessageBox.ERROR);
+                    }
                 }
-            }
-        });
+            });
+        }
     },
     onPayTypeRecordSelect: function(view, record, item, index, e, eOpts) {
         var me = this;
@@ -354491,7 +354510,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                             displayField: 'expenseName',
                             queryMode: 'local',
                             fieldLabel: 'Expense',
-                            width: 300,
+                            width: 330,
                             //maxWidth : 250,
                             reference: 'expenseCombo',
                             name: 'expenseDefinitionId',
@@ -356654,16 +356673,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     }
                     me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
                 } else {
-                    //set default work status as 'HOL' if holidayColumn is checked
-                    for (var i = 0; i < crewTimecardData.timecardDayList.length; i++) {
-                        var record = crewTimecardData.timecardDayList[i];
-                        if (record.timecardDayId == null) {
-                            if (record.isContractUnionHoliday == 1 && record.isHoliday == 1) {
-                                crewTimecardData.timecardDayList[i].workStatus = 'HOL';
-                                crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL';
-                            }
-                        }
-                    }
+                    /*//set default work status as 'HOL' if holidayColumn is checked
+					for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
+						var record = crewTimecardData.timecardDayList[i];
+						if (record.timecardDayId == null) {
+							if(record.isContractUnionHoliday == 1 && record.isHoliday == 1) {
+								crewTimecardData.timecardDayList[i].workStatus = 'HOL';
+								crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL';
+							}
+						}
+					}*/
                     me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
                     for (var i = 0; i < me.getStore('timecardDayList').getCount(); i++) {
                         var record = me.getStore('timecardDayList').getAt(i);
@@ -362471,7 +362490,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     xtype: 'combo',
                                     margin: '0 0 0 5',
                                     fieldLabel: 'Job Title',
-                                    width: 200,
+                                    width: 340,
                                     selectOnFocus: true,
                                     //allowBlank : false,
                                     //forceSelection : true,
@@ -365284,6 +365303,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         if (me.sagTimecardData != null && me.sagTimecardData.timecardHeaderId != null && me.sagTimecardData.timecardHeaderId >= 0) {
             var fringeView = Ext.create('CapsPay.view.timecard.fringe.Fringe');
             fringeView.getController().timecardHeaderId = me.sagTimecardData.timecardHeaderId;
+            fringeView.getController().isShowEmployeeFringes = 1;
             fringeView.getController().getFringeList(1);
         }
     },
@@ -365292,15 +365312,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         var deductionView = null;
         deductionView = Ext.create('CapsPay.view.timecard.deduction.Deduction');
         var deductionController = deductionView.getController();
-        if (me.sagTimecardData != null && me.sagTimecardData.timecardHeaderId != null && me.sagTimecardData.timecardHeaderId > 0) {
-            deductionController.timecardController = me;
-            deductionController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
-            deductionController.batchStatus = me.sagTimecardData.batchStatus;
-            var expDate = me.getLastWorkedDate();
-            if (expDate == null || expDate == '') {
-                expDate = me.sagTimecardData.startOfWeek;
+        deductionController.timecardController = me;
+        deductionController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
+        deductionController.batchStatus = me.sagTimecardData.batchStatus;
+        deductionController.defaultDeductionDate = me.lookupReference('startOfWeekField').getValue();
+        if (me.sagTimecardData.timecardHeaderId == null) {
+            if (me.tempDeductionList.length > 0) {
+                deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);
             }
-            deductionController.defaultDeductionDate = expDate;
+        } else if (me.sagTimecardData != null && me.sagTimecardData.timecardHeaderId != null && me.sagTimecardData.timecardHeaderId > 0) {
             deductionController.getDeductionList(me.sagTimecardData.timecardHeaderId);
             if (me.isOpen(me.sagTimecardData.batchStatus)) {
                 deductionController.lookupReference('clearButton').enable();
@@ -365322,15 +365342,17 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             var expenseViewController = expenseView.getController();
             expenseViewController.crewTimecardController = me;
             expenseViewController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
+            expenseViewController.contractId = me.sagTimecardData.contractId;
             expenseViewController.batchStatus = me.sagTimecardData.batchStatus;
-            var expDate = me.getLastWorkedDate();
-            if (expDate == null || expDate == '') {
-                expDate = me.sagTimecardData.startOfWeek;
-            }
-            expenseViewController.defaultExpenseDate = expDate;
+            expenseViewController.defaultExpenseDate = me.lookupReference('startOfWeekField').getValue();
             //set default expense date 
             expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
-            if (me.sagTimecardData.timecardHeaderId > 0) {
+            expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.locationId);
+            if (me.sagTimecardData.timecardHeaderId == null) {
+                if (me.expenseList.length > 0) {
+                    expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
+                }
+            } else if (me.sagTimecardData.timecardHeaderId > 0) {
                 expenseViewController.getExpenseList(me.sagTimecardData.timecardHeaderId);
                 if (me.isOpen(me.sagTimecardData.batchStatus)) {
                     expenseViewController.lookupReference('clearButton').enable();
@@ -365348,23 +365370,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             throw e;
         }
     },
-    getLastWorkedDate: function() {
-        var me = this;
-        try {
-            var gridDate = '';
-            var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
-            for (var i = 0; i < timecardDayList.getCount(); i++) {
-                var timecardDayRecord = timecardDayList.getAt(i);
-                if ((timecardDayRecord.get('workStatusDescription') != null && timecardDayRecord.get('workStatusDescription').length > 0) || (timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
-                    gridDate = timecardDayRecord.get('gridDate');
-                }
-            }
-            return gridDate;
-        } catch (e) {
-            Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
-            throw e;
-        }
-    },
+    /*getLastWorkedDate : function() {
+						var me = this;
+						try {
+							var gridDate = '';
+							var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
+							for(var i = 0 ; i < timecardDayList.getCount(); i++) {
+								var timecardDayRecord = timecardDayList.getAt(i);
+								if((timecardDayRecord.get('workStatusDescription') != null && timecardDayRecord.get('workStatusDescription').length > 0) ||( timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
+									gridDate = timecardDayRecord.get('gridDate');
+								}
+							}
+							return gridDate;
+						} catch (e) {
+						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+						 throw e;
+						}
+						
+					},*/
     onRulesBtnClick: function(btn) {
         var me = this;
         me.showRules();
@@ -365386,42 +365409,41 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         'ruleName': 'Contract - None'
                     });
                 }
-                var timecardDayList = me.getStore('timecardDayList');
-                //var totalWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow');
-                if (timecardDayList.getCount() > 0) {
-                    timecardDayList.each(function(record) {
-                        if (record.get('cdRuleName') != null && !Ext.isEmpty(record.get('cdRuleName')) && record.get('cdRuleName').toUpperCase() != 'NONE') {
+                var timecardDayList = me.sagTimecardData.timecardDayList;
+                if (timecardDayList.length > 0) {
+                    timecardDayList.forEach(function(record) {
+                        if (record.cdRuleName != null && !Ext.isEmpty(record.cdRuleName) && record.cdRuleName.toUpperCase() != 'NONE') {
                             rulesStore.add({
-                                'ruleName': Ext.util.Format.date(record.get('gridDate'), 'm-d') + ' - CD Rule - ' + record.get('cdRuleName')
+                                'ruleName': Ext.util.Format.date(record.gridDate, 'm-d') + ' - CD Rule - ' + record.cdRuleName
                             });
                         }
-                        if (record.get('otRuleName') != null && !Ext.isEmpty(record.get('otRuleName')) && record.get('otRuleName').toUpperCase() != 'NONE') {
-                            var dayCode = record.get('gridDayNumber');
-                            if (record.get('isHoliday')) {
+                        if (record.otRuleName != null && !Ext.isEmpty(record.otRuleName) && record.otRuleName.toUpperCase() != 'NONE') {
+                            var dayCode = record.gridDayNumber;
+                            if (record.isHoliday) {
                                 dayCode = 'H';
                             }
                             rulesStore.add({
-                                'ruleName': Ext.util.Format.date(record.get('gridDate'), 'm-d') + '(' + dayCode + ') - OT Rule - ' + record.get('otRuleName')
+                                'ruleName': Ext.util.Format.date(record.gridDate, 'm-d') + '(' + dayCode + ') - OT Rule - ' + record.otRuleName
                             });
                         }
-                        if (record.get('mpRuleName') != null && !Ext.isEmpty(record.get('mpRuleName'))) {
+                        if (record.mpRuleName != null && !Ext.isEmpty(record.mpRuleName)) {
                             rulesStore.add({
-                                'ruleName': Ext.util.Format.date(record.get('gridDate'), 'm-d') + ' - MP Rule - ' + record.get('mpRuleName')
+                                'ruleName': Ext.util.Format.date(record.gridDate, 'm-d') + ' - MP Rule - ' + record.mpRuleName
                             });
                         }
-                        if (record.get('npRuleName') != null && !Ext.isEmpty(record.get('npRuleName'))) {
+                        if (record.npRuleName != null && !Ext.isEmpty(record.npRuleName)) {
                             rulesStore.add({
-                                'ruleName': Ext.util.Format.date(record.get('gridDate'), 'm-d') + ' - NP Rule - ' + record.get('npRuleName')
+                                'ruleName': Ext.util.Format.date(record.gridDate, 'm-d') + ' - NP Rule - ' + record.npRuleName
                             });
                         }
-                        if (record.get('rvRuleName') != null && !Ext.isEmpty(record.get('rvRuleName')) && record.get('rvRuleName').toUpperCase() != 'NONE' && record.get('rvRuleName').toUpperCase() != 'N/A') {
+                        if (record.rvRuleName != null && !Ext.isEmpty(record.rvRuleName) && record.rvRuleName.toUpperCase() != 'NONE' && record.rvRuleName.toUpperCase() != 'N/A') {
                             rulesStore.add({
-                                'ruleName': Ext.util.Format.date(record.get('gridDate'), 'm-d') + ' - RV Rule - ' + record.get('rvRuleName')
+                                'ruleName': Ext.util.Format.date(record.gridDate, 'm-d') + ' - RV Rule - ' + record.rvRuleName
                             });
                         }
-                        if (record.get('codRuleName') != null && !Ext.isEmpty(record.get('codRuleName')) && record.get('codRuleName').toUpperCase() != 'NONE' && record.get('codRuleName').toUpperCase() != 'N/A') {
+                        if (record.codRuleName != null && !Ext.isEmpty(record.codRuleName) && record.codRuleName.toUpperCase() != 'NONE' && record.codRuleName.toUpperCase() != 'N/A') {
                             rulesStore.add({
-                                'ruleName': Ext.util.Format.date(record.get('gridDate'), 'm-d') + ' - COD Rule - ' + record.get('codRuleName')
+                                'ruleName': Ext.util.Format.date(record.gridDate, 'm-d') + ' - COD Rule - ' + record.codRuleName
                             });
                         }
                     });
@@ -366447,7 +366469,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                 },
                                 {
                                     xtype: 'button',
-                                    text: 'Reimbursements',
+                                    text: 'Expenses',
                                     reference: 'reimbersementButton',
                                     margin: '0 0 0 5',
                                     handler: 'onReimbursementsBtnClick'
@@ -367356,7 +367378,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxes', {
                 {
                     xtype: 'toolbar',
                     dock: 'top',
-                    enableOverflow: true,
+                    //enableOverflow : true,
                     //			reference : 'invoiceBottomToolbar',
                     items: [
                         {
@@ -368435,7 +368457,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
                 {
                     xtype: 'toolbar',
                     dock: 'top',
-                    enableOverflow: true,
+                    //enableOverflow : true,
                     reference: 'adjustBilling',
                     items: [
                         {
@@ -368754,5 +368776,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
