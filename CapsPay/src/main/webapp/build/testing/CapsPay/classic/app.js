@@ -195386,8 +195386,11 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPassword', {
 Ext.define('CapsPay.view.routing.Routes', {
     extend: Ext.Mixin,
     processRoutes: function(tab) {
-        //setting active tab item 
-        this.lookupReference('centerTabPanel').setActiveTab(tab);
+        //setting active tab item
+        var me = this;
+        if (me && me.lookupReference('centerTabPanel')) {
+            me.lookupReference('centerTabPanel').setActiveTab(tab);
+        }
     }
 });
 
@@ -290659,7 +290662,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         var me = this;
         if (me.checkBatchSelectedOrNot()) {
             if (me.checkStatusOpen()) {
-                me.lookupReference('timecardForm').reset();
+                if (me.lookupReference('timecardForm')) {
+                    me.lookupReference('timecardForm').reset();
+                }
                 me.setButtonsDisabled();
                 me.lookupReference('lastName').setReadOnly(false);
                 me.lookupReference('firstName').setReadOnly(false);
@@ -292240,7 +292245,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             me.lookupReference('cbFlagged').setValue(false);
             me.lookupReference('cbErrors').setValue(false);
             me.lookupReference('cbNotes').setValue(false);
-            me.lookupReference('timecardForm').reset();
+            if (me.lookupReference('timecardForm')) {
+                me.lookupReference('timecardForm').reset();
+            }
             me.lookupReference('timecardGrid').getStore().removeAll();
             me.lookupReference('timecardGrid').getStore().loadPage(1);
             //me.manageToolbarButtons(isEtcBatch, batchType, batchStatus, headerBatchId);
@@ -368506,12 +368513,22 @@ Ext.override(Ext.Date, {
 });
 Ext.override(Ext.form.field.ComboBox, {
     beforeBlur: function() {
-        var r = this.findRecord(this.displayField, this.getRawValue());
-        if (!r.data) {
-            this.lastSelection = [];
-            this.setValue('');
+        var me = this;
+        if (me.store) {
+            var r = me.findRecord(me.displayField, me.getRawValue());
+            if (!r.data) {
+                me.lastSelection = [];
+                me.setValue('');
+            }
         }
-        this.callOverridden();
+        me.callOverridden();
+    },
+    doLocalQuery: function(queryPlan) {
+        var me = this,
+            store = me.getStore();
+        if (store) {
+            me.callParent(arguments);
+        }
     }
 });
 Ext.override(Ext.data.proxy.Ajax, {
