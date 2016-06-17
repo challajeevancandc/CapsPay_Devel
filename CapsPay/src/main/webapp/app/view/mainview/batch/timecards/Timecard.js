@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		},
 		dockedItems : [ {
 			xtype : 'toolbar',
-			enableOverflow : true,
+			//enableOverflow : true,
 			dock : 'top',
 			defaults : {
 				xtype : 'displayfield',

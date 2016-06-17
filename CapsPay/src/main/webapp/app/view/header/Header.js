@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.header.Header',{
 												align : 'stretch',
 												pack : 'start'
 											},
-											enableOverflow : true,
+											//enableOverflow : true,
 											items : [
 													// change label to display
 													// the maintenance message
@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.header.Header',{
 										{
 											xtype : 'toolbar',
 											cls : 'appMainHeaderId',
-											enableOverflow : true,
+											//enableOverflow : true,
 											// border:false,
 											items : [
 													{

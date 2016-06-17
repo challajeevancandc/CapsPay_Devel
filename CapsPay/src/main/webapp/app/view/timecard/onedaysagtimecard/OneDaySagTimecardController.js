@@ -582,12 +582,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 							var expenseViewController = expenseView.getController();
 							expenseViewController.crewTimecardController = me;
 							expenseViewController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
+							expenseViewController.contractId = me.crewTimecardData.contractId;
 							expenseViewController.batchStatus = me.sagTimecardData.batchStatus;
-							var expDate = me.getLastWorkedDate();
+							/*var expDate = me.getLastWorkedDate();
 							if (expDate == null || expDate == '') {
 								expDate = me.sagTimecardData.startOfWeek;
-							}
-							expenseViewController.defaultExpenseDate = expDate;
+							}*/
+							expenseViewController.defaultExpenseDate = me.lookupReference('startOfWeekField').getValue();
 							//set default expense date 
 							expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
 							if(me.sagTimecardData.timecardHeaderId > 0) {
@@ -648,31 +649,30 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 									rulesStore.add({'ruleName' : 'Contract - None'});
 								}
 								
-								var timecardDayList = me.getStore('timecardDayList');
-								//var totalWindow = Ext.create('CapsPay.view.mainview.batch.timecards.hourtimecard.TotalWindow');
-								if(timecardDayList.getCount() > 0) {
-									timecardDayList.each(function(record) {
-										if(record.get('cdRuleName') != null && !Ext.isEmpty(record.get('cdRuleName')) && record.get('cdRuleName').toUpperCase() != 'NONE') {
-											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - CD Rule - ' + record.get('cdRuleName')});
+								var timecardDayList = me.sagTimecardData.timecardDayList;
+								if(timecardDayList.length > 0) {
+									timecardDayList.forEach(function(record) {
+										if(record.cdRuleName != null && !Ext.isEmpty(record.cdRuleName) && record.cdRuleName.toUpperCase() != 'NONE') {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.gridDate , 'm-d') + ' - CD Rule - ' + record.cdRuleName});
 										}
-										if(record.get('otRuleName') != null && !Ext.isEmpty(record.get('otRuleName')) && record.get('otRuleName').toUpperCase() != 'NONE') {
-											var dayCode = record.get('gridDayNumber');
-											if(record.get('isHoliday')) {
+										if(record.otRuleName != null && !Ext.isEmpty(record.otRuleName) && record.otRuleName.toUpperCase() != 'NONE') {
+											var dayCode = record.gridDayNumber;
+											if(record.isHoliday) {
 												dayCode = 'H';
 											}
-											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + '(' + dayCode +') - OT Rule - ' + record.get('otRuleName')});
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.gridDate , 'm-d') + '(' + dayCode +') - OT Rule - ' + record.otRuleName});
 										}
-										if(record.get('mpRuleName') != null && !Ext.isEmpty(record.get('mpRuleName')) ) {
-											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - MP Rule - ' + record.get('mpRuleName')});
+										if(record.mpRuleName != null && !Ext.isEmpty(record.mpRuleName) ) {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.gridDate , 'm-d') + ' - MP Rule - ' + record.mpRuleName});
 										}
-										if(record.get('npRuleName') != null && !Ext.isEmpty(record.get('npRuleName')) ) {
-											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - NP Rule - ' + record.get('npRuleName')});
+										if(record.npRuleName != null && !Ext.isEmpty(record.npRuleName) ) {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.gridDate , 'm-d') + ' - NP Rule - ' + record.npRuleName});
 										}
-										if(record.get('rvRuleName') != null && !Ext.isEmpty(record.get('rvRuleName')) && record.get('rvRuleName').toUpperCase() != 'NONE' && record.get('rvRuleName').toUpperCase() != 'N/A') {
-											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - RV Rule - ' + record.get('rvRuleName')});
+										if(record.rvRuleName != null && !Ext.isEmpty(record.rvRuleName) && record.rvRuleName.toUpperCase() != 'NONE' && record.rvRuleName.toUpperCase() != 'N/A') {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.gridDate , 'm-d') + ' - RV Rule - ' + record.rvRuleName});
 										}
-										if(record.get('codRuleName') != null && !Ext.isEmpty(record.get('codRuleName')) && record.get('codRuleName').toUpperCase() != 'NONE' && record.get('codRuleName').toUpperCase() != 'N/A') {
-											rulesStore.add({'ruleName' : Ext.util.Format.date(record.get('gridDate') , 'm-d') + ' - COD Rule - ' + record.get('codRuleName')});
+										if(record.codRuleName != null && !Ext.isEmpty(record.codRuleName) && record.codRuleName.toUpperCase() != 'NONE' && record.codRuleName.toUpperCase() != 'N/A') {
+											rulesStore.add({'ruleName' : Ext.util.Format.date(record.gridDate , 'm-d') + ' - COD Rule - ' + record.codRuleName});
 										}
 										
 									});

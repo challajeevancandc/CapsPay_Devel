@@ -551,7 +551,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'top',
-			enableOverflow : true,
+			//enableOverflow : true,
 			reference : 'invoiceBottomToolbar',
 			items : [ {
 				xtype : 'button',

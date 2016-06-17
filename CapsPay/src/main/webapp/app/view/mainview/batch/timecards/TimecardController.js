@@ -1240,6 +1240,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		}
 	},
+	
 	onGridRecordSelect : function (view, selectedRecord, item, index, event, eOpts ) {
 		try {
 			var me = this;
