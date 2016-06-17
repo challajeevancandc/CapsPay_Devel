@@ -19,13 +19,21 @@ AS
       SET TRANSACTION Isolation Level READ Uncommitted;
 
 /*
-	EXEC [CapsPay].[rp_cost_code_export_datafaction] @P_Invoice_Number_From = '1000482199',
+
+
+	EXEC [CapsPay].[rp_cost_code_export_qbtab] @P_Invoice_Number_From = '1000482199',
 	@P_Invoice_Number_To  = '1000482199',
 	@P_Rpt_Format = 'TXT',
 	@P_User_Id = 707,
 	@P_Eor_Id = 1; 
 
-	EXEC [CapsPay].[rp_cost_code_export_datafaction] @P_Invoice_Number_From = '1000572428',
+	EXEC [CapsPay].[rp_cost_code_export_qbtab] @P_Invoice_Number_From = '1000482199',
+	@P_Invoice_Number_To  = '1000482199',
+	@P_Rpt_Format = 'TXT',
+	@P_User_Id = 707,
+	@P_Eor_Id = 1; 
+
+	EXEC [CapsPay].[rp_cost_code_export_qbtab] @P_Invoice_Number_From = '1000572428',
 	@P_Invoice_Number_To  = '1000572428',
 	@P_Rpt_Format = 'TXT',
 	@P_User_Id = 707,
@@ -274,7 +282,7 @@ AS
                             WHERE  Is_deleted = 0
                                    AND Security_User_Id = @P_User_Id)
 
-      EXECUTE rp_stt_cost_code_export
+      EXECUTE [CapsPay].rp_stt_cost_code_export
         NULL,
         NULL,
         NULL,
@@ -366,10 +374,10 @@ AS
                 social_security,
                 formatted_social_security,
                 masked_social_security,
-                ideor_employee,
+                idEor_employee,
                 employee_name,
                 occupation,
-                Cl_Client.idclient,
+                Cl_Client.Client_Id,
                 Cl_Client.am_customer_num,
                 (CASE
                    WHEN is_standard_earnings_flag = 1 THEN
@@ -427,7 +435,7 @@ AS
                  END) AS fringe_section_category,
                 isnull(cattype, ' ')
       FROM      #tworking
-      LEFT JOIN Cl_Client ON Cl_Client.idclient = #tworking.idclient;
+      LEFT JOIN Cl_Client ON Cl_Client.Client_Id = #tworking.idclient;
 
       SELECT *
       INTO   #tresultclone
