@@ -44,6 +44,13 @@ AS
                 RETURN
             END
 
+		  UPDATE CapsPay.Pa_Batch
+			SET Batch_Status = 'Invoiced', Updated_By = @p_User_id
+		  FROM CapsPay.Pa_Batch pb 
+		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+		  WHERE pb.Is_Deleted = 0 AND inv.Is_Deleted = 0 
+			AND inv.Invoice_Group_Id = @p_Invoice_Group_Id
+		  
           UPDATE CapsPay.aa_bank_check_num_audit
           SET    is_deleted = 1,
                  updated_by = @p_User_id
