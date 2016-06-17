@@ -1601,7 +1601,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 														
 				}  else {
-					//set default work status as 'HOL' if holidayColumn is checked
+					/*//set default work status as 'HOL' if holidayColumn is checked
 					for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
 						var record = crewTimecardData.timecardDayList[i];
 						if (record.timecardDayId == null) {
@@ -1610,7 +1610,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL';
 							}
 						}
-					}
+					}*/
 					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 					for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
 						var record = me.getStore('timecardDayList').getAt(i);
