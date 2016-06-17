@@ -1769,15 +1769,13 @@ public class HtgServiceImpl implements HtgService
 					// PR - Prevailing Rate - Find the OT grid rate for the hour worked.
 					// Get multiplier at this time
 					BigDecimal currentMultiplier = getCurrentMultiplier(currentTime, otRule);
-					
-					System.out.println(currentMultiplier);
 					if (intervalCode.startsWith("PR")) {
 						if (intervalCode.endsWith("X")) {
 							currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
 							temp = rate.multiply(new BigDecimal(intervalCode.substring(2, intervalCode.indexOf("X"))));
 							temp = temp.multiply(currentMultiplier);
 						} else if (intervalCode.endsWith("XP")) {
-							if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
+							if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals("H")) {
 								// Assuming hourly rate
 								temp = tch.getNegotiationRate();
 							} else {
