@@ -540,6 +540,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						if(me.sagTimecardData != null && me.sagTimecardData.timecardHeaderId != null && me.sagTimecardData.timecardHeaderId >= 0) {
 							var fringeView = Ext.create('CapsPay.view.timecard.fringe.Fringe');
 							fringeView.getController().timecardHeaderId = me.sagTimecardData.timecardHeaderId;
+							fringeView.getController().isShowEmployeeFringes = 1;
 							fringeView.getController().getFringeList(1);
 						}
 					},
@@ -549,15 +550,16 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						var deductionView = null;
 						deductionView = Ext.create('CapsPay.view.timecard.deduction.Deduction');
 						var deductionController = deductionView.getController();
-						if(me.sagTimecardData != null && me.sagTimecardData.timecardHeaderId != null && me.sagTimecardData.timecardHeaderId > 0) {
-							deductionController.timecardController = me;
-							deductionController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
-							deductionController.batchStatus = me.sagTimecardData.batchStatus;
-							var expDate = me.getLastWorkedDate();
-							if (expDate == null || expDate == '') {
-								expDate = me.sagTimecardData.startOfWeek;
+						deductionController.timecardController = me;
+						deductionController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
+						deductionController.batchStatus = me.sagTimecardData.batchStatus;
+						deductionController.defaultDeductionDate = me.lookupReference('startOfWeekField').getValue();
+						
+						if (me.sagTimecardData.timecardHeaderId == null) {
+							if (me.tempDeductionList.length > 0) {
+								deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);
 							}
-							deductionController.defaultDeductionDate = expDate;
+						} else if(me.sagTimecardData != null && me.sagTimecardData.timecardHeaderId != null && me.sagTimecardData.timecardHeaderId > 0) {
 							deductionController.getDeductionList(me.sagTimecardData.timecardHeaderId);
 							if (me.isOpen(me.sagTimecardData.batchStatus)) {
 								deductionController.lookupReference('clearButton').enable();
@@ -584,10 +586,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 							expenseViewController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
 							expenseViewController.contractId = me.sagTimecardData.contractId;
 							expenseViewController.batchStatus = me.sagTimecardData.batchStatus;
-							/*var expDate = me.getLastWorkedDate();
-							if (expDate == null || expDate == '') {
-								expDate = me.sagTimecardData.startOfWeek;
-							}*/
 							expenseViewController.defaultExpenseDate = me.lookupReference('startOfWeekField').getValue();
 							//set default expense date 
 							expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
@@ -618,7 +616,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						}
 						
 					},
-					getLastWorkedDate : function() {
+					
+					/*getLastWorkedDate : function() {
 						var me = this;
 						try {
 							var gridDate = '';
@@ -635,7 +634,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						 throw e;
 						}
 						
-					},
+					},*/
 					
 					onRulesBtnClick : function (btn) {
 						var me = this;
