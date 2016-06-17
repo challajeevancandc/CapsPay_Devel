@@ -1,9 +1,13 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[usp_get_project_list] (@P_Client_Id INT,@P_Project_Id INT)
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_get_project_list] (@P_Client_Id  INT,
+                                                   @P_Project_Id INT)
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -78,9 +82,9 @@ AS
                       t1.contact_phone AS contactPhone,
                       t1.start_of_producers_week AS startOfProducersWeek,
                       t1.am_job_num AS amJobNumber,
-                      t1.tracking_key_set_id AS trackingKeySetId,
+                      tks.tracking_key_set_id AS trackingKeySetId,
                       t1.client_id AS clientId,
-                      COALESCE(t1.hire_location_id, '') AS hireLocationId,
+                      COALESCE(hl.hire_location_id, '') AS hireLocationId,
                       t1.is_allow_pay_below_scale AS isAllowPayBelowScale,
                       dpt.department_id AS departmentId,
                       dpt.department_name AS amDepartment,
@@ -108,14 +112,14 @@ AS
                       COALESCE(pl.state, '') AS locationState,
                       COALESCE(pl.geocode, '') AS locationGeocode,
                       COALESCE(pl.update_count, '0') AS plUpdateCount,
-                      COALESCE(t1.report_group_id, '0') AS reportGroupId,
+                      COALESCE(rg.report_group_id, '0') AS reportGroupId,
                       t1.principal_photo_start_date AS principalPhotoStartDate,
                       COALESCE(t1.is_other_pay, '1') AS isSession,
-                      COALESCE(t1.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
+                      COALESCE(cpjn.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
                       t1.signatory_number AS signatoryNumber,
                       COALESCE(cbc.client_billing_contact_id, 0) AS clientBillingContactId,
-                      COALESCE(t1.wc_group_id, 0) AS wcGroupId,
-                      COALESCE(t1.cost_group_id, '') AS costGroupId,
+                      COALESCE(wc.wc_group_id, 0) AS wcGroupId,
+                      COALESCE(cg.cost_group_id, '') AS costGroupId,
                       COALESCE(t1.default_tk1_val, '') AS defaultTK1Value,
                       COALESCE(t1.default_tk2_val, '') AS defaultTK2Value,
                       COALESCE(t1.default_tk3_val, '') AS defaultTK3Value,
@@ -150,7 +154,7 @@ AS
                       t1.is_cfwt_exempt AS isCFWTExempt,
                       t1.is_sick_time_accrual AS isSickTimeAccrual,
                       t2.is_sick_time_accrual AS isSickTimeAccrualForClient,
-                      COALESCE(t1.disk_format_id, '') AS diskFormatId,
+                      COALESCE(df.disk_format_id, '') AS diskFormatId,
                       COALESCE(t1.credit_terms, '') AS creditTerms
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
@@ -183,21 +187,31 @@ AS
       LEFT OUTER JOIN #tmp_proj_loc AS loc1 ON loc1.project_id = t1.project_id
                                                AND loc1.rownum = 1
       LEFT OUTER JOIN #tmp_proj_loc AS loc2 ON loc2.project_id = t1.project_id
-      AND loc2.rownum = 2
+                                               AND loc2.rownum = 2
       LEFT OUTER JOIN #tmp_proj_loc AS loc3 ON loc3.project_id = t1.project_id
-      AND loc3.rownum = 3
+                                               AND loc3.rownum = 3
       LEFT OUTER JOIN #tmp_proj_loc AS loc4 ON loc4.project_id = t1.project_id
-      AND loc4.rownum = 4
+                                               AND loc4.rownum = 4
       LEFT OUTER JOIN Capspay.Cl_Department dpt ON dpt.department_id = t1.department_id
                                                    AND dpt.is_deleted = 0
-	 LEFT JOIN CapsPay.Cl_Client_Billing_Contact cbc ON cbc.Client_Billing_Contact_Id = t1.Client_Billing_Contact_Id 
-										 AND cbc.Is_Deleted = 0
+      LEFT OUTER JOIN Capspay.Ax_Disk_Format df ON df.disk_format_id = t1.disk_format_id
+                                                   AND df.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Cf_Wc_Group wc ON wc.wc_group_id = t1.wc_group_id
+                                                AND wc.is_deleted = 0
+	  LEFT OUTER JOIN CapsPay.Cc_Cost_Group cg ON cg.Cost_Group_Id = t1.Cost_Group_Id AND cg.Is_Deleted = 0
+      LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = t1.client_prod_job_num_id
+                                                             AND cpjn.is_deleted = 0
+	  LEFT OUTER JOIN CapsPay.Rp_Report_Group rg ON rg.Report_Group_Id = t1.Report_Group_Id AND rg.Is_Deleted = 0
+	  LEFT OUTER JOIN CapsPay.Su_Hire_Location hl ON hl.Hire_Location_Id = t1.Hire_Location_Id AND hl.Is_Deleted = 0
+      LEFT JOIN       Capspay.Cl_Client_Billing_Contact cbc ON cbc.client_billing_contact_id = t1.client_billing_contact_id
+                                                               AND cbc.is_deleted = 0
       WHERE           t1.is_deleted = 0
                       AND t1.client_id = @P_Client_Id
-				  AND (@P_Project_Id IS NULL OR t1.Project_Id=@P_Project_Id)
+                      AND (@P_Project_Id IS NULL
+                            OR t1.project_id = @P_Project_Id)
       ORDER           BY
         t1.proj_name,
         pl.project_location_id;
   END
 
-GO
+Go 
