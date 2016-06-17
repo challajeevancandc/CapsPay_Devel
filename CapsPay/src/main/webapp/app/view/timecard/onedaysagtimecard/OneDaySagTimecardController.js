@@ -400,13 +400,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 								if (btn === 'yes') {
 									//Showing the progress bar
 									 Helper.showProgressWin('Loading...','Please wait...');
-									 me.loadExistingTimecard(me.timecardHeaderId, me.timecardType, "Refresh");
+									 me.loadSagOrExtraExistingTimecard(me.timecardHeaderId, me.timecardType, "Refresh");
 								} else {
 									return;
 								}
 							}
 
 						});
+					},
+					
+					onOverrideBtnClick : function (btn) {
+						var me = this;
+						var timecardHeaderId = me.sagTimecardData.timecardHeaderId;		
+						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+				        var timecardController = timecardView.getController();
+				        timecardController.closeTimecardScreenIfExists();
+						// open hourcard view
+				        timecardController.openTimecard(timecardHeaderId, timecardHeaderId,Helper.getBatchId(),"HRC", "", 0);
+				        var hourcardView = Ext.ComponentQuery.query('batch-hourtimecard')[0];
+				        var hourcardController = hourcardView.getController();
+				        Helper.showProgressWin('Loading...','Please wait...');
+//				        hourcardController.lookupReference('revertToCrewButton').show();
+				        hourcardController.loadHourcardOverrideDetails(timecardHeaderId, "Open", hourcardController);
 					},
 					
 					//Navigation buttons handler
@@ -447,14 +462,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 							   // create store for filters hourcard list
 							   var storeDataOfCurrentPage = Ext.create('Ext.data.Store');
 							   Ext.apply(storeDataOfCurrentPage.data, timecardListStore.data);
-							   //storeDataOfCurrentPage.filter('timecardType', 'HRC');
 							   storeDataOfCurrentPage.filterBy(function(record) {
 								   if(type == 'prevFlagged' || type == 'nextFlagged') {
-									   return record.get('timecardType') != 'HRC' && record.get('isFlagged') == 1;
-								   } else if(type == 'prevNoTc' || type == 'nextNoTc') {
-									   return record.get('timecardType') != 'HRC' && (record.get('timecardHeaderId') == -1 || record.get('timecardHeaderId') == 0 || record.get('timecardHeaderId') == null);
+									   return record.get('timecardType') == '1DSAG' && record.get('isFlagged') == 1;
 								   } else {
-									   return record.get('timecardType') != 'HRC';
+									   return record.get('timecardType') == '1DSAG';
 								   }
 								   
 							   });
@@ -523,10 +535,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 								   me.timecardHeaderId = null;
 								   return ;
 							   }
-							   //load crewcard detail
+							   //load 1DSAG detail
 							   if(me.timecardHeaderId != null) {
 								   Helper.showProgressWin('Loading...','Please wait...');
-								   me.loadExistingTimecard(currentTimecard.get('timecardHeaderId'), currentTimecard.get('timecardType'), 'Read');
+								   me.loadSagOrExtraExistingTimecard(currentTimecard.get('timecardHeaderId'), currentTimecard.get('timecardType'), 'Read');
 							   }
 						} catch (e) {
 						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
