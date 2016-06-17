@@ -778,7 +778,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			} else {
 				me.enableOrDisableButtons(false, false, false, false, false, false);
 			}
-			
+			me.lookupReference('shootDaysCmb').clearValue();
 			var batchDefaultStore = me.getStore('batchDefaultListStore');
 			batchDefaultStore.getProxy().setExtraParams({
 				batchId : selectedRecord.get('batchId')
@@ -803,6 +803,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		me.resetFormFields(me.lookupReference('batchesForm'));
 		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
+		me.lookupReference('shootDaysCmb').reset();
 		me.setShootDateField();
 		me.setFieldValues();
 		
