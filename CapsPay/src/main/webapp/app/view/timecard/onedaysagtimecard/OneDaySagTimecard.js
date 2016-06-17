@@ -650,7 +650,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											handler : 'onRefreshBtnClick'
 										},{
 											xtype : 'button',
-											text : 'Reimbursements',
+											text : 'Expenses',
 											reference : 'reimbersementButton',
 											margin : '0 0 0 5',
 											handler : 'onReimbursementsBtnClick'

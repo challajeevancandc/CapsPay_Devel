@@ -582,7 +582,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 							var expenseViewController = expenseView.getController();
 							expenseViewController.crewTimecardController = me;
 							expenseViewController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
-							expenseViewController.contractId = me.crewTimecardData.contractId;
+							expenseViewController.contractId = me.sagTimecardData.contractId;
 							expenseViewController.batchStatus = me.sagTimecardData.batchStatus;
 							/*var expDate = me.getLastWorkedDate();
 							if (expDate == null || expDate == '') {
@@ -591,7 +591,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 							expenseViewController.defaultExpenseDate = me.lookupReference('startOfWeekField').getValue();
 							//set default expense date 
 							expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
-							if(me.sagTimecardData.timecardHeaderId > 0) {
+							expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.locationId);
+							
+							if (me.sagTimecardData.timecardHeaderId == null) {
+								if (me.expenseList.length > 0) {
+									expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
+								}
+							} else if(me.sagTimecardData.timecardHeaderId > 0) {
 								expenseViewController.getExpenseList(me.sagTimecardData.timecardHeaderId);
 								if (me.isOpen(me.sagTimecardData.batchStatus)) {
 									expenseViewController.lookupReference('clearButton').enable();
@@ -605,6 +611,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 								expenseViewController.lookupReference('clearButton').enable();
 								expenseViewController.lookupReference('saveButton').enable();
 							}
+							
 						} catch (e) {
 						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 						 throw e;
