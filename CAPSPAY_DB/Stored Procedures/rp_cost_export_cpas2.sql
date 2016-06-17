@@ -467,7 +467,6 @@ AS
       INTO   #tResultFinal
       FROM   #tResultTemp tResultTemp
       GROUP  BY tResultTemp.invoice_number,
-                -- tResultTemp.work_date,
                 tResultTemp.week_ending_date,
                 tResultTemp.pono,
                 tResultTemp.cattype,
