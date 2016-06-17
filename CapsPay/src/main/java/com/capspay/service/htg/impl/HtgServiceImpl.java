@@ -1783,6 +1783,7 @@ public class HtgServiceImpl implements HtgService
 							}
 							
 							temp = temp.multiply(new BigDecimal("3"));
+							temp = temp.multiply(new BigDecimal("1.1"));
 						}
 						else if (intervalCode.endsWith("F")) {
 							// Flat
