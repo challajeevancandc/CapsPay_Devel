@@ -252,7 +252,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				displayField : 'expenseName',
 				queryMode : 'local',
 				fieldLabel : 'Expense',
-				width : 300,
+				width : 330,
 				//maxWidth : 250,
 				reference : 'expenseCombo',
 				name : 'expenseDefinitionId',

@@ -69,8 +69,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		valueField : 'occupationId',
 		displayField : 'occupationCode',
 		queryMode : 'local',
-		maxWidth : 150,
-		width : '20%',
+		maxWidth : 225,
+		width : '40%',
 		name : 'occupationId',
 		reference : 'occupationCodeCmb',
 		bind : {
