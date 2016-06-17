@@ -878,7 +878,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			originalTch.setHourlyPayRate(tch.getHourlyPayRate());
 			originalTch.setHourlyOTRate(tch.getHourlyOTRate());
 			//originalTch.setPayRate(tch.getPayRate());
-			
 			if (tch.getMessageList() != null && !tch.getMessageList().isEmpty()) {
 				originalTch.getMessageList().addAll(tch.getMessageList());
 			}
@@ -921,6 +920,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setLongDayAmount(htgTcd.getLongDayAmount());
 				tcd.setRvCalculatedGross(htgTcd.getRvCalculatedGross());
 				tcd.setRvCalculatedHours(htgTcd.getRvCalculatedHours());
+				
+				if (tcd.getHourlyScaleRate().compareTo(ZERO) == 0) {
+					tcd.setHourlyScaleRate(originalTch.getHourlyScaleRate());
+				}
 				
 			}
 		} catch (Exception e) {
@@ -2818,8 +2821,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			} else if (rulePaymentDaily.length() > 6 && rulePaymentDaily.substring(0, 5).equals("SCALE")) {
 				multiplier = new BigDecimal(rulePaymentDaily.substring(6, rulePaymentDaily.length() - 1));
 
-				if (tcd.getHourlyScaleRate().compareTo(ZERO) > 0) {
-					rate = tcd.getHourlyScaleRate();
+				rate = tcd.getHourlyScaleRate();
+				
+				if (tcd.getHourlyScaleRate().compareTo(ZERO) > 0 || tch.getHourlyScaleRate().compareTo(ZERO) > 0) {
+					if (tcd.getHourlyScaleRate().compareTo(ZERO) > 0) {
+						rate = tcd.getHourlyScaleRate();	
+					} else {
+						rate = tch.getHourlyScaleRate();
+					}
+					
 				} else {
 					rate = tcd.getHourlyPayRate();
 				}
