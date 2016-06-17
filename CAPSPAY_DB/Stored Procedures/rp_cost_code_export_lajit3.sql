@@ -1,4 +1,3 @@
-
 SET QUOTED_IDENTIFIER OFF
 GO
 SET ANSI_NULLS ON
@@ -6,46 +5,51 @@ GO
 
 
 
-CREATE  PROCEDURE [CapsPay].[rp_cost_code_export_lajit3] @pInvoice_from VARCHAR(50),
-	@pInvoice_to VARCHAR(50),
-	@pRptFmt VARCHAR(50),
-	@pUserId BIGINT,
-	@peor BIGINT 
+CREATE  PROCEDURE [CapsPay].[rp_cost_code_export_lajit3] @P_Invoice_Number_From BIGINT,
+                                                         @P_Invoice_Number_To   BIGINT,
+                                                         @P_Rpt_Format          VARCHAR(50),
+                                                         @P_User_Id             INT,
+                                                         @P_Eor_Id              TINYINT
 AS sproc:
 BEGIN
 
 /*
 
 -- @RADICAL
-EXEC [CapsPay].[rp_cost_code_export_lajit3] @pInvoice_from = '1000499076',
-	@pInvoice_to  = '1000499076',
-	@pRptFmt = 'TXT',
-	@pUserId = 707,
-	@peor = 1; 
+EXEC [CapsPay].[rp_cost_code_export_lajit3] @P_Invoice_Number_From = '1000499076',
+	@P_Invoice_Number_To  = '1000499076',
+	@P_Rpt_Format = 'TXT',
+	@P_User_Id = 707,
+	@P_Eor_Id = 1; 
 
 
-EXEC [CapsPay].[rp_cost_code_export_lajit3] @pInvoice_from = '1000482199',
-	@pInvoice_to  = '1000482199',
-	@pRptFmt = 'TXT',
-	@pUserId = 707,
-	@peor = 1; 
+EXEC [CapsPay].[rp_cost_code_export_lajit3] @P_Invoice_Number_From = '1000482199',
+	@P_Invoice_Number_To  = '1000482199',
+	@P_Rpt_Format = 'TXT',
+	@P_User_Id = 707,
+	@P_Eor_Id = 1; 
 
 	
 
-EXEC [CapsPay].[rp_cost_code_export_lajit3] @pInvoice_from = '1000495992',
-	@pInvoice_to  = '1000495992',
-	@pRptFmt = 'TXT',
-	@pUserId = 707,
-	@peor = 1; 
+EXEC [CapsPay].[rp_cost_code_export_lajit3] @P_Invoice_Number_From = '1000495992',
+	@P_Invoice_Number_To  = '1000495992',
+	@P_Rpt_Format = 'TXT',
+	@P_User_Id = 707,
+	@P_Eor_id = 1; 
 	
 	
 
-EXEC [dbo].[rp_cost_code_export_lajit3] @pInvoice_from = '1000521194',
-	@pInvoice_to  = '1000521194',
-	@pRptFmt = 'TXT',
-	@pUserId = 707,
-	@peor = 1; 
+EXEC [CapsPay].[rp_cost_code_export_lajit3] @P_Invoice_Number_From = '1000521194',
+	@P_Invoice_Number_To  = '1000521194',
+	@P_Rpt_Format = 'TXT',
+	@P_User_Id = 707,
+	@P_Eor_Id= 1; 
 
+EXEC [CapsPay].[rp_cost_code_export_lajit3] @P_Invoice_Number_From = '1000572428',
+	@P_Invoice_Number_To  = '1000572428',
+	@P_Rpt_Format = 'TXT',
+	@P_User_Id = 707,
+	@P_Eor_Id= 1; 
 
 */
 	SET NOCOUNT ON;
@@ -273,23 +277,23 @@ EXEC [dbo].[rp_cost_code_export_lajit3] @pInvoice_from = '1000521194',
 
 -- We need this here because when running report, crystal does a database verify
 -- with all NULL parameters and it takes a long time if this code isn't here
-   IF @peor IS NULL
+   IF @P_Eor_Id IS NULL
    BEGIN
       SELECT   data_record FROM #tExport ORDER BY record_order,rec_id
       RETURN
    END
 
 
-   IF UPPER(@pRptFmt) = 'CSV'
+   IF UPPER(@P_Rpt_Format) = 'CSV'
       SET @SWGV_field_delimiter = '|'
 ELSE
    SET @SWGV_field_delimiter = ''
 
 
    SET @SWGV_username = (SELECT	ISNULL(CONVERT(VARCHAR,first_Name),'')+' '+ISNULL(CONVERT(VARCHAR,last_name),'')
-   FROM sys_security_user WHERE Is_Deleted = 0 AND Security_user_id = @pUserId)
+   FROM sys_security_user WHERE Is_Deleted = 0 AND Security_user_id = @P_User_Id)
 					
-   EXECUTE [CapsPay].rp_stt_cost_code_export NULL,NULL,NULL,NULL,@pInvoice_from,@pInvoice_to,NULL,NULL,NULL,NULL,@peor
+   EXECUTE [CapsPay].rp_stt_cost_code_export NULL,NULL,NULL,NULL,@P_Invoice_Number_From,@P_Invoice_Number_To,NULL,NULL,NULL,NULL,@P_Eor_Id
 
 
 
