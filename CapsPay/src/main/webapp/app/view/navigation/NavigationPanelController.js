@@ -79,7 +79,8 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 				if (Ext.ComponentQuery.query(itemSelector,tabPanel)[0] != undefined) {
 					// updating the url for routing
 					this.redirectTo(hash);
-					
+					/*var activeView = Ext.ComponentQuery.query(itemSelector,tabPanel)[0];
+					activeView.getController().onRefreshBtnClick();*/
 					// to refresh only for invoice and pre-invoice screen
 					if (nodeText == 'Pre-InvoiceAudit') {
 						var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
