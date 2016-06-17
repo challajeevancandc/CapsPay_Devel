@@ -66,7 +66,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										width : '35%',
 										maxWidth : 200,
 										reference : 'txtLastName',
-										name : 'lastName'
+										name : 'lastName',
+										allowBlank : false
 									},
 									{
 										xtype : 'customtextfield',
@@ -76,7 +77,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										width : '35%',
 										maxWidth : 200,
 										reference : 'txtFirstName',
-										name : 'firstName'
+										name : 'firstName',
+										allowBlank : false
 									},
 									{
 										xtype : 'customtextfield',
@@ -89,6 +91,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										name : 'ssn',
 										minLength : 9,
 										maxLength : 9,
+										allowBlank : false,
 										listeners : {
 											specialkey : 'onEnterKeyPressed'
 										}

@@ -141,10 +141,11 @@
 	 	        COALESCE(t1.email, '') AS email,
 	 	        t1.is_deleted AS deleted,
 	 	        t1.update_count AS updateCount,
-	 	        t1.updated_by AS updateUser
+	 	        t1.updated_by AS updateUser,
+	 	        t1.eor_employee_id AS eorEmployeeId
 	 	 FROM   Capspay.Em_Employee t1
-	 	 WHERE  eor_employee_id = 0
-	 	        AND client_id = 0
+	 	 WHERE  eor_employee_id = #{eorEmployeeId}
+	 	        AND client_id = #{clientId}
 	 	        AND is_deleted = 0;     
     </select>
     
