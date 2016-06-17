@@ -20,7 +20,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
         // To Open timecard Detail window
         var me = this;
-        me.openExistingTimecard(record);
+        //var task = new Ext.util.DelayedTask(function(){
+        	me.openExistingTimecard(record);
+        //});
+        //task.delay(1000);
     },
     
     openExistingTimecard : function (record) {
@@ -1342,6 +1345,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			occupationCodeListStore.getProxy().setExtraParams({
 				'projectEmployeeId' : projectEmployeeId
 			});
+			
+			if (me.lookupReference('occupationCodeCmb') && !me.lookupReference('occupationCodeCmb').getStore()) {
+				me.lookupReference('occupationCodeCmb').store = occupationCodeListStore;
+			}
+			
 			occupationCodeListStore.load(function(records, operation, success) {
 				if(success) {
 					if(me.lookupReference('timecardForm')) {
@@ -1510,6 +1518,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	computeOnFocus : function() {
 		var me = this;
 		if(Helper.getComputeFlag() && Helper.getBatchId() != null && Helper.getBatchId() != "") {
+			if (!me.lookupReference('dspTotalGross')) {
+				return;
+			}
 			me.getTimecardList();
 			//Get Tabpanel Object
 			/*var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
@@ -1525,8 +1536,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	// close hourtimecard/crewtimecard if timmecards window close
 	closeTimecardWindow : function() {
 		var timecardView = Ext.ComponentQuery.query('#Timecard')[0];
-		if(timecardView != undefined)
-		timecardView.destroy();
+		if(timecardView != undefined) {
+			timecardView.destroy();
+		}
 	},
 	
 	/*isHideGross : function(currentClientData) {
@@ -1800,8 +1812,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('cbErrors').setValue(false);
 			me.lookupReference('cbNotes').setValue(false);
 			
-			if (me.lookupReference('timecardForm')) {
-				me.lookupReference('timecardForm').reset();
+			if (me.lookupReference('timecardForm') && me.lookupReference('timecardForm').getForm()) {
+				if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) 
+				{
+					me.lookupReference('timecardForm').reset();
+				}
 			}
 			me.lookupReference('timecardGrid').getStore().removeAll();
     		me.lookupReference('timecardGrid').getStore().loadPage(1);
@@ -1835,11 +1850,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var isClientUser = Helper.isClientUser() == false ? 0 : 1;
 			var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails','CapsPay.model.batch.Timecard',{'batchId' : headerBatchId, 'isClientUser' : isClientUser} ,false);
 			
+			if (!me.lookupReference('dspTotalGross')) {
+				return;
+			}
 			// Set header details
 			timecardDetailStore.load(function(records, operation,success) {
 				if (success) {
 					/*//hide the progress window
 					Ext.MessageBox.hide();*/
+						
 					var timecardDetail = Ext.decode(operation._response.responseText);
 					if (me.lookupReference('dspTimecards') != undefined) {
 						me.lookupReference('dspTimecards').setValue(timecardDetail.timecardCount);
@@ -1859,12 +1878,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						dueDate = "";
 					}
 					try {
-						me.lookupReference('dspTotalGross').setValue(totalGross);
-						me.lookupReference('dspTotalEstimated').setValue(Ext.util.Format.number((timecardDetail.batchTotalEstimatedGross == null ? 0 : timecardDetail.batchTotalEstimatedGross) , '0,000.00'));
-						me.lookupReference('dspFlagged').setValue((timecardDetail.batchFlaggedCount == null ? 0 : timecardDetail.batchFlaggedCount));
-						me.lookupReference('dspErrors').setValue((timecardDetail.batchErrorCount == null ? 0 : timecardDetail.batchErrorCount));
-						me.lookupReference('dspDueDate').setValue(dueDate);
-						me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(Ext.util.Format.date(new Date(timecardDetail.createdDate), Helper.getDefaultDateTimeFormat()), 'm/d/Y'));
+						if (me.lookupReference('dspTotalGross')) {
+							me.lookupReference('dspTotalGross').setValue(totalGross);
+							me.lookupReference('dspTotalEstimated').setValue(Ext.util.Format.number((timecardDetail.batchTotalEstimatedGross == null ? 0 : timecardDetail.batchTotalEstimatedGross) , '0,000.00'));
+							me.lookupReference('dspFlagged').setValue((timecardDetail.batchFlaggedCount == null ? 0 : timecardDetail.batchFlaggedCount));
+							me.lookupReference('dspErrors').setValue((timecardDetail.batchErrorCount == null ? 0 : timecardDetail.batchErrorCount));
+							me.lookupReference('dspDueDate').setValue(dueDate);
+							me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(Ext.util.Format.date(new Date(timecardDetail.createdDate), Helper.getDefaultDateTimeFormat()), 'm/d/Y'));
+						} else {
+							debugger;
+							Ext.MessageBox.hide();
+							return;
+						}
 						
 					} catch (e) {
 						Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);

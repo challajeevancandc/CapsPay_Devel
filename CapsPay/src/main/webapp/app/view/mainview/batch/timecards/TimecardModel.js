@@ -42,6 +42,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'timecardController/getOccupationCodeList',
+				async: false,
 				reader : {
 					type : 'json',
 					rootProperty : ''
