@@ -176,7 +176,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'top',
-			enableOverflow : true,
+			//enableOverflow : true,
 			defaults : {
 				xtype : 'button'
 			},

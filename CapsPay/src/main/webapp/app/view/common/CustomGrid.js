@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 							bind:{
 								store:me.enablePaging.storeName
 							},
-							enableOverflow : true,
+							//enableOverflow : true,
 							prependButtons : true,
 							cls:'pagingCls',
 							layout:{
@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 							bind:{
 								store:me.enablePaging.storeName
 							},
-							enableOverflow : true,
+							//enableOverflow : true,
 							prependButtons : false, 
 							cls:'pagingCls',
 							layout:{

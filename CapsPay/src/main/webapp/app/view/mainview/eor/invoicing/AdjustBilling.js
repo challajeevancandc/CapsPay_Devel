@@ -147,7 +147,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBilling', {
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'top',
-			enableOverflow : true,
+			//enableOverflow : true,
 			reference : 'adjustBilling',
 			items : [ {
 				xtype : 'button',

@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 	dockedItems : [ {
 		xtype : 'toolbar',
 		dock : 'top',
-		enableOverflow : true,
+		//enableOverflow : true,
 		defaults : {
 			xtype : 'button'
 		},

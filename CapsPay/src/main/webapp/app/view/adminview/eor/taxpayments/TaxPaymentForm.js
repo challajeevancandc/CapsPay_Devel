@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 	dockedItems : [ {
 		xtype : 'toolbar',
 		dock : 'top',
-		enableOverflow : true,
+		//enableOverflow : true,
 		defaults : {
 			xtype : 'button'
 		},
