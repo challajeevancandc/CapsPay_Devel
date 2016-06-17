@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 	onSubmitBtnClick : function() {
 		var me = this;
 		var payTypeSearchStore = me.getStore('payTypeSearchList');
+		if (me.lookupReference('payTypeTextField').getValue().trim() != "") {
 		payTypeSearchStore.getProxy().setExtraParams({
 			'searchByColumn' : me.lookupReference('payTypeSearchCombo').getValue(),
 			'searchByValue' : me.lookupReference('payTypeTextField').getValue().trim(),
@@ -36,6 +37,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.PayTypeSearchWind
 				}
 			}
 		});
+		}
 	},
 	onPayTypeRecordSelect : function(view, record, item, index, e, eOpts ) {
 		var me = this;
