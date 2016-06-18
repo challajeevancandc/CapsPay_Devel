@@ -221,18 +221,18 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 			
 			// Check for EOR SUTA state logic - if eor employee has set up for  - specify SUTA state / SUI resident state  
-			if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")  || gtnData.getIsSuiResState() == 1) {
+			if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")  
+					|| gtnData.getIsSuiResState() == 1 || gtnData.getIsForceSuiOnRes() == 1) {
 				// Calculate SUTA/SUI/SDI/FLI taxes based on EOR employee SUTA state
 				
 				ste.clearPayrollCalculations();
 				
-				String stateCode = gtnData.getResState();
+				String stateCode = gtnData.getResStateCode();
+				//String stateCode = gtnData.getResState();
 				
 				if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  {
-					stateCode = gtnData.getSutaStateCode();
+					stateCode = GtnServiceHelper.getStateCodeByState(gtnData.getSutaStateCode());
 				}
-			
-				
 				
 				ste.setTaxList(stateCode, true, null, null);
 				
@@ -252,7 +252,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						nonResCertificate); //Has Non Res Certificate
 				
 				ste.setCalculationMethod(stateCode + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
-				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
 				
 				// Load state miscellaneous parameter
 				loadStateMiscellaneousParams(ste, gtnData, stateCode);
@@ -598,6 +597,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
 				
+				if (taxCalculation.getUniqueTaxID().contains("SUTA")) {
+					
+				}
 				// Don't process if POP & HEAD Taxes. POP and Head taxes are processed separately
 				// OR dont process if eor employee has set up for  - specify SUTA state / Sui resisdent state  
 				if ((taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
@@ -605,11 +607,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
 						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) 
 						
-						|| (StringUtils.isNotBlank(gtnData.getSutaStateCode()) 
-								&& !gtnData.getSutaStateCode().equals("00")
+						|| (((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")) || gtnData.getIsForceSuiOnRes() == 1 || gtnData.getIsSuiResState() == 1)
 								&& (taxCalculation.getUniqueTaxID().contains("SUTA")  
 										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
-										|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
+										//|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
 										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
 					continue;
 			    }
