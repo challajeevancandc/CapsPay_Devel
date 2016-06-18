@@ -467,7 +467,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Iterate each day and get rule associated
 		for (int i = 0; i < 7; i++) {
 			tcd = timecardDayList.get(i);
-			
+			tcd.setRvHours(ZERO);
 			HtgCdRule cdRule = htgDetails.getCdRules().get(tcd.getGridDate());
 			// TODO: Please revisit # 6734 - 6861
 			// Non-Blank Work Status or Hours entered
@@ -570,7 +570,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				tcd.setTotalGross(tcd.getTotalGross().setScale(2, RoundingMode.HALF_UP));
 
-				tcd.setRvHours(ZERO);
+				
 				if (tcd.getTimeOut().compareTo(ZERO) != 0 && (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) && tcd.getForceAlreadyProcessed() == 0) {
 					checkForRestViolations(htgDetails, tch, tcd, i);
 				}
@@ -2465,7 +2465,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							if (hourCount.add(timecardGrossDto.getHours()).compareTo(invadedHours) >= 0) {
 								temp = invadedHours.subtract(hourCount);
 
-								if (rvRule.getRvMultipleCap().compareTo(ZERO) > 0 && rvRule.getRvMultipleCap().compareTo(new BigDecimal(timecardGrossDto.getMultiplier())) >= 0) {
+								if (rvRule.getRvMultipleCap().compareTo(ZERO) > 0 && new BigDecimal(timecardGrossDto.getMultiplier()).compareTo(rvRule.getRvMultipleCap()) >= 0) {
 									multCap = rvRule.getRvMultipleCap();
 								} else {
 									multCap = new BigDecimal(timecardGrossDto.getMultiplier());
@@ -2628,6 +2628,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 						invadedHours2 = invadedHours2.setScale(4, RoundingMode.HALF_UP);
 						nextDay.setRvCalculatedHours(invadedHours2);
+						
+						nextDay.setRvHours(invadedHours2);
 
 						invadedGross2 = invadedGross2.setScale(2, RoundingMode.HALF_UP);
 
