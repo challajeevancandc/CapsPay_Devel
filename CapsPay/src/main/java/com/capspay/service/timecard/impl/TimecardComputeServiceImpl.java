@@ -2322,58 +2322,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			inTime = inTime.subtract(rvRule.getAmAdjustmentHours());
 		}
 
-		// prevTimeOut = prevTimeOut.add(rvRule.get)
 
 		// total rest time >= RV rules rest time
 		restTime = restTime.add(inTime);
 		if (restTime.compareTo(rvRule.getDailyBand1()) >= 0) {
 			return;
 		}
-		
-		/*BigDecimal difference = BigDecimal.ZERO;
-		
-		BigDecimal invadedHours = BigDecimal.ZERO;
-		difference = prevTimeOut;
-		difference = difference.add(rvRule.getDailyBand3());
-		difference = difference.subtract(HtgConstants.HOURS_24); */
-
-		/*if (rvRule.getDailyBand3().compareTo(BigDecimal.ZERO) != 0 
-				&& rvRule.getDailyBand3().compareTo(new BigDecimal("99")) != 0
-				&& difference.compareTo(tcd.getTimeIn()) > 0 
-				&& rvRule.getIsMultiBand() == 0) {
-			
-			ruleDurationDaily = rvRule.getDurationDaily3();
-			rulePaymentDaily = rvRule.getPaymentDaily3();
-			invadedHours = difference.subtract(tcd.getTimeIn());
-			// Always use Band 1 Hours for Invaded Hours
-			invadedHours = prevTimeOut.add(rvRule.getDailyBand1()).subtract(HtgConstants.HOURS_24).subtract(inTime);
-			
-		} else {
-			difference = difference.add(rvRule.getDailyBand2());
-			difference = difference.subtract(HtgConstants.HOURS_24); 
-			
-			if (rvRule.getDailyBand2().compareTo(BigDecimal.ZERO) != 0 
-					&& rvRule.getDailyBand2().compareTo(new BigDecimal("99")) != 0
-					&& difference.compareTo(tcd.getTimeIn()) > 0 
-					&& rvRule.getIsMultiBand() == 0) {
-				
-				ruleDurationDaily = rvRule.getDurationDaily2();
-				rulePaymentDaily = rvRule.getPaymentDaily2();
-				
-				// Always use Band 1 Hours for Invaded Hours
-				invadedHours = prevTimeOut.add(rvRule.getDailyBand1()).subtract(HtgConstants.HOURS_24).subtract(inTime);
-				
-			} else {
-				difference = difference.add(rvRule.getDailyBand1());
-				difference = difference.subtract(HtgConstants.HOURS_24); 
-				
-				ruleDurationDaily = rvRule.getDurationDaily1();
-				rulePaymentDaily = rvRule.getPaymentDaily1();
-				invadedHours = difference.subtract(tcd.getTimeIn());
-			}
-			
-		}*/
-		
 		
 		if (restTime.compareTo(rvRule.getDailyBand3()) < 0 && rvRule.getIsMultiBand() == 0) {
 			ruleDurationDaily = rvRule.getDurationDaily3();
@@ -2386,14 +2340,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			rulePaymentDaily = rvRule.getPaymentDaily1();
 		}
 
-/*		ruleDurationDaily = rvRule.getDurationDaily1();
-		rulePaymentDaily = rvRule.getPaymentDaily1();*/
-
 		// If rule says no penalty
 		if ("NONE".equalsIgnoreCase(ruleDurationDaily) || "N/A".equalsIgnoreCase(ruleDurationDaily)) {
 			return;
 		}
 
+		System.out.println(tcd.getGridDate());
 		// calculate RV
 		BigDecimal invadedHours = rvRule.getDailyBand1().subtract(restTime);
 		if (tcd.getRvHoursOverride().compareTo(ZERO) > 0 && tcd.getRvHoursOverride().compareTo(rvRule.getDailyBand1()) != 0) {
@@ -2595,7 +2547,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					BigDecimal temp = tcd.getTimeOut().add(rvOverrideBand1);
 					temp = temp.subtract(HtgConstants.HOURS_24);
 
-					if (temp.compareTo(nextDay.getTimeIn()) < 0) {
+					if (temp.compareTo(nextDay.getTimeIn()) <= 0) {
 						// OK Break Found
 						break;
 					}
@@ -2655,7 +2607,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					BigDecimal temp = tcd.getTimeOut().add(rvOverrideBand1);
 					temp = temp.subtract(HtgConstants.HOURS_24);
 
-					if (temp.compareTo(nextDay.getTimeIn()) < 0) {
+					if (temp.compareTo(nextDay.getTimeIn()) <= 0) {
 						// OK Break Found
 						break;
 					}
@@ -2668,7 +2620,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 					if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 						// Only difference
-						invadedGross2 = invadedGross2.subtract(nextDay.getNpAmount().subtract(nextDay.getMpAmount()).subtract(nextDay.getLongDayAmount()));
+						invadedGross2 = nextDay.getTotalGross().subtract(nextDay.getNpAmount().subtract(nextDay.getMpAmount()).subtract(nextDay.getLongDayAmount()));
 					}
 
 					if (invadedGross.compareTo(ZERO) > 0) {
