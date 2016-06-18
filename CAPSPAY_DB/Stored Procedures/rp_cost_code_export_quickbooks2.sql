@@ -1,5 +1,3 @@
-DROP PROCEDURE [CapsPay].[rp_cost_code_export_quickbooks2]
-GO
 SET QUOTED_IDENTIFIER OFF
 GO
 SET ANSI_NULLS ON
