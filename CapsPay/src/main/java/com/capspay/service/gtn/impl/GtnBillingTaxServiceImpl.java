@@ -235,6 +235,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						//Load EOR Employee MTDs - need for Denver taxes
 						gtnCalculationService.loadEorEmployeeMtdGross(gtnData);
 						
+						gtnData.setIsForceSuiOnRes(grossRow.getIsForceSuiOnRes());
+						
 						gtnData.setAdditionalFuta(BigDecimal.ZERO);
 						gtnData.setFutaSubjectWages(BigDecimal.ZERO);
 						gtnData.setAdditionalSutaWages(BigDecimal.ZERO);
