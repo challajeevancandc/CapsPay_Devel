@@ -1886,7 +1886,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							me.lookupReference('dspDueDate').setValue(dueDate);
 							me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(Ext.util.Format.date(new Date(timecardDetail.createdDate), Helper.getDefaultDateTimeFormat()), 'm/d/Y'));
 						} else {
-							debugger;
 							Ext.MessageBox.hide();
 							return;
 						}
