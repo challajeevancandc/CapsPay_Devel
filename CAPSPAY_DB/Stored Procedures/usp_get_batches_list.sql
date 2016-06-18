@@ -90,7 +90,7 @@ AS
                       pb.is_travel_at_ot_prem_rate AS isTravelAtOTPremRate,
                       isnull(pb.invoice_office_id, '') AS officeInvoiceId,
                       pb.check_memo AS checkMemo,
-                      isnull(pb.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
+                      isnull(cpjn.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
                       pb.signatory_number AS signatoryNumber,
                       pb.signatory_account AS signatoryAccount,
                       isnull(ig.is_check_numbers_assigned, 0) AS checkNumbersAssigned,
@@ -116,6 +116,7 @@ AS
                                                              AND psr.is_deleted = 0
       INNER JOIN      capspay.cl_project proj ON pb.project_id = proj.project_id
                                                  AND proj.is_deleted = 0
+	  LEFT OUTER JOIN CapsPay.Cl_Client_Prod_Job_Num cpjn ON cpjn.Client_Prod_Job_Num_Id = pb.Client_Prod_Job_Num_Id AND cpjn.Is_Deleted = 0
       INNER JOIN      capspay.sys_security_user usr ON usr.security_user_id = pb.updated_by
       LEFT OUTER JOIN batch_tc_count tc ON tc.batch_id = pb.batch_id
       LEFT OUTER JOIN batch_Notes_Count nt ON nt.batchid = pb.batch_id
