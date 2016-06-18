@@ -571,7 +571,7 @@
 	<select id="getNpRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgNpRule">
 		SELECT TOP(1)     
 			np.night_premium_id AS nightPremiumId,
-           np.description AS description
+           np.np_name AS description
 		FROM       Capspay.Hg_night_premium_assignment hnpa WITH (NOLOCK) 
 		INNER JOIN Capspay.Hg_night_premium np WITH (NOLOCK) ON np.night_premium_id = hnpa.night_premium_id
 		LEFT JOIN  Capspay.Cl_budget_type bt WITH (NOLOCK) ON bt.budget_type_id = hnpa.budget_type_id AND bt.Is_Deleted = 0
