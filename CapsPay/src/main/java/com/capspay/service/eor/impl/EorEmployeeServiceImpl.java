@@ -447,15 +447,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					String effctiveDate = df.format(today);
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeW4Federal);
 
-					
-					eorEmployeeW4Federal.setW4FederalExemptExpiry(eorEmployeeW4Federal.getW4FederalExemptExpiry() == null || eorEmployeeW4Federal.getW4FederalExemptExpiry().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalExemptExpiry());
-					eorEmployeeW4Federal.setW4FederalSuiState(eorEmployeeW4Federal.getW4FederalSuiState() == null || eorEmployeeW4Federal.getW4FederalSuiState().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalSuiState());
-					eorEmployeeW4Federal.setW4FederalFilingStatus(eorEmployeeW4Federal.getW4FederalFilingStatus() == null || eorEmployeeW4Federal.getW4FederalFilingStatus().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalFilingStatus());
-					eorEmployeeW4Federal.setW4FedEorEmployeeId(eorEmployeeW4Federal.getW4FedEorEmployeeId() == null || eorEmployeeW4Federal.getW4FedEorEmployeeId().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FedEorEmployeeId());
-					
 					if (eorEmployeeW4Federal.getEorEmployeeW4FederalId() != null) {
 						this.eorEmployeeDao.updateEorEmployeeW4Federal(eorEmployeeDataDto.getEorEmployeeId());
 					}
+					if (eorEmployeeW4Federal.getW4FedEorEmployeeId() == null) {
+						eorEmployeeW4Federal.setW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+                    }
+					eorEmployeeW4Federal.setW4FederalExemptExpiry(eorEmployeeW4Federal.getW4FederalExemptExpiry() == null || eorEmployeeW4Federal.getW4FederalExemptExpiry().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalExemptExpiry());
+					eorEmployeeW4Federal.setW4FederalSuiState(eorEmployeeW4Federal.getW4FederalSuiState() == null || eorEmployeeW4Federal.getW4FederalSuiState().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalSuiState());
+					eorEmployeeW4Federal.setW4FederalFilingStatus(eorEmployeeW4Federal.getW4FederalFilingStatus() == null || eorEmployeeW4Federal.getW4FederalFilingStatus().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalFilingStatus());
+					
 					eorEmployeeW4Federal.setEorEmployeeW4FederalId(null);
 					eorEmployeeW4Federal.setW4FederalEffectiveDate(effctiveDate);
 					eorEmployeeW4Federal.setW4FederalUpdateDatetime(new Date());
