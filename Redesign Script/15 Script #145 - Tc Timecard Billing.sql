@@ -1,4 +1,4 @@
-/*CREATE TABLE dbo.[Tc_Timecard_Billing_Fringe](
+CREATE TABLE dbo.[Tc_Timecard_Billing_Fringe](
 	[Timecard_Billing_Fringe_Id] [BIGINT] IDENTITY(1,1) PRIMARY KEY,
 	[Timecard_Header_Id] [BIGINT] NULL,
 	[Fr_Fringe_Line_Id] [INT] SPARSE  NULL,
@@ -58,7 +58,7 @@ GO
 
 --ALTER TABLE dbo.[Tc_Timecard_Billing_Fringe] CHECK CONSTRAINT [FK_Tc_Timecard_Billing_Fringe_Timecard_Header_Id_Tc_Timecard_Header]
 --GO
-*/
+
 
 CREATE TABLE dbo.[Tc_Timecard_Billing_Tax](
 	[Timecard_Billing_Tax_Id] [BIGINT] IDENTITY(1,1) PRIMARY KEY,

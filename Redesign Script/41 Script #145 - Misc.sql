@@ -195,3 +195,5 @@ WHERE (B_Issuing_Authority='' OR B_Issuing_Authority=' ')
 UPDATE CapsPay.Eo_Eor_Employee_I9
 SET C_Issuing_Authority = NULL
 WHERE (C_Issuing_Authority='' OR C_Issuing_Authority=' ')
+
+DROP TABLE CapsPay.Tc_Timecard_Billing_Fringe
