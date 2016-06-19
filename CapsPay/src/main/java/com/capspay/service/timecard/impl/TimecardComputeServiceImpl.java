@@ -318,7 +318,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// If work always increase the consecutive day and work day numbers
 				
 				if (!isResetDays) {
-					if (cdRule.getIsWork() == 1) {
+					if (cdRule.getIsWork() == 1 && firstDataEntryDay != i) {
 						consecutiveDayNumber++;
 						dayNumber++;
 					} else if (firstDataEntryDay != i) {
@@ -2557,7 +2557,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 					if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 						// Only difference
-						invadedGross = invadedGross.subtract(nextDay.getNpAmount().subtract(nextDay.getMpAmount()).subtract(nextDay.getLongDayAmount()));
+						temp = nextDay.getTotalGross().subtract(nextDay.getNpAmount());
+						temp = temp.subtract(nextDay.getMpAmount());
+						temp = temp.subtract(nextDay.getLongDayAmount());
+						
+						invadedGross = invadedGross.subtract(temp);
 					}
 
 					if (invadedGross.compareTo(ZERO) > 0) {
@@ -2565,7 +2569,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 						invadedHours = invadedHours.setScale(4, RoundingMode.HALF_UP);
 						invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
-
+						
 						nextDay.setRvCalculatedGross(invadedGross);
 						nextDay.setRvCalculatedHours(invadedHours);
 					}
@@ -2620,7 +2624,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 					if (ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
 						// Only difference
-						invadedGross2 = nextDay.getTotalGross().subtract(nextDay.getNpAmount().subtract(nextDay.getMpAmount()).subtract(nextDay.getLongDayAmount()));
+						temp = nextDay.getTotalGross().subtract(nextDay.getNpAmount());
+						temp = temp.subtract(nextDay.getMpAmount());
+						temp = temp.subtract(nextDay.getLongDayAmount());
+						
+						invadedGross2 = invadedGross2.subtract(temp);
 					}
 
 					if (invadedGross.compareTo(ZERO) > 0) {
