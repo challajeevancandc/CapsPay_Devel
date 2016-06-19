@@ -386,8 +386,8 @@ FROM Capspay.pa_batch batch
                                                AND tch.is_deleted = 0
       --INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
       --                                   AND ps.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Billing_Fringe billing ON tch.timecard_header_id = billing.timecard_header_id
-                                      AND billing.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Billing_Fee billing ON tch.timecard_header_id = billing.timecard_header_id
+                                      AND billing.is_deleted = 0 AND billing.Line_Type='R'
     --INNER JOIN Capspay.tc_timecard_day tcDay
     --   ON billing.Timecard_Day_Id = tcDay.Timecard_day_Id
     --        AND tcDay.Is_Deleted = 0
