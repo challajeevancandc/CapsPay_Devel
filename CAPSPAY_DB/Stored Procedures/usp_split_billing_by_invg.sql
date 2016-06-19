@@ -1,13 +1,3 @@
---ALTER PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
---                                                       @P_Is_Recalc_Billing BIT,
---                                                       @P_User_Id           INT,
---                                                       @P_Return_Code       INT Output,
---                                                       @P_Error_Employees   VARCHAR(200) Output
---AS
---  BEGIN
---  PRINT 'test'
---  END
-
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
@@ -2677,16 +2667,16 @@ AS
                        AND isnull(tcb.tk1_val, '') = ''
                        AND isnull(zz.tk1_val, '') > ''
 
-                UPDATE Capspay.Tc_Timecard_Billing_Fringe
-                SET    tk1_val = zz.tk1_val
-                FROM   #tmp_timecard_billing_cpjn zz
-                       INNER JOIN Capspay.Tc_Timecard_Billing_Fringe tcb ON tcb.timecard_header_id = zz.timecard_header_id
-                                                                            AND (tcb.work_date = zz.work_start_date
-                                                                                  OR tcb.work_date IS NULL)
-                WHERE  tcb.is_deleted = 0
-                       AND @P_Is_Recalc_Billing = 0
-                       AND isnull(tcb.tk1_val, '') = ''
-                       AND isnull(zz.tk1_val, '') > ''
+                --UPDATE Capspay.Tc_Timecard_Billing_Fringe
+                --SET    tk1_val = zz.tk1_val
+                --FROM   #tmp_timecard_billing_cpjn zz
+                --       INNER JOIN Capspay.Tc_Timecard_Billing_Fringe tcb ON tcb.timecard_header_id = zz.timecard_header_id
+                --                                                            AND (tcb.work_date = zz.work_start_date
+                --                                                                  OR tcb.work_date IS NULL)
+                --WHERE  tcb.is_deleted = 0
+                --       AND @P_Is_Recalc_Billing = 0
+                --       AND isnull(tcb.tk1_val, '') = ''
+                --       AND isnull(zz.tk1_val, '') > ''
 
                 UPDATE Capspay.Tc_Timecard_Billing_Fee
                 SET    tk1_val = zz.tk1_val
@@ -3592,12 +3582,12 @@ AS
                                                                    AND tcb.is_deleted = 0
           WHERE  tcb.tk1_val_fringe IS NULL
 
-          UPDATE Capspay.Tc_Timecard_Billing_Fringe
-          SET    tk1_val_fringe = tcb.tk1_val
-          FROM   #tmp_work_billing1 zz
-                 INNER JOIN Capspay.Tc_Timecard_Billing_Fringe tcb ON tcb.timecard_header_id = zz.timecard_header_id
-                                                                      AND tcb.is_deleted = 0
-          WHERE  tcb.tk1_val_fringe IS NULL
+          --UPDATE Capspay.Tc_Timecard_Billing_Fringe
+          --SET    tk1_val_fringe = tcb.tk1_val
+          --FROM   #tmp_work_billing1 zz
+          --       INNER JOIN Capspay.Tc_Timecard_Billing_Fringe tcb ON tcb.timecard_header_id = zz.timecard_header_id
+          --                                                            AND tcb.is_deleted = 0
+          --WHERE  tcb.tk1_val_fringe IS NULL
 
           UPDATE Capspay.Tc_Timecard_Billing_Tax
           SET    tk1_val_fringe = tcb.tk1_val

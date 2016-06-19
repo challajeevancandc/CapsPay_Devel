@@ -66,11 +66,11 @@ AS
                  JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
                                               AND tcb.is_deleted = 0
 
-          UPDATE Capspay.Tc_Timecard_Billing_Fringe
-          SET    is_deleted = 1
-          FROM   Capspay.Tc_Timecard_Billing_Fringe tcb
-                 JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
-                                              AND tcb.is_deleted = 0
+          --UPDATE Capspay.Tc_Timecard_Billing_Fringe
+          --SET    is_deleted = 1
+          --FROM   Capspay.Tc_Timecard_Billing_Fringe tcb
+          --       JOIN #v_tch_id_list tchid ON tcb.timecard_header_id = tchid.timecard_header_id
+          --                                    AND tcb.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Billing_Tax
           SET    is_deleted = 1

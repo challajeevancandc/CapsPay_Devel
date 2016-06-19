@@ -281,14 +281,14 @@ AS
           -- 
           -- Update timecard_billing so billed_on does not get re-adjusted 
           -- 
-          UPDATE CapsPay.Tc_Timecard_Billing_Fringe
-          SET    update_count = 1
-          FROM   CapsPay.Tc_Timecard_Billing_Fringe tcb
-                 INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
-                                                      AND tcb.is_deleted = 0
-                                                      AND tcb.update_count = 0
-                                                      AND ucr.is_negative_adjustment = 1
-                                                      AND ucr.batch_type = 'Adjustment'
+          --UPDATE CapsPay.Tc_Timecard_Billing_Fringe
+          --SET    update_count = 1
+          --FROM   CapsPay.Tc_Timecard_Billing_Fringe tcb
+          --       INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
+          --                                            AND tcb.is_deleted = 0
+          --                                            AND tcb.update_count = 0
+          --                                            AND ucr.is_negative_adjustment = 1
+          --                                            AND ucr.batch_type = 'Adjustment'
           UPDATE CapsPay.Tc_Timecard_Billing_Workers_Comp
           SET    update_count = 1
           FROM   CapsPay.Tc_Timecard_Billing_Workers_Comp tcb
