@@ -116,6 +116,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
 						"multiplierCodeDesc" : "(Scale) on Max. of hours Worked or Guaranteed"
 					},
 					{
+						"multiplierCode" : "SCPTM",
+						"multiplierCodeDesc" : "(Scale) x Pay Type Multipliers"
+					},
+					{
 						"multiplierCode" : "STNGHWG",
 						"multiplierCodeDesc" : "Only Straight Time X Neg. Rate on Max. of hours Worked or Guaranteed"
 					},
