@@ -200,11 +200,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var rateUnits = me.lookupReference('rateUnitsCmb');
 		
 		if (contractUnoinSchedule.getSelectedRecord()) {
-			if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
+//			if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
 				if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
 					tempHideGtyInd = true;
 				}
-			}
+//			}
 		}
 		
 		if (tempHideGtyInd) {
@@ -219,13 +219,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 		
 		if (Helper.isCommercialClient() && Helper.isCommercialProject()) {
-			if (contractUnoinSchedule.getSelectedRecord()) {
-				if (contractUnoinSchedule.getValue() != null && contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1) {
-					visScaleOtPay = true;
-				}
+			if (contractUnoinSchedule.getSelectedRecord() != null && contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1) {
+				visScaleOtPay = true;
 			} else {
 				if ((Helper.getCurrentProjectData() != null) 
-						&& (Helper.getCurrentProjectData().isIgnorePremiumOT != 1)) {
+						&& (Helper.getCurrentProjectData().isIgnorePremiumOT == 1)) {
 					visPremPay = true;
 				}
 			}
@@ -244,7 +242,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			}
 		}
 		
-		if (visPremPay) {
+		if (!visPremPay) {
 			me.lookupReference('isPayPremiumOTCb').setDisabled(false);
 			me.lookupReference('txtPayPremiumOTBasedOn').setDisabled(false);
 			me.lookupReference('txtDistantPayPremiumOTBasedOn').setDisabled(false);
@@ -333,14 +331,16 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		}
 		
 		if (tempHideGtyInd) {
-			me.lookupReference('lblGtyHours').hide();
+			if (contractUnoinSchedule.getSelectedRecord().get('isExemptInd') == 1) {
+			/*me.lookupReference('lblGtyHours').hide();
 			me.lookupReference('txtGuaranteeHours').hide();
-			me.lookupReference('txtDistantGuaranteeHours').hide();
+			me.lookupReference('txtDistantGuaranteeHours').hide();*/
+			}
 			if (rateUnits.getValue() == 'H') {
 				me.lookupReference('txtGuaranteeHours').setValue(0.00);
 				me.lookupReference('txtDistantGuaranteeHours').setValue(0.00);
 			} else {
-				if (contractUnoinSchedule.getSelectedRecord()) {
+				if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
 					me.lookupReference('txtGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('guaranteeHours'));
 					me.lookupReference('txtDistantGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('distantGuaranteeHours'));
 				}
