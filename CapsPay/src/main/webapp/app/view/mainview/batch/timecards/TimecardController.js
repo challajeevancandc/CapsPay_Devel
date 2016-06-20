@@ -1158,6 +1158,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									occupationId : selectedRecord.get('occupationId'),
 									unionLocalId : selectedRecord.get('unionLocalId'),
 									eorEmployeeId : selectedRecord.get('eorEmployeeId'),
+									timecardTypeId : selectedRecord.get('timecardTypeId'),
 									timecardHeaderId : null,
 									checkMemo : ''
 							};

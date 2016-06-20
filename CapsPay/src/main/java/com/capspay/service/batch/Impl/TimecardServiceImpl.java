@@ -639,14 +639,36 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId) throws Exception {
+	public void saveOrUpdateLookupEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser, Integer contractId, Integer unionLocalId, Integer eorEmployeeId, Integer timecardTypeId) throws Exception {
 		logger.info("TimecardServiceImpl -> saveOrUpdateLookupEmployeeDetails");
 
 		TimecardHeader timecardHeader = new TimecardHeader();
+		
+		Batch batchDefaults = new Batch();
+		batchDefaults = getEntityById(Batch.class, batchId);
+		
+		ProjectEmployeeOccupation occupation = new ProjectEmployeeOccupation();
+		occupation = getEntityById(ProjectEmployeeOccupation.class, occupationId);
+		
+		// Batch defaults
 		timecardHeader.setBatchId(batchId);
+		timecardHeader.setStartOfWeek(batchDefaults.getWorkStartDate());
+		timecardHeader.setIsCfwtExempt(batchDefaults.getIsCfwtExempt());
+		timecardHeader.setCheckMemo(null);
+		timecardHeader.setProjectLocationId(batchDefaults.getProjectLocationId());
+		timecardHeader.setLocationId(batchDefaults.getLocationId());
+		timecardHeader.setTimecardTypeId(timecardTypeId);
+		timecardHeader.setPayRate(occupation.getPayRate());
+		timecardHeader.setGuaranteeDays(occupation.getGuaranteeDays());
+		timecardHeader.setRateUnit(occupation.getRateUnits());
+		timecardHeader.setHourlyPayRate(occupation.getHourlyPayRate());
+		timecardHeader.setHourlyOTRate(occupation.getHourlyOTRate());
+		timecardHeader.setIsPayPremiumOT(occupation.getIsPayPremiumOT());
+		timecardHeader.setOtPremiumBasedOn(occupation.getPayPremiumOTBasedOn());
+		timecardHeader.setGuaranteeHours(occupation.getGuaranteeHours());
+		
 		timecardHeader.setProjectEmployeeId(projectEmployeeId);
 		timecardHeader.setOccupationId(occupationId);
-		timecardHeader.setTimecardTypeId(3); // CREW
 		timecardHeader.setCheckMemo(checkMemo);
 		timecardHeader.setUpdateUser(updateUser);
 		timecardHeader.setUpdateDatetime(new Date());
@@ -657,6 +679,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		timecardHeader.setContractId(contractId);
 		timecardHeader.setUnionLocalId(unionLocalId);
 		timecardHeader.setEorEmployeeId(eorEmployeeId);
+		timecardHeader.setCalcError(0);
+		timecardHeader.setIsNoPension(0);
 
 		timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 	}
