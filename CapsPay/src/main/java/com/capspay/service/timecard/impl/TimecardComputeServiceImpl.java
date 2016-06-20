@@ -994,6 +994,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		boolean firstScaleRateChange = true;
 		
+		
 		// Now check for any days with overridden rates and/or hours
 		for (int j = i; j < 7; j++) {
 			HtgTimecardDayDto timecardDay = tch.getTimecardDayList().get(j);
@@ -1002,7 +1003,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// HtgOtRule dayOtRule = htgDetails.getOtRules().get(dayGridDate);
 
 			BigDecimal scaleRate =tch.getHourlyScaleRate();
-			
+			boolean isHourlyRateCalculated = false;
 			if (timecardDay.getHourlyScaleRate().compareTo(ZERO) > 0) {
 				scaleRate = timecardDay.getHourlyScaleRate();
 			}
@@ -1026,103 +1027,129 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								|| "WG/12".equalsIgnoreCase(dayCdRule.getPayCode()))) {
 
 					nonWorkDayWithSpecialWeeklyPayCode = true;
-					timecardDay.setGuaranteeHours(originalTch.getTimecardDayList().get(j).getGuaranteeHours());
-					timecardDay.setHourlyPayRate(tch.getNegotiationRate().divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
+					
+					BigDecimal guarHours = originalTch.getGuaranteeHours();
+					BigDecimal negotionRate = originalTch.getNegotiationRate();
+					
+					if (originalTch.getRateUnit().equals("W")) {
+						// Check for weekly rates
+						
+						if ("DISTANT".equalsIgnoreCase(timecardDay.getWorkZone())) {
+							guarHours = originalTch.getDistantGuaranteeHours().divide(new BigDecimal(originalTch.getDistantGuaranteeDays()), 2,  RoundingMode.HALF_UP);
+							negotionRate = originalTch.getDistantPayRate();
+						} else {
+							guarHours = originalTch.getGuaranteeHours().divide(new BigDecimal(originalTch.getGuaranteeDays()), 2,  RoundingMode.HALF_UP);
+						}
+						timecardDay.setGuaranteeHours(guarHours);
+					} else {
+						timecardDay.setGuaranteeHours(originalTch.getTimecardDayList().get(j).getGuaranteeHours());	
+					}
+					
+					
+					
+					// timecardDay.setHourlyPayRate(tch.getNegotiationRate().divide(originalTch.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
 
+					BigDecimal dailyPayRate = timecardDay.getPayRate(); 
 					if ("WG/3".equalsIgnoreCase(dayCdRule.getPayCode())) {
-						timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("3"), 6, RoundingMode.HALF_UP));
+						dailyPayRate = negotionRate.divide(new BigDecimal("3"), 6, RoundingMode.HALF_UP);
 					} else if ("WG/5".equalsIgnoreCase(dayCdRule.getPayCode())) {
-						timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP));
+						dailyPayRate = negotionRate.divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP);
 					} else if ("WG/5".equalsIgnoreCase(dayCdRule.getPayCode())) {
-						timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP));
+						dailyPayRate = negotionRate.divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP);
 					} else if ("WG/56".equalsIgnoreCase(dayCdRule.getPayCode())) {
 						// Fifth plus a Sixth
-						timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP));
-						timecardDay.setPayRate(timecardDay.getPayRate().add(tch.getNegotiationRate().divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP)));
+						dailyPayRate = negotionRate.divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP);
+						dailyPayRate = dailyPayRate.add(tch.getNegotiationRate().divide(new BigDecimal("6"), 6, RoundingMode.HALF_UP));
 					} else {
-						timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("12"), 6, RoundingMode.HALF_UP));
+						dailyPayRate = negotionRate.divide(new BigDecimal("12"), 6, RoundingMode.HALF_UP);
 					}
+					
+					timecardDay.setHourlyPayRate(dailyPayRate.divide(guarHours, 6, RoundingMode.HALF_UP));
 
-					if (tch.getRateUnit().equals("W") && timecardDay.getGuaranteeHours().compareTo(new BigDecimal("8")) >= 0) {
+					/*if (tch.getRateUnit().equals("W") && timecardDay.getGuaranteeHours().compareTo(new BigDecimal("8")) >= 0) {
 						timecardDay.setPayRate(timecardDay.getPayRate().multiply(tch.getGuaranteeHours()));
 						timecardDay.setGuaranteeHours(timecardDay.getGuaranteeHours().multiply(new BigDecimal(tch.getGuaranteeDays())));
-					}
+					}*/
+					
+					isHourlyRateCalculated = true;
 				}
 				
-				
-				if ((timecardDay.getPayRate().compareTo(ZERO) == 0 || tch.getNegotiationRate().compareTo(timecardDay.getPayRate()) == 0)
-						&& (tch.getGuaranteeHours().compareTo(timecardDay.getGuaranteeHours()) == 0 || timecardDay.getGuaranteeHours().compareTo(ZERO) == 0)) {
-					// Same rate and hours
-					timecardDay.setHourlyPayRate(tch.getHourlyPayRate());
-					
-					if (originalTch.getIsPayPremiumOt() == 1 && htgDetails.getPayPremiumOtType() == 0) {
-						if (tch.getPayPremiumOTBasedOn().compareTo(timecardDay.getOtPremiumBasedOn()) == 0 || timecardDay.getOtPremiumBasedOn().compareTo(ZERO) == 0) {
-							timecardDay.setHourlyOtRate(tch.getHourlyOTRate());
-						} else {
-							timecardDay.setHourlyOtRate(tch.getNegotiationRate().divide(timecardDay.getOtPremiumBasedOn(), 6, RoundingMode.HALF_UP));
-						}
-
-						// if Day 6, 7, or a Holiday always use premium rate
-						if (timecardDay.getIsHoliday() == 1 || timecardDay.getGridConsecutiveDay() == 6 || timecardDay.getGridConsecutiveDay() == 7) {
-							timecardDay.setHourlyPayRate(timecardDay.getHourlyOtRate());
-						}
-					} else if (htgDetails.getIsScaleOtIndicator() == 0) {
-						timecardDay.setHourlyOtRate(tch.getHourlyPayRate());
-					}
-					
-				} else {
-					if (!nonWorkDayWithSpecialWeeklyPayCode && htgDetails.getIsPayAtScaleRate() == 0 && htgDetails.getIsCommercialCard() == 0) {
-						// TODO: check functionality of line #5410 -- 5563
-					} else {
-						//Different Rate and/or Hours
-						if (timecardDay.getGuaranteeHours().compareTo(tch.getGuaranteeHours()) != 0 && timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
-							regHours = calculateHours(otRule, tch.getRateUnit(), timecardDay.getGuaranteeHours());
-						}
-						if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
-							timecardDay.setGuaranteeHours(tch.getGuaranteeHours());
-						}
-						if (htgDetails.getIsPayAtScaleRate() == 1 && firstScaleRateChange 
-								&& (tch.getContractUnionScheduleOccupationId() == timecardDay.getContractUnionScheduleOccupationId() || tch.getContractUnionScheduleOccupationId() == -1)
-								&& tch.getPayRate().compareTo(BigDecimal.ZERO) != 0 
-								&& tch.getPayRate().compareTo(timecardDay.getPayRate()) != 0) {
-							firstScaleRateChange = false;
-							// TODO : tc.setG_Message("Scale Rate changed to " + tcdBD.getG_NegRate(j) + " during week", "G_NegRate", "Warning", j);
-						}
-						
-						if (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) == 0) {
-							timecardDay.setPayRate(tch.getNegotiationRate());
-						} 
-						
-						if (tch.getRateUnit().equalsIgnoreCase("H")) {
-							timecardDay.setHourlyPayRate(timecardDay.getPayRate());
-						} else if (tch.getRateUnit().equalsIgnoreCase("D")) {
-							timecardDay.setHourlyPayRate(timecardDay.getPayRate().divide(regHours, 6, RoundingMode.HALF_UP));
-						} else {
-							// Weekly
-							timecardDay.setHourlyPayRate(tch.getHourlyPayRate());
-							timecardDay.setGuaranteeHours(tcd.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
-						}
+				if (!isHourlyRateCalculated) {
+					if ((timecardDay.getPayRate().compareTo(ZERO) == 0 || tch.getNegotiationRate().compareTo(timecardDay.getPayRate()) == 0)
+							&& (tch.getGuaranteeHours().compareTo(timecardDay.getGuaranteeHours()) == 0 || timecardDay.getGuaranteeHours().compareTo(ZERO) == 0)) {
+						// Same rate and hours
+						timecardDay.setHourlyPayRate(tch.getHourlyPayRate());
 						
 						if (originalTch.getIsPayPremiumOt() == 1 && htgDetails.getPayPremiumOtType() == 0) {
-							if (tch.getPayPremiumOTBasedOn().compareTo(BigDecimal.ZERO) != 0) {
-								timecardDay.setOtPremiumBasedOn(tch.getPayPremiumOTBasedOn());
-								timecardDay.setHourlyOtRate(tch.getPayRate().divide(tch.getPayPremiumOTBasedOn(), 6, RoundingMode.HALF_UP));
-							}
-							
-						} else {
-							if (originalTch.getIsScaleOT() == 1 && timecardDay.getHourlyOtRate().compareTo(BigDecimal.ZERO) > 0) {
-								if (tch.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0) {
-									timecardDay.setHourlyOtRate(timecardDay.getHourlyOtRate());
-								}
-							} else {
+							if (tch.getPayPremiumOTBasedOn().compareTo(timecardDay.getOtPremiumBasedOn()) == 0 || timecardDay.getOtPremiumBasedOn().compareTo(ZERO) == 0) {
 								timecardDay.setHourlyOtRate(tch.getHourlyOTRate());
+							} else {
+								timecardDay.setHourlyOtRate(tch.getNegotiationRate().divide(timecardDay.getOtPremiumBasedOn(), 6, RoundingMode.HALF_UP));
 							}
+
+							// if Day 6, 7, or a Holiday always use premium rate
+							if (timecardDay.getIsHoliday() == 1 || timecardDay.getGridConsecutiveDay() == 6 || timecardDay.getGridConsecutiveDay() == 7) {
+								timecardDay.setHourlyPayRate(timecardDay.getHourlyOtRate());
+							}
+						} else if (htgDetails.getIsScaleOtIndicator() == 0) {
+							timecardDay.setHourlyOtRate(tch.getHourlyPayRate());
 						}
 						
-						regHours = savedRegHours;
+					} else {
+						if (!nonWorkDayWithSpecialWeeklyPayCode && htgDetails.getIsPayAtScaleRate() == 0 && htgDetails.getIsCommercialCard() == 0) {
+							// TODO: check functionality of line #5410 -- 5563
+						} else {
+							//Different Rate and/or Hours
+							if (timecardDay.getGuaranteeHours().compareTo(tch.getGuaranteeHours()) != 0 && timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
+								regHours = calculateHours(otRule, tch.getRateUnit(), timecardDay.getGuaranteeHours());
+							}
+							if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
+								timecardDay.setGuaranteeHours(tch.getGuaranteeHours());
+							}
+							if (htgDetails.getIsPayAtScaleRate() == 1 && firstScaleRateChange 
+									&& (tch.getContractUnionScheduleOccupationId() == timecardDay.getContractUnionScheduleOccupationId() || tch.getContractUnionScheduleOccupationId() == -1)
+									&& tch.getPayRate().compareTo(BigDecimal.ZERO) != 0 
+									&& tch.getPayRate().compareTo(timecardDay.getPayRate()) != 0) {
+								firstScaleRateChange = false;
+								// TODO : tc.setG_Message("Scale Rate changed to " + tcdBD.getG_NegRate(j) + " during week", "G_NegRate", "Warning", j);
+							}
+							
+							if (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) == 0) {
+								timecardDay.setPayRate(tch.getNegotiationRate());
+							} 
+							
+							if (tch.getRateUnit().equalsIgnoreCase("H")) {
+								timecardDay.setHourlyPayRate(timecardDay.getPayRate());
+							} else if (tch.getRateUnit().equalsIgnoreCase("D")) {
+								timecardDay.setHourlyPayRate(timecardDay.getPayRate().divide(regHours, 6, RoundingMode.HALF_UP));
+							} else {
+								// Weekly
+								timecardDay.setHourlyPayRate(tch.getHourlyPayRate());
+								timecardDay.setGuaranteeHours(tcd.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
+							}
+							
+							if (originalTch.getIsPayPremiumOt() == 1 && htgDetails.getPayPremiumOtType() == 0) {
+								if (tch.getPayPremiumOTBasedOn().compareTo(BigDecimal.ZERO) != 0) {
+									timecardDay.setOtPremiumBasedOn(tch.getPayPremiumOTBasedOn());
+									timecardDay.setHourlyOtRate(tch.getPayRate().divide(tch.getPayPremiumOTBasedOn(), 6, RoundingMode.HALF_UP));
+								}
+								
+							} else {
+								if (originalTch.getIsScaleOT() == 1 && timecardDay.getHourlyOtRate().compareTo(BigDecimal.ZERO) > 0) {
+									if (tch.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0) {
+										timecardDay.setHourlyOtRate(timecardDay.getHourlyOtRate());
+									}
+								} else {
+									timecardDay.setHourlyOtRate(tch.getHourlyOTRate());
+								}
+							}
+							
+							regHours = savedRegHours;
+						}
 					}
-				}
 
+				}
+				
 				if ("SAG7D".equalsIgnoreCase(otRule.getWeekTotalCalcMethod()) && tch.getRateUnit().equals("W") && (timecardDay.getIsHoliday() == 1 || timecardDay.getGridConsecutiveDay() == 6 || timecardDay.getGridConsecutiveDay() == 7)) {
 				} else {
 					// TODO: check functioanality of hourly premium day rate
@@ -2391,8 +2418,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						if (rvRule.getRvMultipleCap().compareTo(ZERO) > 0 && tempMult.compareTo(rvRule.getRvMultipleCap()) > 0) {
 							// Cap Multiplier
 							tempMult = rvRule.getRvMultipleCap();
-							// TODO : Rest Violation occurred, but penalty
-							// multiplier capped on
+							tch.getMessageList().add(new MessageDto(0, "Rest Violation occurred, but penalty multiplier capped on" + tcd.getGridDate()));
 						}
 
 						if (otRuleMultiplier.getRuleHours().compareTo(tempHours) >= 0) {
@@ -2488,8 +2514,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// received minus any paid gross
 
 			if (!ruleDurationDaily.equalsIgnoreCase("REST") && !ruleDurationDaily.equalsIgnoreCase("REST DIFF")) {
-				// TODO: Invalid Rest Violation Rule, contact System Support -
-				// No RV Penalty applied on @ 4574
+				tch.getMessageList().add(new MessageDto(1, "Invalid Rest Violation Rule, contact System Support - No RV Penalty applied on " + tcd.getGridDate()));
 				return;
 			}
 			if (rvRule.getInterval() > 0 || rvRule.getIsMultiBand() == 1) {
