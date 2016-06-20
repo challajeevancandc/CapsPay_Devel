@@ -9,7 +9,7 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
@@ -705,9 +705,9 @@ AS
           INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
           INNER JOIN      Capspay.Su_Location loc ON tcg.location_id = loc.location_id
                                                      AND loc.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON tcg.project_location_id = proj_loc.project_location_id
+          INNER JOIN      Capspay.Cl_Project_Location proj_loc ON tcg.project_location_id = proj_loc.project_location_id
                                                                   AND proj_loc.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR tcha.is_adjust_billing = 1)
@@ -912,11 +912,14 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_compable_gross_list') IS NOT NULL
             DROP TABLE #tmp_compable_gross_list
-      END Try
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
+
+
+
 
 GO
