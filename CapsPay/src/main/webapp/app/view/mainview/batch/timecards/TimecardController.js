@@ -2714,6 +2714,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	setClientTypeButtons : function() {
 		var me = this;
 		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		if(batchInformation != null) {
 			var batchType = batchInformation.get('batchType');
 			var batchStatus= batchInformation.get('batchStatus');
@@ -2723,6 +2724,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 //				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
 				if(Helper.isOpen(batchStatus)) {
 					me.lookupReference('newTimecardBtn').show();
+				}
+				if (eorId != 1) {
+					me.lookupReference('newTimecardBtn').hide();
 				}
 				if(!Helper.isVenueClient())  {
 					me.lookupReference('tbPointZeroBtn').show();
