@@ -138,11 +138,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			if (RATE_UNIT_WEEK.equals(tch.getRateUnit()) && ((totalWorkDays == 7 && ("SUN".equalsIgnoreCase(dow) || "SAT".equalsIgnoreCase(dow)))
 					|| (totalWorkDays == 6 && "SAT".equalsIgnoreCase(dow))
 					|| (totalWorkDays == 6 && monToFridayCount == 5 && "SUN".equalsIgnoreCase(dow)))) {
-				System.out.println(dow);
 				continue;
 			}
-			
-			System.out.println(dow + "---" +timecardDay.getGridDate());
 			
 			/*if(RATE_UNIT_WEEK.equals(tch.getRateUnit())){
 				if(processedDays > guaranteeDays){
@@ -236,7 +233,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		BigDecimal weeklyBumpGross = ZERO;
 
-		System.out.println("2");
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 
 		// Fetch week time card data
@@ -463,7 +459,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			return;
 		}
 		
-		System.out.println("3");
 		// Iterate each day and get rule associated
 		for (int i = 0; i < 7; i++) {
 			tcd = timecardDayList.get(i);
@@ -544,7 +539,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 
-		System.out.println("4");
 		BigDecimal hours = tch.getGuaranteeHours();
 
 		if (hours.compareTo(ZERO) == 0) {
@@ -740,8 +734,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					
 			// Start of Weekly Calculation - "For" Loop
 			for (int i = 0; i < 7; i++) {
-				
-				System.out.println("6");
 				
 				HtgTimecardDayDto tcd = timecardDayList.get(i);
 				String gridDate = tcd.getGridDate();
@@ -1004,7 +996,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		// Now check for any days with overridden rates and/or hours
 		for (int j = i; j < 7; j++) {
-			System.out.println("7");
 			HtgTimecardDayDto timecardDay = tch.getTimecardDayList().get(j);
 			String dayGridDate = timecardDay.getGridDate();
 			HtgCdRule dayCdRule = htgDetails.getCdRules().get(dayGridDate);
@@ -2123,7 +2114,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				cdRule.setPayCode("");
 				cdRule.setIsAnyIdleDayBreakWeek(1);
 
-				if (i > 0 & tcd.getGridDayNumber() > 0) {
+				if (i > 0) {
 					cdRule.setIsCountsToWorkWeek(1);
 				} else {
 					cdRule.setIsCountsToWorkWeek(0);
@@ -2270,8 +2261,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		additionalMultiplier = ZERO;
 		subtractMultiplier = ZERO;
 
-		System.out.println(i);
-		
 		if (i == 0) {
 			prevDayTimeout = crewTimeCardHtgDetails.getPreviousDayTimeOut();
 			prevDayMultiplier = crewTimeCardHtgDetails.getPreviousDayMultiplier();
@@ -2345,7 +2334,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			return;
 		}
 
-		System.out.println(tcd.getGridDate());
 		// calculate RV
 		BigDecimal invadedHours = rvRule.getDailyBand1().subtract(restTime);
 		if (tcd.getRvHoursOverride().compareTo(ZERO) > 0 && tcd.getRvHoursOverride().compareTo(rvRule.getDailyBand1()) != 0) {
