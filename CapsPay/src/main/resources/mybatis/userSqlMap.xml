@@ -43,7 +43,7 @@
 		LEFT JOIN capsPay.cl_project pr ON usr.project_id = pr.project_id
 		WHERE	usr.user_id = #{userName}
 	          AND usr.is_deleted = 0
-	          AND COALESCE(pr.is_active, 1) = 1; 
+	          AND usr.is_active = 1; 
     </select>
     
     <update id="updateFailedAttempt" parameterType="java.util.Map">
