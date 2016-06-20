@@ -238124,6 +238124,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel', 
                     "multiplierCodeDesc": "(Scale) on Max. of hours Worked or Guaranteed"
                 },
                 {
+                    "multiplierCode": "SCPTM",
+                    "multiplierCodeDesc": "(Scale) x Pay Type Multipliers"
+                },
+                {
                     "multiplierCode": "STNGHWG",
                     "multiplierCodeDesc": "Only Straight Time X Neg. Rate on Max. of hours Worked or Guaranteed"
                 },
@@ -301394,12 +301398,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         var contractUnoinSchedule = me.lookupReference('contractUnoinScheduleCmb');
         var rateUnits = me.lookupReference('rateUnitsCmb');
         if (contractUnoinSchedule.getSelectedRecord()) {
-            if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
-                if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
-                    tempHideGtyInd = true;
-                }
+            //			if ((contractUnoinSchedule.getValue() != null) && (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') != null)) {
+            if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
+                tempHideGtyInd = true;
             }
         }
+        //			}
         if (tempHideGtyInd) {
             var tempGty = contractUnoinSchedule.getSelectedRecord().get('guaranteeHours');
             if (tempGty > 24) {
@@ -301411,12 +301415,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             }
         }
         if (Helper.isCommercialClient() && Helper.isCommercialProject()) {
-            if (contractUnoinSchedule.getSelectedRecord()) {
-                if (contractUnoinSchedule.getValue() != null && contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1) {
-                    visScaleOtPay = true;
-                }
+            if (contractUnoinSchedule.getSelectedRecord() != null && contractUnoinSchedule.getSelectedRecord().get('isUseScaleOTRate') == 1) {
+                visScaleOtPay = true;
             } else {
-                if ((Helper.getCurrentProjectData() != null) && (Helper.getCurrentProjectData().isIgnorePremiumOT != 1)) {
+                if ((Helper.getCurrentProjectData() != null) && (Helper.getCurrentProjectData().isIgnorePremiumOT == 1)) {
                     visPremPay = true;
                 }
             }
@@ -301430,7 +301432,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 visHourlyPay = true;
             }
         }
-        if (visPremPay) {
+        if (!visPremPay) {
             me.lookupReference('isPayPremiumOTCb').setDisabled(false);
             me.lookupReference('txtPayPremiumOTBasedOn').setDisabled(false);
             me.lookupReference('txtDistantPayPremiumOTBasedOn').setDisabled(false);
@@ -301512,14 +301514,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             me.lookupReference('lblGtyHours').update('<br><br>Gty Hours');
         }
         if (tempHideGtyInd) {
-            me.lookupReference('lblGtyHours').hide();
-            me.lookupReference('txtGuaranteeHours').hide();
-            me.lookupReference('txtDistantGuaranteeHours').hide();
+            if (contractUnoinSchedule.getSelectedRecord().get('isExemptInd') == 1) {}
+            /*me.lookupReference('lblGtyHours').hide();
+			me.lookupReference('txtGuaranteeHours').hide();
+			me.lookupReference('txtDistantGuaranteeHours').hide();*/
             if (rateUnits.getValue() == 'H') {
                 me.lookupReference('txtGuaranteeHours').setValue(0);
                 me.lookupReference('txtDistantGuaranteeHours').setValue(0);
             } else {
-                if (contractUnoinSchedule.getSelectedRecord()) {
+                if (contractUnoinSchedule.getSelectedRecord().get('isHideGuaranteeHours') == 1) {
                     me.lookupReference('txtGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('guaranteeHours'));
                     me.lookupReference('txtDistantGuaranteeHours').setValue(contractUnoinSchedule.getSelectedRecord().get('distantGuaranteeHours'));
                 }
@@ -368809,5 +368812,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
