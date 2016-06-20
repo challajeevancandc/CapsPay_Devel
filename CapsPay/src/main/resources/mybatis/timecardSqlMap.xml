@@ -395,7 +395,8 @@
 		        temp.contractUnionScheduleOccupationId,
 			    temp.unionLocalId,
 			    temp.eorEmployeeId,
-			    temp.updateCount
+			    temp.updateCount,
+			    temp.timecardTypeId
 		FROM    ( SELECT DISTINCT
 		                    projem.project_id AS projectId,
 		                    CASE WHEN projem.project_id = #{projectId} THEN 1
@@ -418,7 +419,8 @@
 		                    hso.schedule_occupation_id AS contractUnionScheduleOccupationId,
 						    unloc.union_local_id AS unionLocalId,
 			    			emem.Eor_Employee_Id AS eorEmployeeId,
-							projem.Update_Count AS updateCount
+							projem.Update_Count AS updateCount,
+							sch.Timecard_Type_Id AS timecardTypeId
 		          FROM      CapsPay.Em_Project_Employee projem
 		                    INNER JOIN CapsPay.Em_Employee emEm ON projem.employee_id = emEm.employee_id
 		                                                           AND emEm.is_deleted = 0
@@ -467,7 +469,8 @@
 		        con.contract_id AS contractId,
 		        hso.schedule_occupation_id AS contractUnionScheduleOccupationId,
 			    unloc.union_local_id AS unionLocalId,
-			    emem.Eor_Employee_Id AS eorEmployeeId
+			    emem.Eor_Employee_Id AS eorEmployeeId,
+			    sch.Timecard_Type_Id AS timecardTypeId
 		FROM    Capspay.Em_Project_Employee projem
 		        INNER JOIN Capspay.Em_Employee emem ON projem.employee_id = emem.employee_id
 		                                               AND emem.is_deleted = 0

@@ -1306,7 +1306,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		var me = this;
 		//Getting the current form object
 		Helper.showProgressWin('Loading...','Please wait...');
-		var me =  this;
 		// store feeTypeId
 		me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
 		
@@ -1379,7 +1378,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				}
 			}
 		});
-	
 	},
 	
 	onClearBtnClick : function(btn) {
@@ -1510,7 +1508,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				me.modifiedRecords[me.prevOccupationButton] = me.lookupReference('projectemployeeoccupationform').getValues();
 			}
 		}
-		me.modifiedRecords.forEach(function(record){
+		me.modifiedRecords.forEach(function(record) {
 			if (record.data != undefined) {
 				record.data.updateDatetime = null;
 				if (record.data.deleted == undefined) {
@@ -1536,8 +1534,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				}
 				projectEmployeeOccupationDtoList.push(record);
 			}
-			
-			
 		});
 		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
 		return formValues;
