@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CostGroupDetail',
@@ -41,7 +42,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			text : 'TK1',
 			minWidth : 100,
 			reference : 'costCodeTk1Column',
-			dataIndex : 'tk1Value'
+			dataIndex : 'tk1Value',
+			filterField:true
 		}, {
 			text : 'TK2',
 			minWidth : 100,
@@ -71,12 +73,14 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
-			dataIndex : 'description'
+			dataIndex : 'description',
+			filterField:true
 		},
 		{
 			text : 'Category',
 			minWidth : 100,
-			dataIndex : 'categoryType'
+			dataIndex : 'categoryType',
+			filterField:true
 		}, {
 			text : 'Acct Type',
 			minWidth : 100,

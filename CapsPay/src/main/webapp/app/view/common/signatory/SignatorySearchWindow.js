@@ -29,16 +29,16 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
 	items : [ {
 		xtype : 'customgrid',
 		reference : 'signatorySearchGrid',
+		enableGridFilter : true,
 		modelName : 'CapsPay.model.setup.SignatoryMaintenance',
 		flex : 1,
 		autoScroll : true,
 		tbar : [ {
 			xtype : 'button',
-			text : 'Clear Filter',
-			iconCls : 'clearFilter-icon',
-			disabled : true,
-			handler : 'onClearFilterBtnClick',
-			reference : 'clearFilterBtn'
+			text : 'Refresh',
+			iconCls : 'refresh-icon',
+			handler : 'onRefreshBtnClick',
+			reference : 'refreshBtn'
 		}],
 		columns : [ {
 			xtype : 'rownumberer',
@@ -47,22 +47,26 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
 			text : 'Signatory Name',
 			dataIndex : 'signatoryName',
 			flex : 1,
-			minWidth : 150
+			minWidth : 150,
+			filterField:true
 		}, {
 			text : 'Signatory Number',
 			dataIndex : 'signatoryNumber',
 			flex : 1,
-			minWidth : 200
+			minWidth : 200,
+			filterField:true
 		}, {
 			text : 'City',
 			dataIndex : 'city',
 			flex : 1,
-			minWidth : 100
+			minWidth : 100,
+			filterField:true
 		}, {
 			text : 'State',
 			dataIndex : 'state',
 			flex : 1,
-			minWidth : 100
+			minWidth : 100,
+			filterField:true
 		} ],
 		bind : {
 			store : '{signatorySearchList}'
