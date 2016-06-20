@@ -1,10 +1,13 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_header_details] @P_Client_Id       INT,
-                                                             @P_Project_Id      INT,                                                           
+                                                             @P_Project_Id      INT,
                                                              @P_Eor_Id          TINYINT,
                                                              @P_Eor_Employee_Id INT,
                                                              @P_Tch_Id          BIGINT,
@@ -13,132 +16,164 @@ AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
 
-  BEGIN     
-
-	IF @P_Eor_Employee_Id <= 0 OR @P_Eor_Employee_Id = NULL  		 
-	    SELECT 
-		  TOP (1)
-		  @P_Project_Id AS projectId, 
-		  ISNULL(eomaster.Last_Name, em.Last_Name) AS lastName,
-		  ISNULL(eomaster.First_Name, em.First_Name) AS firstName,
-		  @P_Ssn AS ssn,
-		  CONCAT(COALESCE(addr.Addr_Line_1, ''), ' ', COALESCE(addr.Addr_Line_2, ''), ' ',  COALESCE(addr.City, ''), ' ', COALESCE(addr.State, ''), ' ', COALESCE(addr.Zip, '')) AS fullAddress,
-
-		  et.Employee_Type AS employeeTypeName,
-		  eo_corp.Corp_Name AS corporationName,
-		  aul.Union_Id AS unionId,
-		  hs.Schedule_Code AS scheduleCode,
-		  em.Employee_Id AS employeeId,
-		  epe.Project_Employee_Id AS projectEmployeeId,
-		  epe.Union_Contract_Id AS contractUnionId,
-		  epe.Schedule_Id AS scheduleId,
-		  epe.Wcomp_Type_Code AS wcCompcode,
-		  hs.Is_Exempt_Ind AS overtimeExempt,
-		  epe.Is_Restrict_To_8_Per_Day AS restrictTo8Day,
-		  epe.Is_Allow_Pay_Below_Scale AS isAllowBelowScaleRate,
-		  COALESCE(tch.Pay_Rate, occ.Pay_Rate) AS payRate,
-		  COALESCE(tch.Rate_Units, occ.Rate_Units) AS rateUnit,
-		  COALESCE(tch_sch.Occ_Code, hso.Occ_Code) AS occupationCode,
-		  COALESCE(tch_sch.Description, hso.Description) AS jobTitle,
-		  COALESCE(tch.Hourly_Pay_Rate, occ.Hourly_Pay_Rate) AS hourlyPayRate,
-		  COALESCE(tch.Hourly_Ot_Rate, occ.Hourly_Ot_Rate) AS hourlyOtRate,
-		  COALESCE(tch.Min_Call_Hrs, occ.Min_Call_Hrs) AS minCallHours,
-		  COALESCE(tch.Guarantee_Hours, occ.Guarantee_Hours) AS guaranteeHours,
-		  COALESCE(tch.Guarantee_Days, occ.Guarantee_Days) AS guaranteeDays,
-		  COALESCE(tch.Is_Pay_Premium_Ot, occ.Is_Pay_Premium_Ot) AS isPayPremiumOt,
-		  COALESCE(tch.Ot_Premium_Based_On, occ.Ot_Premium_Based_On) AS payPremiumOtBasedOn
-	   FROM CapsPay.Em_Employee em
-	   INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Employee_Id = em.Employee_Id
-	   INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = em.Client_Id
-	   INNER JOIN CapsPay.Cl_Project cp ON cp.Client_Id = cl.Client_Id AND cp.Project_Id = epe.Project_Id
-	   LEFT JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = em.Eor_Employee_Id AND eo.Is_Deleted = 0 AND eo.Eor_Employee_Id = @P_Eor_Employee_Id
-	   LEFT JOIN CapsPay.Eo_Eor_Employee_Master eomaster ON eomaster.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id AND eomaster.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Hg_Union_Contract huc ON huc.Union_Contract_Id = epe.Union_Contract_Id AND huc.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Ax_Union_Local aul ON aul.Union_Local_Id = huc.Union_Local_Id AND aul.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Hg_Schedule hs ON hs.Schedule_Id = epe.Schedule_Id
-	   LEFT JOIN CapsPay.Em_Occupation occ ON occ.Project_Employee_Id = epe.Project_Employee_Id
-	   LEFT JOIN CapsPay.Pa_Batch pb ON pb.Project_Id = cp.Project_Id AND pb.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Tc_Timecard_Header tch ON tch.Occupation_Id = occ.Occupation_Id AND tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted = 0 AND tch.Timecard_Header_Id = @P_Tch_Id
-	   LEFT JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = occ.Schedule_Occupation_Id AND hso.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Em_Occupation tc_occ ON tc_occ.Occupation_Id = tch.Occupation_Id AND tc_occ.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Hg_Schedule_Occupation tch_sch ON tch_sch.Schedule_Occupation_Id = tc_occ.Schedule_Occupation_Id AND tch_sch.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Id = eo.Eor_Employee_Id AND addr.Addr_Type = 'P' AND addr.Is_Latest = 1
-	   LEFT JOIN CapsPay.Aa_Employee_Type et ON et.Employee_Type_Id = eo.Employee_Type_Id
-	   LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp eo_corp ON eo_corp.Eor_Loan_Out_Corp_Id = eo.Eor_Loan_Out_Corp_Id AND eo_corp.Is_Deleted = 0
-	   WHERE 
-		  em.Is_Deleted = 0
-		  AND epe.Is_Deleted = 0
-		  AND cl.Is_Deleted = 0
-		  AND cp.Is_Deleted = 0
-		  AND cl.Eor_Id = @P_Eor_Id
-		  AND cl.Client_Id = @P_Client_Id
-		  AND cp.Project_Id = @P_Project_Id
-		  AND em.Ssn = @P_Ssn
-	   ORDER BY COALESCE(tch.Start_Of_Week, '2000-01-01') DESC,
-		  epe.Updated_On DESC,
-		  occ.Updated_On DESC,
-		  epe.Project_Employee_Id
-    
-    ELSE 
-    
-	   SELECT 
-		 TOP (1)
-		  @P_Project_Id AS projectId, 
-		  ISNULL(eomaster.Last_Name, em.Last_Name) AS lastName,
-		  ISNULL(eomaster.First_Name, em.First_Name) AS firstName,
-		  @P_Ssn AS ssn,
-		  CONCAT(COALESCE(addr.Addr_Line_1, ''), ' ', COALESCE(addr.Addr_Line_2, ''), ' ',  COALESCE(addr.City, ''), ' ', COALESCE(addr.State, ''), ' ', COALESCE(addr.Zip, '')) AS fullAddress,
-
-		  et.Employee_Type AS employeeTypeName,
-		  eo_corp.Corp_Name AS corporationName,
-		  aul.Union_Id AS unionId,
-		  hs.Schedule_Code AS scheduleCode,
-		  em.Employee_Id AS employeeId,
-		  epe.Project_Employee_Id AS projectEmployeeId,
-		  epe.Union_Contract_Id AS contractUnionId,
-		  epe.Schedule_Id AS scheduleId,
-		  epe.Wcomp_Type_Code AS wcCompcode,
-		  hs.Is_Exempt_Ind AS overtimeExempt,
-		  epe.Is_Restrict_To_8_Per_Day AS restrictTo8Day,
-		  epe.Is_Allow_Pay_Below_Scale AS isAllowBelowScaleRate,
-		  COALESCE(tch.Pay_Rate, occ.Pay_Rate) AS payRate,
-		  COALESCE(tch.Rate_Units, occ.Rate_Units) AS rateUnit,
-		  COALESCE(tch_sch.Occ_Code, hso.Occ_Code) AS occupationCode,
-		  COALESCE(tch_sch.Description, hso.Description) AS jobTitle,
-		  COALESCE(tch.Hourly_Pay_Rate, occ.Hourly_Pay_Rate) AS hourlyPayRate,
-		  COALESCE(tch.Hourly_Ot_Rate, occ.Hourly_Ot_Rate) AS hourlyOtRate,
-		  COALESCE(tch.Min_Call_Hrs, occ.Min_Call_Hrs) AS minCallHours,
-		  COALESCE(tch.Guarantee_Hours, occ.Guarantee_Hours) AS guaranteeHours,
-		  COALESCE(tch.Guarantee_Days, occ.Guarantee_Days) AS guaranteeDays,
-		  COALESCE(tch.Is_Pay_Premium_Ot, occ.Is_Pay_Premium_Ot) AS isPayPremiumOt,
-		  COALESCE(tch.Ot_Premium_Based_On, occ.Ot_Premium_Based_On) AS payPremiumOtBasedOn
-	   FROM CapsPay.Eo_Eor_Employee eo 
-	   INNER JOIN CapsPay.Eo_Eor_Employee_Master eomaster ON eomaster.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id AND eomaster.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Em_Employee em ON eo.Eor_Employee_Id = em.Eor_Employee_Id  AND em.Is_Deleted = 0 AND em.Client_Id = @P_Client_Id
-	   LEFT JOIN CapsPay.Em_Project_Employee epe ON epe.Employee_Id = em.Employee_Id AND epe.Is_Deleted = 0 AND epe.Project_Id = @P_Project_Id 
-	   LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = em.Client_Id AND cl.Is_Deleted = 0 AND cl.Client_Id = @P_Client_Id
-	   LEFT JOIN CapsPay.Cl_Project cp ON cp.Client_Id = cl.Client_Id AND cp.Project_Id = epe.Project_Id 
-			 AND cp.Is_Deleted = 0 AND cp.Project_Id = @P_Project_Id 
-
-	   LEFT JOIN CapsPay.Hg_Union_Contract huc ON huc.Union_Contract_Id = epe.Union_Contract_Id AND huc.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Ax_Union_Local aul ON aul.Union_Local_Id = huc.Union_Local_Id AND aul.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Hg_Schedule hs ON hs.Schedule_Id = epe.Schedule_Id
-	   LEFT JOIN CapsPay.Em_Occupation occ ON occ.Project_Employee_Id = epe.Project_Employee_Id
-	   LEFT JOIN CapsPay.Pa_Batch pb ON pb.Project_Id = cp.Project_Id AND pb.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Tc_Timecard_Header tch ON tch.Occupation_Id = occ.Occupation_Id AND tch.Batch_Id = pb.Batch_Id AND tch.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Hg_Schedule_Occupation hso ON hso.Schedule_Occupation_Id = occ.Schedule_Occupation_Id AND hso.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Em_Occupation tc_occ ON tc_occ.Occupation_Id = tch.Occupation_Id AND tc_occ.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Hg_Schedule_Occupation tch_sch ON tch_sch.Schedule_Occupation_Id = tc_occ.Schedule_Occupation_Id AND tch_sch.Is_Deleted = 0
-	   LEFT JOIN CapsPay.Eo_Eor_Employee_Address addr ON addr.Eor_Employee_Id = eo.Eor_Employee_Id AND addr.Addr_Type = 'P' AND addr.Is_Latest = 1
-	   LEFT JOIN CapsPay.Aa_Employee_Type et ON et.Employee_Type_Id = eo.Employee_Type_Id
-	   LEFT JOIN CapsPay.Eo_Eor_Loan_Out_Corp eo_corp ON eo_corp.Eor_Loan_Out_Corp_Id = eo.Eor_Loan_Out_Corp_Id AND eo_corp.Is_Deleted = 0
-	   WHERE 
-	   eo.Is_Deleted = 0
-	   AND eo.Eor_Id = @P_Eor_Id
-	   AND eo.Eor_Employee_Id = @P_Eor_Employee_Id
-	   ORDER BY COALESCE(tch.Start_Of_Week, '2000-01-01') DESC,
-	   epe.Updated_On DESC,
-	   occ.Updated_On DESC,
-	   epe.Project_Employee_Id
-   
-  END
+  BEGIN
+      IF @P_Eor_Employee_Id <= 0
+          OR @P_Eor_Employee_Id = NULL
+        SELECT     TOP (1) @P_Project_Id AS projectId,
+                           isnull(eomaster.last_name, em.last_name) AS lastName,
+                           isnull(eomaster.first_name, em.first_name) AS firstName,
+                           @P_Ssn AS ssn,
+                           concat(COALESCE(addr.addr_line_1, ''), ' ', COALESCE(addr.addr_line_2, ''), ' ', COALESCE(addr.city, ''), ' ', COALESCE(addr.state, ''), ' ', COALESCE(addr.zip, '')) AS
+                           fullAddress,
+                           et.employee_type AS employeeTypeName,
+                           eo_corp.corp_name AS corporationName,
+                           aul.union_id AS unionId,
+                           hs.schedule_code AS scheduleCode,
+                           em.employee_id AS employeeId,
+                           epe.project_employee_id AS projectEmployeeId,
+                           epe.union_contract_id AS contractUnionId,
+                           epe.schedule_id AS scheduleId,
+                           epe.wcomp_type_code AS wcCompcode,
+                           hs.is_exempt_ind AS overtimeExempt,
+                           epe.is_restrict_to_8_per_day AS restrictTo8Day,
+                           epe.is_allow_pay_below_scale AS isAllowBelowScaleRate,
+                           COALESCE(tch.pay_rate, occ.pay_rate) AS payRate,
+                           COALESCE(tch.rate_units, occ.rate_units) AS rateUnit,
+                           COALESCE(tch_sch.occ_code, hso.occ_code) AS occupationCode,
+                           COALESCE(tch_sch.description, hso.description) AS jobTitle,
+                           COALESCE(tch.hourly_pay_rate, occ.hourly_pay_rate) AS hourlyPayRate,
+                           COALESCE(tch.hourly_ot_rate, occ.hourly_ot_rate) AS hourlyOtRate,
+                           COALESCE(tch.min_call_hrs, occ.min_call_hrs) AS minCallHours,
+                           COALESCE(tch.guarantee_hours, occ.guarantee_hours) AS guaranteeHours,
+                           COALESCE(tch.guarantee_days, occ.guarantee_days) AS guaranteeDays,
+                           COALESCE(tch.is_pay_premium_ot, occ.is_pay_premium_ot) AS isPayPremiumOt,
+                           COALESCE(tch.ot_premium_based_on, occ.ot_premium_based_on) AS payPremiumOtBasedOn,
+					  ISNULL(cont.Is_Force_Prem_Ot_Based_10,0) AS isForcePremOtBased10
+        FROM       Capspay.Em_Employee em
+        INNER JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
+        INNER JOIN Capspay.Cl_Client cl ON cl.client_id = em.client_id
+        INNER JOIN Capspay.Cl_Project cp ON cp.client_id = cl.client_id
+                                            AND cp.project_id = epe.project_id
+        LEFT JOIN  Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = em.eor_employee_id
+                                                 AND eo.is_deleted = 0
+                                                 AND eo.eor_employee_id = @P_Eor_Employee_Id
+        LEFT JOIN  Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
+                                                              AND eomaster.is_deleted = 0
+        LEFT JOIN  Capspay.Hg_Union_Contract huc ON huc.union_contract_id = epe.union_contract_id
+                                                    AND huc.is_deleted = 0
+        LEFT JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = huc.Contract_Id AND cont.Is_Deleted=0
+        LEFT JOIN  Capspay.Ax_Union_Local aul ON aul.union_local_id = huc.union_local_id
+                                                 AND aul.is_deleted = 0
+        LEFT JOIN  Capspay.Hg_Schedule hs ON hs.schedule_id = epe.schedule_id
+        LEFT JOIN  Capspay.Em_Occupation occ ON occ.project_employee_id = epe.project_employee_id
+        LEFT JOIN  Capspay.Pa_Batch pb ON pb.project_id = cp.project_id
+                                          AND pb.is_deleted = 0
+        LEFT JOIN  Capspay.Tc_Timecard_Header tch ON tch.occupation_id = occ.occupation_id
+                                                     AND tch.batch_id = pb.batch_id
+                                                     AND tch.is_deleted = 0
+                                                     AND tch.timecard_header_id = @P_Tch_Id
+        LEFT JOIN  Capspay.Hg_Schedule_Occupation hso ON hso.schedule_occupation_id = occ.schedule_occupation_id
+                                                         AND hso.is_deleted = 0
+        LEFT JOIN  Capspay.Em_Occupation tc_occ ON tc_occ.occupation_id = tch.occupation_id
+                                                   AND tc_occ.is_deleted = 0
+        LEFT JOIN  Capspay.Hg_Schedule_Occupation tch_sch ON tch_sch.schedule_occupation_id = tc_occ.schedule_occupation_id
+                                                             AND tch_sch.is_deleted = 0
+        LEFT JOIN  Capspay.Eo_Eor_Employee_Address addr ON addr.eor_employee_id = eo.eor_employee_id
+                                                           AND addr.addr_type = 'P'
+                                                           AND addr.is_latest = 1
+        LEFT JOIN  Capspay.Aa_Employee_Type et ON et.employee_type_id = eo.employee_type_id
+        LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp eo_corp ON eo_corp.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
+                                                           AND eo_corp.is_deleted = 0
+        WHERE      em.is_deleted = 0
+                   AND epe.is_deleted = 0
+                   AND cl.is_deleted = 0
+                   AND cp.is_deleted = 0
+                   AND cl.eor_id = @P_Eor_Id
+                   AND cl.client_id = @P_Client_Id
+                   AND cp.project_id = @P_Project_Id
+                   AND em.ssn = @P_Ssn
+        ORDER      BY
+          COALESCE(tch.start_of_week, '2000-01-01') DESC,
+          epe.updated_on DESC,
+          occ.updated_on DESC,
+          epe.project_employee_id
+      ELSE
+        SELECT     TOP (1) @P_Project_Id AS projectId,
+                           isnull(eomaster.last_name, em.last_name) AS lastName,
+                           isnull(eomaster.first_name, em.first_name) AS firstName,
+                           @P_Ssn AS ssn,
+                           concat(COALESCE(addr.addr_line_1, ''), ' ', COALESCE(addr.addr_line_2, ''), ' ', COALESCE(addr.city, ''), ' ', COALESCE(addr.state, ''), ' ', COALESCE(addr.zip, '')) AS
+                           fullAddress,
+                           et.employee_type AS employeeTypeName,
+                           eo_corp.corp_name AS corporationName,
+                           aul.union_id AS unionId,
+                           hs.schedule_code AS scheduleCode,
+                           em.employee_id AS employeeId,
+                           epe.project_employee_id AS projectEmployeeId,
+                           epe.union_contract_id AS contractUnionId,
+                           epe.schedule_id AS scheduleId,
+                           epe.wcomp_type_code AS wcCompcode,
+                           hs.is_exempt_ind AS overtimeExempt,
+                           epe.is_restrict_to_8_per_day AS restrictTo8Day,
+                           epe.is_allow_pay_below_scale AS isAllowBelowScaleRate,
+                           COALESCE(tch.pay_rate, occ.pay_rate) AS payRate,
+                           COALESCE(tch.rate_units, occ.rate_units) AS rateUnit,
+                           COALESCE(tch_sch.occ_code, hso.occ_code) AS occupationCode,
+                           COALESCE(tch_sch.description, hso.description) AS jobTitle,
+                           COALESCE(tch.hourly_pay_rate, occ.hourly_pay_rate) AS hourlyPayRate,
+                           COALESCE(tch.hourly_ot_rate, occ.hourly_ot_rate) AS hourlyOtRate,
+                           COALESCE(tch.min_call_hrs, occ.min_call_hrs) AS minCallHours,
+                           COALESCE(tch.guarantee_hours, occ.guarantee_hours) AS guaranteeHours,
+                           COALESCE(tch.guarantee_days, occ.guarantee_days) AS guaranteeDays,
+                           COALESCE(tch.is_pay_premium_ot, occ.is_pay_premium_ot) AS isPayPremiumOt,
+                           COALESCE(tch.ot_premium_based_on, occ.ot_premium_based_on) AS payPremiumOtBasedOn,
+					  ISNULL(cont.Is_Force_Prem_Ot_Based_10,0) AS isForcePremOtBased10
+        FROM       Capspay.Eo_Eor_Employee eo
+        INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
+                                                              AND eomaster.is_deleted = 0
+        LEFT JOIN  Capspay.Em_Employee em ON eo.eor_employee_id = em.eor_employee_id
+                                             AND em.is_deleted = 0
+                                             AND em.client_id = @P_Client_Id
+        LEFT JOIN  Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
+                                                      AND epe.is_deleted = 0
+                                                      AND epe.project_id = @P_Project_Id
+        LEFT JOIN  Capspay.Cl_Client cl ON cl.client_id = em.client_id
+                                           AND cl.is_deleted = 0
+                                           AND cl.client_id = @P_Client_Id
+        LEFT JOIN  Capspay.Cl_Project cp ON cp.client_id = cl.client_id
+                                            AND cp.project_id = epe.project_id
+                                            AND cp.is_deleted = 0
+                                            AND cp.project_id = @P_Project_Id
+        LEFT JOIN  Capspay.Hg_Union_Contract huc ON huc.union_contract_id = epe.union_contract_id
+                                                    AND huc.is_deleted = 0
+	   LEFT JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = huc.Contract_Id AND cont.Is_Deleted=0
+        LEFT JOIN  Capspay.Ax_Union_Local aul ON aul.union_local_id = huc.union_local_id
+                                                 AND aul.is_deleted = 0
+        LEFT JOIN  Capspay.Hg_Schedule hs ON hs.schedule_id = epe.schedule_id
+        LEFT JOIN  Capspay.Em_Occupation occ ON occ.project_employee_id = epe.project_employee_id
+        LEFT JOIN  Capspay.Pa_Batch pb ON pb.project_id = cp.project_id
+                                          AND pb.is_deleted = 0
+        LEFT JOIN  Capspay.Tc_Timecard_Header tch ON tch.occupation_id = occ.occupation_id
+                                                     AND tch.batch_id = pb.batch_id
+                                                     AND tch.is_deleted = 0
+        LEFT JOIN  Capspay.Hg_Schedule_Occupation hso ON hso.schedule_occupation_id = occ.schedule_occupation_id
+                                                         AND hso.is_deleted = 0
+        LEFT JOIN  Capspay.Em_Occupation tc_occ ON tc_occ.occupation_id = tch.occupation_id
+                                                   AND tc_occ.is_deleted = 0
+        LEFT JOIN  Capspay.Hg_Schedule_Occupation tch_sch ON tch_sch.schedule_occupation_id = tc_occ.schedule_occupation_id
+                                                             AND tch_sch.is_deleted = 0
+        LEFT JOIN  Capspay.Eo_Eor_Employee_Address addr ON addr.eor_employee_id = eo.eor_employee_id
+                                                           AND addr.addr_type = 'P'
+                                                           AND addr.is_latest = 1
+        LEFT JOIN  Capspay.Aa_Employee_Type et ON et.employee_type_id = eo.employee_type_id
+        LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp eo_corp ON eo_corp.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
+                                                           AND eo_corp.is_deleted = 0
+        WHERE      eo.is_deleted = 0
+                   AND eo.eor_id = @P_Eor_Id
+                   AND eo.eor_employee_id = @P_Eor_Employee_Id
+        ORDER      BY
+          COALESCE(tch.start_of_week, '2000-01-01') DESC,
+          epe.updated_on DESC,
+          occ.updated_on DESC,
+          epe.project_employee_id
+  END 
