@@ -1,73 +1,65 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [dbo].[rp_cost_code_export_quickbooks6] @pInvoice_from VARCHAR(50),
-                                                         @pInvoice_to   VARCHAR(50),
-                                                         @pRptFmt       VARCHAR(50),
-                                                         @pUserId       BIGINT,
-                                                         @peor          BIGINT
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_quickbooks6] @P_Invoice_Number_From VARCHAR(50),
+                                                             @P_Invoice_Number_To   VARCHAR(50),
+                                                             @P_Rpt_Format          VARCHAR(50),
+                                                             @P_User_Id             BIGINT,
+                                                             @P_Eor_Id              BIGINT
 AS
     SPROC:
 
   BEGIN
-/*
-  
-account#|| invoice date | W/E DATE | PROJECT NAME | JOB NUMBER | INVOICE_NUMBER | AMOUNT | ImportWages | 00054 | False | |  AMOUNT | 1| | EE_NAME_LAST_FIRST | flase | Flase | | |  FALSE 
-1.)  take invoice number - strip of left-most digit
-2.)  get left 5 digits, this goes into column 9
-3.) insert hyphen at position 7
-76612||11/24/2015|WE 11/21/15|FOODIE|100FD|000547-584|517.86|ImportWages|00054|False||517.86|1||KELSO JACOB|False|False|||False|||||False| 11/21/15||||False|KELSO JACOB|||||
-77022||11/24/2015|WE 11/21/15|FOODIE|100FD|000547-584|12.65|ImportWages|00054|False||12.65|1||KELSO JACOB|False|False|||False|||||False| 11/21/15||||False|KELSO JACOB|||||
-79901||11/24/2015|WE 11/21/15|FOODIE|100FD|000547-584|112.84|ImportWages|00054|False||112.84|1||KELSO JACOB|False|False|||False|||||False| 11/21/15||||False|KELSO JACOB|||||
-80104||11/24/2015|WE 11/21/15|FOODIE|100FD|000547-584|1200|ImportWages|00054|False||1200|1||KORAB ANDREW|False|False|||False|||||False| 11/21/15||||False|KORAB ANDREW|||||
-89901||11/24/2015|WE 11/21/15|FOODIE|100FD|000547-584|229.92|ImportWages|00054|False||229.92|1||KORAB ANDREW|False|False|||False|||||False| 11/21/15||||False|KORAB ANDREW|||||
-80104||11/24/2015|WE 11/21/15|FOODIE|100FD|000547-584|1800|ImportWages|00054|False||1800|1||LAVIN JOHN|False|False|||False|||||False| 11/21/15||||False|LAVIN JOHN|||||
-89901||11/24/2015|WE 11/21/15|FOODIE|100FD|000547-584|45.28|ImportWages|00054|False||45.28|1||LAVIN JOHN|False|False|||False|||||False| 11/21/15||||False|LAVIN JOHN|||||
-76612||11/24/2015|WE 11/21/15|FOODIE|100FD|000547-584|642.86|ImportWages|00054|False||642.86|1||URMAN JAMIE|False|False|||False|||||False| 11/21/15||||False|URMAN JAMIE|||||
-79901||11/24/2015|WE 11/21/15|FOODIE|100FD|000547-584|140.12|ImportWages|00054|False||140.12|1||URMAN JAMIE|False|False|||False|||||False| 11/21/15||||False|URMAN JAMIE|||||
+      /*
+       
+           EXEC [CapsPay].[rp_cost_code_export_quickbooks6]
+             @P_Invoice_Number_From = '1000573276',
+             @P_Invoice_Number_To = '1000573276',
+             @P_Rpt_Format = 'CSV',
+             @P_User_Id = 707,
+             @P_Eor_Id = 1
+       
+       
+       EXEC [CapsPay].[rp_cost_code_export_quickbooks6] @P_Invoice_Number_From = '1000480862',
+       		@P_Invoice_Number_To = '1000480862',
+       		@P_Rpt_Format = 'TXT',
+       		@P_User_Id = 707,
+       		@P_Eor_Id = 1;
+       
+       EXEC  [CapsPay].[rp_cost_code_export_quickbooks6] @P_Invoice_Number_From = '1000572428',
+       		@P_Invoice_Number_To = '1000572428',
+       		@P_Rpt_Format = 'TXT',
+       		@P_User_Id = 707,
+       		@P_Eor_Id = 1;
+       */
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
-  
-  EXEC [rp_cost_code_export_quickbooks6] @pInvoice_from = '1000489726',
-  	@pInvoice_to = '1000489726',
-  	@pRptFmt = 'TXT',
-  	@pUserId = 707,
-  	@peor = 1;
-  
-
-  EXEC [rp_cost_code_export_quickbooks6] @pInvoice_from = '1000496048',
-  	@pInvoice_to = '1000496048',
-  	@pRptFmt = 'TXT',
-  	@pUserId = 707,
-  	@peor = 1;
-
-  
-  
-  */
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
-      DECLARE @SWGV_field_delimiter VARCHAR(20);
-      DECLARE @SWGV_username VARCHAR(100);
-      DECLARE @SWGV_earnings_record_count BIGINT;
+      DECLARE @Swgv_Field_Delimiter VARCHAR(20);
+      DECLARE @Swgv_Username VARCHAR(100);
+      DECLARE @Swgv_Earnings_Record_Count BIGINT;
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tResult;
+        DROP TABLE #tresult;
 
       IF OBJECT_ID('tempdb..#tResultEarnings') IS NOT NULL
-        DROP TABLE #tResultEarnings;
+        DROP TABLE #tresultearnings;
 
       IF OBJECT_ID('tempdb..#tResultFringes') IS NOT NULL
-        DROP TABLE #tResultFringes;
+        DROP TABLE #tresultfringes;
 
       IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
-        DROP TABLE #tExport;
+        DROP TABLE #texport;
 
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tWorking;
+        DROP TABLE #tworking;
 
-      CREATE TABLE #tResult
+      CREATE TABLE #tresult
         (
            record_type               VARCHAR(50),
            idpay_card_gross_related  BIGINT,
@@ -99,10 +91,9 @@ account#|| invoice date | W/E DATE | PROJECT NAME | JOB NUMBER | INVOICE_NUMBER 
            project_name              VARCHAR(100),
            employee_first_name       VARCHAR(45),
            employee_last_name        VARCHAR(45),
-
         );
 
-      CREATE TABLE #tExport
+      CREATE TABLE #texport
         (
            rec_id       BIGINT IDENTITY NOT NULL,
            record_order INT,
@@ -110,7 +101,7 @@ account#|| invoice date | W/E DATE | PROJECT NAME | JOB NUMBER | INVOICE_NUMBER 
            PRIMARY KEY( rec_id )
         );
 
-      CREATE TABLE #tWorking
+      CREATE TABLE #tworking
         (
            recid                     BIGINT IDENTITY NOT NULL,
            ideor                     BIGINT,
@@ -118,27 +109,27 @@ account#|| invoice date | W/E DATE | PROJECT NAME | JOB NUMBER | INVOICE_NUMBER 
            idpay_card_gross          BIGINT,
            idpay_card_gross_related  BIGINT,
            idpay_card                BIGINT,
-           idInvoice                 BIGINT,
+           idinvoice                 BIGINT,
            idtimecard_billing        BIGINT,
            idtimecard_header         BIGINT,
            idtimecard_day            BIGINT,
            idpay_sheet               BIGINT,
            idtc_fringe               BIGINT,
            idinvoice_group           BIGINT,
-           idBatch                   BIGINT,
+           idbatch                   BIGINT,
            idbatch_billing           BIGINT,
-           idEor_employee            BIGINT,
+           ideor_employee            BIGINT,
            invoice_number            VARCHAR(255),
-           idClient                  BIGINT,
+           idclient                  BIGINT,
            client_name               VARCHAR(100),
            client_cost_code_label    VARCHAR(50),
            project_name              VARCHAR(100),
-           idProject                 VARCHAR(255),
+           idproject                 VARCHAR(255),
            invoice_date              DATETIME,
            work_date                 DATETIME,
            original_work_date        DATETIME,
            idcost_code               BIGINT,
-           idCost_group              BIGINT,
+           idcost_group              BIGINT,
            idcat_type                BIGINT,
            idfee_type                BIGINT,
            cost_code                 VARCHAR(100),
@@ -231,68 +222,70 @@ account#|| invoice date | W/E DATE | PROJECT NAME | JOB NUMBER | INVOICE_NUMBER 
            PRIMARY KEY( recid )
         );
 
-      CREATE INDEX idx_tWorking_idpay_sheet
-        ON #tWorking( idpay_sheet );
+      CREATE INDEX Idx_tworking_idpay_sheet
+        ON #tworking( idpay_sheet );
 
-      CREATE INDEX idx_tWorking_idpaycardgross
-        ON #tWorking( idpay_card_gross );
+      CREATE INDEX Idx_tworking_idpaycardgross
+        ON #tworking( idpay_card_gross );
 
-      CREATE INDEX idx_tWorking_recordtype
-        ON #tWorking( record_type, idpay_card_gross );
+      CREATE INDEX Idx_tworking_recordtype
+        ON #tworking( record_type, idpay_card_gross );
 
-      CREATE INDEX idx_tWorking_idinvoicegroup
-        ON #tWorking( idinvoice_group );
+      CREATE INDEX Idx_tworking_idinvoicegroup
+        ON #tworking( idinvoice_group );
 
-      CREATE NONCLUSTERED INDEX ix_tWorking_week_ending_date_work_date
-        ON #tWorking( week_ending_date, work_date )
-        INCLUDE( recid );
+      CREATE NONCLUSTERED INDEX Ix_tworking_week_ending_date_work_date
+        ON #tworking( week_ending_date, work_date )
+        Include( Recid );
 
-      CREATE NONCLUSTERED INDEX ix_tWorking_work_date_idpay_card_gross_related
-        ON #tWorking( work_date, idpay_card_gross_related )
-        INCLUDE( recid );
+      CREATE NONCLUSTERED INDEX Ix_tworking_work_date_idpay_card_gross_related
+        ON #tworking( work_date, idpay_card_gross_related )
+        Include( Recid );
 
-      CREATE NONCLUSTERED INDEX ix_tWorking_original_work_date_idpay_card_gross_related
-        ON #tWorking( original_work_date, idpay_card_gross_related )
-        INCLUDE( recid );
+      CREATE NONCLUSTERED INDEX Ix_tworking_original_work_date_idpay_card_gross_related
+        ON #tworking( original_work_date, idpay_card_gross_related )
+        Include( Recid );
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
-      IF @peor IS NULL
+      IF @P_Eor_Id IS NULL
         BEGIN
             SELECT data_record
-            FROM   #tExport
-            ORDER  BY record_order,
-                      rec_id;
+            FROM   #texport
+            ORDER  BY
+              record_order,
+              rec_id;
 
             RETURN;
         END;
 
-      IF UPPER(@pRptFmt) = 'CSV'
-        SET @SWGV_field_delimiter = '|';
+      IF UPPER(@P_Rpt_Format) = 'CSV'
+        SET @Swgv_Field_Delimiter = '|';
       ELSE
-        SET @SWGV_field_delimiter = '|';
+        SET @Swgv_Field_Delimiter = '|';
 
-      SET @SWGV_username = (SELECT concat(first_Name, ' ', last_name)
-                            FROM   sys_security_user
-                            WHERE  deleted = 0
-                                   AND idSecurity_user = @pUserId);
+      SET @Swgv_Username = (SELECT concat(first_name, ' ', last_name)
+                            FROM   [CapsPay].Sys_Security_User
+                            WHERE  Is_deleted = 0
+                                   AND Security_User_Id = @P_User_Id);
 
-      EXECUTE rp_stt_cost_code_export
+      EXECUTE [CapsPay].rp_stt_cost_code_export
         NULL,
         NULL,
         NULL,
         NULL,
-        @pInvoice_from,
-        @pInvoice_to,
+        @P_Invoice_Number_From,
+        @P_Invoice_Number_To,
         NULL,
         NULL,
         NULL,
         NULL,
-        @peor;
+        @P_Eor_Id;
 
-	  UPDATE #tWorking SET invoice_number = CONCAT(SUBSTRING(invoice_number, 2, 6), '-', SUBSTRING(invoice_number, 8, 3))
+      UPDATE #tworking
+      SET    invoice_number = concat(SUBSTRING(invoice_number, 2, 6), '-', SUBSTRING(invoice_number, 8, 3))
 
-      INSERT INTO #tResult
+      INSERT INTO #tresult
                   (record_type,
                    idpay_card_gross_related,
                    po_number,
@@ -319,51 +312,52 @@ account#|| invoice date | W/E DATE | PROJECT NAME | JOB NUMBER | INVOICE_NUMBER 
                    idfee_type,
                    overhead_type_description,
                    pay_type,
-				   week_ending_date,
-					employee_first_name,
-					employee_last_name,
-					project_name
-)
-      SELECT #tWorking.record_type,
-             #tWorking.idpay_card_gross_related,
-             #tWorking.po_number,
-             #tWorking.tk1_val,
+                   week_ending_date,
+                   employee_first_name,
+                   employee_last_name,
+                   project_name)
+      SELECT #tworking.record_type,
+             #tworking.idpay_card_gross_related,
+             #tworking.po_number,
+             #tworking.tk1_val,
              CASE
-               WHEN pay_type IS NULL THEN tk1_val
-               ELSE tk1_val_fringe
-             END                              tk1_val_fringe,
-             #tWorking.cost_code,
-             #tWorking.employee_name,
-             #tWorking.work_date,
-             #tWorking.check_date,
-             #tWorking.social_security,
-             #tWorking.formatted_social_security,
-             #tWorking.transaction_amount,
-             #tWorking.check_number,
-             #tWorking.invoice_number,
-             #tWorking.idscheduleoccupation,
-             #tWorking.occupation,
-             #tWorking.employee_address1,
-             #tWorking.employee_address2,
-             #tWorking.employee_city,
-             #tWorking.employee_state,
-             #tWorking.employee_zip,
+               WHEN pay_type IS NULL THEN
+                 tk1_val
+               ELSE
+                 tk1_val_fringe
+             END tk1_val_fringe,
+             #tworking.cost_code,
+             #tworking.employee_name,
+             #tworking.work_date,
+             #tworking.check_date,
+             #tworking.social_security,
+             #tworking.formatted_social_security,
+             #tworking.transaction_amount,
+             #tworking.check_number,
+             #tworking.invoice_number,
+             #tworking.idscheduleoccupation,
+             #tworking.occupation,
+             #tworking.employee_address1,
+             #tworking.employee_address2,
+             #tworking.employee_city,
+             #tworking.employee_state,
+             #tworking.employee_zip,
              idcost_group,
              idcat_type,
              idfee_type,
              UPPER(overhead_type_description) AS overhead_type_description,
              pay_type,
-			 week_ending_date,
-			employee_first_name,
-			employee_last_name,
-			project_name
-      FROM   #tWorking;
+             week_ending_date,
+             employee_first_name,
+             employee_last_name,
+             project_name
+      FROM   #tworking;
 
       SELECT record_type,
              po_number,
              tk1_val,
              employee_name,
-             MAX(work_date)          AS work_end_date,
+             MAX(work_date) AS work_end_date,
              check_date,
              social_security,
              formatted_social_security,
@@ -376,181 +370,143 @@ account#|| invoice date | W/E DATE | PROJECT NAME | JOB NUMBER | INVOICE_NUMBER 
              employee_city,
              employee_state,
              employee_zip,
-			 MAX(week_ending_date) week_ending_date,
- 			employee_first_name,
-			employee_last_name,
-			project_name
-      INTO   #tResultEarnings
-      FROM   #tResult
+             MAX(week_ending_date) week_ending_date,
+             employee_first_name,
+             employee_last_name,
+             project_name
+      INTO   #tresultearnings
+      FROM   #tresult
       WHERE  record_type = 'Earnings'
-      GROUP  BY record_type,
-                po_number,
-                tk1_val,
-                employee_name,
-                check_date,
-                social_security,
-                formatted_social_security,
-                check_number,
-                invoice_number,
-                occupation,
-                employee_address1,
-                employee_address2,
-                employee_city,
-                employee_state,
-                employee_zip,
-	 			employee_first_name,
-				employee_last_name,
-				project_name;
+      GROUP  BY
+        record_type,
+        po_number,
+        tk1_val,
+        employee_name,
+        check_date,
+        social_security,
+        formatted_social_security,
+        check_number,
+        invoice_number,
+        occupation,
+        employee_address1,
+        employee_address2,
+        employee_city,
+        employee_state,
+        employee_zip,
+        employee_first_name,
+        employee_last_name,
+        project_name;
 
       SELECT po_number,
              tk1_val_fringe,
              overhead_type_description,
              check_date,
              -- (CASE WHEN pay_type IS NULL THEN social_security ELSE '000000000' END)  AS social_security,
-             '000000000'             AS social_security,
-             ( CASE
-                 WHEN pay_type IS NULL THEN MIN(formatted_social_security)
-                 ELSE '000-00-0000'
-               END )                 AS formatted_social_security,
+             '000000000' AS social_security,
+             (CASE
+                WHEN pay_type IS NULL THEN
+                  MIN(formatted_social_security)
+                ELSE
+                  '000-00-0000'
+              END) AS formatted_social_security,
              --'000-00-0000' AS formatted_social_security,
              SUM(transaction_amount) AS transaction_amount,
-             '000000'                AS check_number,
+             '000000' AS check_number,
              invoice_number,
-             ''                      AS employee_address1,
-             ''                      AS employee_address2,
-             ''                      AS employee_city,
-             ''                      AS employee_state,
-             ''                      AS employee_zip,
-             pay_type                AS pay_type,
-             MIN(employee_name)      AS employee_name,
-			 MAX(week_ending_date) week_ending_date,
-	 		 MAX(employee_first_name) employee_first_name,
-			 MAX(employee_last_name) employee_last_name,
-			 project_name
-      INTO   #tResultFringes
-      FROM   #tResult
-      WHERE  isnull(( record_type ), '') <> 'Earnings'
-      GROUP  BY po_number,
-                tk1_val_fringe,
-                overhead_type_description,
-                check_date,
-                invoice_number,
-                pay_type,
-				project_name;
+             '' AS employee_address1,
+             '' AS employee_address2,
+             '' AS employee_city,
+             '' AS employee_state,
+             '' AS employee_zip,
+             pay_type AS pay_type,
+             MIN(employee_name) AS employee_name,
+             MAX(week_ending_date) week_ending_date,
+             MAX(employee_first_name) employee_first_name,
+             MAX(employee_last_name) employee_last_name,
+             project_name
+      INTO   #tresultfringes
+      FROM   #tresult
+      WHERE  isnull((record_type), '') <> 'Earnings'
+      GROUP  BY
+        po_number,
+        tk1_val_fringe,
+        overhead_type_description,
+        check_date,
+        invoice_number,
+        pay_type,
+        project_name;
 
-      INSERT INTO #tExport
+      INSERT INTO #texport
                   (record_order,
                    data_record)
       SELECT 1 AS record_order,
-             concat(isnull(tk1_val, ''), @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 FORMAT(check_date, 'MM/dd/yyyy'), @SWGV_field_delimiter, 
-			 'WE ', FORMAT(week_ending_date, 'MM/dd/yy'), @SWGV_field_delimiter, 
-			 project_name,  @SWGV_field_delimiter, 
-			 isnull(po_number, ''), @SWGV_field_delimiter, 
-			 isnull(CONVERT(VARCHAR, invoice_number), ''), @SWGV_field_delimiter,
-			 isnull(CONVERT(VARCHAR, transaction_amount), '0.00'), @SWGV_field_delimiter,
-			 'ImportWages', @SWGV_field_delimiter, 
-			 SUBSTRING(invoice_number, 1, 5), @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 isnull(CONVERT(VARCHAR, transaction_amount), '0.00'), @SWGV_field_delimiter,
-			 '1', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 employee_last_name, ' ', employee_first_name, @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 FORMAT(week_ending_date, ' MM/dd/yy'), @SWGV_field_delimiter,
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 employee_last_name, ' ', employee_first_name, @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '')
-      FROM   #tResultEarnings tResult
-      ORDER  BY invoice_number,
-                social_security,
-                occupation,
-                transaction_amount;
+             concat(isnull(tk1_val, ''), @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, format(check_date, 'MM/dd/yyyy'), @Swgv_Field_Delimiter, 'WE ', format(week_ending_date, 'MM/dd/yy'),
+             @Swgv_Field_Delimiter, project_name, @Swgv_Field_Delimiter, isnull(po_number, ''), @Swgv_Field_Delimiter, isnull(CONVERT(VARCHAR, invoice_number), ''), @Swgv_Field_Delimiter, isnull(
+             CONVERT(VARCHAR, transaction_amount), '0.00'), @Swgv_Field_Delimiter, 'ImportWages', @Swgv_Field_Delimiter, SUBSTRING(invoice_number, 1, 5), @Swgv_Field_Delimiter, 'False',
+             @Swgv_Field_Delimiter, '',
+             @Swgv_Field_Delimiter, isnull(CONVERT(VARCHAR, transaction_amount), '0.00'), @Swgv_Field_Delimiter, '1', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, employee_last_name, ' ',
+             employee_first_name,
+             @Swgv_Field_Delimiter, 'False', @Swgv_Field_Delimiter, 'False', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, 'False', @Swgv_Field_Delimiter, '',
+             @Swgv_Field_Delimiter,
+             '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, 'False', @Swgv_Field_Delimiter, format(week_ending_date, ' MM/dd/yy'), @Swgv_Field_Delimiter, '',
+             @Swgv_Field_Delimiter
+             , '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, 'False', @Swgv_Field_Delimiter, employee_last_name, ' ', employee_first_name, @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '',
+             @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '')
+      FROM   #tresultearnings tResult
+      ORDER  BY
+        invoice_number,
+        social_security,
+        occupation,
+        transaction_amount;
 
-      INSERT INTO #tExport
+      INSERT INTO #texport
                   (record_order,
                    data_record)
       SELECT 2 AS record_order,
-             CONCAT(isnull(tk1_val_fringe, ''), @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 FORMAT(check_date, 'MM/dd/yyyy'), @SWGV_field_delimiter, 
-			 'WE ', FORMAT(week_ending_date, 'MM/dd/yy'), @SWGV_field_delimiter, 
-			 project_name,  @SWGV_field_delimiter, 
-			 isnull(po_number, ''), @SWGV_field_delimiter, 
-			 isnull(invoice_number, ''),  @SWGV_field_delimiter, 
-			 isnull(CONVERT(VARCHAR, transaction_amount), '0.00'), @SWGV_field_delimiter,
-			 'ImportWages', @SWGV_field_delimiter, 
-			 SUBSTRING(ISNULL(invoice_number, SPACE(10)), 1, 5), @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 isnull(CONVERT(VARCHAR, transaction_amount), '0.00'), @SWGV_field_delimiter,
-			 '1', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 employee_last_name, ' ', employee_first_name, @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 '',  @SWGV_field_delimiter, 
-			 '',  @SWGV_field_delimiter, 
-			 'False',  @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 FORMAT(week_ending_date, ' MM/dd/yy'), @SWGV_field_delimiter, 
-     		 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 'False', @SWGV_field_delimiter, 
-			 employee_last_name, ' ', employee_first_name, @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			 '', @SWGV_field_delimiter, 
-			'')
-      FROM   #tResultFringes tResult
-      ORDER  BY invoice_number,
-                tk1_val_fringe,
-                overhead_type_description,
-                transaction_amount;
+             concat(isnull(tk1_val_fringe, ''), @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, format(check_date, 'MM/dd/yyyy'), @Swgv_Field_Delimiter, 'WE ', format(week_ending_date, 'MM/dd/yy'),
+             @Swgv_Field_Delimiter, project_name, @Swgv_Field_Delimiter, isnull(po_number, ''), @Swgv_Field_Delimiter, isnull(invoice_number, ''), @Swgv_Field_Delimiter,
+             isnull(CONVERT(VARCHAR, transaction_amount), '0.00'), @Swgv_Field_Delimiter, 'ImportWages', @Swgv_Field_Delimiter, SUBSTRING(isnull(invoice_number, SPACE(10)), 1, 5),
+             @Swgv_Field_Delimiter,
+             'False',
+             @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, isnull(CONVERT(VARCHAR, transaction_amount), '0.00'), @Swgv_Field_Delimiter, '1', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter,
+             employee_last_name
+             , ' ', employee_first_name, @Swgv_Field_Delimiter, 'False', @Swgv_Field_Delimiter, 'False', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, 'False',
+             @Swgv_Field_Delimiter,
+             '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, 'False', @Swgv_Field_Delimiter, format(week_ending_date, ' MM/dd/yy'),
+             @Swgv_Field_Delimiter
+             , '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, 'False', @Swgv_Field_Delimiter, employee_last_name, ' ', employee_first_name, @Swgv_Field_Delimiter, '',
+             @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '', @Swgv_Field_Delimiter, '')
+      FROM   #tresultfringes tResult
+      ORDER  BY
+        invoice_number,
+        tk1_val_fringe,
+        overhead_type_description,
+        transaction_amount;
 
       SELECT data_record
-      FROM   #tExport
-      ORDER  BY record_order,
-                rec_id;
+      FROM   #texport
+      ORDER  BY
+        record_order,
+        rec_id;
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
-        DROP TABLE #tResult;
+        DROP TABLE #tresult;
 
       IF OBJECT_ID('tempdb..#tResultEarnings') IS NOT NULL
-        DROP TABLE #tResultEarnings;
+        DROP TABLE #tresultearnings;
 
       IF OBJECT_ID('tempdb..#tResultFringes') IS NOT NULL
-        DROP TABLE #tResultFringes;
+        DROP TABLE #tresultfringes;
 
       IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
-        DROP TABLE #tExport;
+        DROP TABLE #texport;
 
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
-        DROP TABLE #tWorking;
+        DROP TABLE #tworking;
   END;
 
-GO 
+Go
+
+GRANT EXECUTE ON [CapsPay].[rp_cost_code_export_quickbooks6] TO [db_executor]
+
+Go 
