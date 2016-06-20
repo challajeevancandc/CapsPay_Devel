@@ -1,2 +1,2 @@
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Capspay_New\CapsPay\src\main\webapp\app.js
