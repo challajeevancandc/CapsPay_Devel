@@ -1690,8 +1690,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if(jobTitleExists == null) {
 				var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
 				if(jobTitleExists == null) {
-					me.lookupReference('jobTitleCombo').setRawValue(crewTimecardData.jobTitle);
+					me.lookupReference('jobTitleCombo').setRawValue('');
 				}
+			}
+			
+			//set Unoin if not found in  Unoin combo
+			var unoinStore = me.getStore('unionLocalComboList');
+			var unoinExists = unoinStore.findRecord('unionId', crewTimecardData.unionId);
+			if(unoinExists == null) {
+				me.lookupReference('unionLocalCombo').setRawValue('');
 			}
 			
 			//check for workLocation exist or not
