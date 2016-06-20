@@ -200906,14 +200906,45 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindowController', {
             me.getView().destroy();
         }
     },
+    onRefreshBtnClick: function() {
+        var me = this;
+        var refreshBtn = me.lookupReference('refreshBtn');
+        //disbale refresh button
+        if (refreshBtn != undefined) {
+            refreshBtn.disable();
+        }
+        me.lookupReference('signatorySearchGrid').getStore().removeAll();
+        me.lookupReference('signatorySearchGrid').getStore().clearFilter();
+        me.lookupReference('signatorySearchGrid').getStore().load(function(records, operation, success) {
+            if (success) {
+                //enable refresh button
+                if (refreshBtn != undefined) {
+                    refreshBtn.enable();
+                }
+            }
+        });
+    },
     initViewModel: function(viewModel) {
+        var me = this;
+        var refreshBtn = me.lookupReference('refreshBtn');
+        //disbale refresh button
+        if (refreshBtn != undefined) {
+            refreshBtn.disable();
+        }
         var store = viewModel.getStore('signatorySearchList');
         var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
         if (eorCmb) {
             store.getProxy().setExtraParams({
                 'eorId': eorCmb.getValue()
             });
-            store.load();
+            store.load(function(records, operation, success) {
+                if (success) {
+                    //enable refresh button
+                    if (refreshBtn != undefined) {
+                        refreshBtn.enable();
+                    }
+                }
+            });
         }
     }
 });
@@ -201067,17 +201098,17 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
         {
             xtype: 'customgrid',
             reference: 'signatorySearchGrid',
+            enableGridFilter: true,
             modelName: 'CapsPay.model.setup.SignatoryMaintenance',
             flex: 1,
             autoScroll: true,
             tbar: [
                 {
                     xtype: 'button',
-                    text: 'Clear Filter',
-                    iconCls: 'clearFilter-icon',
-                    disabled: true,
-                    handler: 'onClearFilterBtnClick',
-                    reference: 'clearFilterBtn'
+                    text: 'Refresh',
+                    iconCls: 'refresh-icon',
+                    handler: 'onRefreshBtnClick',
+                    reference: 'refreshBtn'
                 }
             ],
             columns: [
@@ -201089,25 +201120,29 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindow', {
                     text: 'Signatory Name',
                     dataIndex: 'signatoryName',
                     flex: 1,
-                    minWidth: 150
+                    minWidth: 150,
+                    filterField: true
                 },
                 {
                     text: 'Signatory Number',
                     dataIndex: 'signatoryNumber',
                     flex: 1,
-                    minWidth: 200
+                    minWidth: 200,
+                    filterField: true
                 },
                 {
                     text: 'City',
                     dataIndex: 'city',
                     flex: 1,
-                    minWidth: 100
+                    minWidth: 100,
+                    filterField: true
                 },
                 {
                     text: 'State',
                     dataIndex: 'state',
                     flex: 1,
-                    minWidth: 100
+                    minWidth: 100,
+                    filterField: true
                 }
             ],
             bind: {
@@ -260655,14 +260690,23 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
                 uncheckedValue: 0
             },
             items: [
+                /*{
+			xtype : 'checkbox',
+			fieldLabel : 'Multiple Rates',
+			labelWidth : 130,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isMultiple'
+		},*/
                 {
                     xtype: 'checkbox',
-                    fieldLabel: 'Multiple Rates',
                     labelWidth: 130,
                     margin: '0 0 0 10',
+                    fieldLabel: 'Artist',
                     width: '25%',
                     maxWidth: 150,
-                    name: 'isMultiple'
+                    name: 'isArtist'
                 },
                 {
                     xtype: 'checkbox',
@@ -260710,19 +260754,28 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
                 uncheckedValue: 0
             },
             items: [
+                /* {
+			xtype : 'checkbox',
+			fieldLabel : 'Based on Usage',
+			labelWidth : 130,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isUsage'
+		},*/
                 {
                     xtype: 'checkbox',
-                    fieldLabel: 'Based on Usage',
+                    fieldLabel: 'Show Hours',
                     labelWidth: 130,
                     margin: '0 0 0 10',
                     width: '25%',
-                    maxWidth: 150,
-                    name: 'isUsage'
+                    maxWidth: 145,
+                    name: 'isShowHours'
                 },
                 {
                     xtype: 'checkbox',
                     fieldLabel: 'Miscellaneous Pay',
-                    labelWidth: 120,
+                    labelWidth: 125,
                     margin: '0 0 0 10',
                     width: '25%',
                     maxWidth: 145,
@@ -260731,7 +260784,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
                 {
                     xtype: 'checkbox',
                     fieldLabel: 'Feesable',
-                    labelWidth: 90,
+                    labelWidth: 95,
                     margin: '0 0 0 10',
                     width: '25%',
                     maxWidth: 155,
@@ -260740,7 +260793,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
                 {
                     xtype: 'checkbox',
                     fieldLabel: 'Commissionable',
-                    labelWidth: 100,
+                    labelWidth: 105,
                     width: '25%',
                     maxWidth: 150,
                     name: 'isCommissionable'
@@ -260748,7 +260801,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
                 {
                     xtype: 'checkbox',
                     fieldLabel: 'Supplemental Pay',
-                    labelWidth: 110,
+                    labelWidth: 115,
                     width: '25%',
                     maxWidth: 150,
                     name: 'isSupplementalPay'
@@ -260765,28 +260818,27 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
                 uncheckedValue: 0
             },
             items: [
-                {
-                    xtype: 'checkbox',
-                    labelWidth: 130,
-                    margin: '0 0 0 10',
-                    fieldLabel: 'Artist',
-                    width: '25%',
-                    maxWidth: 150,
-                    name: 'isArtist'
-                },
-                {
-                    xtype: 'checkbox',
-                    fieldLabel: 'Show Hours',
-                    labelWidth: 120,
-                    margin: '0 0 0 10',
-                    width: '25%',
-                    maxWidth: 145,
-                    name: 'isShowHours'
-                },
+                /*{
+			xtype : 'checkbox',
+			labelWidth : 130,
+			margin : '0 0 0 10',
+			fieldLabel : 'Artist',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isArtist'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Show Hours',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isShowHours'
+		},*/
                 {
                     xtype: 'checkbox',
                     fieldLabel: 'Show Location',
-                    labelWidth: 90,
+                    labelWidth: 130,
                     margin: '0 0 0 10',
                     width: '25%',
                     maxWidth: 155,
@@ -260795,7 +260847,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
                 {
                     xtype: 'checkbox',
                     fieldLabel: 'Sicktime Accrual',
-                    labelWidth: 100,
+                    labelWidth: 125,
                     width: '25%',
                     maxWidth: 150,
                     name: 'isSickTimeAccrual'
@@ -264754,6 +264806,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
         {
             region: 'center',
             xtype: 'customgrid',
+            enableGridFilter: true,
             // this model name property is used to add column level filter based
             // upon model data type
             modelName: 'CapsPay.model.setup.CostGroupOverHead',
@@ -264797,18 +264850,21 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
                 {
                     text: 'Overhead Type',
                     minWidth: 200,
-                    dataIndex: 'overheadType'
+                    dataIndex: 'overheadType',
+                    filterField: true
                 },
                 {
                     text: 'Description',
                     minWidth: 350,
-                    dataIndex: 'overheadDescription'
+                    dataIndex: 'overheadDescription',
+                    filterField: true
                 },
                 {
                     text: 'TK1',
                     minWidth: 100,
                     reference: 'overheadTypeTk1Column',
-                    dataIndex: 'tk1Value'
+                    dataIndex: 'tk1Value',
+                    filterField: true
                 },
                 {
                     text: 'TK2',
@@ -264993,6 +265049,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
         {
             region: 'center',
             xtype: 'customgrid',
+            enableGridFilter: true,
             // this model name property is used to add column level filter based
             // upon model data type
             modelName: 'CapsPay.model.setup.CostGroupDetail',
@@ -265018,7 +265075,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
                     text: 'TK1',
                     minWidth: 100,
                     reference: 'costCodeTk1Column',
-                    dataIndex: 'tk1Value'
+                    dataIndex: 'tk1Value',
+                    filterField: true
                 },
                 {
                     text: 'TK2',
@@ -265052,12 +265110,14 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
                     text: 'Description',
                     minWidth: 350,
                     flex: 1,
-                    dataIndex: 'description'
+                    dataIndex: 'description',
+                    filterField: true
                 },
                 {
                     text: 'Category',
                     minWidth: 100,
-                    dataIndex: 'categoryType'
+                    dataIndex: 'categoryType',
+                    filterField: true
                 },
                 {
                     text: 'Acct Type',
@@ -290196,6 +290256,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
                     occupationId: selectedRecord.get('occupationId'),
                     unionLocalId: selectedRecord.get('unionLocalId'),
                     eorEmployeeId: selectedRecord.get('eorEmployeeId'),
+                    timecardTypeId: selectedRecord.get('timecardTypeId'),
                     timecardHeaderId: null,
                     checkMemo: ''
                 };
@@ -290267,6 +290328,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
                                     occupationId: selectedRecord.get('occupationId'),
                                     unionLocalId: selectedRecord.get('unionLocalId'),
                                     eorEmployeeId: selectedRecord.get('eorEmployeeId'),
+                                    timecardTypeId: selectedRecord.get('timecardTypeId'),
                                     timecardHeaderId: null,
                                     checkMemo: ''
                                 };
@@ -291693,6 +291755,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                                     occupationId: selectedRecord.get('occupationId'),
                                     unionLocalId: selectedRecord.get('unionLocalId'),
                                     eorEmployeeId: selectedRecord.get('eorEmployeeId'),
+                                    timecardTypeId: selectedRecord.get('timecardTypeId'),
                                     timecardHeaderId: null,
                                     checkMemo: ''
                                 };
@@ -293157,6 +293220,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     setClientTypeButtons: function() {
         var me = this;
         var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
+        var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
         if (batchInformation != null) {
             var batchType = batchInformation.get('batchType');
             var batchStatus = batchInformation.get('batchStatus');
@@ -293166,6 +293230,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                 //				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
                 if (Helper.isOpen(batchStatus)) {
                     me.lookupReference('newTimecardBtn').show();
+                }
+                if (eorId != 1) {
+                    me.lookupReference('newTimecardBtn').hide();
                 }
                 if (!Helper.isVenueClient()) {
                     me.lookupReference('tbPointZeroBtn').show();
@@ -302449,7 +302516,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         var me = this;
         //Getting the current form object
         Helper.showProgressWin('Loading...', 'Please wait...');
-        var me = this;
         // store feeTypeId
         me.projectEmployeeId = selectedRecord.get('projectEmployeeId');
         me.currentForm = me.lookupReference('projectEmployeeForm');
@@ -349247,7 +349313,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
     },
     fringeRecord: function(record) {
-        if ((record.isHoliday == 1) || (record.isVacation == 1)) {
+        if ((record.isHoliday == 1) || (record.isVacation == 1) || (record.payTypeCode.startsWith('FR'))) {
             return true;
         } else {
             return false;
@@ -356819,8 +356885,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             if (jobTitleExists == null) {
                 var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
                 if (jobTitleExists == null) {
-                    me.lookupReference('jobTitleCombo').setRawValue(crewTimecardData.jobTitle);
+                    me.lookupReference('jobTitleCombo').setRawValue('');
                 }
+            }
+            //set Unoin if not found in  Unoin combo
+            var unoinStore = me.getStore('unionLocalComboList');
+            var unoinExists = unoinStore.findRecord('unionId', crewTimecardData.unionId);
+            if (unoinExists == null) {
+                me.lookupReference('unionLocalCombo').setRawValue('');
             }
             //check for workLocation exist or not
             if (crewTimecardData.locationId != null && crewTimecardData.locationId != "") {
@@ -368856,5 +368928,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
