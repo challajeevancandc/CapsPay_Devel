@@ -562,7 +562,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 		tcg.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 		tcg.setTimecardDayId(fringeDetails.getTimecardDayId());
-		tcg.setPensionHours(BigDecimal.ZERO);
+		tcg.setPensionHours(BigDecimal.ONE);
 		tcg.setTk1Value(fringeDetails.getTk1Value());
 		tcg.setTk2Value(fringeDetails.getTk2Value());
 		tcg.setTk3Value(fringeDetails.getTk3Value());
