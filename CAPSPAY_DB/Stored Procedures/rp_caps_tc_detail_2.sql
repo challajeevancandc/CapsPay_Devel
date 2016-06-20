@@ -20,30 +20,30 @@ AS
              g_grid_index,
              SUM(isnull(g_gross, 0)) AS g_gross,
              MAX(isnull(col100_hdr, 'ST')) AS col_hdr100,
-             SUM(isnull(col100_units, 0)) AS col100_units,
-             SUM(isnull(col100_gross, 0)) AS col100_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col100_units, 0))) AS col100_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col100_gross, 0))) AS col100_gross,
              MAX(isnull(col150g_hdr, '1.5G')) AS col_hdr150,
-             SUM(isnull(col150_units, 0)) AS col150_units,
-             SUM(isnull(col150_gross, 0)) AS col150_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col150_units, 0))) AS col150_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col150_gross, 0))) AS col150_gross,
              MAX(isnull(col150x_hdr, '1.5X')) AS col_hdr151,
-             SUM(isnull(col151_units, 0)) AS col151_units,
-             SUM(isnull(col151_gross, 0)) AS col151_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col151_units, 0))) AS col151_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col151_gross, 0))) AS col151_gross,
              MAX(col1_hdr) AS col_hdr1,
-             SUM(isnull(col1_units, 0)) AS col1_units,
-             SUM(isnull(col1_gross, 0)) AS col1_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col1_units, 0))) AS col1_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col1_gross, 0))) AS col1_gross,
              MAX(col2_hdr) AS col_hdr2,
-             SUM(isnull(col2_units, 0)) AS col2_units,
-             SUM(isnull(col2_gross, 0)) AS col2_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col2_units, 0))) AS col2_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col2_gross, 0))) AS col2_gross,
              MAX(col3_hdr) AS col_hdr3,
-             SUM(isnull(col3_units, 0)) AS col3_units,
-             SUM(isnull(col3_gross, 0)) AS col3_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col3_units, 0))) AS col3_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col3_gross, 0))) AS col3_gross,
              MAX(col4_hdr) AS col_hdr4,
-             SUM(isnull(col4_units, 0)) AS col4_units,
-             SUM(isnull(col4_gross, 0)) AS col4_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col4_units, 0))) AS col4_units,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(col4_gross, 0))) AS col4_gross,
              MAX(g_fixed_hdr) AS g_fixed_hdr,
              MAX(isnull(colmp_hdr, 'MPs')) AS col_hdrMP,
              MAX(isnull(colmp_units, '')) AS colMP_units,
-             SUM(isnull(colmp_gross, 0.00)) AS colMP_gross,
+             SUM(IIF(idTimecard_day IS NULL,NULL,isnull(colmp_gross, 0.00))) AS colMP_gross,
              CAST(SUM(isnull(mp1units, 0.00)) AS DECIMAL) AS MP1Units,
              CAST(SUM(isnull(mp2units, 0.00)) AS DECIMAL) AS MP2Units,
              MAX(isnull(colrv_hdr, 'TURN-AROUND')) AS col_hdrRV,
@@ -68,7 +68,7 @@ AS
              SUM(isnull(colnp_units, 0)) AS colNP_units,
              SUM(isnull(colnp_gross, 0)) AS colNP_gross,
              MAX(isnull(sag_stunt_adj, 0)) AS colSag_stunt_adj
-      FROM   (SELECT idtimecard_header,
+      FROM   (SELECT idtimecard_header,idtimecard_day,
                      g_date,
                      g_mult,
                      g_work_zone,
@@ -214,7 +214,7 @@ AS
                      actual_unpaid_travel_hours,
                      sag_stunt_adj,
                      g_gross
-              FROM   (SELECT tcg.idtimecard_header,
+              FROM   (SELECT tcg.idtimecard_header,idtimecard_day,
                              tcg.g_date,
                              tcg.g_work_zone,
                              tcg.occ_desc,
@@ -248,7 +248,8 @@ AS
                                ELSE
                                  colnumber
                              END AS colNumber
-                      FROM   (SELECT     MAX(days.timecard_header_id) AS idtimecard_header,
+                      FROM   (SELECT     MAX(days.timecard_header_id) AS idtimecard_header,tcd.timecard_day_id AS idtimecard_day,
+
                                          day_date AS g_date,
                                          concat(g_work_zone, iif(cpl.zip <> ''
                                                                  AND g_work_zone <> '', '-', NULL), cpl.zip) AS g_work_zone,
@@ -368,7 +369,7 @@ AS
                                          AND COALESCE(tcg.pay_type_code, '') != 'PF'
 								 AND ISNULL(tch.Timecard_Type_Id,'')<>5
                               GROUP      BY
-                               tch.timecard_header_id,
+                               tch.timecard_header_id,tcd.Timecard_Day_Id,
                                day_date,
                                concat(g_work_zone, iif(cpl.zip <> ''
                                                        AND g_work_zone <> '', '-', NULL), cpl.zip),
