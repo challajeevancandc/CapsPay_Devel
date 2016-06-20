@@ -19,14 +19,48 @@ Ext.define('CapsPay.view.common.signatory.SignatorySearchWindowController', {
 		}
 	},
 	
+	onRefreshBtnClick : function() {
+		var me = this;
+		var refreshBtn = me.lookupReference('refreshBtn');
+		//disbale refresh button
+		if(refreshBtn != undefined) {
+			refreshBtn.disable();
+		}
+		me.lookupReference('signatorySearchGrid').getStore().removeAll();
+		
+		me.lookupReference('signatorySearchGrid').getStore().clearFilter();
+		me.lookupReference('signatorySearchGrid').getStore().load(function(records, operation, success) {
+			if(success) {
+				//enable refresh button
+				if(refreshBtn != undefined) {
+					refreshBtn.enable();
+				}	
+			}
+		});
+	},
+	
 	initViewModel : function(viewModel) {
+		var me = this;
+		var refreshBtn = me.lookupReference('refreshBtn');
+		//disbale refresh button
+		if(refreshBtn != undefined) {
+			refreshBtn.disable();
+		}
+		
 		var store = viewModel.getStore('signatorySearchList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		if(eorCmb){
 			store.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue()
 			});
-			store.load();
+			store.load(function(records, operation, success) {
+				if(success) {
+					//enable refresh button
+					if(refreshBtn != undefined) {
+						refreshBtn.enable();
+					}	
+				}
+			});
 		}		
 	}
 });

@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enableGridFilter : true,
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CostGroupOverHead',
@@ -60,16 +61,19 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		}, {
 			text : 'Overhead Type',
 			minWidth : 200,
-			dataIndex : 'overheadType'
+			dataIndex : 'overheadType',
+			filterField:true
 		}, {
 			text : 'Description',
 			minWidth : 350,
-			dataIndex : 'overheadDescription'
+			dataIndex : 'overheadDescription',
+			filterField:true
 		}, {
 			text : 'TK1',
 			minWidth : 100,
 			reference : 'overheadTypeTk1Column',
-			dataIndex : 'tk1Value'
+			dataIndex : 'tk1Value',
+			filterField:true
 		}, {
 			text : 'TK2',
 			minWidth : 100,
