@@ -40,6 +40,10 @@ public class HtgPreviousTcDayDetails implements Serializable {
 	private BigDecimal prevGross;
 
 	private String prevWorkZone;
+	
+	private BigDecimal prevMultiplier;
+	
+	private Long timecardDayId;
 
 	public Date getGridDate() {
 		return gridDate;
@@ -167,6 +171,22 @@ public class HtgPreviousTcDayDetails implements Serializable {
 
 	public void setConsecutiveDayNum(int consecutiveDayNum) {
 		this.consecutiveDayNum = consecutiveDayNum;
+	}
+
+	public BigDecimal getPrevMultiplier() {
+		return prevMultiplier;
+	}
+
+	public void setPrevMultiplier(BigDecimal prevMultiplier) {
+		this.prevMultiplier = prevMultiplier;
+	}
+
+	public Long getTimecardDayId() {
+		return timecardDayId;
+	}
+
+	public void setTimecardDayId(Long timecardDayId) {
+		this.timecardDayId = timecardDayId;
 	}
 
 }

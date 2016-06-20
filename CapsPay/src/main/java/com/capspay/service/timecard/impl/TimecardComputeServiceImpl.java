@@ -2273,6 +2273,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setGridDayNumber(1);
 				tcd.setGridConsecutiveDay(1);
 			}
+			
+			
+			// Previous day multiplier
+			
+			HtgPreviousTcDayDetails prevMultipliers = htgCalculationDao.getPreviousDayMultiplier(prevTcd.getTimecardDayId());
+			
+			htgDetails.setPreviousDayTimeOut(prevMultipliers.getPrevTimeOut());
+			htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
+			
 		}
 	}
 

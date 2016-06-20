@@ -45,7 +45,8 @@
             tcd.g_is_holiday AS isHoliday,
             tcd.g_is_travel AS isTravel,
             SUM(COALESCE(tcg.g_gross, 0)) AS prevGross,
-		    tcd.g_work_zone AS prevWorkZone
+		    tcd.g_work_zone AS prevWorkZone,
+		    MAX(tcd.timecard_day_id) AS timecardDayId
 		FROM            Capspay.Tc_timecard_header tch WITH (NOLOCK) 
 		INNER JOIN      Capspay.Em_project_employee epe WITH (NOLOCK)  ON Epe.project_employee_id = tch.project_employee_id
 		INNER JOIN      Capspay.Pa_batch pb WITH (NOLOCK) ON pb.batch_id = tch.batch_id
@@ -1153,4 +1154,22 @@
 		ORDER BY ldd.Band_Num
 		]]>         
 	</select>	
+	
+	<select id="getPreviousDayMultiplier" parameterType="java.lang.Long" resultType="com.capspay.dto.htg.HtgPreviousTcDayDetails">>
+		SELECT     TOP(1) tcd.g_time_out AS prevTimeOut,
+                  tcg.g_mult AS prevMultiplier
+		FROM       Capspay.Tc_timecard_day tcd WITH (Nolock)
+		INNER JOIN Capspay.Tc_timecard_gross tcg WITH (Nolock) ON tcg.timecard_day_id = tcd.timecard_day_id
+		                                                          AND tcg.pay_type_code IN ('REG', 'OREG', 'DAY', 'WEEK',
+		                                                                                    'TRVD', 'IDLE')
+		                                                          AND tcg.is_deleted = 0
+		                                                          AND tcd.is_deleted = 0
+		WHERE      tcd.timecard_day_id = #{timecardDayId}
+		ORDER      BY
+		  tcg.g_mult DESC 
+				
+	</select>
+	
+	
 </mapper>
+ 

@@ -76,4 +76,6 @@ public interface HtgCalculationDao {
 	HtgOtRule getOtRuleByRuleForDay1to5(Integer otRuleHeaderId);
 
 	List<HtgLongDayRule> getLongDayRuleDetails(Integer longDayRuleId, String effectiveDate, String dayOfWeek);
+	
+	HtgPreviousTcDayDetails getPreviousDayMultiplier(Long timecardDayId);
 }

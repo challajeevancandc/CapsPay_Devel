@@ -182,4 +182,9 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("dayOfWeek", dayOfWeek);
 		return sessionTemplate.selectList("htgCalculationSqlMap.getLongDayRuleDetails", params);
 	}
+
+	@Override
+	public HtgPreviousTcDayDetails getPreviousDayMultiplier(Long timecardDayId) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getPreviousDayMultiplier", timecardDayId);
+	}
 }
