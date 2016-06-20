@@ -87,6 +87,7 @@ public class HtgServiceImpl implements HtgService
 		
 		initRates(tch, timecardDay, htgDetails, otRule, cdRule, dayIndex);
 		
+		System.out.println(timecardDay.getGridDate());
 		// If On call indicator or no time entered.
 		if ((htgDetails.getIsOnCallIndicator() == 1  &&
 				htgDetails.getIsOnCallPaySameAsNonExempt() == 0
@@ -130,6 +131,7 @@ public class HtgServiceImpl implements HtgService
 			punchData.setIsCalculated(0);
 			punchData.setMultiplier(ZERO);
 			punchData.setIsWorkOnGoldTime(0);
+			punchData.setMultiplier(MULTIPLIER_100X); // Default multiplier
 			actualPunchList.add(punchData);
 			
 			timecardDay.setActaulHours(guaranteeHours);
@@ -196,6 +198,8 @@ public class HtgServiceImpl implements HtgService
 					}
 				}
 				punchData.setPunchTime(guaranteeHours);	
+				
+				punchData.setMultiplier(MULTIPLIER_100X); // Default multiplier
 				
 				actualPunchList.add(punchData);
 			} else {
@@ -1228,18 +1232,18 @@ public class HtgServiceImpl implements HtgService
 		}
 		punchData.setPunchType(PUNCH_TYPE_WORK);
 		
-		if (payCode.startsWith("FLAT") 
-				|| payCode.startsWith("WG/3") 
+		if (payCode.startsWith("FLAT")) {
+			if (cdRule.getPayHours().compareTo(ZERO) > 0) {
+				punchData.setPunchTime(cdRule.getPayHours());
+			}
+			punchData.setPunchTime(MULTIPLIER_100X);
+		} else if (payCode.startsWith("WG/3") 
 				|| payCode.startsWith("WG/5") 
 				|| payCode.startsWith("WG/6") 
 				|| payCode.startsWith("WG/56") 
 				|| payCode.startsWith("WG/12")) {
+			// Already set the hourly rate.
 			
-			if ((htgDetails.getIsOnCallIndicator() == 1 && htgDetails.getIsOnCallPaySameAsNonExempt() == 0)
-					|| cdRule.getPayHours().compareTo(punchData.getPunchTime()) > 0) {
-				punchData.setPunchTime(cdRule.getPayHours());
-				htgDetails.setCdPayHours(cdRule.getPayHours());
-			} 
 		} else if (payCode.startsWith("GUAR") 
 				|| payCode.startsWith("GUAR1") 
 				|| payCode.startsWith("GUA1P") 
@@ -1282,6 +1286,7 @@ public class HtgServiceImpl implements HtgService
 						punchData.setPunchTime(htgDetails.getTravelMaxHours());	 
 					}
 				}
+				
 				if (payCode.equalsIgnoreCase("WORK1")) {
 					// WORK1 - Actual Hours all at 1X
 					htgDetails.setCdPayHours(punchData.getPunchTime());
@@ -1300,7 +1305,7 @@ public class HtgServiceImpl implements HtgService
 		
 		if (tcd.getWorkStatus().equalsIgnoreCase("TRVD") && tcd.getIsHalfDay() == 0) { 
 			if (htgDetails.getIsOnCallIndicator() == 1 && ("D".equals(tch.getRateUnit()) || "W".equals(tch.getRateUnit()))) {
-				punchData.setPunchTime(BigDecimal.ONE);
+				//punchData.setPunchTime(BigDecimal.ONE);
 				htgDetails.setCdPayHours(BigDecimal.ONE);
 			} else {
 				if (punchData.getPunchTime().compareTo(otRule.getTravelMinMultiplier()) < 0) {
@@ -1340,6 +1345,9 @@ public class HtgServiceImpl implements HtgService
 				|| payCode.equals("MCALL")
 				|| payCode.equals("MCALD")
 				|| payCode.equals("FLATG")
+				|| payCode.equals("FLATD")
+				|| payCode.equalsIgnoreCase("WORKD") 
+				|| payCode.equalsIgnoreCase("WORKG")
 				|| payCode.equals("HALF")) {
 			
 			for (HtgDayPunchData htgDayPunchData : punchList) {
