@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
+ALTER PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id           VARCHAR(MAX),
                                                 @P_Invoice_Group_Id_From BIGINT,
@@ -578,14 +578,14 @@ BEGIN
                                                       AND ps.is_deleted = 0
 
       -- We need to add Pay_Sheet_Reprint_Id fields to the pay_sheet_id filter
-      INSERT INTO #tmp_filter_ps_pay_sheet_master
-      SELECT          ps.pay_sheet_reprint_id
-      FROM            Capspay.Ps_Pay_Sheet ps
-      INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = ps.pay_sheet_id
-                                                                 AND ps.is_deleted = 0
-      LEFT OUTER JOIN #tmp_filter_ps_pay_sheet_master filt_ps_reprint ON filt_ps_reprint.pay_sheet_id = ps.pay_sheet_reprint_id
-      WHERE           ps.pay_sheet_reprint_id IS NOT NULL
-                      AND filt_ps_reprint.pay_sheet_id IS NULL
+      --INSERT INTO #tmp_filter_ps_pay_sheet_master
+      --SELECT          ps.pay_sheet_reprint_id
+      --FROM            Capspay.Ps_Pay_Sheet ps
+      --INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = ps.pay_sheet_id
+      --                                                           AND ps.is_deleted = 0
+      --LEFT OUTER JOIN #tmp_filter_ps_pay_sheet_master filt_ps_reprint ON filt_ps_reprint.pay_sheet_id = ps.pay_sheet_reprint_id
+      --WHERE           ps.pay_sheet_reprint_id IS NOT NULL
+      --                AND filt_ps_reprint.pay_sheet_id IS NULL
 
       INSERT #temp_filter_eor_employee
       SELECT     DISTINCT
@@ -817,13 +817,14 @@ BEGIN
                         tcg.is_expense,
                         tcg.is_taxable
              FROM       #tmp_filter_pr_invoice_group filt_ig
-             INNER JOIN Capspay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.invoice_group_id
-                                                       AND ig.is_deleted = 0
-             INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                  AND inv.is_deleted = 0
-             INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                               AND pb.is_deleted = 0
-             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+             --INNER JOIN Capspay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.invoice_group_id
+             --                                          AND ig.is_deleted = 0
+             --INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+             --                                     AND inv.is_deleted = 0
+             --INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+             --                                  AND pb.is_deleted = 0
+		   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = filt_ig.invoice_group_id AND ps.Is_Deleted=0
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                                           AND tch.is_deleted = 0
              INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                        AND tcd.is_deleted = 0
@@ -854,13 +855,14 @@ BEGIN
                         tcg.is_expense,
                         tcg.is_taxable
              FROM       #tmp_filter_pr_invoice_group filt_ig
-             INNER JOIN Capspay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.invoice_group_id
-                                                       AND ig.is_deleted = 0
-             INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                  AND inv.is_deleted = 0
-             INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                               AND pb.is_deleted = 0
-             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+             --INNER JOIN Capspay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.invoice_group_id
+             --                                          AND ig.is_deleted = 0
+             --INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+             --                                     AND inv.is_deleted = 0
+             --INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+             --                                  AND pb.is_deleted = 0
+		   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = filt_ig.invoice_group_id AND ps.Is_Deleted=0
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                                           AND tch.is_deleted = 0
              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                          AND tcg.is_deleted = 0
@@ -890,13 +892,14 @@ BEGIN
                         tce.is_expense AS is_expense,
                         tce.is_taxable
              FROM       #tmp_filter_pr_invoice_group filt_ig
-             INNER JOIN Capspay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.invoice_group_id
-                                                       AND ig.is_deleted = 0
-             INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                  AND inv.is_deleted = 0
-             INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                               AND pb.is_deleted = 0
-             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+             --INNER JOIN Capspay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.invoice_group_id
+             --                                          AND ig.is_deleted = 0
+             --INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+             --                                     AND inv.is_deleted = 0
+             --INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+             --                                  AND pb.is_deleted = 0
+		   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = filt_ig.invoice_group_id AND ps.Is_Deleted=0
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                                           AND tch.is_deleted = 0
              INNER JOIN Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                   AND tce.is_deleted = 0
@@ -928,13 +931,14 @@ BEGIN
                          is_expense AS is_expense,
                          is_taxable AS is_taxable
               FROM       #tmp_filter_pr_invoice_group filt_ig
-              INNER JOIN Capspay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.invoice_group_id
-                                                        AND ig.is_deleted = 0
-              INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                   AND inv.is_deleted = 0
-              INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                AND pb.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+              --INNER JOIN Capspay.Pr_Invoice_Group ig ON filt_ig.invoice_group_id = ig.invoice_group_id
+              --                                          AND ig.is_deleted = 0
+              --INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+              --                                     AND inv.is_deleted = 0
+              --INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+              --                                  AND pb.is_deleted = 0
+		   INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = filt_ig.invoice_group_id AND ps.Is_Deleted=0
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id
                                                            AND tch.is_deleted = 0
               INNER JOIN Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                      AND tco.is_deleted = 0
@@ -1962,14 +1966,14 @@ BEGIN
       LEFT JOIN       Capspay.Pa_Batch pb ON #min_Batch.batch_id = pb.batch_id
                                              AND pb.is_deleted = 0
       LEFT JOIN       Capspay.Cl_Project proj ON proj.project_id = COALESCE(pb.project_id, ig.project_id)
-      LEFT JOIN       #cur_grs grs ON grs.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN       #cur_grs grs ON grs.pay_sheet_id = ISNULL(ps.Pay_Sheet_Reprint_Id,ps.pay_sheet_id)
                                       AND isnull(grs.is_void_check, 0) = (CASE
                                                                             WHEN pp.payment_status = 'V' THEN
                                                                               1
                                                                             ELSE
                                                                               0
                                                                           END)
-      LEFT JOIN       #cur_grs_exp_ck grs_exp_ck ON grs_exp_ck.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN       #cur_grs_exp_ck grs_exp_ck ON grs_exp_ck.pay_sheet_id = ISNULL(ps.Pay_Sheet_Reprint_Id,ps.pay_sheet_id)
                                                     AND isnull(grs_exp_ck.is_void_check, 0) = (CASE
                                                                                                  WHEN pp.payment_status = 'V' THEN
                                                                                                    1
@@ -1983,34 +1987,34 @@ BEGIN
                                                                                                              ELSE
                                                                                                                0
                                                                                                            END)
-      LEFT JOIN       #cur_tax tax ON tax.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN       #cur_tax tax ON tax.pay_sheet_id = ISNULL(ps.Pay_Sheet_Reprint_Id,ps.pay_sheet_id)
                                       AND isnull(tax.is_void_check, 0) = (CASE
                                                                             WHEN pp.payment_status = 'V' THEN
                                                                               1
                                                                             ELSE
                                                                               0
                                                                           END)
-      LEFT JOIN       #cur_ded ded ON ded.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN       #cur_ded ded ON ded.pay_sheet_id = ISNULL(ps.Pay_Sheet_Reprint_Id,ps.pay_sheet_id)
                                       AND isnull(ded.is_void_check, 0) = (CASE
                                                                             WHEN pp.payment_status = 'V' THEN
                                                                               1
                                                                             ELSE
                                                                               0
                                                                           END)
-      LEFT JOIN       #cur_garn garn ON garn.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN       #cur_garn garn ON garn.pay_sheet_id = ISNULL(ps.Pay_Sheet_Reprint_Id,ps.pay_sheet_id)
                                         AND isnull(garn.is_void_check, 0) = (CASE
                                                                                WHEN pp.payment_status = 'V' THEN
                                                                                  1
                                                                                ELSE
                                                                                  0
                                                                              END)
-      LEFT JOIN       #ytd_grs grs_ytd ON grs_ytd.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN       #ytd_grs grs_ytd ON grs_ytd.pay_sheet_id = ISNULL(ps.Pay_Sheet_Reprint_Id,ps.pay_sheet_id)
                                           AND grs_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
-      LEFT JOIN       #ytd_tax tax_ytd ON tax_ytd.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN       #ytd_tax tax_ytd ON tax_ytd.pay_sheet_id = ISNULL(ps.Pay_Sheet_Reprint_Id,ps.pay_sheet_id)
                                           AND tax_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
-      LEFT JOIN       #ytd_ded ded_ytd ON ded_ytd.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN       #ytd_ded ded_ytd ON ded_ytd.pay_sheet_id = ISNULL(ps.Pay_Sheet_Reprint_Id,ps.pay_sheet_id)
                                           AND ded_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
-      LEFT JOIN       #ytd_garn garn_ytd ON garn_ytd.pay_sheet_id = ps.pay_sheet_id
+      LEFT JOIN       #ytd_garn garn_ytd ON garn_ytd.pay_sheet_id = ISNULL(ps.Pay_Sheet_Reprint_Id,ps.pay_sheet_id)
                                             AND garn_ytd.finalized_date = COALESCE(ig_reissue.finalized_date, ig.finalized_date)
       LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = proj.contract_type_id
                                                             AND cont_type.is_deleted = 0

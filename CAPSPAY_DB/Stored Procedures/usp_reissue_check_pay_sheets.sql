@@ -6,7 +6,7 @@ SET Quoted_identifier ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_reissue_check_pay_sheets] (@P_Invoice_Group_Id BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_reissue_check_pay_sheets] (@P_Invoice_Group_Id BIGINT,
                                                           @P_Pay_Date         DATE,
                                                           @P_User_Id          INT)
 AS
@@ -18,11 +18,11 @@ AS
         RETURN;
 
       BEGIN Try
-          SELECT     
-                     NULL AS reissue_pay_sheet_id,
+          SELECT     NULL AS reissue_pay_sheet_id,
                      tch_Orig.pay_sheet_id AS orig_pay_sheet_id,
-				 MIN(tch.timecard_header_id) AS positive_timecard_header_id,
-				 MAX(tch.timecard_header_id) AS negative_timecard_header_id
+                     MIN(tch.timecard_header_id) AS positive_timecard_header_id,
+                     MAX(tch.timecard_header_id) AS negative_timecard_header_id,
+                     tch_Orig.timecard_header_id AS orig_timecard_header_id
           INTO       #tmp_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -36,7 +36,9 @@ AS
                                                     AND inv_orig.is_deleted = 0
           WHERE      inv.invoice_group_id = @P_Invoice_Group_Id
                      AND inv.is_deleted = 0
-	     GROUP BY tch_Orig.pay_sheet_id
+          GROUP      BY
+            tch_Orig.pay_sheet_id,
+            tch_Orig.timecard_header_id
 
           SELECT     DISTINCT
                      pb.batch_id AS reissue_batch_id,
@@ -47,7 +49,8 @@ AS
                      inv_orig.invoice_group_id AS orig_invoice_group_id,
                      inv.invoice_group_id AS reissue_invoice_group_id,
                      tch.timecard_header_id AS reissue_timecard_header_id,
-                     tch_Orig.timecard_header_id AS orig_timecard_header_id
+                     tch_Orig.timecard_header_id AS orig_timecard_header_id,
+                     0 AS is_void
           INTO       #tmp_all_keys
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
@@ -61,7 +64,6 @@ AS
                                                     AND inv_orig.is_deleted = 0
           WHERE      inv.invoice_group_id = @P_Invoice_Group_Id
                      AND inv.is_deleted = 0
-
 
           INSERT INTO Capspay.Ps_Pay_Sheet
                       (invoice_group_id,
@@ -106,7 +108,7 @@ AS
                  @P_Invoice_Group_Id,
                  ps.eor_employee_id,
                  employee_type_id,
-                 #tmp_keys.orig_pay_sheet_id AS pay_sheet_reprint_id,
+                 #tmp_Keys.orig_pay_sheet_id AS pay_sheet_reprint_id,
                  @P_Pay_Date AS pay_date,
                  state_w4_effective_date,
                  YEAR(@P_Pay_Date) AS pay_year,
@@ -155,22 +157,29 @@ AS
           UPDATE #tmp_keys
           SET    reissue_pay_sheet_id = ps_reissue.pay_sheet_id
           FROM   #tmp_keys
-                 INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.eor_employee_id = #tmp_Keys.eor_employee_id
-          WHERE  ps_reissue.Invoice_Group_Id = @P_Invoice_Group_Id
+                 INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.pay_sheet_reprint_id = #tmp_Keys.orig_pay_sheet_id
+          WHERE  ps_reissue.invoice_group_id = @P_Invoice_Group_Id
 
           UPDATE #tmp_all_keys
           SET    reissue_pay_sheet_id = ps_reissue.pay_sheet_id
           FROM   #tmp_all_keys
-                 INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.eor_employee_id = #tmp_all_keys.eor_employee_id
-          WHERE  ps_reissue.Invoice_Group_Id = @P_Invoice_Group_Id
+                 INNER JOIN Capspay.Ps_Pay_Sheet ps_reissue ON ps_reissue.pay_sheet_reprint_id = #tmp_All_Keys.orig_pay_sheet_id
+                                                               AND ps_reissue.is_deleted = 0
+          WHERE  ps_reissue.invoice_group_id = @P_Invoice_Group_Id
 
+          UPDATE #tmp_all_keys
+          SET    is_void = 1
+          FROM   #tmp_all_keys
+                 INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = #tmp_All_Keys.reissue_timecard_header_id
+                                                                          AND tcha.is_deleted = 0
+          WHERE  isnull(tcha.is_void_check, 0) = 1
 
           --Updating timecard table with reissued pay_sheet_id
           UPDATE tch
-          SET    Pay_Sheet_Id = #tmp_Keys.reissue_pay_sheet_id
+          SET    Pay_Sheet_Id = #tmp_All_Keys.reissue_pay_sheet_id
           FROM   Capspay.Tc_Timecard_Header tch
-                 INNER JOIN #tmp_keys ON #tmp_Keys.eor_employee_id = tch.eor_employee_id
-                                         AND #tmp_Keys.reissue_timecard_header_id = tch.timecard_header_id
+                 --INNER JOIN #tmp_keys ON tch.Timecard_Header_Id=#tmp_keys.positive_timecard_header_id
+                 INNER JOIN #tmp_all_keys ON #tmp_All_Keys.reissue_timecard_header_id = tch.timecard_header_id
 
           --Positive Payment Lines
           INSERT INTO Capspay.Ps_Payment
@@ -225,7 +234,6 @@ AS
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
           WHERE      pp.is_deleted = 0
 
-          
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
                        bank_id,
@@ -251,7 +259,7 @@ AS
                        updated_by,
                        timecard_header_void_id)
           SELECT     DISTINCT
-                     #tmp_keys.reissue_pay_sheet_id,
+                     #tmp_Keys.reissue_pay_sheet_id,
                      bank_id,
                      NULL AS ps_payment_void_from_id,
                      pp.ps_payment_id AS ps_payment_reissue_from_id,
@@ -273,7 +281,7 @@ AS
                      NULL AS cleared_datetime,
                      GETDATE() AS updated_on,
                      @P_User_Id AS updated_by,
-                     positive_timecard_header_id AS timecard_header_void_id
+                     NULL AS timecard_header_void_id
           FROM       Capspay.Ps_Payment pp
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
           WHERE      pp.is_deleted = 0
@@ -368,7 +376,7 @@ AS
                        updated_by,
                        timecard_header_void_id)
           SELECT     DISTINCT
-                     tch_new.timecard_header_id,
+                     #tmp_Keys.positive_timecard_header_id,
                      eor_tax.tax_type_id,
                      eor_tax.state_w4_effective_date,
                      eor_tax.is_employee_tax,
@@ -389,15 +397,10 @@ AS
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
-                     positive_timecard_header_id AS Timecard_Header_Void_Id
+                     NULL AS Timecard_Header_Void_Id
           FROM       #tmp_keys
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = #tmp_Keys.orig_batch_id
-                                                       AND tch.is_deleted = 0
-                                                       AND #tmp_Keys.orig_pay_sheet_id = tch.pay_sheet_id
-          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = tch.timecard_header_id
+          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_Keys.orig_timecard_header_id
                                                    AND eor_tax.is_deleted = 0
-          INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.batch_id = #tmp_Keys.reissue_batch_id
-                                                           AND tch_new.is_deleted = 0
 
           INSERT INTO Capspay.Ps_Eor_Tax
                       (timecard_header_id,
@@ -423,7 +426,7 @@ AS
                        updated_by,
                        timecard_header_void_id)
           SELECT     DISTINCT
-                     eor_tax.timecard_header_id,
+                     negative_timecard_header_id,
                      eor_tax.tax_type_id,
                      eor_tax.state_w4_effective_date,
                      eor_tax.is_employee_tax,
@@ -446,9 +449,7 @@ AS
                      @P_User_Id AS Updated_By,
                      negative_timecard_header_id AS timecard_header_void_id
           FROM       #tmp_keys
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = #tmp_Keys.orig_batch_id
-                                                       AND tch.is_deleted = 0
-          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = tch.timecard_header_id
+          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_Keys.orig_timecard_header_id
                                                    AND eor_tax.is_deleted = 0
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Deduction
@@ -485,82 +486,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     DISTINCT
-                     tcb_ded.timecard_header_id,
-                     tcb_ded.deduction_type_id,
-                     tcb_ded.schedule_occupation_id,
-                     tcb_ded.work_date,
-                     tcb_ded.work_state,
-                     tcb_ded.is_flat,
-                     -tcb_ded.amount_billed_on,
-                     -tcb_ded.taxable_amount,
-                     -tcb_ded.tax_rate,
-                     tcb_ded.calc_by,
-                     -tcb_ded.amount,
-                     tcb_ded.description,
-                     tcb_ded.country,
-                     tcb_ded.state,
-                     tcb_ded.client_prod_job_num_id,
-                     tcb_ded.tk1_val_fringe,
-                     tcb_ded.tk1_val,
-                     tcb_ded.tk2_val,
-                     tcb_ded.tk3_val,
-                     tcb_ded.tk4_val,
-                     tcb_ded.tk5_val,
-                     tcb_ded.tk6_val,
-                     tcb_ded.tk7_val,
-                     tcb_ded.tk8_val,
-                     tcb_ded.tk9_val,
-                     tcb_ded.tk10_val,
-                     tcb_ded.tk_work_state,
-                     0 AS Is_Deleted,
-                     0 AS Update_Count,
-                     GETDATE() AS Created_On,
-                     GETDATE() AS Updated_On,
-                     @P_User_Id AS Updated_By,
-                     NULL AS Temp_Id
-          FROM       Capspay.Tc_Timecard_Billing_Deduction tcb_ded
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_ded.timecard_header_id
-                                                       AND tch.is_deleted = 0
-          INNER JOIN #tmp_keys ON #tmp_Keys.orig_batch_id = tch.batch_id
-          WHERE      tcb_ded.is_deleted = 0
-
-          INSERT INTO Capspay.Tc_Timecard_Billing_Deduction
-                      (timecard_header_id,
-                       deduction_type_id,
-                       schedule_occupation_id,
-                       work_date,
-                       work_state,
-                       is_flat,
-                       amount_billed_on,
-                       taxable_amount,
-                       tax_rate,
-                       calc_by,
-                       amount,
-                       description,
-                       country,
-                       state,
-                       client_prod_job_num_id,
-                       tk1_val_fringe,
-                       tk1_val,
-                       tk2_val,
-                       tk3_val,
-                       tk4_val,
-                       tk5_val,
-                       tk6_val,
-                       tk7_val,
-                       tk8_val,
-                       tk9_val,
-                       tk10_val,
-                       tk_work_state,
-                       is_deleted,
-                       update_count,
-                       created_on,
-                       updated_on,
-                       updated_by,
-                       temp_id)
-          SELECT     DISTINCT
-                     tch_reissue.timecard_header_id,
+          SELECT     #tmp_All_Keys.reissue_timecard_header_id AS positive_timecard_header_id,
                      tcb_ded.deduction_type_id,
                      tcb_ded.schedule_occupation_id,
                      tcb_ded.work_date,
@@ -596,18 +522,13 @@ AS
           FROM       Capspay.Tc_Timecard_Billing_Deduction tcb_ded
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_ded.timecard_header_id
                                                        AND tch.is_deleted = 0
-          INNER JOIN #tmp_keys ON #tmp_Keys.orig_batch_id = tch.batch_id
-          INNER JOIN Capspay.Tc_Timecard_Header tch_reissue ON tch_reissue.timecard_header_id = #tmp_Keys.reissue_batch_id
-                                                               AND tch_reissue.is_deleted = 0
+          INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_ded.is_deleted = 0
+                     AND is_void = 0
 
-          INSERT INTO Capspay.Tc_Timecard_Billing_Fee
+          INSERT INTO Capspay.Tc_Timecard_Billing_Deduction
                       (timecard_header_id,
-                       fee_type_id,
-                       wc_code_id,
-                       wc_state_id,
-                       fr_fringe_line_id,
-                       line_type,
+                       deduction_type_id,
                        schedule_occupation_id,
                        work_date,
                        work_state,
@@ -639,49 +560,45 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     DISTINCT
-                     tcb_fee.timecard_header_id,
-                     tcb_fee.fee_type_id,
-                     tcb_fee.wc_code_id,
-                     tcb_fee.wc_state_id,
-                     tcb_fee.fr_fringe_line_id,
-                     tcb_fee.line_type,
-                     tcb_fee.schedule_occupation_id,
-                     tcb_fee.work_date,
-                     tcb_fee.work_state,
-                     tcb_fee.is_flat,
-                     -tcb_fee.amount_billed_on,
-                     -tcb_fee.taxable_amount,
-                     -tcb_fee.tax_rate,
-                     tcb_fee.calc_by,
-                     -tcb_fee.amount,
-                     tcb_fee.description,
-                     tcb_fee.country,
-                     tcb_fee.state,
-                     tcb_fee.client_prod_job_num_id,
-                     tcb_fee.tk1_val_fringe,
-                     tcb_fee.tk1_val,
-                     tcb_fee.tk2_val,
-                     tcb_fee.tk3_val,
-                     tcb_fee.tk4_val,
-                     tcb_fee.tk5_val,
-                     tcb_fee.tk6_val,
-                     tcb_fee.tk7_val,
-                     tcb_fee.tk8_val,
-                     tcb_fee.tk9_val,
-                     tcb_fee.tk10_val,
-                     tcb_fee.tk_work_state,
+          SELECT     #tmp_All_Keys.reissue_timecard_header_id,
+                     tcb_ded.deduction_type_id,
+                     tcb_ded.schedule_occupation_id,
+                     tcb_ded.work_date,
+                     tcb_ded.work_state,
+                     tcb_ded.is_flat,
+                     -tcb_ded.amount_billed_on,
+                     -tcb_ded.taxable_amount,
+                     -tcb_ded.tax_rate,
+                     tcb_ded.calc_by,
+                     -tcb_ded.amount,
+                     tcb_ded.description,
+                     tcb_ded.country,
+                     tcb_ded.state,
+                     tcb_ded.client_prod_job_num_id,
+                     tcb_ded.tk1_val_fringe,
+                     tcb_ded.tk1_val,
+                     tcb_ded.tk2_val,
+                     tcb_ded.tk3_val,
+                     tcb_ded.tk4_val,
+                     tcb_ded.tk5_val,
+                     tcb_ded.tk6_val,
+                     tcb_ded.tk7_val,
+                     tcb_ded.tk8_val,
+                     tcb_ded.tk9_val,
+                     tcb_ded.tk10_val,
+                     tcb_ded.tk_work_state,
                      0 AS Is_Deleted,
                      0 AS Update_Count,
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
                      NULL AS Temp_Id
-          FROM       Capspay.Tc_Timecard_Billing_Fee tcb_fee
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_fee.timecard_header_id
+          FROM       Capspay.Tc_Timecard_Billing_Deduction tcb_ded
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_ded.timecard_header_id
                                                        AND tch.is_deleted = 0
-          INNER JOIN #tmp_keys ON #tmp_Keys.orig_batch_id = tch.batch_id
-          WHERE      tcb_fee.is_deleted = 0
+          INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
+          WHERE      tcb_ded.is_deleted = 0
+                     AND is_void = 1
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Fee
                       (timecard_header_id,
@@ -721,8 +638,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     DISTINCT
-                     tch_reissue.timecard_header_id,
+          SELECT     #tmp_All_Keys.reissue_timecard_header_id AS positive_timecard_header_id,
                      tcb_fee.fee_type_id,
                      tcb_fee.wc_code_id,
                      tcb_fee.wc_state_id,
@@ -762,14 +678,17 @@ AS
           FROM       Capspay.Tc_Timecard_Billing_Fee tcb_fee
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_fee.timecard_header_id
                                                        AND tch.is_deleted = 0
-          INNER JOIN #tmp_keys ON #tmp_Keys.orig_batch_id = tch.batch_id
-          INNER JOIN Capspay.Tc_Timecard_Header tch_reissue ON tch_reissue.timecard_header_id = #tmp_Keys.reissue_batch_id
-                                                               AND tch_reissue.is_deleted = 0
+          INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_fee.is_deleted = 0
+                     AND is_void = 0
 
-          INSERT INTO Capspay.Tc_Timecard_Billing_Tax
+          INSERT INTO Capspay.Tc_Timecard_Billing_Fee
                       (timecard_header_id,
-                       tax_type_id,
+                       fee_type_id,
+                       wc_code_id,
+                       wc_state_id,
+                       fr_fringe_line_id,
+                       line_type,
                        schedule_occupation_id,
                        work_date,
                        work_state,
@@ -795,53 +714,55 @@ AS
                        tk9_val,
                        tk10_val,
                        tk_work_state,
-                       tax_type,
                        is_deleted,
                        update_count,
                        created_on,
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     DISTINCT
-                     tcb_tax.timecard_header_id,
-                     tcb_tax.tax_type_id,
-                     tcb_tax.schedule_occupation_id,
-                     tcb_tax.work_date,
-                     tcb_tax.work_state,
-                     tcb_tax.is_flat,
-                     -tcb_tax.amount_billed_on,
-                     -tcb_tax.taxable_amount,
-                     -tcb_tax.tax_rate,
-                     tcb_tax.calc_by,
-                     -tcb_tax.amount,
-                     tcb_tax.description,
-                     tcb_tax.country,
-                     tcb_tax.state,
-                     tcb_tax.client_prod_job_num_id,
-                     tcb_tax.tk1_val_fringe,
-                     tcb_tax.tk1_val,
-                     tcb_tax.tk2_val,
-                     tcb_tax.tk3_val,
-                     tcb_tax.tk4_val,
-                     tcb_tax.tk5_val,
-                     tcb_tax.tk6_val,
-                     tcb_tax.tk7_val,
-                     tcb_tax.tk8_val,
-                     tcb_tax.tk9_val,
-                     tcb_tax.tk10_val,
-                     tcb_tax.tk_work_state,
-                     tcb_tax.tax_type,
+          SELECT     #tmp_All_Keys.reissue_timecard_header_id,
+                     tcb_fee.fee_type_id,
+                     tcb_fee.wc_code_id,
+                     tcb_fee.wc_state_id,
+                     tcb_fee.fr_fringe_line_id,
+                     tcb_fee.line_type,
+                     tcb_fee.schedule_occupation_id,
+                     tcb_fee.work_date,
+                     tcb_fee.work_state,
+                     tcb_fee.is_flat,
+                     -tcb_fee.amount_billed_on,
+                     -tcb_fee.taxable_amount,
+                     -tcb_fee.tax_rate,
+                     tcb_fee.calc_by,
+                     -tcb_fee.amount,
+                     tcb_fee.description,
+                     tcb_fee.country,
+                     tcb_fee.state,
+                     tcb_fee.client_prod_job_num_id,
+                     tcb_fee.tk1_val_fringe,
+                     tcb_fee.tk1_val,
+                     tcb_fee.tk2_val,
+                     tcb_fee.tk3_val,
+                     tcb_fee.tk4_val,
+                     tcb_fee.tk5_val,
+                     tcb_fee.tk6_val,
+                     tcb_fee.tk7_val,
+                     tcb_fee.tk8_val,
+                     tcb_fee.tk9_val,
+                     tcb_fee.tk10_val,
+                     tcb_fee.tk_work_state,
                      0 AS Is_Deleted,
                      0 AS Update_Count,
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
                      NULL AS Temp_Id
-          FROM       Capspay.Tc_Timecard_Billing_Tax tcb_tax
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_tax.timecard_header_id
+          FROM       Capspay.Tc_Timecard_Billing_Fee tcb_fee
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_fee.timecard_header_id
                                                        AND tch.is_deleted = 0
-          INNER JOIN #tmp_keys ON #tmp_Keys.orig_batch_id = tch.batch_id
-          WHERE      tcb_tax.is_deleted = 0
+          INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
+          WHERE      tcb_fee.is_deleted = 0
+                     AND is_void = 1
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Tax
                       (timecard_header_id,
@@ -878,8 +799,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     DISTINCT
-                     tch_reissue.timecard_header_id,
+          SELECT     #tmp_All_Keys.reissue_timecard_header_id AS positive_timecard_header_id,
                      tcb_tax.tax_type_id,
                      tcb_tax.schedule_occupation_id,
                      tcb_tax.work_date,
@@ -916,15 +836,13 @@ AS
           FROM       Capspay.Tc_Timecard_Billing_Tax tcb_tax
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_tax.timecard_header_id
                                                        AND tch.is_deleted = 0
-          INNER JOIN #tmp_keys ON #tmp_Keys.orig_batch_id = tch.batch_id
-          INNER JOIN Capspay.Tc_Timecard_Header tch_reissue ON tch_reissue.timecard_header_id = #tmp_Keys.reissue_batch_id
-                                                               AND tch_reissue.is_deleted = 0
+          INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_tax.is_deleted = 0
+                     AND is_void = 0
 
-          INSERT INTO Capspay.Tc_Timecard_Billing_Workers_Comp
+          INSERT INTO Capspay.Tc_Timecard_Billing_Tax
                       (timecard_header_id,
-                       wc_code_id,
-                       wc_state_id,
+                       tax_type_id,
                        schedule_occupation_id,
                        work_date,
                        work_state,
@@ -950,52 +868,53 @@ AS
                        tk9_val,
                        tk10_val,
                        tk_work_state,
+                       tax_type,
                        is_deleted,
                        update_count,
                        created_on,
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     DISTINCT
-                     tcb_wcomp.timecard_header_id,
-                     tcb_wcomp.wc_code_id,
-                     tcb_wcomp.wc_state_id,
-                     tcb_wcomp.schedule_occupation_id,
-                     tcb_wcomp.work_date,
-                     tcb_wcomp.work_state,
-                     tcb_wcomp.is_flat,
-                     -tcb_wcomp.amount_billed_on,
-                     -tcb_wcomp.taxable_amount,
-                     -tcb_wcomp.tax_rate,
-                     tcb_wcomp.calc_by,
-                     -tcb_wcomp.amount,
-                     tcb_wcomp.description,
-                     tcb_wcomp.country,
-                     tcb_wcomp.state,
-                     tcb_wcomp.client_prod_job_num_id,
-                     tcb_wcomp.tk1_val_fringe,
-                     tcb_wcomp.tk1_val,
-                     tcb_wcomp.tk2_val,
-                     tcb_wcomp.tk3_val,
-                     tcb_wcomp.tk4_val,
-                     tcb_wcomp.tk5_val,
-                     tcb_wcomp.tk6_val,
-                     tcb_wcomp.tk7_val,
-                     tcb_wcomp.tk8_val,
-                     tcb_wcomp.tk9_val,
-                     tcb_wcomp.tk10_val,
-                     tcb_wcomp.tk_work_state,
+          SELECT     #tmp_All_Keys.reissue_timecard_header_id,
+                     tcb_tax.tax_type_id,
+                     tcb_tax.schedule_occupation_id,
+                     tcb_tax.work_date,
+                     tcb_tax.work_state,
+                     tcb_tax.is_flat,
+                     -tcb_tax.amount_billed_on,
+                     -tcb_tax.taxable_amount,
+                     -tcb_tax.tax_rate,
+                     tcb_tax.calc_by,
+                     -tcb_tax.amount,
+                     tcb_tax.description,
+                     tcb_tax.country,
+                     tcb_tax.state,
+                     tcb_tax.client_prod_job_num_id,
+                     tcb_tax.tk1_val_fringe,
+                     tcb_tax.tk1_val,
+                     tcb_tax.tk2_val,
+                     tcb_tax.tk3_val,
+                     tcb_tax.tk4_val,
+                     tcb_tax.tk5_val,
+                     tcb_tax.tk6_val,
+                     tcb_tax.tk7_val,
+                     tcb_tax.tk8_val,
+                     tcb_tax.tk9_val,
+                     tcb_tax.tk10_val,
+                     tcb_tax.tk_work_state,
+                     tcb_tax.tax_type,
                      0 AS Is_Deleted,
                      0 AS Update_Count,
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
                      NULL AS Temp_Id
-          FROM       Capspay.Tc_Timecard_Billing_Workers_Comp tcb_wcomp
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_wcomp.timecard_header_id
+          FROM       Capspay.Tc_Timecard_Billing_Tax tcb_tax
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_tax.timecard_header_id
                                                        AND tch.is_deleted = 0
-          INNER JOIN #tmp_keys ON #tmp_Keys.orig_batch_id = tch.batch_id
-          WHERE      tcb_wcomp.is_deleted = 0
+          INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
+          WHERE      tcb_tax.is_deleted = 0
+                     AND is_void = 1
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Workers_Comp
                       (timecard_header_id,
@@ -1032,8 +951,7 @@ AS
                        updated_on,
                        updated_by,
                        temp_id)
-          SELECT     DISTINCT
-                     tch_reissue.timecard_header_id,
+          SELECT     #tmp_All_Keys.reissue_timecard_header_id AS positive_timecard_header_id,
                      tcb_wcomp.wc_code_id,
                      tcb_wcomp.wc_state_id,
                      tcb_wcomp.schedule_occupation_id,
@@ -1070,10 +988,85 @@ AS
           FROM       Capspay.Tc_Timecard_Billing_Workers_Comp tcb_wcomp
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_wcomp.timecard_header_id
                                                        AND tch.is_deleted = 0
-          INNER JOIN #tmp_keys ON #tmp_Keys.orig_batch_id = tch.batch_id
-          INNER JOIN Capspay.Tc_Timecard_Header tch_reissue ON tch_reissue.timecard_header_id = #tmp_Keys.reissue_batch_id
-                                                               AND tch_reissue.is_deleted = 0
+          INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
           WHERE      tcb_wcomp.is_deleted = 0
+                     AND is_void = 0
+
+          INSERT INTO Capspay.Tc_Timecard_Billing_Workers_Comp
+                      (timecard_header_id,
+                       wc_code_id,
+                       wc_state_id,
+                       schedule_occupation_id,
+                       work_date,
+                       work_state,
+                       is_flat,
+                       amount_billed_on,
+                       taxable_amount,
+                       tax_rate,
+                       calc_by,
+                       amount,
+                       description,
+                       country,
+                       state,
+                       client_prod_job_num_id,
+                       tk1_val_fringe,
+                       tk1_val,
+                       tk2_val,
+                       tk3_val,
+                       tk4_val,
+                       tk5_val,
+                       tk6_val,
+                       tk7_val,
+                       tk8_val,
+                       tk9_val,
+                       tk10_val,
+                       tk_work_state,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by,
+                       temp_id)
+          SELECT     #tmp_All_Keys.reissue_timecard_header_id,
+                     tcb_wcomp.wc_code_id,
+                     tcb_wcomp.wc_state_id,
+                     tcb_wcomp.schedule_occupation_id,
+                     tcb_wcomp.work_date,
+                     tcb_wcomp.work_state,
+                     tcb_wcomp.is_flat,
+                     -tcb_wcomp.amount_billed_on,
+                     -tcb_wcomp.taxable_amount,
+                     -tcb_wcomp.tax_rate,
+                     tcb_wcomp.calc_by,
+                     -tcb_wcomp.amount,
+                     tcb_wcomp.description,
+                     tcb_wcomp.country,
+                     tcb_wcomp.state,
+                     tcb_wcomp.client_prod_job_num_id,
+                     tcb_wcomp.tk1_val_fringe,
+                     tcb_wcomp.tk1_val,
+                     tcb_wcomp.tk2_val,
+                     tcb_wcomp.tk3_val,
+                     tcb_wcomp.tk4_val,
+                     tcb_wcomp.tk5_val,
+                     tcb_wcomp.tk6_val,
+                     tcb_wcomp.tk7_val,
+                     tcb_wcomp.tk8_val,
+                     tcb_wcomp.tk9_val,
+                     tcb_wcomp.tk10_val,
+                     tcb_wcomp.tk_work_state,
+                     0 AS Is_Deleted,
+                     0 AS Update_Count,
+                     GETDATE() AS Created_On,
+                     GETDATE() AS Updated_On,
+                     @P_User_Id AS Updated_By,
+                     NULL AS Temp_Id
+          FROM       Capspay.Tc_Timecard_Billing_Workers_Comp tcb_wcomp
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcb_wcomp.timecard_header_id
+                                                       AND tch.is_deleted = 0
+          INNER JOIN #tmp_all_keys ON #tmp_All_Keys.orig_timecard_header_id = tch.timecard_header_id
+          WHERE      tcb_wcomp.is_deleted = 0
+                     AND is_void = 1
       END Try
 
       BEGIN Catch
