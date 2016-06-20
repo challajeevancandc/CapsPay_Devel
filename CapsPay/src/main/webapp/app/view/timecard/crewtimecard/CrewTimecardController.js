@@ -2033,6 +2033,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (Helper.getCurrentBatchData().isIgnorePremiumOT == 1) {
 				me.lookupReference('payPremiumOTCheckBox').hide();
 				me.lookupReference('payPremiumOTCheckBox').setValue(false);
+			} else if (timecardHeaderRecord.get('isForcePremOtBased10') == 1) {
+				me.lookupReference('payPremiumOTCheckBox').setValue(true);
 			}
 			
 			me.lookupReference('taxFrequencyCombo').setValue(timecardHeaderRecord.get('taxFrequency'));
@@ -3349,6 +3351,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							} else {
 								me.lookupReference('payPremiumOTCheckBox').show();
 								if(me.crewTimecardData.isPayPremiumOt == 1) {
+									me.lookupReference('payPremiumOTCheckBox').setValue(1);
+								} else if (me.crewTimecardData.isForcePremOtBased10 == 1) {
 									me.lookupReference('payPremiumOTCheckBox').setValue(1);
 								}
 							}
