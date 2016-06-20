@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	
 	fringeRecord : function(record) {
-		if ((record.isHoliday == 1) || (record.isVacation == 1)) {
+		if ((record.isHoliday == 1) || (record.isVacation == 1) || (record.payTypeCode.startsWith('FR'))) {
 			return true;
 		} else {
 			return false;
