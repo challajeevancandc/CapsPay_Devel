@@ -625,7 +625,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						|| (((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")) || gtnData.getIsForceSuiOnRes() == 1 || gtnData.getIsSuiResState() == 1)
 								&& (taxCalculation.getUniqueTaxID().contains("SUTA")  
 										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
-										//|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
+										|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
 										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
 					continue;
 			    }
