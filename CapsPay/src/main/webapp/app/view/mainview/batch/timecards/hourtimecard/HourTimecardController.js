@@ -1097,6 +1097,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	isValidContent : function() {
 		var me = this;
 		var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+		var regExp = /^(0[1-9]|1[012])[- \/\.](0[1-9]|[12][0-9]|3[01])[- \/\.](19|20)\d\d+$/;
+		if (Ext.isEmpty(me.lookupReference('workStartDateField')) || me.lookupReference('workStartDateField').getRawValue().length != 10 || !regExp.test(me.lookupReference('workStartDateField').getRawValue())) {
+			Helper.showMessage("Error", "Work Start Date must be Valid!", null , Ext.MessageBox.ERROR);
+			me.lookupReference('workStartDateField').focus();
+			return false;
+		}
+		if (Ext.isEmpty(me.lookupReference('workEndDateField')) || me.lookupReference('workEndDateField').getRawValue().length != 10 || !regExp.test(me.lookupReference('workEndDateField').getRawValue())) {
+			Helper.showMessage("Error", "Work End Date must be Valid!", null , Ext.MessageBox.ERROR);
+			me.lookupReference('workEndDateField').focus();
+			return false;
+		}
 		if(me.lookupReference('workStartDateField').getValue() != null && new Date(me.lookupReference('workEndDateField').getValue()) < new Date(me.lookupReference('workStartDateField').getValue())) {
 			Helper.showMessage("Error", "Work End Date must be after Work Start Date!", null , Ext.MessageBox.ERROR);
 			me.lookupReference('workEndDateField').focus();
