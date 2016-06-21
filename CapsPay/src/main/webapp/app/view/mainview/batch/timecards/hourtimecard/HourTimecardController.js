@@ -1404,7 +1404,43 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			'userId' : Helper.getLoginUserId(),
 			'calculateAccruals' : calculateAccruals
 		};
-		var storeObject = Helper.getStoreObject('hourTimecardController/recalculateFringes' , 'CapsPay.model.timecard.HourTimecard', params, false);
+		
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : 'hourTimecardController/recalculateFringes',
+			timeout: 360000,
+			method : 'GET',
+			params : params,
+			success : function(response) {
+				try {
+					var timecardHeaderId = me.getStore('hourTimecardList').getData().items[0].get('timecardHeaderId');
+					var hourcardDetail = Ext.decode(response.responseText);
+					if (!hourcardDetail) {
+						var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+						var fringeErrorViewController = fringeErrorWindow.getController();
+						
+						var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+						fringeErrorStore.getProxy().setExtraParams({
+							'timecardHeaderId' : timecardHeaderId
+						});
+						fringeErrorStore.load();
+					}
+					
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+		/*var storeObject = Helper.getStoreObject('hourTimecardController/recalculateFringes' , 'CapsPay.model.timecard.HourTimecard', params, false);
 		storeObject.load(function(records, operation, success) {
 			if(success) {
 				var timecardHeaderId = me.getStore('hourTimecardList').getData().items[0].get('timecardHeaderId');
@@ -1419,20 +1455,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					});
 					fringeErrorStore.load();
 				}
-				/*var hourcardDetail = Ext.decode(operation._response.responseText);
-				if( hourcardDetail.message != '' || hourcardDetail.message == null) {
-					Helper.showMessage('Error', hourcardDetail.message , null, Ext.MessageBox.ERROR);
-				} else {
-					// load hourcard list
-					me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
-             		me.setTotals(me.lookupReference('hourcardGrid').getStore());
-				}
-				// code to show fringe errors window
-				if(hourcardDetail.status == 'FRINGE ERROR') {
-					// WRITE CODE HER TO SHOW THE FRINGE ERROR WINDOW
-				}*/
+//				var hourcardDetail = Ext.decode(operation._response.responseText);
+//				if( hourcardDetail.message != '' || hourcardDetail.message == null) {
+//					Helper.showMessage('Error', hourcardDetail.message , null, Ext.MessageBox.ERROR);
+//				} else {
+//					// load hourcard list
+//					me.lookupReference('hourcardGrid').getStore().loadData(hourcardDetail.hourTimecardGrossList);
+//             		me.setTotals(me.lookupReference('hourcardGrid').getStore());
+//				}
+//				// code to show fringe errors window
+//				if(hourcardDetail.status == 'FRINGE ERROR') {
+//					// WRITE CODE HER TO SHOW THE FRINGE ERROR WINDOW
+//				}
 			}
-		});
+		});*/
 	},
 	onViewDeductionsBtnClick : function() {
 		var me = this;
