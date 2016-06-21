@@ -2030,11 +2030,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('distantScaleOtRateField').hide();
 			}
 			// if current Batch - Ignore Ot Premium is checked 
-			if (Helper.getCurrentBatchData().isIgnorePremiumOT == 1) {
+			if (timecardHeaderRecord.get('isForcePremOtBased10') == 1) {
+				me.lookupReference('payPremiumOTCheckBox').setValue(true);
+			} else if (timecardHeaderRecord.get('isAllowPremiumOT') == 1 && Helper.getCurrentBatchData().isIgnorePremiumOT != 1) {
+				me.lookupReference('payPremiumOTCheckBox').show();
+//				me.lookupReference('payPremiumOTCheckBox').setValue(false);
+			} else if (timecardHeaderRecord.get('isAllowPremiumOT') == 1 && Helper.getCurrentBatchData().isIgnorePremiumOT == 1) {
 				me.lookupReference('payPremiumOTCheckBox').hide();
 				me.lookupReference('payPremiumOTCheckBox').setValue(false);
-			} else if (timecardHeaderRecord.get('isForcePremOtBased10') == 1) {
-				me.lookupReference('payPremiumOTCheckBox').setValue(true);
+			} else if (timecardHeaderRecord.get('isAllowPremiumOT') != 1) {
+				me.lookupReference('payPremiumOTCheckBox').hide();
+				me.lookupReference('payPremiumOTCheckBox').setValue(false);
 			}
 			
 			me.lookupReference('taxFrequencyCombo').setValue(timecardHeaderRecord.get('taxFrequency'));
@@ -3350,9 +3356,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								me.showOtPremReadOnly();
 							} else {
 								me.lookupReference('payPremiumOTCheckBox').show();
-								if(me.crewTimecardData.isPayPremiumOt == 1) {
+								if (me.crewTimecardData.isForcePremOtBased10 == 1) {
 									me.lookupReference('payPremiumOTCheckBox').setValue(1);
-								} else if (me.crewTimecardData.isForcePremOtBased10 == 1) {
+								} else if(me.crewTimecardData.isPayPremiumOt == 1) {
 									me.lookupReference('payPremiumOTCheckBox').setValue(1);
 								}
 							}
