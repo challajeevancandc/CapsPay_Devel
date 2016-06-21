@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -158,7 +159,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 				otRule = getEntityById(OtRule.class, otRuleDto.getOtRuleId());
 				checkConcurrencyControl(otRule.getUpdateCount(), otRuleDto.getUpdateCount());
 			}
-			
+			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(otRule, otRuleDto);
 			// Saving Hg_Ot_rule
 			if (otRule.getOtRuleId() == null || otRule.getOtRuleId() <= 0) {
