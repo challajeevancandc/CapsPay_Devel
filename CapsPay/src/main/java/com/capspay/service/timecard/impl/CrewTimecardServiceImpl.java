@@ -256,6 +256,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					crewTimecardDto.setGuaranteeDays(crewTimecardHeaderDto.getGuaranteeDays());
 					crewTimecardDto.setIsAllowPartialWorkWeek(crewTimecardHeaderDto.getIsAllowPartialWorkWeek());
 					crewTimecardDto.setIsForcePremOtBased10(crewTimecardHeaderDto.getIsForcePremOtBased10());
+					crewTimecardDto.setIsAllowPremiumOT(crewTimecardHeaderDto.getIsAllowPremiumOT());
+					
 					break;
 				}
 			} else {
