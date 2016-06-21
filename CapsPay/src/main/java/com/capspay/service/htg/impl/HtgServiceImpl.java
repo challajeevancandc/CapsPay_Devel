@@ -2101,13 +2101,7 @@ public class HtgServiceImpl implements HtgService
 			punchType = TC_STATUS_HOA;
 		}
 		
-
-		
-		
-		
-		
 		boolean isSag = false;
-		
 		
 		if (!isSag) {
 			
