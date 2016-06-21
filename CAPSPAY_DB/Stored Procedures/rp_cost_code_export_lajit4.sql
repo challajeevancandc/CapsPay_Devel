@@ -36,9 +36,7 @@ AS
       		@P_Rpt_Format = 'TXT',
       		@P_User_Id = 707,
       		@P_Eor_Id = 1;
-      
-      
-        
+       
       */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
