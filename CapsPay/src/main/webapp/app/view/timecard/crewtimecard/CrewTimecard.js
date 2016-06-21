@@ -1150,8 +1150,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : "Hotel to Set Time",
-												dataIndex : 'unPaidTravelHoursFrom',
-												reference : 'unPaidTravelHoursFromColumn',
+												dataIndex : 'unPaidTravelHoursTo',
+												reference : 'unPaidTravelHoursToColumn',
 												renderer : 'renderFloatValue',
 												flex : 1,
 												align : 'right',
@@ -1556,8 +1556,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 											},
 											{
 												text : "Set to Hotel Time",
-												dataIndex : 'unPaidTravelHoursTo',
-												reference : 'unPaidTravelHoursToColumn',
+												dataIndex : 'unPaidTravelHoursFrom',
+												reference : 'unPaidTravelHoursFromColumn',
 												renderer : 'renderFloatValue',
 												flex : 1,
 												align : 'right',
