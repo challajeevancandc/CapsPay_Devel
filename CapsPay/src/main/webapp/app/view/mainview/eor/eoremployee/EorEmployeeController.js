@@ -79,6 +79,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 							/*if (me.isEorEmployeeI9Modified) {
 								
 							}*/
+						} else if (newTab.getReference() == "eorEmployeeClientsTab") {
+							me.loadEorEmployeeClientTabList();
 						}
 					}
 				}
@@ -536,7 +538,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						// close the window
 						me.loadEorEmployeeData(selectedRecord);
 						me.loadEorEmployeeDataNoteTabList(selectedRecord);
-						me.loadEorEmployeeClientTabList(selectedRecord);
+						
 						
 					}
 				} else {
