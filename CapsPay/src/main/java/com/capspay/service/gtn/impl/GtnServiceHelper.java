@@ -443,7 +443,7 @@ public class GtnServiceHelper {
 		if (nonSymmetryTaxList != null && !nonSymmetryTaxList.isEmpty()) {
 			
 			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
-				System.out.println(nonSymmetryTax.getTaxDescription());
+				System.out.println(nonSymmetryTax.getTaxDescription() + nonSymmetryTax.getEmployeeTypeId());
 				if (((nonSymmetryTax.getEmployeeTypeId() == -1 && nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0) // If Any employee Type
 						|| (nonSymmetryTax.getEmployeeTypeId() == gtnData.getEmployeeTypeId())  // Or matching employee Type
 						|| (nonSymmetryTax.getIsAllEmployeeTypesExceptCorp() == 0 && nonSymmetryTax.getEmployeeTypeId().equals(GtnConstants.CORP_EMPLOYEE))) // Or all employee types except corps
@@ -575,7 +575,7 @@ public class GtnServiceHelper {
 							} 
 						} else {
 							
-							if (!GtnConstants.STR_ZERO.equals(gtnData.getSutaStateCode()) // Force to Resident/Specified State
+							if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !GtnConstants.STR_ZERO.equals(gtnData.getSutaStateCode()) // Force to Resident/Specified State
 									&& !gtnData.getSutaStateCode().equals(state)          // and not matching State
 									&& (nonSymmetryTax.getTaxType().contains("-SDI-")
 											|| nonSymmetryTax.getTaxType().contains(GtnConstants.TAX_CODE_ER_POP) 
@@ -665,17 +665,16 @@ public class GtnServiceHelper {
 									hours = findCityHours(state, county, feature, gtnData.getLocationGrossDetails());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
-							} /*else {
-								if (gtnData.getLocationCode().substring(0, 2).compareTo(state) == 0 && (gtnData.getLocationCode().substring(3, 6).compareTo(county) == 0 || (county.compareTo(GtnConstants.STR_3_ZERO) == 0)) && gtnData.getWorkCity().equalsIgnoreCase(city)) {
-									taxable = BigDecimal.ZERO.add(gtnData.getWages());
-								} else {
-									taxable = BigDecimal.ZERO;
-								}
-								if (gtnNonSymmetryTaxData.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
-									hours = findCityHours(state, county, city, gtnData.getLocationGrossDetails());
+							} else {
+								//State / Local wages  
+								taxable = findCityWages(state, county, feature, gtnData.getLocationGrossDetails());
+								
+								if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
+									//State / Local Hours
+									hours = findCityHours(state, county, feature, gtnData.getLocationGrossDetails());
 									calculateBy = GtnConstants.STR_HOURS;
 								}
-							}*/
+							}
 						}
 					} else {
 						//Non US tax
