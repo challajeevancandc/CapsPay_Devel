@@ -127,7 +127,8 @@ AS
                            COALESCE(tch.guarantee_days, occ.guarantee_days) AS guaranteeDays,
                            COALESCE(tch.is_pay_premium_ot, occ.is_pay_premium_ot) AS isPayPremiumOt,
                            COALESCE(tch.ot_premium_based_on, occ.ot_premium_based_on) AS payPremiumOtBasedOn,
-					  ISNULL(cont.Is_Force_Prem_Ot_Based_10,0) AS isForcePremOtBased10
+					  ISNULL(cont.Is_Force_Prem_Ot_Based_10,0) AS isForcePremOtBased10,
+					  ISNULL(aul.Is_Allow_Ot_Premium,0) AS isAllowPremiumOT
         FROM       Capspay.Eo_Eor_Employee eo
         INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0
