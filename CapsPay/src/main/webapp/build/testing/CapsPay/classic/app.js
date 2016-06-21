@@ -357963,7 +357963,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         me.showHideOccupationColumns(true);
                     }
                 } else {
-                    if (!me.lookupReference('scaleRateColumn').isHidden() && !me.lookupReference('jobTitleColumn').isHidden() && !me.lookupReference('negotiateRateColumn').isHidden() && !me.lookupReference('guaranteeHoursColumn').isHidden()) {
+                    if (me.lookupReference('scaleRateColumn').isHidden() && !me.lookupReference('jobTitleColumn').isHidden() && !me.lookupReference('negotiateRateColumn').isHidden() && !me.lookupReference('guaranteeHoursColumn').isHidden()) {
                         //me.showHideOccupationColumns(null, false);
                         me.showHideOccupationColumns(false);
                     }
@@ -359448,6 +359448,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         timecardDay.projectLocationId = "";
                         timecardDay.geocode = '';
                     }
+                    //Job Title
+                    var jobTitleList = me.getStore('jobTitleComboList');
+                    var jobTitleRecord = jobTitleList.findRecord('occupationCode', timecardDay.occupationCode);
+                    if (jobTitleRecord != null) {
+                        timecardDay.occupationCode = jobTitleRecord.get('occupationCode');
+                        timecardDay.occupationId = jobTitleRecord.get('occupationId');
+                        timecardDay.jobTitle = jobTitleRecord.get('jobTitle');
+                    } else {
+                        timecardDay.occupationCode = "";
+                        timecardDay.occupationId = "";
+                        timecardDay.jobTitle = "";
+                    }
                     timecardDay.unionLocalId = crewTimecardData.unionLocalId;
                     timecardDay.unionId = crewTimecardData.unionId;
                     timecardDay.timecardHeaderId = crewTimecardData.timecardHeaderId;
@@ -359504,6 +359516,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                             deleteTimecardDay.workState = "";
                             deleteTimecardDay.projectLocationId = "";
                             deleteTimecardDay.geocode = '';
+                        }
+                        //Job Title
+                        var jobTitleList = me.getStore('jobTitleComboList');
+                        var jobTitleRecord = jobTitleList.findRecord('occupationCode', deleteTimecardDay.occupationCode);
+                        if (jobTitleRecord != null) {
+                            deleteTimecardDay.occupationCode = jobTitleRecord.get('occupationCode');
+                            deleteTimecardDay.occupationId = jobTitleRecord.get('occupationId');
+                            deleteTimecardDay.jobTitle = jobTitleRecord.get('jobTitle');
+                        } else {
+                            deleteTimecardDay.occupationCode = "";
+                            deleteTimecardDay.occupationId = "";
+                            deleteTimecardDay.jobTitle = "";
                         }
                         deleteTimecardDay.unionLocalId = crewTimecardData.unionLocalId;
                         deleteTimecardDay.unionId = crewTimecardData.unionId;
@@ -361114,19 +361138,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
     },
     jobTitleRenderer: function(value, metaData, record, rowIndex, colIndex, store, view) {
         var me = this;
-        var jobTitleList = me.getStore('timecardDayJobTitleComboList');
+        var jobTitleList = me.getStore('jobTitleComboList');
         var jobTitleRecord = jobTitleList.findRecord('occupationCode', value);
         if (jobTitleRecord != null) {
             return jobTitleRecord.get('jobTitle');
         } else {
-            jobTitleRecord = jobTitleList.findRecord('jobTitle', record.get('jobTitle'));
-            if (jobTitleRecord != null) {
-                return jobTitleRecord.get('jobTitle');
-            } else {
-                return "";
-            }
+            return "";
         }
     },
+    /*jobTitleRecord = jobTitleList.findRecord('jobTitle', record.get('jobTitle'));
+			if(jobTitleRecord != null) {
+				return jobTitleRecord.get('jobTitle');
+			} else {
+				return "";
+			}*/
     comboValueRenderer: function(value, metaData, record, rowIndex, colIndex, store, view) {
         var editor = metaData.column.getEditor();
         var comboStore = editor.getStore();
@@ -363529,8 +363554,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                             },
                             {
                                 text: "Hotel to Set Time",
-                                dataIndex: 'unPaidTravelHoursFrom',
-                                reference: 'unPaidTravelHoursFromColumn',
+                                dataIndex: 'unPaidTravelHoursTo',
+                                reference: 'unPaidTravelHoursToColumn',
                                 renderer: 'renderFloatValue',
                                 flex: 1,
                                 align: 'right',
@@ -363934,8 +363959,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                             },
                             {
                                 text: "Set to Hotel Time",
-                                dataIndex: 'unPaidTravelHoursTo',
-                                reference: 'unPaidTravelHoursToColumn',
+                                dataIndex: 'unPaidTravelHoursFrom',
+                                reference: 'unPaidTravelHoursFromColumn',
                                 renderer: 'renderFloatValue',
                                 flex: 1,
                                 align: 'right',
@@ -368989,5 +369014,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
