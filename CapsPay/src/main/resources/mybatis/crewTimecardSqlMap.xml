@@ -337,7 +337,10 @@
      </select>
      
      <select id="getTimecardDetails" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardDetailDto">
-     	SELECT     concat(format(pay.g_date, 'MM/dd'), ' - (', pay.g_work_day_num, ')') AS date,
+     
+		EXECUTE CapsPay.usp_get_timecard_details_list #{timecardHeaderId}, #{isClientUser}; 
+     
+     	<!-- SELECT     concat(format(pay.g_date, 'MM/dd'), ' - (', pay.g_work_day_num, ')') AS date,
 		           pay.cum_units AS hours,
 		           pay.g_mult AS multiplier,
 		           pay.g_calc_pay_rate AS hourlyPayRate,
@@ -646,7 +649,7 @@
 		  pay.sortorder,
 		  pay.g_mult,
 		  pay.payment_type DESC,
-		  pay.aicp_code;
+		  pay.aicp_code; -->
      </select>
      
 	<select id="getTimecardGrossList"  parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.GrossDto">
