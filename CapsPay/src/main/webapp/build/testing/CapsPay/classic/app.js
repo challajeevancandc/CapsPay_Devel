@@ -200312,7 +200312,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
             refreshBtn.disable();
         }
         //resetting the form on refresh button click
-        currentForm.reset();
+        if (currentForm != null) {
+            currentForm.reset();
+        }
         // refresh combos in form
         // me.refreshFormCombos(currentForm);
         me.refreshCombosInView();
@@ -316118,7 +316120,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			checkStubWin.down('#checkNumberitemId').setValue(selectedCheck.get('checkNumber'));
 			checkStubWin.down('#checkDateitemId').setValue(selectedCheck.get('checkDate'));
 			checkStubWin.down('#payeeNameitemId').setValue(selectedCheck.get('payeeName'));*/
-            Helper.showMessage("", "Check# " + selectedCheck.get('checkNumber') + " is generating. Please wait ", btn, Ext.MessageBox.INFO);
+            Helper.showMessage("Info", "Check# " + selectedCheck.get('checkNumber') + " is generating. Please wait ", btn, Ext.MessageBox.INFO);
             var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
             var clientId = selectedCheck.get('clientId');
             var paramsObject = {
@@ -350294,6 +350296,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     isValidContent: function() {
         var me = this;
         var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+        var regExp = /^(0[1-9]|1[012])[- \/\.](0[1-9]|[12][0-9]|3[01])[- \/\.](19|20)\d\d+$/;
+        if (Ext.isEmpty(me.lookupReference('workStartDateField')) || me.lookupReference('workStartDateField').getRawValue().length != 10 || !regExp.test(me.lookupReference('workStartDateField').getRawValue())) {
+            Helper.showMessage("Error", "Work Start Date must be Valid!", null, Ext.MessageBox.ERROR);
+            me.lookupReference('workStartDateField').focus();
+            return false;
+        }
+        if (Ext.isEmpty(me.lookupReference('workEndDateField')) || me.lookupReference('workEndDateField').getRawValue().length != 10 || !regExp.test(me.lookupReference('workEndDateField').getRawValue())) {
+            Helper.showMessage("Error", "Work End Date must be Valid!", null, Ext.MessageBox.ERROR);
+            me.lookupReference('workEndDateField').focus();
+            return false;
+        }
         if (me.lookupReference('workStartDateField').getValue() != null && new Date(me.lookupReference('workEndDateField').getValue()) < new Date(me.lookupReference('workStartDateField').getValue())) {
             Helper.showMessage("Error", "Work End Date must be after Work Start Date!", null, Ext.MessageBox.ERROR);
             me.lookupReference('workEndDateField').focus();
@@ -357226,7 +357239,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 me.lookupReference('distantScaleOtRateField').hide();
             }
             // if current Batch - Ignore Ot Premium is checked 
-            if (Helper.getCurrentBatchData().isIgnorePremiumOT == 1) {
+            if (timecardHeaderRecord.get('isForcePremOtBased10') == 1) {
+                me.lookupReference('payPremiumOTCheckBox').setValue(true);
+            } else if (timecardHeaderRecord.get('isAllowPremiumOT') == 1 && Helper.getCurrentBatchData().isIgnorePremiumOT != 1) {
+                me.lookupReference('payPremiumOTCheckBox').show();
+            }
+            //				me.lookupReference('payPremiumOTCheckBox').setValue(false);
+            else if (timecardHeaderRecord.get('isAllowPremiumOT') == 1 && Helper.getCurrentBatchData().isIgnorePremiumOT == 1) {
+                me.lookupReference('payPremiumOTCheckBox').hide();
+                me.lookupReference('payPremiumOTCheckBox').setValue(false);
+            } else if (timecardHeaderRecord.get('isAllowPremiumOT') != 1) {
                 me.lookupReference('payPremiumOTCheckBox').hide();
                 me.lookupReference('payPremiumOTCheckBox').setValue(false);
             }
@@ -358452,7 +358474,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                             me.showOtPremReadOnly();
                         } else {
                             me.lookupReference('payPremiumOTCheckBox').show();
-                            if (me.crewTimecardData.isPayPremiumOt == 1) {
+                            if (me.crewTimecardData.isForcePremOtBased10 == 1) {
+                                me.lookupReference('payPremiumOTCheckBox').setValue(1);
+                            } else if (me.crewTimecardData.isPayPremiumOt == 1) {
                                 me.lookupReference('payPremiumOTCheckBox').setValue(1);
                             }
                         }
@@ -368928,5 +368952,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
