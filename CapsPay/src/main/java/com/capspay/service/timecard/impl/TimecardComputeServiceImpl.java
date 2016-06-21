@@ -2317,6 +2317,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		HtgOtRule otRule = crewTimeCardHtgDetails.getOtRules().get(tcd.getGridDate());
 
 		HtgRvRule rvRule = loadRvRuleDetails(tch, crewTimeCardHtgDetails, tcd, elapsedHours);
+		
+		if ("None".equalsIgnoreCase(rvRule.getRuleName())) {
+			return;
+		}
 
 		BigDecimal prevTimeOut = ZERO;
 		BigDecimal inTime = tcd.getTimeIn();
