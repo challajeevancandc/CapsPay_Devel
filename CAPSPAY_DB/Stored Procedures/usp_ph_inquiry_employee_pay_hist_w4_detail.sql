@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_w4_detail] (@P_Eor_Employee_Id INT,
+ALTER PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_w4_detail] (@P_Eor_Employee_Id INT,
                                                                          @P_Check_Number    INT=NULL)
 AS
     SET Nocount ON;
@@ -72,7 +72,7 @@ AS
                                                                                  AND eor_w4_state.internal_param_name IN('REGULARALLOWANCES', 'ADDITIONALWITHHOLDING')
                                                                                  AND eor_w4_state.is_deleted = 0
                 INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.eor_employee_id = eor_w4_state.eor_employee_id
-                                                           AND ps.state_w4_effective_date = eor_w4_state.effective_date
+                                                           AND ISNULL(ps.state_w4_effective_date,'') = eor_w4_state.effective_date
                 WHERE           eor_w4_fed.eor_employee_id = @P_Eor_Employee_Id
                                 AND eor_w4_fed.is_deleted = 0
                                 AND ps.check_number = @P_Check_Number
