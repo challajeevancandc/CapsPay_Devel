@@ -376,7 +376,7 @@ AS
                        updated_by,
                        timecard_header_void_id)
           SELECT     DISTINCT
-                     #tmp_Keys.positive_timecard_header_id,
+                     #tmp_all_keys.reissue_timecard_header_id,
                      eor_tax.tax_type_id,
                      eor_tax.state_w4_effective_date,
                      eor_tax.is_employee_tax,
@@ -398,9 +398,10 @@ AS
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
                      NULL AS Timecard_Header_Void_Id
-          FROM       #tmp_keys
-          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_Keys.orig_timecard_header_id
+          FROM       #tmp_all_keys
+          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_all_keys.orig_timecard_header_id
                                                    AND eor_tax.is_deleted = 0
+	     WHERE is_void=0
 
           INSERT INTO Capspay.Ps_Eor_Tax
                       (timecard_header_id,
@@ -426,7 +427,7 @@ AS
                        updated_by,
                        timecard_header_void_id)
           SELECT     DISTINCT
-                     negative_timecard_header_id,
+                     reissue_timecard_header_id,
                      eor_tax.tax_type_id,
                      eor_tax.state_w4_effective_date,
                      eor_tax.is_employee_tax,
@@ -447,10 +448,11 @@ AS
                      GETDATE() AS Created_On,
                      GETDATE() AS Updated_On,
                      @P_User_Id AS Updated_By,
-                     negative_timecard_header_id AS timecard_header_void_id
-          FROM       #tmp_keys
-          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_Keys.orig_timecard_header_id
+                     reissue_timecard_header_id AS timecard_header_void_id
+          FROM       #tmp_all_keys
+          INNER JOIN Capspay.Ps_Eor_Tax eor_tax ON eor_tax.timecard_header_id = #tmp_all_keys.orig_timecard_header_id
                                                    AND eor_tax.is_deleted = 0
+	     WHERE is_void=1
 
           INSERT INTO Capspay.Tc_Timecard_Billing_Deduction
                       (timecard_header_id,
