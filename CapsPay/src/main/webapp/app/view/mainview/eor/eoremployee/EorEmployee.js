@@ -232,6 +232,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			title : 'Direct Deposit'
 		}, {
 			xtype : 'eoremployee-clients',
+			reference : 'eorEmployeeClientsTab',
 			title : 'Clients'
 		} ],
 		listeners : {
