@@ -256,6 +256,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				// Load state miscellaneous parameter
 				loadStateMiscellaneousParams(ste, gtnData, stateCode);
 				
+				// SET regular wages for SDI
+				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(gtnData.getYtdFitWages()));
+				
 				// Load SUTA wages for regular pay
 				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(gtnData.getYtdFitWages()));
 				ste.setUnemployment(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), gtnData.getIsExemptSuta() == 1);
@@ -597,6 +600,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
 				
+				System.out.println(taxCalculation.getUniqueTaxID());
 				if (taxCalculation.getUniqueTaxID().contains("SUTA")) {
 					
 				}
