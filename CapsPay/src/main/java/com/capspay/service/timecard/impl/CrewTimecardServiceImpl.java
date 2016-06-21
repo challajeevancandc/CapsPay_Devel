@@ -1248,7 +1248,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		
 		//crewTimeCardHtgDetails = htgCalculationDao.getBatchInformation(tch.getBatchId());
 		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
-		
+		updateHolidays(tch);
 		
 		if (tch.getIsSucces() == 0) {
 			return null;
