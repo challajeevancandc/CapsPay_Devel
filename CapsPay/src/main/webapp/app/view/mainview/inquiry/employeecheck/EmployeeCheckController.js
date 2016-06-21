@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			checkStubWin.down('#checkNumberitemId').setValue(selectedCheck.get('checkNumber'));
 			checkStubWin.down('#checkDateitemId').setValue(selectedCheck.get('checkDate'));
 			checkStubWin.down('#payeeNameitemId').setValue(selectedCheck.get('payeeName'));*/
-			Helper.showMessage("","Check# " +selectedCheck.get('checkNumber')+ " is generating. Please wait ",btn,Ext.MessageBox.INFO);
+			Helper.showMessage("Info","Check# " +selectedCheck.get('checkNumber')+ " is generating. Please wait ",btn,Ext.MessageBox.INFO);
 			
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 			var clientId =  selectedCheck.get('clientId');
