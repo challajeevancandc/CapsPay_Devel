@@ -1786,12 +1786,15 @@ public class HtgServiceImpl implements HtgService
 							if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals("H")) {
 								// Assuming hourly rate
 								temp = tch.getNegotiationRate();
+								
+								// Make it as premium pay if not selected.
+								temp = temp.multiply(new BigDecimal("1.1"));
 							} else {
 								temp = tch.getNegotiationRate().divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
 							}
 							
 							temp = temp.multiply(new BigDecimal("3"));
-							temp = temp.multiply(new BigDecimal("1.1"));
+							
 						}
 						else if (intervalCode.endsWith("F")) {
 							// Flat
