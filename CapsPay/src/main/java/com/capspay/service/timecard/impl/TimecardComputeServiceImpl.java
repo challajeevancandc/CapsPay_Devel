@@ -2281,6 +2281,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			htgDetails.setPreviousDayTimeOut(prevMultipliers.getPrevTimeOut());
 			htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
+			htgDetails.setPreviousDayRate(prevMultipliers.getPrevRate());
 			
 		}
 	}

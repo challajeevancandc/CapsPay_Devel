@@ -43,6 +43,8 @@ public class HtgPreviousTcDayDetails implements Serializable {
 	
 	private BigDecimal prevMultiplier;
 	
+	private BigDecimal prevRate;
+	
 	private Long timecardDayId;
 
 	public Date getGridDate() {
@@ -187,6 +189,14 @@ public class HtgPreviousTcDayDetails implements Serializable {
 
 	public void setTimecardDayId(Long timecardDayId) {
 		this.timecardDayId = timecardDayId;
+	}
+
+	public BigDecimal getPrevRate() {
+		return prevRate;
+	}
+
+	public void setPrevRate(BigDecimal prevRate) {
+		this.prevRate = prevRate;
 	}
 
 }

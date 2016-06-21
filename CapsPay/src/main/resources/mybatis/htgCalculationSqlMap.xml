@@ -1158,7 +1158,8 @@
 	<select id="getPreviousDayMultiplier" parameterType="java.lang.Long" resultType="com.capspay.dto.htg.HtgPreviousTcDayDetails">
 		<![CDATA[
 			SELECT     TOP(1) tcd.g_time_out AS prevTimeOut,
-	                  tcg.g_mult AS prevMultiplier
+	                  tcg.g_mult AS prevMultiplier,
+	                  tcg.hourly_pay_rate AS prevRate
 			FROM       Capspay.Tc_timecard_day tcd WITH (Nolock)
 			INNER JOIN Capspay.Tc_timecard_gross tcg WITH (Nolock) ON tcg.timecard_day_id = tcd.timecard_day_id
 			                                                          AND tcg.pay_type_code IN ('REG', 'OREG', 'DAY', 'WEEK',
