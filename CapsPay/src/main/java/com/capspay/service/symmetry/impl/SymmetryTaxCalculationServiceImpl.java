@@ -277,8 +277,19 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						null, 
 						null, 
 						gtnData.getIsExemptSdi() == 1);	
+				
+				// SUI
+				GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + DEFAULT_TAX_CODE);
+				BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
+				if (ytdStateGrossDto != null) {
+					ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
+				}
+				ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);
+				
+				// Calculated taxes
 				ste.calculateTaxes();
 				
+				// retrieve calculated taxes
 				calculatedTaxes.addAll(retrieveEmployeeResSutaTaxes(ste, gtnData));
 			}
 			
