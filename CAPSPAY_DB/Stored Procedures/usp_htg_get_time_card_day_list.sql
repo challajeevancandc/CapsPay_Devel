@@ -76,7 +76,7 @@ AS
                           COALESCE(occ.distant_prod_fee_cap, 0.00) AS distantProdFeeCap,
                           COALESCE(occ.prod_fee_units, '') AS prodFeeUnits,
                           tcd.occupation_id AS occupationId,
-                          --sched_occ.occ_code AS gOccCode,
+                          sched_occ.occ_code AS occupationCode,
                           sched_occ.[description] AS jobTitle,
                           COALESCE(tcd.pay_rate, tch.pay_rate) AS payRate,
                           COALESCE(tcd.g_guarantee_hours, 0) AS guaranteeHours,
