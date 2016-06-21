@@ -265,8 +265,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			refreshBtn.disable();
 		}
 		//resetting the form on refresh button click
-		currentForm.reset();
-		
+		if (currentForm != null) {
+			currentForm.reset();
+		}
 		
 		// refresh combos in form
 	   // me.refreshFormCombos(currentForm);
