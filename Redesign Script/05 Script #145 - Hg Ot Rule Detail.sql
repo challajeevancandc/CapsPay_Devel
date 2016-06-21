@@ -148,7 +148,7 @@ GO
 
 CREATE TABLE [dbo].[Hg_Ot_Rule_Multiplier_Detail]
   (
-     [Ot_Rule_Multiplier_Detail_Id] [BIGINT] IDENTITY(1735, 1) NOT FOR REPLICATION NOT NULL,
+     [Ot_Rule_Multiplier_Detail_Id] [BIGINT] IDENTITY(1735, 1) PRIMARY KEY,
      [Rule_Multiplier]              [INT] NULL,
      [Rule_Hours]                   [DECIMAL](5, 2) NULL,
      [Ot_Rule_Detail_Id]            [BIGINT],

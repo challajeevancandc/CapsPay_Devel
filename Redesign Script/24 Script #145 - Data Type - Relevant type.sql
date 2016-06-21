@@ -3064,7 +3064,7 @@ Alter table Hg_Change_Of_Day_Rule Alter Column Is_Active bit
 GO
 Alter table Hg_Change_Of_Day_Rule Alter Column Is_Deleted bit
 GO
-Alter table Hg_Change_Of_Day_Rule Alter Column Rule_Name varchar(45)
+Alter table Hg_Change_Of_Day_Rule Alter Column Rule_Name varchar(100)
 GO
 Alter table Hg_Change_Of_Day_Rule Alter Column Update_Count int
 GO
@@ -3202,7 +3202,7 @@ Alter table Hg_Consec_Day_Rule Alter Column Must_Work_Before smallint
 GO
 Alter table Hg_Consec_Day_Rule Alter Column Rounding_Mins int
 GO
-Alter table Hg_Consec_Day_Rule Alter Column Rule_Name varchar(45)
+Alter table Hg_Consec_Day_Rule Alter Column Rule_Name varchar(100)
 GO
 Alter table Hg_Consec_Day_Rule Alter Column Update_Count int
 GO
@@ -3722,7 +3722,7 @@ Alter table Hg_Ot_Rule Alter Column Is_Standard_Rule bit
 GO
 Alter table Hg_Ot_Rule Alter Column Ot_Rule_Id bigint
 GO
-Alter table Hg_Ot_Rule Alter Column Rule_Name varchar(45)
+Alter table Hg_Ot_Rule Alter Column Rule_Name varchar(100)
 GO
 Alter table Hg_Ot_Rule Alter Column Update_Count int
 GO
@@ -3932,7 +3932,7 @@ Alter table Hg_Rest_Violation_Rule Alter Column Is_Active bit
 GO
 Alter table Hg_Rest_Violation_Rule Alter Column Is_Deleted bit
 GO
-Alter table Hg_Rest_Violation_Rule Alter Column Rule_Name varchar(45)
+Alter table Hg_Rest_Violation_Rule Alter Column Rule_Name varchar(100)
 GO
 Alter table Hg_Rest_Violation_Rule Alter Column Update_Count int
 GO
@@ -6992,7 +6992,7 @@ Alter table Tc_Timecard_Day Alter Column CD_rule_name varchar(100)
 GO
 Alter table Tc_Timecard_Day Alter Column Client_Prod_Job_Num_Id int
 GO
-Alter table Tc_Timecard_Day Alter Column COD_rule_name varchar(45)
+Alter table Tc_Timecard_Day Alter Column COD_rule_name varchar(100)
 GO
 Alter table Tc_Timecard_Day Alter Column G_Allowance decimal(9,2)
 GO
@@ -7130,11 +7130,11 @@ Alter table Tc_Timecard_Day Alter Column Location_Id smallint
 GO
 Alter table Tc_Timecard_Day Alter Column Meal_Penalty_Id int
 GO
-Alter table Tc_Timecard_Day Alter Column MP_rule_name varchar(45)
+Alter table Tc_Timecard_Day Alter Column MP_rule_name varchar(100)
 GO
 Alter table Tc_Timecard_Day Alter Column Night_Premium_Id int
 GO
-Alter table Tc_Timecard_Day Alter Column NP_rule_name varchar(45)
+Alter table Tc_Timecard_Day Alter Column NP_rule_name varchar(100)
 GO
 Alter table Tc_Timecard_Day Alter Column Occupation_Id int
 GO
@@ -7142,7 +7142,7 @@ Alter table Tc_Timecard_Day Alter Column Ot_Premium_Based_On decimal(6,4)
 GO
 Alter table Tc_Timecard_Day Alter Column Ot_Rule_Id int
 GO
-Alter table Tc_Timecard_Day Alter Column OT_rule_name varchar(45)
+Alter table Tc_Timecard_Day Alter Column OT_rule_name varchar(100)
 GO
 Alter table Tc_Timecard_Day Alter Column Paid_1X_Hours decimal(5,2)
 GO
