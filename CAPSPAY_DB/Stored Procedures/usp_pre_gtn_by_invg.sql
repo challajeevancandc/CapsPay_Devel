@@ -2937,6 +2937,7 @@ AS
           Left JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = t1.invoice_group_id
                                                AND inv.is_deleted = 0
           Left JOIN Capspay.Pr_Invoice_Sheet invs ON invs.invoice_id = inv.invoice_id
+										    AND invs.Eor_Employee_Id = t1.Eor_Employee_Id
                                                       AND invs.is_deleted = 0
           Left JOIN Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = t1.eor_employee_id
                                                    AND eo.is_deleted = 0
