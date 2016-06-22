@@ -918,7 +918,7 @@ AS
                               work_period_w
                           END AS workPeriod,
                           'Days' AS wageType,
-                          COUNT(DISTINCT tcg.timecard_gross_id) AS payAmount
+                          COUNT(DISTINCT tcg.timecard_day_id) AS payAmount
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                            AND tcg.is_deleted = 0
