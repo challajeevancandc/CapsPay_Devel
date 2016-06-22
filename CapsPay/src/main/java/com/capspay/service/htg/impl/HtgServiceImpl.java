@@ -1795,14 +1795,16 @@ public class HtgServiceImpl implements HtgService
 							
 							temp = temp.multiply(new BigDecimal("3"));
 							
-						}
-						else if (intervalCode.endsWith("F")) {
-							// Flat
-							temp = intervalList.get(k).getIntervalAmount();
-						} else {
+						} else {							
 							// PR -- >1X
 							currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
 							temp = rate.multiply(currentMultiplier);
+						}
+						
+						// Prevailing Rate + Fixed Amount
+						if (intervalCode.endsWith("+F")) {
+							// Flat
+							temp = temp.add(intervalList.get(k).getIntervalAmount());
 						}
 					}
 					
