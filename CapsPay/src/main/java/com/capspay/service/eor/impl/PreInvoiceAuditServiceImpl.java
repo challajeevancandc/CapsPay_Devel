@@ -349,14 +349,22 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			preInvoiceAudit.setInvoiceGroupId(invoiceGroupId);
 			preInvoiceAudit.setClientId(clientId);
 			preInvoiceAudit.setUserId(updateUser.toString());
-			preInvoiceAudit.setEorId(eorId);
-			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
-			preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
 			
+			preInvoiceAudit.setEorId(eorId);
+			List<TimeCardMessageDto> timecardMessageDto = new ArrayList<TimeCardMessageDto>();
+			timecardMessageDto = getMessagesOrWarnings(invoiceGroupId);
+			if (timecardMessageDto != null && timecardMessageDto.size() != 0) {
+				preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Errored.name());
+				preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Errored.name());
+			} else {
+				preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
+				preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
+			}
+
 			//preInvoiceAudit.setIsConsolidate(isFinalized == 1 ? 0 : 1); // TODO : verify
 			submitReportService.generateReports(preInvoiceAudit, true);			
 			
-			return "Processed";
+			return preInvoiceAudit.getStatus();
 		} catch (Exception e) {
 			e.printStackTrace();
 			
