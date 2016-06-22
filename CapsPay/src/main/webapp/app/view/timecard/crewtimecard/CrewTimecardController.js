@@ -3656,7 +3656,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		} else {
-			if(me.crewTimecardData.isAllowWalkingMeals == 1) {
+			if (me.lookupReference('meal2WalkingColumn').isHidden()) {
+				if(me.crewTimecardData.clientType == "COMMERCIAL") {
+					me.lookupReference('meal2WalkingColumn').setHidden(false);
+				} else if(me.lookupReference('meal2WalkingColumn').isHidden()) {
+					me.lookupReference('walkingMeal1Column').setHidden(false);
+					me.lookupReference('meal2WalkingColumn').setHidden(false);
+				}
+			} else {
+				if(me.crewTimecardData.clientType == "COMMERCIAL") {
+					me.lookupReference('meal2WalkingColumn').setHidden(true);
+				} else {
+					me.lookupReference('walkingMeal1Column').setHidden(true);
+					me.lookupReference('meal2WalkingColumn').setHidden(true);
+				}
+			}
+			/*if(me.crewTimecardData.isAllowWalkingMeals == 1) {
 				if(me.crewTimecardData.isAllowWalkingMeals == 1) {
 					if(me.crewTimecardData.clientType == "COMMERCIAL") {
 						me.lookupReference('meal2WalkingColumn').setHidden(false);
@@ -3674,7 +3689,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('meal2WalkingColumn').setHidden(true);
 					}
 				}
-			}
+			}*/
 		}
 		
 	},
