@@ -104,7 +104,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
     	var me = this;
     	me.enableOrDisableButtons(true, true);
     	var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var contractType = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getSelectedRecord().get('contractType');
+		/*var contractType = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getSelectedRecord().get('contractType');*/
+    	var contractType = Helper.getCurrentProjectData().contractType;
 		var contractComboStore = me.getStore('contractComboListForClient');
 		
     	var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -1406,6 +1407,19 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	onRefreshBtnClick : function(btn) {
 		var me = this ;
 		me.reloadGrid(this.lookupReference('projectEmployeeGrid'), this.lookupReference('projectEmployeeForm'));
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+    	var contractType = Helper.getCurrentProjectData().contractType;
+		var contractComboStore = me.getStore('contractComboListForClient');
+		
+    	var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		if (clientCmb.getValue()) {
+			contractComboStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'contractType' : contractType,
+				'projectId' : projectCmb.getValue()
+			});
+			contractComboStore.load();
+		}
 		me.lookupReference('txtLastName').setReadOnly(false);
 		me.lookupReference('txtFirstName').setReadOnly(false);
 		me.lookupReference('txtSSN').setReadOnly(false);
