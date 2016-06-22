@@ -4681,7 +4681,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.showTotalFlag = 1;
 						me.expenseList = [];
 						me.tempDeductionList = [];
-						me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+	                    me.crewTimecardData = responseObj;
+	                    //load crew timecard
+						me.loadTimecard(responseObj, "Read");
+						me.lookupReference('textIdReference').setValue(responseObj.textId);
+						//me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
 						/*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
 						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
 						me.lookupReference('estimatedGrossField').setValue(responseObj.estimatedGross);

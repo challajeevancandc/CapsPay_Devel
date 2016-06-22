@@ -223,7 +223,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			}
 			
 			//update holiday
-			crewTimecardDto = updateHolidays(crewTimecardDto);
+			crewTimecardDto = updateHolidays(crewTimecardDto, false);
 			
 			// Reading Employee time card details that match with SSN
 			employeeTimecardList = this.crewTimecardDao.getCrewTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
@@ -300,7 +300,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 	}
 	
 	//Load Holiday Flags for
-	public CrewTimecardHeaderDto updateHolidays(CrewTimecardHeaderDto crewTimecardHeader) throws ParseException {
+	public CrewTimecardHeaderDto updateHolidays(CrewTimecardHeaderDto crewTimecardHeader, boolean isFirstCompute) throws ParseException {
 		List<HolidayDateDto> holidayList = new ArrayList<HolidayDateDto>();
 		List<CrewTimecardDayDto> timecardDayDtoList = crewTimecardHeader.getTimecardDayList();
 		//Load Holiday Flags for day
@@ -324,7 +324,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				if(holidayDateDto.getHolidayDate().equals(timecardDayDto.getGridDate())) {
 					timecardDayDto.setIsContractUnionHoliday(1);
 			 		timecardDayDto.setHolidayName(holidayDateDto.getHolidayName());
-					if(timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() < 1) {
+					if(crewTimecardHeader.getTimecardHeaderId() == null || crewTimecardHeader.getTimecardHeaderId() < 1 || isFirstCompute) {
 						//Only set for unsaved days or changed date/union 
 						timecardDayDto.setIsHoliday(1);
 					}
@@ -467,7 +467,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 	}
 	
 	@Override
-	public CrewTimecardHeaderDto getCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType) throws Exception {
+	public CrewTimecardHeaderDto getCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType, boolean isFirstCompute) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> getTimecardHeaderDetail");
 		try {
 			CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
@@ -489,7 +489,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			}
 			//End of Sun prior code
 			if (timecardHeaderDto != null) {
-				timecardHeaderDto = processCrewTimecardHeaderDetail(timecardHeaderId, timecardType, timecardHeaderDto);
+				timecardHeaderDto = processCrewTimecardHeaderDetail(timecardHeaderId, timecardType, timecardHeaderDto, isFirstCompute);
 			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
@@ -499,7 +499,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 	}
 
 	@Override
-	public CrewTimecardHeaderDto processCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType, CrewTimecardHeaderDto timecardHeaderDto) throws Exception, ParseException {
+	public CrewTimecardHeaderDto processCrewTimecardHeaderDetail(Long timecardHeaderId, String timecardType, CrewTimecardHeaderDto timecardHeaderDto, boolean isFirstCompute) throws Exception, ParseException {
 		if(timecardHeaderDto.getClientType().equals("COMMERCIAL") && timecardHeaderDto.getIsForcePremOtBased10() == 1) {
 			timecardHeaderDto.setIsPayPremiumOt(1);
 			timecardHeaderDto.setPayPremiumOTBasedOn(BigDecimal.TEN); //Always 10 hours
@@ -584,7 +584,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		//timecardHeaderDto.setTimecardDayList(crewTimecardDao.getCrewTimecardDayList(timecardHeaderId));
 		timecardHeaderDto.setTimecardDayList(getTimecardDayList(timecardHeaderId, timecardHeaderDto));
 		//update holidays
-		timecardHeaderDto = updateHolidays(timecardHeaderDto);
+		timecardHeaderDto = updateHolidays(timecardHeaderDto, isFirstCompute);
 		//Get grid buttons and columns information
 		timecardHeaderDto = getGridButtonsInformation(timecardHeaderDto);
 		
@@ -1248,7 +1248,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		
 		//crewTimeCardHtgDetails = htgCalculationDao.getBatchInformation(tch.getBatchId());
 		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
-		updateHolidays(tch);
+		updateHolidays(tch, false);
 		
 		if (tch.getIsSucces() == 0) {
 			return null;

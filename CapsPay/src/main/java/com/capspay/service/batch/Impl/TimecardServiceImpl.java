@@ -375,7 +375,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		int timecardType = timecardHeaderDto.getTimecardTypeId();
 		if (timecardType == 3) {
 			try {
-				CrewTimecardHeaderDto crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderDto.getTimecardHeaderId(), "");
+				CrewTimecardHeaderDto crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderDto.getTimecardHeaderId(), "", false);
 				crewTimecardHeaderDto.setEmployeeId(clientEmployee.getClientEmployeeId());
 				crewTimecardHeaderDto.setLastName(clientEmployee.getLastName());
 				crewTimecardHeaderDto.setFirstName(clientEmployee.getFirstName());
@@ -726,7 +726,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	public void processCrewTimecard(Integer userId, CrewTimecardHeaderDto crewTimecardDto) throws Exception, ParseException, IllegalAccessException, InvocationTargetException {
 		crewTimecardDto.setUpdateUser(userId);
-		crewTimecardDto = crewTimecardService.processCrewTimecardHeaderDetail(crewTimecardDto.getTimecardHeaderId(), "CREW", crewTimecardDto);
+		crewTimecardDto = crewTimecardService.processCrewTimecardHeaderDetail(crewTimecardDto.getTimecardHeaderId(), "CREW", crewTimecardDto, false);
 		if (crewTimecardDto.getProjectLocationId() > 0 && (crewTimecardDto.getGeocode() == null || crewTimecardDto.getGeocode().trim().isEmpty())) {
 			String geocode = projectLocationDao.getGeoCodeByProjectLocationId(crewTimecardDto.getProjectLocationId());
 			crewTimecardDto.setGeocode(geocode);

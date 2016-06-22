@@ -47,7 +47,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
 //		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
-			timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, timecardType);
+			timecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderId, timecardType, false);
 			/*if (timecardHeaderDto != null && timecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
 				// Re-Calculate Deductions  
 				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
@@ -71,7 +71,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		boolean isFirstCompute = false;
 		try {
+			if(crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
+				isFirstCompute = true;
+			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			if (crewTimecardHeaderDto != null && crewTimecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
 				// Re-Calculate Deductions  
@@ -94,6 +98,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				}
+				int isSuccess = crewTimecardHeaderDto.getIsSucces();
+				crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getTimecardType(), isFirstCompute);
+				crewTimecardHeaderDto.setIsSucces(isSuccess);
 			}
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
