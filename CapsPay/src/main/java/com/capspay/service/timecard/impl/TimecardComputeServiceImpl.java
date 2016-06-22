@@ -2212,8 +2212,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 			} else if (prevTcd.getDayGap() == 0) {
 				// No Gap between days
-				tcd.setGridDayNumber(prevTcd.getWorkDayNum() + 1);
-				tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum() + 1);
+				tcd.setGridDayNumber(prevTcd.getWorkDayNum());
+				tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
 			} else if (prevTcd.getDayGap() <= -2) {
 				// Two day gap - Always break the week
 				tcd.setGridDayNumber(0);
