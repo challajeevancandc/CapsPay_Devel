@@ -628,7 +628,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 				success : function(response) {
 					try {
 						var result = Ext.decode(response.responseText);
-						me.onRefreshBtnClick();
 						var count = 0;
 						var copies = 0;
 						var msg = "";
@@ -647,16 +646,30 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 							}
 						}
 						msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
-						Helper.showMessage('Printing',msg,null,Ext.MessageBox.ALERT);
 						
-						//timeCard will Refresh
-						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-						if (timecardView != undefined) {
-							var timecardController = timecardView.getController();
-							timecardController.getTimecardList();
-							Ext.MessageBox.hide();
-							timecardController.setButtonsDisabled();
-						}
+						Ext.Msg.show({
+							title : 'Printing',
+							msg : msg,
+							buttons : Ext.Msg.OK,
+//							icon : Ext.Msg.QUESTION,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									//timeCard will Refresh
+									me.onRefreshBtnClick();
+									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+									if (timecardView != undefined) {
+										var timecardController = timecardView.getController();
+										timecardController.getTimecardList();
+										Ext.MessageBox.hide();
+										timecardController.setButtonsDisabled();
+									}
+								} else {
+									return;
+								}
+							}
+
+						});
+
 					} catch (ex) {
 						//Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
