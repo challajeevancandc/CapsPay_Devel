@@ -340,6 +340,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			}
 			logger.info("processEmployees - Completed");
 		} catch (Exception e) {
+			e.printStackTrace();
 			return false;			
 		} finally {
 			if (ste != null) {
