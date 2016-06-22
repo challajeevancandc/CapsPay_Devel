@@ -302,13 +302,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		int numIdleDays = 0;
 		htgDetails.setIsPreviousDayIdle(0);
 		
-		boolean isResetDays = false;
 		for (int i = firstDataEntryDay; i < 7; i++) {
 
 			tcd = timecardDayList.get(i);
 			tcd.setGridIndex(i);
 			c.setTime(DateUtil.parseDate(tcd.getGridDate()));
 
+			System.out.println(tcd.getWorkStatus());
+			
 			if (dayNumber > 7 || (producerStartOfWeekDayNumber != null && producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK))) {
 				dayNumber = 1;
 				consecutiveDayNumber = 1;
@@ -333,7 +334,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setGridConsecutiveDay(consecutiveDayNumber);
 				htgDetails.setIsPreviousDayIdle(0);
 				numIdleDays = 0;
-				isResetDays = false;
 				htgDetails.setConsecutiveIdleDays(0);
 			} else {
 				// If there is no work status, check for CD rule whether to
@@ -345,64 +345,48 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (cdRule.getIsWork() == 1) {
 					consecutiveDayNumber++;
 					dayNumber++;
-				} else if (cdRule != null && cdRule.getCdRuleId() > 0 
+				} else if (cdRule != null && cdRule.getCdRuleId() > 0 && StringUtils.isNotBlank(tcd.getWorkStatus()) 
 						&& !("DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus()))) {
-					if (cdRule.getIsCountsToConsec() == 1 && !isResetDays) {
+					
+					
+					htgDetails.setIsPreviousDayIdle(0);
+					
+					if (cdRule.getIsCountsToConsec() == 1) {
 						consecutiveDayNumber++;
 					}
 
-					if (cdRule.getIsCountsToWorkWeek() == 1 && !isResetDays) {
+					if (cdRule.getIsCountsToWorkWeek() == 1) {
 						dayNumber++;
 					}
 					
 					if (dayNumber > 7) {
-						if (StringUtils.isBlank(tcd.getWorkStatus()) || "DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
-							dayNumber = 0;
-							consecutiveDayNumber = 0;
-							if (cdRule.getIsCountsToConsec() == 1) {
-								consecutiveDayNumber++;
-							}
-
-							if (cdRule.getIsCountsToWorkWeek() == 1) {
-								dayNumber++;
-							}
-							
-						} else {
-							dayNumber = 1;
-							consecutiveDayNumber = 1;
+						dayNumber = 0;
+						consecutiveDayNumber = 0;
+						if (cdRule.getIsCountsToConsec() == 1) {
+							consecutiveDayNumber++;
 						}
-						
+
+						if (cdRule.getIsCountsToWorkWeek() == 1) {
+							dayNumber++;
+						}
 					}
 					
-					if (StringUtils.isBlank(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
-						numIdleDays++;
-						htgDetails.setIsPreviousDayIdle(1);
-						
-						if (cdRule.getIsCountsToConsecIdle() == 1) {
-							htgDetails.setConsecutiveIdleDays(htgDetails.getConsecutiveIdleDays() + 1);
-						} else {
-							htgDetails.setConsecutiveIdleDays(0);
-						}
-					}
-	
-					if (htgDetails.getConsecutiveIdleDays() >= 2 && cdRule.getIsAnyIdleDayBreakWeek() == 1) {
-						numIdleDays = 1;
-						consecutiveDayNumber = 1;
-						dayNumber = 1;
-						isResetDays = true;
-						htgDetails.setConsecutiveIdleDays(1);
-					}
-
 					tcd.setGridConsecutiveDay(consecutiveDayNumber);
 					tcd.setGridDayNumber(dayNumber);
+					
+					if (cdRule.getIsCountsToConsecIdle() == 1) {
+						htgDetails.setConsecutiveIdleDays(htgDetails.getConsecutiveIdleDays() + 1);
+					} else {
+						htgDetails.setConsecutiveIdleDays(0);
+					}
 				} else {
 					// If work always increase the consecutive day and work day numbers
 					if (firstDataEntryDay != i) {
-						if (cdRule.getIsCountsToConsec() == 1 && !isResetDays) {
+						if (cdRule.getIsCountsToConsec() == 1) {
 							consecutiveDayNumber++;
 						}
 	
-						if (cdRule.getIsCountsToWorkWeek() == 1 && !isResetDays) {
+						if (cdRule.getIsCountsToWorkWeek() == 1) {
 							dayNumber++;
 						}
 	
@@ -413,7 +397,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						if (dayNumber > 7) {
 							dayNumber = 1;
 							consecutiveDayNumber = 1;
-							isResetDays = true;
 							htgDetails.setConsecutiveIdleDays(0);
 						}
 
@@ -424,24 +407,26 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						// days
 						if (("DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) 
 								&& (htgDetails.getIsOneIdleDayBreakWeek() == 1 || (htgDetails.getConsecutiveIdleDays() >= 2 && htgDetails.getIsPreviousDayIdle() == 1 && cdRule.getIsAnyIdleDayBreakWeek() == 1))) {
-							consecutiveDayNumber = 1;
-							dayNumber = 1;
-							isResetDays = true;
+							consecutiveDayNumber = 0;
+							dayNumber = 0;
 						}
 					}
 	
 					if (StringUtils.isBlank(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
 						numIdleDays++;
-						htgDetails.setIsPreviousDayIdle(1);
 					}
 	
-					if (htgDetails.getConsecutiveIdleDays() >= 2 && cdRule.getIsAnyIdleDayBreakWeek() == 1) {
-						numIdleDays = 1;
-						consecutiveDayNumber = 1;
-						dayNumber = 1;
-						isResetDays = true;
+					if (htgDetails.getConsecutiveIdleDays() >= 2 || htgDetails.getIsPreviousDayIdle() == 1) {
+						numIdleDays = 0;
+						consecutiveDayNumber = 0;
+						dayNumber = 0;
 						htgDetails.setConsecutiveIdleDays(1);
 					}
+					
+					if (StringUtils.isBlank(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
+						htgDetails.setIsPreviousDayIdle(1);	
+					}
+					
 				}
 			}
 
@@ -2320,6 +2305,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if ("NONE".equalsIgnoreCase(ruleDurationDaily) || "N/A".equalsIgnoreCase(ruleDurationDaily)) {
 			return;
 		}
+		
+		System.out.println(tcd.getGridDate());
 
 		// calculate RV
 		BigDecimal invadedHours = rvRule.getDailyBand1().subtract(restTime);
@@ -2942,7 +2929,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// Calculate Daily Rate using OT Grid
 				
 				HtgOtRule otRule = htgDetails.getOtRules().get(tcd.getGridDate());
-				List<OtRuleMultiplierDetailDto> otMultipliers = otRule.getOtRuleMultiplierDetailList();
+				List<OtRuleMultiplierDetailDto> otMultipliers = otRule.getOtRuleMultiplierDetailListFor1to5();
+				
+				if (otMultipliers == null || otMultipliers.isEmpty()) {
+					otMultipliers = otRule.getOtRuleMultiplierDetailList();
+				}
 				
 				for (OtRuleMultiplierDetailDto otMultiplierDto : otMultipliers) {
 					
