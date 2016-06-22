@@ -708,13 +708,13 @@ public class HtgServiceImpl implements HtgService
 						punchData.setEndTime(oregPunchData.getStartTime());
 						
 						if (timecardDay.getGridConsecutiveDay() > 5  && tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
-							punchData.setMultiplier(getOtMultiplier(tch, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
+							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
 						}
 						modifiedPunchList.add(punchData);
 					}
 					
 					if (tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
-						oregPunchData.setMultiplier(getOtMultiplier(tch, htgDetails.getOtPremiumMultiplierList(), oregPunchData.getMultiplier()));
+						oregPunchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), oregPunchData.getMultiplier()));
 					}
 					
 					modifiedPunchList.add(oregPunchData);
@@ -723,14 +723,14 @@ public class HtgServiceImpl implements HtgService
 					if (isOreg) {
 						punchData.setPayType("OREG");
 						if (tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
-							punchData.setMultiplier(getOtMultiplier(tch, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
+							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
 						}
 					} else {
 						i++;
 						punchData.setPayType("REG");
 						
 						if (timecardDay.getGridConsecutiveDay() > 5  && tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
-							punchData.setMultiplier(getOtMultiplier(tch, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
+							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
 						}
 					}
 				
@@ -746,12 +746,16 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	
-	BigDecimal getOtMultiplier(HtgTimecardHeaderDto tch, List<HtgOtPremiumMultiplierDto> otMultipliers, BigDecimal multiplier) {
-		for (HtgOtPremiumMultiplierDto htgOtPremiumMultiplierDto : otMultipliers) {
-			if (multiplier.compareTo(htgOtPremiumMultiplierDto.getMultiplier()) == 0) {
-				return htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
+	BigDecimal getOtMultiplier(HtgTimecardHeaderDto tch, HtgTimecardDayDto tcd, List<HtgOtPremiumMultiplierDto> otMultipliers, BigDecimal multiplier) {
+		
+		if (tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA)) {
+			for (HtgOtPremiumMultiplierDto htgOtPremiumMultiplierDto : otMultipliers) {
+				if (multiplier.compareTo(htgOtPremiumMultiplierDto.getMultiplier()) == 0) {
+					return htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
+				}
 			}
 		}
+		
 		return multiplier;
 	}
 	
