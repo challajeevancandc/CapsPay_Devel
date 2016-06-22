@@ -316,7 +316,10 @@
 		INNER JOIN Capspay.Hg_scale_rate hsr WITH (NOLOCK) ON hsr.schedule_occupation_id = hso.schedule_occupation_id
                                         AND hsr.is_deleted = 0
 		INNER JOIN Capspay.Tc_timecard_type ttt WITH (NOLOCK) ON ttt.timecard_type_id = hs.timecard_type_id  
-		INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Schedule_Id = hs.Schedule_Id AND epe.Is_Deleted = 0                                                    
+		INNER JOIN CapsPay.Em_Project_Employee epe ON epe.Schedule_Id = hs.Schedule_Id AND epe.Is_Deleted = 0  
+		INNER JOIN CapsPay.Em_Occupation em ON em.Project_Employee_Id = epe.Project_Employee_Id 
+					AND em.Schedule_Occupation_Id = hso.Schedule_Occupation_Id            
+					AND em.Is_Deleted = 0                                           
 		WHERE hc.Is_Deleted = 0 
 			AND huc.Is_Deleted = 0
 			AND hs.Is_Deleted = 0
