@@ -863,7 +863,7 @@ public class GtnServiceHelper {
 										int pos = -1;
 										
 										if (!nonSymmetryTax.getTaxType().substring(0, 2).equals(GtnConstants.STR_ZERO)    // Exclude Federal taxes
-												&& nonSymmetryTax.getTaxType().substring(0, 2).equals(gtnData.getTaxType().substring(0, 2)) // AND ensure same State
+												&& nonSymmetryTax.getTaxType().substring(0, 2).equals(calculatedTax.getTaxId().substring(0, 2)) // AND ensure same State
 												&& !calculatedTax.getTaxId().substring(3, 11).equals("000-0000") // AND only Local taxes
 												&& calculatedTax.getTaxId().contains("-EIT-") // AND PA EIT is the only tax to exclude at this time
 												&& ((nonSymmetryTax.getTaxType().contains("-ER_") && calculatedTax.getTaxId().contains("-ER_")) // AND either employee
