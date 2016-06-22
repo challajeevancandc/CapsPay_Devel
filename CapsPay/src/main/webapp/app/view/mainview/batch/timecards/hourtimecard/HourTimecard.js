@@ -512,7 +512,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 															reference : 'payTypeTxtField',
 															name : 'payType',
 															listeners : {
-																specialkey : 'getPayTypeDetailByPayType',
+																blur : 'getPayTypeDetailByPayType',
+																specialkey : 'onEnterPayTypeDetailByPayType',
 																change : 'onPayTypeValueChange'
 															}
 														},{

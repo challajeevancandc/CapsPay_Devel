@@ -797,6 +797,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var me = this;
 		var form = me.lookupReference('hourcardForm');
 		if(me.isValidContent() && form.isValid()) {
+			if (me.payTypeInformation != null && me.payTypeInformation.payType == me.lookupReference('payTypeTxtField').getValue()) {
+					
 			var hourcardGross = Ext.create('CapsPay.model.timecard.HourTimecardGross');
 			 if(me.lookupReference('workLocationCombo').getSelectedRecord() != null) {
 				 hourcardGross.set('geoCode' , me.lookupReference('workLocationCombo').getSelectedRecord().get('geocode'));
@@ -941,6 +943,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourcardGross.commit();
 			me.validateWorkStartAndEndDate(hourcardGross, isUpdateClick, isSaveAsNewClick);
 			me.renderColor();
+		}
 		}
 		me.enableDisableButtons(0);
 	},
@@ -1763,10 +1766,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		}
 	},
 	
-	getPayTypeDetailByPayType : function(field, e) {
+	onEnterPayTypeDetailByPayType : function(field, e) {
 		var me = this;
 		 if (e.getKey() == e.ENTER || e.getKey() == e.TAB) {
-			 var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {'payType' : field.getValue()}, false);
+			 me.getPayTypeDetailByPayType();
+		 }
+	},
+	
+	getPayTypeDetailByPayType : function(field, e) {
+		var me = this;
+		 if (me.lookupReference('payTypeTxtField').getValue() != "") {
+			 var payTypeStore = Helper.getStoreObject("payTypeController/getPayTypeDetailByPayType", 'CapsPay.model.timecard.PayType', {'payType' : me.lookupReference('payTypeTxtField').getValue()}, false);
 			 payTypeStore.load(function(records, operation, success) {
 				 if(success && operation._response.responseText != '') {
 					var payTypeRecord = Ext.decode(operation._response.responseText);
@@ -1824,12 +1834,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						me.lookupReference('payTypeIdTxtField').setValue('');
 						me.lookupReference('payTypeTxtField').setValue('');
 						me.lookupReference('payTypeDescription').setValue("");
-						me.lookupReference('payTypeTxtField').focus();
+//						me.lookupReference('payTypeTxtField').focus();
 						
 					}
 				 }
 				 me.lookupReference('overrideSickTimeHours').getValue() ? me.lookupReference('sickTimeHoursField').enable() : me.lookupReference('sickTimeHoursField').disable() ;
 			 });
+		 } else {
+			 me.lookupReference('payTypeIdTxtField').setValue('');
+			 me.lookupReference('payTypeTxtField').setValue('');
+			 me.lookupReference('payTypeDescription').setValue("");
 		 }
 		
 	},
@@ -2262,6 +2276,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 															me.lookupReference('hourcardForm').loadRecord(selectedRecord);
 															if (selectedRecord.getData().payTypeCode != null) {
 																me.lookupReference('payTypeDescription').setValue(selectedRecord.getData().payTypeDescription);
+																me.getPayTypeDetailByPayType();
 																}
 														} else {
 															if(contractId > 0) {
