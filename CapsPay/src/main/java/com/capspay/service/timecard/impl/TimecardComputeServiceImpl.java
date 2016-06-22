@@ -23,6 +23,8 @@ import java.util.Map;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang.time.DateFormatUtils;
+import org.apache.commons.lang.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -277,9 +279,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 
+		int prevWeekDayGap = 0;
 		// if producer start of week not applied. Determine start of week
 		if (!isProdStartWeekApplied && tch.getDayOverride() == 0) {
-			determineStartOfWeek(tch, htgDetails, firstDataEntryDay);
+			prevWeekDayGap = determineStartOfWeek(tch, htgDetails, firstDataEntryDay);
 		} else if (tch.getDayOverride() != 0) {
 			tcd.setGridConsecutiveDay(tch.getDayOverride());
 			tcd.setGridDayNumber(tch.getDayOverride());
@@ -287,7 +290,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		dayNumber = tcd.getGridDayNumber();
 		consecutiveDayNumber = tcd.getGridConsecutiveDay();
-
+		
+		int startIndex = firstDataEntryDay;
+		
+		if (prevWeekDayGap == 1) {
+			startIndex = 0;
+		}
+		
 		// Iterate all day data
 		// Determine day numbering
 		int numIdleDays = 0;
@@ -305,32 +314,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				consecutiveDayNumber = 1;
 			}
 
-			HtgCdRule cdRule = getCdRule(tch, htgDetails, tcd, i, consecutiveDayNumber + 1, dayNumber + 1, firstDataEntryDay);
+			HtgCdRule cdRule = getCdRule(tch, htgDetails, tcd, i, consecutiveDayNumber + 1, dayNumber + 1, firstDataEntryDay, false, tcd.getGridDate());
 			htgDetails.getCdRules().put(tcd.getGridDate(), cdRule);
 
 			tcd.setPensionHours(cdRule.getPensionHours());
 			if (StringUtils.isNotBlank(tcd.getWorkStatus()) && "Work".equalsIgnoreCase(tcd.getWorkStatus())) {
 
 				// If work always increase the consecutive day and work day numbers
+				consecutiveDayNumber++;
+				dayNumber++;
 				
-				if (!isResetDays) {
-					if (cdRule.getIsWork() == 1 && firstDataEntryDay != i) {
-						consecutiveDayNumber++;
-						dayNumber++;
-					} else if (firstDataEntryDay != i) {
-						if (cdRule.getIsCountsToConsec() == 1) {
-							consecutiveDayNumber++;
-						}
-
-						if (cdRule.getIsCountsToWorkWeek() == 1) {
-							dayNumber++;
-						}
-					}
-
-					if (dayNumber > 7) {
-						dayNumber = 1;
-						consecutiveDayNumber = 1;
-					}
+				if (dayNumber > 7 || dayNumber == 0) {
+					dayNumber = 1;
+					consecutiveDayNumber = 1;
 				}
 				
 				tcd.setGridDayNumber(dayNumber);
@@ -384,6 +380,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						
 						if (cdRule.getIsCountsToConsecIdle() == 1) {
 							htgDetails.setConsecutiveIdleDays(htgDetails.getConsecutiveIdleDays() + 1);
+						} else {
+							htgDetails.setConsecutiveIdleDays(0);
 						}
 					}
 	
@@ -1935,114 +1933,46 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	}
 
-	/*
-	 * private void getConsecutiveDayRuleDetails(CrewTimecardHeaderDto
-	 * crewTimecardDto, CrewTimeCardHtgDetails htgDetails, int
-	 * firstDataEntryDay, int consecutiveDayNumber, int gridDayNumber, int i)
-	 * throws ParseException { CrewTimecardDayDto tcd =
-	 * crewTimecardDto.getTimecardDayList().get(i); String workStatus =
-	 * tcd.getWorkStatus();
-	 * 
-	 * if (StringUtils.isNotBlank(workStatus)) { workStatus =
-	 * workStatus.toUpperCase(); }
-	 * 
-	 * if ((StringUtils.isBlank(workStatus) ||
-	 * "HOL".equalsIgnoreCase(workStatus) ||
-	 * "HOLNOPAY".equalsIgnoreCase(workStatus) ||
-	 * "HOLPAY".equalsIgnoreCase(workStatus)) && tcd.getTimeIn().compareTo(ZERO)
-	 * == 0 && tcd.getTimeOut().compareTo(ZERO) == 0) { if (tcd.getIsHoliday()
-	 * == 1 && StringUtils.isBlank(workStatus)) { workStatus = "HOL"; } else {
-	 * workStatus = "DOWN"; } }
-	 * 
-	 * String dayNumber = getDayNumber(crewTimecardDto, htgDetails, i,
-	 * consecutiveDayNumber, gridDayNumber, firstDataEntryDay == i ? 1: 0);
-	 * String dayOfWeek = "";
-	 * 
-	 * if (tcd.getIsHoliday() == 1) { dayOfWeek = "H"; } else { Calendar cal =
-	 * Calendar.getInstance(); try {
-	 * cal.setTime(DateUtil.parseDate(tcd.getGridDate())); } catch
-	 * (ParseException e) { e.printStackTrace(); } int intDOW =
-	 * cal.get(Calendar.DAY_OF_WEEK); if (intDOW == 1 || intDOW == 7) {
-	 * dayOfWeek = "" + intDOW; } }
-	 * 
-	 * if ("DOWN".equalsIgnoreCase(workStatus) && htgDetails.getIsFirstWeek() ==
-	 * 1 && firstDataEntryDay == -1) { //Ignore "Down" days in first week until
-	 * something entered // htgDetails.setIdleDays(htgDetails.getIdleDays() +
-	 * 1); //
-	 * htgDetails.setConsecutiveIdleDays(htgDetails.getConsecutiveIdleDays() +
-	 * 1); return; } else { //Read CD Rule
-	 * 
-	 * HtgCdRule cdRule = getCdRule(crewTimecardDto, htgDetails, tcd,
-	 * workStatus, i, consecutiveDayNumber, gridDayNumber, dayNumber,
-	 * dayOfWeek);
-	 * 
-	 * // TODO: Analyse logic #570
-	 * 
-	 * if (htgDetails.getFirstDayToCount() == i) { if
-	 * (htgDetails.getIsConsecutiveDayFromPreviousWeek() == 0 &&
-	 * cdRule.getIsCountsToConsec() == 0 && (consecutiveDayNumber == 1 ||
-	 * (consecutiveDayNumber > 1 && (i== 0 && firstDataEntryDay == -1)))) {
-	 * consecutiveDayNumber--; } } else {
-	 * 
-	 * if (cdRule.getIsCountsToConsec() == 1) { consecutiveDayNumber++; } }
-	 * 
-	 * 
-	 * if (cdRule.getIsCountsToConsec() == 1) { consecutiveDayNumber++; }
-	 * 
-	 * if (cdRule.getIsCountsToWorkWeek() == 1) { gridDayNumber++; }
-	 * 
-	 * if (cdRule.getIsCountsToConsecIdle() == 1) {
-	 * htgDetails.setConsecutiveIdleDays(htgDetails.getConsecutiveIdleDays() +
-	 * 1); }
-	 * 
-	 * // If Down/Idle and contract has set up to break work week for any Idle
-	 * days or CD rule has set up to break week for 2 idle days if
-	 * (("DOWN".equalsIgnoreCase(workStatus) ||
-	 * "Idle".equalsIgnoreCase(workStatus)) &&
-	 * (htgDetails.getIsOneIdleDayBreakWeek() == 1 ||
-	 * (htgDetails.getIsPreviousDayIdle() == 1 &&
-	 * cdRule.getIsAnyIdleDayBreakWeek() == 1))) { consecutiveDayNumber = 1;
-	 * gridDayNumber = 1; }
-	 * 
-	 * tcd.setGridConsecutiveDay(consecutiveDayNumber);
-	 * tcd.setGridDayNumber(gridDayNumber); }
-	 * 
-	 * }
-	 */
-
-	public HtgCdRule getCdRule(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, int i, int consecutiveDayNumber, int gridDayNumber, int firstDataEntryDay) throws ParseException {
+	public HtgCdRule getCdRule(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, int i, int consecutiveDayNumber, int gridDayNumber, int firstDataEntryDay, boolean isDownDay, String gridDate) throws ParseException {
 
 		String workStatus = tcd.getWorkStatus();
-
-		if (StringUtils.isNotBlank(workStatus)) {
-			workStatus = workStatus.toUpperCase();
-		}
-
-		if ((StringUtils.isBlank(workStatus) || "HOL".equalsIgnoreCase(workStatus) || "HOLNOPAY".equalsIgnoreCase(workStatus) || "HOLPAY".equalsIgnoreCase(workStatus)) && tcd.getTimeIn().compareTo(ZERO) == 0 && tcd.getTimeOut().compareTo(ZERO) == 0) {
-			if (tcd.getIsHoliday() == 1 && StringUtils.isBlank(workStatus)) {
-				workStatus = "HOL";
-			} else {
-				workStatus = "DOWN";
-			}
-		}
-
-		String dayNumber = getDayNumber(crewTimecardDto, htgDetails, i, consecutiveDayNumber, gridDayNumber, firstDataEntryDay == i ? 1 : 0);
 		String dayOfWeek = "";
+		String dayNumber = "";
 
-		if (tcd.getIsHoliday() == 1) {
-			dayOfWeek = "H";
+		if (isDownDay) {
+			workStatus = "DOWN";
 		} else {
-			Calendar cal = Calendar.getInstance();
-			try {
-				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
-			} catch (ParseException e) {
-				e.printStackTrace();
+			if (StringUtils.isNotBlank(workStatus)) {
+				workStatus = workStatus.toUpperCase();
 			}
 
-			if (cal.get(Calendar.DAY_OF_WEEK) == 1 || cal.get(Calendar.DAY_OF_WEEK) == 7) {
-				dayOfWeek = "" + cal.get(Calendar.DAY_OF_WEEK);
+			if ((StringUtils.isBlank(workStatus) || "HOL".equalsIgnoreCase(workStatus) || "HOLNOPAY".equalsIgnoreCase(workStatus) || "HOLPAY".equalsIgnoreCase(workStatus)) 
+					&& tcd.getTimeIn().compareTo(ZERO) == 0 && tcd.getTimeOut().compareTo(ZERO) == 0) {
+				if (tcd.getIsHoliday() == 1 && StringUtils.isBlank(workStatus)) {
+					workStatus = "HOL";
+				} else {
+					workStatus = "DOWN";
+				}
+			}
+			
+			dayNumber = getDayNumber(crewTimecardDto, htgDetails, i, consecutiveDayNumber, gridDayNumber, firstDataEntryDay == i ? 1 : 0);
+
+			if (tcd.getIsHoliday() == 1) {
+				dayOfWeek = "H";
+			} else {
+				Calendar cal = Calendar.getInstance();
+				try {
+					cal.setTime(DateUtil.parseDate(gridDate));
+				} catch (ParseException e) {
+					e.printStackTrace();
+				}
+
+				if (cal.get(Calendar.DAY_OF_WEEK) == 1 || cal.get(Calendar.DAY_OF_WEEK) == 7) {
+					dayOfWeek = "" + cal.get(Calendar.DAY_OF_WEEK);
+				}
 			}
 		}
+		
 
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("unWorkedDayType", workStatus);
@@ -2051,7 +1981,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("dayOfWeek", dayOfWeek);
 
 		Calendar cal = Calendar.getInstance();
-		cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
+		cal.setTime(DateUtil.parseDate(gridDate));
 		int day = cal.get(Calendar.DAY_OF_WEEK);
 
 		String dayType = "";
@@ -2097,7 +2027,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 
 		params.put("budgetId", htgDetails.getBudgetId());
-		params.put("effectiveDate", tcd.getGridDate());
+		params.put("effectiveDate", gridDate);
 
 		HtgCdRule cdRule = htgCalculationDao.getCdRule(params);
 
@@ -2196,7 +2126,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		return dayNumber;
 	}
 
-	private void determineStartOfWeek(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, int dayInd) {
+	private int determineStartOfWeek(CrewTimecardHeaderDto crewTimecardDto, CrewTimeCardHtgDetails htgDetails, int dayInd) throws ParseException {
 		// Get previous time cards gross amount
 		CrewTimecardDayDto tcd = crewTimecardDto.getTimecardDayList().get(dayInd);
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -2241,13 +2171,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				t.setGridConsecutiveDay(0);
 			}
 
-			if (tcd.getWorkStatus().equalsIgnoreCase("WORK")) {
-				tcd.setGridDayNumber(1);
-				tcd.setGridConsecutiveDay(1);
-			} else {
-				tcd.setGridDayNumber(0);
-				tcd.setGridConsecutiveDay(0);
-			}
+			tcd.setGridDayNumber(0);
+			tcd.setGridConsecutiveDay(0);
+			return 0;
 		} else {
 			// There are overlapping time cards
 
@@ -2261,17 +2187,37 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Idle Day counts across TCs
 
 			if (prevTcd.getDayGap() == -1) {
+				// One day Gap
+				// Check CD rule for down day
+				
+				String gridDate = tcd.getGridDate();
+				Calendar cal = Calendar.getInstance();
+				try {
+					cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
+					cal.add(Calendar.DATE, -1); 
+					gridDate = DateUtil.getFormatDate(cal.getTime());
+				} catch (ParseException e) {
+					e.printStackTrace();
+				}
+				
+				HtgCdRule downCdRule = getCdRule(crewTimecardDto, htgDetails, tcd, dayInd, prevTcd.getConsecutiveDayNum(), prevTcd.getWorkDayNum(), dayInd, true, gridDate);
+				
+				if (downCdRule.getIsCountsToConsec() == 1) {
+					tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum() + 1);
+				}
+				
+				if (downCdRule.getIsCountsToWorkWeek() == 1) {
+					tcd.setGridDayNumber(prevTcd.getWorkDayNum() + 1);
+				}
+				
+			} else if (prevTcd.getDayGap() == 0) {
 				// No Gap between days
 				tcd.setGridDayNumber(prevTcd.getWorkDayNum() + 1);
 				tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum() + 1);
-			} else if (prevTcd.getDayGap() == -2) {
-				// One Day Gap
-				tcd.setGridDayNumber(prevTcd.getWorkDayNum() + 2);
-				tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum() + 2);
-			} else if (prevTcd.getDayGap() == -3) {
-				// Two day gap
-				tcd.setGridDayNumber(1);
-				tcd.setGridConsecutiveDay(1);
+			} else if (prevTcd.getDayGap() <= -2) {
+				// Two day gap - Always break the week
+				tcd.setGridDayNumber(0);
+				tcd.setGridConsecutiveDay(0);
 			}
 			
 			
@@ -2282,7 +2228,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			htgDetails.setPreviousDayTimeOut(prevMultipliers.getPrevTimeOut());
 			htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
 			htgDetails.setPreviousDayRate(prevMultipliers.getPrevRate());
-			
+			return prevTcd.getDayGap() * -1;
 		}
 	}
 

@@ -16,6 +16,10 @@ public class DateUtil {
 		return sdf.format(new Date());
 	}
 	
+	public static String getFormatDate(Date date) {
+		return sdf.format(date);
+	}
+	
 	public static Date getFullDate() {
 		return Calendar.getInstance().getTime();
 	}

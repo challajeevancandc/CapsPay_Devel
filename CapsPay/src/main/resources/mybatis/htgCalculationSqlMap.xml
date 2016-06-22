@@ -31,7 +31,7 @@
 	<select id="getPreviousTimecardDayDetails" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgPreviousTcDayDetails">
 		SELECT          
 			tcd.g_date AS gridDate,
-            DATEDIFF(Day, '0001-01-01', tcd.g_date) - DATEDIFF(Day, '0001-01-01', #{startOfWeek}) AS dayGap,
+            (DATEDIFF(Day, '0001-01-01', tcd.g_date) - DATEDIFF(Day, '0001-01-01', #{startOfWeek}) + 1) AS dayGap,
             tcd.g_day_of_week AS workDayNum,
             tcd.g_work_day_num AS consecutiveDayNum,
             tcd.g_time_out AS prevTimeOut,
