@@ -449,7 +449,7 @@ AS
              fees.Work_State,
              0                                     AS sort_order,
              Sum(Isnull(fees.Amount_Billed_On, 0)) AS billed_on,
-             IIF(Isnull(feeType.Rate,0) = 0, clientfee.rate, feeType.Rate)     AS actual_rate,
+             IIF(clientfee.rate != 0, ISNULL(clientfee.rate, feeType.Rate), feeType.Rate)    AS actual_rate,
              feeType.Rate_Type                     AS rate_type,
              Sum(Isnull(fees.Amount, 0))           AS amount
       FROM   CapsPay.Pa_Batch batch
@@ -481,7 +481,7 @@ AS
                 feeType.Description,
                 fees.Work_State,
                 feeType.Rate_Type,
-				IIF(Isnull(feeType.Rate,0) = 0, clientfee.rate, feeType.Rate)
+			 IIF(clientfee.rate != 0, ISNULL(clientfee.rate, feeType.Rate), feeType.Rate)
 
       INSERT INTO #tmpTx
                   (idInvoice,
