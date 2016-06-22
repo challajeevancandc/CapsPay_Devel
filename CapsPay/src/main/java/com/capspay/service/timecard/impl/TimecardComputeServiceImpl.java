@@ -2517,7 +2517,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						break;
 					}
 
-					BigDecimal temp = tcd.getTimeOut().add(rvOverrideBand1);
+					BigDecimal temp = tch.getTimecardDayList().get(j - 1).getTimeOut().add(rvOverrideBand1);
 					temp = temp.subtract(HtgConstants.HOURS_24);
 
 					if (temp.compareTo(nextDay.getTimeIn()) <= 0) {
@@ -2576,12 +2576,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// work is found
 				for (int j = i + 1; j < 7; j++) {
 					CrewTimecardDayDto nextDay = tch.getTimecardDayList().get(j);
+					
 					if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase("WORK") || nextDay.getWorkStatus().contentEquals("HOA")) && nextDay.getTimeOut().compareTo(ZERO) != 0)) {
 						// If next day is not actual day.
 						break;
 					}
 
-					BigDecimal temp = tcd.getTimeOut().add(rvOverrideBand1);
+					BigDecimal temp = tch.getTimecardDayList().get(j - 1).getTimeOut().add(rvOverrideBand1);
 					temp = temp.subtract(HtgConstants.HOURS_24);
 
 					if (temp.compareTo(nextDay.getTimeIn()) <= 0) {
@@ -2604,7 +2605,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						invadedGross2 = invadedGross2.subtract(temp);
 					}
 
-					if (invadedGross.compareTo(ZERO) > 0) {
+					if (invadedGross2.compareTo(ZERO) > 0) {
 						nextDay.setForceAlreadyProcessed(1);
 
 						invadedHours2 = invadedHours2.setScale(4, RoundingMode.HALF_UP);
