@@ -1848,7 +1848,7 @@ public class HtgServiceImpl implements HtgService
 		
 		if (otRule.getOtRuleMultiplierDetailList() != null && !otRule.getOtRuleMultiplierDetailList().isEmpty()) {
 			for (OtRuleMultiplierDetailDto otMultipler : otRule.getOtRuleMultiplierDetailList()) {
-				if (currentRunningTime.compareTo(otMultipler.getRuleHours()) <= 0) {
+				if (currentRunningTime.compareTo(otMultipler.getRuleHours()) < 0) {
 					return otMultipler.getRuleMultiplier();
 				}
 			}
