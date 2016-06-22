@@ -134,13 +134,13 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 														},
 														valueField : 'occupationCode',
 														displayField : 'description',
-														tpl: Ext.create('Ext.XTemplate',
+														/*tpl: Ext.create('Ext.XTemplate',
 												                  '<tpl for=".">',
 												                   '<div class="x-boundlist-item">',
 												                     '{occupationCode} - {description}',
 												                   '</div>',
 												                  '</tpl>'
-														),
+														),*/
 														queryMode : 'local',
 														name : 'occupationCode',
 														reference : 'jobTitleCombo'
