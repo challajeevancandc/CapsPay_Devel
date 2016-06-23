@@ -354,7 +354,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			
 				
 				gtnData.setNumberExemptions(federalWhCertificateDto.getNumOfAllowances());
-				gtnData.setAdditionalWh(federalWhCertificateDto.getAddditionalWh());
+				gtnData.setAdditionalWh(federalWhCertificateDto.getAdditionalWh());
 				gtnData.setSutaStateCode(GtnConstants.STR_ZERO);
 				gtnData.setIsSuiResState(federalWhCertificateDto.getIsSuiResState());
 				gtnData.setIsSpecifySuiState(federalWhCertificateDto.getIsSpecifySuiState());
