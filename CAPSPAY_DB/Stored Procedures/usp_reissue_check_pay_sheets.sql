@@ -6,7 +6,7 @@ SET Quoted_identifier ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_reissue_check_pay_sheets] (@P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_reissue_check_pay_sheets] (@P_Invoice_Group_Id BIGINT,
                                                           @P_Pay_Date         DATE,
                                                           @P_User_Id          INT)
 AS

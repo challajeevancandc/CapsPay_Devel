@@ -6,7 +6,7 @@ SET Quoted_identifier ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(Max),
                                                 @P_Invoice_Group_Id_From BIGINT,

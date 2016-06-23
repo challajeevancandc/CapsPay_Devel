@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
                                                        @P_Is_Recalc_Billing BIT,
                                                        @P_User_Id           INT,
                                                        @P_Return_Code       INT Output,
