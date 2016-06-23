@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 	            'CapsPay.model.eor.EorEmployeeData',
 	            'CapsPay.model.eor.EorEmployeeClientRehire',
 	            'CapsPay.model.eor.EorEmployeeDeduction',
+	            'CapsPay.model.eor.EorEmployeeDeductionUnion',
 	            'CapsPay.model.setup.DeductionType',
 	            'CapsPay.model.client.ClientTKCombo',
 	            'CapsPay.model.eor.EorEmployeeDirectDeposit',
@@ -444,7 +445,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		},
 		
 		unionList : {
-			model : 'CapsPay.model.setup.Union',
+			model : 'CapsPay.model.eor.EorEmployeeDeductionUnion',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
