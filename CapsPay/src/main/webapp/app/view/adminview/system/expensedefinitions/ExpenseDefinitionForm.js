@@ -145,7 +145,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 							fieldLabel : 'Last updated By'
 						}, {
 							xtype : 'displayfield',
-							name : 'updateUser'
+							name : 'userId'
 						}, {
 							xtype : 'displayfield',
 							labelSeparator : '',

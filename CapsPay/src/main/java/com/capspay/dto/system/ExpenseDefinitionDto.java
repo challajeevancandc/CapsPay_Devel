@@ -21,6 +21,7 @@ public class ExpenseDefinitionDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String userId;
 
 	private List<ExpenseScaleRateDto> expenseScaleRateList;
 
@@ -135,4 +136,13 @@ public class ExpenseDefinitionDto implements Serializable {
 	public void setExpenseScaleRateList(List<ExpenseScaleRateDto> expenseScaleRateList) {
 		this.expenseScaleRateList = expenseScaleRateList;
 	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	
 }

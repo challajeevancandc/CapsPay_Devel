@@ -11,23 +11,15 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
-@NamedQueries({
-	@NamedQuery(name = "ExpenseDefinition.getExpenseDefinitionList", 
-						 	query = "SELECT e FROM ExpenseDefinition e WHERE e.deleted = 0 ORDER BY e.expenseCode") 
-	})
 
 @Entity
 @Table(name = "As_Expense_Definition")
 public class ExpenseDefinition implements Serializable {
 
 	private static final long serialVersionUID = -9207705371927589080L;
-
-	public static final String GET_EXPENSE_DEFINITION_LIST = "ExpenseDefinition.getExpenseDefinitionList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
