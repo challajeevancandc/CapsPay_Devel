@@ -1,16 +1,10 @@
 SET Ansi_nulls ON
-
 Go
 
 SET Quoted_identifier ON
-
 Go
 
-DROP PROCEDURE [CapsPay].[usp_get_void_adjustment_list]
-
-Go
-
-CREATE PROCEDURE [CapsPay].[usp_get_void_adjustment_list] (@P_Eor_Employee_Id       INT,
+ALTER PROCEDURE [CapsPay].[usp_get_void_adjustment_list] (@P_Eor_Employee_Id       INT,
                                                            @P_Client_Id             INT,
                                                            @P_Project_Id            INT,
                                                            @P_Office_Id             INT,
