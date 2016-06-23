@@ -243,7 +243,7 @@ AS
                                ELSE
                                  colnumber
                              END AS colNumber
-                      FROM   (SELECT     MAX(days.timecard_header_id) AS idtimecard_header,tcd.timecard_day_id AS idTimecard_day,
+                      FROM   (SELECT     MAX(days.timecard_header_id) AS idtimecard_header,tcg.timecard_day_id AS idTimecard_day,
                                          day_date AS g_date,
                                          concat(g_work_zone, iif(cpl.zip <> ''
                                                                  AND g_work_zone <> '', '-', NULL), cpl.zip) AS g_work_zone,
@@ -365,7 +365,7 @@ AS
                                          AND COALESCE(tcg.pay_type_code, '') != 'PF'
 								 AND ISNULL(tch.Timecard_Type_Id,'')<>5
                               GROUP      BY
-                               tch.timecard_header_id,tcd.timecard_day_id,
+                               tch.timecard_header_id,tcg.timecard_day_id,
                                day_date,
                                concat(g_work_zone, iif(cpl.zip <> ''
                                                        AND g_work_zone <> '', '-', NULL), cpl.zip),
