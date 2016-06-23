@@ -11,7 +11,7 @@
 		        t1.description AS description ,
 		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
-		        t2.user_id AS userId ,
+		        t2.user_id AS updateUserId ,
 		        t2.security_user_id AS updateUser ,
 		        t1.updated_on AS updateDatetime
 		FROM    capspay.sys_security_role t1

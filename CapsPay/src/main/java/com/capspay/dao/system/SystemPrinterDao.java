@@ -8,7 +8,7 @@ import com.capspay.model.system.SystemPrinter;
 
 public interface SystemPrinterDao {
 
-	List<SystemPrinter> getAllSystemPrintersList();
+	List<SystemPrinterDto> getAllSystemPrintersList();
 
 	SystemPrinter saveOrUpateSystemPrinters(SystemPrinter systemPrinter);
 

@@ -7,7 +7,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -31,14 +30,11 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<SystemPrinter> getAllSystemPrintersList() {
+	public List<SystemPrinterDto> getAllSystemPrintersList() {
 		logger.info("SystemPrinterDaoImpl -> getAllSystemPrintersList");
-		List<SystemPrinter> systemPrinter = new ArrayList<SystemPrinter>();
-		Query query = null;
-		query = entityManager.createNamedQuery(SystemPrinter.GET_ALL_SYSTEM_PRINTERS_LIST);
-		systemPrinter = query.getResultList();
+		List<SystemPrinterDto> systemPrinter = new ArrayList<SystemPrinterDto>();
+		systemPrinter = sessionTemplate.selectList("systemPrinterSqlMap.getAllSystemPrintersList");
 		return systemPrinter;
 	}
 

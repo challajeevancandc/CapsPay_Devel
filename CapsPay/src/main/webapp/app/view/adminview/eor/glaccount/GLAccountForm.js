@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

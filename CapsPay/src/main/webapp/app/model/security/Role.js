@@ -44,5 +44,8 @@ Ext.define('CapsPay.model.security.Role', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
+			}, {
+				name : 'userId',
+				type : 'string'
 			} ]
 });

@@ -10,17 +10,15 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 import com.capspay.model.setup.Office;
 
-@NamedQueries({
+/*@NamedQueries({
 	@NamedQuery(name="SystemPrinter.getSystemPrinterList" , 
 	                      query="SELECT s FROM SystemPrinter s WHERE s.deleted = 0 ORDER BY s.printerName")
-})
+})*/
 
 @Entity
 @Table(name = "Sys_Printer")
@@ -28,7 +26,7 @@ public class SystemPrinter implements Serializable {
 
 	private static final long serialVersionUID = -3288411861411322770L;
 
-	public static final String GET_ALL_SYSTEM_PRINTERS_LIST = "SystemPrinter.getSystemPrinterList";
+	//public static final String GET_ALL_SYSTEM_PRINTERS_LIST = "SystemPrinter.getSystemPrinterList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

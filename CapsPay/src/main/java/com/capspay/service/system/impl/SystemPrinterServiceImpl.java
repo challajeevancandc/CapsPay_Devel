@@ -1,6 +1,5 @@
 package com.capspay.service.system.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -33,10 +32,10 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 	public List<SystemPrinterDto> getAllSystemPrintersList() throws Exception {
 		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
 		try {
-			List<SystemPrinter> systemPrinterList = systemPrinterDao.getAllSystemPrintersList();
+			//List<SystemPrinter> systemPrinterList = systemPrinterDao.getAllSystemPrintersList();
 
-			List<SystemPrinterDto> systemPrinterDtoList = new ArrayList<SystemPrinterDto>();
-			for (SystemPrinter systemPrinter : systemPrinterList) {
+			List<SystemPrinterDto> systemPrinterDtoList = systemPrinterDao.getAllSystemPrintersList();
+			/*for (SystemPrinter systemPrinter : systemPrinterList) {
 				SystemPrinterDto systemPrinterDto = new SystemPrinterDto();
 				BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
 
@@ -44,7 +43,7 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 				systemPrinterDto.setOfficeId(office.getOfficeId());
 				systemPrinterDto.setOfficeName(office.getOfficeName());
 				systemPrinterDtoList.add(systemPrinterDto);
-			}
+			}*/
 			return systemPrinterDtoList;
 		} catch (Exception e) {
 			e.printStackTrace();

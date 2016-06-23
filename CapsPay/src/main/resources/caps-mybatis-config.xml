@@ -107,6 +107,7 @@
 		<mapper resource="mybatis/eorStatusSqlMap.xml"/>
 		<mapper resource="mybatis/changeOfDaySqlMap.xml"/>		
         <mapper resource="mybatis/clientTruckLoadingDateSqlMap.xml"/>
+        <mapper resource="mybatis/systemPrinterSqlMap.xml"/>
 		
 					<!-- 	Main   -->
 		<mapper resource="mybatis/agentMaintenanceSqlMap.xml"/>
