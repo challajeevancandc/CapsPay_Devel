@@ -273,8 +273,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			c.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			// Reset dates if they are on producer start of week
 			if (producerStartOfWeekDayNumber == c.get(Calendar.DAY_OF_WEEK)) {
-				tcd.setGridConsecutiveDay(1);
-				tcd.setGridDayNumber(1);
+				tcd.setGridConsecutiveDay(0);
+				tcd.setGridDayNumber(0);
 				isProdStartWeekApplied = true;
 			}
 		}
@@ -284,8 +284,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if (!isProdStartWeekApplied && tch.getDayOverride() == 0) {
 			prevWeekDayGap = determineStartOfWeek(tch, htgDetails, firstDataEntryDay);
 		} else if (tch.getDayOverride() != 0) {
-			tcd.setGridConsecutiveDay(tch.getDayOverride());
-			tcd.setGridDayNumber(tch.getDayOverride());
+			tcd.setGridConsecutiveDay(tch.getDayOverride() - 1);
+			tcd.setGridDayNumber(tch.getDayOverride() - 1);
 		}
 
 		dayNumber = tcd.getGridDayNumber();
