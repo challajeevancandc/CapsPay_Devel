@@ -15,7 +15,7 @@ public class GtnFederalWhCertificateDto implements Serializable {
 
 	private int filingStatus;
 	private int numOfAllowances;
-	private BigDecimal addditionalWh = BigDecimal.ZERO;
+	private BigDecimal additionalWh = BigDecimal.ZERO;
 	private Long eorEmployeeW4FedId;
 	private int isExempt;
 	private int isFwtExempt;
@@ -76,12 +76,12 @@ public class GtnFederalWhCertificateDto implements Serializable {
 		this.numOfAllowances = numOfAllowances;
 	}
 
-	public BigDecimal getAddditionalWh() {
-		return addditionalWh;
+	public BigDecimal getAdditionalWh() {
+		return additionalWh;
 	}
 
-	public void setAddditionalWh(BigDecimal addditionalWh) {
-		this.addditionalWh = addditionalWh;
+	public void setAdditionalWh(BigDecimal additionalWh) {
+		this.additionalWh = additionalWh;
 	}
 
 	public Long getEorEmployeeW4FedId() {
@@ -211,5 +211,4 @@ public class GtnFederalWhCertificateDto implements Serializable {
 	public void setParamValue(String paramValue) {
 		this.paramValue = paramValue;
 	}
-
 }
