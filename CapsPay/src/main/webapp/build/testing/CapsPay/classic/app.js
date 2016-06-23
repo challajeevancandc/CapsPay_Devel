@@ -325422,7 +325422,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
                     "payFrequencyValue": "Biweekly"
                 },
                 {
-                    "payFrequencyId": "SW",
+                    "payFrequencyId": "SM",
                     "payFrequencyValue": "Semi-Monthly"
                 },
                 {
