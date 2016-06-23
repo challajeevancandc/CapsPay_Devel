@@ -2829,8 +2829,8 @@ public class HtgServiceImpl implements HtgService
 					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPrevious1xWeekHours()).subtract(otRule.getWeekOtAfter());
 					
 					punchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));						
-					punchData.setEndTime(punchData.getStartTime().add(temp));
-					htgDetails.setPrevious1xWeekHours(htgDetails.getPrevious1xWeekHours().add(temp));
+					punchData.setEndTime(punchData.getEndTime().add(temp));
+					htgDetails.setPrevious1xWeekHours(htgDetails.getPrevious1xWeekHours().add(punchData.getPunchTime()));
 					
 					// Remove partial allocated hours from punch data and continue to iterate.
 					newPunchData.setMultiplier(MULTIPLIER_150X);
@@ -2874,8 +2874,8 @@ public class HtgServiceImpl implements HtgService
 					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPrevious1xWeekHours()).subtract(otRule.getWeekOtAfter());
 					
 					punchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));						
-					punchData.setEndTime(punchData.getStartTime().add(temp));
-					htgDetails.setPrevious1xWeekHours(htgDetails.getPrevious1xWeekHours().add(temp));
+					punchData.setEndTime(punchData.getEndTime().add(temp));
+					htgDetails.setPrevious1xWeekHours(htgDetails.getPrevious1xWeekHours().add(punchData.getPunchTime()));
 					
 					// Remove partial allocated hours from punch data and continue to iterate.
 					newPunchData.setMultiplier(MULTIPLIER_150X);
@@ -2919,8 +2919,8 @@ public class HtgServiceImpl implements HtgService
 					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPreviousWeekHours()).subtract(otRule.getWeekOtAfter());
 					
 					punchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));						
-					punchData.setEndTime(punchData.getStartTime().add(temp));
-					htgDetails.setPreviousWeekHours(htgDetails.getPreviousWeekHours().add(temp));
+					punchData.setEndTime(punchData.getEndTime().add(temp));
+					htgDetails.setPreviousWeekHours(htgDetails.getPreviousWeekHours().add(punchData.getPunchTime()));
 					
 					// Remove partial allocated hours from punch data and continue to iterate.
 					newPunchData.setMultiplier(MULTIPLIER_150X);
@@ -2965,8 +2965,8 @@ public class HtgServiceImpl implements HtgService
 					BigDecimal temp = htgDayPunchData.getPunchTime().add(htgDetails.getPreviousWeekHours()).subtract(otRule.getWeekOtAfter());
 					
 					punchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));						
-					punchData.setEndTime(punchData.getStartTime().add(temp));
-					htgDetails.setPreviousWeekHours(htgDetails.getPreviousWeekHours().add(temp));
+					punchData.setEndTime(punchData.getEndTime().add(temp));
+					htgDetails.setPreviousWeekHours(htgDetails.getPreviousWeekHours().add(punchData.getPunchTime()));
 					
 					// Remove partial allocated hours from punch data and continue to iterate.
 					newPunchData.setMultiplier(MULTIPLIER_150X);
