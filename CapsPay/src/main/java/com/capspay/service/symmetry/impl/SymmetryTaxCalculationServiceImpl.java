@@ -1265,7 +1265,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}  else if ("BW".equals(payFrequency)) {
 			return 26;
 		} else if ("SM".equals(payFrequency)) {
-			return 54;
+			return 24;
 		} else if ("M".equals(payFrequency)) {
 			return 12;
 		} else if ("Q".equals(payFrequency)) {
