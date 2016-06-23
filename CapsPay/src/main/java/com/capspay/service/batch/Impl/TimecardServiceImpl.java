@@ -323,9 +323,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				oldClientEmployeeId = oldProjectEmployeeDto.getClientEmployeeId();
 				projectId = oldProjectEmployeeDto.getProjectId();
 				clientId = oldProjectEmployeeDto.getClientId();
+				newEorEmployeeDto = eorEmployeeDao.getEorEmployeeDataDetails(eorId, newEorEmployeeId).get(0);
 				newClientEmployeeDto = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(clientId, newEorEmployeeId);
 				if (newClientEmployeeDto == null) {
-					newEorEmployeeDto = eorEmployeeDao.getEorEmployeeDataDetails(eorId, newEorEmployeeId).get(0);
 					newClientEmployeeDto = new ClientEmployeeDto();
 					newClientEmployeeDto.setAmEmployeeNumber(newEorEmployeeDto.getSsn());
 					newClientEmployeeDto.setClientId(clientId);
