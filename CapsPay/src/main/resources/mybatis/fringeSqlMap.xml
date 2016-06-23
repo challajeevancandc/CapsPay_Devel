@@ -183,7 +183,7 @@
 	    WHERE   Timecard_Header_Id = #{timecardHeaderId};
 	</select>
 	
-	<select id="getActualWorkedHours" parameterType="java.util.Map">
+	<select id="getActualWorkedHours" parameterType="java.util.Map" resultType="java.math.BigDecimal">
 	    SELECT  SUM(SCALE * actual_work_hours) AS actualWorkedHours
 	    FROM    CapsPay.tc_timecard_gross
 	    WHERE   Is_Deleted = 0
