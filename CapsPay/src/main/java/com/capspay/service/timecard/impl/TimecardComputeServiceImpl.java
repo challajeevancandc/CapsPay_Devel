@@ -2209,10 +2209,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Previous day multiplier
 			
 			HtgPreviousTcDayDetails prevMultipliers = htgCalculationDao.getPreviousDayMultiplier(prevTcd.getTimecardDayId());
+			if (prevMultipliers != null) {
+				htgDetails.setPreviousDayTimeOut(prevMultipliers.getPrevTimeOut());
+				htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
+				htgDetails.setPreviousDayRate(prevMultipliers.getPrevRate());	
+			}
 			
-			htgDetails.setPreviousDayTimeOut(prevMultipliers.getPrevTimeOut());
-			htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
-			htgDetails.setPreviousDayRate(prevMultipliers.getPrevRate());
 			return prevTcd.getDayGap() * -1;
 		}
 	}
