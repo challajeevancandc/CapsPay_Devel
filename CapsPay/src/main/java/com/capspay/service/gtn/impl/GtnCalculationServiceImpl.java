@@ -320,7 +320,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public void loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) {
+	public boolean loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) throws Exception {
 		logger.info("loadEmployeeInfo - Started");
 		
 		List<GtnFederalWhCertificateDto> certificateList = null;
@@ -344,7 +344,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				
 				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
 					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.ERROR, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
-					return;
+					return false;
 				} 
 				
 				//gtnData.setExemptW4FwtExpiry(federalWhCertificateDto.getExemptExpiry());
@@ -383,6 +383,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		
 		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());
 		logger.info("loadEmployeeInfo - Completed");
+		return true;
 	}
 	
 	private void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {

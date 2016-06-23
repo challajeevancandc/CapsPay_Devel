@@ -213,7 +213,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						}
 					} else {
 						
-						gtnCalculationService.loadEmployeeInfo(gtnData, true);
+						/*gtnCalculationService.loadEmployeeInfo(gtnData, true);*/
+						
+						if (!gtnCalculationService.loadEmployeeInfo(gtnData, true)) {
+							return false;
+						}
 						
 						// Load SUI, Federal, State, and Local (if any) Withholding info
 						String savedWorkState = ApplicationConstants.EMPTY_STRING;
