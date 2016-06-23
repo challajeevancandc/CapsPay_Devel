@@ -259,8 +259,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				// SET regular wages for SDI
 				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(gtnData.getYtdFitWages()));
 				
+				GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-ER_SUTA-000");
+				
+				BigDecimal ytdStateGross = BigDecimal.ZERO;
+				if (ytdStateGrossDto != null) {
+					ytdStateGross = ytdStateGrossDto.getCalculatedOn();
+				}
+				
 				// Load SUTA wages for regular pay
-				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(gtnData.getYtdFitWages()));
+				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(ytdStateGross));
 				ste.setUnemployment(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), gtnData.getIsExemptSuta() == 1);
 				
 				// FLI
@@ -279,10 +286,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						gtnData.getIsExemptSdi() == 1);	
 				
 				// SUI
-				GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + DEFAULT_TAX_CODE);
+				GtnGrossYtdData ytdSutaGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + DEFAULT_TAX_CODE);
 				BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
-				if (ytdStateGrossDto != null) {
-					ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
+				if (ytdSutaGrossDto != null) {
+					ytdStateTaxAmount = ytdSutaGrossDto.getTaxes();
 				}
 				ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);
 				
