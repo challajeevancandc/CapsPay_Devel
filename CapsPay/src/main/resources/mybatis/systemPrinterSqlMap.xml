@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="systemPrinterSqlMap">
+
+	<select id="getAllSystemPrintersList" resultType ="com.capspay.dto.system.SystemPrinterDto">
+		
+		SELECT  spr.Printer_Id AS printerId,
+		        spr.Printer_Name AS printerName,
+		        spr.Office_Id AS officeId,
+		        spr.Is_Report_Printer AS reportPrinter,
+		        spr.Is_Check_Printer AS checkPrinter,
+		        spr.Is_Deleted AS deleted,
+		        spr.Created_On AS createDatetime,
+		        spr.Update_Count AS updateCount,
+		        spr.Updated_By AS updateUser,
+		        spr.Updated_On AS updateDatetime,
+		        ssu.User_Id AS userId,
+		        offc.Process_Center_Name AS officeName
+		FROM    CapsPay.Sys_Printer spr
+		        LEFT JOIN CapsPay.Ax_Office offc ON offc.Office_Id = spr.Office_Id
+		                                            AND offc.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Sys_Security_User ssu ON ssu.Security_User_Id = spr.Updated_By
+		                                                         AND ssu.Is_Deleted = 0
+		WHERE   spr.Is_Deleted = 0
+		ORDER BY spr.Printer_Name;
+		
+	</select>
+	
+</mapper>
