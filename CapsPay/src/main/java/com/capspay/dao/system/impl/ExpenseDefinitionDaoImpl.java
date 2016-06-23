@@ -31,9 +31,9 @@ public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<ExpenseDefinition> getExpenseDefinitionList() {
+	public List<ExpenseDefinitionDto> getExpenseDefinitionList() {
 		logger.info("ExpenseDefinitionDaoImpl -> getExpenseDefinitionList");
-		return entityManager.createNamedQuery(ExpenseDefinition.GET_EXPENSE_DEFINITION_LIST).getResultList();
+		return sessionTemplate.selectList("expenseDefinitionComboSqlMap.getexpenseDefinitionList");
 	}
 
 	@Override

@@ -3,6 +3,25 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="expenseDefinitionComboSqlMap">
+    <select id="getexpenseDefinitionList" resultType="com.capspay.dto.system.ExpenseDefinitionDto">
+		SELECT  t1.expense_definition_id AS idexpenseDefinition,
+		        t1.expense_code AS expenseCode,
+		        t1.expense_name AS expenseName,
+		        t1.expense_description AS expenseDescription,
+		        t1.am_pay_code AS amPayCode,
+		        t1.scale_rate AS scaleRate,
+		        t1.is_taxable AS isTaxable,
+		        t1.is_fringeable AS isFringeable,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        ssu.user_id AS userId,
+		        COALESCE(t1.is_allow_pay_sep_check, 0) AS isAllowPaySepCheck
+		FROM    Capspay.As_Expense_Definition t1
+		        LEFT OUTER JOIN Capspay.Sys_Security_User ssu ON ssu.security_user_id = t1.updated_by
+		                                                         AND ssu.is_deleted = 0
+		WHERE   t1.is_deleted = 0
+		ORDER BY t1.expense_code; 
+    </select>
     <select id="getexpenseDefinitionComboList" resultType="com.capspay.dto.system.ExpenseDefinitionDto">
 		SELECT  t1.expense_definition_id AS expenseDefinitionId,
 				t1.expense_code AS expenseCode,
@@ -13,34 +32,34 @@
 				 t1.expense_code; 
     </select>
      <select id="getOtherExpenseDefinitionComboListForTimecard" resultType="com.capspay.dto.timecard.TimecardExpenseComboDto">
-		 SELECT t1.expense_definition_id AS expenseDefinitionId ,
-		        t1.expense_name AS expenseName ,
-		        t1.expense_code AS expenseCode ,
-		        t1.is_deleted AS deleted ,
-		        t1.update_count AS updateCount ,
-		        t1.updated_by AS updateUser ,
+		 SELECT t1.expense_definition_id AS expenseDefinitionId,
+		        t1.expense_name AS expenseName,
+		        t1.expense_code AS expenseCode,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
 		        t2.is_show_location AS isShowLocation
 		 FROM   CapsPay.As_Expense_Definition t1 WITH ( NOLOCK )
 		        INNER JOIN CapsPay.Pr_Pay_Type t2 WITH ( NOLOCK ) ON t2.pay_type = t1.am_pay_code
 		 WHERE  t1.Is_Deleted = 0
 		        AND t2.Is_Deleted = 0
 			   AND t1.expense_code NOT IN ( 'MIL', 'CAR', 'WARD', 'PROP' )
-		 ORDER BY t1.expense_name ,
+		 ORDER BY t1.expense_name,
 		        t1.expense_code;
     </select>
      <select id="getExpenseDefinitionComboListForTimecard" resultType="com.capspay.dto.timecard.TimecardExpenseComboDto">
-		SELECT t1.expense_definition_id AS expenseDefinitionId ,
-		        t1.expense_name AS expenseName ,
-		        t1.expense_code AS expenseCode ,
-		        t1.is_deleted AS deleted ,
-		        t1.update_count AS updateCount ,
-		        t1.updated_by AS updateUser ,
+		SELECT t1.expense_definition_id AS expenseDefinitionId,
+		        t1.expense_name AS expenseName,
+		        t1.expense_code AS expenseCode,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.updated_by AS updateUser,
 		        t2.is_show_location AS isShowLocation
 		 FROM   CapsPay.As_Expense_Definition t1 WITH ( NOLOCK )
 		        INNER JOIN CapsPay.Pr_Pay_Type t2 WITH ( NOLOCK ) ON t2.pay_type = t1.am_pay_code
 		 WHERE  t1.Is_Deleted = 0
 		        AND t2.Is_Deleted = 0
-		 ORDER BY t1.expense_name ,
+		 ORDER BY t1.expense_name,
 		        t1.expense_code;
     </select>
 </mapper>
