@@ -351,7 +351,7 @@
 		        proj_emp.hire_location_id AS hireLocationId,
 		        proj_emp.wcomp_type_code AS wcompTypeCode,
 		        cl_emp.employee_id AS clientEmployeeId,
-		        cl_emp.eor_employee_id AS eorEmployeeId,
+<!-- 		        cl_emp.eor_employee_id AS eorEmployeeId, -->
 		        cl_emp.client_id AS clientId,
 		        cl_emp.last_name AS lastName,
 		        cl_emp.first_name AS firstName,
@@ -414,7 +414,7 @@
 		        tch.is_sick_time_accrual AS isSickTimeAccrual,
 		        proj.is_sick_time_accrual AS isSickTimeAccrualForBatch,
 			   	sys.user_id AS userId,
-			   	emp.eor_employee_id AS eorEmployeeId,
+			   	tch.eor_employee_id AS eorEmployeeId,
 			   	pb.due_date AS dueDate,
 			   	tch.union_local_id AS unionLocalId,
 				tch.total_gross AS totalGross
