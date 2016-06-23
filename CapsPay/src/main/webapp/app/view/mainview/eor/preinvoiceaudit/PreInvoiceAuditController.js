@@ -626,7 +626,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			success : function(response) {
 				try {
 					var result = Ext.decode(response.responseText);
-					me.onRefreshBtnClick();
+//					me.onRefreshBtnClick();
 					var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
 					if (invoiceView != undefined) {
 						var invoiceController = invoiceView.getController();
