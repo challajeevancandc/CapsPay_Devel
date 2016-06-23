@@ -34,7 +34,7 @@ public interface GtnCalculationService {
 
 	void loadEorEmployeeCurrentPeriodList(GtnGrossData gtnData);
 
-	void loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling);
+	boolean loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) throws Exception;
 
 	void loadStateW4Info(GtnGrossData gtnData, String stateCode, String state);
 	

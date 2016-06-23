@@ -150,7 +150,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					// Load Employee Address
 					gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
 					
-					gtnCalculationService.loadEmployeeInfo(gtnData, false);
+					if (!gtnCalculationService.loadEmployeeInfo(gtnData, false)) {
+						return false;
+					}
 					
 					if ("CORP".equalsIgnoreCase(gtnData.getEmployeeType())) {
 						
