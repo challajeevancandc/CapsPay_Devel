@@ -1684,23 +1684,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			Ext.apply(timecardHeaderRecord.data, crewTimecardData);
 			//load header detail
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
-			//set job title if not found in  job title combo
-			var jobTitleStore = me.getStore('jobTitleComboList');
-			var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
-			if(jobTitleExists == null) {
-				var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
+			if(Helper.getClientType() == "COMMERCIAL") {
+				//set job title if not found in  job title combo
+				var jobTitleStore = me.getStore('jobTitleComboList');
+				var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
 				if(jobTitleExists == null) {
-					me.lookupReference('jobTitleCombo').setRawValue('');
+					var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
+					if(jobTitleExists == null) {
+						me.lookupReference('jobTitleCombo').setRawValue('');
+					}
+				}
+				
+				//set Unoin if not found in  Unoin combo
+				var unoinStore = me.getStore('unionLocalComboList');
+				var unoinExists = unoinStore.findRecord('unionId', crewTimecardData.unionId);
+				if(unoinExists == null) {
+					me.lookupReference('unionLocalCombo').setRawValue('');
 				}
 			}
-			
-			//set Unoin if not found in  Unoin combo
-			var unoinStore = me.getStore('unionLocalComboList');
-			var unoinExists = unoinStore.findRecord('unionId', crewTimecardData.unionId);
-			if(unoinExists == null) {
-				me.lookupReference('unionLocalCombo').setRawValue('');
-			}
-			
 			//check for workLocation exist or not
 			if(crewTimecardData.locationId != null && crewTimecardData.locationId != "") {
 				var workLocationStore = me.getStore('workLocationComboList');
