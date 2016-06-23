@@ -55,9 +55,7 @@ AS
 			  AND tcg.pay_type_code LIKE 'MP%'
                  AND tcg.timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
-            tcg.pay_type_code,
-            tcg.g_mult,
-            tcg.hourly_pay_rate
+            tcg.pay_type_code
 		  HAVING SUM(tcg.g_gross)>0
 	     
 		INSERT INTO #tch_totals
