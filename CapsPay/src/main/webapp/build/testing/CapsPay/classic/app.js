@@ -256461,6 +256461,10 @@ Ext.define('CapsPay.model.eor.GLAccount', {
             type: 'int'
         },
         {
+            name: 'userId',
+            type: 'string'
+        },
+        {
             name: 'updateDatetime',
             type: 'date',
             convert: function(v, record) {
@@ -267209,6 +267213,10 @@ Ext.define('CapsPay.model.security.Role', {
         {
             name: 'updateUser',
             type: 'int'
+        },
+        {
+            name: 'userId',
+            type: 'string'
         }
     ]
 });
@@ -267321,14 +267329,14 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
             Helper.showProgressWin('Loading...', 'Please wait...');
             var me = this;
             //Getting the current form object
-            this.currentForm = this.lookupReference('rolesForm');
+            me.currentForm = me.lookupReference('rolesForm');
             // load record in form
-            this.currentForm.loadRecord(selectedRecord);
+            me.currentForm.loadRecord(selectedRecord);
             // calling this mixin function to enable the toolbar
             // buttons like save/delete/duplicate
-            this.enableButtonsOnRecordSelection(this.currentForm);
+            me.enableButtonsOnRecordSelection(me.currentForm);
             //load roles list based upon user
-            this.getSecurableList(selectedRecord.get('securityRoleId'));
+            me.getSecurableList(selectedRecord.get('securityRoleId'));
         }
     },
     getSecurableList: function(securityRoleId) {
@@ -267649,7 +267657,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesForm', {
                 },
                 {
                     xtype: 'displayfield',
-                    name: 'updateUser'
+                    name: 'updateUserId'
                 },
                 {
                     xtype: 'displayfield',
@@ -269949,7 +269957,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
                 },
                 {
                     xtype: 'displayfield',
-                    name: 'updateUser'
+                    name: 'userId'
                 },
                 {
                     xtype: 'displayfield',
@@ -275551,7 +275559,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
                 },
                 {
                     xtype: 'displayfield',
-                    name: 'updateUser'
+                    name: 'userId'
                 },
                 {
                     xtype: 'displayfield',
@@ -280794,7 +280802,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
         // Mixin - function to save the form
         for (var i = 0; i < me.currentGrid.getStore().getCount(); i++) {
             if ((formFieldValues.workersCompenastionMappingId == null || formFieldValues.workersCompenastionMappingId == '' || formFieldValues.workersCompenastionMappingId != me.currentGrid.getStore().getAt(i).get('workersCompenastionMappingId')) && me.currentGrid.getStore().getAt(i).get('state') == me.lookupReference('stateCombo').getValue()) {
-                Helper.showMessage('', 'Cannot insert mapping for that state - it is already mapped to ' + me.currentGrid.getStore().getAt(i).get('workersCompensationCode'), null, Ext.MessageBox.ERROR);
+                Helper.showMessage('Error', 'Cannot insert mapping for that state - it is already mapped to ' + me.currentGrid.getStore().getAt(i).get('workersCompensationCode'), null, Ext.MessageBox.ERROR);
                 return;
             }
         }
@@ -283067,6 +283075,10 @@ Ext.define('CapsPay.model.system.SystemPrinter', {
             type: 'int'
         },
         {
+            name: 'userId',
+            type: 'string'
+        },
+        {
             name: 'updateDatetime',
             type: 'date',
             convert: function(v, record) {
@@ -283275,7 +283287,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
                 },
                 {
                     xtype: 'displayfield',
-                    name: 'updateUser'
+                    name: 'userId'
                 },
                 {
                     xtype: 'displayfield',
@@ -322956,6 +322968,110 @@ Ext.define('CapsPay.model.eor.EorEmployeeDeduction', {
 });
 
 /**
+ * setup union model
+ * 
+ * @author kshahu
+ */
+Ext.define('CapsPay.model.eor.EorEmployeeDeductionUnion', {
+    extend: Ext.data.Model,
+    //	idProperty : 'unionLocalId',
+    fields: [
+        {
+            name: 'unionLocalId',
+            type: 'int'
+        },
+        {
+            name: 'unionId',
+            type: 'string'
+        },
+        {
+            name: 'description',
+            type: 'string'
+        },
+        {
+            name: 'parentUnion',
+            type: 'string'
+        },
+        {
+            name: 'nonUnion',
+            type: 'int'
+        },
+        {
+            name: 'allowOtPremium',
+            type: 'int'
+        },
+        {
+            name: 'city',
+            type: 'string'
+        },
+        {
+            name: 'state',
+            type: 'string'
+        },
+        {
+            name: 'zip',
+            type: 'string'
+        },
+        {
+            name: 'country',
+            type: 'string'
+        },
+        {
+            name: 'phone1',
+            type: 'string'
+        },
+        {
+            name: 'phone2',
+            type: 'string'
+        },
+        {
+            name: 'fax',
+            type: 'string'
+        },
+        {
+            name: 'email',
+            type: 'string'
+        },
+        {
+            name: 'address1',
+            type: 'string'
+        },
+        {
+            name: 'address2',
+            type: 'string'
+        },
+        /*{
+				name : 'checkMemo',
+				type : 'string'
+			},*/
+        {
+            name: 'updateCount',
+            type: 'int'
+        },
+        {
+            name: 'updateUserId',
+            type: 'string'
+        },
+        {
+            name: 'updateUser',
+            type: 'int'
+        },
+        {
+            name: 'deleted',
+            type: 'int'
+        },
+        {
+            name: 'updateDatetime',
+            type: 'date',
+            //format : 'Y-m-d',
+            convert: function(v, record) {
+                return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+            }
+        }
+    ]
+});
+
+/**
  * Clients model
  * 
  * @author kshahu
@@ -324938,7 +325054,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
             }
         },
         unionList: {
-            model: 'CapsPay.model.setup.Union',
+            model: 'CapsPay.model.eor.EorEmployeeDeductionUnion',
             autoLoad: false,
             autoDestroy: true,
             proxy: {
@@ -338405,7 +338521,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
             success: function(response) {
                 try {
                     var result = Ext.decode(response.responseText);
-                    me.onRefreshBtnClick();
+                    //					me.onRefreshBtnClick();
                     var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
                     if (invoiceView != undefined) {
                         var invoiceController = invoiceView.getController();
@@ -356967,20 +357083,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             Ext.apply(timecardHeaderRecord.data, crewTimecardData);
             //load header detail
             me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
-            //set job title if not found in  job title combo
-            var jobTitleStore = me.getStore('jobTitleComboList');
-            var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
-            if (jobTitleExists == null) {
-                var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
+            if (Helper.getClientType() == "COMMERCIAL") {
+                //set job title if not found in  job title combo
+                var jobTitleStore = me.getStore('jobTitleComboList');
+                var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
                 if (jobTitleExists == null) {
-                    me.lookupReference('jobTitleCombo').setRawValue('');
+                    var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
+                    if (jobTitleExists == null) {
+                        me.lookupReference('jobTitleCombo').setRawValue('');
+                    }
                 }
-            }
-            //set Unoin if not found in  Unoin combo
-            var unoinStore = me.getStore('unionLocalComboList');
-            var unoinExists = unoinStore.findRecord('unionId', crewTimecardData.unionId);
-            if (unoinExists == null) {
-                me.lookupReference('unionLocalCombo').setRawValue('');
+                //set Unoin if not found in  Unoin combo
+                var unoinStore = me.getStore('unionLocalComboList');
+                var unoinExists = unoinStore.findRecord('unionId', crewTimecardData.unionId);
+                if (unoinExists == null) {
+                    me.lookupReference('unionLocalCombo').setRawValue('');
+                }
             }
             //check for workLocation exist or not
             if (crewTimecardData.locationId != null && crewTimecardData.locationId != "") {
