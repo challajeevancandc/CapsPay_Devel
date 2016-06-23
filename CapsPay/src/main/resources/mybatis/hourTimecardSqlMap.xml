@@ -123,7 +123,7 @@
 		        LEFT JOIN CapsPay.aa_employee_type emp_type WITH ( NOLOCK ) ON emp_type.employee_type_id = emp.employee_type_id
 		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH ( NOLOCK ) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
 		                                                              AND eor_loc.is_deleted = 0
-		WHERE   cl_emp.is_deleted = 0
+		WHERE   cl_emp.is_deleted = 0 AND Sched_occ.is_active = 1
 		        AND cl_emp.ssn = #{ssn}
 		        AND cl_emp.eor_employee_id = #{eorEmployeeId}
 		        AND cl.eor_id = #{eorId}
