@@ -481,6 +481,7 @@ public class HtgServiceImpl implements HtgService
 		
 		BigDecimal dayHours = BigDecimal.ZERO;
 		BigDecimal totalWork = BigDecimal.ZERO;
+		
 		BigDecimal penaltyStartHours = longDayRule.getNumHours();
 		
 		if (longDayRule.getPenaltyHours().compareTo(ZERO) > 0) {
@@ -517,7 +518,7 @@ public class HtgServiceImpl implements HtgService
 			modifiedPunchList = punchList;
 		}
 		
-		BigDecimal overage = dayHours.subtract(longDayRule.getPenaltyHours());
+		BigDecimal overage = dayHours.subtract(penaltyStartHours);
 		BigDecimal interval = BigDecimal.ZERO;
 		BigDecimal time = BigDecimal.ZERO;
 		BigDecimal increment = BigDecimal.ZERO;
