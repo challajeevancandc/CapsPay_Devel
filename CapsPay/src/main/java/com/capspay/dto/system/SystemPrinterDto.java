@@ -18,6 +18,7 @@ public class SystemPrinterDto implements Serializable {
 	private Integer updateUser;
 	private Date updateDatetime;
 	private String officeName;
+	private String userId;
 
 	public Integer getPrinterId() {
 		return printerId;
@@ -105,6 +106,14 @@ public class SystemPrinterDto implements Serializable {
 
 	public void setOfficeName(String officeName) {
 		this.officeName = officeName;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

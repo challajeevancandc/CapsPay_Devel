@@ -20,14 +20,14 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 				Helper.showProgressWin('Loading...','Please wait...');
 				var me =  this;
 				//Getting the current form object
-				this.currentForm = this.lookupReference('rolesForm');
+				me.currentForm = me.lookupReference('rolesForm');
 				// load record in form
-				this.currentForm.loadRecord(selectedRecord);
+				me.currentForm.loadRecord(selectedRecord);
 				// calling this mixin function to enable the toolbar
 				// buttons like save/delete/duplicate
-				this.enableButtonsOnRecordSelection(this.currentForm);
+				me.enableButtonsOnRecordSelection(me.currentForm);
 				//load roles list based upon user
-				this.getSecurableList(selectedRecord.get('securityRoleId'));
+				me.getSecurableList(selectedRecord.get('securityRoleId'));
 			}
 		},
 		getSecurableList : function(securityRoleId){

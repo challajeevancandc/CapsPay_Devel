@@ -17,6 +17,7 @@ public class GLAccountDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String glAccountName;
+	private String userId;
 
 	public Integer getGlAccountId() {
 		return glAccountId;
@@ -96,6 +97,14 @@ public class GLAccountDto implements Serializable {
 
 	public void setGlAccountName(String glAccountName) {
 		this.glAccountName = glAccountName;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

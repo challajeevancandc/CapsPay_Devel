@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'updateUserId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

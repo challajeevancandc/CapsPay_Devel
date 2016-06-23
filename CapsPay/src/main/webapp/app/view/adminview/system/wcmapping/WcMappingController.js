@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
 			if ((formFieldValues.workersCompenastionMappingId == null || formFieldValues.workersCompenastionMappingId == '' || 
 					formFieldValues.workersCompenastionMappingId != me.currentGrid.getStore().getAt(i).get('workersCompenastionMappingId'))
 					&& me.currentGrid.getStore().getAt(i).get('state') == me.lookupReference('stateCombo').getValue()) {
-				Helper.showMessage('','Cannot insert mapping for that state - it is already mapped to ' +me.currentGrid.getStore().getAt(i).get('workersCompensationCode'), null ,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error','Cannot insert mapping for that state - it is already mapped to ' +me.currentGrid.getStore().getAt(i).get('workersCompensationCode'), null ,Ext.MessageBox.ERROR);
 				return;
 			}
 		}

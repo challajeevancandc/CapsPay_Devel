@@ -40,6 +40,9 @@ Ext.define('CapsPay.model.eor.GLAccount', {
 			{
 				name : 'updateUser',
 				type : 'int'
+			},{
+				name : 'userId',
+				type : 'string'
 			},
 			{
 				name : 'updateDatetime',
