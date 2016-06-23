@@ -38,14 +38,14 @@ AS
                       w_status,
                       CASE
                         WHEN isnull(gross.g_gross, 0) = 0 THEN
-                          iif(tch.timecard_day_id IS NOT NULL, 0, NULL)
+                          iif(tc_days_in_gross.Timecard_Day_Id IS NOT NULL, 0, NULL)
                         ELSE
                           pay_rate
                       END AS pay_rate,
 				  AICP_Code,
                       cost_code AS Cost_Code
       FROM            (SELECT     days.timecard_header_id,
-                                  tcd.timecard_day_id,
+	 tcd.timecard_day_id,
                                   g_grid_index,
                                   day_date AS g_date,
                                   IIF((tcd.pay_rate IS NULL OR tcd.pay_rate=0),tch.pay_rate,tcd.pay_rate) AS pay_rate,
@@ -107,6 +107,8 @@ AS
                                                                           AND day_date = g_date
                        WHERE      days.timecard_header_id = @P_Timecard_Header_Id
 				   AND ISNULL(tch.timecard_type_id,'')<>5) tch
+				   LEFT JOIN (SELECT DISTINCT Timecard_Day_Id FROM CapsPay.Tc_Timecard_Gross tcg WHERE tcg.Timecard_Header_Id=@P_Timecard_Header_Id AND tcg.Is_Deleted=0) AS tc_days_in_gross
+				   ON tch.Timecard_Day_Id=tc_days_in_gross.Timecard_Day_Id
       LEFT OUTER JOIN (SELECT DISTINCT
                               timecard_header_id AS timecard_header_id,
                               CASE
