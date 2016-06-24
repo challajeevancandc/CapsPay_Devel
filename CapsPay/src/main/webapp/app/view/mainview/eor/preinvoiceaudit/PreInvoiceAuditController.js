@@ -206,11 +206,18 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 								if (btn === 'ok') {
 									me.onRefreshBtnClick();
 									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+									
 									if (timecardView != undefined) {
 										var timecardController = timecardView.getController();
 										timecardController.getTimecardList();
 										Ext.MessageBox.hide();
 										timecardController.setButtonsDisabled();
+									}
+									var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+									if (batchesView != undefined) {
+										var batchesController = batchesView.getController();
+										Ext.MessageBox.hide();
+										batchesController.refreshGrid();
 									}
 								} else {
 									return;
@@ -296,7 +303,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 									icon : null,
 									fn : function(btn) {
 										if (btn === 'ok') {
-											Ext.MessageBox.hide();
+//											Ext.MessageBox.hide();
+											var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+											if (batchesView != undefined) {
+												var batchesController = batchesView.getController();
+												Ext.MessageBox.hide();
+												batchesController.refreshGrid();
+											}
 										} else {
 											return;
 										}
@@ -638,6 +651,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						timecardController.getTimecardList();
 						Ext.MessageBox.hide();
 						timecardController.setButtonsDisabled();
+					}
+					var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+					if (batchesView != undefined) {
+						var batchesController = batchesView.getController();
+						Ext.MessageBox.hide();
+						batchesController.refreshGrid();
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation

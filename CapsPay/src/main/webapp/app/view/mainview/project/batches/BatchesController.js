@@ -811,6 +811,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.refreshGrid();
+	},
+	
+	refreshGrid : function() {
+		var me = this;
 		me.reloadGrid(me.lookupReference('batchesGrid'), me.lookupReference('batchesForm'));
 		me.lookupReference('locationCmb').getStore().load();
 		me.lookupReference('processingOfficeCmb').getStore().load();
