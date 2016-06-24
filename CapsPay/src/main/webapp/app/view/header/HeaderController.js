@@ -413,8 +413,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
             	projectComboStore.getProxy().setExtraParams({'clientId' : clientId,'projectId' : projectId});
             	projectComboStore.load(function(records,operation,success) {
             		if (success) {
-            			/*if (records.length > 0)
-            			 me.lookupReference('headerProjectCombo').setValue(projectComboStore.first().data.projectId);*/
+            			if (records.length == 1) {
+    						var headerProjectCombo = me.lookupReference('headerProjectCombo');
+    						var selectedProject = headerProjectCombo.findRecordByValue(projectComboStore.first().data.projectId);
+    						headerProjectCombo.select(selectedProject);
+    						headerProjectCombo.fireEvent('select',headerProjectCombo,selectedProject);
+            			}
+            			 
             		}
             	});
             },
