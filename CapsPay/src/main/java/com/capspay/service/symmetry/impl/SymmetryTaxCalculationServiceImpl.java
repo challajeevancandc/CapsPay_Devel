@@ -158,8 +158,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					ste.setWVOccupationalParameters(locationGrossDetail.getLocationCode(), gtnData.getIsExemptLocal() == 1, locationStateCode.equals(gtnData.getResStateCode()), 0, Money.zero());
 				} else if (locationStateCode.equals("42")) {
 					ste.setSchoolDistrictParameters(locationGrossDetail.getLocationCode(), locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode(), false, isResState);
-					
-					// TODO: Check functionality
 					ste.setPennsylvaniaEMST(locationGrossDetail.getLocationCode(),
 							locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode(),
 							gtnData.getIsExemptLocal() == 1, isResLocal, CalcMethod.EMST_FULL, Money.zero(), Money.zero(),
@@ -172,6 +170,18 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 			// local wages, set other set State Miscellaneous Parameters, POP taxes if any
 			loadLocalTaxes(ste, gtnData);
+			
+			if (gtnData.getIsNoWorkInResidentLocality() == 1) {
+				
+				if (gtnData.getResStateCode().equals("42")) {
+					ste.setSchoolDistrictParameters(gtnData.getResLocationCode(), gtnData.getResMunicipalityCode(), gtnData.getResSchoolDistrictCode(), false, true);
+					
+					ste.setPennsylvaniaEMST(gtnData.getResLocationCode(),
+							gtnData.getResMunicipalityCode(), gtnData.getResSchoolDistrictCode(),
+							gtnData.getIsExemptLocal() == 1, true, CalcMethod.EMST_FULL, Money.zero(), Money.zero(),
+							false);
+				}
+			}
 			
 			// Load pre tax deductions
 			if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
@@ -1042,6 +1052,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		for (TaxItem tax : taxList) {
 			
+			System.out.println(tax.getUniqueTaxID());
 			stateCode = tax.getUniqueTaxID().substring(0, 2);
 			localTaxCode = tax.getUniqueTaxID().substring(2, tax.getUniqueTaxID().length());
 
