@@ -29,6 +29,7 @@ import com.capspay.dto.gtn.GtnStateGrossDataDetails;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.CountyTax;
@@ -1224,7 +1225,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 					} else if (localTaxCode.contains("CITY")) {
 						// City Taxes
-						ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, fullLocation.equals(gtnData.getResLocationCode()), 0, new Money(0.0));
+						boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());
+						ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResidentLocal, 0, new Money(0.0));
 					} else if (localTaxCode.contains("CNTY")) {
 						// County Taxes
 						ste.setCountyParameters(getCountynCodeForCountyTax(gtnData, fullLocation), 
