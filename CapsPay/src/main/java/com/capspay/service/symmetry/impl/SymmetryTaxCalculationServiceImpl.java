@@ -29,7 +29,6 @@ import com.capspay.dto.gtn.GtnStateGrossDataDetails;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.CountyTax;
@@ -507,6 +506,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						calcBy = "F";
 					} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
 						calcBy = "H";
+					}
+					
+					if (taxId.endsWith("-000-0000-ER_SUTA-000") && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && GtnServiceHelper.getFcrRate(gtnData, taxId.substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
+						gtnData.setHasStateWithFutaCreditReduction(1);	
 					}
 					
 					GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
