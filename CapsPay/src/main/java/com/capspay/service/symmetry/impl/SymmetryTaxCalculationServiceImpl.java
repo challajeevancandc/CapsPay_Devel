@@ -294,7 +294,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				BigDecimal ytdSdiGross = BigDecimal.ZERO;
 				if (ytdSdiGrossDto != null) {
-					ytdSdiGross = ytdSutaGrossDto.getTaxes();
+					ytdSdiGross = ytdSdiGrossDto.getTaxes();
 				}
 				
 				GtnGrossYtdData cpSdiGrossDto = gtnData.getCurrentPayGrossList().get(stateCode + "-000-0000-SDI-000");
