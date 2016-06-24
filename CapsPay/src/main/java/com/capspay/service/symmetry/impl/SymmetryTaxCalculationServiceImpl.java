@@ -228,13 +228,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.clearPayrollCalculations();
 				
 				String stateCode = gtnData.getResStateCode();
-				//String stateCode = gtnData.getResState();
 				
 				if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  {
 					stateCode = GtnServiceHelper.getStateCodeByState(gtnData.getSutaStateCode());
 				}
 				
-				ste.setTaxList(stateCode, true, null, null);
+				ste.setTaxList(stateCode + DEFAULT_TAX_CODE, true, null, null);
 				
 				boolean nonResCertificate = false;
 				
@@ -257,41 +256,56 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadStateMiscellaneousParams(ste, gtnData, stateCode);
 				
 				// SET regular wages for SDI
-				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(gtnData.getYtdFitWages()));
+				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), Money.zero());
 				
-				GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-ER_SUTA-000");
+				GtnGrossYtdData ytdSutaGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-ER_SUTA-000");
 				
-				BigDecimal ytdStateGross = BigDecimal.ZERO;
-				if (ytdStateGrossDto != null) {
-					ytdStateGross = ytdStateGrossDto.getCalculatedOn();
+				BigDecimal ytdSutaGross = BigDecimal.ZERO;
+				if (ytdSutaGrossDto != null) {
+					ytdSutaGross = ytdSutaGrossDto.getCalculatedOn();
 				}
 				
 				// Load SUTA wages for regular pay
-				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(ytdStateGross));
+				ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), getMoney(ytdSutaGross));
 				ste.setUnemployment(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), gtnData.getIsExemptSuta() == 1);
 				
 				// FLI
 				ste.setFLI(stateCode + DEFAULT_TAX_CODE, 
-						getMoney(gtnData.getYtdFitWages()), 
+						new Money(gtnData.getYtdFitWages()), 
 						null, 
 						null, 
 						gtnData.getIsExemptSdi() == 1);	
 				
 				// SDI
+				
+				GtnGrossYtdData ytdSdiGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-SDI-000");
+				
+				BigDecimal ytdSdiGross = BigDecimal.ZERO;
+				if (ytdSdiGrossDto != null) {
+					ytdSdiGross = ytdSutaGrossDto.getCalculatedOn();
+				}
+				
+				GtnGrossYtdData cpSdiGrossDto = gtnData.getCurrentPayGrossList().get(stateCode + "-000-0000-SDI-000");
+				
+				BigDecimal cpSdiGross = BigDecimal.ZERO;
+				if (cpSdiGrossDto != null) {
+					cpSdiGross = cpSdiGrossDto.getCalculatedOn();
+				}
+				
 				ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
-						getMoney(gtnData.getYtdFitWages()), 
-						new Money(0.00),
+						new Money(ytdSdiGross), 
+						new Money(cpSdiGross),
 						null, 
 						null, 
 						gtnData.getIsExemptSdi() == 1);	
 				
 				// SUI
-				GtnGrossYtdData ytdSutaGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + DEFAULT_TAX_CODE);
-				BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
-				if (ytdSutaGrossDto != null) {
-					ytdStateTaxAmount = ytdSutaGrossDto.getTaxes();
+				GtnGrossYtdData ytdSuiGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-SUI-000");
+				BigDecimal ytdSuiTaxAmount = BigDecimal.ZERO;
+				if (ytdSuiGrossDto != null) {
+					ytdSuiTaxAmount = ytdSuiGrossDto.getTaxes();
 				}
-				ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);
+				ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdSuiTaxAmount), null, null, false);
 				
 				// Calculated taxes
 				ste.calculateTaxes();
