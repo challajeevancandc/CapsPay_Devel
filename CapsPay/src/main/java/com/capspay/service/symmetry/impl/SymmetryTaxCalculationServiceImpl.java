@@ -282,14 +282,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				BigDecimal ytdSdiGross = BigDecimal.ZERO;
 				if (ytdSdiGrossDto != null) {
-					ytdSdiGross = ytdSutaGrossDto.getCalculatedOn();
+					ytdSdiGross = ytdSutaGrossDto.getTaxes();
 				}
 				
 				GtnGrossYtdData cpSdiGrossDto = gtnData.getCurrentPayGrossList().get(stateCode + "-000-0000-SDI-000");
 				
 				BigDecimal cpSdiGross = BigDecimal.ZERO;
 				if (cpSdiGrossDto != null) {
-					cpSdiGross = cpSdiGrossDto.getCalculatedOn();
+					cpSdiGross = cpSdiGrossDto.getTaxes();
 				}
 				
 				ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
