@@ -1707,7 +1707,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var workLocationStore = me.getStore('workLocationComboList');
 				var workLocationRecord = workLocationStore.findRecord('locationId', crewTimecardData.locationId);
 				if(workLocationRecord == null) {
-					if(workLocationStore.getCount() == 1) {
+//					if(workLocationStore.getCount() == 1) {
+					if(workLocationStore.getCount() > 0) {
 						var selectedRecord = workLocationStore.getAt(0);
 						var workLocationCombo = me.lookupReference('workLocationCombo');
 						workLocationCombo.select(selectedRecord);
