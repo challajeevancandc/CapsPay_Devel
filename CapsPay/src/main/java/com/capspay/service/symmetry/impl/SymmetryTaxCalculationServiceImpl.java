@@ -180,6 +180,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							gtnData.getResMunicipalityCode(), gtnData.getResSchoolDistrictCode(),
 							gtnData.getIsExemptLocal() == 1, true, CalcMethod.EMST_FULL, Money.zero(), Money.zero(),
 							false);
+				} else if (gtnData.getResStateCode().equals("54")) {
+					ste.setWVOccupationalParameters(gtnData.getResLocationCode(), gtnData.getIsExemptLocal() == 1, true, 0, Money.zero());
 				}
 			}
 			
