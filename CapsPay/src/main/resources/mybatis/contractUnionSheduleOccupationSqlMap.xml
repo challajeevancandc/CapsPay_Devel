@@ -4,7 +4,7 @@
 
 <mapper namespace="contractUnionSheduleOccupationSqlMap">
     <select id="getContractUnionScheduleOccupationComboListByScheduleId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto">
-<!-- 		 -->
+
 			   SELECT DISTINCT
 		        t1.schedule_id AS contractUnionScheduleId ,
 		        t1.occ_code AS occupationCode ,

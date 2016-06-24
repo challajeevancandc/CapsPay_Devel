@@ -16,6 +16,7 @@ import com.capspay.dao.system.OtherPayDefinitionDao;
 import com.capspay.dto.system.OtherPayDefinitionComboDto;
 import com.capspay.dto.system.OtherPayDefinitionDto;
 import com.capspay.dto.system.OtherPayScaleRateDto;
+import com.capspay.model.security.User;
 import com.capspay.model.system.OtherPayDefinition;
 import com.capspay.model.system.OtherPayScaleRate;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -35,12 +36,13 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 	public List<OtherPayDefinitionDto> getOtherPayDefinitionList() throws Exception {
 		List<OtherPayDefinition> otherPayDefinitionList = otherPayDefinitionDao.getOtherPayDefinitionList();
 		logger.info("OtherPayDefinitionServiceImpl -> getOtherPayDefinitionList");
+		User user = new User();
 		try {
 			List<OtherPayDefinitionDto> result = new ArrayList<OtherPayDefinitionDto>();
 			for (OtherPayDefinition otherPayDefinition : otherPayDefinitionList) {
 				OtherPayDefinitionDto otherPayDefinitionDto = new OtherPayDefinitionDto();
 				BeanUtils.copyProperties(otherPayDefinition, otherPayDefinitionDto);
-
+				
 				List<OtherPayScaleRate> OtherPayScaleRatesList = otherPayDefinition.getOtherPayScaleRates();
 				List<OtherPayScaleRateDto> otherPayScaleRatesDtoList = new ArrayList<OtherPayScaleRateDto>();
 				if (OtherPayScaleRatesList != null && !OtherPayScaleRatesList.isEmpty()) {
@@ -50,6 +52,13 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 						otherPayScaleRatesDtoList.add(otherPayScaleRateDto);
 					}
 				}
+				if (otherPayDefinition.getUpdateUser() != null) {
+					user = getEntityById(User.class, otherPayDefinition.getUpdateUser());
+					if (user != null) {
+						otherPayDefinitionDto.setUserId(user.getUserId());
+					}
+				}
+				
 				otherPayDefinitionDto.setOtherPayScaleRateList(otherPayScaleRatesDtoList);
 				result.add(otherPayDefinitionDto);
 			}

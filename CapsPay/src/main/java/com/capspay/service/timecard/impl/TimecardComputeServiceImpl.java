@@ -23,8 +23,6 @@ import java.util.Map;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang.time.DateFormatUtils;
-import org.apache.commons.lang.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -2119,7 +2117,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if (crewTimecardDto.getTimecardHeaderId() != null) {
 			params.put("timecardHeaderId", crewTimecardDto.getTimecardHeaderId());	
 		} else {
-			params.put("timecardHeaderId", 0);	
+			params.put("timecardHeaderId", null);	
 		}
 		
 		params.put("projectEmployeeId", crewTimecardDto.getProjectEmployeeId());

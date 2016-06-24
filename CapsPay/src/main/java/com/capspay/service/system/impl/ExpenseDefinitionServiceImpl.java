@@ -16,6 +16,7 @@ import com.capspay.dao.system.ExpenseDefinitionDao;
 import com.capspay.dto.system.ExpenseDefinitionDto;
 import com.capspay.dto.system.ExpenseScaleRateDto;
 import com.capspay.dto.timecard.TimecardExpenseComboDto;
+import com.capspay.model.security.User;
 import com.capspay.model.system.ExpenseDefinition;
 import com.capspay.model.system.ExpenseScaleRate;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -37,6 +38,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 		try {
 			List<ExpenseDefinition> expenseDefinitionList = expenseDefinitionDao.getExpenseDefinitionList();
 			List<ExpenseDefinitionDto> result = new ArrayList<ExpenseDefinitionDto>();
+			User user = new User();
 			for (ExpenseDefinition expenseDefinition : expenseDefinitionList) {
 				ExpenseDefinitionDto expenseDefinitionDto = new ExpenseDefinitionDto();
 				BeanUtils.copyProperties(expenseDefinition, expenseDefinitionDto);
@@ -50,6 +52,14 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 						expenseScaleRatesDtoList.add(expenseScaleRateDto);
 					}
 				}
+				
+				if (expenseDefinition.getUpdateUser() != null) {
+					user = getEntityById(User.class, expenseDefinition.getUpdateUser());
+					if (user != null) {
+						expenseDefinitionDto.setUserId(user.getUserId());
+					}
+				}
+				
 				expenseDefinitionDto.setExpenseScaleRateList(expenseScaleRatesDtoList);
 				result.add(expenseDefinitionDto);
 			}
