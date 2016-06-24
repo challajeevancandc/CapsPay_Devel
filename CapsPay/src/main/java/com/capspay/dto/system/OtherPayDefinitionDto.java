@@ -21,6 +21,7 @@ public class OtherPayDefinitionDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private Integer isSupplementalPay;
+	private String userId;
 
 	private List<OtherPayScaleRateDto> otherPayScaleRateList;
 
@@ -126,6 +127,14 @@ public class OtherPayDefinitionDto implements Serializable {
 
 	public void setIsSupplementalPay(Integer isSupplementalPay) {
 		this.isSupplementalPay = isSupplementalPay;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 	public List<OtherPayScaleRateDto> getOtherPayScaleRateList() {
