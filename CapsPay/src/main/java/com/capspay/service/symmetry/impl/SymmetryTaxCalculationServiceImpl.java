@@ -1211,7 +1211,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 					} else if (localTaxCode.contains("CITY")) {
 						// City Taxes
-						ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResident, 0, new Money(0.0));
+						ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, fullLocation.equals(gtnData.getResLocationCode()), 0, new Money(0.0));
 					} else if (localTaxCode.contains("CNTY")) {
 						// County Taxes
 						ste.setCountyParameters(getCountynCodeForCountyTax(gtnData, fullLocation), 
