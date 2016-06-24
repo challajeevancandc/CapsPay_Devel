@@ -197678,11 +197678,16 @@ Ext.define('CapsPay.view.header.HeaderController', {
             'projectId': projectId
         });
         projectComboStore.load(function(records, operation, success) {
-            if (success) {}
+            if (success) {
+                if (records.length == 1) {
+                    var headerProjectCombo = me.lookupReference('headerProjectCombo');
+                    var selectedProject = headerProjectCombo.findRecordByValue(projectComboStore.first().data.projectId);
+                    headerProjectCombo.select(selectedProject);
+                    headerProjectCombo.fireEvent('select', headerProjectCombo, selectedProject);
+                }
+            }
         });
     },
-    /*if (records.length > 0)
-            			 me.lookupReference('headerProjectCombo').setValue(projectComboStore.first().data.projectId);*/
     getRecentProjectComboListByClientId: function(clientId) {
         var me = this;
         var projectComboStore = me.getStore('projectComboList');
@@ -209468,6 +209473,10 @@ Ext.define('CapsPay.model.system.ExpenseDefinition', {
             type: 'int'
         },
         {
+            name: 'userId',
+            type: 'string'
+        },
+        {
             name: 'updateDatetime',
             type: 'date',
             convert: function(v, record) {
@@ -210767,6 +210776,10 @@ Ext.define('CapsPay.model.system.OtherPayDefinition', {
         {
             name: 'updateUser',
             type: 'int'
+        },
+        {
+            name: 'userId',
+            type: 'string'
         },
         {
             name: 'updateDatetime',
@@ -276965,7 +276978,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
                 },
                 {
                     xtype: 'displayfield',
-                    name: 'updateUser'
+                    name: 'userId'
                 },
                 {
                     xtype: 'displayfield',
@@ -350279,7 +350292,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 if (me.payTypeInformation != null && me.payTypeInformation.isFringeable == 1) {
                     me.lookupReference('pensionHoursField').enable();
                     // hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
-                    if (Ext.isEmpty(me.lookupReference('pensionHoursField').getValue())) {
+                    if (Ext.isEmpty(me.lookupReference('pensionHoursField').getValue()) || me.lookupReference('pensionHoursField').getValue() <= 0) {
+                        hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
+                    } else {
                         hourcardGross.set('pensionHours', me.lookupReference('pensionHoursField').getValue());
                     }
                 } else {
@@ -357012,16 +357027,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     }
                     me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
                 } else {
-                    /*//set default work status as 'HOL' if holidayColumn is checked
-					for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
-						var record = crewTimecardData.timecardDayList[i];
-						if (record.timecardDayId == null) {
-							if(record.isContractUnionHoliday == 1 && record.isHoliday == 1) {
-								crewTimecardData.timecardDayList[i].workStatus = 'HOL';
-								crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL';
-							}
-						}
-					}*/
+                    //set default work status as 'HOL' if holidayColumn is checked
+                    for (var i = 0; i < crewTimecardData.timecardDayList.length; i++) {
+                        var record = crewTimecardData.timecardDayList[i];
+                        if (record.timecardDayId == null) {
+                            if (record.isContractUnionHoliday == 1 && record.isHoliday == 1) {
+                                crewTimecardData.timecardDayList[i].workStatus = 'HOL';
+                                crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL';
+                            }
+                        }
+                    }
                     me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
                     for (var i = 0; i < me.getStore('timecardDayList').getCount(); i++) {
                         var record = me.getStore('timecardDayList').getAt(i);
@@ -357105,7 +357120,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 var workLocationStore = me.getStore('workLocationComboList');
                 var workLocationRecord = workLocationStore.findRecord('locationId', crewTimecardData.locationId);
                 if (workLocationRecord == null) {
-                    if (workLocationStore.getCount() == 1) {
+                    //					if(workLocationStore.getCount() == 1) {
+                    if (workLocationStore.getCount() > 0) {
                         var selectedRecord = workLocationStore.getAt(0);
                         var workLocationCombo = me.lookupReference('workLocationCombo');
                         workLocationCombo.select(selectedRecord);
@@ -357302,6 +357318,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours'));
 				}
 			}*/
+            //if unlockCommercialOccPayRates based on client ischecked then negotiatedRate, rate unit, guaranteed hours field are ready only			
+            if (Helper.getCurrentClientData().unlockCommercialOccPayRates == 0) {
+                me.lookupReference('negotiatedRateField').setReadOnly(true);
+                me.lookupReference('rateUnitCombo').setReadOnly(true);
+                me.lookupReference('guaranteedHoursField').setReadOnly(true);
+            }
             if (timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
                 //load pay line info for commercials
                 me.setPayLineInfoForCommercial(timecardHeaderRecord);
@@ -362366,7 +362388,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
             ]
         },
         workLocationComboList: {
-            model: 'CapsPay.model.system.Location',
+            fields: [
+                'locationId',
+                'locationCode'
+            ],
             autoLoad: false,
             proxy: {
                 type: 'ajax',
