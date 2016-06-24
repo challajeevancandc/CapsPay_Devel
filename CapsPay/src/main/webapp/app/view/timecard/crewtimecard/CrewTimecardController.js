@@ -1903,7 +1903,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}*/
 			
-			
+			//if unlockCommercialOccPayRates based on client ischecked then negotiatedRate, rate unit, guaranteed hours field are ready only			
+			if(Helper.getCurrentClientData().unlockCommercialOccPayRates == 0) {
+				me.lookupReference('negotiatedRateField').setReadOnly(true);
+				me.lookupReference('rateUnitCombo').setReadOnly(true);
+				me.lookupReference('guaranteedHoursField').setReadOnly(true);
+			}			
 			if(timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
 				//load pay line info for commercials
 				me.setPayLineInfoForCommercial(timecardHeaderRecord);
