@@ -394,7 +394,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 										timecardController.setButtonsDisabled();
 									}
 								}
-								
+								var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+								if (batchesView != undefined) {
+									var batchesController = batchesView.getController();
+									Ext.MessageBox.hide();
+									batchesController.refreshGrid();
+								}
 							} else {
 								return;
 							}
@@ -747,8 +752,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						fn : function(btn) {
 							if (btn === 'ok') {
 								me.getTimecardList();
-								Ext.MessageBox.hide();
+								//Ext.MessageBox.hide();
 								me.setButtonsDisabled();
+								var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+								if (batchesView != undefined) {
+									var batchesController = batchesView.getController();
+									Ext.MessageBox.hide();
+									batchesController.refreshGrid();
+								}
 							} else {
 								return;
 							}
