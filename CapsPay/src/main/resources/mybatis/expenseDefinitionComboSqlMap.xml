@@ -22,6 +22,7 @@
 		WHERE   t1.is_deleted = 0
 		ORDER BY t1.expense_code; 
     </select>
+    
     <select id="getexpenseDefinitionComboList" resultType="com.capspay.dto.system.ExpenseDefinitionDto">
 		SELECT  t1.expense_definition_id AS expenseDefinitionId,
 				t1.expense_code AS expenseCode,
@@ -30,6 +31,12 @@
 		WHERE is_deleted = 0
 		ORDER BY t1.expense_name,
 				 t1.expense_code; 
+    </select>
+    <select id="getScaleRates" resultType="com.capspay.dto.system.ExpenseScaleRateDto">
+      SELECT    t1.SCALE_RATE AS scaleRate
+      FROM      CapsPay.As_Expense_Scale_Rate t1
+      WHERE     t1.Is_Deleted = 0
+                AND t1.Expense_Definition_Id = #{expenseDefinitionId}
     </select>
      <select id="getOtherExpenseDefinitionComboListForTimecard" resultType="com.capspay.dto.timecard.TimecardExpenseComboDto">
 		 SELECT t1.expense_definition_id AS expenseDefinitionId,
