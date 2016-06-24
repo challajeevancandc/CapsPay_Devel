@@ -278,7 +278,8 @@ AS
                Pay.G_grid_index,
                Pay.G_date,
                Pay.G_mult,
-               Pay.Aicp_code) As Result
+               Pay.Aicp_code
+			HAVING SUM(Pay.G_gross)!=0) As Result
       WHERE  Result.Gross > 0
       ORDER  BY
         G_grid_index,
