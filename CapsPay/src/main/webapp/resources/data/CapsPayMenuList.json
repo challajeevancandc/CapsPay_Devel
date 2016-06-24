@@ -5,11 +5,11 @@
 
 {'text':"EOR",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'eor-category',
 	'children':[
-	{'text':"EOR Employee",'leaf':true,'iconCls':"table-icon","xtype":'eor-eoremployee',securableName : "EorEmployee", categoryName : 'eor-category'},
-	{'text':"Consolidate",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-consolidate',securableName : "Consolidate", categoryName : 'eor-category'},
-	{'text':"Pre-Invoice/Audit",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-preinvoiceaudit',securableName : "PreInvAudit", categoryName : 'eor-category'},
-	{'text':"Invoicing",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-invoice',securableName : "Invoicing", categoryName : 'eor-category'},
-	{'text':"Agent Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'main-eor-agentmaintenance',securableName : "AxAgent", categoryName : 'eor-category'},
+	{'text':"EOR Employee",'leaf':true,'iconCls':"table-icon","xtype":'eor-eoremployee',securableName : "EorEmployee", categoryName : 'eor-category', isEorHeaderDependent : true},
+	{'text':"Consolidate",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-consolidate',securableName : "Consolidate", categoryName : 'eor-category', isEorHeaderDependent : true},
+	{'text':"Pre-Invoice/Audit",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-preinvoiceaudit',securableName : "PreInvAudit", categoryName : 'eor-category', isEorHeaderDependent : true},
+	{'text':"Invoicing",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-invoice',securableName : "Invoicing", categoryName : 'eor-category', isEorHeaderDependent : true},
+	{'text':"Agent Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'main-eor-agentmaintenance',securableName : "AxAgent", categoryName : 'eor-category', isEorHeaderDependent : true},
 	{'text':"Void/Adjustment",'leaf':true,'iconCls':"book-icon",'xtype':'eor-voidadjustment',securableName : "VoidAdjustment", categoryName : 'eor-category', isEorHeaderDependent : true, isClientHeaderDependent : true}
 	]
 },
@@ -62,13 +62,13 @@
 },
 {'text':"Inquiry",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'inquiry-category',
 	'children':[
-	{'text':"Monthly Wage Count",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-monthlywagecount',securableName : "IqMonthlyWageCount", categoryName : 'inquiry-category'},
-	{'text':"Employee",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employee',securableName : "IqEmployee", categoryName : 'inquiry-category'},
-	{'text':"Batch",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-batch',securableName : "IqTransaction", categoryName : 'inquiry-category'},
-	{'text':"Employee Check",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeecheck',securableName : "IqEmployeeCheck", categoryName : 'inquiry-category'},
-	{'text':"Payroll History",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-payrollhistory',securableName : "IqEmpPayrollHist", categoryName : 'inquiry-category'},
+	{'text':"Monthly Wage Count",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-monthlywagecount',securableName : "IqMonthlyWageCount", categoryName : 'inquiry-category', isEorHeaderDependent : true},
+	{'text':"Employee",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employee',securableName : "IqEmployee", categoryName : 'inquiry-category', isEorHeaderDependent : true},
+	{'text':"Batch",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-batch',securableName : "IqTransaction", categoryName : 'inquiry-category', isEorHeaderDependent : true},
+	{'text':"Employee Check",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeecheck',securableName : "IqEmployeeCheck", categoryName : 'inquiry-category', isEorHeaderDependent : true},
+	{'text':"Payroll History",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-payrollhistory',securableName : "IqEmpPayrollHist", categoryName : 'inquiry-category', isEorHeaderDependent : true},
 	{'text':"Duplicate Payments",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-duplicatepayments',securableName : "IqDuplicatePayments", categoryName : 'inquiry-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
-	{'text':"Employee Worked By State",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeeworkedbystate',securableName : "IqEmployeeWorkedByState", categoryName : 'inquiry-category'}
+	{'text':"Employee Worked By State",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeeworkedbystate',securableName : "IqEmployeeWorkedByState", categoryName : 'inquiry-category', isEorHeaderDependent : true}
 	]
 },
 {'text':"Rules",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'rules-category',
@@ -170,8 +170,8 @@
 },
 {'text':"Reports",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'report-category',
 	'children':[
-	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportmanager',securableName : "RpReportManager", categoryName : 'report-category'},
-	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':'main-reports-submitreport',securableName : "RpReportSub1", categoryName : 'report-category'},
+	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportmanager',securableName : "RpReportManager", categoryName : 'report-category', isEorHeaderDependent : true},
+	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':'main-reports-submitreport',securableName : "RpReportSub1", categoryName : 'report-category', isEorHeaderDependent : true},
 	{'text':"Report Group",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroup',securableName : "RpReportGroup", categoryName : 'report-category'},
 	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroupdetail',securableName : "RpReportGroupDetail", categoryName : 'report-category'}
 	]
