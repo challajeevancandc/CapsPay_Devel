@@ -634,17 +634,27 @@ AS
                           @P_New_Batch_Id AS Batch_id,
                           Zz.Project_employee_id_new,
                           NULL AS Timecard_header_adjustment_id,
-                          NULL AS Is_reduce_fwt_to_avoid_recoup,
-                          NULL AS Is_reduce_swt_to_avoid_recoup,
-                          NULL AS Resident_geocode,
-                          NULL AS Work_period_d,
-                          NULL AS Work_period_w,
-                          NULL AS Work_period_bw,
-                          NULL AS Work_period_sm,
-                          NULL AS Work_period_m,
-                          NULL AS Work_period_q,
-                          NULL AS Work_period_sa,
-                          NULL AS Work_period_a,
+                          0 AS Is_reduce_fwt_to_avoid_recoup,
+                          0 AS Is_reduce_swt_to_avoid_recoup,
+                          Tch.Resident_geocode AS Resident_geocode,
+                          DATEPART(Yyyy, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) * 1000 + DATEPART(Dd, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) AS Work_period_d,
+                          DATEPART(Yyyy, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) * 100 + DATEPART(Wk, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) AS Work_period_w,
+                          DATEPART(Yyyy, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) * 100 + FLOOR(DATEPART(Wk, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) / 2) + DATEPART(Wk, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) % 2 AS Work_period_bw,
+                          DATEPART(Yyyy, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) * 100 + CASE
+                                                       WHEN DATEPART(Dd, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) <= 15 THEN
+                                                         ((DATEPART(Mm, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) * 2) - 1)
+                                                       ELSE
+                                                         (DATEPART(Mm, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) * 2)
+                                                     END AS Work_period_sm,
+                          concat(DATEPART(Yyyy, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)), DATEPART(Month, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week))) AS Work_period_m,
+                          DATEPART(Yyyy, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) * 100 + DATEPART(Qq, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) AS Work_period_q,
+                          DATEPART(Yyyy, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) * 100 + CASE
+                                                       WHEN DATEPART(Mm, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) < 7 THEN
+                                                         1
+                                                       ELSE
+                                                         2
+                                                     END AS Work_period_sa,
+                          DATEPART(Yyyy, DATEADD(Day, @V_Batches_Work_Start_Date_Diff, Tch.Start_of_week)) AS Work_period_a,
                           NULL AS Check_memo,
                           Tch.Is_flagged,
                           NULL AS Is_cfwt_exempt,
@@ -1169,7 +1179,7 @@ AS
           Contract_id ,
           Union_local_id ,
           Union_id ,
-          Project_location_id)
+          Project_location_id,Expense_location,Occupation_id,Location_id)
           SELECT
                           Zz.Timecard_header_id_new AS Idtimecard_header,                          Tcdnew.Timecard_day_id AS Idtimecard_day,                          Tcg.Tk1_val,
                           Tcg.Tk2_val,                          Tcg.Tk3_val,                          Tcg.Tk4_val,                          Tcg.Tk5_val,                          Tcg.Tk6_val,                          Tcg.Tk7_val,
@@ -1193,8 +1203,8 @@ AS
           Tcg.Work_status ,
           Tcg.Work_day_num ,
           Tcg.Is_on_prod ,
-          Tcg.Work_start_date ,
-          Tcg.Work_end_date ,
+          Dateadd(Day,@V_Batches_Work_Start_Date_Diff, Tcg.Work_start_date),
+		Dateadd(Day,@V_Batches_Work_Start_Date_Diff, Tcg.Work_end_date),
           Tcg.Pay_rate ,
           Tcg.Hourly_pay_rate ,
           Tcg.Hourly_ot_rate ,
@@ -1203,25 +1213,26 @@ AS
           Tcg.Contract_id ,
           Tcg.Union_local_id ,
           Tcg.Union_id ,
-          Tcg.Project_location_id
-          FROM            Capspay.Tc_timecard_header tchnew
-          INNER JOIN      #tmp_copy_batch zz ON  Tchnew.Timecard_header_id = Zz.Timecard_header_id_new
-                                                AND Tchnew.Timecard_type_id = 5
-                                                AND COALESCE(Tchnew.Prev_timecard_type_id, '') = ''
-          INNER JOIN      Capspay.Tc_timecard_day tcdnew ON Tcdnew.Timecard_header_id = Zz.Timecard_header_id_new
-          INNER JOIN      Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = Zz.Timecard_header_id
+          Tcg.Project_location_id,
+		Tcg.Expense_location,Tcg.Occupation_id,Tcg.Location_id
+          FROM            Capspay.Tc_timecard_header Tchnew
+          INNER JOIN      #tmp_copy_batch Zz ON  Tchnew.Timecard_header_id = Zz.Timecard_header_id_new
+                                                AND Isnull(Tchnew.Timecard_type_id,0) = 5
+                                                AND Isnull(Tchnew.Prev_timecard_type_id, 0) = 0
+          INNER JOIN      Capspay.Tc_timecard_day Tcdnew ON Tcdnew.Timecard_header_id = Zz.Timecard_header_id_new
+          INNER JOIN      Capspay.Tc_timecard_gross Tcg ON Tcg.Timecard_header_id = Zz.Timecard_header_id
                                                    AND Tcg.Timecard_day_id = Tcdnew.Temp_id
-          INNER JOIN      Capspay.Em_occupation occ ON Occ.Occupation_id = Tcdnew.Occupation_id
-          INNER JOIN      Capspay.Em_occupation occ_new ON Occ_new.Project_employee_id = Zz.Project_employee_id_new
+          INNER JOIN      Capspay.Em_occupation Occ ON Occ.Occupation_id = Tcdnew.Occupation_id
+          INNER JOIN      Capspay.Em_occupation Occ_new ON Occ_new.Project_employee_id = Zz.Project_employee_id_new
                                                  AND Occ_new.Is_deleted = 0
                                                  AND ((@V_Copy_To_Diff_Project = 1
                                                        AND Occ.Schedule_occupation_id = Occ_new.Schedule_occupation_id)
                                                        OR (@V_Copy_To_Diff_Project = 0
                                                            AND Occ.Occupation_id = Occ_new.Occupation_id))
-          LEFT OUTER JOIN Capspay.Cl_project_location proj_loc ON Proj_loc.Project_id = Zz.Project_id
+          LEFT OUTER JOIN Capspay.Cl_project_location Proj_loc ON Proj_loc.Project_id = Zz.Project_id
                                                     AND Tcdnew.Project_location_id = Proj_loc.Project_location_id
                                                     AND Proj_loc.Is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cl_project_location proj_loc_new ON Proj_loc_new.Project_id = Zz.Project_id_new
+          LEFT OUTER JOIN Capspay.Cl_project_location Proj_loc_new ON Proj_loc_new.Project_id = Zz.Project_id_new
                                                      AND Proj_loc.Location_id = Proj_loc_new.Location_id
                                                      AND Proj_loc.Zip = Proj_loc_new.Zip
                                                      AND Proj_loc_new.Is_deleted = 0
