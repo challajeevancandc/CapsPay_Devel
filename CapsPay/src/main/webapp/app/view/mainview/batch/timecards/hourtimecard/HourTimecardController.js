@@ -927,8 +927,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			 if(me.payTypeInformation != null && me.payTypeInformation.isFringeable == 1) {
 				 me.lookupReference('pensionHoursField').enable();
 				// hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
-				 if(Ext.isEmpty(me.lookupReference('pensionHoursField').getValue())) {
-					 hourcardGross.set('pensionHours', me.lookupReference('pensionHoursField').getValue());
+				 if (Ext.isEmpty(me.lookupReference('pensionHoursField').getValue()) || me.lookupReference('pensionHoursField').getValue() <= 0) {
+					 hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
+				 } else {
+				 	 hourcardGross.set('pensionHours', me.lookupReference('pensionHoursField').getValue());
 				 }
 			 } else {
 				 hourcardGross.set('pensionHours', "0.00");
