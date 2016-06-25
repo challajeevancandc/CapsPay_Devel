@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.projects.BatchDefaultDto;
@@ -19,7 +20,7 @@ import com.capspay.dto.projects.BatchDto;
 import com.capspay.service.projects.BatchService;
 
 @RestController
-public class BatchController {
+public class BatchController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(BatchController.class);
 
@@ -95,7 +96,13 @@ public class BatchController {
 	public @ResponseBody
 	BatchDto saveOrUpdateBatch(@RequestBody BatchDto batchDto) throws Exception {
 		logger.info("BatchController -> saveOrUpdateBatch");
-		return batchService.saveOrUpdateBatch(batchDto);
+		try {
+			batchDto = batchService.saveOrUpdateBatch(batchDto);
+			return batchDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	@RequestMapping(value = "/batchController/getBatchComboList", method = RequestMethod.GET)
