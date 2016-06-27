@@ -773,11 +773,7 @@ public class GtnServiceHelper {
 							calculateBy = GtnConstants.STR_HOURS;
 							calculatedOn = calculatedOn.compareTo(taxable) == 0 ? hours : BigDecimal.ZERO; 		 //Substitute Hours for calculation : Wage Base reached
 							
-						} else {
-							calculatedOn = BigDecimal.ZERO;
-						}
-							
-						if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_PERCENT)) {
+						} else if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_PERCENT)) {
 							// Percent
 							if (taxRate.compareTo(BigDecimal.ZERO) != 0) {
 								tax = calculatedOn.multiply(nonSymmetryTax.getTaxRate().divide(new BigDecimal("100.00"), 6, RoundingMode.HALF_UP));
