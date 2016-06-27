@@ -2,7 +2,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.main-reports-submitreport-viewctrl',
 	requires : [ 'CapsPay.model.reports.ReportParams' ],
-	
+	isSucess: false,
 	onReportComboSelect : function(cmb, record, eOpts) {
 		// write code here after report combo select
 		this.lookupReference('submitReportForm').removeAll(true);
@@ -634,6 +634,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	},
 	onSubmitBtnClick : function() {
 		var me = this;
+		me.isSucess = false;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var reportcmb = this.lookupReference('cmbReportList').getSelection();
 		var currentForm = me.lookupReference('submitReportForm').getValues();
@@ -678,8 +679,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	    });
 	    setTimeout(function(){
 	        Ext.MessageBox.hide();
-	        Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
-	    }, 8000);
+	        debugger;
+	        if(!me.isSucess) {
+	        	Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
+	        }
+	    }, 30000);
 		me.sendAjaxRequest('submitReportController/submitReport', params);
 	},
 	sendAjaxRequest : function(serviceUrl, paramsObject) {
@@ -695,6 +699,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			params : paramsObject,
 			success : function(response) {
 				try {
+					debugger;
+					me.isSucess = true;
 					var result = Ext.decode(response.responseText);
 					if (result.reportAuditId) {
 						var param = {
