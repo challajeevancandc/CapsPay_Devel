@@ -33,11 +33,11 @@
      
 		SELECT  DISTINCT hol_date.Holiday_Date AS holidayDate ,
 		        hol_def.Holiday_Name AS holidayName
-		FROM    CapsPay.Hg_Union_Contract union_cont WITH ( NOLOCK )
-		        INNER JOIN CapsPay.Ax_Union_Local union_loc WITH ( NOLOCK ) ON union_loc.Union_Local_Id = union_cont.Union_Local_Id AND union_loc.Is_Deleted = 0
-		        INNER JOIN CapsPay.Ax_Union_Holiday union_hol WITH ( NOLOCK ) ON union_cont.Contract_Id = union_hol.Contract_Id AND union_hol.Union_Local_Id = union_loc.Union_Local_Id AND union_hol.Is_Deleted = 0
-		        INNER JOIN CapsPay.Su_Holiday_Date hol_date WITH ( NOLOCK ) ON hol_date.Holiday_Def_Id = hol_date.Holiday_Def_Id AND hol_date.Is_Deleted = 0
-		        INNER JOIN CapsPay.Su_Holiday_Def hol_def WITH ( NOLOCK ) ON hol_date.Holiday_Def_Id = hol_def.Holiday_Def_Id AND hol_def.Is_Deleted = 0
+		FROM    CapsPay.Hg_Union_Contract union_cont WITH (NOLOCK)
+		        INNER JOIN CapsPay.Ax_Union_Local union_loc WITH (NOLOCK) ON union_loc.Union_Local_Id = union_cont.Union_Local_Id AND union_loc.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Holiday union_hol WITH (NOLOCK) ON union_cont.Contract_Id = union_hol.Contract_Id AND union_hol.Union_Local_Id = union_loc.Union_Local_Id AND union_hol.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Date hol_date WITH (NOLOCK) ON hol_date.Holiday_Def_Id = hol_date.Holiday_Def_Id AND hol_date.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Def hol_def WITH (NOLOCK) ON hol_date.Holiday_Def_Id = hol_def.Holiday_Def_Id AND hol_def.Is_Deleted = 0
 		WHERE   union_cont.Contract_Id = #{contractId} 
 		        AND union_loc.Union_Id = #{unionId} 
 				  <![CDATA[
@@ -53,14 +53,14 @@
      
 		SELECT  t7.Holiday_Date AS holidayDate ,
 		        t8.Holiday_Name AS holidayName
-		FROM    CapsPay.Tc_Timecard_Header t1 WITH ( NOLOCK )
-		        INNER JOIN CapsPay.Em_Project_Employee t2 WITH ( NOLOCK ) ON t1.Project_Employee_Id = t2.Project_Employee_Id AND t2.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Schedule t3 WITH ( NOLOCK ) ON t2.Schedule_Id = t3.Schedule_Id AND t3.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Union_Contract t4 WITH ( NOLOCK ) ON t4.Union_Contract_Id = t3.Union_Contract_Id AND t4.Is_Deleted = 0
-		        INNER JOIN CapsPay.Ax_Union_Local t5 WITH ( NOLOCK ) ON t5.Union_Local_Id = t4.Union_Local_Id  AND t5.Is_Deleted = 0
-		        INNER JOIN CapsPay.Ax_Union_Holiday t6 WITH ( NOLOCK ) ON t6.Union_Local_Id = t5.Union_Local_Id AND t6.Is_Deleted = 0
-		        INNER JOIN CapsPay.Su_Holiday_Date t7 WITH ( NOLOCK ) ON t6.Holiday_Def_Id = t7.Holiday_Def_Id  AND t7.Is_Deleted = 0
-		        INNER JOIN CapsPay.Su_Holiday_Def t8 WITH ( NOLOCK ) ON t7.Holiday_Def_Id = t8.Holiday_Def_Id AND t8.Is_Deleted = 0
+		FROM    CapsPay.Tc_Timecard_Header t1 WITH (NOLOCK)
+		        INNER JOIN CapsPay.Em_Project_Employee t2 WITH (NOLOCK) ON t1.Project_Employee_Id = t2.Project_Employee_Id AND t2.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Schedule t3 WITH (NOLOCK) ON t2.Schedule_Id = t3.Schedule_Id AND t3.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Union_Contract t4 WITH (NOLOCK) ON t4.Union_Contract_Id = t3.Union_Contract_Id AND t4.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Local t5 WITH (NOLOCK) ON t5.Union_Local_Id = t4.Union_Local_Id  AND t5.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Holiday t6 WITH (NOLOCK) ON t6.Union_Local_Id = t5.Union_Local_Id AND t6.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Date t7 WITH (NOLOCK) ON t6.Holiday_Def_Id = t7.Holiday_Def_Id  AND t7.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Def t8 WITH (NOLOCK) ON t7.Holiday_Def_Id = t8.Holiday_Def_Id AND t8.Is_Deleted = 0
 		WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
 		   <![CDATA[ AND DATEDIFF(day , '1900-01-01', t7.holiday_date) >= DATEDIFF(day , '1900-01-01', #{startOfWeek}) 
 					 AND DATEDIFF(day , '1900-01-01', t7.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
@@ -122,37 +122,6 @@
 		        pb.Project_Location_Id AS projectlocationId ,
 		        COALESCE(loc.Loc_Name, '') AS worklocation ,
 		        COALESCE(loc.Loc_State, '') AS workState ,
-		       <!--  COALESCE(tks.Set_Name, '') AS Setname ,
-		        COALESCE(tks.Tk1_Name, '') AS Tk1name ,
-		        COALESCE(tks.Is_Tk1_Allow, '0') AS Tk1allow ,
-		        COALESCE(tks.Is_Tk1_Req, '0') AS Tk1req ,
-		        COALESCE(tks.Tk2_Name, '') AS Tk2name ,
-		        COALESCE(tks.Is_Tk2_Allow, '0') AS Tk2allow ,
-		        COALESCE(tks.Is_Tk2_Req, '0') AS Tk2req ,
-		        COALESCE(tks.Tk3_Name, '') AS Tk3name ,
-		        COALESCE(tks.Is_Tk3_Allow, '0') AS Tk3allow ,
-		        COALESCE(tks.Is_Tk3_Req, '0') AS Tk3req ,
-		        COALESCE(tks.Tk4_Name, '') AS Tk4name ,
-		        COALESCE(tks.Is_Tk4_Allow, '0') AS Tk4allow ,
-		        COALESCE(tks.Is_Tk4_Req, '0') AS Tk4req ,
-		        COALESCE(tks.Tk5_Name, '') AS Tk5name ,
-		        COALESCE(tks.Is_Tk5_Allow, '0') AS Tk5allow ,
-		        COALESCE(tks.Is_Tk5_Req, '0') AS Tk5req ,
-		        COALESCE(tks.Tk6_Name, '') AS Tk6name ,
-		        COALESCE(tks.Is_Tk6_Allow, '0') AS Tk6allow ,
-		        COALESCE(tks.Is_Tk6_Req, '0') AS Tk6req ,
-		        COALESCE(tks.Tk7_Name, '') AS Tk7name ,
-		        COALESCE(tks.Is_Tk7_Allow, '0') AS Tk7allow ,
-		        COALESCE(tks.Is_Tk7_Req, '0') AS Tk7req ,
-		        COALESCE(tks.Tk8_Name, '') AS Tk8name ,
-		        COALESCE(tks.Is_Tk8_Allow, '0') AS Tk8allow ,
-		        COALESCE(tks.Is_Tk8_Req, '0') AS Tk8req ,
-		        COALESCE(tks.Tk9_Name, '') AS Tk9name ,
-		        COALESCE(tks.Is_Tk9_Allow, '0') AS Tk9allow ,
-		        COALESCE(tks.Is_Tk9_Req, '0') AS Tk9req ,
-		        COALESCE(tks.Tk10_Name, '') AS Tk10name ,
-		        COALESCE(tks.Is_Tk10_Allow, '0') AS Tk10allow ,
-		        COALESCE(tks.Is_Tk10_Req, '0') AS Tk10req , -->
 			   pb.is_cfwt_exempt AS isCfwtExempt,
 			   proj.is_sick_time_accrual AS isSickTimeAccrual,
 			   cl_type.Client_Type AS clientType,
@@ -160,17 +129,17 @@
 		       CASE WHEN proj.Start_Of_Producers_Week IS NOT NULL THEN 1
 		             ELSE 0
 		        END AS isProducersWeek
-		FROM    CapsPay.Pa_Batch pb WITH ( NOLOCK )
-		        INNER JOIN CapsPay.Su_Location loc WITH ( NOLOCK ) ON pb.Location_Id = loc.Location_Id AND loc.Is_Deleted = 0
-		        INNER JOIN CapsPay.Cl_Project proj WITH ( NOLOCK ) ON pb.Project_Id = proj.Project_Id AND proj.Is_Deleted = 0
-		        INNER JOIN CapsPay.Cl_Client cl WITH ( NOLOCK ) ON proj.Client_Id = cl.Client_Id AND cl.Is_Deleted = 0
-		        INNER JOIN CapsPay.Cl_Client_Type cl_type ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted = 0
-		        <!-- INNER JOIN CapsPay.Su_Tracking_Key_Set tks WITH ( NOLOCK ) ON proj.Tracking_Key_Set_Id = tks.Tracking_Key_Set_Id AND tks.Is_Deleted = 0 -->
-		        LEFT OUTER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = proj.Contract_Type_Id AND cont_type.Is_Deleted = 0
-		        LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat ON proj_cat.Project_Category_Id = proj.Project_Category_Id AND proj_cat.Is_Deleted = 0
-		        LEFT OUTER JOIN CapsPay.Cl_Project_Special_Rule proj_spr ON proj_spr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id
-		        LEFT OUTER JOIN CapsPay.Cl_Department dept ON dept.Department_Id = proj.Department_Id AND dept.Is_Deleted = 0
-		        LEFT OUTER JOIN CapsPay.Cl_Budget_Type budget ON budget.Budget_Type_Id = proj.Budget_Type_Id AND budget.Is_Deleted = 0
+		FROM    CapsPay.Pa_Batch pb WITH (NOLOCK)
+		        INNER JOIN CapsPay.Su_Location loc WITH (NOLOCK) ON pb.Location_Id = loc.Location_Id AND loc.Is_Deleted = 0
+		        INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON pb.Project_Id = proj.Project_Id AND proj.Is_Deleted = 0
+		        INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON proj.Client_Id = cl.Client_Id AND cl.Is_Deleted = 0
+		        INNER JOIN CapsPay.Cl_Client_Type cl_type WITH (NOLOCK) ON cl_type.Client_Type_Id = cl.Client_Type_Id AND cl_type.Is_Deleted = 0
+		        <!-- INNER JOIN CapsPay.Su_Tracking_Key_Set tks WITH (NOLOCK) ON proj.Tracking_Key_Set_Id = tks.Tracking_Key_Set_Id AND tks.Is_Deleted = 0 -->
+		        LEFT OUTER JOIN CapsPay.Hg_Contract_Type cont_type WITH (NOLOCK) ON cont_type.Contract_Type_Id = proj.Contract_Type_Id AND cont_type.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Project_Category proj_cat WITH (NOLOCK) ON proj_cat.Project_Category_Id = proj.Project_Category_Id AND proj_cat.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Project_Special_Rule proj_spr WITH (NOLOCK) ON proj_spr.Project_Special_Rule_Id = pb.Project_Special_Rule_Id
+		        LEFT OUTER JOIN CapsPay.Cl_Department dept WITH (NOLOCK) ON dept.Department_Id = proj.Department_Id AND dept.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Budget_Type budget WITH (NOLOCK) ON budget.Budget_Type_Id = proj.Budget_Type_Id AND budget.Is_Deleted = 0
 		WHERE   pb.Is_Deleted = 0
 		        AND pb.Batch_Id = #{batchId};
     </select>
@@ -210,17 +179,17 @@
 		        ssu.user_id AS userId,
 		        tch.is_cfwt_exempt AS isCfwtExempt,
 		        tch.is_sick_time_accrual AS isSickTimeAccrual
-		FROM    CapsPay.tc_timecard_header tch
-		        INNER JOIN CapsPay.em_project_employee epe ON tch.project_employee_id = epe.project_employee_id
+		FROM    CapsPay.tc_timecard_header tch WITH (NOLOCK)
+		        INNER JOIN CapsPay.em_project_employee epe WITH (NOLOCK) ON tch.project_employee_id = epe.project_employee_id
 		                                                      AND epe.is_deleted = 0
-		        INNER JOIN CapsPay.em_employee eme ON epe.employee_id = eme.employee_id
+		        INNER JOIN CapsPay.em_employee eme WITH (NOLOCK) ON epe.employee_id = eme.employee_id
 		                                              AND eme.is_deleted = 0
-		        INNER JOIN CapsPay.eo_eor_employee eor ON eor.eor_employee_id = eme.eor_employee_id
-		        INNER JOIN CapsPay.pa_batch pb ON tch.batch_id = pb.batch_id
+		        INNER JOIN CapsPay.eo_eor_employee eor WITH (NOLOCK) ON eor.eor_employee_id = eme.eor_employee_id
+		        INNER JOIN CapsPay.pa_batch pb WITH (NOLOCK) ON tch.batch_id = pb.batch_id
 		                                          AND pb.is_deleted = 0
-		        LEFT JOIN CapsPay.sys_security_user ssu ON ssu.security_user_id = tch.updated_by
-		        LEFT JOIN CapsPay.tc_timecard_header_adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
-		        LEFT JOIN CapsPay.Aa_Employee_Type emp_type ON emp_type.Employee_Type_Id = eor.Employee_Type_Id
+		        LEFT JOIN CapsPay.sys_security_user ssu WITH (NOLOCK) ON ssu.security_user_id = tch.updated_by
+		        LEFT JOIN CapsPay.tc_timecard_header_adjustment tcha WITH (NOLOCK) ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+		        LEFT JOIN CapsPay.Aa_Employee_Type emp_type WITH (NOLOCK) ON emp_type.Employee_Type_Id = eor.Employee_Type_Id
 		WHERE   tch.batch_id = #{batchId}
 <!-- 		        AND ( eme.last_name ${sign} #{lastName}
 		              OR ( eme.last_name = #{lastName} AND eme.first_name ${sign} #{firstName})
@@ -266,8 +235,8 @@
 		        proj_emp.update_count AS updateCount,
 		        proj_emp.updated_on AS updateDatetime,
 		        proj_emp.updated_by AS updateUser
-		FROM    CapsPay.em_project_employee proj_emp
-		        LEFT OUTER JOIN CapsPay.cl_department dept ON dept.department_id = proj_emp.department_id
+		FROM    CapsPay.em_project_employee proj_emp WITH (NOLOCK) 
+		        LEFT OUTER JOIN CapsPay.cl_department dept WITH (NOLOCK) ON dept.department_id = proj_emp.department_id
 		WHERE   proj_emp.is_deleted = 0
 		        AND proj_emp.schedule_id = #{contractUnionScheduleId}
 		        AND proj_emp.union_contract_id = #{contractUnionId}
@@ -327,8 +296,8 @@
 		        occ.update_count AS updateCount,
 		        occ.updated_on AS updateDatetime,
 		        occ.updated_by AS updateUser
-		FROM    CapsPay.em_occupation occ
-		        LEFT JOIN CapsPay.sys_security_user usr ON usr.security_user_id = occ.updated_by
+		FROM    CapsPay.em_occupation occ WITH (NOLOCK) 
+		        LEFT JOIN CapsPay.sys_security_user usr WITH (NOLOCK) ON usr.security_user_id = occ.updated_by
 		WHERE   occ.is_deleted = 0
 		        AND occ.project_employee_id = #{projectEmployeeId}
 		        AND occ.schedule_occupation_id = #{contractUnionScheduleOccupationId}
@@ -337,319 +306,7 @@
      </select>
      
      <select id="getTimecardDetails" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardDetailDto">
-     
 		EXECUTE CapsPay.usp_get_timecard_details_list #{timecardHeaderId}, #{isClientUser}; 
-     
-     	<!-- SELECT     concat(format(pay.g_date, 'MM/dd'), ' - (', pay.g_work_day_num, ')') AS date,
-		           pay.cum_units AS hours,
-		           pay.g_mult AS multiplier,
-		           pay.g_calc_pay_rate AS hourlyPayRate,
-		           pay.payment_type AS payTypeCode,
-		           pay.aicp_code AS costCode,
-		           pay.g_gross AS gross,
-		           pay.loc_state AS workState,
-		           pay.td_occ_description AS jobTitle,
-		           pay.sortorder,
-		           alternative_day_flag.isColor
-		FROM       Capspay.Tc_Timecard_Header tch
-		INNER JOIN (SELECT          tcd.timecard_header_id,
-		                            tcd.g_grid_index,
-		                            tcd.g_date,
-		                            SUM(tcd.pay_rate) AS pay_rate,
-		                            occ.rate_units,
-		                            tcd.g_work_day_num,
-		                            MAX(tcd.location_id) AS location_id,
-		                            loc.loc_state,
-		                            concat((isnull(concat(MAX(sched_occ2.occ_code), '-'), '')), isnull(COALESCE(MAX(sched_occ2.description), MAX(sched_occ.[description])), '')) AS
-		                            td_occ_description,
-		                            concat(COALESCE(tcg.tk1_val, tcd.tk1_val, tch_tk.tk1_val, ''), CASE
-		                                                                                             WHEN COALESCE(tcg.tk2_val, tcd.tk2_val, tch_tk.tk2_val) > '' THEN
-		                                                                                               concat('.', COALESCE(tcg.tk2_val, tcd.tk2_val, tch_tk.tk2_val))
-		                                                                                             ELSE
-		                                                                                               ''
-		                                                                                           END, CASE
-		                                                                                                  WHEN COALESCE(tcg.tk3_val, tcd.tk3_val, tch_tk.tk3_val) > '' THEN
-		                                                                                                    concat('.', COALESCE(tcg.tk3_val, tcd.tk3_val, tch_tk.tk3_val))
-		                                                                                                  ELSE
-		                                                                                                    ''
-		                                                                                                END, CASE
-		                                                                                                       WHEN COALESCE(tcg.tk4_val, tcd.tk4_val, tch_tk.tk4_val) > '' THEN
-		                                                                                                         concat('.', COALESCE(tcg.tk4_val, tcd.tk4_val, tch_tk.tk4_val))
-		                                                                                                       ELSE
-		                                                                                                         ''
-		                                                                                                     END, CASE
-		                                                                                                            WHEN COALESCE(tcg.tk5_val, tcd.tk5_val, tch_tk.tk5_val) > '' THEN
-		                                                                                                              concat('.', COALESCE(tcg.tk5_val, tcd.tk5_val, tch_tk.tk5_val))
-		                                                                                                            ELSE
-		                                                                                                              ''
-		                                                                                                          END, CASE
-		                                                                                                                 WHEN COALESCE(tcg.tk6_val, tcd.tk6_val, tch_tk.tk6_val) > '' THEN
-		                                                                                                                   concat('.', COALESCE(tcg.tk6_val, tcd.tk6_val, tch_tk.tk6_val))
-		                                                                                                                 ELSE
-		                                                                                                                   ''
-		                                                                                                               END, CASE
-		                                                                                                                      WHEN COALESCE(tcg.tk7_val, tcd.tk7_val, tch_tk.tk7_val) > '' THEN
-		                                                                                                                        concat('.', COALESCE(tcg.tk7_val, tcd.tk7_val, tch_tk.tk7_val))
-		                                                                                                                      ELSE
-		                                                                                                                        ''
-		                                                                                                                    END, CASE
-		                                                                                                                           WHEN COALESCE(tcg.tk8_val, tcd.tk8_val, tch_tk.tk8_val) > '' THEN
-		                                                                                                                             concat('.', COALESCE(tcg.tk8_val, tcd.tk8_val, tch_tk.tk8_val))
-		                                                                                                                           ELSE
-		                                                                                                                             ''
-		                                                                                                                         END,
-		                            CASE
-		                              WHEN COALESCE(tcg.tk9_val, tcd.tk9_val, tch_tk.tk9_val) > '' THEN
-		                                concat('.', COALESCE(tcg.tk9_val, tcd.tk9_val, tch_tk.tk9_val))
-		                              ELSE
-		                                ''
-		                            END,
-		                            CASE
-		                              WHEN COALESCE(tcg.tk10_val, tcd.tk10_val, tch_tk.tk10_val) > '' THEN
-		                                concat('.', COALESCE(tcg.tk10_val, tcd.tk10_val, tch_tk.tk10_val))
-		                              ELSE
-		                                ''
-		                            END) AS AICP_Code,
-		                            concat(isnull(concat(tcg.pay_type_code, ' - '), ''), tcg.pay_type) AS payment_type,
-		                            tcg.g_calc_pay_rate,
-		                            CASE
-		                              WHEN tcg.g_mult > 4000 THEN
-		                                '1.00X'
-		                              ELSE
-		                                concat(CONVERT(VARCHAR, ROUND(CAST(CAST(tcg.g_mult AS FLOAT) / 100 AS DECIMAL(5, 2)), 2)), 'X')
-		                            END AS g_mult,
-		                            CASE
-		                              WHEN isnull(MAX(tcg.pay_type_code), '') = 'MP' THEN
-		                                SUM(isnull(g_mp1units, 0) + isnull(g_mp2units, 0))
-		                              ELSE
-		                                isnull(SUM(g_hours), 0)
-		                            END AS pay_units,
-		                            CASE
-		                              WHEN isnull(MAX(tcg.pay_type_code), '') = 'MP' THEN
-		                                concat(CAST(isnull(SUM(tcg.g_mp1units), 0) AS CHAR(5)), ' / ', CAST(isnull(SUM(g_mp2units), 0) AS CHAR(5)))
-		                              WHEN isnull(MAX(tcg.pay_type_code), '') LIKE 'FR-%' THEN
-		                                '1.00'
-		                              ELSE
-		                                CAST(isnull(SUM(g_hours), 0) AS NVARCHAR)
-		                            END AS cum_units,
-		                            MAX(tcg.pay_type) AS sortOrder,
-		                            SUM(tcg.g_gross) AS g_gross
-		            FROM            Capspay.Tc_Timecard_Header tch
-		            INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-		                                                   AND 0 = pb.is_deleted
-		            INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
-		                                                       AND 0 = proj.is_deleted
-		            INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
-		                                                    AND 0 = cl.is_deleted
-		            INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
-		                                                           AND 0 = tcd.is_deleted
-		            INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
-		                                                             AND tcg.is_deleted = 0
-		            INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
-		                                                                    AND 0 = proj_emp.is_deleted
-		            INNER JOIN      Capspay.Hg_Schedule sched ON proj_emp.schedule_id = sched.schedule_id
-		                                                         AND 0 = sched.is_deleted
-		            LEFT JOIN       Capspay.Su_Location loc ON tcd.location_id = loc.location_id
-		                                                       AND 0 = loc.is_deleted
-		            LEFT JOIN       Capspay.Em_Occupation occ ON tcd.occupation_id = occ.occupation_id
-		                                                         AND 0 = occ.is_deleted
-		            LEFT JOIN       Capspay.Hg_Schedule_Occupation sched_occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id
-		                                                                        AND 0 = sched_occ.is_deleted
-		            LEFT JOIN       Capspay.Hg_Schedule_Occupation sched_occ2 ON tcg.schedule_occupation_id = sched_occ2.schedule_occupation_id
-		                                                                         AND 0 = sched_occ2.is_deleted
-		            INNER JOIN      Capspay.Hg_Union_Contract un_cont ON sched.union_contract_id = un_cont.union_contract_id
-		                                                                 AND 0 = un_cont.is_deleted
-		            INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = un_cont.contract_id
-		                                                        AND 0 = cont.is_deleted
-		            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
-		                                                                    AND tch_tk.is_deleted = 0
-		            WHERE           tch.timecard_header_id = #{timecardHeaderId}
-		                            AND tch.is_deleted = 0
-		                            AND ((0 = #{isClientUser})
-		                                  OR (tch.timecard_type_id = 6)
-		                                  OR (isnull(tcg.pay_type_code, '') NOT LIKE 'FR-%'))
-		            GROUP           BY
-		              tcd.timecard_header_id,
-		              tcd.g_grid_index,
-		              tcd.g_date,
-		              occ.rate_units,
-		              tcd.g_work_day_num,
-		              tcg.schedule_occupation_id,
-		              loc.loc_state,
-		              sched_occ.[description],
-		              concat(COALESCE(tcg.tk1_val, tcd.tk1_val, tch_tk.tk1_val, ''), CASE
-		                                                                               WHEN COALESCE(tcg.tk2_val, tcd.tk2_val, tch_tk.tk2_val) > '' THEN
-		                                                                                 concat('.', COALESCE(tcg.tk2_val, tcd.tk2_val, tch_tk.tk2_val))
-		                                                                               ELSE
-		                                                                                 ''
-		                                                                             END, CASE
-		                                                                                   WHEN COALESCE(tcg.tk3_val, tcd.tk3_val, tch_tk.tk3_val) > '' THEN
-		                                                                                      concat('.', COALESCE(tcg.tk3_val, tcd.tk3_val, tch_tk.tk3_val))
-		                                                                                    ELSE
-		                                                                                      ''
-		                                                                                  END, CASE
-		                                                                                         WHEN COALESCE(tcg.tk4_val, tcd.tk4_val, tch_tk.tk4_val) > '' THEN
-		                                                                                           concat('.', COALESCE(tcg.tk4_val, tcd.tk4_val, tch_tk.tk4_val))
-		                                                                                         ELSE
-		                                                                                           ''
-		                                                                                       END, CASE
-		                                                                                              WHEN COALESCE(tcg.tk5_val, tcd.tk5_val, tch_tk.tk5_val) > '' THEN
-		                                                                                                concat('.', COALESCE(tcg.tk5_val, tcd.tk5_val, tch_tk.tk5_val))
-		                                                                                              ELSE
-		                                                                                                ''
-		                                                                                            END, CASE
-		                                                                                                   WHEN COALESCE(tcg.tk6_val, tcd.tk6_val, tch_tk.tk6_val) > '' THEN
-		                                                                                                     concat('.', COALESCE(tcg.tk6_val, tcd.tk6_val, tch_tk.tk6_val))
-		                                                                                                   ELSE
-		                                                                                                     ''
-		                                                                                                 END, CASE
-		                                                                                                        WHEN COALESCE(tcg.tk7_val, tcd.tk7_val, tch_tk.tk7_val) > '' THEN
-		                                                                                                          concat('.', COALESCE(tcg.tk7_val, tcd.tk7_val, tch_tk.tk7_val))
-		                                                                                                        ELSE
-		                                                                                                          ''
-		                                                                                                      END, CASE
-		                                                                                                             WHEN COALESCE(tcg.tk8_val, tcd.tk8_val, tch_tk.tk8_val) > '' THEN
-		                                                                                                               concat('.', COALESCE(tcg.tk8_val, tcd.tk8_val, tch_tk.tk8_val))
-		                                                                                                             ELSE
-		                                                                                                               ''
-		                                                                                                           END, CASE
-		                                                                                                                  WHEN COALESCE(tcg.tk9_val, tcd.tk9_val, tch_tk.tk9_val) > '' THEN
-		                                                                                                                    concat('.', COALESCE(tcg.tk9_val, tcd.tk9_val, tch_tk.tk9_val))
-		                                                                                                                  ELSE
-		                                                                                                                    ''
-		                                                                                                                END, CASE
-		                                                                                                                       WHEN COALESCE(tcg.tk10_val, tcd.tk10_val, tch_tk.tk10_val) > '' THEN
-		                                                                                                                         concat('.', COALESCE(tcg.tk10_val, tcd.tk10_val, tch_tk.tk10_val))
-		                                                                                                                       ELSE
-		                                                                                                                         ''
-		                                                                                                                     END),
-		              concat(isnull(concat(tcg.pay_type_code, ' - '), ''), tcg.pay_type),
-		              tcg.g_calc_pay_rate,
-		              tcg.g_mult
-		            UNION
-		            SELECT          o.timecard_header_id,
-		                            COALESCE(SUM(tcd.g_grid_index), 99) AS g_grid_index,
-		                            COALESCE(MAX(tcd.g_date), MAX(other_pay_date)) AS g_date,
-		                            MAX(o.other_pay_rate) AS pay_rate,
-		                            occ.rate_units,
-		                            COALESCE(SUM(tcd.g_work_day_num), 99) AS g_work_day_num,
-		                            MAX(loc.location_id) AS location_id,
-		                            loc.loc_state,
-		                            concat((isnull(concat(MAX(sched_occ.occ_code), '-'), '')), isnull(MAX(sched_occ.[description]), '')) AS occ_description,
-		                            concat(COALESCE(MAX(o.tk1_val), MAX(tch_tk.tk1_val), ''), CASE
-		                                                                                        WHEN COALESCE(MAX(o.tk2_val), MAX(tch_tk.tk2_val)) > '' THEN
-		                                                                                          concat('.', COALESCE(MAX(o.tk2_val), MAX(tch_tk.tk2_val)))
-		                                                                                        ELSE
-		                                                                                          ''
-		                                                                                      END, CASE
-		                                                                                             WHEN COALESCE(MAX(o.tk3_val), MAX(tch_tk.tk3_val)) > '' THEN
-		                                                                                               concat('.', COALESCE(MAX(o.tk3_val), MAX(tch_tk.tk3_val)))
-		                                                                                             ELSE
-		                                                                                               ''
-		                                                                                           END, CASE
-		                                                                                                  WHEN COALESCE(MAX(o.tk4_val), MAX(tch_tk.tk4_val)) > '' THEN
-		                                                                                                    concat('.', COALESCE(MAX(o.tk4_val), MAX(tch_tk.tk4_val)))
-		                                                                                                  ELSE
-		                                                                                                    ''
-		                                                                                                END, CASE
-		                                                                                                       WHEN COALESCE(MAX(o.tk5_val), MAX(tch_tk.tk5_val)) > '' THEN
-		                                                                                                         concat('.', COALESCE(MAX(o.tk5_val), MAX(tch_tk.tk5_val)))
-		                                                                                                       ELSE
-		                                                                                                         ''
-		                                                                                                     END, CASE
-		                                                                                                            WHEN COALESCE(MAX(o.tk6_val), MAX(tch_tk.tk6_val)) > '' THEN
-		                                                                                                              concat('.', COALESCE(MAX(o.tk6_val), MAX(tch_tk.tk6_val)))
-		                                                                                                            ELSE
-		                                                                                                              ''
-		                                                                                                          END, CASE
-		                                                                                                                 WHEN COALESCE(MAX(o.tk7_val), MAX(tch_tk.tk7_val)) > '' THEN
-		                                                                                                                   concat('.', COALESCE(MAX(o.tk7_val), MAX(tch_tk.tk7_val)))
-		                                                                                                                 ELSE
-		                                                                                                                   ''
-		                                                                                                               END, CASE
-		                                                                                                                      WHEN COALESCE(MAX(o.tk8_val), MAX(tch_tk.tk8_val)) > '' THEN
-		                                                                                                                        concat('.', COALESCE(MAX(o.tk8_val), MAX(tch_tk.tk8_val)))
-		                                                                                                                      ELSE
-		                                                                                                                        ''
-		                                                                                                                    END, CASE
-		                                                                                                                           WHEN COALESCE(MAX(o.tk9_val), MAX(tch_tk.tk9_val)) > '' THEN
-		                                                                                                                             concat('.', COALESCE(MAX(o.tk9_val), MAX(tch_tk.tk9_val)))
-		                                                                                                                           ELSE
-		                                                                                                                             ''
-		                                                                                                                         END,
-		                            CASE
-		                              WHEN COALESCE(MAX(o.tk10_val), MAX(tch_tk.tk10_val)) > '' THEN
-		                                concat('.', COALESCE(MAX(o.tk10_val), MAX(tch_tk.tk10_val)))
-		                              ELSE
-		                                ''
-		                            END) AS AICP_Code,
-		                            concat(other_pay_def.other_pay_code, (isnull(concat(' - ', MAX(other_pay_def.am_pay_code)), ''))) AS payment_type,
-		                            SUM(CASE
-		                                  WHEN other_pay_def.is_pay_using_occ_scale_rate = 0 THEN
-		                                    CONVERT(DECIMAL(20, 6), o.other_pay_rate)
-		                                  ELSE
-		                                    tch.pay_rate
-		                                END) AS g_calc_pay_rate,
-		                            CASE
-		                              WHEN other_pay_def.is_pay_using_occ_scale_rate = 0 THEN
-		                                '1.00X'
-		                              ELSE
-		                                concat(CAST(ROUND(SUM(other_pay_def.scale_rate), 2) AS CHAR(10)), 'X')
-		                            END AS g_mult,
-		                            SUM(other_pay_quantity) AS pay_units,
-		                            CAST(CASE
-		                                   WHEN MAX(tch.timecard_type_id) = 6 THEN
-		                                     SUM(ROUND(isnull(other_pay_quantity, 0), 2))
-		                                   ELSE
-		                                     0
-		                                 END AS NVARCHAR) AS cum_units,
-		                            concat(4000, MAX(other_pay_def.am_pay_code)) AS sortOrder,
-		                            SUM(CONVERT(DECIMAL(20, 6), isnull(o.other_pay_total_gross, 0))) AS g_gross
-		            FROM            Capspay.Tc_Timecard_Header tch
-		            INNER JOIN      Capspay.Tc_Other_Pay o ON tch.timecard_header_id = o.timecard_header_id
-		                                                      AND 0 = o.is_deleted
-		            INNER JOIN      Capspay.As_Other_Pay_Definition other_pay_def ON o.other_pay_definition_id = other_pay_def.other_pay_definition_id
-		            LEFT OUTER JOIN Capspay.Tc_Timecard_Day tcd ON o.timecard_day_id = tcd.timecard_day_id
-		                                                           AND 0 = tcd.is_deleted
-		            LEFT JOIN       Capspay.Su_Location loc ON tch.location_id = loc.location_id
-		                                                       AND 0 = loc.is_deleted
-		            LEFT JOIN       Capspay.Em_Occupation occ ON tch.occupation_id = occ.occupation_id
-		                                                         AND 0 = occ.is_deleted
-		            LEFT JOIN       Capspay.Hg_Schedule_Occupation sched_occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id
-		                                                                        AND 0 = sched_occ.is_deleted
-		            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
-		                                                                    AND tch_tk.is_deleted = 0
-		            WHERE           tch.timecard_header_id = #{timecardHeaderId}
-		                            AND o.is_deleted = 0
-		            GROUP           BY
-		              o.timecard_header_id,
-		              COALESCE(tcd.timecard_day_id, 0),
-		              other_pay_def.other_pay_code,
-		              occ.rate_units,
-		              loc.loc_state,
-		              other_pay_def.is_pay_using_occ_scale_rate,
-		              o.tk1_val) pay ON tch.timecard_header_id = pay.timecard_header_id
-		LEFT JOIN  Capspay.Su_Location loc ON pay.location_id = loc.location_id
-		INNER JOIN (SELECT g_date,
-		                   a.rownum%2 AS isColor
-		            FROM   (SELECT DISTINCT
-		                           g_date,
-		                           row_number()
-		                             OVER(
-		                               ORDER BY g_date) AS rownum
-		                    FROM   Capspay.Tc_Timecard_Day
-		                    WHERE  timecard_header_id = #{timecardHeaderId}
-		                           AND is_deleted = 0) AS a) AS alternative_day_flag ON alternative_day_flag.g_date = pay.g_date
-		WHERE      tch.timecard_header_id = #{timecardHeaderId}
-		           AND tch.is_deleted = 0
-		           AND tch.is_deleted = 0
-		ORDER      BY
-		  pay.g_grid_index,
-		  pay.g_date,
-		  pay.sortorder,
-		  pay.g_mult,
-		  pay.payment_type DESC,
-		  pay.aicp_code; -->
      </select>
      
 	<select id="getTimecardGrossList"  parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.GrossDto">
@@ -688,8 +345,8 @@
 		        t1.Update_Count AS updateCount ,
 		        t1.updated_by AS updateUser
 		          --,ISNULL(t1.is_split, 0) as isSplit
-		FROM    CapsPay.Tc_Timecard_Gross t1
-		        INNER JOIN CapsPay.Tc_Timecard_Day t2 ON t1.timecard_day_id = t2.Timecard_Day_Id AND t2.Is_Deleted = 0
+		FROM    CapsPay.Tc_Timecard_Gross t1 WITH (NOLOCK) 
+		        INNER JOIN CapsPay.Tc_Timecard_Day t2 WITH (NOLOCK) ON t1.timecard_day_id = t2.Timecard_Day_Id AND t2.Is_Deleted = 0
 		WHERE   t1.timecard_header_id = #{timecardHeaderId}
 		        AND t1.is_deleted = 0
 		ORDER BY t2.g_grid_index ,
@@ -717,10 +374,10 @@
 			                occ.is_deleted AS deleted,
 			                occ.update_count AS updateCount,
 			                occ.updated_by AS updateUser
-			FROM            Capspay.Em_Project_Employee proj_emp
-			INNER JOIN      Capspay.Em_Occupation occ ON proj_emp.project_employee_id = occ.project_employee_id
-			INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id AND proj_emp.schedule_id = sched_occ.schedule_id
-			LEFT OUTER JOIN Capspay.Hg_Scale_Rate scale_rate ON sched_occ.schedule_occupation_id = scale_rate.schedule_occupation_id
+			FROM            Capspay.Em_Project_Employee proj_emp WITH (NOLOCK) 
+			INNER JOIN      Capspay.Em_Occupation occ WITH (NOLOCK) ON proj_emp.project_employee_id = occ.project_employee_id
+			INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ WITH (NOLOCK) ON occ.schedule_occupation_id = sched_occ.schedule_occupation_id AND proj_emp.schedule_id = sched_occ.schedule_id
+			LEFT OUTER JOIN Capspay.Hg_Scale_Rate scale_rate WITH (NOLOCK) ON sched_occ.schedule_occupation_id = scale_rate.schedule_occupation_id
 			WHERE occ.Project_Employee_Id = #{projectEmployeeId}
 			  AND   occ.is_deleted = 0
 			  AND sched_occ.is_deleted = 0
@@ -738,40 +395,6 @@
     </select>
 
 	<select id="getTotalWindowData" parameterType="java.lang.Long" resultType="com.capspay.dto.common.KeyValuePairDto">
-	
 		EXEC Capspay.usp_get_timecard_totals #{timecardHeaderId};
-		
-		<!-- SELECT  1 + CONVERT(DECIMAL(10, 2), ROW_NUMBER() OVER ( ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
-		        CONCAT(SUM(tcg.g_hours), ' Hours X ', FORMAT(( tcg.g_mult / 100.00 ), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (', tcg.pay_type_code, ')') AS keyField,
-		        SUM(tcg.g_gross) AS valueField
-		FROM    Capspay.Tc_Timecard_Gross tcg
-		WHERE   tcg.is_deleted = 0
-		        AND tcg.timecard_header_id = #{timecardHeaderId}
-		GROUP BY tcg.pay_type_code,
-		        tcg.g_mult,
-		        tcg.hourly_pay_rate
-		UNION ALL
-		SELECT  2 AS sortOrder,
-		        'Expenses' AS keyField,
-		        SUM(tce.expense_amount) AS valueField
-		FROM    Capspay.Tc_Expense tce
-		WHERE   tce.is_deleted = 0
-		        AND tce.timecard_header_id = #{timecardHeaderId}
-		UNION
-		SELECT  3 AS sortOrder,
-		        'Total' AS keyField,
-		        SUM(tcg.pay_amount) AS valueField
-		FROM    Capspay.Vw_Gross_Lines tcg
-		WHERE   tcg.is_deleted = 0
-		        AND tcg.timecard_header_id = #{timecardHeaderId}
-		UNION ALL
-		SELECT  4 AS sortOrder,
-		        'Employer Fringes' AS keyField,
-		        COALESCE(SUM(fringe_amount), 0) AS gValue
-		FROM    Capspay.Tc_Fringe AS valueField
-		WHERE   is_deleted = 0
-		        AND timecard_header_id = #{timecardHeaderId}; --> 
-
-	
 	</select>    
 </mapper>

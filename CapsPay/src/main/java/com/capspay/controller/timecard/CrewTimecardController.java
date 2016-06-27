@@ -58,6 +58,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			
 			if (timecardHeaderDto == null) {
 				throw new Exception("Invalid timecard. please contact capspay system support");
+			} else {
+				timecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(timecardHeaderId));
 			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
@@ -102,6 +104,8 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getTimecardType(), isFirstCompute);
 				crewTimecardHeaderDto.setIsSucces(isSuccess);
 			}
+			
+			crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			throw e;

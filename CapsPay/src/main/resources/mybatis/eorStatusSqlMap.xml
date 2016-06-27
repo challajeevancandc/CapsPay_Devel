@@ -9,7 +9,7 @@
 		        eor_id AS eorId,
 		        eor_year AS eorYear,
 		        eor_status AS status
-		FROM    capspay.aa_eor_status
+		FROM    capspay.aa_eor_status WITH (NOLOCK) 
 		WHERE   eor_id = #{eorId}
 		ORDER BY eor_year
     </select>

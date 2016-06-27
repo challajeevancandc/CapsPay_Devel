@@ -30,10 +30,10 @@
 		        t1.updated_on AS updateDatetime ,
 		        t4.system_message AS systemMessage,
 		        t1.updated_by AS updateUser
-		FROM    capspay.aa_eor t1
-		        LEFT JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
-		        LEFT JOIN capspay.aa_eor_invoice_num t3 ON t1.eor_id = t3.eor_id
-		        LEFT JOIN capspay.sys_system_status t4 ON 1 = 1
+		FROM    capspay.aa_eor t1 WITH (NOLOCK) 
+		        LEFT JOIN capspay.sys_security_user t2  WITH (NOLOCK) ON t1.updated_by = t2.security_user_id
+		        LEFT JOIN capspay.aa_eor_invoice_num t3  WITH (NOLOCK) ON t1.eor_id = t3.eor_id
+		        LEFT JOIN capspay.sys_system_status t4  WITH (NOLOCK) ON 1 = 1
 		                                                  AND t4.is_deleted = 0
 		WHERE   t1.is_deleted = 0
 		ORDER BY t1.corp_code ,
@@ -63,7 +63,7 @@
 		        eor.update_count AS updateCount,
 		        eor.updated_on AS updateDatetime,
 		        eor.updated_by AS updateUser
-		FROM    CapsPay.aa_eor eor
+		FROM    CapsPay.aa_eor eor WITH (NOLOCK) 
 		WHERE   eor.is_deleted = 0
 		        AND eor.is_active = 1; 
 
@@ -74,13 +74,13 @@
 		       eor_id AS eorId,
 		       eor_year AS eorYear,
 		       eor_status AS status
-		FROM   Capspay.Aa_Eor_Status
+		FROM   Capspay.Aa_Eor_Status WITH (NOLOCK) 
 		WHERE  eor_id = #{eorId}
     </select>
     
     <select id="getEportDirectoryForEor" parameterType="int" resultType="java.lang.String">
 		SELECT export_path
-		FROM   Capspay.Aa_Eor
+		FROM   Capspay.Aa_Eor WITH (NOLOCK) 
 		WHERE  is_deleted = 0
        		   AND eor_id = #{eorId} 
  

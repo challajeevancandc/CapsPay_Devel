@@ -9,8 +9,8 @@
 	     SELECT t1.fr_fringe_type_id AS fringeTypeId,
 	            t1.fringe_type AS fringeType,
 	            t1.fringe_sub_type AS fringeSubType
-	     FROM   capspay.fr_fringe_type t1 WITH ( NOLOCK )
-	            INNER JOIN capspay.fr_fringe_line frl WITH ( NOLOCK ) ON frl.fr_fringe_type_id = t1.fr_fringe_type_id
+	     FROM   capspay.fr_fringe_type t1 WITH (NOLOCK)
+	            INNER JOIN capspay.fr_fringe_line frl WITH (NOLOCK) ON frl.fr_fringe_type_id = t1.fr_fringe_type_id
 	                                                              AND frl.is_deleted = 0
 	     WHERE  t1.is_deleted = 0
 	            AND frl.fr_fringe_rule_id = #{fringeRuleId}
@@ -22,7 +22,7 @@
     <select id="checkForDuplicateSet" resultType= "java.lang.Integer" parameterType= "com.capspay.dto.client.ClientFringeMappingDto">
     
 		SELECT COUNT(t1.fr_fringe_mapping_id) AS clientFringeMappingId
-			FROM capspay.fr_fringe_mapping t1
+			FROM capspay.fr_fringe_mapping t1 WITH (NOLOCK) 
 		WHERE t1.is_deleted = 0
 			AND t1.client_id = #{clientId}
 			AND t1.fr_fringe_rule_id = #{fringeRuleId}
@@ -75,9 +75,9 @@
 				t1.updated_by AS updateUser,
 				su.user_id AS userId,
 				t1.updated_on AS updateDatetime 
-		FROM capspay.fr_fringe_mapping t1
-		INNER JOIN capspay.fr_fringe_type frt ON frt.fr_fringe_type_id = t1.fr_fringe_type_id AND frt.is_deleted = 0
-		LEFT JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by AND su.is_deleted =0
+		FROM capspay.fr_fringe_mapping t1 WITH (NOLOCK) 
+		INNER JOIN capspay.fr_fringe_type frt  WITH (NOLOCK) ON frt.fr_fringe_type_id = t1.fr_fringe_type_id AND frt.is_deleted = 0
+		LEFT JOIN capspay.sys_security_user su  WITH (NOLOCK) ON su.security_user_id = t1.updated_by AND su.is_deleted =0
 		WHERE t1.client_id = #{clientId}
 			AND t1.fr_fringe_rule_id = #{fringeRuleId}
 			AND t1.is_deleted = 0
