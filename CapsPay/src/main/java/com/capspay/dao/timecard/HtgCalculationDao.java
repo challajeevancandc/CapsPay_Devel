@@ -78,4 +78,6 @@ public interface HtgCalculationDao {
 	List<HtgLongDayRule> getLongDayRuleDetails(Integer longDayRuleId, String effectiveDate, String dayOfWeek);
 	
 	HtgPreviousTcDayDetails getPreviousDayMultiplier(Long timecardDayId);
+
+	List<Integer> getUniqueFeatureContractId(Integer projectEmployeeId);
 }

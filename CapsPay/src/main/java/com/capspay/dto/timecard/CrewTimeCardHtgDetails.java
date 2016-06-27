@@ -170,6 +170,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Map<String, HtgNpRule> npRules = new HashMap<String, HtgNpRule>();
 	private Map<String, HtgRvRule> rvRules = new HashMap<String, HtgRvRule>();
 	private Map<String, HtgCodRule> codRules = new HashMap<String, HtgCodRule>();
+	private Map<String, HtgCodRule> codNextDayRules = new HashMap<String, HtgCodRule>();
 	private Map<String, HtgOtRule> otRules = new HashMap<String, HtgOtRule>();
 	private Map<String, HtgCdRule> cdRules = new HashMap<String, HtgCdRule>();
 
@@ -1064,6 +1065,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsAllowWalkingMeal(int isAllowWalkingMeal) {
 		this.isAllowWalkingMeal = isAllowWalkingMeal;
+	}
+
+	public Map<String, HtgCodRule> getCodNextDayRules() {
+		return codNextDayRules;
+	}
+
+	public void setCodNextDayRules(Map<String, HtgCodRule> codNextDayRules) {
+		this.codNextDayRules = codNextDayRules;
 	}
 
 }

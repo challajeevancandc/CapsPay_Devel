@@ -1400,7 +1400,15 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		}
 		// Get ContractIds
 		
-		List<Integer> contractIds = htgCalculationDao.getUniqueContractId(params);
+		List<Integer> contractIds = null;
+		
+		if (crewTimeCardHtgDetails.getIsCommercialCard() == 1) {
+			contractIds = htgCalculationDao.getUniqueContractId(params);	
+		} else {
+			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
+		}
+		
+		
 		//
 		if (contractIds == null || contractIds.isEmpty()) {
 			// No Contract Found
