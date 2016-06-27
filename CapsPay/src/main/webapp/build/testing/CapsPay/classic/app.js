@@ -345665,6 +345665,7 @@ Ext.define('CapsPay.model.reports.ReportParams', {
 Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController', {
     extend: Ext.app.ViewController,
     alias: 'controller.main-reports-submitreport-viewctrl',
+    isSucess: false,
     onReportComboSelect: function(cmb, record, eOpts) {
         // write code here after report combo select
         this.lookupReference('submitReportForm').removeAll(true);
@@ -345795,6 +345796,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                     type: 'column',
                     pack: 'start'
                 },
+                margin: '5 0 0 0',
                 items: [
                     {
                         columnWidth: 0.2,
@@ -345807,7 +345809,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         columnWidth: 0.1,
                         maxWidth: 15,
                         xtype: 'checkbox',
-                        margin: '0 0 0 10',
+                        margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
                         //checked : defaultValues == null ? false: true,
@@ -345885,6 +345887,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                     type: 'column',
                     pack: 'start'
                 },
+                margin: '5 0 0 0',
                 items: [
                     {
                         columnWidth: 0.2,
@@ -345897,7 +345900,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         columnWidth: 0.1,
                         maxWidth: 15,
                         xtype: 'checkbox',
-                        margin: '0 0 0 10',
+                        margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
                         //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
@@ -345961,6 +345964,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                     type: 'column',
                     pack: 'start'
                 },
+                margin: '5 0 0 0',
                 items: [
                     {
                         columnWidth: 0.2,
@@ -345973,7 +345977,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         columnWidth: 0.1,
                         maxWidth: 15,
                         xtype: 'checkbox',
-                        margin: '0 0 0 10',
+                        margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
                         //checked : defaultValues.toDate == null ? false : true,
@@ -346086,7 +346090,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         margin: '0 0 0 20',
                         name: record.get('parameterName'),
                         boxLabel: records[i].get('sourceDisplayValue'),
-                        inputValue: records[i].get('sourceReportValue') == 'true' ? 1 : 1,
+                        inputValue: records[i].get('sourceReportValue'),
+                        /*inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1,*/
                         uncheckedValue: 0,
                         checked: records[i].get('sourceReportValue') == 'true' ? true : false
                     });
@@ -346127,6 +346132,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                     type: 'column',
                     pack: 'start'
                 },
+                margin: '5 0 0 0',
                 items: [
                     {
                         columnWidth: 0.2,
@@ -346139,7 +346145,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         columnWidth: 0.1,
                         maxWidth: 15,
                         xtype: 'checkbox',
-                        margin: '0 0 0 10',
+                        margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
                         //checked : defaultValues == null ? false	: true,
@@ -346199,6 +346205,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                     type: 'column',
                     pack: 'start'
                 },
+                margin: '5 0 0 0',
                 items: [
                     {
                         columnWidth: 0.2,
@@ -346212,7 +346219,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         maxWidth: 15,
                         xtype: 'checkbox',
                         //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
-                        margin: '0 0 0 10',
+                        margin: '1 0 0 10',
                         inputValue: 1,
                         uncheckedValue: 0,
                         //checked : defaultValues.to == null ? false : true,
@@ -346300,6 +346307,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
     buildDependencies: function() {},
     onSubmitBtnClick: function() {
         var me = this;
+        me.isSucess = false;
         var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
         var reportcmb = this.lookupReference('cmbReportList').getSelection();
         var currentForm = me.lookupReference('submitReportForm').getValues();
@@ -346334,7 +346342,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         // write code after submit button click
         //		Helper.showProgressWin('Working,Please wait...');
         Ext.MessageBox.show({
-            msg: 'Working,Please wait...',
+            msg: 'Working, Please wait...',
             progressText: 'Working...',
             width: 300,
             wait: true,
@@ -346344,8 +346352,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         });
         setTimeout(function() {
             Ext.MessageBox.hide();
-            Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
-        }, 8000);
+            if (!me.isSucess) {
+                Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
+            }
+        }, 30000);
         me.sendAjaxRequest('submitReportController/submitReport', params);
     },
     sendAjaxRequest: function(serviceUrl, paramsObject) {
@@ -346361,6 +346371,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             params: paramsObject,
             success: function(response) {
                 try {
+                    me.isSucess = true;
                     var result = Ext.decode(response.responseText);
                     if (result.reportAuditId) {
                         var param = {
@@ -369267,5 +369278,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
