@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -101,13 +102,27 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					}
 				}
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();
+				
+				List<MessageDto> messages = crewTimecardHeaderDto.getMessageList();
+				
 				crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getTimecardType(), isFirstCompute);
 				crewTimecardHeaderDto.setIsSucces(isSuccess);
+				
+				if (messages != null && !messages.isEmpty()) {
+					if (crewTimecardHeaderDto.getMessageList() != null) {
+						crewTimecardHeaderDto.getMessageList().addAll(messages);	
+					} else {
+						crewTimecardHeaderDto.setMessageList(messages);
+					}
+					
+				}
+				crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
 			}
 			
-			crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
+			System.out.println(crewTimecardHeaderDto.getMessageList());
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
