@@ -1402,7 +1402,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		
 		List<Integer> contractIds = null;
 		
-		if (crewTimeCardHtgDetails.getIsCommercialCard() == 1) {
+		if ("COMMERCIAL".equalsIgnoreCase(tch.getClientType())) {
 			contractIds = htgCalculationDao.getUniqueContractId(params);	
 		} else {
 			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
