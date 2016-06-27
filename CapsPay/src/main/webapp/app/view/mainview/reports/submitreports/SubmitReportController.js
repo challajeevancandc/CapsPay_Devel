@@ -679,7 +679,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	    });
 	    setTimeout(function(){
 	        Ext.MessageBox.hide();
-	        debugger;
 	        if(!me.isSucess) {
 	        	Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
 	        }
@@ -699,7 +698,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			params : paramsObject,
 			success : function(response) {
 				try {
-					debugger;
 					me.isSucess = true;
 					var result = Ext.decode(response.responseText);
 					if (result.reportAuditId) {
