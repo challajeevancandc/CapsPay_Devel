@@ -302,8 +302,8 @@ AS
       -- Union Pensionable Gross
       --
       SELECT Invoice_Id,
-             Max(Union_id)    AS union_id,
-             Max(Description) AS union_name,
+             Union_id    AS union_id,
+             Description AS union_name,
              Sum(pay_amount)  AS pen_gross
       INTO   #tmpPenGross
       FROM   (SELECT batch.Invoice_Id,
@@ -377,7 +377,9 @@ AS
                      AND batch.Is_Deleted = 0
                      AND other.Is_Fringeable = 1
               GROUP  BY batch.Invoice_Id)zz
-      GROUP  BY Invoice_Id
+      GROUP  BY Invoice_Id,
+			 Union_id,    
+			 Description 
 
       --
       -- Taxes
