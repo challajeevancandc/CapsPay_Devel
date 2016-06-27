@@ -419,7 +419,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 										margin : '0 0 0 20',
 										name : record.get('parameterName'),
 										boxLabel : records[i].get('sourceDisplayValue'),
-										inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1,
+										inputValue : records[i].get('sourceReportValue'),
+										/*inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1,*/
 										uncheckedValue : 0,
 										checked : records[i].get('sourceReportValue') == 'true' ? true : false
 
@@ -671,7 +672,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		// write code after submit button click
 //		Helper.showProgressWin('Working,Please wait...');
 	    Ext.MessageBox.show({
-			msg: 'Working,Please wait...',
+			msg: 'Working, Please wait...',
 			progressText: 'Working...',
 			width:300,
 			wait:true,
