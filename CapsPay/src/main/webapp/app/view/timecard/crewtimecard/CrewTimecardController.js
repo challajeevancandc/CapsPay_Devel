@@ -1539,7 +1539,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.expenseList = [];
 			//to clear deduction list
 			me.tempDeductionList = [];
-			
 			//setting totals
 			if (me.showTotalFlag == 1) {
 				me.showTotalFlag = 0;
@@ -4668,9 +4667,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var errorList = [];
 					me.errorList = null;
 					me.requestType = null;
+					var isMsgBoxHidden = false;
 					var responseObj = Ext.decode(response.responseText);
 					if(responseObj.messageList != "" && responseObj.messageList != null) {
 						Ext.MessageBox.hide();
+						isMsgBoxHidden = true;
 						for (var i = 0; i < responseObj.messageList.length; i++) {
 							errorList.push(responseObj.messageList[i].message);
 						}
@@ -4714,6 +4715,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 //						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 //						var timecardViewController = timecardView.getController();
 //						timecardViewController.onRefreshBtnClick();						
+					} else {
+						if (isMsgBoxHidden == false) {
+							Ext.MessageBox.hide();
+							Ext.Msg.alert('Error', 'Error in saving timecards. Please contact capspay support!');
+						}
 					}
 					
 				} catch (ex) {
