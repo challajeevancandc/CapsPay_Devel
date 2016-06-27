@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
@@ -588,9 +589,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		//Get grid buttons and columns information
 		timecardHeaderDto = getGridButtonsInformation(timecardHeaderDto);
 		
-		// get Total list
-		timecardHeaderDto.setTotalList(crewTimecardDao.getTotalWindowData(timecardHeaderId));
+		
+		//timecardHeaderDto.setTotalList(crewTimecardDao.getTotalWindowData(timecardHeaderId));
 		return timecardHeaderDto;
+	}
+	
+	
+	// Get Total list window for the time card after compute or while reading time card.
+	@Override
+	public List<KeyValuePairDto> getTotalWindowData(final Long timecardHeaderId) {
+		return crewTimecardDao.getTotalWindowData(timecardHeaderId);
 	}
 	
 	public List<CrewTimecardDayDto> getTimecardDayList(Long timecardHeaderId, CrewTimecardHeaderDto timecardHeaderDto) throws Exception {

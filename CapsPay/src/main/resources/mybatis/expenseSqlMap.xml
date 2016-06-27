@@ -31,8 +31,8 @@
 	        t1.Updated_By AS updateUser ,
 	        t1.Expense_Location AS expenseLocation ,
 	        t1.Project_Location_Id AS projectLocationId
-	FROM    CapsPay.Tc_Expense t1
-	        INNER JOIN CapsPay.As_Expense_Definition t2 ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
+	FROM    CapsPay.Tc_Expense t1 WITH (NOLOCK) 
+	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
 	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
 	        AND t1.Is_Deleted = 0
 	        AND t2.Expense_Code NOT IN ( 'MIL', 'CAR', 'WARD', 'PROP' )
@@ -68,8 +68,8 @@
 	        t1.updated_On AS updateDatetime,
 	        t1.Expense_Location AS expenseLocation ,
 	        t1.Project_Location_Id AS projectLocationId
-	FROM    CapsPay.Tc_Expense t1
-	        INNER JOIN CapsPay.As_Expense_Definition t2 ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
+	FROM    CapsPay.Tc_Expense t1 WITH (NOLOCK) 
+	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
 	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
 	        AND t1.Is_Deleted = 0
 	ORDER BY t2.Expense_Code ,
@@ -78,7 +78,7 @@
     </select>
     <select id="getExpenseContractScaleRate" parameterType="java.util.Map" resultType="java.math.BigDecimal">
 	SELECT  Scale_Rate AS scaleRate
-	FROM    CapsPay.As_Expense_Scale_Rate
+	FROM    CapsPay.As_Expense_Scale_Rate WITH (NOLOCK) 
 	WHERE   Contract_Id = #{contractId}
 	        AND Expense_Definition_Id = #{expenseDefinitionId}
 	        AND Is_Deleted = 0
@@ -86,15 +86,15 @@
 	
 	<select id="getTotalExpenses" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		SELECT  SUM(tce.expense_amount) AS totalExpenses
-		FROM    Capspay.Tc_Expense tce
+		FROM    Capspay.Tc_Expense tce WITH (NOLOCK) 
 		WHERE   tce.timecard_header_id = #{timecardHeaderId}
 		        AND tce.is_deleted = 0;  
 	</select>
 	
 	<select id="getTotalFringeableExpenses" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		 SELECT    SUM(ISNULL(tce.Expense_Amount, 0)) AS totalExpenses
-	     FROM      CapsPay.Tc_Expense tce
-	               INNER JOIN CapsPay.As_Expense_Definition ed ON tce.Expense_Definition_Id = ed.Expense_Definition_Id
+	     FROM      CapsPay.Tc_Expense tce WITH (NOLOCK) 
+	               INNER JOIN CapsPay.As_Expense_Definition ed  WITH (NOLOCK) ON tce.Expense_Definition_Id = ed.Expense_Definition_Id
 	               AND ed.Is_Deleted = 0
 	               AND ed.Is_Fringeable = 1
 	     WHERE     tce.Timecard_Header_Id = #{timecardHeaderId}
@@ -137,7 +137,7 @@
 	
 	<select id="getLocationId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT  t1.location_id
-		FROM    CapsPay.su_location t1
+		FROM    CapsPay.su_location t1 WITH (NOLOCK) 
 		        INNER JOIN CapsPay.cl_project_location t2 ON t1.location_id = t2.location_id
 		WHERE   t2.Project_Location_id = #{projectLocationId};
 	</select>
@@ -159,16 +159,16 @@
 	        COALESCE(pe.Schedule_Id, '') AS scheduleId ,
 	        COALESCE(occ.Schedule_Occupation_Id, '') AS scheduleoccupationId ,
 	        COALESCE(t1.Hire_Location_Id, '') AS hireLocationId
-		FROM    CapsPay.Tc_Timecard_Header t1
-		        INNER JOIN CapsPay.Tc_Timecard_Header pc ON pc.Timecard_Header_Id = t1.Timecard_Header_Id
+		FROM    CapsPay.Tc_Timecard_Header t1 WITH (NOLOCK) 
+		        INNER JOIN CapsPay.Tc_Timecard_Header pc  WITH (NOLOCK) ON pc.Timecard_Header_Id = t1.Timecard_Header_Id
 		                                                    AND pc.Is_Deleted = 0
-		        INNER JOIN CapsPay.Pa_Batch ba ON ba.Batch_Id = pc.Batch_Id
+		        INNER JOIN CapsPay.Pa_Batch ba  WITH (NOLOCK) ON ba.Batch_Id = pc.Batch_Id
 		                                          AND ba.Is_Deleted = 0
-		        INNER JOIN CapsPay.Cl_Project pr ON pr.Project_Id = ba.Project_Id
-		        INNER JOIN CapsPay.Em_Occupation occ ON occ.Occupation_Id = t1.Occupation_Id
+		        INNER JOIN CapsPay.Cl_Project pr  WITH (NOLOCK) ON pr.Project_Id = ba.Project_Id
+		        INNER JOIN CapsPay.Em_Occupation occ  WITH (NOLOCK) ON occ.Occupation_Id = t1.Occupation_Id
 		                                                AND occ.Is_Deleted = 0
-		        INNER JOIN CapsPay.Em_Project_Employee pe ON pe.Project_Employee_Id = pc.Project_Employee_Id
-		        INNER JOIN CapsPay.Hg_Contract_Type contractType ON pr.Contract_Type_Id = contractType.Contract_Type_Id
+		        INNER JOIN CapsPay.Em_Project_Employee pe  WITH (NOLOCK) ON pe.Project_Employee_Id = pc.Project_Employee_Id
+		        INNER JOIN CapsPay.Hg_Contract_Type contractType  WITH (NOLOCK) ON pr.Contract_Type_Id = contractType.Contract_Type_Id
 		WHERE   t1.Is_Deleted = 0
 		        AND t1.Timecard_Header_Id = #{timecardHeaderId};
 	</select>
@@ -191,15 +191,15 @@
 		        COALESCE(aexa.Tk8_val, '') AS tk8Value,
 		        COALESCE(aexa.Tk9_val, '') AS tk9Value,
 		        COALESCE(aexa.Tk10_val, '') AS tk10Value
-		FROM    Capspay.As_expense_definition aex
-		        LEFT OUTER JOIN Capspay.As_expense_scale_rate scale ON Scale.Expense_definition_id = aex.Expense_definition_id
+		FROM    Capspay.As_expense_definition aex WITH (NOLOCK) 
+		        LEFT OUTER JOIN Capspay.As_expense_scale_rate scale  WITH (NOLOCK) ON Scale.Expense_definition_id = aex.Expense_definition_id
 		                                                              AND Scale.Is_deleted = 0
 		                                                              AND Scale.Contract_id = #{contractId}
-		        INNER JOIN Capspay.Pa_batch_expense_costcode_mapping aexa ON aexa.Expense_definition_id = aex.Expense_definition_id
+		        INNER JOIN Capspay.Pa_batch_expense_costcode_mapping aexa  WITH (NOLOCK) ON aexa.Expense_definition_id = aex.Expense_definition_id
 		                                                              AND aexa.Is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Hg_contract_type cont_type ON Cont_type.Contract_type_id = aexa.Contract_type_id
+		        LEFT OUTER JOIN Capspay.Hg_contract_type cont_type  WITH (NOLOCK) ON Cont_type.Contract_type_id = aexa.Contract_type_id
 		                                                              AND Cont_type.Is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Cl_budget_type budget_type ON budget_type.Budget_type_id = aexa.Budget_type_id
+		        LEFT OUTER JOIN Capspay.Cl_budget_type budget_type  WITH (NOLOCK) ON budget_type.Budget_type_id = aexa.Budget_type_id
 		                                                              AND budget_type.Is_deleted = 0
 		                                                              AND aexa.Contract_id = #{contractId}
 		                                                              AND aexa.Batch_id = #{batchId}
@@ -240,12 +240,12 @@
 			COALESCE(aexa.tk9_val,'') AS tk9Value,
 			COALESCE(aexa.tk10_val,'') AS tk10Value
 		FROM 
-	        CapsPay.as_expense_definition aex
-		LEFT OUTER JOIN CapsPay.as_expense_scale_rate scale
+	        CapsPay.as_expense_definition aex WITH (NOLOCK) 
+		LEFT OUTER JOIN CapsPay.as_expense_scale_rate scale WITH (NOLOCK) 
 	          ON scale.Expense_Definition_Id = aex.Expense_Definition_Id
 	          AND scale.Is_Deleted = 0
 	          AND scale.Contract_Id = #{contractId}
-		LEFT OUTER JOIN CapsPay.as_expense_assignment aexa
+		LEFT OUTER JOIN CapsPay.as_expense_assignment aexa WITH (NOLOCK) 
 	          ON aexa.Expense_Definition_Id = aex.Expense_Definition_Id
 	          AND aexa.Is_Deleted = 0
 	          AND aexa.Contract_Id = #{contractId}
