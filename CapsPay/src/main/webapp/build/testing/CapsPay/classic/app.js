@@ -291059,6 +291059,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                                         timecardController.setButtonsDisabled();
                                     }
                                 }
+                                var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+                                if (batchesView != undefined) {
+                                    var batchesController = batchesView.getController();
+                                    Ext.MessageBox.hide();
+                                    batchesController.refreshGrid();
+                                }
                             } else {
                                 return;
                             }
@@ -291391,8 +291397,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                         fn: function(btn) {
                             if (btn === 'ok') {
                                 me.getTimecardList();
-                                Ext.MessageBox.hide();
+                                //Ext.MessageBox.hide();
                                 me.setButtonsDisabled();
+                                var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+                                if (batchesView != undefined) {
+                                    var batchesController = batchesView.getController();
+                                    Ext.MessageBox.hide();
+                                    batchesController.refreshGrid();
+                                }
                             } else {
                                 return;
                             }
@@ -307358,6 +307370,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         me.setFieldValues();
     },
     onRefreshBtnClick: function(btn) {
+        var me = this;
+        me.refreshGrid();
+    },
+    refreshGrid: function() {
         var me = this;
         me.reloadGrid(me.lookupReference('batchesGrid'), me.lookupReference('batchesForm'));
         me.lookupReference('locationCmb').getStore().load();
@@ -338134,6 +338150,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                                         Ext.MessageBox.hide();
                                         timecardController.setButtonsDisabled();
                                     }
+                                    var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+                                    if (batchesView != undefined) {
+                                        var batchesController = batchesView.getController();
+                                        Ext.MessageBox.hide();
+                                        batchesController.refreshGrid();
+                                    }
                                 } else {
                                     return;
                                 }
@@ -338211,7 +338233,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                                     icon: null,
                                     fn: function(btn) {
                                         if (btn === 'ok') {
-                                            Ext.MessageBox.hide();
+                                            //											Ext.MessageBox.hide();
+                                            var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+                                            if (batchesView != undefined) {
+                                                var batchesController = batchesView.getController();
+                                                Ext.MessageBox.hide();
+                                                batchesController.refreshGrid();
+                                            }
                                         } else {
                                             return;
                                         }
@@ -338546,6 +338574,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                         timecardController.getTimecardList();
                         Ext.MessageBox.hide();
                         timecardController.setButtonsDisabled();
+                    }
+                    var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+                    if (batchesView != undefined) {
+                        var batchesController = batchesView.getController();
+                        Ext.MessageBox.hide();
+                        batchesController.refreshGrid();
                     }
                 } catch (ex) {
                     //Hide the progress bar upon success of operation
@@ -359907,9 +359941,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     var errorList = [];
                     me.errorList = null;
                     me.requestType = null;
+                    var isMsgBoxHidden = false;
                     var responseObj = Ext.decode(response.responseText);
                     if (responseObj.messageList != "" && responseObj.messageList != null) {
                         Ext.MessageBox.hide();
+                        isMsgBoxHidden = true;
                         for (var i = 0; i < responseObj.messageList.length; i++) {
                             errorList.push(responseObj.messageList[i].message);
                         }
@@ -359930,9 +359966,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         //load crew timecard
                         me.loadTimecard(responseObj, "Read");
                         me.lookupReference('textIdReference').setValue(responseObj.textId);
-                    }
-                } //me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
-                /*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
+                    } else //me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+                    /*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
 						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
 						me.lookupReference('estimatedGrossField').setValue(responseObj.estimatedGross);
 						me.getStore('timecardDayList').loadData(responseObj.timecardDayList);
@@ -359950,10 +359985,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							}
 						}
 						Ext.MessageBox.hide();*/
-                //						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-                //						var timecardViewController = timecardView.getController();
-                //						timecardViewController.onRefreshBtnClick();						
-                catch (ex) {
+                    //						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+                    //						var timecardViewController = timecardView.getController();
+                    //						timecardViewController.onRefreshBtnClick();						
+                    {
+                        if (isMsgBoxHidden == false) {
+                            Ext.MessageBox.hide();
+                            Ext.Msg.alert('Error', 'Error in saving timecards. Please contact capspay support!');
+                        }
+                    }
+                } catch (ex) {
                     //set compute flag to auto refresh timecard screen
                     Helper.setComputeFlag(false);
                     //Hide the progress bar upon success of operation
@@ -363379,7 +363420,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Holiday',
                                 dataIndex: 'isHoliday',
                                 reference: 'holidayColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 hideable: false,
                                 renderer: function(value, metaData, record) {
@@ -363434,7 +363475,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 1",
                                 dataIndex: 'tk1Value',
                                 reference: 'tk1Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363449,7 +363490,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 2",
                                 dataIndex: 'tk2Value',
                                 reference: 'tk2Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363464,7 +363505,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 3",
                                 dataIndex: 'tk3Value',
                                 reference: 'tk3Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363479,7 +363520,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 4",
                                 dataIndex: 'tk4Value',
                                 reference: 'tk4Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363494,7 +363535,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 5",
                                 dataIndex: 'tk5Value',
                                 reference: 'tk5Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363509,7 +363550,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 6",
                                 dataIndex: 'tk6Value',
                                 reference: 'tk6Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363524,7 +363565,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 7",
                                 dataIndex: 'tk7Value',
                                 reference: 'tk7Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363539,7 +363580,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 8",
                                 dataIndex: 'tk8Value',
                                 reference: 'tk8Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363554,7 +363595,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 9",
                                 dataIndex: 'tk9Value',
                                 reference: 'tk9Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363569,7 +363610,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Key 10",
                                 dataIndex: 'tk10Value',
                                 reference: 'tk10Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363584,7 +363625,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Cl/Prod Job Number",
                                 dataIndex: 'clientProductionJobNumberId',
                                 reference: 'cpjnColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 //hidden : true,
                                 hideable: false,
@@ -363609,7 +363650,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Halfday',
                                 dataIndex: 'isHalfDay',
                                 reference: 'halfDayColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 100
                             },
@@ -363617,7 +363658,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Work Status',
                                 dataIndex: 'workStatusDescription',
                                 reference: 'workStatusColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 //renderer : 'workStatusRenderer',
                                 hideable: false,
@@ -363641,7 +363682,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'On Production',
                                 dataIndex: 'isProduction',
                                 reference: 'onProductionColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 //hidden : true,
                                 hideable: false,
@@ -363651,7 +363692,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Work Zone',
                                 dataIndex: 'workZone',
                                 reference: 'workZoneColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 //hidden : true,
                                 hideable: false,
@@ -363675,7 +363716,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'travelToLeave',
                                 reference: 'travelToLeaveColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 //hidden : true,
                                 hideable: false,
@@ -363697,7 +363738,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'travelToArrive',
                                 reference: 'travelToArriveColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 //hidden : true,
                                 hideable: false,
@@ -363719,7 +363760,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'sagMakeUpWardToIn',
                                 reference: 'sagMakeUpWardToInColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 //hidden : true,
                                 hideable: false,
@@ -363741,7 +363782,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'sagMakeUpWardToOut',
                                 reference: 'sagMakeUpWardToOutColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 //hidden : true,
                                 hideable: false,
@@ -363763,7 +363804,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'unPaidTravelHoursTo',
                                 reference: 'unPaidTravelHoursToColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 //hidden : true,
                                 hideable: false,
@@ -363777,7 +363818,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                             {
                                 text: 'Time In',
                                 dataIndex: 'timeIn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 //hidden : true,
                                 hideable: false,
@@ -363801,7 +363842,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 reference: 'ndbColumn',
                                 text: 'NDB',
                                 dataIndex: 'isNdb',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 hideable: false,
                                 minWidth: 60
@@ -363810,7 +363851,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'NDB Out',
                                 dataIndex: 'ndbTimeOut',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 reference: 'ndbTimeOutColumn',
                                 hideable: false,
@@ -363825,7 +363866,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'NDB In',
                                 dataIndex: 'ndbTimeIn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 reference: 'ndbTimeInColumn',
                                 hideable: false,
@@ -363841,7 +363882,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Meal 1 Grace',
                                 dataIndex: 'isApplyGracePeriod1',
                                 reference: 'meal1GraceColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 //hidden : true,
                                 hideable: false,
@@ -363851,7 +363892,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Meal1 Out',
                                 dataIndex: 'meal1TimeOut',
                                 reference: 'meal1TimeOutColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 renderer: 'renderPunchTimes',
                                 hideable: false,
@@ -363866,7 +363907,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Meal1 In',
                                 dataIndex: 'meal1TimeIn',
                                 reference: 'meal1TimeInColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 renderer: 'renderPunchTimes',
                                 hideable: false,
@@ -363881,7 +363922,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 xtype: 'checkcolumn',
                                 text: 'Walking',
                                 dataIndex: 'isWalkingMeal1',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 reference: 'walkingMeal1Column',
                                 minWidth: 100
@@ -363891,7 +363932,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Meal 2 Grace',
                                 dataIndex: 'isApplyGracePeriod2',
                                 reference: 'meal2GraceColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 100
                             },
@@ -363899,7 +363940,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Meal2 Out",
                                 dataIndex: 'meal2TimeOut',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 reference: 'meal2TimeOutColumn',
                                 editor: {
@@ -363914,7 +363955,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'meal2TimeIn',
                                 reference: 'meal2TimeInColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -363928,7 +363969,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Walking',
                                 dataIndex: 'isWalkingMeal2',
                                 reference: 'meal2WalkingColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 80
                             },
@@ -363937,7 +363978,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Wrap Grace',
                                 dataIndex: 'isApplyWrapPeriod',
                                 reference: 'wrapGraceColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 100
                             },
@@ -363946,7 +363987,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'timeSetDismissal',
                                 reference: 'setDismissalColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -363958,7 +363999,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                             {
                                 text: "Time Out",
                                 dataIndex: 'timeOut',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 reference: 'timeOutColumn',
                                 renderer: 'renderPunchTimes',
@@ -363974,7 +364015,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueHighHours',
                                 reference: 'venueHighHoursColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -363989,7 +364030,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueHighMaintenance',
                                 reference: 'venueHighMaintenanceColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364004,7 +364045,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueConstructHours',
                                 reference: 'venueConstructHoursColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364019,7 +364060,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueConstructMaintenance',
                                 reference: 'venueConstructMaintenanceColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364034,7 +364075,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueRiggingHours',
                                 reference: 'venueRiggingHoursColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364049,7 +364090,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueRiggingMaintenance',
                                 reference: 'venueRiggingMaintenanceColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364064,7 +364105,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueBaseMaintenance100',
                                 reference: 'venueBaseMaintenance100Column',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364079,7 +364120,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueBaseMaintenance150',
                                 reference: 'venueBaseMaintenance150Column',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 //hidden : true,
                                 hideable: false,
@@ -364096,7 +364137,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueBaseMaintenance200',
                                 reference: 'venueBaseMaintenance200Column',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 renderer: 'renderFloatValue',
                                 editor: {
@@ -364112,7 +364153,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueLoading100',
                                 reference: 'venueLoading100Column',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 renderer: 'renderFloatValue',
                                 editor: {
@@ -364128,7 +364169,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueLoading150',
                                 reference: 'venueLoading150Column',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364143,7 +364184,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'venueLoading200',
                                 reference: 'venueLoading200Column',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364159,7 +364200,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 renderer: 'renderFloatValue',
                                 dataIndex: 'isVenueMealPaid',
                                 reference: 'isVenueMealPaidColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 130
                             },
@@ -364168,7 +364209,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'unPaidTravelHoursFrom',
                                 reference: 'unPaidTravelHoursFromColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364182,7 +364223,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'sagMakeUpWardFromIn',
                                 reference: 'sagMakeUpWardFromInColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364196,7 +364237,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'sagMakeUpWardFromOut',
                                 reference: 'sagMakeUpWardFromOutColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364210,7 +364251,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'travelFromLeave',
                                 reference: 'travelFromLeaveColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364224,7 +364265,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'travelFromArrive',
                                 reference: 'travelFromArriveColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364238,7 +364279,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Wet',
                                 dataIndex: 'isWet',
                                 reference: 'wetColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 70
                             },
@@ -364247,7 +364288,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Smoke',
                                 reference: 'smokeColumn',
                                 dataIndex: 'isSmoke',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 90
                             },
@@ -364256,7 +364297,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Dust',
                                 reference: 'dustColumn',
                                 dataIndex: 'isDust',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 60
                             },
@@ -364265,7 +364306,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Snow',
                                 reference: 'snowColumn',
                                 dataIndex: 'isSnow',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 60
                             },
@@ -364274,7 +364315,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Wig',
                                 reference: 'wigColumn',
                                 dataIndex: 'isWig',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 60
                             },
@@ -364283,7 +364324,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Makeup',
                                 reference: 'makeUpColumn',
                                 dataIndex: 'isMakeup',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 80
                             },
@@ -364291,7 +364332,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Bump",
                                 dataIndex: 'bump',
                                 reference: 'bumpColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364305,7 +364346,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Allowance",
                                 dataIndex: 'allowance',
                                 reference: 'allowanceColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364320,7 +364361,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'sagStuntAdjustment',
                                 reference: 'sagStuntAdjustmentColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364335,7 +364376,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'otherAdjustment',
                                 reference: 'otherAdjustmentColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364349,7 +364390,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Drive Time",
                                 dataIndex: 'travelHours',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 reference: 'driveTimeColumn',
                                 editor: {
@@ -364363,7 +364404,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Work Location',
                                 dataIndex: 'locationId',
                                 reference: 'workLocationColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 renderer: 'workLocationRenderer',
                                 editor: {
@@ -364384,7 +364425,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'workState',
                                 reference: 'workStateColumn',
                                 hidden: true,
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 editor: {
                                     xtype: 'textfield',
@@ -364397,7 +364438,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 //dataIndex : 'contractUnionScheduleOccupationId',
                                 dataIndex: 'occupationCode',
                                 reference: 'jobTitleColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'left',
                                 renderer: 'jobTitleRenderer',
                                 editor: {
@@ -364421,7 +364462,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'job100',
                                 reference: 'job100Column',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364436,7 +364477,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'job150',
                                 reference: 'job150Column',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364451,7 +364492,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'job200',
                                 reference: 'job200Column',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364466,7 +364507,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'payRate',
                                 reference: 'scaleRateColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364481,7 +364522,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'payRate',
                                 reference: 'negotiateRateColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364496,7 +364537,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'scaleOTRate',
                                 reference: 'scaleOTRateColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364511,7 +364552,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'guaranteeHours',
                                 reference: 'guaranteeHoursColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364526,7 +364567,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Waive MP1',
                                 dataIndex: 'isWaiveMp1',
                                 reference: 'waiveMp1Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 100
                             },
@@ -364535,7 +364576,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Waive MP2',
                                 reference: 'waiveMp2Column',
                                 dataIndex: 'isWaiveMp2',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 100
                             },
@@ -364544,7 +364585,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'W. NP',
                                 dataIndex: 'isWaiveNp',
                                 reference: 'waiveNPColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 90
                             },
@@ -364553,7 +364594,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'W. 150',
                                 dataIndex: 'isWaive150',
                                 reference: 'waive150Column',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 minWidth: 90
                             },
@@ -364562,7 +364603,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'rvHoursOverride',
                                 reference: 'forceHoursColumn',
                                 renderer: 'renderFloatValue',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 editor: {
                                     xtype: 'customnumberfield',
@@ -364576,7 +364617,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Turnaround',
                                 dataIndex: 'rvHours',
                                 reference: 'forceColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 renderer: function(value, metaData) {
                                     console.log(value);
@@ -364590,7 +364631,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: 'Sick/Vacation',
                                 dataIndex: 'sickOrVacation',
                                 reference: 'sickOrVacationColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'center',
                                 renderer: 'comboValueRenderer',
                                 editor: {
@@ -364612,7 +364653,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: "Hours",
                                 dataIndex: 'sickOrVacationHours',
                                 reference: 'sickOrVacationHoursColumn',
-                                flex: 1,
+                                //												flex : 1,
                                 align: 'right',
                                 renderer: 'renderFloatValue',
                                 editor: {
@@ -369226,5 +369267,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
