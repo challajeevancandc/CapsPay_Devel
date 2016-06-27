@@ -138,6 +138,11 @@
 	
 	</select>
 	
+	<select id="getUniqueFeatureContractId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+		SELECT Contract_Id FROM CapsPay.Em_Project_Employee
+		WHERE Is_Deleted = 0 AND Project_Employee_Id = #{projectEmployeeId}
+	</select>
+	
 	<select id="getUniqueContractIdByHireLocations" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT          
 			DISTINCT cont.contract_id AS contractId                

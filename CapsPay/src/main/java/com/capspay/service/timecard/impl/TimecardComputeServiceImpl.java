@@ -470,8 +470,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// htgDetails.getRvRules().put(crewTimecardDayDto.getGridDate(),
 				// loadRvRuleDetails(tch, htgDetails, crewTimecardDayDto));
 
-				// Load COD Rule
-				htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, true, i));
+				// Load COD Rule - only when there is time entered
+				if (tcd.getTimeOut().compareTo(ZERO) > 0 ) {
+					htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, true, i));
+					
+					// Load COD Rule for next day
+					if (i < 6 && StringUtils.isNotBlank(timecardDayList.get(i + 1).getWorkStatus())) {
+						htgDetails.getCodNextDayRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), false, i + 1));
+					}
+				}
 
 				// TODO: Line #7052 - Add logic of pay additional day
 
@@ -1501,8 +1508,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// This Day is Prior to a Holiday
 				dayOfWeek = "DPH";
 
-				workStatus = tch.getTimecardDayList().get(currentIndex + 1).getWorkStatus();
-				workStatusDesc = tch.getTimecardDayList().get(currentIndex + 1).getWorkStatusDescription();
+				workStatus = tch.getTimecardDayList().get(currentIndex - 1).getWorkStatus();
+				workStatusDesc = tch.getTimecardDayList().get(currentIndex - 1).getWorkStatusDescription();
 			}
 
 		} else {

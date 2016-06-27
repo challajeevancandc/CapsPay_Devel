@@ -13,17 +13,17 @@ public class HtgCodRule implements Serializable {
 	// Details
 	private String effectiveDate;
 	private int isChangeInto;
-	private BigDecimal inTimeOfDay;
-	private int elapsedHours;
+	private BigDecimal inTimeOfDay = BigDecimal.ZERO;
+	private BigDecimal elapsedHours = BigDecimal.ZERO;
 	private String elapsedHoursCondition;
-	private int isAffectsCurrentDay;
+	private BigDecimal isAffectsCurrentDay;
 	private String processOption;
 	private String processOption2;
 	private int isChangeOut;
-	private BigDecimal outTimeOfDay;
-	
+	private BigDecimal outTimeOfDay = BigDecimal.ZERO;
+
 	private HtgOtRule otRuleGridRule;
-	
+
 	private int codCurrent;
 
 	public int getChangeOfDayRuleId() {
@@ -66,11 +66,11 @@ public class HtgCodRule implements Serializable {
 		this.inTimeOfDay = inTimeOfDay;
 	}
 
-	public int getElapsedHours() {
+	public BigDecimal getElapsedHours() {
 		return elapsedHours;
 	}
 
-	public void setElapsedHours(int elapsedHours) {
+	public void setElapsedHours(BigDecimal elapsedHours) {
 		this.elapsedHours = elapsedHours;
 	}
 
@@ -82,11 +82,11 @@ public class HtgCodRule implements Serializable {
 		this.elapsedHoursCondition = elapsedHoursCondition;
 	}
 
-	public int getIsAffectsCurrentDay() {
+	public BigDecimal getIsAffectsCurrentDay() {
 		return isAffectsCurrentDay;
 	}
 
-	public void setIsAffectsCurrentDay(int isAffectsCurrentDay) {
+	public void setIsAffectsCurrentDay(BigDecimal isAffectsCurrentDay) {
 		this.isAffectsCurrentDay = isAffectsCurrentDay;
 	}
 
@@ -96,6 +96,14 @@ public class HtgCodRule implements Serializable {
 
 	public void setProcessOption(String processOption) {
 		this.processOption = processOption;
+	}
+
+	public String getProcessOption2() {
+		return processOption2;
+	}
+
+	public void setProcessOption2(String processOption2) {
+		this.processOption2 = processOption2;
 	}
 
 	public int getIsChangeOut() {
@@ -114,28 +122,20 @@ public class HtgCodRule implements Serializable {
 		this.outTimeOfDay = outTimeOfDay;
 	}
 
-	public int getCodCurrent() {
-		return codCurrent;
-	}
-
-	public void setCodCurrent(int codCurrent) {
-		this.codCurrent = codCurrent;
-	}
-
-	public String getProcessOption2() {
-		return processOption2;
-	}
-
-	public void setProcessOption2(String processOption2) {
-		this.processOption2 = processOption2;
-	}
-
 	public HtgOtRule getOtRuleGridRule() {
 		return otRuleGridRule;
 	}
 
 	public void setOtRuleGridRule(HtgOtRule otRuleGridRule) {
 		this.otRuleGridRule = otRuleGridRule;
+	}
+
+	public int getCodCurrent() {
+		return codCurrent;
+	}
+
+	public void setCodCurrent(int codCurrent) {
+		this.codCurrent = codCurrent;
 	}
 
 }
