@@ -197,3 +197,8 @@ SET C_Issuing_Authority = NULL
 WHERE (C_Issuing_Authority='' OR C_Issuing_Authority=' ')
 
 DROP TABLE CapsPay.Tc_Timecard_Billing_Fringe
+
+
+UPDATE CapsPay.rp_report_param SET Is_Deleted=1 WHERE Report_Id =994 AND Param_Id=52
+
+UPDATE CapsPay.rp_report_param SET Is_Deleted=1 WHERE Report_Id =997 AND Param_Id=16
