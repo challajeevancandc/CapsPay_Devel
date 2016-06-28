@@ -1606,4 +1606,16 @@ public class GtnServiceHelper {
 		
 		return BigDecimal.ZERO;
 	}
+	
+	public static String getTransitCode(GtnGrossData gtnData, String state, String county, String feature) {
+		for (GtnGrossDataDetail locCodeDto : gtnData.getLocationGrossDetails()) {
+			if (locCodeDto.getLocationCode().substring(0, 2).equals(state)
+					&& (locCodeDto.getLocationCode().substring(3, 6).equals(county) || county.equals("000"))
+					&& (feature.equals("000") || feature.equals("0000") || feature.equals("00000") || locCodeDto.getLocationCode().substring(7).equals(feature))) {
+				// Transit Code found
+				return locCodeDto.getTransitCode();
+			}
+		}
+		return ApplicationConstants.EMPTY_STRING;
+	}
 }

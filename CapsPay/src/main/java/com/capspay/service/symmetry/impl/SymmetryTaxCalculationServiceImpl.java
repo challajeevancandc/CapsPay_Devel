@@ -45,6 +45,7 @@ import com.symmetry.ste.StateRounding;
 import com.symmetry.ste.SurchargeTaxType;
 import com.symmetry.ste.TaxCalculation;
 import com.symmetry.ste.TaxItem;
+import com.symmetry.ste.TransitTaxType;
 import com.symmetry.ste.WageType;
 
 @Service (value = "symmetryTaxCalculationService")
@@ -108,6 +109,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Finally add resident location to handle resident working in other states
 			ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
 					
+			
+			//Add entry for State Resident Location
+			ste.setNexus(gtnData.getResStateCode(), true); 				
+
+			//Add entry for Local Resident Location
+			ste.setNexus(gtnData.getResLocationCode(), true);	
+			
 			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
 			System.out.println("Number in tax list: " + l.size());
 			
@@ -119,11 +127,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				System.out.println(tx.getUniqueTaxID());
 			}
 			
-			//Add entry for State Resident Location
-			ste.setNexus(gtnData.getResStateCode(), true); 				
-
-			//Add entry for Local Resident Location
-			ste.setNexus(gtnData.getResLocationCode(), true);	
 			
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
 				
@@ -1184,6 +1187,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (localTaxCode.contains("ER_EHT-")) {
 						// Employer head count
 						ste.setHeadTax(fullLocation, 1, false);
+					} else if (localTaxCode.contains("-000-0000-ER_TRANS")) {
+						// Transit Tax
+						String transitCode = GtnServiceHelper.getTransitCode(gtnData, stateCode, countyCode, featureCode);
+						
+						if (StringUtils.isNotBlank(transitCode))  {
+							ste.setTransitTax(stateCode + DEFAULT_TAX_CODE, TransitTaxType.matchEnumVal(Integer.parseInt(transitCode)), false);		
+						}
 					} else if (localTaxCode.contains("ER_POP-")) {
 						
 						// get state taxable wages;
