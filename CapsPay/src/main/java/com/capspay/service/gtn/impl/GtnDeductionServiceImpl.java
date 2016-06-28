@@ -80,6 +80,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 				if (gtnDeductionDto.getEorEmployeeId() != previousEorEmployeeId) {
 					preTaxSequence = 1;
 					postTaxSequence = 1;
+					gtnSavedDeduction = new ArrayList<GtnDeductionDto>();
 				}
 				Integer previousContractUnionId = -1;
 
@@ -90,7 +91,10 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 				previousUnionId = gtnDeductionDto.getUnionId();
 				previousWorkPeriod = gtnDeductionDto.getWorkPeriod();
 
-				if (gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) && gtnDeductionDto.getTimecardHeaderId().equals(previousTimecardHeaderId) && gtnDeductionDto.getWorkPeriod().equals(previousWorkPeriod) && gtnDeductionDto.getUnionId().equalsIgnoreCase(previousUnionId)) {
+				if (gtnDeductionDto.getEorEmployeeId() == previousEorEmployeeId 
+						&& gtnDeductionDto.getTimecardHeaderId() == previousTimecardHeaderId 
+						&& gtnDeductionDto.getWorkPeriod() == previousWorkPeriod
+						&& gtnDeductionDto.getUnionId().equalsIgnoreCase(previousUnionId)) {
 
 					if (gtnDeductionDto.getContractUnionId() != previousContractUnionId) {
 						List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList = new ArrayList<EmployeeTotalsForPeriodDto>();
