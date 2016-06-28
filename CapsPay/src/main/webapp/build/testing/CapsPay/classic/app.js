@@ -345666,6 +345666,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
     extend: Ext.app.ViewController,
     alias: 'controller.main-reports-submitreport-viewctrl',
     isSucess: false,
+    myMask: null,
     onReportComboSelect: function(cmb, record, eOpts) {
         // write code here after report combo select
         this.lookupReference('submitReportForm').removeAll(true);
@@ -346341,17 +346342,24 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         //Helper.sendAjaxRequest(me, 'submitReportController/displayReport', me.prepareRequestObject(), me.lookupReference('formSubmitReport'), null, false, '', false);
         // write code after submit button click
         //		Helper.showProgressWin('Working,Please wait...');
-        Ext.MessageBox.show({
+        /*Ext.MessageBox.show({
+			msg: 'Working, Please wait...',
+			progressText: 'Working...',
+			width:300,
+			wait:true,
+			waitConfig: {interval:200}
+	    });*/
+        me.myMask = new Ext.LoadMask({
             msg: 'Working, Please wait...',
-            progressText: 'Working...',
-            width: 300,
-            wait: true,
-            waitConfig: {
-                interval: 200
-            }
+            target: Ext.ComponentQuery.query('main-reports-submitreport')[0]
         });
+        me.myMask.show();
         setTimeout(function() {
             Ext.MessageBox.hide();
+            if (me.myMask != null) {
+                me.myMask.hide();
+                me.myMask = null;
+            }
             if (!me.isSucess) {
                 Helper.showMessage('Info', 'This report is taking longer than the 30" allowed. When the report is finished it will open in a new window or you can check in Report Manager where it can be downloaded.', null, Ext.MessageBox.ALERT);
             }
@@ -346371,6 +346379,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             params: paramsObject,
             success: function(response) {
                 try {
+                    if (me.myMask != null) {
+                        me.myMask.hide();
+                        me.myMask = null;
+                    }
                     me.isSucess = true;
                     var result = Ext.decode(response.responseText);
                     if (result.reportAuditId) {
@@ -369301,5 +369313,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
