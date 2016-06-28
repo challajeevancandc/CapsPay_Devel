@@ -259,7 +259,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	xtype : 'combo',
 																	width : 200,
 																	selectOnFocus : true,
-																	valueField : 'locationId',
+																	valueField : 'projectLocationId',
 																	displayField : 'locationCode',
 																	queryMode : 'local',
 																	margin : '0 0 0 5',
@@ -268,7 +268,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	//allowBlank : false,
 																	fieldLabel : 'Work Location',
 																	reference : 'workLocationCombo',
-																	name : 'locationId',
+																	name : 'projectLocationId',
 																	labelClsExtra : 'timecardCls',
 																	bind : {
 																		store : '{workLocationComboList}'
@@ -1751,7 +1751,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												minWidth : 100
 											},
 											{   text : 'Work Location',
-												dataIndex : 'locationId',
+												dataIndex : 'projectLocationId',
 												reference : 'workLocationColumn',
 //												flex : 1,
 												align : 'left',
@@ -1759,10 +1759,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												editor : {
 													xtype : 'combo',
 													selectOnFocus : true,
-													valueField : 'locationId',
+													valueField : 'projectLocationId',
 													displayField : 'locationCode',
 													queryMode : 'local',
-													name : 'locationId',
+													name : 'projectLocationId',
 													bind : {
 														store : '{workLocationComboList}'
 													}
