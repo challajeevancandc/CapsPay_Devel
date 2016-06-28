@@ -1704,7 +1704,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			//check for workLocation exist or not
 			if(crewTimecardData.locationId != null && crewTimecardData.locationId != "") {
 				var workLocationStore = me.getStore('workLocationComboList');
-				var workLocationRecord = workLocationStore.findRecord('locationId', crewTimecardData.locationId);
+				var workLocationRecord = workLocationStore.findRecord('projectLocationId', crewTimecardData.projectLocationId);
 				if(workLocationRecord == null) {
 //					if(workLocationStore.getCount() == 1) {
 					if(workLocationStore.getCount() > 0) {
@@ -4254,6 +4254,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var locationRecord = me.lookupReference('workLocationCombo').getSelectedRecord();
 				if(locationRecord != null) {
 					crewTimecardData.projectLocationId = locationRecord.get('projectLocationId');
+					crewTimecardData.locationId = locationRecord.get('locationId');
 					crewTimecardData.workState = locationRecord.get('locationState');
 					crewTimecardData.geocode = locationRecord.get('geocode');
 				}
@@ -4369,11 +4370,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					//locationState
 					var workLocationList = me.getStore('workLocationComboList');
-					var workLocationIndex = workLocationList.findExact('locationId', timecardDay.locationId);
+					var workLocationIndex = workLocationList.findExact('projectLocationId', timecardDay.projectLocationId);
 					if(workLocationIndex >= 0) {
 						var workLocationRecord = workLocationList.getAt(workLocationIndex);
 						timecardDay.workState =  workLocationRecord.get('locationState');
-						timecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
+//						timecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
+						timecardDay.locationId = workLocationRecord.get('locationId');
 						timecardDay.geocode = workLocationRecord.get('geocode');
 					} else {
 						timecardDay.workState = "";
@@ -4443,11 +4445,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						
 						//locationState
 						var workLocationList = me.getStore('workLocationComboList');
-						var workLocationIndex = workLocationList.findExact('locationId', deleteTimecardDay.locationId);
+						var workLocationIndex = workLocationList.findExact('projectLocationId', deleteTimecardDay.projectLocationId);
 						if (workLocationIndex >= 0) {
 							var workLocationRecord = workLocationList.getAt(workLocationIndex);
 							deleteTimecardDay.workState =  workLocationRecord.get('locationState');
-							deleteTimecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
+//							deleteTimecardDay.projectLocationId = workLocationRecord.get('projectLocationId');
+							deleteTimecardDay.locationId = workLocationRecord.get('locationId');
 							deleteTimecardDay.geocode = workLocationRecord.get('geocode');
 						} else {
 							deleteTimecardDay.workState = "";
@@ -6490,7 +6493,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	workLocationRenderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
 		var me = this;
 		var workLocationList = me.getStore('workLocationComboList');
-		var workIndex = workLocationList.findExact('locationId', value);
+		var workIndex = workLocationList.findExact('projectLocationId', value);
 		if(workIndex >= 0) {
 			return workLocationList.getAt(workIndex).get('locationCode');
 		} else {
