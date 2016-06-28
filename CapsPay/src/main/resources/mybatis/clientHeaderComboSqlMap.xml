@@ -37,7 +37,9 @@
 	<select id="getCurrentClientDetailByClientId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
 	   
 	    	SELECT  t1.client_id AS clientId,
-	        t1.client_name AS clientName,
+	    	CONCAT(COALESCE(t1.client_name, ''), ' - ',
+		               COALESCE(t1.am_customer_num, '')) AS clientName,
+	        <!-- t1.client_name AS clientName, -->
 	        clt.client_type AS clientType,
 	        clt.client_type_id AS clientTypeId,
 	        t1.tracking_key_set_id AS trackingKeySetId,
