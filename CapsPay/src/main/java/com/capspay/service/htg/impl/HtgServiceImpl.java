@@ -2616,8 +2616,8 @@ public class HtgServiceImpl implements HtgService
 				punchData.setMultiplier(otRuleMultiplier.getRuleMultiplier());
 				
 				goldTimePunches.add(punchData);
-				
-				if (codRule != null && htgDayPunchData.getIsCodGridChange() == 1) {
+				// TODO: check funcationality of COD rule
+				if (codRule != null && htgDayPunchData.getIsCodGridChange() == 1 && false) {
 					boolean resetBands = false;
 					
 					if (codRule.getProcessOption().startsWith("PayMin") && htgDayPunchData.getStartTime().compareTo(codRule.getOutTimeOfDay()) == 0) {
@@ -2697,16 +2697,60 @@ public class HtgServiceImpl implements HtgService
 					
 					HtgCodRule codNextDayRule = crewTimeCardHtgDetails.getCodNextDayRules().get(tcd.getGridDate());
 					// COD change rule 
-					if (codRule != null && !"PayAddlDay".equalsIgnoreCase(codRule.getProcessOption())) {
-						hoursWorked = hoursWorked.add(htgDayPunchData.getPunchTime());
-						if (codRule.getProcessOption().startsWith("PayMin") && htgDayPunchData.getStartTime().compareTo(codRule.getOutTimeOfDay()) == 0) {
-							BigDecimal mult = new BigDecimal(codRule.getProcessOption().substring(6)).multiply(MULTIPLIER_100X);
+					if (codRule != null) {
+						if (codRule.getProcessOption().startsWith("PayMin") 
+								|| "NoPayButGuar".equalsIgnoreCase(codRule.getProcessOption())
+								|| "DoubleMults".equalsIgnoreCase(codRule.getProcessOption())) {
+
+							// Assuming NoPayButGuar
+							BigDecimal mult = BigDecimal.ZERO;
+							
+							if (codRule.getProcessOption().startsWith("PayMin")) {
+								mult = new BigDecimal(codNextDayRule.getProcessOption().substring(6)).multiply(MULTIPLIER_100X);
+							} else if (codRule.getProcessOption().startsWith("DoubleMults")) {
+								mult = punchData.getMultiplier().multiply(new BigDecimal(2));
+							}
+							
+							if (htgDayPunchData.getIsActualWork() == 1 || otRule.getIsOtOnElapsed() == 1) {
+								// Check whether worked hours + punch time fit into the OT Grid row.,
+								if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
+									// hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
+									hoursWorked = hoursWorked.add(htgDayPunchData.getPunchTime());
+									punchData.setPunchTime(htgDayPunchData.getPunchTime());
+									
+									// Mark punch data as completed
+									htgDayPunchData.setIsCalculated(1);
+									
+									if (mult.compareTo(punchData.getMultiplier()) > 0) {
+										punchData.setMultiplier(mult);
+									}
+									break;
+								} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
+									// if partial hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
+									BigDecimal temp = otRuleMultiplier.getRuleHours().subtract(hoursWorked);
+									punchData.setPunchTime(temp);						
+									punchData.setEndTime(punchData.getStartTime().add(temp));
+									
+									// Remove partial allocated hours from punch data and continue to iterate through next OT rule grid.
+									htgDayPunchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));
+									htgDayPunchData.setStartTime(htgDayPunchData.getStartTime().add(temp));
+									hoursWorked = hoursWorked.add(temp);
+									
+									// Load next OT rule grid details
+									otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+									otRule.setCurrentIndicator(i);
+								}  else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) >= 0) {
+									// Load next OT rule grid details
+									otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+									otRule.setCurrentIndicator(i);
+									correctPunchList.remove(punchData);
+								}
+							}
 							
 							if (mult.compareTo(punchData.getMultiplier()) > 0) {
 								punchData.setMultiplier(mult);
 							}
-						} else if ("NoPayButGuar".equalsIgnoreCase(codRule.getProcessOption()) && htgDayPunchData.getStartTime().compareTo(codRule.getOutTimeOfDay()) == 0) {
-							punchData.setMultiplier(BigDecimal.ZERO);
+						
 						} else if ("DAY6".equalsIgnoreCase(codRule.getProcessOption()) || "DAY7".equalsIgnoreCase(codRule.getProcessOption())) {
 							// iterate with new COD- OT multiplier
 							if (!isCodBandAssigned) {
@@ -2747,8 +2791,6 @@ public class HtgServiceImpl implements HtgService
 									otRuleMultiplier = otRuleDetailMultipliers.get(++i);
 								}
 							} else {
-								
-								// TODO: Check PR functionality
 								if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
 									System.out.println("Allocated Meal " + htgDayPunchData.getPunchTime() + " in " + otRuleMultiplier.getRuleMultiplier() + "X");
 									break;
@@ -2760,18 +2802,109 @@ public class HtgServiceImpl implements HtgService
 								htgDayPunchData.setIsCalculated(1);
 							}
 							
-						} else if ("DoubleMults".equalsIgnoreCase(codRule.getProcessOption())) {
-							punchData.setMultiplier(otRuleMultiplier.getRuleMultiplier().multiply(new BigDecimal("2")));
 						}
-						
-						
 					} 
 					
-					if (codNextDayRule != null ) {
+					// Next day rule
+					if (codNextDayRule != null) {
+
+						if (codNextDayRule.getProcessOption().startsWith("PayMin") 
+								|| "NoPayButGuar".equalsIgnoreCase(codNextDayRule.getProcessOption())
+								|| "DoubleMults".equalsIgnoreCase(codNextDayRule.getProcessOption())) {
+
+							// Assuming NoPayButGuar
+							BigDecimal mult = BigDecimal.ZERO;
+							
+							if (codNextDayRule.getProcessOption().startsWith("PayMin")) {
+								mult = new BigDecimal(codNextDayRule.getProcessOption().substring(6)).multiply(MULTIPLIER_100X);
+							} else if (codNextDayRule.getProcessOption().startsWith("DoubleMults")) {
+								mult = punchData.getMultiplier().multiply(new BigDecimal(2));
+							}
+							
+							if (htgDayPunchData.getIsActualWork() == 1 || otRule.getIsOtOnElapsed() == 1) {
+								// Check whether worked hours + punch time fit into the OT Grid row.,
+								if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
+									// hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
+									hoursWorked = hoursWorked.add(htgDayPunchData.getPunchTime());
+									punchData.setPunchTime(htgDayPunchData.getPunchTime());
+									
+									// Mark punch data as completed
+									htgDayPunchData.setIsCalculated(1);
+									
+									if (mult.compareTo(punchData.getMultiplier()) > 0) {
+										punchData.setMultiplier(mult);
+									}
+									break;
+								} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
+									// if partial hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
+									BigDecimal temp = otRuleMultiplier.getRuleHours().subtract(hoursWorked);
+									punchData.setPunchTime(temp);						
+									punchData.setEndTime(punchData.getStartTime().add(temp));
+									
+									// Remove partial allocated hours from punch data and continue to iterate through next OT rule grid.
+									htgDayPunchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));
+									htgDayPunchData.setStartTime(htgDayPunchData.getStartTime().add(temp));
+									hoursWorked = hoursWorked.add(temp);
+									
+									// Load next OT rule grid details
+									otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+									otRule.setCurrentIndicator(i);
+								}  else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) >= 0) {
+									// Load next OT rule grid details
+									otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+									otRule.setCurrentIndicator(i);
+									correctPunchList.remove(punchData);
+								}
+							}
+							
+							if (mult.compareTo(punchData.getMultiplier()) > 0) {
+								punchData.setMultiplier(mult);
+							}
 						
+						} else if ("DAY6".equalsIgnoreCase(codNextDayRule.getProcessOption()) || "DAY7".equalsIgnoreCase(codNextDayRule.getProcessOption())) {
+							// iterate with new COD- OT multiplier
+							if (!isCodBandAssigned) {
+								isCodBandAssigned = true;
+								i = 0;
+							}
+							
+							otRuleDetailMultipliers = codNextDayRule.getOtRuleGridRule().getOtRuleMultiplierDetailList();
+							otRuleMultiplier = otRuleDetailMultipliers.get(i);
+							
+							// If not actual work, don't allocate through OT rule
+							if (htgDayPunchData.getIsActualWork() == 1 || otRule.getIsOtOnElapsed() == 1) {
+								// Check whether worked hours + punch time fit into the OT Grid row.,
+								if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
+									// hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
+									hoursWorked = hoursWorked.add(htgDayPunchData.getPunchTime());
+									punchData.setPunchTime(htgDayPunchData.getPunchTime());
+
+									// Mark punch data as completed
+									htgDayPunchData.setPunchTime(ZERO);
+									htgDayPunchData.setIsCalculated(1);
+									break;
+								} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
+									// if partial hours worked is less than OT grid rule hours, assign OT multiplier to punch hours
+									BigDecimal temp = otRuleMultiplier.getRuleHours().subtract(hoursWorked);
+									punchData.setPunchTime(temp);						
+									punchData.setEndTime(punchData.getStartTime().add(temp));
+									
+									// Remove partial allocated hours from punch data and continue to iterate through next OT rule grid.
+									htgDayPunchData.setPunchTime(htgDayPunchData.getPunchTime().subtract(temp));
+									htgDayPunchData.setStartTime(htgDayPunchData.getStartTime().add(temp));
+									hoursWorked = hoursWorked.add(temp);
+									
+									// Load next OT rule grid details
+									otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+									//otRule.setCurrentIndicator(i);
+								} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) >= 0) {
+									otRuleMultiplier = otRuleDetailMultipliers.get(++i);
+								}
+							} 
+						}
+					
 					}
 					
-					htgDayPunchData.setIsCalculated(1);
 				} else {
 					// If not actual work, don't allocate through OT rule
 					if (htgDayPunchData.getIsActualWork() == 1 || otRule.getIsOtOnElapsed() == 1) {
