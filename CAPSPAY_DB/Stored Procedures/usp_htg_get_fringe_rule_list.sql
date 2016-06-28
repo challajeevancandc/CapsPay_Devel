@@ -268,7 +268,7 @@ AS
                  g_is_on_prod = tcd.g_is_on_prod,
                  work_status = tcd.work_status,
                  work_status_desc = tcd.work_status,
-                 g_work_day_num = tcd.g_work_day_num,
+                 g_work_day_num = ISNULL(tcd.g_work_day_num,t1.g_work_day_num),
                  guaranteehours = tcd.g_guarantee_hours
           FROM   #tmp_tcg_cards t1
                  INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = t1.timecard_day_id
@@ -277,7 +277,7 @@ AS
           SET    g_work_zone = tcg.Work_Zone,
                  work_status = tcg.Work_Status,
                  work_status_desc = tcg.Work_Status,
-                 g_work_day_num = tcg.Work_Day_Num
+                 g_work_day_num = ISNULL(tcg.Work_Day_Num,t1.g_work_day_num)
           FROM   #tmp_tcg_cards t1
                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.Timecard_Gross_Id = t1.timecard_gross_id
 				 WHERE t1.timecard_day_id IS NULL
