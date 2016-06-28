@@ -67,7 +67,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			gtnData.setIsNoWorkInResidentState(1);
 			gtnData.setIsNoWorkInResidentLocality(1);
 			
-			System.out.println(gtnData.getLastName());
 			Date convertedPayDate = null;
 			int period = 0;
 			try {
@@ -115,17 +114,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 			//Add entry for Local Resident Location
 			ste.setNexus(gtnData.getResLocationCode(), true);	
-			
-			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
-			System.out.println("Number in tax list: " + l.size());
-			
-			Iterator<TaxItem> iter = l.iterator();
-			
-			while(iter.hasNext())
-			{
-				TaxItem tx = (TaxItem) iter.next();
-				System.out.println(tx.getUniqueTaxID());
-			}
 			
 			
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
@@ -191,6 +179,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Load pre tax deductions
 			if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
 				loadPreTaxDeductions(ste, gtnData, isAlreadyTaken);
+			}
+			
+			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
+			System.out.println("Number in tax list: " + l.size());
+			
+			Iterator<TaxItem> iter = l.iterator();
+			
+			while(iter.hasNext())
+			{
+				TaxItem tx = (TaxItem) iter.next();
+				System.out.println(tx.getUniqueTaxID());
 			}
 			
 			// calculate taxes
@@ -430,7 +429,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					flat = gtnData.getFedWages().multiply(deductionDto.getCalcRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP);							
 				}
 				else {
-					flat = deductionDto.getCalculatedDeduction();							
+					flat = deductionDto.getCalcRate();							
 				}
 				
 				ste.setV2Benefits(deductionDto.getDescription(), // benefitReferenceCode 

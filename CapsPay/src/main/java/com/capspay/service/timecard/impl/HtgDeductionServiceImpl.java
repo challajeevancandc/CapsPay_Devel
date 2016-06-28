@@ -85,7 +85,7 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 					if (htgDeductionDto.getCalcOn().equalsIgnoreCase("D") && htgDeductionDto.getIsDateRangeUsed() > 0) {
 						hourTimecardDto.setMessage("Error: You cannot use a date range on this hourcard because a deduction is set to calculate based on Days.");
 					}
-					if (htgDeductionDto != null && (htgDeductionDto.getEorEmployeeId() != null && htgDeductionDto.getEorEmployeeId() > 0) && htgDeductionDto.getEorEmployeeId() == previousEmployeeId) {
+					if (htgDeductionDto != null && htgDeductionDto.getEorEmployeeId() > 0 && htgDeductionDto.getEorEmployeeId() == previousEmployeeId) {
 						
 						//change Of contract
 						if (htgDeductionDto.getContractUnionId() != previousUnionContractId) {
