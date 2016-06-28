@@ -262,9 +262,8 @@ AS
           CREATE INDEX Tmp_tcg_max_day
             ON #tmp_tcg_max_day (timecard_header_id)
 
-          --
           UPDATE #tmp_tcg_cards
-          SET    timecard_day_id = t2.timecard_day_id,
+          SET    timecard_day_id = tcd.timecard_day_id,
                  g_work_zone = tcd.g_work_zone,
                  g_is_on_prod = tcd.g_is_on_prod,
                  work_status = tcd.work_status,
@@ -272,10 +271,16 @@ AS
                  g_work_day_num = tcd.g_work_day_num,
                  guaranteehours = tcd.g_guarantee_hours
           FROM   #tmp_tcg_cards t1
-                 JOIN #tmp_tcg_max_day t2 ON t1.timecard_header_id = t2.timecard_header_id
-                 INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = t2.timecard_day_id
-          WHERE  t1.timecard_day_id IS NULL
-                 AND t2.timecard_day_id != -1
+                 INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = t1.timecard_day_id
+
+          UPDATE #tmp_tcg_cards
+          SET    g_work_zone = tcg.Work_Zone,
+                 work_status = tcg.Work_Status,
+                 work_status_desc = tcg.Work_Status,
+                 g_work_day_num = tcg.Work_Day_Num
+          FROM   #tmp_tcg_cards t1
+                 INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.Timecard_Gross_Id = t1.timecard_gross_id
+				 WHERE t1.timecard_day_id IS NULL
 
           --
           SELECT     tcg.contract_id AS contractId,
