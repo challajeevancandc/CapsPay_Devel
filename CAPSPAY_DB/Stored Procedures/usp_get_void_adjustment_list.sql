@@ -28,6 +28,44 @@ AS
       IF OBJECT_ID('tempdb..#tmp_pay_sheets') IS NOT NULL
         DROP TABLE #tmp_pay_sheets
 
+	  IF (@P_Eor_Employee_Id IS NULL
+          AND @P_Client_Id IS NULL
+          AND @P_Project_Id IS NULL
+          AND @P_Office_Id IS NULL
+          AND @P_Bank_Id IS NULL
+          AND (@P_Invoice_Group_Id_From IS NULL
+                OR @P_Invoice_Group_Id_To IS NULL)
+          AND (@P_Batch_Id_From IS NULL
+                OR @P_Batch_Id_To IS NULL)
+          AND (@P_Chk_Num_From IS NULL
+                OR @P_Chk_Num_To IS NULL)
+          AND (@P_Pay_Date_From IS NULL
+                OR @P_Pay_Date_To IS NULL))
+        BEGIN
+            --SELECT NULL AS Projectid,
+            --       NULL AS Paysheetid,
+            --       NULL AS Banknumber,
+            --       NULL AS Bankname,
+            --       NULL AS Checknumbersminimum,
+            --       NULL AS Checknumbersmaximum,
+            --       NULL Paymentstatus,
+            --       NULL AS Paymenttype,
+            --       NULL AS Ssn,
+            --       NULL AS Lastname,
+            --       NULL AS Firstname,
+            --       NULL AS Paydate,
+            --       NULL AS Clientname,
+            --       NULL AS Projectname,
+            --       NULL AS Batchid,
+            --       NULL AS Maxbatchid,
+            --       NULL AS Batchtype,
+            --       NULL AS Paymentamount,
+            --       'Error' AS Eorstatus;
+      
+            RETURN;
+        END 
+      
+
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results
 

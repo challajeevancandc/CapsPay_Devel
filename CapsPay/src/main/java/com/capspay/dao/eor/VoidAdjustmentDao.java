@@ -11,11 +11,13 @@ public interface VoidAdjustmentDao {
 	
 	public String saveOrUpdateVoidAdjustment(Integer paySheetId, Long newBatchId, Integer userId, String adjustmentType, Integer targetEmployeeId);
 	
-	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly,String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn);
+	public String performReissueCheck(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly,String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn);
 	
 	public List<AdjustmentBatchComboDto> getAdjustmentBatchList(Integer projectId);
 	
 	public Integer getVoidAdjustmentListTotalCount(Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks);
+
+	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn);
 	
 	
 }

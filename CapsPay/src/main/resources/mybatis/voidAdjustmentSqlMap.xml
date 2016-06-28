@@ -16,10 +16,16 @@
 		
 	</select>
 	
-	<select id="performVoidOrAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
+	<select id="performReissueCheck" parameterType="java.util.Map" resultType="java.lang.String">
 	
-	EXEC CAPSPAY.usp_reissue_check_timecards #{batchId}, #{paySheetIds}, #{userId};
+	    EXEC CAPSPAY.usp_reissue_check_timecards #{batchId}, #{paySheetIds}, #{userId};
 	
+	</select>
+	
+	<select id="performVoidAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
+	
+		EXEC CAPSPAY.usp_void_check_timecards #{batchId}, #{paySheetIds}, #{userId};
+		
 	</select>
 	
 	
