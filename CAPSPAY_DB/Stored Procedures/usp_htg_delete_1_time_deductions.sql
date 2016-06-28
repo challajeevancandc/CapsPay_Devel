@@ -47,13 +47,15 @@ AS
                                           OR (pb_ded.batch_deduction_id IS NOT NULL
                                               AND pb_ded.is_deleted = 1))))
 
-          UPDATE Tc_Timecard_Deduction
+	    CREATE INDEX IX_#tmp_timecard_deduction ON #tmp_timecard_deduction(Timecard_Deduction_Id)
+	    
+          UPDATE tc_ded
           SET    is_deleted = 1,
                  updated_on = GETDATE(),
                  updated_by = @P_User_Id
-          FROM   Capspay.Tc_Timecard_Deduction tc_ded,
-                 #tmp_timecard_deduction zz
-          WHERE  tc_ded.timecard_deduction_id = zz.timecard_deduction_id
+          FROM   Capspay.Tc_Timecard_Deduction tc_ded
+		INNER JOIN #tmp_timecard_deduction zz
+          on  tc_ded.timecard_deduction_id = zz.timecard_deduction_id
       END Try
 
       BEGIN Catch
