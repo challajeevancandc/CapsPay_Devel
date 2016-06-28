@@ -9,6 +9,7 @@ public class BatchDefaultsDto implements Serializable {
 	private String dueDate;
 	private String workStartDate;
 	private Integer locationId;
+	private Integer projectLocationId;
 	private String batchStatus;
 	private String projectName; 
 	private Integer isCfwtExempt;
@@ -36,6 +37,14 @@ public class BatchDefaultsDto implements Serializable {
 
 	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
+	}
+
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
 	}
 
 	public String getBatchStatus() {

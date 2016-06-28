@@ -139,6 +139,7 @@
     <select id="getBatchDefaultsByBatchId" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.BatchDefaultsDto">
     
 		SELECT  pb.location_id AS locationId,
+				pb.Project_Location_Id AS projectLocationId,
 		        pb.work_start_date AS workStartDate,
 		        ISNULL(pb.due_date, FORMAT(GETDATE(), 'yyyy-MM-dd')) AS dueDate,
 		        pb.batch_status AS batchStatus,
@@ -360,6 +361,7 @@
 		        COALESCE(tch.rate_units, occ.rate_units) AS rateUnit,
 		        COALESCE(tch.hourly_pay_rate, occ.hourly_pay_rate) AS hourlyPayRate,
 		        COALESCE(tch.location_id, pb.location_id) AS locationId,
+		        COALESCE(tch.project_location_id, pb.project_location_id) AS projectLocationId,
 		        un.union_id AS unionId,
 		        tch.timecard_type_id AS timecardTypeId,
 		        tch.prev_timecard_type_id AS prevTypeCardTypeId,

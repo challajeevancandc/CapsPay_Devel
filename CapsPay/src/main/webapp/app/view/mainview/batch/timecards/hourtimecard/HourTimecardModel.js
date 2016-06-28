@@ -98,7 +98,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			}
 		},*/
 		workLocationComboList : {
-			model : 'CapsPay.model.system.Location',
+			fields : [ 'projectLocationId','locationId', 'locationCode' ],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
