@@ -364,6 +364,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					gtnData.getIsExemptSdi() == 1);	
 		}
 		
+		// Load pre tax deductions
+		if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
+			loadPreTaxDeductions(ste, gtnData, false);
+		}
+					
 		// Calculated taxes
 		ste.calculateTaxes();
 		
