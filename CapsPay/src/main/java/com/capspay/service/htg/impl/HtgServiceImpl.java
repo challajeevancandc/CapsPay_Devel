@@ -2702,6 +2702,7 @@ public class HtgServiceImpl implements HtgService
 								|| "NoPayButGuar".equalsIgnoreCase(codRule.getProcessOption())
 								|| "DoubleMults".equalsIgnoreCase(codRule.getProcessOption())) {
 
+							
 							// Assuming NoPayButGuar
 							BigDecimal mult = BigDecimal.ZERO;
 							
@@ -2720,8 +2721,9 @@ public class HtgServiceImpl implements HtgService
 									
 									// Mark punch data as completed
 									htgDayPunchData.setIsCalculated(1);
-									
-									if (mult.compareTo(punchData.getMultiplier()) > 0) {
+									if (codRule.getProcessOption().startsWith("NoPayButGuar")) {
+										punchData.setMultiplier(BigDecimal.ZERO);
+									} else if (mult.compareTo(punchData.getMultiplier()) > 0) {
 										punchData.setMultiplier(mult);
 									}
 									break;
@@ -2831,7 +2833,9 @@ public class HtgServiceImpl implements HtgService
 									// Mark punch data as completed
 									htgDayPunchData.setIsCalculated(1);
 									
-									if (mult.compareTo(punchData.getMultiplier()) > 0) {
+									if (codNextDayRule.getProcessOption().startsWith("NoPayButGuar")) {
+										punchData.setMultiplier(BigDecimal.ZERO);
+									} else if (mult.compareTo(punchData.getMultiplier()) > 0) {
 										punchData.setMultiplier(mult);
 									}
 									break;
