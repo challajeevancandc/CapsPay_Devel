@@ -3268,10 +3268,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}*/
 			
 			//load job titles
-			me.loadJobTitles(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue());
-			me.loadGridJobTitles(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue(), me.lookupReference('projectEmployeeField').getValue());
+			me.loadJobTitles(me.lookupReference('workLocationCombo').getSelectedRecord().get('locationId'), me.lookupReference('unionLocalCombo').getRawValue());
+			me.loadGridJobTitles(me.lookupReference('workLocationCombo').getSelectedRecord().get('locationId'), me.lookupReference('unionLocalCombo').getRawValue(), me.lookupReference('projectEmployeeField').getValue());
 			//load hirelocation
-			me.loadHirelocations(me.lookupReference('workLocationCombo').getValue(), me.lookupReference('unionLocalCombo').getRawValue());
+			me.loadHirelocations(me.lookupReference('workLocationCombo').getSelectedRecord().get('locationId'), me.lookupReference('unionLocalCombo').getRawValue());
 			//load work zone combo
 			me.loadWorkZones(me.lookupReference('unionLocalCombo').getRawValue());
 			//load work status combo
