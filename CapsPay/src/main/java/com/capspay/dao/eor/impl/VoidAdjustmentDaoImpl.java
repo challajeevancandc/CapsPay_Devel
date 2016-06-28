@@ -73,7 +73,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("isReIssuechecks", isReIssuechecks);
 		params.put("startIndex", null);
 		params.put("pageSize", null);
-		return sessionTemplate.selectList("voidAdjustmentSqlMap.getVoidAdjustmentListTotalCount", params).size();
+		return sessionTemplate.selectOne("voidAdjustmentSqlMap.getVoidAdjustmentListTotalCount", params);
 	}
 
 	@Override
@@ -104,6 +104,34 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 
 	@Override
+	public String performReissueCheck(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
+		logger.info("VoidAdjustmentDaoImpl -> performReissueCheck");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		String message = ApplicationConstants.EMPTY_STRING;
+		params.put("paySheetIds", paySheetIds);
+		params.put("batchId", batchId);
+		params.put("userId", userId);
+		params.put("isNegativeOnly", isNegativeOnly);
+		params.put("negativeType", negativeType);
+		params.put("isAdjustBilling", isAdjustBilling);
+		params.put("adjustEor", adjustEor);
+		params.put("isUseOriginalResidentGeoCode", isUseOriginalResidentGeoCode);
+		params.put("isUseOriginalFederalStateW4", isUseOriginalFederalStateW4);
+		params.put("isRefundOriginalFees", isRefundOriginalFees);
+		params.put("isForceMtfRefund", isForceMtfRefund);
+		params.put("isReduceFwtToAvoidRecoup", isReduceFwtToAvoidRecoup);
+		params.put("isReduceSwtToAvoidRecoup", isReduceSwtToAvoidRecoup);
+		params.put("isCheckReissue", isCheckReissue);
+		params.put("isNetReturned", isNetReturned);
+		params.put("targetEorEmployeeId", targetEorEmployeeId);
+		params.put("targetSsn", targetSsn);
+		params.put("message", message);
+		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performReissueCheck", params);
+		return message;
+	}
+	
+	@Override
 	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
 		logger.info("VoidAdjustmentDaoImpl -> performVoidAdjustment");
 		
@@ -127,7 +155,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("targetEorEmployeeId", targetEorEmployeeId);
 		params.put("targetSsn", targetSsn);
 		params.put("message", message);
-		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performVoidOrAdjustment", params);
+		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performVoidAdjustment", params);
 		return message;
 	}
 
@@ -138,5 +166,5 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 }
