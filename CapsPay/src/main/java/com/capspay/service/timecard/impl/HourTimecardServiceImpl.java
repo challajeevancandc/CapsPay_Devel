@@ -106,6 +106,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDto.setIsSickTimeAccrual(batchDefaultsDto.getIsSickTimeAccrual());
 			hourTimecardDto.setIsSickTimeAccrualForProject(batchDefaultsDto.getIsSickTimeAccrual());
 			hourTimecardDto.setLocationId(batchDefaultsDto.getLocationId());
+			hourTimecardDto.setProjectLocationId(batchDefaultsDto.getProjectLocationId());
 			hourTimecardDto.setProjectName(batchDefaultsDto.getProjectName());
 			hourTimecardDto.setWorkStartWeek(batchDefaultsDto.getWorkStartDate());
 

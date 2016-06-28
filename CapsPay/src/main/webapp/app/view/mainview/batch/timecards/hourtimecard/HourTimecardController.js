@@ -804,7 +804,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				 hourcardGross.set('geoCode' , me.lookupReference('workLocationCombo').getSelectedRecord().get('geocode'));
 				 hourcardGross.set('workLocation' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationCode'));
 				 hourcardGross.set('workState' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationState'));
-				 hourcardGross.set('projectLocationId' , me.lookupReference('workLocationCombo').getSelectedRecord().get('projectLocationId'));
+				 hourcardGross.set('locationId' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationId'));
 				 hourcardGross.set('locationCode' , me.lookupReference('workLocationCombo').getSelectedRecord().get('locationCode'));
 			 }
 			 if(me.lookupReference('contractCombo').getSelectedRecord() != null) {
@@ -1210,7 +1210,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onClearBtnClick : function() {
 		var me = this;
 		var sickTimeAccrualCheckBoxValue; 
-		var batchDefaultLocation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('locationId');
+		var batchDefaultLocation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('projectLocationId');
 		if (me.modifiedRecords == undefined || me.modifiedRecords == null && me.modifiedRecords.length <= 0) {
 			me.modifiedRecords = [];
 		}
@@ -1242,7 +1242,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
 			}
 			if (!isUpdateClick && !isSaveAsNewClick) {
-				me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId, hourcardHeader.getData().locationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);
+				/*me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId, hourcardHeader.getData().locationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);*/
+				me.loadDependentComboStore(hourcardHeader.getData().unionLocalId, hourcardHeader.getData().contractId, hourcardHeader.getData().contractUnionId, hourcardHeader.getData().contractUnionScheduleId, hourcardHeader.getData().contractUnionScheduleOccupationId, hourcardHeader.getData().projectLocationId, hourcardHeader.getData().clientProductionJobNumberId, hourcardHeader.getData().workZoneId, hourcardHeader.getData().workStatus, hourcardHeader.getData().contractType, null);
 			}
 		}
 		Ext.MessageBox.hide();
@@ -2049,11 +2050,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if(hourcardHeader.contractType == null) {
 			hourcardHeader.contractType = Helper.getCurrentProjectData().contractType;
 		}
-		me.loadDependentComboStore(hourcardHeader.unionLocalId, hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.locationId, hourcardHeader.clientProductionJobNumberId, hourcardHeader.workZoneId, hourcardHeader.workStatus, hourcardHeader.contractType, null);
+		/*me.loadDependentComboStore(hourcardHeader.unionLocalId, hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.locationId, hourcardHeader.clientProductionJobNumberId, hourcardHeader.workZoneId, hourcardHeader.workStatus, hourcardHeader.contractType, null);*/
+		me.loadDependentComboStore(hourcardHeader.unionLocalId, hourcardHeader.contractId, hourcardHeader.contractUnionId, hourcardHeader.contractUnionScheduleId, hourcardHeader.contractUnionScheduleOccupationId, hourcardHeader.projectLocationId, hourcardHeader.clientProductionJobNumberId, hourcardHeader.workZoneId, hourcardHeader.workStatus, hourcardHeader.contractType, null);
 		if(hourcardHeader.workStartWeek != null) {
 			me.lookupReference('startOfWeekField').setValue(hourcardHeader.workStartWeek);
 		}
-		me.lookupReference('workLocationCombo').setValue(hourcardHeader.locationId);
+		/*me.lookupReference('workLocationCombo').setValue(hourcardHeader.locationId);*/
+		me.lookupReference('workLocationCombo').setValue(hourcardHeader.projectLocationId);
 		if (me.lookupReference('workLocationCombo').getSelectedRecord() != undefined) {
 			me.lookupReference('expenseLocationField').setValue(me.lookupReference('workLocationCombo').getSelectedRecord().get('locationName'));
 		}
@@ -2155,8 +2158,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			// enable disable hourcard buttons
 //							me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
 			//me.lookupReference('hourcardForm').loadRecord(hourcardGrossRecord);
-			me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
+			/*me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
 					hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('locationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
+					hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);*/
+			me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
+					hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('projectLocationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
 					hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
 			if (batchStatus == 'Open' || batchStatus == 'Submitted') {
 				me.lookupReference('updateButton').enable();
@@ -2239,7 +2245,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		//me.loadDependentComboStore(contractId, contractUnionId, contractUnionScheduleId, 0, parseInt(locationId), 0, 0, 0, contractType, null);
 	},
 	
-	loadDependentComboStore : function(unionLocalId, contractId, contractUnionId, contractUnionScheduleId, contractUnionScheduleOccupationId, locationId, clientProductionJobNumberId, workZoneId, workStatus,  contractType, selectedRecord) {
+	loadDependentComboStore : function(unionLocalId, contractId, contractUnionId, contractUnionScheduleId, contractUnionScheduleOccupationId, projectLocationId, clientProductionJobNumberId, workZoneId, workStatus,  contractType, selectedRecord) {
 		var me = this;
 		var unionStore = me.getStore('unionLocalComboList');
 		if (contractId > 0) {
@@ -2356,10 +2362,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 																
 															}
 																																		
-															if(locationId > 0) {
+															/*if(locationId > 0) {
 																var locationRecord = me.getStore('workLocationComboList').findRecord('locationId', locationId);
 																if(locationRecord != null) {
 																	me.lookupReference('workLocationCombo').setValue(locationId);
+																}
+															}*/
+															if(projectLocationId > 0) {
+																var locationRecord = me.getStore('workLocationComboList').findRecord('projectLocationId', projectLocationId);
+																if(locationRecord != null) {
+																	me.lookupReference('workLocationCombo').setValue(projectLocationId);
 																}
 															}
 															if(clientProductionJobNumberId > 0) {

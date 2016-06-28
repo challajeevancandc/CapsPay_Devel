@@ -285,7 +285,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 													},{
 														xtype : 'combo',
 														selectOnFocus : true,
-														valueField : 'locationId',
+														valueField : 'projectLocationId',
 														displayField : 'locationCode',
 														queryMode : 'local',
 														margin : '0 0 0 10',
@@ -294,7 +294,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 														allowBlank : false,
 														fieldLabel : 'Work Location',
 														reference : 'workLocationCombo',
-														name : 'locationId',
+														name : 'projectLocationId',
 														bind : {
 															store : '{workLocationComboList}'
 														}

@@ -17,7 +17,8 @@ public class BatchHeaderComboDto implements Serializable {
 	private Integer isEtcBatch;
 	private Integer isInternalUse;
 	private Integer isIgnorePremiumOT;
-	private Integer locationId; 
+	private Integer locationId;
+	private Integer projectLocationId;
 
 	public Long getBatchId() {
 		return batchId;
@@ -113,6 +114,14 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
+	}
+
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
 	}
 
 }
