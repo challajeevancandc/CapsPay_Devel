@@ -215,6 +215,20 @@ AS
           --WHERE  tch.idPay_Card = zz.idPay_card
           IF OBJECT_ID('tempdb..#zz_pay_card_gl') IS NOT NULL
             DROP TABLE #zz_pay_card_gl;
+			
+		--Updating Geocode for gross lines during GTN process
+		UPDATE tcg
+		SET    Geocode = proj_loc.geocode
+		FROM   Capspay.Tc_Timecard_Gross tcg
+			  INNER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
+													   AND proj_loc.is_deleted = 0
+			  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+												  AND tch.is_deleted = 0
+			  INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+											AND ps.is_deleted = 0
+		WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+			  AND tcg.is_deleted = 0
+			  
       END Try
 
       BEGIN Catch
