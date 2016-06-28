@@ -421,7 +421,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						htgDetails.setConsecutiveIdleDays(1);
 					}
 					
-					if (StringUtils.isBlank(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) {
+					if ((StringUtils.isBlank(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) && cdRule.getIsCountsToConsecIdle() == 1) {
 						htgDetails.setIsPreviousDayIdle(1);	
 					}
 					
