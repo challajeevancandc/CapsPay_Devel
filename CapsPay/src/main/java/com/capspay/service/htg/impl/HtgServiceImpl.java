@@ -2749,7 +2749,9 @@ public class HtgServiceImpl implements HtgService
 								}
 							}
 							
-							if (mult.compareTo(punchData.getMultiplier()) > 0) {
+							if (codRule.getProcessOption().startsWith("NoPayButGuar")) {
+								punchData.setMultiplier(BigDecimal.ZERO);
+							} if (mult.compareTo(punchData.getMultiplier()) > 0) {
 								punchData.setMultiplier(mult);
 							}
 						
@@ -2861,7 +2863,9 @@ public class HtgServiceImpl implements HtgService
 								}
 							}
 							
-							if (mult.compareTo(punchData.getMultiplier()) > 0) {
+							if (codNextDayRule.getProcessOption().startsWith("NoPayButGuar")) {
+								punchData.setMultiplier(BigDecimal.ZERO);
+							} else if (mult.compareTo(punchData.getMultiplier()) > 0) {
 								punchData.setMultiplier(mult);
 							}
 						
