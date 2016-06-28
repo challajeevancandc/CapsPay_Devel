@@ -462,6 +462,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				// only resident SUTA and SUI taxes
 				if (taxCalculation.getUniqueTaxID().contains("SUTA")  
 						|| taxCalculation.getUniqueTaxID().contains("SUI-") 
+						|| taxCalculation.getUniqueTaxID().contains("ER_SDI")
 						|| (taxCalculation.getUniqueTaxID().contains("SDI-"))
 						|| taxCalculation.getUniqueTaxID().contains("FLI-")) {
 					boolean isValidTax = true;
@@ -665,6 +666,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						|| (((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")) || gtnData.getIsForceSuiOnRes() == 1 || gtnData.getIsSuiResState() == 1)
 								&& (taxCalculation.getUniqueTaxID().contains("SUTA")  
 										|| taxCalculation.getUniqueTaxID().contains("SUI-") 
+										|| taxCalculation.getUniqueTaxID().contains("ER_SDI")
 										|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
 										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
 					continue;
