@@ -769,11 +769,7 @@ public class GtnServiceHelper {
 						
 						calculatedOn = getCalculatedOnAmount(gtnData, nonSymmetryTax, taxable);
 						
-						if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.STR_HOURS)) {
-							calculateBy = GtnConstants.STR_HOURS;
-							calculatedOn = calculatedOn.compareTo(taxable) == 0 ? hours : BigDecimal.ZERO; 		 //Substitute Hours for calculation : Wage Base reached
-							
-						} else if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_PERCENT)) {
+						if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_PERCENT)) {
 							// Percent
 							if (taxRate.compareTo(BigDecimal.ZERO) != 0) {
 								tax = calculatedOn.multiply(nonSymmetryTax.getTaxRate().divide(new BigDecimal("100.00"), 6, RoundingMode.HALF_UP));
@@ -790,7 +786,10 @@ public class GtnServiceHelper {
 							calculateBy = GtnConstants.PAY_RATE_FLAT;
 							calcPercent = nonSymmetryTax.getTaxRate();
 						} else {
-							// Per Hour
+							// Per hour
+							calculateBy = GtnConstants.STR_HOURS;
+							calculatedOn = calculatedOn.compareTo(taxable) == 0 ? hours : BigDecimal.ZERO; 		 //Substitute Hours for calculation : Wage Base reached
+							
 							tax = (calculatedOn.multiply(nonSymmetryTax.getTaxRate())).setScale(2, RoundingMode.HALF_UP);
 							calcPercent = BigDecimal.ZERO;
 							calculateBy = GtnConstants.STR_HOURS;
