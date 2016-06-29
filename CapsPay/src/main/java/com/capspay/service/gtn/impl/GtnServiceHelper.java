@@ -280,7 +280,7 @@ public class GtnServiceHelper {
 			case "VI":
 				return "78";
 			default:
-				return null;
+				return state;
 		}
 	}
 		

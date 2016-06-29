@@ -241,6 +241,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						
 						gtnData.setIsForceSuiOnRes(grossRow.getIsForceSuiOnRes());
 						
+						if (grossRow.getIsForceSuiOnRes() == 1) {
+							gtnData.setSutaStateCode(gtnData.getResStateCode());
+						}
+						
 						gtnData.setAdditionalFuta(BigDecimal.ZERO);
 						gtnData.setFutaSubjectWages(BigDecimal.ZERO);
 						gtnData.setAdditionalSutaWages(BigDecimal.ZERO);
