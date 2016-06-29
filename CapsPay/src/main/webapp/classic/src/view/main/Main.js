@@ -150,6 +150,7 @@ Ext.define('CapsPay.view.main.Main',
 
 			controller : 'main',
 			plugins : 'viewport',
+			
 			viewModel : {
 				type : 'main'
 			},
@@ -157,19 +158,24 @@ Ext.define('CapsPay.view.main.Main',
 			layout : {
 				type : 'border'
 			},
-			dockedItems:[{
-				xtype:'app-header',
-				dock:'top'
-			}],
-
-			items : [ {
+			
+			items : [
+	        {
+	        	xtype: 'app-header',
+	        	region: 'north',
+	        	margin: '0 5 6 5',
+	        	cls: 'headerPort'
+	        },
+	        {
 				xtype : 'navigationpanel',
 				bind : {
 					title : '{name}'
 				},
 				region : 'west',
 				width : 250,
-				split : true,
+				border: 1,				
+				margin: '0 5 2 5',
+				//split : true,
 				collapsible : true
 			},
 			{
@@ -177,6 +183,10 @@ Ext.define('CapsPay.view.main.Main',
 				xtype : 'tabpanel',
 				reference : 'centerTabPanel',
 				itemId : 'centerTabPanelItemId',
+				//frame: true,
+				border: 1,
+				//bodyPadding: 2,
+				margin: '0 5 2 0',
 				plugins:{
 					ptype:'tabclosemenu'
 				}
