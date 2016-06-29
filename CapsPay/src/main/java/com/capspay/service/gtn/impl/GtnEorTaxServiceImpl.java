@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
@@ -144,7 +145,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			    	boolean usePayPeriod = false;
 			    	firstWorkPeriod = grossRow.getWorkPeriod();
 					
-			    	
 			    	gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
 					
 					// Load Employee Address
@@ -312,13 +312,79 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							// START STE Process
 							
 							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData, isAlreadyTaken));
-	
+							
 							// Calculate Non Symmetry Taxes
 							calculateNonSymmetryTaxes(gtnData);
 							
 							// locate symmetry calculated FWT and give credit for calculated non Symmetry tax
 							
-							// Calculate Canada TAXES    	
+							// Calculate Canada TAXES    
+							
+							BigDecimal canadaFitWages = BigDecimal.ZERO;
+							BigDecimal canadaStateWages = BigDecimal.ZERO;
+							
+							int fitPosition = -1;
+							int sitPosition = -1 ;
+							
+							//List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
+							
+							for (int i = 0; i < gtnData.getCalculatedTaxList().size(); i ++) {
+								// FEDERAL TAXES
+								if (gtnData.getCalculatedTaxList().get(i).getTaxId().equals("00-000-0000-FIT-000") && !gtnData.getCalculatedTaxList().get(i).getTaxPayType().equals("SUPPLEMENTAL")) {
+									fitPosition = i;
+								}
+								// STATE TAXES
+								if (gtnData.getCalculatedTaxList().get(i).getTaxId() != null && gtnData.getResLocationCode() != null && gtnData.getCalculatedTaxList().get(i).getTaxId().subSequence(0, 2).equals(gtnData.getResLocationCode().subSequence(0, 2)) && 
+										gtnData.getCalculatedTaxList().get(i).getTaxId().contains("-SIT-") && !gtnData.getCalculatedTaxList().get(i).getTaxPayType().equals("SUPPLEMENTAL")) {
+									sitPosition = i;
+								}
+							}
+							
+							if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
+								
+								for (GtnDeductionDto postTaxDeduction : gtnData.getDeductionList()) {
+									if (postTaxDeduction.getIsPreTax() == 0) {
+										if ("CANADA TAXES".equalsIgnoreCase(postTaxDeduction.getDeductionClass()) && postTaxDeduction.getTimecardHeaderId().equals(gtnData.getTimecardHeaderId())) {
+											if ("CANADA".equals(postTaxDeduction.getStrdeductionType())) {
+												canadaFitWages = canadaFitWages.add(postTaxDeduction.getCalculatedDeduction());
+											} else if (postTaxDeduction.getStrdeductionType().startsWith("CAN-")) {
+												canadaStateWages = canadaStateWages.add(postTaxDeduction.getCalculatedDeduction());
+											}
+										}
+									}
+								}
+												
+								if (fitPosition != -1 && fitPosition < gtnData.getCalculatedTaxList().size()) {
+									if (canadaFitWages.compareTo(gtnData.getCalculatedTaxList().get(fitPosition).getTaxAmount()) >= 0 ) {
+										gtnData.getCalculatedTaxList().get(fitPosition).setTaxAmount(BigDecimal.ZERO);
+									} else {
+										gtnData.getCalculatedTaxList().get(fitPosition).setTaxAmount(gtnData.getCalculatedTaxList().get(fitPosition).getTaxAmount().add(canadaFitWages));
+									}
+								}
+								
+								if (sitPosition != -1 && sitPosition < gtnData.getCalculatedTaxList().size()) {
+									if (canadaStateWages.compareTo(gtnData.getCalculatedTaxList().get(sitPosition).getTaxAmount()) >= 0 ) {
+										gtnData.getCalculatedTaxList().get(sitPosition).setTaxAmount(BigDecimal.ZERO);
+									} else {
+										gtnData.getCalculatedTaxList().get(sitPosition).setTaxAmount(gtnData.getCalculatedTaxList().get(sitPosition).getTaxAmount().add(canadaStateWages));
+									}
+								}
+							}
+							
+							/*if (gtnData.getIsCfwExempt() == 1 && canadaFitWages.compareTo(BigDecimal.ZERO) > 0 && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
+								//return " is exempt from Canada taxes, please remove Canada deductions.";
+							} else if (gtnData.getIsCfwExempt() == 0 && canadaFitWages.compareTo(BigDecimal.ZERO) == 0 && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
+								//return " should have Canada deductions.";
+							}*/
+							
+							if (gtnData.getFedWages().subtract(gtnData.getCanadaFedWages()).compareTo(BigDecimal.ZERO) == 0) {
+								if (fitPosition != -1) {
+									gtnData.getCalculatedTaxList().get(fitPosition).setTaxAmount(BigDecimal.ZERO);
+								}
+								if (sitPosition != -1) {
+									gtnData.getCalculatedTaxList().get(fitPosition).setTaxAmount(BigDecimal.ZERO);
+								}
+							}
 							
 							// Insert into PS_EOR_TAX
 							gtnCalculationService.saveEorTax(gtnData);

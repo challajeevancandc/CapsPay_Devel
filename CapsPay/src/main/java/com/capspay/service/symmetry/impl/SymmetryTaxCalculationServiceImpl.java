@@ -233,9 +233,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						calcualtedTax.setTaxAmount(ste.getAdditionalMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
 					}
 				}
-				
 			}
-			// TODO : Calculate Non Symmetry Taxes
 			
 			// Check for EOR SUTA state logic - if eor employee has set up for  - specify SUTA state / SUI resident state  
 			if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")  
@@ -248,72 +246,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			if (gtnData.getHasFutaTaxes() == 1 && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && gtnData.getHasStateWithFutaCreditReduction() == 1) {
 				// Process FUTA -SUP Tax
 				adjustForFUTACreditReduction(gtnData, calculatedTaxes);	
-			}
-			
-			BigDecimal canadaFitWages = BigDecimal.ZERO;
-			BigDecimal canadaStateWages = BigDecimal.ZERO;
-			
-			int fitPosition = -1;
-			int sitPosition = -1 ;
-			
-			for (int i = 0; i < calculatedTaxes.size(); i ++) {
-				// FEDERAL TAXES
-				if (calculatedTaxes.get(i).getTaxId().equals("00-000-0000-FIT-000") && !calculatedTaxes.get(i).getTaxPayType().equals("SUPPLEMENTAL")) {
-					fitPosition = i;
-				}
-				// STATE TAXES
-				if (calculatedTaxes.get(i).getTaxId() != null && gtnData.getResLocationCode() != null && calculatedTaxes.get(i).getTaxId().subSequence(0, 2).equals(gtnData.getResLocationCode().subSequence(0, 2)) && 
-						calculatedTaxes.get(i).getTaxId().contains("-SIT-") && !calculatedTaxes.get(i).getTaxPayType().equals("SUPPLEMENTAL")) {
-					sitPosition = i;
-				}
-			}
-			
-			// Calculate CANADA Taxes
-			
-			if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
-				
-				for (GtnDeductionDto postTaxDeduction : gtnData.getDeductionList()) {
-					if (postTaxDeduction.getIsPreTax() == 0) {
-						if ("CANADA TAXES".equalsIgnoreCase(postTaxDeduction.getDeductionClass()) && postTaxDeduction.getTimecardHeaderId().equals(gtnData.getTimecardHeaderId())) {
-							if ("CANADA".equals(postTaxDeduction.getStrdeductionType())) {
-								canadaFitWages = canadaFitWages.add(postTaxDeduction.getCalculatedDeduction());
-							} else if (postTaxDeduction.getStrdeductionType().startsWith("CAN-")) {
-								canadaStateWages = canadaStateWages.add(postTaxDeduction.getCalculatedDeduction());
-							}
-						}
-					}
-				}
-								
-				if (fitPosition != -1 && fitPosition < calculatedTaxes.size()) {
-					if (canadaFitWages.compareTo(calculatedTaxes.get(fitPosition).getTaxAmount()) >= 0 ) {
-						calculatedTaxes.get(fitPosition).setTaxAmount(BigDecimal.ZERO);
-					} else {
-						calculatedTaxes.get(fitPosition).setTaxAmount(calculatedTaxes.get(fitPosition).getTaxAmount().add(canadaFitWages));
-					}
-				}
-				
-				if (sitPosition != -1 && sitPosition < calculatedTaxes.size()) {
-					if (canadaStateWages.compareTo(calculatedTaxes.get(sitPosition).getTaxAmount()) >= 0 ) {
-						calculatedTaxes.get(sitPosition).setTaxAmount(BigDecimal.ZERO);
-					} else {
-						calculatedTaxes.get(sitPosition).setTaxAmount(calculatedTaxes.get(sitPosition).getTaxAmount().add(canadaStateWages));
-					}
-				}
-			}
-			
-			/*if (gtnData.getIsCfwExempt() == 1 && canadaFitWages.compareTo(BigDecimal.ZERO) > 0 && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
-				//return " is exempt from Canada taxes, please remove Canada deductions.";
-			} else if (gtnData.getIsCfwExempt() == 0 && canadaFitWages.compareTo(BigDecimal.ZERO) == 0 && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
-				//return " should have Canada deductions.";
-			}*/
-			
-			if (gtnData.getFedWages().subtract(gtnData.getCanadaFedWages()).compareTo(BigDecimal.ZERO) == 0) {
-				if (fitPosition != -1) {
-					calculatedTaxes.get(fitPosition).setTaxAmount(BigDecimal.ZERO);
-				}
-				if (sitPosition != -1) {
-					calculatedTaxes.get(fitPosition).setTaxAmount(BigDecimal.ZERO);
-				}
 			}
 			
 		} catch (Exception e) {
@@ -513,17 +445,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	
 	private void loadPreTaxDeductions(STEPayrollCalculator ste, GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
 		
-		List<GtnDeductionDto> deductionList = gtnData.getDeductionList();
-		List<GtnDeductionDto> preTaxDeductionList = new ArrayList<GtnDeductionDto>();
-		
-		for (GtnDeductionDto deduction : deductionList) {
-			if (deduction.getIsPreTax() == 1) {
-				preTaxDeductionList.add(deduction);
-			}
-		}
-		
-		for (GtnDeductionDto deductionDto : preTaxDeductionList) {
-			if (deductionDto.getIsNotTaken() == 0 && deductionDto.getCalcRate().compareTo(BigDecimal.ZERO) != 0) {
+		for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
+			
+			if (deductionDto.getIsNotTaken() == 0 && deductionDto.getCalcRate().compareTo(BigDecimal.ZERO) != 0 && deductionDto.getIsPreTax() == 1) {
 				
 				if (isAlreadyTaken && "F".equals(deductionDto.getCalcBy())
 						&& deductionDto.getEorEmployeeDeductionId() != null
@@ -1615,7 +1539,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	}
 	
 	private MtdLocalTaxLimitData getMtdLocalTaxLimits(GtnGrossData gtnData, String localTaxCode) {
-		Map<String, MtdLocalTaxLimitData> mtdLocalTaxes = gtnData.getMtdLocalTaxLimitMap();
+		Map<String, MtdLocalTaxLimitData> mtdLocalTaxes = gtnData.getMtdLocalTaxes();
 		if (mtdLocalTaxes != null) {
 			return mtdLocalTaxes.get(localTaxCode);
 		} else {
