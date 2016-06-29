@@ -233,6 +233,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						gtnData.setSutaRates(eorSutaRates);
 						gtnData.setIsForceSuiOnRes(grossRow.getIsForceSuiOnRes());
 						
+						if (grossRow.getIsForceSuiOnRes() == 1) {
+							gtnData.setSutaStateCode(gtnData.getResStateCode());
+						}
+						
 						boolean isAlreadyTaken = false;
 					
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
