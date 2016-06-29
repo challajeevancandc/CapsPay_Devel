@@ -951,7 +951,7 @@
 		       AND ot_detail.ot_rule_detail_id = #{otRuleDetailId}
 	</select>
 	
-	<select id="getOtRuleMultiplierForDay1to5" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.OtRuleMultiplierDetailDto">
+	<select id="getOtRuleMultiplierByDayCode" parameterType="java.util.Map" resultType="com.capspay.dto.rules.OtRuleMultiplierDetailDto">
 	
 		SELECT ot_mult_det.Ot_Rule_Multiplier_Detail_Id AS ruleMultiplierDetailId,
 			ot_mult.rule_sort_index AS ruleSortIndex,
@@ -963,7 +963,7 @@
 		JOIN   CapsPay.Hg_Ot_Rule_Header htgh ON htgh.Ot_Rule_Header_Id = ot_detail.Ot_Rule_Header_Id
 		WHERE  ot_detail.Is_Deleted = 0
 		 	   AND ot_mult_det.rule_hours != 0
-		 	   AND ot_detail.Day_Code = '5'
+		 	   AND ot_detail.Day_Code = #{dayTypeCode}
 		       AND htgh.Ot_Rule_Header_Id = #{otRuleHeaderId};
 		        
 	</select>
