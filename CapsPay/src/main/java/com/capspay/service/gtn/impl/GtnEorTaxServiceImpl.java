@@ -329,26 +329,29 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							//List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
 							
 							for (int i = 0; i < gtnData.getCalculatedTaxList().size(); i ++) {
+								
+								GtnCalculatedTaxData calculatedTaxData = gtnData.getCalculatedTaxList().get(i);
 								// FEDERAL TAXES
-								if (gtnData.getCalculatedTaxList().get(i).getTaxId().equals("00-000-0000-FIT-000") && !gtnData.getCalculatedTaxList().get(i).getTaxPayType().equals("SUPPLEMENTAL")) {
+								if (calculatedTaxData.getTaxId().equals("00-000-0000-FIT-000") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
 									fitPosition = i;
 								}
 								// STATE TAXES
-								if (gtnData.getCalculatedTaxList().get(i).getTaxId() != null && gtnData.getResLocationCode() != null && gtnData.getCalculatedTaxList().get(i).getTaxId().subSequence(0, 2).equals(gtnData.getResLocationCode().subSequence(0, 2)) && 
-										gtnData.getCalculatedTaxList().get(i).getTaxId().contains("-SIT-") && !gtnData.getCalculatedTaxList().get(i).getTaxPayType().equals("SUPPLEMENTAL")) {
+								if (calculatedTaxData.getTaxId() != null
+										&& gtnData.getResLocationCode() != null && calculatedTaxData.getTaxId().subSequence(0, 2).equals(gtnData.getResStateCode())
+										&&	calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
 									sitPosition = i;
 								}
 							}
 							
 							if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty() && gtnData.getCanadaFedWages().compareTo(BigDecimal.ZERO) > 0) {
 								
-								for (GtnDeductionDto postTaxDeduction : gtnData.getDeductionList()) {
-									if (postTaxDeduction.getIsPreTax() == 0) {
-										if ("CANADA TAXES".equalsIgnoreCase(postTaxDeduction.getDeductionClass()) && postTaxDeduction.getTimecardHeaderId().equals(gtnData.getTimecardHeaderId())) {
-											if ("CANADA".equals(postTaxDeduction.getStrdeductionType())) {
-												canadaFitWages = canadaFitWages.add(postTaxDeduction.getCalculatedDeduction());
-											} else if (postTaxDeduction.getStrdeductionType().startsWith("CAN-")) {
-												canadaStateWages = canadaStateWages.add(postTaxDeduction.getCalculatedDeduction());
+								for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
+									if (deductionDto.getIsPreTax() == 0) {
+										if ("CANADA TAXES".equalsIgnoreCase(deductionDto.getDeductionClass()) && deductionDto.getTimecardHeaderId().equals(gtnData.getTimecardHeaderId())) {
+											if ("CANADA".equals(deductionDto.getStrdeductionType())) {
+												canadaFitWages = canadaFitWages.add(deductionDto.getCalculatedDeduction());
+											} else if (deductionDto.getStrdeductionType().startsWith("CAN-")) {
+												canadaStateWages = canadaStateWages.add(deductionDto.getCalculatedDeduction());
 											}
 										}
 									}
