@@ -91,10 +91,11 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 				previousUnionId = gtnDeductionDto.getUnionId();
 				previousWorkPeriod = gtnDeductionDto.getWorkPeriod();
 
-				if (gtnDeductionDto.getEorEmployeeId() == previousEorEmployeeId 
-						&& gtnDeductionDto.getTimecardHeaderId() == previousTimecardHeaderId 
-						&& gtnDeductionDto.getWorkPeriod() == previousWorkPeriod
+				if (gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) 
+						&& gtnDeductionDto.getTimecardHeaderId().equals(previousTimecardHeaderId) 
+						&& gtnDeductionDto.getWorkPeriod().equals(previousWorkPeriod) 
 						&& gtnDeductionDto.getUnionId().equalsIgnoreCase(previousUnionId)) {
+
 
 					if (gtnDeductionDto.getContractUnionId() != previousContractUnionId) {
 						List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList = new ArrayList<EmployeeTotalsForPeriodDto>();

@@ -8,7 +8,7 @@ public class HtgDeductionDto implements Serializable {
 	private static final long serialVersionUID = -5294449768117369053L;
 
 	private String deductionType;
-	private int eorEmployeeId;
+	private Integer eorEmployeeId;
 	private String ssn;
 	private Long timecardHeaderId;
 	private Integer contractUnionId;
@@ -94,11 +94,11 @@ public class HtgDeductionDto implements Serializable {
 		this.deductionType = deductionType;
 	}
 
-	public int getEorEmployeeId() {
+	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
 
-	public void setEorEmployeeId(int eorEmployeeId) {
+	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 
