@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	gridMode : 'local',
 	minChars : 2,
 	searchTbPos : 'top',
+	bodyBorder: true,
 	searchTextDisplay : 'Search...', // to display empty text in search field
 	enableGridFilter : false, // config parameter to enable the grid level
 	isAllowGridClearFilter : true,

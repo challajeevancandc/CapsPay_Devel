@@ -19,6 +19,8 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 		type : 'vbox',
 		align : 'stretch'
 	},
+	cls: 'headerBanner',
+	//frame: true,
 	//border:true,
 	/*tbar : [ '->', {
 		xtype : 'combo',
@@ -46,6 +48,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 		reference : 'treeMenuList',
 		itemId : 'menuList',
 		autoScroll : true,
+		
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'top',

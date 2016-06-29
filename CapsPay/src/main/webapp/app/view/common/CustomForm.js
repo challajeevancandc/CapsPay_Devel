@@ -18,6 +18,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 		labelSeparator : '',
 		selectOnFocus : true
 	},
+	bodyBorder: true,
 	/* buttons in toolbar */
 	isClearBtn : true,
 	isSaveBtn : true,

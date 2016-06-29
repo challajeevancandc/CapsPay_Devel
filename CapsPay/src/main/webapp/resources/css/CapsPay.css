@@ -1,3 +1,7 @@
+body {
+	margin: 2;
+}
+
 .collapse-icon {
 	background-image: url('../../resources/images/collapseall.gif');
 }
@@ -71,12 +75,14 @@
 	background-image: url('../../resources/images/logo.png') !important;
 }
 
-.logout-icon {
-	background-image: url('../../resources/images/Logout.png') !important;
+.help-icon,
+.help-icon .x-btn-icon-el-default-toolbar-medium {
+	color: #1E88E5 !important;
 }
 
-.help-icon {
-	background-image: url('../../resources/images/help.png') !important;
+.logout-icon,
+.logout-icon .x-btn-icon-el-default-toolbar-medium{
+	color: #B71C1C !important;
 }
 
 .addTimecard-icon {
@@ -209,7 +215,7 @@
 }
 
 #appHeaderId.x-toolbar-default {
-	background-color: whitesmoke !important;
+	background-color: none !important;
 }
 
 .workzone.x-toolbar-default {
@@ -217,18 +223,26 @@
 }
 
 .appMainHeaderId {
-	background-color: whitesmoke !important;
+	background-color: none !important;
+	boder: none !important;
 }
 
 img.logoImg {
-	height: 35px !important;
+	height: 32px !important;
 	left: -12px !important;
 	/* border-radius:5px; */
+}
+
+.logoImgCls {
+	transform: scale(0.85, 0.85);
+    -ms-transform: scale(0.85, 0.85);
+    -webkit-transform: scale(0.85, 0.85);
 }
 
 .x-toolbar.x-docked.x-toolbar-default {
 	background-color : #ECECEC !important;
 }
+
 .x-form-text-wrap {
 	/*display:block !important;*/
 	
@@ -450,9 +464,7 @@ img.logoImg {
 }
 
 .logoCls {
-    border-width: 1px;
-    border-style: solid;
-    border-color: #c2c2c2;
+    border: none !important;
 }
 
 .tbLblCls label {
@@ -637,7 +649,7 @@ img.logoImg {
 } */
 
 .saki-gms-ct .x-form-trigger-wrap-default.x-form-trigger-wrap-focus {
-  border-left-width: 1px; }
+  border-left-width: 0 !important; }
 
 /* line 58, ../../sass/src/grid/MultiSearch.scss */
 .saki-gms-nofilter {
@@ -689,3 +701,38 @@ input[role=combobox] + div.saki-gms-clear {
     margin-top: 8px;
     margin-left: 2px;
   cursor: pointer; }
+
+.x-panel-body-default ,
+.x-panel-body,
+.x-grid-body {
+	background: #FCFCFB !important;
+}
+
+.app-header {
+	background: none !important;
+	border: none !important;    
+}
+
+.noBackground {
+    background: none !important;
+}
+
+.headerBanner {
+	background-color: #37474F !important;
+	/*background-image: linear-gradient(#37474F, #CFD8DC);
+     background-image: linear-gradient(#f7f7ff, #dfe8f6); */
+    -webkit-box-shadow: 0 5px 32px -5px lightslategrey;
+    -ms-box-shadow: 0 5px 32px -5px lightslategrey;
+    box-shadow: 0 5px 32px -5px lightslategrey;
+    margin: 0 0 5px 0;
+}
+
+.headerPort {
+    background: none !important;
+    background-image: linear-gradient(#37474F, #CFD8DC);
+    -webkit-box-shadow: 0 5px 32px -5px lightslategrey;
+    -ms-box-shadow: 0 5px 32px -5px lightslategrey;
+    box-shadow: 0 5px 32px -5px lightslategrey;
+    margin: 0 0 5px 0;
+}
+

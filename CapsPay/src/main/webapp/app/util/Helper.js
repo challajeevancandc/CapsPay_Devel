@@ -33,7 +33,7 @@ Ext.define('CapsPay.util.Helper', {
 		defaultCulture : 'en-us',
 		defaultCountry : 'USA',
 		defaultPageSize : 20,
-		appLogo : 'resources/images/logo.png',
+		appLogo : 'resources/images/CapsLogo.png',
 		loginUserId : null,
 		externalUse : true,
 		currentClientData : null,
