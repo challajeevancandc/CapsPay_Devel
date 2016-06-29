@@ -6,6 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
+
 CREATE PROCEDURE [CapsPay].[usp_copy_batch] @P_Old_Batch_Id BIGINT,
                                             @P_New_Batch_Id BIGINT,
                                             @P_User_Id      INT
@@ -1011,8 +1012,9 @@ AS
                           Tcd.Hg_rest_violation_rule_id,
                           Tcd.Night_premium_id
           FROM            Capspay.Tc_timecard_day tcd
+		INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id AND tch.Is_Deleted=0
           INNER JOIN      #tmp_copy_batch zz ON Tcd.Timecard_header_id = Zz.Timecard_header_id
-          INNER JOIN      Capspay.Em_occupation occ ON Occ.Occupation_id = Tcd.Occupation_id
+          INNER JOIN      Capspay.Em_occupation occ ON Occ.Occupation_id = ISNULL(Tcd.Occupation_id,tch.Occupation_id)
           INNER JOIN      Capspay.Em_occupation occ_new ON Occ_new.Project_employee_id = Zz.Project_employee_id_new
                                                            AND Occ_new.Is_deleted = 0
                                                            AND ((@V_Copy_To_Diff_Project = 1
