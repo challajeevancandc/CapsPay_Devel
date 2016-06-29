@@ -10,13 +10,15 @@ public class HtgConstants {
 
 	public static final String PAY_TYPE_REG_CODE = "REG";
 	public static final String PAY_TYPE_REG = "10";
-	public static final BigDecimal MULTIPLIER_100X = new BigDecimal("100");
-	public static final BigDecimal MULTIPLIER_150X = new BigDecimal("150");
-	public static final BigDecimal MULTIPLIER_200X = new BigDecimal("200");
+	public static final BigDecimal MULTIPLIER_100X = new BigDecimal(100);
+	public static final BigDecimal MULTIPLIER_150X = new BigDecimal(150);
+	public static final BigDecimal MULTIPLIER_200X = new BigDecimal(200);
 
-	public static final BigDecimal MINUTES_IN_HOUR = new BigDecimal("60");
+	public static final BigDecimal MINUTES_IN_HOUR = new BigDecimal(60);
 	
-	public static final BigDecimal HOURS_24 = new BigDecimal("24");
+	public static final BigDecimal HOURS_24 = new BigDecimal(24);
+	
+	public static final BigDecimal NUMBER_2 = new BigDecimal(2);
 
 	public static final String TC_STATUS_WORK = "Work";
 	public static final String TC_STATUS_PREP = "PREP";
@@ -45,5 +47,17 @@ public class HtgConstants {
 	public static final String COD_DOUBLE_MULTS = "DoubleMults";
 	
 	public static int 	MAX_PRIOR_DAYS = 3;
+	
+	public static String STR_DAY1_TO_6 = "DY1-6";
+	
+	public static String STR_GUAR = "GUAR";
+	public static String STR_MCALL = "MCALL";
+	public static String STR_MCALD = "MCALD";
+	public static String STR_FLATG = "FLATG";
+	public static String STR_FLATD = "FLATD";
+	public static String STR_WORKD = "WORKD";
+	public static String STR_WORKG = "STR_WORKG";
+	public static String STR_HALF = "HALF";
+	
 }
 
