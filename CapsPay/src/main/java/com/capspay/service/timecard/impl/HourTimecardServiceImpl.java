@@ -269,7 +269,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setIsDeductionCalculated(0);
 				timecardHeaderDto.setIsFringesCalculated(0);
 				timecardHeaderDto.setCalcError(0);
-				timecardHeaderDto.setRateUnit("H");
+				if (timecardHeaderDto.getPrevTypeCardTypeId() == null) {
+					timecardHeaderDto.setRateUnit("H");
+				}				
 				timecardHeaderDto.setPayFrequency("W");
 				timecardHeaderDto.setIsAllowPartialWorkWeek(0);
 				timecardHeaderDto.setIsNewCommercial(0);
