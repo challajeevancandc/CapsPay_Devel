@@ -727,7 +727,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				String gridDate = tcd.getGridDate();
 				HtgCdRule cdRule = htgDetails.getCdRules().get(gridDate);
 
-				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0 || tcd.getIsHoliday() == 1) 
+				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0) 
 						&& cdRule != null && StringUtils.isNotBlank(cdRule.getPayCode())) {
 					
 					if (!"NONE".equalsIgnoreCase(cdRule.getPayCode())) {
@@ -1936,10 +1936,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				workStatus = workStatus.toUpperCase();
 			}
 
-			if ((StringUtils.isBlank(workStatus) || "HOL".equalsIgnoreCase(workStatus) || "HOLNOPAY".equalsIgnoreCase(workStatus) || "HOLPAY".equalsIgnoreCase(workStatus)) 
+			if ((StringUtils.isBlank(workStatus) || "HOL".equalsIgnoreCase(workStatus) || "HOLNOPAY".equalsIgnoreCase(workStatus) || "HOLPAY".equalsIgnoreCase(workStatus) || tcd.getIsHoliday() == 1) 
 					&& tcd.getTimeIn().compareTo(ZERO) == 0 && tcd.getTimeOut().compareTo(ZERO) == 0) {
-				if (tcd.getIsHoliday() == 1 && StringUtils.isBlank(workStatus)) {
-					workStatus = "HOL";
+				if (tcd.getIsHoliday() == 1) {
+					if (StringUtils.isBlank(workStatus)) {
+						workStatus = "HOL";	
+					}
+					
 				} else {
 					workStatus = "DOWN";
 				}
