@@ -6,6 +6,8 @@ import com.capspay.utils.PrinterType;
 
 public class PrinterDto implements Serializable {
 	
+	private static final long serialVersionUID = 5786849909917283650L;
+	
 	private String name;
 	private PrinterType type;
 	

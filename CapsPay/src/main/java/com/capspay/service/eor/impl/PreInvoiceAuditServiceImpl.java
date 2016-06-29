@@ -258,10 +258,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
 			
 			// Calculate new deductions
-			Map<Integer, List<GtnDeductionDto>> deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  // returns Map<Integer, List<GtnDeductionDto>>
+			Map<Integer, List<GtnDeductionDto>> deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  
 			
 			// Calculate EOR Taxes
-			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser)) {
+			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser)) { // only preTax deductions
 				return "Errored";
 			}
 			

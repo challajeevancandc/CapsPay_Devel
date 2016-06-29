@@ -195,6 +195,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 					paycardDataDto.setAmountCalculatedOn(BigDecimal.ZERO);
 					deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 					deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
+					
 //					deductionDto.setCalculatedDeduction(gtnDeductionDto.getCalculateRate());
 					// deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
 
@@ -440,7 +441,7 @@ public class GtnDeductionServiceImpl implements GtnDeductionService {
 					newDeductionDto.setUpdateUser(updateUser);
 					gtnDeduction = this.htgDeductionService.saveOrUpdateTimecardDeductions(paycardDataDto, newDeductionDto);
 				} 
-				if (gtnDeduction.getDeductionTypeId() != null && gtnDeductionDto.getIsPreTax() == 1) {
+				if (gtnDeduction.getDeductionTypeId() != null) {
 					gtnSavedDeduction.add(gtnDeduction);
 					gtnDeductions.put(gtnDeductionDto.getEorEmployeeId(), gtnSavedDeduction);
 				}
