@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseModel', {
 		},
 		
 		loactionComboList : {
-			model : 'CapsPay.model.system.Location',
+			fields : [ 'projectLocationId','locationId', 'locationCode' ],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax', 
