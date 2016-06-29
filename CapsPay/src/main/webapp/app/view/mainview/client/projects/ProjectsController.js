@@ -267,6 +267,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var me = this;
 		me.resetFormFields(me.lookupReference('projectsForm'));
 		me.clearFields();
+		me.hideTrackingKeys();
 	},
 	
 	onRefreshBtnClick : function(btn) {
@@ -286,6 +287,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		/*me.reloadGrid(me.lookupReference('projectsGrid'),	me.lookupReference('projectsForm'));*/
 		
 		me.clearFields();
+		me.hideTrackingKeys();
 	},
 	
 	allComboReload : function() {
@@ -480,16 +482,27 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     setDefaultTrackingKeys : function() {
     	var me = this;
     	me.lookupReference('tk1').show();
+    	me.lookupReference('tk1').setFieldLabel('Tk 1');
     	me.lookupReference('tk2').show();
+    	me.lookupReference('tk2').setFieldLabel('Tk 2');
     	me.lookupReference('tk3').show();
+    	me.lookupReference('tk3').setFieldLabel('Tk 3');
     	me.lookupReference('tk4').show();
+    	me.lookupReference('tk4').setFieldLabel('Tk 4');
     	me.lookupReference('tk5').show();
+    	me.lookupReference('tk5').setFieldLabel('Tk 5');
     	me.lookupReference('tk6').show();
+    	me.lookupReference('tk6').setFieldLabel('Tk 6');
     	me.lookupReference('tk7').show();
+    	me.lookupReference('tk7').setFieldLabel('Tk 7');
     	me.lookupReference('tk8').show();
+    	me.lookupReference('tk8').setFieldLabel('Tk 8');
     	me.lookupReference('tk9').show();
+    	me.lookupReference('tk9').setFieldLabel('Tk 9');
     	me.lookupReference('tk10').show();
+    	me.lookupReference('tk10').setFieldLabel('Tk 10');
     },
+    
     hideTrackingKeys : function() {
     	var me = this;
     	me.lookupReference('tk1').hide();
@@ -507,6 +520,94 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     setTrackingKeys : function() {
     	var me = this;
     	var trackingKeyRecord =  Helper.getCurrentTrackingKeyData();
+		if (trackingKeyRecord.tk1Allow == 1) {
+			me.lookupReference('tk1').show();
+			me.lookupReference('tk1').setFieldLabel(trackingKeyRecord.tk1Name);
+		} else {
+			me.lookupReference('tk1').hide();
+		}
+		
+		if (trackingKeyRecord.tk2Allow == 1) {
+			me.lookupReference('tk2').show();
+			me.lookupReference('tk2').setFieldLabel(trackingKeyRecord.tk2Name);
+		} else {
+			me.lookupReference('tk2').hide();
+		}
+		
+		if (trackingKeyRecord.tk3Allow == 1) {
+			me.lookupReference('tk3').show();
+			me.lookupReference('tk3').setFieldLabel(trackingKeyRecord.tk3Name);
+		} else {
+			me.lookupReference('tk3').hide();
+		}
+		
+		if (trackingKeyRecord.tk4Allow == 1) {
+			me.lookupReference('tk4').show();
+			me.lookupReference('tk4').setFieldLabel(trackingKeyRecord.tk4Name);
+		} else {
+			me.lookupReference('tk4').hide();
+		}
+		
+		if (trackingKeyRecord.tk5Allow == 1) {
+			me.lookupReference('tk5').show();
+			me.lookupReference('tk5').setFieldLabel(trackingKeyRecord.tk5Name);
+		} else {
+			me.lookupReference('tk5').hide();
+		}
+		
+		if (trackingKeyRecord.tk6Allow == 1) {
+			me.lookupReference('tk6').show();
+			me.lookupReference('tk6').setFieldLabel(trackingKeyRecord.tk6Name);
+		} else {
+			me.lookupReference('tk6').hide();
+		}
+		
+		if (trackingKeyRecord.tk7Allow == 1) {
+			me.lookupReference('tk7').show();
+			me.lookupReference('tk7').setFieldLabel(trackingKeyRecord.tk7Name);
+		} else {
+			me.lookupReference('tk7').hide();
+		}
+		
+		if (trackingKeyRecord.tk8Allow == 1) {
+			me.lookupReference('tk8').show();
+			me.lookupReference('tk8').setFieldLabel(trackingKeyRecord.tk8Name);
+		} else {
+			me.lookupReference('tk8').hide();
+		}
+		
+		if (trackingKeyRecord.tk9Allow == 1) {
+			me.lookupReference('tk9').show();
+			me.lookupReference('tk9').setFieldLabel(trackingKeyRecord.tk9Name);
+		} else {
+			me.lookupReference('tk9').hide();
+		}
+		
+		if (trackingKeyRecord.tk10Allow == 1) {
+			me.lookupReference('tk10').show();
+			me.lookupReference('tk10').setFieldLabel(trackingKeyRecord.tk10Name);
+		} else {
+			me.lookupReference('tk10').hide();
+		}
+    },
+    
+    onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+    	var me = this;
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me.currentForm = me.lookupReference('projectsForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+				me.setTrackingKeysBasedOnProjectSelect();
+			}
+			me.enableButtonsOnRecordSelection(me.currentForm);
+		}
+	},	
+	
+    setTrackingKeysBasedOnProjectSelect : function() {
+    	var me = this;
+    	var trackingKeyRecord =  me.lookupReference('trackingKeySetIdCmb').getSelectedRecord().data;
 		if (trackingKeyRecord.tk1Allow == 1) {
 			me.lookupReference('tk1').show();
 			me.lookupReference('tk1').setFieldLabel(trackingKeyRecord.tk1Name);
