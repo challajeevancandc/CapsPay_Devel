@@ -71,7 +71,7 @@ public interface HtgCalculationDao {
 	
 	List<HtgOtPremiumMultiplierDto> getOtPremiumMultipliers(Long clientId, int otPremiumBasedOn);
 
-	List<OtRuleMultiplierDetailDto> getOtRuleMultiplierForDay1to5(int otRuleHeaderId);
+	//List<OtRuleMultiplierDetailDto> getOtRuleMultiplierForDay1to5(int otRuleHeaderId);
 
 	HtgOtRule getOtRuleByRuleForDay1to5(Integer otRuleHeaderId);
 
@@ -80,4 +80,6 @@ public interface HtgCalculationDao {
 	HtgPreviousTcDayDetails getPreviousDayMultiplier(Long timecardDayId);
 
 	List<Integer> getUniqueFeatureContractId(Integer projectEmployeeId);
+
+	List<OtRuleMultiplierDetailDto> getOtRuleMultiplierByDayTypeCode(Integer otRuleHeaderId, String dayTypeCode);
 }

@@ -2,6 +2,9 @@ package com.capspay.dto.htg;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
+
+import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 
 public class HtgCodRule implements Serializable {
 
@@ -22,7 +25,7 @@ public class HtgCodRule implements Serializable {
 	private int isChangeOut;
 	private BigDecimal outTimeOfDay = BigDecimal.ZERO;
 
-	private HtgOtRule otRuleGridRule;
+	private List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList;
 
 	private int codCurrent;
 
@@ -122,20 +125,20 @@ public class HtgCodRule implements Serializable {
 		this.outTimeOfDay = outTimeOfDay;
 	}
 
-	public HtgOtRule getOtRuleGridRule() {
-		return otRuleGridRule;
-	}
-
-	public void setOtRuleGridRule(HtgOtRule otRuleGridRule) {
-		this.otRuleGridRule = otRuleGridRule;
-	}
-
 	public int getCodCurrent() {
 		return codCurrent;
 	}
 
 	public void setCodCurrent(int codCurrent) {
 		this.codCurrent = codCurrent;
+	}
+
+	public List<OtRuleMultiplierDetailDto> getOtRuleMultiplierDetailList() {
+		return otRuleMultiplierDetailList;
+	}
+
+	public void setOtRuleMultiplierDetailList(List<OtRuleMultiplierDetailDto> otRuleMultiplierDetailList) {
+		this.otRuleMultiplierDetailList = otRuleMultiplierDetailList;
 	}
 
 }

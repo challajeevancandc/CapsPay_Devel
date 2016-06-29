@@ -466,29 +466,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					htgDetails.getNpRules().put(tcd.getGridDate(), loadNpRuleDetails(tch, htgDetails, tcd));
 				}
 
-				// Load RV Rule
-				// htgDetails.getRvRules().put(crewTimecardDayDto.getGridDate(),
-				// loadRvRuleDetails(tch, htgDetails, crewTimecardDayDto));
-
-				// Load COD Rule - only when there is time entered
-				if (tcd.getTimeOut().compareTo(ZERO) > 0 ) {
-					htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, true, i));
-					
-					// Load COD Rule for next day
-					if (i < 6 && StringUtils.isNotBlank(timecardDayList.get(i + 1).getWorkStatus())) {
-						htgDetails.getCodNextDayRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), false, i + 1));
-					}
-				}
-
-				// TODO: Line #7052 - Add logic of pay additional day
-
-				// Check for Pay PROD Fee
-				if (htgDetails.getIsPayProdFee() == 1) {
-					checkForProdFee(tch, htgDetails, tcd);
-				} else {
-					tcd.setIsPayProdFee(0);
-				}
-
 				// Load OT Rule
 				HtgOtRule otRule = loadOtRule(tch, htgDetails, tcd);
 				
@@ -502,6 +479,27 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				htgDetails.getOtRules().put(tcd.getGridDate(), otRule);
 				
+
+				// Load COD Rule - only when there is time entered
+				if (tcd.getTimeOut().compareTo(ZERO) > 0 ) {
+					
+					htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i));
+					
+					// Load COD Rule for next day
+					if (i < 6 && StringUtils.isNotBlank(timecardDayList.get(i + 1).getWorkStatus())) {
+						htgDetails.getCodNextDayRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), otRule, false, i + 1));
+					}
+				}
+
+				// TODO: Line #7052 - Add logic of pay additional day
+
+				// Check for Pay PROD Fee
+				if (htgDetails.getIsPayProdFee() == 1) {
+					checkForProdFee(tch, htgDetails, tcd);
+				} else {
+					tcd.setIsPayProdFee(0);
+				}
+
 				// Load OT rule for CD set up
 				
 				if (cdRule != null 
@@ -514,7 +512,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							|| cdRule.getPayCode().equals("WORKG"))) {
 				
 					HtgOtRule tempOtRule = htgCalculationDao.getOtRuleByRuleForDay1to5(otRule.getOtRuleHeaderId());
-					tempOtRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierForDay1to5(otRule.getOtRuleHeaderId()));
+					tempOtRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "5"));
 					htgDetails.getOtRuleByCd().put(tcd.getGridDate(), tempOtRule);
 				}
 			}
@@ -1426,7 +1424,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 			
 			if (!otRule.getDayCode().equals("5")) {
-				otRule.setOtRuleMultiplierDetailListFor1to5(htgCalculationDao.getOtRuleMultiplierForDay1to5(otRule.getOtRuleHeaderId()));
+				otRule.setOtRuleMultiplierDetailListFor1to5(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "5"));;
 			}
 			
 			tcd.setOtRuleId(otRule.getOtRuleId());
@@ -1494,7 +1492,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 	}
 
-	private HtgCodRule loadCodRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, boolean isCurrentDay, int currentIndex) {
+	private HtgCodRule loadCodRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, boolean isCurrentDay, int currentIndex) {
 		String dayOfWeek = "";
 
 		String workStatus = tcd.getWorkStatus();
@@ -1559,7 +1557,25 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("budgetId", htgDetails.getBudgetId());
 		params.put("effectiveDate", tcd.getGridDate());
 
-		return htgCalculationDao.getCodRule(params);
+		HtgCodRule codRule = htgCalculationDao.getCodRule(params);
+		
+		if (codRule != null && otRule != null 
+				&& ("DAY6".equalsIgnoreCase(codRule.getProcessOption()) || "DAY7".equalsIgnoreCase(codRule.getProcessOption()) || "Holiday".equalsIgnoreCase(codRule.getProcessOption()))) {
+			// Load OT multiplier
+			
+			// Load Day 6
+			if ("DAY6".equalsIgnoreCase(codRule.getProcessOption())) {
+				codRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "6"));
+			} else if ("DAY7".equalsIgnoreCase(codRule.getProcessOption())) {
+				// Load Day 7
+				codRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "7"));
+			} else {
+				// Load Day H
+				codRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "H"));
+			}
+		}
+		
+		return codRule;
 	}
 
 	private HtgRvRule loadRvRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, BigDecimal elapsedHours) {
