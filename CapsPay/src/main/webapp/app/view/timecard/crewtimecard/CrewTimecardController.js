@@ -4764,7 +4764,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			expenseViewController.defaultExpenseDate = expDate;
 			//set default expense date 
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
-			expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.locationId);
+			expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.projectLocationId);
 			
 			if (me.crewTimecardData.timecardHeaderId == null) {
 				if (me.expenseList.length > 0) {

@@ -67,9 +67,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					workLocationCombo.fireEvent('select',workLocationCombo,selectedRecord);
 				} else {
 					//set default value of location combo
-					var locationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
-					if(locationId != null) {
-						workLocationCombo.setValue(locationId);
+					var projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
+					if(projectLocationId != null) {
+						workLocationCombo.setValue(projectLocationId);
 					}
 				}
 			}
@@ -179,9 +179,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		me.lookupReference('timecardExpenseForm').reset();
 		//set default value of location combo
 		if(me.crewTimecardController.lookupReference('workLocationCombo')) {
-			var locationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
-			if(locationId != null) {
-				me.lookupReference('locationCombo').setValue(locationId);
+			var projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
+			if(projectLocationId != null) {
+				me.lookupReference('locationCombo').setValue(projectLocationId);
 			}
 		}
 		//set default expense date 
@@ -205,7 +205,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		formFieldValues.expenseName = me.lookupReference('expenseCombo').getRawValue();
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		if(me.lookupReference('locationCombo').getSelectedRecord()) {
-			formFieldValues.projectLocationId = me.lookupReference('locationCombo').getSelectedRecord().get('projectLocationId');	
+			formFieldValues.locationId = me.lookupReference('locationCombo').getSelectedRecord().get('locationId');	
 		}
 		var trackingKeyData = Helper.getCurrentTrackingKeyData();
 		if(trackingKeyData.tk1Allow == 1) {
