@@ -306,6 +306,9 @@ public class GtnGrossData implements Serializable {
 	
 	private int hasStateWithFutaCreditReduction = 0;
 	
+	Map<String, MtdLocalTaxLimitData> mtdLocalTaxes = new HashMap<String, MtdLocalTaxLimitData>();
+	
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2012,4 +2015,13 @@ public class GtnGrossData implements Serializable {
 	public void setHasStateWithFutaCreditReduction(int hasStateWithFutaCreditReduction) {
 		this.hasStateWithFutaCreditReduction = hasStateWithFutaCreditReduction;
 	}
+
+	public Map<String, MtdLocalTaxLimitData> getMtdLocalTaxes() {
+		return mtdLocalTaxes;
+	}
+
+	public void setMtdLocalTaxes(Map<String, MtdLocalTaxLimitData> mtdLocalTaxes) {
+		this.mtdLocalTaxes = mtdLocalTaxes;
+	}
+	
 }
