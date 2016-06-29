@@ -893,6 +893,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		me.eorEmployeeCorpAjaxRequest('eorEmployeeController/getEorEmployeeCorporationById', paramsObject);
 	},
 	
+	onSelectFwtExpirty : function(){
+		me = this;
+		var defaultExemptyExpiry = new Date().getFullYear() + '-02-15';
+		me.lookupReference('dtExemptExpiry').setValue(defaultExemptyExpiry);
+	},
+	
 	eorEmployeeCorpAjaxRequest : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.request({

@@ -964,7 +964,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															uncheckedValue : 0,
 															reference : 'cbFwtExempt',
 															name : 'w4FederalIsFwtExempt',
-															tabIndex: 16
+															tabIndex: 16,
+															listeners : {
+																change : 'onSelectFwtExpirty'
+															},
 														},
 														{
 															xtype : 'checkbox',
