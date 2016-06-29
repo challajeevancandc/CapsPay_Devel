@@ -195514,7 +195514,7 @@ Ext.define('CapsPay.util.Helper', {
         defaultCulture: 'en-us',
         defaultCountry: 'USA',
         defaultPageSize: 20,
-        appLogo: 'resources/images/logo.png',
+        appLogo: 'resources/images/CapsLogo.png',
         loginUserId: null,
         externalUse: true,
         currentClientData: null,
@@ -199297,28 +199297,34 @@ Ext.define('CapsPay.view.header.HeaderModel', {
  * @author kshahu
  * */
 Ext.define('CapsPay.view.header.Header', {
-    extend: Ext.toolbar.Toolbar,
+    extend: Ext.form.Panel,
     xtype: 'app-header',
     controller: 'headerctrl',
     viewModel: {
         type: 'headerviewmodel'
     },
+    border: 1,
     layout: {
         type: 'hbox',
         pack: 'start',
-        align: 'stretch'
+        align: 'center'
     },
-    // enableOverflow:true,
+    cls: 'headerPort',
+    //bodyBorder: 1,
+    bodyPadding: 2,
     items: [
         {
             xtype: 'panel',
             width: 250,
             cls: 'logoCls',
+            border: false,
             items: [
                 {
                     xtype: 'image',
                     alt: 'Company Logo',
+                    imgCls: 'logoImgCls',
                     width: 150,
+                    height: 35,
                     src: Helper.getAppLogo()
                 }
             ]
@@ -199335,7 +199341,9 @@ Ext.define('CapsPay.view.header.Header', {
             items: [
                 {
                     xtype: 'toolbar',
-                    cls: 'appMainHeaderId',
+                    //cls : 'appMainHeaderId',
+                    cls: 'app-header',
+                    border: 1,
                     layout: {
                         type: 'hbox',
                         align: 'stretch',
@@ -199343,6 +199351,14 @@ Ext.define('CapsPay.view.header.Header', {
                     },
                     //enableOverflow : true,
                     items: [
+                        /*{
+						xtype : 'image',
+						alt : 'Company Logo',
+						imgCls: 'logoImgCls',
+						width : 150,
+						height: 35,
+						src : Helper.getAppLogo()
+					},*/
                         // change label to display
                         // the maintenance message
                         {
@@ -199351,11 +199367,12 @@ Ext.define('CapsPay.view.header.Header', {
                             id: 'prodMaintenanceMessage',
                             html: ''
                         },
-                        // '->',
+                        //'<b>Some Message Here!</b>'
+                        //'-',
                         {
                             xtype: 'label',
                             cls: 'fieldLbl',
-                            text: 'Welcome : '
+                            text: 'Welcome: '
                         },
                         {
                             xtype: 'label',
@@ -199363,34 +199380,39 @@ Ext.define('CapsPay.view.header.Header', {
                             itemId: 'loggedInUserDisplayLbl',
                             text: 'userName'
                         },
-                        {
-                            xtype: 'tbspacer',
-                            width: 10
-                        },
+                        '-',
                         {
                             xtype: 'button',
-                            iconCls: 'logout-icon',
-                            tooltip: 'click to log off',
-                            listeners: {
-                                click: 'onLogOffBtnClick'
-                            }
-                        },
-                        {
-                            xtype: 'tbspacer'
-                        },
-                        {
-                            xtype: 'button',
-                            iconCls: 'help-icon',
-                            tooltip: 'click to see user guide',
+                            border: 0,
+                            scale: "medium",
+                            cls: 'help-icon',
+                            iconCls: 'x-fa fa-question-circle',
+                            tooltip: 'Click to see user guide',
                             listeners: {
                                 click: 'onHelpBtnClick'
+                            }
+                        },
+                        '-',
+                        {
+                            xtype: 'button',
+                            border: 0,
+                            scale: "medium",
+                            iconCls: 'x-fa fa-sign-out',
+                            cls: 'logout-icon',
+                            tooltip: 'Click to log off',
+                            listeners: {
+                                click: 'onLogOffBtnClick'
                             }
                         }
                     ]
                 },
+                // First Header Row Ends here
                 {
                     xtype: 'toolbar',
-                    cls: 'appMainHeaderId',
+                    cls: 'app-header',
+                    border: false,
+                    bodyPadding: 5,
+                    // margin: '2 0 0 0',
                     //enableOverflow : true,
                     // border:false,
                     items: [
@@ -199401,7 +199423,7 @@ Ext.define('CapsPay.view.header.Header', {
                             labelSeparator: '',
                             forceSelection: true,
                             labelWidth: 30,
-                            margin: '0 0 0 10',
+                            //margin : '0 0 0 10',
                             flex: 1,
                             maxWidth: 130,
                             valueField: 'eorId',
@@ -199465,7 +199487,7 @@ Ext.define('CapsPay.view.header.Header', {
                             }
                         },
                         /*,
-															specialkey : 'onProjectEnter'*/
+						specialkey : 'onProjectEnter'*/
                         {
                             xtype: 'combo',
                             selectOnFocus: true,
@@ -199489,16 +199511,16 @@ Ext.define('CapsPay.view.header.Header', {
                             }
                         },
                         /*xtype : 'cycle',
-													showText : true,
-													menu : {
-														items : [ {
-															text : 'all batches',
-															checked : true
-														}, {
-															text : 'open batches'
-														} ]
-													},
-													changeHandler : 'onBatchSelectionChange'*/
+					showText : true,
+					menu : {
+						items : [ {
+							text : 'all batches',
+							checked : true
+						}, {
+							text : 'open batches'
+						} ]
+					},
+					changeHandler : 'onBatchSelectionChange'*/
                         {
                             xtype: 'combo',
                             //selectOnFocus : true,
@@ -199524,6 +199546,10 @@ Ext.define('CapsPay.view.header.Header', {
             ]
         }
     ],
+    // End of 2nd Row Items
+    // End of 2nd Row
+    // End of Items
+    //base items
     listeners: {
         afterrender: 'afterAppHeaderViewRender'
     }
@@ -199826,6 +199852,8 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
         type: 'vbox',
         align: 'stretch'
     },
+    cls: 'headerBanner',
+    //frame: true,
     //border:true,
     /*tbar : [ '->', {
 		xtype : 'combo',
@@ -200034,13 +200062,13 @@ Ext.define('CapsPay.view.main.Main', {
     layout: {
         type: 'border'
     },
-    dockedItems: [
+    items: [
         {
             xtype: 'app-header',
-            dock: 'top'
-        }
-    ],
-    items: [
+            region: 'north',
+            margin: '0 5 6 5',
+            cls: 'headerPort'
+        },
         {
             xtype: 'navigationpanel',
             bind: {
@@ -200048,7 +200076,9 @@ Ext.define('CapsPay.view.main.Main', {
             },
             region: 'west',
             width: 250,
-            split: true,
+            border: 1,
+            margin: '0 5 2 5',
+            //split : true,
             collapsible: true
         },
         {
@@ -200056,6 +200086,10 @@ Ext.define('CapsPay.view.main.Main', {
             xtype: 'tabpanel',
             reference: 'centerTabPanel',
             itemId: 'centerTabPanelItemId',
+            //frame: true,
+            border: 1,
+            //bodyPadding: 2,
+            margin: '0 5 2 0',
             plugins: {
                 ptype: 'tabclosemenu'
             }
@@ -202880,6 +202914,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
         labelSeparator: '',
         selectOnFocus: true
     },
+    bodyBorder: true,
     /* buttons in toolbar */
     isClearBtn: true,
     isSaveBtn: true,
@@ -203115,6 +203150,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
     gridMode: 'local',
     minChars: 2,
     searchTbPos: 'top',
+    bodyBorder: true,
     searchTextDisplay: 'Search...',
     // to display empty text in search field
     enableGridFilter: false,
@@ -286651,6 +286687,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         var me = this;
         me.resetFormFields(me.lookupReference('projectsForm'));
         me.clearFields();
+        me.hideTrackingKeys();
     },
     onRefreshBtnClick: function(btn) {
         var me = this;
@@ -286666,6 +286703,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         me.resetFormFields(me.lookupReference('projectsForm'));
         /*me.reloadGrid(me.lookupReference('projectsGrid'),	me.lookupReference('projectsForm'));*/
         me.clearFields();
+        me.hideTrackingKeys();
     },
     allComboReload: function() {
         var me = this;
@@ -286829,15 +286867,25 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     setDefaultTrackingKeys: function() {
         var me = this;
         me.lookupReference('tk1').show();
+        me.lookupReference('tk1').setFieldLabel('Tk 1');
         me.lookupReference('tk2').show();
+        me.lookupReference('tk2').setFieldLabel('Tk 2');
         me.lookupReference('tk3').show();
+        me.lookupReference('tk3').setFieldLabel('Tk 3');
         me.lookupReference('tk4').show();
+        me.lookupReference('tk4').setFieldLabel('Tk 4');
         me.lookupReference('tk5').show();
+        me.lookupReference('tk5').setFieldLabel('Tk 5');
         me.lookupReference('tk6').show();
+        me.lookupReference('tk6').setFieldLabel('Tk 6');
         me.lookupReference('tk7').show();
+        me.lookupReference('tk7').setFieldLabel('Tk 7');
         me.lookupReference('tk8').show();
+        me.lookupReference('tk8').setFieldLabel('Tk 8');
         me.lookupReference('tk9').show();
+        me.lookupReference('tk9').setFieldLabel('Tk 9');
         me.lookupReference('tk10').show();
+        me.lookupReference('tk10').setFieldLabel('Tk 10');
     },
     hideTrackingKeys: function() {
         var me = this;
@@ -286855,6 +286903,83 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     setTrackingKeys: function() {
         var me = this;
         var trackingKeyRecord = Helper.getCurrentTrackingKeyData();
+        if (trackingKeyRecord.tk1Allow == 1) {
+            me.lookupReference('tk1').show();
+            me.lookupReference('tk1').setFieldLabel(trackingKeyRecord.tk1Name);
+        } else {
+            me.lookupReference('tk1').hide();
+        }
+        if (trackingKeyRecord.tk2Allow == 1) {
+            me.lookupReference('tk2').show();
+            me.lookupReference('tk2').setFieldLabel(trackingKeyRecord.tk2Name);
+        } else {
+            me.lookupReference('tk2').hide();
+        }
+        if (trackingKeyRecord.tk3Allow == 1) {
+            me.lookupReference('tk3').show();
+            me.lookupReference('tk3').setFieldLabel(trackingKeyRecord.tk3Name);
+        } else {
+            me.lookupReference('tk3').hide();
+        }
+        if (trackingKeyRecord.tk4Allow == 1) {
+            me.lookupReference('tk4').show();
+            me.lookupReference('tk4').setFieldLabel(trackingKeyRecord.tk4Name);
+        } else {
+            me.lookupReference('tk4').hide();
+        }
+        if (trackingKeyRecord.tk5Allow == 1) {
+            me.lookupReference('tk5').show();
+            me.lookupReference('tk5').setFieldLabel(trackingKeyRecord.tk5Name);
+        } else {
+            me.lookupReference('tk5').hide();
+        }
+        if (trackingKeyRecord.tk6Allow == 1) {
+            me.lookupReference('tk6').show();
+            me.lookupReference('tk6').setFieldLabel(trackingKeyRecord.tk6Name);
+        } else {
+            me.lookupReference('tk6').hide();
+        }
+        if (trackingKeyRecord.tk7Allow == 1) {
+            me.lookupReference('tk7').show();
+            me.lookupReference('tk7').setFieldLabel(trackingKeyRecord.tk7Name);
+        } else {
+            me.lookupReference('tk7').hide();
+        }
+        if (trackingKeyRecord.tk8Allow == 1) {
+            me.lookupReference('tk8').show();
+            me.lookupReference('tk8').setFieldLabel(trackingKeyRecord.tk8Name);
+        } else {
+            me.lookupReference('tk8').hide();
+        }
+        if (trackingKeyRecord.tk9Allow == 1) {
+            me.lookupReference('tk9').show();
+            me.lookupReference('tk9').setFieldLabel(trackingKeyRecord.tk9Name);
+        } else {
+            me.lookupReference('tk9').hide();
+        }
+        if (trackingKeyRecord.tk10Allow == 1) {
+            me.lookupReference('tk10').show();
+            me.lookupReference('tk10').setFieldLabel(trackingKeyRecord.tk10Name);
+        } else {
+            me.lookupReference('tk10').hide();
+        }
+    },
+    onGridRecordSelect: function(view, selectedRecord, item, index, event) {
+        var me = this;
+        if (selectedRecord != undefined) {
+            //Getting the current form object
+            me.currentForm = me.lookupReference('projectsForm');
+            // load record in form
+            me.currentForm.loadRecord(selectedRecord);
+            if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+                me.setTrackingKeysBasedOnProjectSelect();
+            }
+            me.enableButtonsOnRecordSelection(me.currentForm);
+        }
+    },
+    setTrackingKeysBasedOnProjectSelect: function() {
+        var me = this;
+        var trackingKeyRecord = me.lookupReference('trackingKeySetIdCmb').getSelectedRecord().data;
         if (trackingKeyRecord.tk1Allow == 1) {
             me.lookupReference('tk1').show();
             me.lookupReference('tk1').setFieldLabel(trackingKeyRecord.tk1Name);
@@ -354033,9 +354158,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                     workLocationCombo.fireEvent('select', workLocationCombo, selectedRecord);
                 } else {
                     //set default value of location combo
-                    var locationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
-                    if (locationId != null) {
-                        workLocationCombo.setValue(locationId);
+                    var projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
+                    if (projectLocationId != null) {
+                        workLocationCombo.setValue(projectLocationId);
                     }
                 }
             }
@@ -354139,9 +354264,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
         me.lookupReference('timecardExpenseForm').reset();
         //set default value of location combo
         if (me.crewTimecardController.lookupReference('workLocationCombo')) {
-            var locationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
-            if (locationId != null) {
-                me.lookupReference('locationCombo').setValue(locationId);
+            var projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
+            if (projectLocationId != null) {
+                me.lookupReference('locationCombo').setValue(projectLocationId);
             }
         }
         //set default expense date 
@@ -354163,7 +354288,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
         formFieldValues.expenseName = me.lookupReference('expenseCombo').getRawValue();
         formFieldValues.timecardHeaderId = me.timecardHeaderId;
         if (me.lookupReference('locationCombo').getSelectedRecord()) {
-            formFieldValues.projectLocationId = me.lookupReference('locationCombo').getSelectedRecord().get('projectLocationId');
+            formFieldValues.locationId = me.lookupReference('locationCombo').getSelectedRecord().get('locationId');
         }
         var trackingKeyData = Helper.getCurrentTrackingKeyData();
         if (trackingKeyData.tk1Allow == 1) {
@@ -354638,7 +354763,11 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseModel', {
             }
         },
         loactionComboList: {
-            model: 'CapsPay.model.system.Location',
+            fields: [
+                'projectLocationId',
+                'locationId',
+                'locationCode'
+            ],
             autoLoad: false,
             proxy: {
                 type: 'ajax',
@@ -355024,12 +355153,12 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                             allowBlank: false,
                             margin: '0 0 0 130',
                             fieldLabel: 'Location',
-                            valueField: 'locationId',
+                            valueField: 'projectLocationId',
                             displayField: 'locationCode',
                             queryMode: 'local',
                             width: '35%',
                             maxWidth: 200,
-                            name: 'locationId',
+                            name: 'projectLocationId',
                             reference: 'locationCombo',
                             labelWidth: 60,
                             bind: {
@@ -360073,7 +360202,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             expenseViewController.defaultExpenseDate = expDate;
             //set default expense date 
             expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
-            expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.locationId);
+            expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.projectLocationId);
             if (me.crewTimecardData.timecardHeaderId == null) {
                 if (me.expenseList.length > 0) {
                     expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
@@ -369313,5 +369442,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
