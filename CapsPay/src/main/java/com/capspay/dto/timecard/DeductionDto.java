@@ -102,6 +102,9 @@ public class DeductionDto implements Serializable {
 	private String lastName;
 	private String firstName;
 	
+	private String deductionClass;
+	private String strdeductionType;
+	
 	List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList;
 
 	public Long getTimecardDeductionId() {
@@ -774,6 +777,22 @@ public class DeductionDto implements Serializable {
 
 	public void setCalculatedDeduction(BigDecimal calculatedDeduction) {
 		this.calculatedDeduction = calculatedDeduction;
+	}
+
+	public String getDeductionClass() {
+		return deductionClass;
+	}
+
+	public void setDeductionClass(String deductionClass) {
+		this.deductionClass = deductionClass;
+	}
+
+	public String getStrdeductionType() {
+		return strdeductionType;
+	}
+
+	public void setStrdeductionType(String strdeductionType) {
+		this.strdeductionType = strdeductionType;
 	}
 
 }

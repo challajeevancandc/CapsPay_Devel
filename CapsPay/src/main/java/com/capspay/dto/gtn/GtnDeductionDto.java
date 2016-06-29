@@ -19,6 +19,11 @@ public class GtnDeductionDto implements Serializable {
 	private Integer isNotTaken;
 	private Integer eorEmployeeDeductionId;
 	
+	private String deductionClass;
+	private String strdeductionType;
+	private Long timecardHeaderId;
+	private int isPreTax = 0;
+	
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
@@ -105,6 +110,38 @@ public class GtnDeductionDto implements Serializable {
 
 	public void setEorEmployeeDeductionId(Integer eorEmployeeDeductionId) {
 		this.eorEmployeeDeductionId = eorEmployeeDeductionId;
+	}
+
+	public String getDeductionClass() {
+		return deductionClass;
+	}
+
+	public void setDeductionClass(String deductionClass) {
+		this.deductionClass = deductionClass;
+	}
+
+	public String getStrdeductionType() {
+		return strdeductionType;
+	}
+
+	public void setStrdeductionType(String strdeductionType) {
+		this.strdeductionType = strdeductionType;
+	}
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public int getIsPreTax() {
+		return isPreTax;
+	}
+
+	public void setIsPreTax(int isPreTax) {
+		this.isPreTax = isPreTax;
 	}
 
 }

@@ -408,18 +408,23 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 				gtnDeductionDto.setCalcBy(timecardDeduction.getCalculateBy());
 				gtnDeductionDto.setCalcOn(deductionDto.getCalcOn());
 				gtnDeductionDto.setCalcRate(timecardDeduction.getCalculateRate());
-				gtnDeductionDto.setCalculatedDeduction(deductionDto.getCalculatedDeductionAmount());
+				gtnDeductionDto.setCalculatedDeduction(timecardDeduction.getAmount());
 				gtnDeductionDto.setDeductionType(deductionDto.getDeductionType());
 				gtnDeductionDto.setDeductionTypeId(timecardDeduction.getDeductionTypeId());
 				gtnDeductionDto.setDescription(deductionDto.getDescription());
 				gtnDeductionDto.setIsNotTaken(timecardDeduction.getIsNotTaken());
 				gtnDeductionDto.setPayCycle(deductionDto.getPayCycle());
+				gtnDeductionDto.setDeductionClass(deductionDto.getDeductionClass());
+				gtnDeductionDto.setStrdeductionType(deductionDto.getStrdeductionType());
 				
 				// Insert Billable Deductions 
 				if (deductionDto.getIsBillableDeduction() == 1 && deductionDto.getIsNotTaken() == 0 && deductionDto.getIsZeroNet() == 0) {
 					saveBillableDeductions(timecardDeduction);
 				}
+				
 				BeanUtils.copyProperties(gtnDeductionDto, resultDeductionDto);
+				resultDeductionDto.setTimecardHeaderId(deductionDto.getTimecardHeaderId());
+				resultDeductionDto.setIsPreTax(1);
 			}
 			
 			j++;
@@ -470,6 +475,24 @@ public class HtgDeductionServiceImpl extends ConcurrencyControllServiceUtility i
 				if (deductionDto.getIsBillableDeduction() == 1 && deductionDto.getIsNotTaken() == 0 && deductionDto.getIsZeroNet() == 0) {
 					saveBillableDeductions(timecardDeduction);
 				}
+
+				gtnDeductionDto.setEorEmployeeDeductionId(timecardDeduction.getEorEmployeeDeductionId());
+				gtnDeductionDto.setDeductionTypeId(timecardDeduction.getDeductionTypeId());
+				gtnDeductionDto.setCalcBy(timecardDeduction.getCalculateBy());
+				gtnDeductionDto.setCalcOn(deductionDto.getCalcOn());
+				gtnDeductionDto.setCalcRate(timecardDeduction.getCalculateRate());
+				gtnDeductionDto.setCalculatedDeduction(timecardDeduction.getAmount());
+				gtnDeductionDto.setDeductionType(deductionDto.getDeductionType());
+				gtnDeductionDto.setDeductionTypeId(timecardDeduction.getDeductionTypeId());
+				gtnDeductionDto.setDescription(deductionDto.getDescription());
+				gtnDeductionDto.setIsNotTaken(timecardDeduction.getIsNotTaken());
+				gtnDeductionDto.setPayCycle(deductionDto.getPayCycle());
+				gtnDeductionDto.setDeductionClass(deductionDto.getDeductionClass());
+				gtnDeductionDto.setStrdeductionType(deductionDto.getStrdeductionType());
+				
+				BeanUtils.copyProperties(gtnDeductionDto, resultDeductionDto);
+				resultDeductionDto.setTimecardHeaderId(deductionDto.getTimecardHeaderId());
+				resultDeductionDto.setIsPreTax(0);
 			}
 			j++;
 			deductionDto = paycardDataDto.postTaxDeductions.get("" + eorEmployeeId + "-" + j);
