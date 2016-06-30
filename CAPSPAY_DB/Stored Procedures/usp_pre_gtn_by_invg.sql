@@ -2993,8 +2993,8 @@ AS
                                                             AND emp_m.is_deleted = 0
 
           SELECT @V_Bad_Rows = COUNT(invoice_group_id)
-          FROM   #tmp_invalid_timecards
-          WHERE  process_type = 'GTN'
+          FROM   Capspay.Pr_Invoice_Messages
+          WHERE  Message_Type = 'GTN'
                  AND severity = 'E'
 
           BAD_ROWS:
