@@ -4,6 +4,7 @@ package com.capspay.service.htg.impl;
 import static com.capspay.utils.ApplicationConstants.NINTY_NINE;
 import static com.capspay.utils.ApplicationConstants.STR_NONE;
 import static com.capspay.utils.ApplicationConstants.ZERO;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.HtgConstants.HOURS_24;
 import static com.capspay.utils.HtgConstants.MINUTES_IN_HOUR;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_100X;
@@ -337,7 +338,49 @@ public class HtgServiceImpl implements HtgService
 		
 		// Apply OT rule and create punches based on OT grid set up
 		if (PUNCH_TYPE_WORK.equalsIgnoreCase(timecardDay.getWorkStatus())) {
-			modifiedPunchList = applyOtRule(htgDetails, timecardDay, otRule, mpRule, codRule, actualPunchList) ;
+			
+			HtgOtRule tempOtRule = otRule;
+			
+			// Check for COD rule OT grid change
+			
+			if (htgDetails.getIsCodChange() == 1) {
+				HtgCodRule codNextDayRule = htgDetails.getCodNextDayRules().get(timecardDay.getGridDate());
+				String processOption = EMPTY_STRING;
+				if (codRule != null && StringUtils.isNotBlank(codRule.getProcessOption())) {
+					
+					if (codRule.getProcessOption().equalsIgnoreCase("Day7_Curr")) {
+						// Change OT Grid to Day 7 for current Day
+						tempOtRule.setOtRuleMultiplierDetailList(codRule.getOtRuleMultiplierDetailList());
+						htgDetails.setIsCodChange(0);
+					}
+					
+					processOption = codRule.getProcessOption();
+				} else if (codNextDayRule != null && StringUtils.isNotBlank(codNextDayRule.getProcessOption())) {
+					processOption = codNextDayRule.getProcessOption();
+					
+					if (codNextDayRule.getProcessOption().equalsIgnoreCase("Day7_Curr")) {
+						// Change OT Grid to Day 7 for current Day
+						tempOtRule.setOtRuleMultiplierDetailList(codNextDayRule.getOtRuleMultiplierDetailList());
+						htgDetails.setIsCodChange(0);
+					}
+				}
+				
+				if (StringUtils.isNotBlank(processOption)) {
+					if (processOption.equalsIgnoreCase("Default") && dayIndex < 6) {
+						// Default to next Day's OT Grid
+						tempOtRule = htgDetails.getOtRules().get(tch.getTimecardDayList().get(dayIndex + 1).getGridDate());
+						
+						if (tempOtRule == null) {
+							tempOtRule = otRule;
+						}
+						
+						htgDetails.setIsCodChange(0);
+					}
+				}
+						
+			}
+			
+			modifiedPunchList = applyOtRule(htgDetails, timecardDay, tempOtRule, mpRule, codRule, actualPunchList) ;
 		}
 		
 		totalHours = htgDetails.getTotalHours();
@@ -2709,7 +2752,7 @@ public class HtgServiceImpl implements HtgService
 				
 				System.out.println(htgDayPunchData.getIsCodGridChange());
 				
-				if (htgDayPunchData.getIsCodGridChange() == 1) {
+				if (htgDayPunchData.getIsCodGridChange() == 1 && crewTimeCardHtgDetails.getIsCodChange() == 1) {
 					
 					HtgCodRule codNextDayRule = crewTimeCardHtgDetails.getCodNextDayRules().get(tcd.getGridDate());
 					// COD change rule 
