@@ -326736,7 +326736,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                                     uncheckedValue: 0,
                                                     reference: 'cbFwtExempt',
                                                     name: 'w4FederalIsFwtExempt',
-                                                    tabIndex: 16
+                                                    tabIndex: 16,
+                                                    listeners: {
+                                                        change: 'onSelectFwtExpirty'
+                                                    }
                                                 },
                                                 {
                                                     xtype: 'checkbox',
@@ -328214,6 +328217,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 eorEmployeeCorporationId: eorEmployeeCorporationId
             };
         me.eorEmployeeCorpAjaxRequest('eorEmployeeController/getEorEmployeeCorporationById', paramsObject);
+    },
+    onSelectFwtExpirty: function() {
+        me = this;
+        var defaultExemptyExpiry = new Date().getFullYear() + '-02-15';
+        me.lookupReference('dtExemptExpiry').setValue(defaultExemptyExpiry);
     },
     eorEmployeeCorpAjaxRequest: function(serviceUrl, paramsObject) {
         var me = this;
@@ -349636,6 +349644,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     eorEmployeeId: null,
     keepHourcardGrossList: null,
     prevTypeCardTypeId: null,
+    rateUnits: '',
     renderColor: function() {
         var me = this;
         var record = me.lookupReference('hourcardGrid').getStore();
@@ -349836,7 +349845,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         me.renderColor();
                     }
                     me.loadDetail(hourcardDetail);
-                    if (hourcardDetail.prevTypeCardTypeId == 3) {
+                    if (hourcardDetail.prevTypeCardTypeId != null) {
+                        /*if (hourcardDetail.prevTypeCardTypeId == 3) {*/
                         me.lookupReference('revertToCrewButton').show();
                     }
                     me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
@@ -349867,6 +349877,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                     }
                     me.loadDetail(hourcardDetail);
                     me.prevTypeCardTypeId = hourcardDetail.timecardTypeId;
+                    me.rateUnits = hourcardDetail.rateUnit;
                     me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
                 }
             }
@@ -350832,6 +350843,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         }
         hourTimecardDto = me.hourcardHeaderDetail.getData();
         hourTimecardDto.prevTypeCardTypeId = me.prevTypeCardTypeId;
+        if (me.prevTypeCardTypeId != null) {
+            hourTimecardDto.rateUnits = me.rateUnits;
+        }
         delete hourTimecardDto['id'];
         hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
         //						hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
@@ -350864,6 +350878,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                             me.lookupReference('recalculateFringeButton').enable();
                         }
                         me.prevTypeCardTypeId = null;
+                        me.rateUnits = '';
                         Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
                         //						Ext.MessageBox.hide(); 
                         if (hourcardDetail.fringeStatus == 'fringeError') {
