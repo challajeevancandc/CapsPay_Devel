@@ -139,14 +139,9 @@ AS
           IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
             DROP TABLE #tmp_minor_trust_fund_credit
 
-		-- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
-	     UPDATE CapsPay.Pr_Invoice_Messages
-	     SET Is_Deleted=1
-	     WHERE Invoice_Group_Id=@P_Invoice_Group_Id
-
           SET @v_tot_rows = @v_payment_rows + @v_ig_rows
                             + @v_bank_check_rows + @v_garn_credit_rows
-                            + @v_mtf_credit_rows+@@ROWCOUNT
+                            + @v_mtf_credit_rows
           SET @p_rows_updated = @v_tot_rows
       END TRY
 
