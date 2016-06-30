@@ -67,7 +67,7 @@ public class HtgDeductionDto implements Serializable {
 	private Integer isExcludeVacation;
 	private Integer isExcludeHoliday;
 	private Integer isDateRangeUsed;
-	private Integer updateUser = 6737;
+	private Integer updateUser;
 	private Integer employeeTypeId;
 	
 	private Integer workPeriodD;
