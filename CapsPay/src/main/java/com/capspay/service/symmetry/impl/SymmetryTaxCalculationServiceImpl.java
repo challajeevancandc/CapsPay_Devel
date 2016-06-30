@@ -307,8 +307,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		ste.setUnemployment(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), gtnData.getIsExemptSuta() == 1);
 		
 		// FLI
+		
+		GtnGrossYtdData ytdFliGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-FLI-000");
+		
+		BigDecimal ytdFliGross = BigDecimal.ZERO;
+		if (ytdFliGrossDto != null) {
+			ytdFliGross = ytdFliGrossDto.getTaxes();
+		}
+		
 		ste.setFLI(stateCode + DEFAULT_TAX_CODE, 
-				new Money(gtnData.getYtdFitWages()), 
+				new Money(ytdFliGross), 
 				null, 
 				null, 
 				gtnData.getIsExemptSdi() == 1);	
