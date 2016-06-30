@@ -28,8 +28,6 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_bmp] @P_Office_Id              TINYINT,
                                              @P_User_Id                INT,
                                              @P_Report_Id              TINYINT
 AS
-    SPROC:
-
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
 
