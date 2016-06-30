@@ -17,7 +17,7 @@
 	</select>
 	
 	<select id="getSumOfDeductionForCurrentPeriod" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
-	 	EXEC CapsPay.usp_gtn_get_sum_deduction_current_period_list #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{workPeriod}, #{payDate}
+	 	EXEC CapsPay.usp_gtn_get_sum_deduction_current_period_list #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeDeductionId}, #{contractUnionDeductionId}, #{workPeriod}, #{payDate};
 	</select>
 	
 	<select id="getSumOfDeductionMtd" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto">
