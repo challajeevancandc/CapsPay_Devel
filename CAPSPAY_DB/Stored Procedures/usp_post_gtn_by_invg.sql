@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                   @P_Is_Finalize      BIT,
@@ -9,7 +12,8 @@ CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                   @P_Return_Code      INT Output,
                                                   @P_Error_Message    VARCHAR(255) Output
 AS
-SET NOCOUNT ON;
+    SET Nocount ON;
+
   BEGIN
       DECLARE @V_Missing_Workers_Comp_Tc_Count INT
       DECLARE @V_Missing_Handling_Fee_Tc_Count INT
@@ -20,6 +24,7 @@ SET NOCOUNT ON;
       DECLARE @V_Previous_Year INT;
       DECLARE @V_Eor_Status VARCHAR(20)='Open'
       DECLARE @V_Total_Net_Amount DECIMAL(18, 2)
+      DECLARE @V_Missing_Canada_Deductions INT
 
       BEGIN Try
           SET @P_Return_Code = 1
@@ -84,7 +89,7 @@ SET NOCOUNT ON;
                      AND Tcg.is_compable = 1
                      AND NOT EXISTS (SELECT     Sched_occ.schedule_occupation_id
                                      FROM       Capspay.Ps_Pay_Sheet ps
-                                     INNER JOIN  Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
+                                     INNER JOIN Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                      INNER JOIN Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
                                      INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Occ.schedule_occupation_id = Sched_occ.schedule_occupation_id
                                      WHERE      Tch.is_deleted = 0
@@ -168,6 +173,93 @@ SET NOCOUNT ON;
 
           SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 
+          SELECT     Emp_m.ssn,
+                     Emp_m.first_name,
+                     Emp_m.last_name,
+                     ig.Invoice_group_id,
+                     SUM(tcg.pay_amount) AS gross,
+                     isnull(tc_ded.amount, 0) AS ded_amount,
+                     tch.is_cfwt_exempt
+          INTO       #tmp_canada_deductions
+          FROM       #tmp_gross_lines tcg
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                       AND tch.is_deleted = 0
+          INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
+                                                    AND emp.is_deleted = 0
+          INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                             AND emp_m.is_deleted = 0
+          INNER JOIN Capspay.Su_Location loc ON loc.location_id = tcg.location_id
+                                                AND loc.is_deleted = 0
+          LEFT JOIN  Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
+                                                             AND tc_ded.is_deleted = 0
+          LEFT JOIN  Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
+                                                           AND ded_type.is_deleted = 0
+          WHERE      loc.country = 'CA'
+                     AND ded_type.deduction_type = 'CANADA'
+                     AND tcg.is_deleted = 0
+                     AND tcg.is_taxable = 1
+          GROUP      BY
+            ig.Invoice_group_id
+
+          --missing canada taxes
+          INSERT INTO Capspay.Pr_Invoice_Messages
+                      (invoice_id,
+                       invoice_sheet_id,
+                       message_type,-- AS Process_Type,
+                       [message],-- AS compute_msg,
+                       is_deleted,-- AS Deleted,
+                       created_on,
+                       created_by,
+                       invoice_group_id,
+                       severity)
+          SELECT NULL AS Invoice_id,
+                 NULL AS Invoice_sheet_id,
+                 'GTN' AS Message_type,
+                 'Employee -' + ssn + ' - ' + first_name + ' '
+                 + last_name
+                 + ' should have Canada deductions.' AS [Message],
+                 0 AS Deleted,
+                 GETDATE() AS Created_on,
+                 @P_User_Id AS Created_by,
+                 invoice_group_id,
+                 'E' AS Severity
+          FROM   #tmp_canada_deductions
+          WHERE  isnull(gross, 0) > 0
+                 AND isnull(ded_amount, 0) = 0
+                 AND isnull(is_cfwt_exempt, 0) = 0
+
+          SELECT @V_Missing_Canada_Deductions = @@ROWCOUNT
+
+          --canada taxes exempt
+          INSERT INTO Capspay.Pr_Invoice_Messages
+                      (invoice_id,
+                       invoice_sheet_id,
+                       message_type,-- AS Process_Type,
+                       [message],-- AS compute_msg,
+                       is_deleted,-- AS Deleted,
+                       created_on,
+                       created_by,
+                       invoice_group_id,
+                       severity)
+          SELECT DISTINCT
+                 NULL AS Invoice_id,
+                 NULL AS Invoice_sheet_id,
+                 'GTN' AS Message_type,
+                 'Employee -' + ssn + ' - ' + first_name + ' '
+                 + last_name
+                 + ' is exempt from Canada taxes, please remove Canada deductions.";' AS [Message],
+                 0 AS Deleted,
+                 GETDATE() AS Created_on,
+                 @P_User_Id AS Created_by,
+                 invoice_group_id,
+                 'E' AS Severity
+          FROM   #tmp_canada_deductions
+          WHERE  isnull(gross, 0) > 0
+                 AND isnull(ded_amount, 0) > 0
+                 AND isnull(is_cfwt_exempt, 0) = 1
+
+          SELECT @V_Missing_Canada_Deductions = @@ROWCOUNT
+
           --
           -- Check Handling Fees applied to each Employee (unless no feesable gross, zero rate, or adjustment) 
           --
@@ -234,9 +326,9 @@ SET NOCOUNT ON;
           LEFT OUTER JOIN Capspay.Cf_Fee_Type ftype ON Bill.fee_type_id = Ftype.fee_type_id
                                                        AND SUBSTRING(Ftype.fee_type, 1, 2) = 'HF'
                                                        AND Ftype.is_deleted = 0
-											AND (Cfee.fee_type_id IS NULL
-                            OR COALESCE(Cfee.rate, 0.00) = 0
-                            OR Ftype.fee_type_id IS NULL)
+                                                       AND (Cfee.fee_type_id IS NULL
+                                                             OR COALESCE(Cfee.rate, 0.00) = 0
+                                                             OR Ftype.fee_type_id IS NULL)
           WHERE           Ig.is_deleted = 0
                           AND Pb.batch_type != 'Accr-Payout'
                           AND Pb.batch_type != 'Adjustment'
@@ -245,7 +337,7 @@ SET NOCOUNT ON;
           GROUP           BY
             Emp_m.ssn,
             Ig.invoice_group_id,
-            ps.Pay_Sheet_Id
+            ps.pay_sheet_id
           HAVING
             SUM(COALESCE(Tcg.pay_amount, 0.00)) > 0
             AND SUM(COALESCE(Bill.amount, 0.00)) = 0
@@ -316,7 +408,7 @@ SET NOCOUNT ON;
           GROUP           BY
             Emp_m.ssn,
             Ig.invoice_group_id,
-            ps.Pay_Sheet_Id
+            ps.pay_sheet_id
           HAVING
             SUM(COALESCE(Tax.amount, 0.00)) = 0.00
             AND (SUM(COALESCE(Tax.taxable_amount, 0.00)) > 0.00
@@ -388,7 +480,7 @@ SET NOCOUNT ON;
             Emp_m.ssn,
             Mtf.state,
             Ig.invoice_group_id,
-            ps.Pay_Sheet_Id
+            ps.pay_sheet_id
           HAVING
             COUNT(DISTINCT Mtf.eor_employee_minor_trust_fund_id) > 1
 
@@ -596,104 +688,104 @@ SET NOCOUNT ON;
           IF(@V_Missing_Workers_Comp_Tc_Count
              + @V_Missing_Medicare_Tc_Count
              + @V_Multiple_State_Mtf_Tc_Count
-             + @V_Incorrect_Net) > 0
+             + @V_Incorrect_Net
+             + @V_Missing_Canada_Deductions) > 0
             BEGIN
                 SET @P_Return_Code = -1
                 SET @P_Error_Message = 'Post GTN Validation Error.'
 
                 RETURN
             END
-
-		  /* --Year End Process for W2 Adjustments
-
-          -- Check for w2 adjustments
-          -- check for eor taxes 
-          SET @V_Previous_Year = 0;
-
-          SELECT     @V_Previous_Year = MIN(CONVERT(INT, (LEFT(CONVERT(CHAR, Pt.orig_pay_year_month), 4))))
-          FROM       Capspay.Ps_Eor_Tax pt
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Pt.timecard_header_id
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
-          WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
-                     AND Pt.is_deleted = 0
-                     AND Ps.is_deleted = 0
-                     AND Pt.orig_pay_year_month IS NOT NULL
-                     AND Pt.is_employee_tax = 1
-
-          -- For CORP employyes who does not have employee taxes and doing adjustment.
-          -- Will remove blow if block after Jan 31.
-          IF @V_Previous_Year IS NULL
-            BEGIN
-                SELECT     @V_Previous_Year = YEAR(ps1.pay_date)
-                FROM       Capspay.Ps_Pay_Sheet ps1
-                INNER JOIN Capspay.Tc_Timecard_Header tch1 ON Tch1.pay_sheet_id = ps1.pay_sheet_id
-                INNER JOIN(SELECT     MAX(Tch.timecard_header_adjusted_from_id) AS timecard_header_adjusted_from_id
-                           FROM       Capspay.Tc_Timecard_Header tch
-                           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = Tch.pay_sheet_id
-                                                                 AND ps.is_deleted = 0
-                           WHERE      Tch.is_deleted = 0
-                                      AND ps.invoice_group_id = @P_Invoice_Group_Id) cur ON Cur.timecard_header_adjusted_from_id = tch1.timecard_header_id
-                WHERE      Tch1.is_deleted = 0
-                           AND ps1.is_deleted = 0
-            END
-
-          SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status)
-          FROM       Capspay.Aa_Eor_Status st
-          INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.eor_id = St.eor_id
-          WHERE      Ig.invoice_group_id = @P_Invoice_Group_Id
-                     AND St.eor_year = @V_Previous_Year
-
-          IF iif(@V_Previous_Year != 0
-                 AND @V_Previous_Year != YEAR(GETDATE()), 1, 0) = 1
-             AND @V_Eor_Status = 'Pre-Close'
-            BEGIN
-                UPDATE Capspay.Pr_Invoice_Group
-                SET    is_prior_year_w2 = 1,
-                       is_adjusted_pre_close_w2 = 1
-                WHERE  invoice_group_id = @P_Invoice_Group_Id
-
-                SET @V_Total_Net_Amount = 0
-
-                SELECT @V_Total_Net_Amount = SUM(net_amount)
-                FROM   Capspay.Ps_Pay_Sheet
-                WHERE  invoice_group_id = @P_Invoice_Group_Id
-
-                UPDATE Capspay.Ps_Pay_Sheet
-                SET    pay_date = concat(@V_Previous_Year, '-12-31'),
-                       pay_year_month = concat(@V_Previous_Year, '12'),
-                       pay_year = @V_Previous_Year,
-                       pay_period_d = concat(@V_Previous_Year, '365'),
-                       pay_period_w = concat(@V_Previous_Year, '52'),
-                       pay_period_bw = concat(@V_Previous_Year, '26'),
-                       pay_period_sm = concat(@V_Previous_Year, '24'),
-                       pay_period_m = concat(@V_Previous_Year, '12'),
-                       pay_period_q = concat(@V_Previous_Year, '04'),
-                       pay_period_sa = concat(@V_Previous_Year, '02')
-                WHERE  invoice_group_id = @P_Invoice_Group_Id
-
-                UPDATE Capspay.Pr_Invoice_Group
-                SET    pay_date = concat(@V_Previous_Year, '-12-31'),
-                       finalized_date = concat(@V_Previous_Year, '-12-31')
-                WHERE  invoice_group_id = @P_Invoice_Group_Id
-
-                UPDATE Capspay.Ps_Eor_Tax
-                SET    pay_year_month = 201512
-                FROM   Capspay.Ps_Eor_Tax tax
-                       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
-                                                                    AND tch.is_deleted = 0
-                       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
-                       AND ps.is_deleted = 0
-                       AND Tax.is_deleted = 0
-
-				   
-            END
-		  */
-
+      /* --Year End Process for W2 Adjustments
+      
+            -- Check for w2 adjustments
+            -- check for eor taxes 
+            SET @V_Previous_Year = 0;
+      
+            SELECT     @V_Previous_Year = MIN(CONVERT(INT, (LEFT(CONVERT(CHAR, Pt.orig_pay_year_month), 4))))
+            FROM       Capspay.Ps_Eor_Tax pt
+            INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Pt.timecard_header_id
+            INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.pay_sheet_id = Tch.pay_sheet_id
+            WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
+                       AND Pt.is_deleted = 0
+                       AND Ps.is_deleted = 0
+                       AND Pt.orig_pay_year_month IS NOT NULL
+                       AND Pt.is_employee_tax = 1
+      
+            -- For CORP employyes who does not have employee taxes and doing adjustment.
+            -- Will remove blow if block after Jan 31.
+            IF @V_Previous_Year IS NULL
+              BEGIN
+                  SELECT     @V_Previous_Year = YEAR(ps1.pay_date)
+                  FROM       Capspay.Ps_Pay_Sheet ps1
+                  INNER JOIN Capspay.Tc_Timecard_Header tch1 ON Tch1.pay_sheet_id = ps1.pay_sheet_id
+                  INNER JOIN(SELECT     MAX(Tch.timecard_header_adjusted_from_id) AS timecard_header_adjusted_from_id
+                             FROM       Capspay.Tc_Timecard_Header tch
+                             INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = Tch.pay_sheet_id
+                                                                   AND ps.is_deleted = 0
+                             WHERE      Tch.is_deleted = 0
+                                        AND ps.invoice_group_id = @P_Invoice_Group_Id) cur ON Cur.timecard_header_adjusted_from_id = tch1.timecard_header_id
+                  WHERE      Tch1.is_deleted = 0
+                             AND ps1.is_deleted = 0
+              END
+      
+            SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status)
+            FROM       Capspay.Aa_Eor_Status st
+            INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.eor_id = St.eor_id
+            WHERE      Ig.invoice_group_id = @P_Invoice_Group_Id
+                       AND St.eor_year = @V_Previous_Year
+      
+            IF iif(@V_Previous_Year != 0
+                   AND @V_Previous_Year != YEAR(GETDATE()), 1, 0) = 1
+               AND @V_Eor_Status = 'Pre-Close'
+              BEGIN
+                  UPDATE Capspay.Pr_Invoice_Group
+                  SET    is_prior_year_w2 = 1,
+                         is_adjusted_pre_close_w2 = 1
+                  WHERE  invoice_group_id = @P_Invoice_Group_Id
+      
+                  SET @V_Total_Net_Amount = 0
+      
+                  SELECT @V_Total_Net_Amount = SUM(net_amount)
+                  FROM   Capspay.Ps_Pay_Sheet
+                  WHERE  invoice_group_id = @P_Invoice_Group_Id
+      
+                  UPDATE Capspay.Ps_Pay_Sheet
+                  SET    pay_date = concat(@V_Previous_Year, '-12-31'),
+                         pay_year_month = concat(@V_Previous_Year, '12'),
+                         pay_year = @V_Previous_Year,
+                         pay_period_d = concat(@V_Previous_Year, '365'),
+                         pay_period_w = concat(@V_Previous_Year, '52'),
+                         pay_period_bw = concat(@V_Previous_Year, '26'),
+                         pay_period_sm = concat(@V_Previous_Year, '24'),
+                         pay_period_m = concat(@V_Previous_Year, '12'),
+                         pay_period_q = concat(@V_Previous_Year, '04'),
+                         pay_period_sa = concat(@V_Previous_Year, '02')
+                  WHERE  invoice_group_id = @P_Invoice_Group_Id
+      
+                  UPDATE Capspay.Pr_Invoice_Group
+                  SET    pay_date = concat(@V_Previous_Year, '-12-31'),
+                         finalized_date = concat(@V_Previous_Year, '-12-31')
+                  WHERE  invoice_group_id = @P_Invoice_Group_Id
+      
+                  UPDATE Capspay.Ps_Eor_Tax
+                  SET    pay_year_month = 201512
+                  FROM   Capspay.Ps_Eor_Tax tax
+                         INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
+                                                                      AND tch.is_deleted = 0
+                         INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                  WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                         AND ps.is_deleted = 0
+                         AND Tax.is_deleted = 0
+      
+         
+              END
+      */
       END Try
 
       BEGIN Catch
           THROW;
       END Catch
   END
-GO
+
+Go 
