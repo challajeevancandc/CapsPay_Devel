@@ -967,7 +967,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 															tabIndex: 16,
 															listeners : {
 																change : 'onSelectFwtExpirty'
-															},
+															}
 														},
 														{
 															xtype : 'checkbox',
