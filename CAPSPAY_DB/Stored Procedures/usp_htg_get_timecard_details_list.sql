@@ -30,7 +30,7 @@ AS
                           COALESCE(pb.is_default_on_prod, 0) AS isDefaultOnProd,
                           isnull(pb.is_travel_at_ot_prem_rate, 0) AS isTravelAtOTPremRate,
                           isnull(pb.is_ignore_premium_ot, 0) AS isIgnorePremiumOT,
-                          isnull(pb.is_allow_premium_ot, 0) AS isAllowPremiumOT,
+                          isnull(un.Is_Allow_Ot_Premium, 0) AS isAllowPremiumOT,
                           pb.work_start_date AS workStartDate,
                           pb.batch_status AS batchStatus,
                           pb.batch_type AS batchType,
