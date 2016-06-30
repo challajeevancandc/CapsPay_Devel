@@ -227,7 +227,7 @@ public class HtgServiceImpl implements HtgService
 			BigDecimal extraMealHours = ZERO;
 			
 			// Check for meal length. Drop extra meals if possible.
-			if (!STR_NONE.equals(mpRule.getRuleName())) {
+			if (!STR_NONE.equalsIgnoreCase(mpRule.getRuleName())) {
 				int numMeals = 0;
 				BigDecimal runningTime = ZERO;
 				BigDecimal hoursSincePriorMeal = ZERO;
@@ -447,7 +447,7 @@ public class HtgServiceImpl implements HtgService
 		int maximumMealPenalties = 0;
 		
 		// Calculate Meal penalties only if they satisfy set up @ schedule
-		if (mpRule != null && !STR_NONE.equals(mpRule.getRuleName()) 
+		if (mpRule != null && !STR_NONE.equalsIgnoreCase(mpRule.getRuleName())  && mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty() 
 				&& (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayMp() == 1)
 				&& htgDetails.getIsBatchWaiveMp() == 0 
 				&& TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()) 
@@ -597,7 +597,7 @@ public class HtgServiceImpl implements HtgService
 			
 			if ("HOUR".equalsIgnoreCase(htgLongDayRule.getDayType())) {
 				increment = BigDecimal.ONE;
-				if (htgLongDayRule.getPenaltyType().equals(STR_NONE)) {
+				if (htgLongDayRule.getPenaltyType().equalsIgnoreCase(STR_NONE)) {
 					multiplier = BigDecimal.ZERO;
 				} else if (htgLongDayRule.getPenaltyType().endsWith("X")) {
 					temp = new BigDecimal(htgLongDayRule.getPenaltyType().substring(1, htgLongDayRule.getPenaltyType().indexOf("X")));
@@ -677,7 +677,7 @@ public class HtgServiceImpl implements HtgService
 					}
 					
 					rate = rate.add(timecardDay.getBump());	
-				} else if (htgLongDayRule.getPenaltyType().equals(STR_NONE)) {
+				} else if (htgLongDayRule.getPenaltyType().equalsIgnoreCase(STR_NONE)) {
 					multiplier = BigDecimal.ZERO;
 				} else {
 					// Assume Min. Call
