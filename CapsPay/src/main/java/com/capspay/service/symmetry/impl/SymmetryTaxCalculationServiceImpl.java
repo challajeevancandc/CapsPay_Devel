@@ -3,6 +3,8 @@ package com.capspay.service.symmetry.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.DEFAULT_TAX_CODE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
+import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
+import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
@@ -111,11 +113,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
 					
 			
-			//Add entry for State Resident Location
-			ste.setNexus(gtnData.getResStateCode(), true); 				
+			if (isSwtState(gtnData.getResLocationCode().substring(0, 2)) && 
+					!hasStateNonResCertificate(gtnData, gtnData.getResLocationCode().substring(0, 2))) {
+				//Add entry for State Resident Location
+				ste.setNexus(gtnData.getResStateCode(), true); 				
 
-			//Add entry for Local Resident Location
-			ste.setNexus(gtnData.getResLocationCode(), true);	
+				//Add entry for Local Resident Location
+				ste.setNexus(gtnData.getResLocationCode(), true);	
+			}
 			
 			
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
@@ -213,7 +218,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			if (gtnData.getIsExemptMedi() == 0 & gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0) {
 				// Calculated MEDICARE and MEDICARE 2 taxes separately
 				ste.clearPayrollCalculations();
-				ste.setWages("00-000-0000", WageType.REGULAR, 
+				ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
 						new Hours(gtnData.getFedHours()),			                                    //Hours
 						getMoney(gtnData.getFedWages()), 												//Wages
 						Money.zero(), 																		//MTD
@@ -225,11 +230,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.calculateTaxes();
 				
 				for (GtnCalculatedTaxData calcualtedTax : calculatedTaxes) {
-					if ("00-000-0000-MEDI-000".equals(calcualtedTax.getTaxId())) {
+					if (TAX_CODE_MEDICARE.equals(calcualtedTax.getTaxId())) {
 						calcualtedTax.setTaxAmount(ste.getEmployerMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
 					}
 					
-					if ("00-000-0000-MEDI2-000".equals(calcualtedTax.getTaxId())) {
+					if (TAX_CODE_MEDICARE2.equals(calcualtedTax.getTaxId())) {
 						calcualtedTax.setTaxAmount(ste.getAdditionalMedicareCalc().toBigDecimal().setScale(2, RoundingMode.HALF_UP));
 					}
 				}
@@ -851,7 +856,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				// Sit Taxes for Regular pay
 				boolean nonResCertificate = false;
 				
-				if (gtnData.getResStateCode().equals(stateGrossDto.getStateCode())  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
+				if (!gtnData.getResStateCode().equals(stateGrossDto.getStateCode())  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
 					nonResCertificate = true;
 				}
 				
