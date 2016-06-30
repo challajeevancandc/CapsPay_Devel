@@ -2761,7 +2761,8 @@ public class HtgServiceImpl implements HtgService
 								|| "NoPayButGuar".equalsIgnoreCase(codRule.getProcessOption())
 								|| "DoubleMults".equalsIgnoreCase(codRule.getProcessOption())) {
 
-							
+							tcd.setCodRuleName(codRule.getRuleName());
+							tcd.setCodRuleId(codRule.getChangeOfDayRuleId());
 							// Assuming NoPayButGuar
 							BigDecimal mult = BigDecimal.ZERO;
 							
@@ -2868,6 +2869,8 @@ public class HtgServiceImpl implements HtgService
 								|| "NoPayButGuar".equalsIgnoreCase(codNextDayRule.getProcessOption())
 								|| "DoubleMults".equalsIgnoreCase(codNextDayRule.getProcessOption())) {
 
+							tcd.setCodRuleName(codNextDayRule.getRuleName());
+							tcd.setCodRuleId(codNextDayRule.getChangeOfDayRuleId());
 							// Assuming NoPayButGuar
 							BigDecimal mult = BigDecimal.ZERO;
 							
