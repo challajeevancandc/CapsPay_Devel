@@ -1560,7 +1560,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		HtgCodRule codRule = htgCalculationDao.getCodRule(params);
 		
 		if (codRule != null && otRule != null 
-				&& ("DAY6".equalsIgnoreCase(codRule.getProcessOption()) || "DAY7".equalsIgnoreCase(codRule.getProcessOption()) || "Holiday".equalsIgnoreCase(codRule.getProcessOption()))) {
+				&& ("DAY6".equalsIgnoreCase(codRule.getProcessOption()) || "DAY7_Curr".equalsIgnoreCase(codRule.getProcessOption())
+						|| "DAY7".equalsIgnoreCase(codRule.getProcessOption()) || "Holiday".equalsIgnoreCase(codRule.getProcessOption()))) {
 			// Load OT multiplier
 			
 			// Load Day 6
