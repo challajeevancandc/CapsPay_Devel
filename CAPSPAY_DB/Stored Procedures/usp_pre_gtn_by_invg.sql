@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
                                                  @P_Proc_Return_Code INT Output
@@ -68,7 +68,10 @@ AS
                                           tch.batch_id,
                                           pb.project_id,
                                           tch.eor_employee_id,
-                                          tch.timecard_header_adjusted_from_id
+                                          tch.timecard_header_adjusted_from_id,
+								  tcg.Is_Taxable,
+								  loc.Location_Id,
+								  ig.Invoice_Group_Id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                          AND tcd.is_deleted = 0
@@ -126,7 +129,10 @@ AS
                                           tch.batch_id,
                                           pb.project_id,
                                           tch.eor_employee_id,
-                                          tch.timecard_header_adjusted_from_id
+                                          tch.timecard_header_adjusted_from_id,
+								  tcg.Is_Taxable,
+								  loc.Location_Id,
+								  ig.Invoice_Group_Id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                            AND tcg.is_deleted = 0
@@ -182,7 +188,10 @@ AS
                                           tch.batch_id,
                                           pb.project_id,
                                           tch.eor_employee_id,
-                                          tch.timecard_header_adjusted_from_id
+                                          tch.timecard_header_adjusted_from_id,
+								  tce.Is_Taxable,
+								  loc.Location_Id,
+								  ig.Invoice_Group_Id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                                     AND tce.is_deleted = 0
@@ -239,7 +248,10 @@ AS
                                            tch.batch_id,
                                            pb.project_id,
                                            tch.eor_employee_id,
-                                           tch.timecard_header_adjusted_from_id
+                                           tch.timecard_header_adjusted_from_id,
+								   tco.Is_Taxable,
+								  loc.Location_Id,
+								  ig.Invoice_Group_Id
                            FROM            Capspay.Tc_Timecard_Header tch
                            INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                                        AND tco.is_deleted = 0
@@ -624,6 +636,92 @@ AS
                severity           VARCHAR(2),
                err_message        VARCHAR(255)
             )
+
+
+          SELECT     Emp_m.ssn,
+                     Emp_m.first_name,
+                     Emp_m.last_name,
+                     Invoice_group_id,
+                     SUM(tcg.pay_amount) AS gross,
+                     SUM(IIF(ded_type.deduction_type='CANADA',tc_ded.amount, 0)) AS ded_amount,
+                     tch.is_cfwt_exempt
+          INTO       #tmp_canada_deductions
+          FROM       #tmp_gross_lines tcg
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                       AND tch.is_deleted = 0
+          INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
+                                                    AND emp.is_deleted = 0
+          INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                             AND emp_m.is_deleted = 0
+          INNER JOIN Capspay.Su_Location loc ON loc.location_id = tcg.location_id
+                                                AND loc.is_deleted = 0
+          LEFT JOIN  Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
+                                                             AND tc_ded.is_deleted = 0
+          LEFT JOIN  Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
+                                                           AND ded_type.is_deleted = 0
+          WHERE      loc.country = 'CA'
+                     AND tcg.is_taxable = 1
+          GROUP      BY
+				 Emp_m.ssn,
+                     Emp_m.first_name,
+                     Emp_m.last_name,
+                     Invoice_group_id,
+                     tch.is_cfwt_exempt
+
+          --missing canada taxes
+          INSERT INTO Capspay.Pr_Invoice_Messages
+                      (invoice_id,
+                       invoice_sheet_id,
+                       message_type,-- AS Process_Type,
+                       [message],-- AS compute_msg,
+                       is_deleted,-- AS Deleted,
+                       created_on,
+                       created_by,
+                       invoice_group_id,
+                       severity)
+          SELECT NULL AS Invoice_id,
+                 NULL AS Invoice_sheet_id,
+                 'GTN' AS Message_type,
+                 'Employee -' + ssn + ' - ' + first_name + ' '
+                 + last_name
+                 + ' should have Canada deductions.' AS [Message],
+                 0 AS Deleted,
+                 GETDATE() AS Created_on,
+                 @P_User_Id AS Created_by,
+                 invoice_group_id,
+                 'E' AS Severity
+          FROM   #tmp_canada_deductions
+          WHERE  isnull(gross, 0) > 0
+                 AND isnull(ded_amount, 0) = 0
+                 AND isnull(is_cfwt_exempt, 0) = 0
+
+          --canada taxes exempt
+          INSERT INTO Capspay.Pr_Invoice_Messages
+                      (invoice_id,
+                       invoice_sheet_id,
+                       message_type,-- AS Process_Type,
+                       [message],-- AS compute_msg,
+                       is_deleted,-- AS Deleted,
+                       created_on,
+                       created_by,
+                       invoice_group_id,
+                       severity)
+          SELECT DISTINCT
+                 NULL AS Invoice_id,
+                 NULL AS Invoice_sheet_id,
+                 'GTN' AS Message_type,
+                 'Employee -' + ssn + ' - ' + first_name + ' '
+                 + last_name
+                 + ' is exempt from Canada taxes, please remove Canada deductions.";' AS [Message],
+                 0 AS Deleted,
+                 GETDATE() AS Created_on,
+                 @P_User_Id AS Created_by,
+                 invoice_group_id,
+                 'E' AS Severity
+          FROM   #tmp_canada_deductions
+          WHERE  isnull(gross, 0) > 0
+                 AND isnull(ded_amount, 0) > 0
+                 AND isnull(is_cfwt_exempt, 0) = 1
 
           --#6486 Check for canada deductions in corporation timecard
           INSERT INTO Capspay.Pr_Invoice_Messages
