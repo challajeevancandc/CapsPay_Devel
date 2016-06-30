@@ -179,7 +179,7 @@
 	</select>
 	
 	<select id="getContractInformation" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimeCardHtgDetails">
-		SELECT 
+		SELECT DISTINCT
 			hc.contract_name AS contractName,
 		    hc.Time_Rounding_Punch_Mins AS timeRoundingPunchMinutes,
 		    hc.Time_Rounding_Day_Mins AS timeRoundingDayMinutes,
@@ -257,7 +257,7 @@
 	</select>
 	
 	<select id="getFeatureContractInformation" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.CrewTimeCardHtgDetails">
-		SELECT 
+		SELECT DISTINCT
 			hc.contract_name AS contractName,
 		    hc.Time_Rounding_Punch_Mins AS timeRoundingPunchMinutes,
 		    hc.Time_Rounding_Day_Mins AS timeRoundingDayMinutes,
