@@ -337,15 +337,10 @@ AS
           SET    is_deleted = 1
           WHERE  invoice_group_id = @P_Invoice_Group_Id
                  AND amount >= 0
-	     
-		-- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
-	     UPDATE CapsPay.Pr_Invoice_Messages
-	     SET Is_Deleted=1
-	     WHERE Invoice_Group_Id=@P_Invoice_Group_Id
 
           SET @V_Tot_Rows = @V_Msg_Rows + @V_Ing_Rows + @V_Inv_Rows
                             + @V_Ps_Rows + @V_Ins_Rows + @V_Bat_Rows
-                            + @V_Tcd_Rows + @V_Pcg_Rows + @V_Ded_Rows+@@ROWCOUNT
+                            + @V_Tcd_Rows + @V_Pcg_Rows + @V_Ded_Rows
           SET @P_Row_Count_Op = @V_Tot_Rows
 
           EXECUTE Capspay.usp_gtn_delete_1_time_deductions
