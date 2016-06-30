@@ -149,32 +149,24 @@ AS
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ucr.pay_sheet_id
                                                               AND tch.is_deleted = 0
 
-          --SET @eort_rows = ROW_COUNT();
-          --
           UPDATE Capspay.Ps_Deduction
           SET    is_deleted = 1
           FROM   Capspay.Ps_Deduction ps_ded
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.pay_sheet_id = ps_ded.pay_sheet_id
                                                       AND ps_ded.is_deleted = 0
 
-          --SET @eort_rows = ROW_COUNT();
-          --
           UPDATE Capspay.Ps_Gtn_Messages
           SET    is_deleted = 1
           FROM   Capspay.Ps_Gtn_Messages ps_gtn_msg
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.pay_sheet_id = ps_gtn_msg.pay_sheet_id
                                                       AND ps_gtn_msg.is_deleted = 0
 
-          --SET @eort_rows = ROW_COUNT();
-          --
           UPDATE Capspay.Ps_Payment
           SET    is_deleted = 1
           FROM   Capspay.Ps_Payment pp
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.pay_sheet_id = pp.pay_sheet_id
                                                       AND pp.is_deleted = 0
 
-          --SET @eort_rows = ROW_COUNT();
-          --
           UPDATE Capspay.Ps_Pay_Sheet
           SET    is_deleted = 1
           WHERE  invoice_group_id = @P_Invoice_Group_Id
@@ -215,10 +207,7 @@ AS
 
           SET @V_Msg_Rows = @@ROWCOUNT
 
-          --
-          -- 
           -- Delete Recoup Deductions
-          -- 
           UPDATE Capspay.Eo_Eor_Employee_Deduction
           SET    is_deleted = 1
           FROM   Capspay.Eo_Eor_Employee_Deduction eor_ded
@@ -233,10 +222,7 @@ AS
 
           SET @V_Ded_Rows = @@ROWCOUNT
 
-          --
-          -- 
           -- Delete 1-Time Correction Deductions
-          -- 
           UPDATE Capspay.Tc_Timecard_Deduction
           SET    is_deleted = 1
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
@@ -249,9 +235,7 @@ AS
                                                            OR lkp.lookup_name = 'DEDUCTION_TYPE_MTF_CORRECTION')
                                                      AND lkp.is_deleted = 0
 
-          --
           -- Delete System Generated 1-Time Deductions
-          --
           UPDATE Capspay.Tc_Timecard_Deduction
           SET    is_deleted = 1,
                  updated_on = GETDATE(),
@@ -266,9 +250,7 @@ AS
                                                      AND lkp.value = 'OSET'
                                                      AND lkp.is_deleted = 0
 
-          -- 
           -- Un-Delete Off-Setting Garnishment and MTF Deductions (outside "Weekly Window")
-          -- 
           UPDATE Capspay.Tc_Timecard_Deduction
           SET    is_deleted = 0
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
@@ -282,17 +264,8 @@ AS
                                                            OR lkp.value = 'OSETMTF2')
                                                      AND lkp.is_deleted = 0
 
-          -- 
+
           -- Update timecard_billing so billed_on does not get re-adjusted 
-          -- 
-          --UPDATE CapsPay.Tc_Timecard_Billing_Fringe
-          --SET    update_count = 1
-          --FROM   CapsPay.Tc_Timecard_Billing_Fringe tcb
-          --       INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
-          --                                            AND tcb.is_deleted = 0
-          --                                            AND tcb.update_count = 0
-          --                                            AND ucr.is_negative_adjustment = 1
-          --                                            AND ucr.batch_type = 'Adjustment'
           UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
           SET    update_count = 1
           FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcb
@@ -353,29 +326,28 @@ AS
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = tcb.timecard_header_id
           WHERE  tcb.is_deleted = 0
 
-          -- 
           -- Delete Garnishment Credits for this Invoice Group (outside "Weekly Window")
-          -- 
           UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
           SET    is_deleted = 1
           WHERE  invoice_group_id = @P_Invoice_Group_Id
                  AND amount >= 0
 
-          -- 
           -- Delete MTF Credits for this Invoice Group (outside "Weekly Window")
-          -- 
           UPDATE Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
           SET    is_deleted = 1
           WHERE  invoice_group_id = @P_Invoice_Group_Id
                  AND amount >= 0
+	     
+		-- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
+	     UPDATE CapsPay.Pr_Invoice_Messages
+	     SET Is_Deleted=1
+	     WHERE Invoice_Group_Id=@P_Invoice_Group_Id
 
-          --   
           SET @V_Tot_Rows = @V_Msg_Rows + @V_Ing_Rows + @V_Inv_Rows
                             + @V_Ps_Rows + @V_Ins_Rows + @V_Bat_Rows
-                            + @V_Tcd_Rows + @V_Pcg_Rows + @V_Ded_Rows
+                            + @V_Tcd_Rows + @V_Pcg_Rows + @V_Ded_Rows+@@ROWCOUNT
           SET @P_Row_Count_Op = @V_Tot_Rows
 
-          --
           EXECUTE Capspay.usp_gtn_delete_1_time_deductions
             @P_Invoice_Group_Id,
             @P_User_Id

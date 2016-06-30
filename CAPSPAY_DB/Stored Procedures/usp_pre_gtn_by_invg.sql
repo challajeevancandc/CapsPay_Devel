@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
                                                  @P_Proc_Return_Code INT Output
@@ -2996,6 +2996,8 @@ AS
           FROM   Capspay.Pr_Invoice_Messages
           WHERE  Message_Type = 'GTN'
                  AND severity = 'E'
+			  AND Invoice_Group_Id=@P_Invoice_Group_Id
+			  AND Is_Deleted=0
 
           BAD_ROWS:
 
