@@ -89,6 +89,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				logger.error(e.getMessage());
 			}
 			
+			System.out.println(gtnData.getLastName());
+			
 			ste.setPayrollRunParameters(convertedPayDate, getAnnualPeriods(gtnData.getPayFrequncey()), period);	
 			
 			// Load federal wages
@@ -825,7 +827,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ste.setCalculationMethod(TAX_CODE_FEDERAL, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 		}
 		
-		ste.setFederalParameters(gtnData.getIsExemptFwt() == 1 || gtnData.getIsCfwExempt() == 1, 
+		ste.setFederalParameters(gtnData.getIsExemptFwt() == 1, 
 				gtnData.getFilingStatus() == null ? FederalFilingStatus.SINGLE: gtnData.getFilingStatus(), 
 						gtnData.getNumberExemptions(), gtnData.getIsRoundFwt() == 1, getMoney(gtnData.getAdditionalWh()), getMoney(gtnData.getYtdFitTaxes()), Money.zero());
 		
