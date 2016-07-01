@@ -6,28 +6,27 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [Capspay].[rp_check_register_summary_bmp] @P_Office                TINYINT,
-                                                           @P_Client_Id             VARCHAR(MAX),
-                                                           @P_Project_Id            VARCHAR(MAX),
-                                                           @P_Cpjn_From             INT,
-                                                           @P_Cpjn_To               INT,
-                                                           @P_Invoice_Group_Id_From BIGINT,
-                                                           @P_Invoice_Group_Id_To   BIGINT,
-                                                           @P_Invoice_Num_From      BIGINT,
-                                                           @P_Invoice_Num_To        BIGINT,
-                                                           @P_Batch_From            BIGINT,
-                                                           @P_Batch_To              BIGINT,
-                                                           @P_Ssn_From              VARCHAR(10),
-                                                           @P_Ssn_To                VARCHAR(10),
-                                                           @P_Invoice_Date_From     DATE,
-                                                           @P_Invoice_Date_To       DATE,
-                                                           @P_Work_Date_From        DATE,
-                                                           @P_Work_Date_To          DATE,
-                                                           @P_Check_Date_From       DATE,
-                                                           @P_Check_Date_To         DATE,
-                                                           @P_Aggregate_By          VARCHAR(50),
-                                                           @P_Eor_Id                TINYINT,
-                                                           @P_User_Id               INT
+CREATE PROCEDURE [Capspay].[rp_check_register_summary_bmp] @P_Office                 TINYINT,
+                                                           @P_Client_Id              VARCHAR(Max),
+                                                           @P_Project_Id             VARCHAR(Max),
+                                                           @P_Client_Prod_Job_Num_Id INT,
+                                                           @P_Invoice_Group_Id_From  BIGINT,
+                                                           @P_Invoice_Group_Id_To    BIGINT,
+                                                           @P_Invoice_Num_From       BIGINT,
+                                                           @P_Invoice_Num_To         BIGINT,
+                                                           @P_Batch_From             BIGINT,
+                                                           @P_Batch_To               BIGINT,
+                                                           @P_Ssn_From               VARCHAR(10),
+                                                           @P_Ssn_To                 VARCHAR(10),
+                                                           @P_Invoice_Date_From      DATE,
+                                                           @P_Invoice_Date_To        DATE,
+                                                           @P_Work_Date_From         DATE,
+                                                           @P_Work_Date_To           DATE,
+                                                           @P_Check_Date_From        DATE,
+                                                           @P_Check_Date_To          DATE,
+                                                           @P_Aggregate_By           VARCHAR(50),
+                                                           @P_Eor_Id                 TINYINT,
+                                                           @P_User_Id                INT
 AS
   BEGIN
       SET Nocount ON;
@@ -145,6 +144,17 @@ AS
           EXEC sp_executesql
             @Sql
 
+          CREATE TABLE #tmp_client_prod_job_num_id
+            (
+               client_prod_job_num_id BIGINT
+            )
+
+          SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
+                   + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+
+          EXEC sp_executesql
+            @Sql
+
           --  Grab the keys
           INSERT INTO #tmpkeys
                       (pay_sheet_id)
@@ -190,8 +200,9 @@ AS
                      AND (@P_Project_Id IS NULL
                            OR (Proj.project_id IN (SELECT *
                                                    FROM   #tmp_project_id)))
-                     AND (@P_Cpjn_From IS NULL
-                           OR (proj.job_number BETWEEN @P_Cpjn_From AND @P_Cpjn_To))
+                     AND (@P_Client_Prod_Job_Num_Id IS NULL
+                           OR (cpjn.Client_prod_job_num_id IN (SELECT *
+                                                               FROM   #tmp_client_prod_job_num_id)))
                      AND (@P_Invoice_Date_From IS NULL
                            OR (ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
                      AND (@P_Work_Date_From IS NULL
