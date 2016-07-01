@@ -2221,11 +2221,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				
 				
-				if (downCdRule.getIsCountsToWorkWeek() == 1) {
-					tcd.setGridDayNumber(prevTcd.getWorkDayNum() + 1);
-				} else {
-					tcd.setGridDayNumber(prevTcd.getWorkDayNum());
-				}
+				tcd.setGridDayNumber(prevTcd.getWorkDayNum() + 1);
 				
 			} else if (prevTcd.getDayGap() == 0) {
 				// No Gap between days
