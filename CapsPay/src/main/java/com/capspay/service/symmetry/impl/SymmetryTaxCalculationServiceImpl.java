@@ -615,6 +615,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 19));
 						}
 					}
+					
+					
 					String payType = "";
 					String calcBy = "%";
 					BigDecimal percent = BigDecimal.ZERO;
@@ -634,13 +636,32 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						calcBy = "H";
 					}
 					
+					String localTaxCode = taxCalculation.getUniqueTaxID().substring(2, taxCalculation.getUniqueTaxID().length());
+
+					pos = localTaxCode.indexOf("-Res");
+					
+					if (pos <= 0) {
+						pos = localTaxCode.indexOf("-Non");
+						
+						if (pos <= 0) {
+							pos = localTaxCode.indexOf("-N/A");
+						}
+					}
+					
+					
+					if (pos > 0) {
+						localTaxCode = localTaxCode.substring(0, pos);
+					}
+					String localCode = localTaxCode.substring(0, findEndOfLocationCode(localTaxCode));
+					String countyCode = localCode.substring(1, 4);
+					String featureCode = localCode.substring(5);
 					// Recalculate Wages and Taxes
 					BigDecimal actualTaxableWages = taxCalculation.getSubjectWages().asBigDecimal();
 					BigDecimal taxAmount = taxCalculation.getTaxAmt().toBigDecimal();
 					
 					if (taxCalculation.getUniqueTaxID().contains("ER_POP-")
 						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) {
-						actualTaxableWages = GtnServiceHelper.getStateGrossWages(gtnData, taxCalculation.getLocationCode().substring(0, 2));
+						actualTaxableWages = GtnServiceHelper.findWages(taxCalculation.getLocationCode().substring(0, 2), countyCode, featureCode, gtnData.getLocationGrossDetails());						
 						taxAmount = taxCalculation.getTaxAmt().toBigDecimal();
 						
 						if (taxAmount.compareTo(BigDecimal.ZERO) != 0) {
@@ -1096,6 +1117,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		boolean isResident = false;
 		
+		boolean isSfoPayrollExpenseTax = false; 
+		boolean isStLouisPayrollExpenseTax = false; 
+		boolean isNvMbtGeneralBusinessTax = false; 
+		boolean isNewarkPayrollTax = false; 
+		boolean isPittsBurghPayrollExpenseTax = false; 
+		boolean isNyMcmt = false; 
+		
 		for (TaxItem tax : taxList) {
 			
 			stateCode = tax.getUniqueTaxID().substring(0, 2);
@@ -1234,7 +1262,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 						// get state taxable wages;
 						
-						BigDecimal popWages = GtnServiceHelper.getStateGrossWages(gtnData, stateCode);
+						BigDecimal popWages = GtnServiceHelper.findWages(stateCode, countyCode, featureCode, gtnData.getLocationGrossDetails()).setScale(2, RoundingMode.HALF_UP);
 						
 						// Pop taxes will be calculated on total employer payroll. So hard coding big amount and later we will be recalculating based on state taxable wages.
 						if (stateCode.equals("32")) {
@@ -1246,26 +1274,44 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						if (fullLocation.substring(0, 2).equals("36")) { 
 							// NY
 							if (tax.getUniqueTaxID().equals("36-000-0000-ER_POP-008")) {
-								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);	
+								if (!isNyMcmt) {
+									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);
+									isNyMcmt = true;
+								}
 							}
 						} else if (stateCode.equals("34")) {
 							// NJ
 							if (tax.getUniqueTaxID().equals("34-000-878762-ER_POP-007")) {
-								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false);	
+								if (!isNewarkPayrollTax) {
+									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false);
+									isNewarkPayrollTax = true;
+								}
 							} else {
 								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NJ_NY_WATERFRONT_TAX, new Money(popWages), false);	
 							}
 						} else if (stateCode.equals("06")) {
 							// CA
-							ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);	
+							if (!isSfoPayrollExpenseTax) {
+								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
+								isSfoPayrollExpenseTax = true;
+							}
 						} else if (stateCode.equals("29")) {
 							// St Louis
-							ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.ST_LOUIS_PAYROLL_EXPENSE_TAX, new Money(popWages), false);	
+							if (!isStLouisPayrollExpenseTax) {
+								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.ST_LOUIS_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
+								isStLouisPayrollExpenseTax = true;
+							}
 						} else if (stateCode.equals("32")) {
 							// Nevada
-							ste.setPercentTotalPayrollTax("32-000-0000", PercentOfPayrollTax.NEVADA_MBT_GENERAL_BUSINESS_TAX, new Money(popWages), false);	
+							if (!isNvMbtGeneralBusinessTax) {
+								ste.setPercentTotalPayrollTax("32-000-0000", PercentOfPayrollTax.NEVADA_MBT_GENERAL_BUSINESS_TAX, new Money(popWages), false);
+								isNvMbtGeneralBusinessTax = true;
+							}
 						} else if (stateCode.equals("42")) {
-							ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false);	
+							if (!isPittsBurghPayrollExpenseTax) {
+								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false);
+								isPittsBurghPayrollExpenseTax = true;
+							}
 						} 
 						
 					} else if (localTaxCode.contains("CITY")) {
