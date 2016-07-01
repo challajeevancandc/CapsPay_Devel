@@ -444,6 +444,9 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			for (var i = 0 ; i < otRuleDetailDtoList.length ; i++) {
 				otRuleDetailDtoList[i].otRuleDetailId = null;
 				otRuleDetailDtoList[i].otRuleHeaderId = null;
+				for (var j = 0; j < otRuleDetailDtoList[i].otRuleMultiplierDetailList.length ; j++) {
+					otRuleDetailDtoList[i].otRuleMultiplierDetailList[j].ruleMultiplierDetailId = null;
+				}
 			} 
 		//}
 		// code to copy record
