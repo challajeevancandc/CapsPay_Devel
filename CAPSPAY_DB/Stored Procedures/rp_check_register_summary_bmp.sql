@@ -169,7 +169,7 @@ AS
                                                 AND inv2.is_deleted = 0
           INNER JOIN Capspay.Pa_Batch pb2 ON inv2.invoice_id = pb2.invoice_id
                                              AND pb2.is_deleted = 0
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
+          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.invoice_group_id
                                                 AND ig.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                        AND tch.is_deleted = 0
@@ -201,7 +201,7 @@ AS
                            OR (Proj.project_id IN (SELECT *
                                                    FROM   #tmp_project_id)))
                      AND (@P_Client_Prod_Job_Num_Id IS NULL
-                           OR (cpjn.Client_prod_job_num_id IN (SELECT *
+                           OR (proj.Job_Number IN (SELECT *
                                                                FROM   #tmp_client_prod_job_num_id)))
                      AND (@P_Invoice_Date_From IS NULL
                            OR (ig.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To))
