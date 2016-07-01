@@ -926,6 +926,34 @@ AS
       JOIN   Capspay.Su_Location loc ON loc.location_id = tce.location_id
                                         AND loc.is_deleted = 0
 
+--Holiday Amount
+SELECT     #beakeys.timecard_header_id,
+           SUM(isnull(Tcf.fringe_amount, 0)) AS Holiday_accrued,
+           0 AS Vac_hol_paid
+INTO       #beahol
+FROM       #beakeys
+INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
+                                             AND Tch.is_deleted = 0
+INNER JOIN Capspay.Tc_Fringe tcf ON Tch.timecard_header_id = Tcf.timecard_header_id
+                                    AND 0 = Tcf.is_deleted
+INNER JOIN Capspay.Fr_Fringe_Line fl ON Tcf.fr_fringe_line_id = Fl.fr_fringe_line_id
+INNER JOIN Capspay.Fr_Fringe_Type ft ON Fl.fr_fringe_type_id = Ft.fr_fringe_type_id
+WHERE      Ft.is_holiday = 1
+           AND Fl.is_pay_to_employee = 0
+GROUP      BY
+  #beakeys.timecard_header_id
+
+--Vacation Amount
+UPDATE #beahol
+SET    vac_hol_paid = a.vac_hol_paid
+FROM   #beahol
+       INNER JOIN (SELECT tcg.timecard_header_id,
+                          SUM(iif(pt.Is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid
+                   FROM   #tmp_gross_lines tcg
+                   WHERE  tcg.is_deleted = 0
+                   GROUP  BY
+                    tcg.timecard_header_id) AS a ON a.timecard_header_id = #beahol.timecard_header_id 
+
       --  ---------------------------------
       --  transactions: earnings
       --  ---------------------------------
@@ -1030,7 +1058,7 @@ AS
                       iif(@P_Report_Id IN (2, 3)
                           AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units) AS rate_units,
                       tcg.is_hide_rate,
-                      SUM(iif(Pt.is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid,
+                      ISNULL(Hol.Vac_hol_paid,0) AS Vac_hol_paid,
                       isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
                       0 AS Is_billable_deduction,
                       SUM(iif(@P_Report_Id IN (2, 3)
@@ -1047,19 +1075,7 @@ AS
       LEFT JOIN       Capspay.Hg_Contract Cont ON tcg.contract_id = Cont.contract_id
       LEFT JOIN       Capspay.Hg_Contract_Type cont_type ON cont_type.contract_type_id = cont.contract_type_id
       LEFT JOIN       Capspay.Su_Tracking_Key_Set Tks ON #beakeys.tracking_key_set_id = Tks.tracking_key_set_id
-      LEFT JOIN       (SELECT     #beakeys.timecard_header_id,
-                                  SUM(isnull(Tcf.fringe_amount, 0)) AS Holiday_accrued
-                       FROM       #beakeys
-                       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
-                                                                    AND Tch.is_deleted = 0
-                       INNER JOIN Capspay.Tc_Fringe tcf ON Tch.timecard_header_id = Tcf.timecard_header_id
-                                                           AND 0 = Tcf.is_deleted
-                       INNER JOIN Capspay.Fr_Fringe_Line fl ON Tcf.fr_fringe_line_id = Fl.fr_fringe_line_id
-                       INNER JOIN Capspay.Fr_Fringe_Type ft ON Fl.fr_fringe_type_id = Ft.fr_fringe_type_id
-                       WHERE      Ft.is_holiday = 1
-                                  AND Fl.is_pay_to_employee = 0
-                       GROUP      BY
-                        #beakeys.timecard_header_id) Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
+      LEFT JOIN       #beahol Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
       LEFT JOIN       Capspay.Cl_Client_Prod_Job_Num Cpjn ON Tcg.client_prod_job_num_id = Cpjn.client_prod_job_num_id
                                                              AND Cpjn.is_deleted = 0
       LEFT OUTER JOIN #tch_expense_locations tch_exp_loc ON tch_exp_loc.timecard_header_id = #beakeys.timecard_header_id
@@ -1565,26 +1581,6 @@ AS
         sort_order,
         payment_type,
         pay_amount;
-
-      --  Vac and Holiday accruals - redux
-      SELECT DISTINCT
-             #beatx.timecard_header_id,
-             vac_hol_paid AS Vac_hol_paid,
-             holiday_accrued AS Holiday_accrued
-      INTO   #beahol
-      FROM   #beatx
-
-      --GROUP  BY
-      --  #beatx.timecard_header_id;
-      CREATE INDEX Ix_beahol_timecard_header_id
-        ON #beahol(timecard_header_id);
-
-      --  set all rows to the same value
-      UPDATE #beatx
-      SET    vac_hol_paid = isnull(#beahol.vac_hol_paid, 0),
-             holiday_accrued = isnull(#beahol.holiday_accrued, 0)
-      FROM   #beatx
-             INNER JOIN #beahol ON #beatx.timecard_header_id = #beahol.timecard_header_id;
 
       --  is this a cliProd-- type report?
       SET @V_Cliprod_Count = (SELECT COUNT(DISTINCT prod_job_num)
