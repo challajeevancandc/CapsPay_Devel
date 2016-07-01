@@ -1422,8 +1422,8 @@ BEGIN
                              + REPLICATE('&nbsp;', 18)
                              + isnull(W4_non_res2.w4_parms, '') + '<br>'
                   FROM       #tmp_iwr_keys i_iwr_keys
-                  INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_id = i_iwr_keys.eor_employee_id
-                                                                         AND emp_addr.is_deleted = 0
+			   INNER JOIN CapsPay.Ps_Pay_Sheet ips ON ips.Pay_Sheet_Id = i_iwr_keys.pay_sheet_id AND ips.Is_Deleted=0
+                  INNER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.Eor_Employee_Address_Id = ips.Eor_Employee_Address_Res_Id
                   LEFT JOIN  #tmp_ig_employee_state_w42 w4_non_res2 ON emp_addr.eor_employee_id = w4_non_res2.eor_employee_id
                                                                        AND emp_addr.state != W4_non_res2.state
                   WHERE      I_iwr_keys.pay_sheet_id = O_iwr_keys.pay_sheet_id
