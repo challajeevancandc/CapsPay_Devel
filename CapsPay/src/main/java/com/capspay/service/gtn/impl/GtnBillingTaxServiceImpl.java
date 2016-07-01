@@ -287,6 +287,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 									//For work outside the US, substitute US Resident address
 									grossRow.setWorkGeoCode(gtnData.getResLocationCode());
 									grossRow.setWorkState(gtnData.getResState());
+									grossRow.setWorkMunicipalityCode(gtnData.getResMunicipalityCode());
+									grossRow.setWorkSchoolDistrictCode(gtnData.getResSchoolDistrictCode());
+									grossRow.setWorkTransitDistrictCode(gtnData.getResTransitDistrictCode());
 								}
 								
 								if (!grossRow.getWorkGeoCode().equals(GtnConstants.DEFAULT_LOC_CODE)

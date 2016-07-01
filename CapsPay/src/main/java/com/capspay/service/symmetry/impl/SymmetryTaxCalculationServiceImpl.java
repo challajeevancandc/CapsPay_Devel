@@ -128,7 +128,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 				
-				System.out.println(locationGrossDetail.getLocationCode());
 				ste.setWages(locationGrossDetail.getLocationCode(), 
 						WageType.REGULAR, 
 						getHours(locationGrossDetail.getHours()),  // hours 
@@ -605,8 +604,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						taxId = taxId.substring(0, pos);
 					}
 				
-					System.out.println(taxId);
-					
 					if (taxCalculation.getLocationCode().length() > 11) {
 
 						int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
@@ -688,7 +685,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
 				
-				System.out.println(taxCalculation.getUniqueTaxID());
 				if (taxCalculation.getUniqueTaxID().contains("SUTA")) {
 					
 				}
@@ -1102,7 +1098,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		for (TaxItem tax : taxList) {
 			
-			System.out.println(tax.getUniqueTaxID());
 			stateCode = tax.getUniqueTaxID().substring(0, 2);
 			localTaxCode = tax.getUniqueTaxID().substring(2, tax.getUniqueTaxID().length());
 
