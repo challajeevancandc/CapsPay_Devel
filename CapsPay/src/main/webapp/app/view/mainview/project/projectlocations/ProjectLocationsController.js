@@ -120,6 +120,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			gridStore.load();
 		}
 		me.clearFormsField();
+		me.refreshCombosInView();
 	},
 	
 	onClearBtnClick : function(btn) {
