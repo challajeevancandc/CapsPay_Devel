@@ -1294,6 +1294,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		for(var i = 0 ; i < count; i++) {
 			var hourcardGross = me.modifiedRecords[i].getData();//me.lookupReference('hourcardGrid').getStore().getAt(i).getData();
 			delete hourcardGross['id'];
+			
+			if (me.keepHourcardGrossList == true) {
+				hourcardGross.timecardDayId = 0;
+				hourcardGross.timecardGrossId = 0;
+				hourcardGross.timecardHeaderId = 0;
+			}
+			
 			hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
 			hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
 			me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
@@ -1349,6 +1356,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								'timecardHeaderId' : hourcardDetail.timecardHeaderId
 							});
 							fringeErrorStore.load();
+						} else {
+							me.keepHourcardGrossList = null;
 						}
 					}
 					
