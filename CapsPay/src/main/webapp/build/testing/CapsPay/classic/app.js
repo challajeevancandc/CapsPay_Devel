@@ -305798,6 +305798,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
             gridStore.load();
         }
         me.clearFormsField();
+        me.refreshCombosInView();
     },
     onClearBtnClick: function(btn) {
         var me = this;
@@ -350137,12 +350138,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     onJobTitleSelect: function(combo, record) {
         var me = this;
         var selectedHourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
-        if (selectedHourcardGross != undefined && selectedHourcardGross.get('calculateRate') != null && parseFloat(selectedHourcardGross.get('calculateRate')) > 0) {
-            me.lookupReference('calculateRateField').setValue(selectedHourcardGross.get('calculateRate'));
+        if (selectedHourcardGross != undefined && selectedHourcardGross.get('payRate') != null && parseFloat(selectedHourcardGross.get('payRate')) > 0) {
+            me.lookupReference('calculateRateField').setValue(selectedHourcardGross.get('payRate'));
         } else {
             if (me.hourcardHeaderDetail != null) {
-                if (record.get('occupationCode') == me.hourcardHeaderDetail.occupationCode) {
-                    me.lookupReference('calculateRateField').setValue(me.hourcardHeaderDetail.payRate);
+                if (record.get('contractUnionScheduleOccupationId') == me.hourcardHeaderDetail.get('contractUnionScheduleOccupationId')) {
+                    me.lookupReference('calculateRateField').setValue(me.hourcardHeaderDetail.get('payRate'));
                 } else {
                     me.lookupReference('calculateRateField').setValue(record.get("scaleRate"));
                 }
@@ -350487,8 +350488,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                     // hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
                     if (Ext.isEmpty(me.lookupReference('pensionHoursField').getValue()) || me.lookupReference('pensionHoursField').getValue() <= 0) {
                         hourcardGross.set('pensionHours', me.lookupReference('payUnitsField').getValue());
-                    } else {
-                        hourcardGross.set('pensionHours', me.lookupReference('pensionHoursField').getValue());
                     }
                 } else {
                     hourcardGross.set('pensionHours', "0.00");
@@ -350836,6 +350835,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             var hourcardGross = me.modifiedRecords[i].getData();
             //me.lookupReference('hourcardGrid').getStore().getAt(i).getData();
             delete hourcardGross['id'];
+            if (me.keepHourcardGrossList == true) {
+                hourcardGross.timecardDayId = 0;
+                hourcardGross.timecardGrossId = 0;
+                hourcardGross.timecardHeaderId = 0;
+            }
             hourcardGross.workStartDate = Ext.util.Format.date(hourcardGross.workStartDate + ' ', 'Y-m-d');
             hourcardGross.workEndDate = Ext.util.Format.date(hourcardGross.workEndDate + ' ', 'Y-m-d');
             me.hourcardHeaderDetail.set('contractId', me.modifiedRecords[0].getData().contractId);
@@ -350890,6 +350894,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                                 'timecardHeaderId': hourcardDetail.timecardHeaderId
                             });
                             fringeErrorStore.load();
+                        } else {
+                            me.keepHourcardGrossList = null;
                         }
                     }
                 } catch (ex) {
@@ -351788,6 +351794,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                                                                 if (selectedRecord.getData().payTypeCode != null) {
                                                                     me.lookupReference('payTypeDescription').setValue(selectedRecord.getData().payTypeDescription);
                                                                     me.getPayTypeDetailByPayType();
+                                                                }
+                                                                if (selectedRecord.getData().payUnits == selectedRecord.getData().pensionHours) {
+                                                                    me.lookupReference('pensionHoursField').setValue();
                                                                 }
                                                             } else {
                                                                 if (contractId > 0) {
@@ -369457,5 +369466,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
