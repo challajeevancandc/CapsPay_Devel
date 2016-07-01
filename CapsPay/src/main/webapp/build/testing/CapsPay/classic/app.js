@@ -197610,17 +197610,16 @@ Ext.define('CapsPay.view.header.HeaderController', {
                     headerClientCombo.fireEvent('select', headerClientCombo, selectedRecord);
                 } else if (records.length == 0) {
                     Helper.showMessage('Information', 'The client you entered does not exist.', null, Ext.MessageBox.INFO);
-                } else //if client is not there then load default client list
-                //            				me.getClientList(eorId, '',  0);
-                {
-                    if (me.lookupReference('headerClientCombo'))  {
-                        me.lookupReference('headerClientCombo').expand();
-                    }
-                    
                 }
             }
         });
     },
+    //if client is not there then load default client list
+    //            				me.getClientList(eorId, '',  0);
+    /* else {
+            				if(me.lookupReference('headerClientCombo'))
+            				me.lookupReference('headerClientCombo').expand();
+            			}*/
     // Project Selection Code
     onProjectSelect: function(cmb, record, eOpts) {
         var me = this;
@@ -369466,5 +369465,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
