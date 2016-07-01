@@ -96,14 +96,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Load federal wages
 			loadFederalWagesAndParms(ste, gtnData);
 			
-			
-			/*ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT,
-					true, false,
-					StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
-			
-			ste.setCalculationMethod(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.NONE);
-			ste.setWages(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, WageType.REGULAR, new Hours(0.00), new Money(0.00), Money.zero(), Money.zero(), Money.zero());*/
-			
 			// Set all applicable tax types from each location		
 			List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
@@ -214,7 +206,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			
 			// Calculate MEDICARE 2 taxes.
-			if (gtnData.getIsExemptMedi() == 0 & gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0) {
+			if (gtnData.getIsExemptMedi() == 0 & gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0 && gtnData.getIsBilling() == 0) {
 				// Calculated MEDICARE and MEDICARE 2 taxes separately
 				ste.clearPayrollCalculations();
 				ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
@@ -758,6 +750,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 					taxDescription = gtnData.getApplicableTaxList().get(taxId);
 				} else {
+					if (gtnData.getIsBilling() == 0) {
+						continue;
+					}
 					taxDescription = "Medicare";
 				}
 				
@@ -1247,39 +1242,35 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						BigDecimal popWages = GtnServiceHelper.getStateGrossWages(gtnData, stateCode);
 						
 						// Pop taxes will be calculated on total employer payroll. So hard coding big amount and later we will be recalculating based on state taxable wages.
-						/*if (stateCode.equals("32")) {
+						if (stateCode.equals("32")) {
 							popWages = popWages.add(new BigDecimal(62500));
 						} else {
 							popWages = popWages.add(new BigDecimal(1000000));
-						}*/
+						}
 						
 						if (fullLocation.substring(0, 2).equals("36")) { 
 							// NY
 							if (tax.getUniqueTaxID().equals("36-000-0000-ER_POP-008")) {
-								ste.setPercentTotalPayrollTax(stateCode + "-000-000000", PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);	
+								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);	
 							}
 						} else if (stateCode.equals("34")) {
 							// NJ
 							if (tax.getUniqueTaxID().equals("34-000-878762-ER_POP-007")) {
-								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false);	
+								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false);	
 							} else {
-								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.NJ_NY_WATERFRONT_TAX, new Money(popWages), false);	
+								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NJ_NY_WATERFRONT_TAX, new Money(popWages), false);	
 							}
 						} else if (stateCode.equals("06")) {
 							// CA
-							ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);	
+							ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);	
 						} else if (stateCode.equals("29")) {
 							// St Louis
-							ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.ST_LOUIS_PAYROLL_EXPENSE_TAX, new Money(popWages), false);	
+							ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.ST_LOUIS_PAYROLL_EXPENSE_TAX, new Money(popWages), false);	
 						} else if (stateCode.equals("32")) {
 							// Nevada
-							if (tax.getUniqueTaxID().equals("32-000-0000-ER_POP-002")) {
-								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.NEVADA_MBT_FINANCIAL_INSTITUTION_TAX, new Money(popWages), false);	
-							} else {
-								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.NEVADA_MBT_GENERAL_BUSINESS_TAX, new Money(popWages), false);	
-							}
+							ste.setPercentTotalPayrollTax("32-000-0000", PercentOfPayrollTax.NEVADA_MBT_GENERAL_BUSINESS_TAX, new Money(popWages), false);	
 						} else if (stateCode.equals("42")) {
-							ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false);	
+							ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false);	
 						} 
 						
 					} else if (localTaxCode.contains("CITY")) {
