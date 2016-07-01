@@ -2216,10 +2216,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				if (downCdRule.getIsCountsToConsec() == 1) {
 					tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum() + 1);
+				} else {
+					tcd.setGridConsecutiveDay(prevTcd.getConsecutiveDayNum());
 				}
+				
 				
 				if (downCdRule.getIsCountsToWorkWeek() == 1) {
 					tcd.setGridDayNumber(prevTcd.getWorkDayNum() + 1);
+				} else {
+					tcd.setGridDayNumber(prevTcd.getWorkDayNum());
 				}
 				
 			} else if (prevTcd.getDayGap() == 0) {

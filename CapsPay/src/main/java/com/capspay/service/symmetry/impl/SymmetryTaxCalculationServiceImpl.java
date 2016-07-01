@@ -115,14 +115,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ste.setTaxList(gtnData.getResLocationCode(), true, null, null);
 					
 			
-			if (isSwtState(gtnData.getResLocationCode().substring(0, 2)) && 
-					!hasStateNonResCertificate(gtnData, gtnData.getResLocationCode().substring(0, 2))) {
-				//Add entry for State Resident Location
-				ste.setNexus(gtnData.getResStateCode(), true); 				
+			//Add entry for State Resident Location
+			ste.setNexus(gtnData.getResStateCode(), true); 				
 
-				//Add entry for Local Resident Location
-				ste.setNexus(gtnData.getResLocationCode(), true);	
-			}
+			//Add entry for Local Resident Location
+			ste.setNexus(gtnData.getResLocationCode(), true);	
 			
 			
 			for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
