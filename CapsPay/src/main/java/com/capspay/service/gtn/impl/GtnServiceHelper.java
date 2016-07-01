@@ -1009,7 +1009,7 @@ public class GtnServiceHelper {
 		return hours;
 	}
 
-	private static BigDecimal findWages(String state, String county, String feature, List<GtnGrossDataDetail> locationGrossDetails) {
+	public static BigDecimal findWages(String state, String county, String feature, List<GtnGrossDataDetail> locationGrossDetails) {
 		BigDecimal wages = BigDecimal.ZERO;
 		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
 			if (gtnGrossDataDetail.getLocationCode().substring(0, 2).compareTo(state) == 0 && 
