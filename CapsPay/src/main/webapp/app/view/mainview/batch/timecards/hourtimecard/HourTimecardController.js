@@ -553,12 +553,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onJobTitleSelect : function(combo, record) {
 		var me= this;
 		var selectedHourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
-		if(selectedHourcardGross != undefined && selectedHourcardGross.get('calculateRate') != null && parseFloat(selectedHourcardGross.get('calculateRate')) > 0) {
-			me.lookupReference('calculateRateField').setValue(selectedHourcardGross.get('calculateRate'));
+		if(selectedHourcardGross != undefined && selectedHourcardGross.get('payRate') != null && parseFloat(selectedHourcardGross.get('payRate')) > 0) {
+			me.lookupReference('calculateRateField').setValue(selectedHourcardGross.get('payRate'));
 		} else {
 			if(me.hourcardHeaderDetail != null) {
-				if(record.get('occupationCode') == me.hourcardHeaderDetail.occupationCode ) {
-					me.lookupReference('calculateRateField').setValue(me.hourcardHeaderDetail.payRate);
+				if(record.get('contractUnionScheduleOccupationId') == me.hourcardHeaderDetail.get('contractUnionScheduleOccupationId') ) {
+					me.lookupReference('calculateRateField').setValue(me.hourcardHeaderDetail.get('payRate'));
 				} else {
 					me.lookupReference('calculateRateField').setValue(record.get("scaleRate"));
 				}
