@@ -812,7 +812,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<elementGroup/>
 				<elementGroup/>
 			</band>
-			<band height="13">
+			<band height="12">
 				<textField>
 					<reportElement uuid="f4489c13-d7b6-4d50-becd-a81797a02776" mode="Opaque" x="0" y="0" width="204" height="12" forecolor="#FFFFFF" backcolor="#000000"/>
 					<textElement verticalAlignment="Middle">
