@@ -151,7 +151,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			timecardDeduction.setAmount(deductionDetailDto.getCalculatedDeduction());
 			timecardDeduction = htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			
-			if(deductionDetailDto.getIsGTN()) {
+			if(deductionDto.getIsGTN()) {
 				
 				gtnDeductionDto.setEorEmployeeDeductionId(timecardDeduction.getEorEmployeeDeductionId());
 				gtnDeductionDto.setDeductionTypeId(timecardDeduction.getDeductionTypeId());
@@ -222,7 +222,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			timecardDeduction.setIsOneTimeDeduction(deductionDetailDto.getIsOneTimeDeduction() == 1 ? 1 : 0);
 			timecardDeduction = htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			
-			if(deductionDetailDto.getIsGTN()) {
+			if(deductionDto.getIsGTN()) {
 				// Insert Billable Deductions
 				if (deductionDetailDto.getIsBillableDeduction() == 1 && deductionDetailDto.getIsNotTaken() == 0 && deductionDetailDto.getIsZeroNet() == 0) {
 					saveBillableDeductions(timecardDeduction);
