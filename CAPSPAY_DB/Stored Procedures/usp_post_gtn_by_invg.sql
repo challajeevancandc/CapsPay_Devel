@@ -26,6 +26,9 @@ AS
       DECLARE @V_Total_Net_Amount DECIMAL(18, 2)=0
       DECLARE @V_Missing_Canada_Deductions INT=0
 
+	 SET @P_Return_Code=0
+	 SET @P_Error_Message=''
+
       BEGIN TRY
 
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
@@ -591,7 +594,7 @@ AS
 
           -- If any errors, return -1
           --
-          -- Don't include Fee count in the check below as it is a Warning only 
+          -- Don't include Fee count in the check below as it is a Warning only
           --
           IF(ISNULL(@V_Missing_Workers_Comp_Tc_Count,0)
              + ISNULL(@V_Missing_Medicare_Tc_Count,0)
@@ -689,6 +692,7 @@ AS
          
               END
       */
+	 RETURN;
       END Try
 
       BEGIN Catch
