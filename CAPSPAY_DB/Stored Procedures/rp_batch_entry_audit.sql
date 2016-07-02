@@ -75,6 +75,21 @@ AS
       IF OBJECT_ID('tempdb..#working_table') IS NOT NULL
         DROP TABLE #working_table
 
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
+      IF OBJECT_ID('tempdb..#tmp_Client_Prod_Job_Num_Id') IS NOT NULL
+        DROP TABLE #tmp_Client_Prod_Job_Num_Id
+
+      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+        DROP TABLE #tmp_gross_lines
+
+      IF OBJECT_ID('tempdb..#tch_expense_locations') IS NOT NULL
+        DROP TABLE #tch_expense_locations
+
       CREATE TABLE #beakeys
         (
            tracking_key_set_id    SMALLINT,
@@ -948,7 +963,7 @@ UPDATE #beahol
 SET    vac_hol_paid = a.vac_hol_paid
 FROM   #beahol
        INNER JOIN (SELECT tcg.timecard_header_id,
-                          SUM(iif(pt.Is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid
+                          SUM(iif(tcg.Is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid
                    FROM   #tmp_gross_lines tcg
                    WHERE  tcg.is_deleted = 0
                    GROUP  BY
@@ -1173,7 +1188,8 @@ FROM   #beahol
         iif(@P_Report_Id IN (2, 3)
             AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units),
         tcg.is_hide_rate,
-        isnull(Hol.holiday_accrued, 0)
+        isnull(Hol.holiday_accrued, 0),
+	   ISNULL(Hol.Vac_hol_paid,0)
 
       IF @P_Report_Id IN (2, 3)
         BEGIN
