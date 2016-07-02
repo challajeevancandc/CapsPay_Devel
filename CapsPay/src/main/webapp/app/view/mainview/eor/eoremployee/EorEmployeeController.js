@@ -895,7 +895,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	onSelectFwtExpirty : function(){
 		me = this;
-		var defaultExemptyExpiry = new Date().getFullYear() + '-02-15';
+		var year = new Date().getFullYear() + 1;
+		var defaultExemptyExpiry = year + '-02-15';
 		me.lookupReference('dtExemptExpiry').setValue(defaultExemptyExpiry);
 	},
 	
