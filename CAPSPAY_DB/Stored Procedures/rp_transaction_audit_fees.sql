@@ -1,42 +1,33 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-
-CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id_From        VARCHAR(15),
-                                                       @P_Client_Id_To          VARCHAR(15),
-                                                       @P_Project_Id_From       VARCHAR(45),
-                                                       @P_Project_Id_To         VARCHAR(45),
-                                                       @P_Cpjn_From             VARCHAR(15),
-                                                       @P_Cpjn_To               VARCHAR(15),
-                                                       @P_Invoice_Group_Id_From BIGINT,
-                                                       @P_Invoice_Group_Id_To   BIGINT,
-                                                       @P_Invoice_Num_From      BIGINT,
-                                                       @P_Invoice_Num_To        BIGINT,
-                                                       @P_Batch_Id_From         BIGINT,
-                                                       @P_Batch_Id_To           BIGINT,
-                                                       @P_Ssn_From              VARCHAR(10),
-                                                       @P_Ssn_To                VARCHAR(10),
-                                                       @P_Invoice_Date_From     DATE,
-                                                       @P_Invoice_Date_To       DATE,
-                                                       @P_Aggregate_By          VARCHAR(50),
-                                                       @P_Eor_Id                TINYINT,
-                                                       @P_User_Id               INT
+CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id              VARCHAR(Max),
+                                                      @P_Project_Id             VARCHAR(Max),
+                                                      @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                                      @P_Invoice_Group_Id_From  BIGINT,
+                                                      @P_Invoice_Group_Id_To    BIGINT,
+                                                      @P_Invoice_Num_From       BIGINT,
+                                                      @P_Invoice_Num_To         BIGINT,
+                                                      @P_Batch_Id_From          BIGINT,
+                                                      @P_Batch_Id_To            BIGINT,
+                                                      @P_Ssn_From               VARCHAR(10),
+                                                      @P_Ssn_To                 VARCHAR(10),
+                                                      @P_Invoice_Date_From      DATE,
+                                                      @P_Invoice_Date_To        DATE,
+                                                      @P_Aggregate_By           VARCHAR(50),
+                                                      @P_Eor_Id                 TINYINT,
+                                                      @P_User_Id                INT
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
+      DECLARE @Sql NVARCHAR(Max);
+
       -- --------------------------------------------------------------------------------
       IF isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = '' -- running from iReports/CR, not Application
         BEGIN
             SET @P_Eor_Id = '1'
-            SET @P_Client_Id_From = NULL
-            SET @P_Client_Id_To = NULL
-            SET @P_Project_Id_From = NULL
-            SET @P_Project_Id_To = NULL
-            SET @P_Cpjn_From = NULL
-            SET @P_Cpjn_To = NULL
+            SET @P_Client_Id = NULL
+            SET @P_Project_Id = NULL
+            SET @P_Client_Prod_Job_Num_Id = NULL
             SET @P_Invoice_Group_Id_From = NULL
             SET @P_Invoice_Group_Id_To = NULL
             SET @P_Invoice_Num_From = NULL
@@ -67,6 +58,39 @@ AS
 
       IF OBJECT_ID('tempdb..#wc_State_effective') IS NOT NULL
         DROP TABLE #wc_state_effective
+
+      CREATE TABLE #tmp_client_id
+        (
+           client_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_client_id Select '
+               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_project_id
+        (
+           project_id INT
+        )
+
+      SET @Sql='INSERT INTO #tmp_project_id Select '
+               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
+
+      CREATE TABLE #tmp_client_prod_job_num_id
+        (
+           client_prod_job_num_id BIGINT
+        )
+
+      SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
+               + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+
+      EXEC sp_executesql
+        @Sql
 
       --  Grab all the keys
       SELECT     DISTINCT
@@ -99,15 +123,15 @@ AS
                  AND (@P_Ssn_From IS NULL
                        OR (emp_m.ssn >= @P_Ssn_From
                            AND emp_m.ssn <= @P_Ssn_To))
-                 AND (@P_Project_Id_From IS NULL
-                       OR (proj.proj_name >= @P_Project_Id_From
-                           AND proj.proj_name <= @P_Project_Id_To))
-                 AND (@P_Client_Id_From IS NULL
-                       OR (cl.am_customer_num >= @P_Client_Id_From
-                           AND cl.am_customer_num <= @P_Client_Id_To))
-                 AND (@P_Cpjn_From IS NULL
-                       OR (cliProd.prod_job_num >= @P_Cpjn_From
-                           AND cliProd.prod_job_num <= @P_Cpjn_To))
+                 AND (@P_Client_Id IS NULL
+                       OR (Cl.client_id IN (SELECT *
+                                            FROM   #tmp_client_id)))
+                 AND (@P_Project_Id IS NULL
+                       OR (Proj.project_id IN (SELECT *
+                                               FROM   #tmp_project_id)))
+                 AND (@P_Client_Prod_Job_Num_Id IS NULL
+                       OR (cliProd.client_prod_job_num_id IN (SELECT *
+                                                              FROM   #tmp_client_prod_job_num_id)))
                  AND (@P_Invoice_Num_From IS NULL
                        OR (inv.invoice_num >= isnull(@P_Invoice_Num_From, inv.invoice_num)
                            AND inv.invoice_num <= isnull(@P_Invoice_Num_To, inv.invoice_num)))
@@ -236,14 +260,14 @@ AS
                  NULL AS contract_name,
                  NULL AS wcomp_type_code,
                  taxType.sort_order,
-                 SUM(isnull(billing.Amount_Billed_On, 0)) AS billed_on,
+                 SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  isnull(billing.tax_rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
                  '%' AS rate_type,
                  SUM(isnull(billing.amount, 0)) AS bill_amount
       FROM       #bea2keys
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.Timecard_header_id
-                                               AND tch.Is_deleted = 0
-      INNER JOIN Capspay.Vw_Timecard_Billing billing ON tch.Timecard_header_id = billing.timecard_header_id
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
+                                                   AND tch.is_deleted = 0
+      INNER JOIN Capspay.Vw_Timecard_Billing billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
       INNER JOIN Capspay.Pr_Tax_Type taxType ON billing.tax_type_id = taxType.tax_type_id
                                                 AND taxType.is_employer = 1
@@ -313,9 +337,9 @@ AS
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Vw_Timecard_Billing billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
-      INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.Client_id
+      INNER JOIN Capspay.Cl_Client cl ON #bea2keys.client_id = cl.client_id
       INNER JOIN Capspay.Cf_Wc_Code wcType ON billing.wc_code_id = wcType.wc_code_id
-      LEFT JOIN  #wc_state_effective ON cl.Wc_group_id = #wc_State_Effective.wc_group_id
+      LEFT JOIN  #wc_state_effective ON cl.wc_group_id = #wc_State_Effective.wc_group_id
                                         AND billing.wc_code_id = #wc_State_Effective.wc_code_id
                                         AND billing.work_state = #wc_State_Effective.state
       LEFT JOIN  Capspay.Cf_Wc_State wcState ON #wc_State_Effective.wc_group_id = wcState.wc_group_id
@@ -454,6 +478,4 @@ AS
       IF OBJECT_ID('tempdb..#wc_State_effective') IS NOT NULL
         DROP TABLE #wc_state_effective
   ----------------------------------------------------------------------------------------------------
-  END
-
-GO
+  END 
