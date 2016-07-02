@@ -20,7 +20,6 @@ import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
-import com.capspay.dto.timecard.PaycardDataDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.service.gtn.impl.DeductionHelperService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -43,7 +42,6 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logger.info("HtgDeductionServiceImpl -> calculateHtgDeductions");
 		
 		DeductionDto deductionDto = new DeductionDto();
-		PaycardDataDto paycardDataDto = new PaycardDataDto();
 		deductionDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
 		deductionDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
 		Batch batch = new Batch();
@@ -160,12 +158,12 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 							
 							if (htgDeductionDto.getIsPreTax() == 1) {
 								//preTaxDeductions
-								paycardDataDto.preTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + preTaxSequence, deductionDto);
+								deductionDto.preTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + preTaxSequence, deductionDto);
 				    			preTaxSequence++;
 				    			
 							} else {
 								//postTaxDeductions
-								paycardDataDto.postTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + postTaxSequence, deductionDto);
+								deductionDto.postTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + postTaxSequence, deductionDto);
 				    			postTaxSequence++;
 							}
 							
