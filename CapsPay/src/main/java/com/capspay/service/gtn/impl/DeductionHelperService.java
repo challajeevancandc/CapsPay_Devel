@@ -20,11 +20,12 @@ import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
 import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.impl.HtgDeductionServiceImpl;
 import com.capspay.utils.ApplicationConstants;
 
 
-public class DeductionHelperService {
+public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 	
 	private static final Logger logger = LoggerFactory.getLogger(HtgDeductionServiceImpl.class);
 	
@@ -52,7 +53,7 @@ public class DeductionHelperService {
 		deductionDto.setPeriodHol(BigDecimal.ZERO);
 
 		// Employee totals For Period - updated Details
-		if (deductionDto.getInvoiceGroupId() > 0) {
+		if (deductionDto.getInvoiceGroupId() != null && deductionDto.getInvoiceGroupId() > 0) {
 			employeeTotalsForPeriodList = gtnDeductionDao.getEmployeeTotalsForPeriod(deductionDto.getInvoiceGroupId(), deductionDto.getTimecardHeaderId(), deductionDto.getEorEmployeeId(), deductionDto.getContractUnionId(), deductionDto.getEmployeeTypeId(), deductionDto.getUnionLocalId(), deductionDto.getWorkPeriod());
 		} else {
 			employeeTotalsForPeriodList = htgDeductionDao.getEmployeeTotalsForPeriod(deductionDto.getBatchId(), deductionDto.getTimecardHeaderId(), 
