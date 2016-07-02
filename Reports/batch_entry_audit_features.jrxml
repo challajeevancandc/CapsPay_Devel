@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.2000000000000073"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="224"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -91,12 +91,12 @@
 		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pReportId" class="java.lang.Integer"/>
+	<parameter name="pIsGtnProcess" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_batch_entry_audit
 $P{pClient_from},
 $P{pProject_from},
 $P{pCPJob_from},
-$P{pCPJob_to},
 $P{pInvoiceGroup_from},
 $P{pInvoiceGroup_to},
 $P{pInvoice_from},
@@ -110,7 +110,8 @@ $P{pInvoiceDate_to},
 $P{pAggregateBy},
 $P{peor},
 $P{pUserId},
-$P{pReportId}
+2,
+$P{pIsGtnProcess}
 ;]]>
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>
