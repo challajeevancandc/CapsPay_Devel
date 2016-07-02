@@ -15,24 +15,18 @@ AS
     SET Nocount ON;
 
   BEGIN
-      DECLARE @V_Missing_Workers_Comp_Tc_Count INT
-      DECLARE @V_Missing_Handling_Fee_Tc_Count INT
-      DECLARE @V_Missing_Medicare_Tc_Count INT
-      DECLARE @V_Multiple_State_Mtf_Tc_Count INT
-      DECLARE @V_Incorrect_Net INT
-      DECLARE @V_Corp_Employees_With_401k_Deductions INT
-      DECLARE @V_Previous_Year INT;
+      DECLARE @V_Missing_Workers_Comp_Tc_Count INT=0
+      DECLARE @V_Missing_Handling_Fee_Tc_Count INT=0
+      DECLARE @V_Missing_Medicare_Tc_Count INT=0
+      DECLARE @V_Multiple_State_Mtf_Tc_Count INT=0
+      DECLARE @V_Incorrect_Net INT=0
+      DECLARE @V_Corp_Employees_With_401k_Deductions INT=0
+      DECLARE @V_Previous_Year INT=0;
       DECLARE @V_Eor_Status VARCHAR(20)='Open'
-      DECLARE @V_Total_Net_Amount DECIMAL(18, 2)
-      DECLARE @V_Missing_Canada_Deductions INT
+      DECLARE @V_Total_Net_Amount DECIMAL(18, 2)=0
+      DECLARE @V_Missing_Canada_Deductions INT=0
 
-      BEGIN Try
-          SET @P_Return_Code = 1
-          SET @V_Missing_Workers_Comp_Tc_Count = 0
-          SET @V_Missing_Handling_Fee_Tc_Count = 0
-          SET @V_Missing_Medicare_Tc_Count = 0
-          SET @V_Multiple_State_Mtf_Tc_Count = 0
-          SET @V_Incorrect_Net = 0
+      BEGIN TRY
 
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
@@ -599,11 +593,11 @@ AS
           --
           -- Don't include Fee count in the check below as it is a Warning only 
           --
-          IF(@V_Missing_Workers_Comp_Tc_Count
-             + @V_Missing_Medicare_Tc_Count
-             + @V_Multiple_State_Mtf_Tc_Count
-             + @V_Incorrect_Net
-             + @V_Missing_Canada_Deductions) > 0
+          IF(ISNULL(@V_Missing_Workers_Comp_Tc_Count,0)
+             + ISNULL(@V_Missing_Medicare_Tc_Count,0)
+             + ISNULL(@V_Multiple_State_Mtf_Tc_Count,0)
+             + ISNULL(@V_Incorrect_Net,0)
+             + ISNULL(@V_Missing_Canada_Deductions,0)) > 0
             BEGIN
                 SET @P_Return_Code = -1
                 SET @P_Error_Message = 'Post GTN Validation Error.'
