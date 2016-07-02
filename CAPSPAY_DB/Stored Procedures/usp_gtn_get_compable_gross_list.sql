@@ -499,6 +499,8 @@ AS
                                                                   AND w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
+	     /*below join to check whether work state exists in tax_state, if not exist, should check with resident state*/
+		LEFT JOIN CapsPay.Pr_Tax_States st1 ON st1.State_Code=tcg.work_state AND st1.Is_Deleted=0
           INNER JOIN      Capspay.Pr_Tax_States st ON st.[state_code] = CASE
                                                                           WHEN tcg.work_state = 'WA' THEN
                                                                             'WA' -- Can't opt out or in of WA
@@ -521,6 +523,9 @@ AS
                                                                           WHEN COALESCE(tcg.geocode, '') <= ' '
                                                                                AND perm_addr.country != 'US' THEN
                                                                             'XX'
+														    /*if work state doesn't exist in tax states, check with resident state*/
+														    WHEN st1.State_Code IS NULL THEN
+														    perm_addr.state
                                                                           ELSE
                                                                             tcg.work_state
                                                                         END
@@ -729,6 +734,8 @@ AS
                                                                   AND w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
+	     /*below join to check whether work state exists in tax_state, if not exist, should check with resident state*/
+		LEFT JOIN CapsPay.Pr_Tax_States st1 ON st1.State_Code=tcg.work_state AND st1.Is_Deleted=0
           INNER JOIN      Capspay.Pr_Tax_States st ON st.state_code = CASE
                                                                         WHEN tcg.work_state = 'WA' THEN
                                                                           'WA' -- Can't opt out or in of WA
@@ -751,6 +758,9 @@ AS
                                                                         WHEN COALESCE(tcg.geocode, '') <= ' '
                                                                              AND perm_addr.country != 'US' THEN
                                                                           'XX'
+														    /*if work state doesn't exist in tax states, check with resident state*/
+														    WHEN st1.State_Code IS NULL THEN
+														    perm_addr.state
                                                                         ELSE
                                                                           tcg.work_state
                                                                       END
