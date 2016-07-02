@@ -1,25 +1,7 @@
 package com.capspay.model.deductions;
 
-import java.math.BigDecimal;
-import java.util.Date;
-import java.util.List;
 
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
-import com.capspay.dao.eor.AdjustBillingDao;
-import com.capspay.dao.timecard.HtgDeductionDao;
-import com.capspay.dto.gtn.GtnDeductionDto;
-import com.capspay.dto.timecard.DeductionDto;
-import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
-import com.capspay.dto.timecard.PaycardDataDto;
-import com.capspay.model.batch.TimecardDeduction;
-import com.capspay.model.eor.BillingDeduction;
-import com.capspay.utils.ApplicationConstants;
-
-public class DeductionService {
+public class DeductionService {/*
 	
 	@Autowired
 	private HtgDeductionDao htgDeductionDao;
@@ -223,4 +205,4 @@ public class DeductionService {
 		}
 	}
 
-}
+*/}

@@ -110,7 +110,7 @@
 	</select>
 	
 	<update id="createPaySheetsByInvoiceGroup" parameterType="java.util.Map">
-		EXEC CapsPay.usp_gtn_insert_pay_sheet  #{invoiceGroupId}, #{payDate}, #{updateUser}
+		EXEC CapsPay.usp_gtn_insert_pay_sheet  #{invoiceGroupId}, #{payDate}, #{updateUser};
 	</update>
 	
 	<select id="runPostGtnByInvoiceGroupId" parameterType="java.util.HashMap" statementType="CALLABLE">
@@ -122,16 +122,16 @@
 	</select>
 	
 	<update id="updateTaxIdsByInvoiceGroup" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_gtn_update_tax_ids_by_invg #{invoiceGroupId}, #{updateUser}
+		EXEC CapsPay.usp_gtn_update_tax_ids_by_invg #{invoiceGroupId}, #{updateUser};
 	</update>
 	
 	<update id="updateTimecardsWithPaySheetByInvoiceGroup" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_gtn_update_timecards_by_invoice_group #{invoiceGroupId}, #{updateUser}
+		EXEC CapsPay.usp_gtn_update_timecards_by_invoice_group #{invoiceGroupId}, #{updateUser};
 	</update>
 	
 	<delete id="deleteInvoiceMessage" parameterType = "java.lang.Long">
 		UPDATE CapsPay.Pr_Invoice_Messages
 		SET Is_Deleted = 1
-		WHERE Invoice_Group_Id = #{invoiceGroupId}
+		WHERE Invoice_Group_Id = #{invoiceGroupId};
 	</delete>
 </mapper>
