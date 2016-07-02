@@ -267,6 +267,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	             		me.setTotals(me.lookupReference('hourcardGrid').getStore());
 	             		me.renderColor();
 	                }
+        			me.lookupReference('revertToCrewButton').show();
 	                me.loadDetail(hourcardDetail);
 	                me.prevTypeCardTypeId = hourcardDetail.timecardTypeId;
 	                me.rateUnits = hourcardDetail.rateUnit;
