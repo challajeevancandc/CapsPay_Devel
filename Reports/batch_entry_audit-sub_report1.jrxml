@@ -78,14 +78,13 @@
 	<parameter name="pUserId" class="java.lang.Long">
 		<defaultValueExpression><![CDATA[new Long(8)]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pReportId" class="java.lang.Integer"/>
+	<parameter name="pIsGtnProcess" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_transaction_audit_fees
 $P{pClient_from},
-$P{pClient_to},
 $P{pProject_from},
-$P{pProject_to},
 $P{pCPJob_from},
-$P{pCPJob_to},
 $P{pInvoiceGroup_from},
 $P{pInvoiceGroup_to},
 $P{pInvoice_from},
