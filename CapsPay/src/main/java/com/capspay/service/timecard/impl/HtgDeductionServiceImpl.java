@@ -44,14 +44,14 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		
 		DeductionDto deductionDto = new DeductionDto();
 		PaycardDataDto paycardDataDto = new PaycardDataDto();
-		paycardDataDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
-		paycardDataDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
+		deductionDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
+		deductionDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
 		Batch batch = new Batch();
 		
 		try {
 			
 			if (hourTimecardDto.getDueDate() == null) {
-				//batch = getEntityById(Batch.class, hourTimecardDto.getBatchId());
+				batch = getEntityById(Batch.class, hourTimecardDto.getBatchId());
 				hourTimecardDto.setDueDate(batch.getDueDate());
 			}
 			
