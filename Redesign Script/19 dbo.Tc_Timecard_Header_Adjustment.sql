@@ -5,7 +5,8 @@
 
 
 CREATE TABLE dbo.Tc_Timecard_Header_Adjustment
-(Timecard_Header_Adjustment_Id BIGINT,
+(Timecard_Header_Adjustment_Id INT IDENTITY,
+Timecard_Header_Id BIGINT,
 Is_Negative_Adjustment BIT DEFAULT 0,
 Is_Adjust_Billing bit DEFAULT 0,
 Is_Adjust_EOR bit DEFAULT 0,
@@ -24,12 +25,32 @@ Created_By int,
 Created_On datetime,
 Updated_By INT,
 Updated_On DATETIME
-     --CONSTRAINT [PK_Tc_Timecard_Header_Adjustment] PRIMARY KEY CLUSTERED ( [Timecard_Header_Adjustment_Id] ASC )WITH (Pad_index = OFF, Statistics_norecompute = OFF, Ignore_dup_key = OFF, Allow_row_locks = On,
-     --Allow_page_locks = On) ON [PRIMARY]
+     CONSTRAINT [PK_Tc_Timecard_Header_Adjustment] PRIMARY KEY CLUSTERED ( [Timecard_Header_Adjustment_Id] ASC )WITH (Pad_index = OFF, Statistics_norecompute = OFF, Ignore_dup_key = OFF, Allow_row_locks = On,
+     Allow_page_locks = On) ON [PRIMARY]
 )
 GO
 
 INSERT INTO dbo.Tc_Timecard_Header_Adjustment
+        ( Timecard_Header_Id ,
+          Is_Negative_Adjustment ,
+          Is_Adjust_Billing ,
+          Is_Adjust_EOR ,
+          Is_Void_Check ,
+          Is_Net_Returned ,
+          Is_Adjust_Orig_Geocode ,
+          Is_Adjust_Orig_Fed_State_W4 ,
+          Is_Adjust_Pending_EOR_Tax ,
+          Is_Check_Reissue ,
+          Is_Force_Mtf_Refund ,
+          Adjustment_Type ,
+          Void_Type ,
+          Is_Deleted ,
+          Update_Count ,
+          Created_By ,
+          Created_On ,
+          Updated_By ,
+          Updated_On
+        )
 SELECT pc.idtimecard_header,
        pc.is_negative_adjustment,
        pc.is_adjust_billing,
