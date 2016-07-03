@@ -208,6 +208,20 @@ SET Description=b.description
 FROM CapsPay.Cf_Wc_Code c
 JOIN CapsPay.Cf_Wc_Code_New_Old_Id b ON c.Wc_Code=b.orig_wc_code
 
+SELECT Timecard_Billing_Workers_Comp_Id,Wc_Code_Id AS orig_Wc_Code_Id,NULL AS new_Wc_Code_Id
+INTO CapsPay.Tc_Timecard_Billing_Workers_Comp_wc_code_New_Old_Id
+FROM CapsPay.Tc_Timecard_Billing_Workers_Comp
+
+UPDATE CapsPay.Tc_Timecard_Billing_Workers_Comp_wc_code_New_Old_Id
+SET new_Wc_Code_Id=c.new_wc_code_id
+FROM CapsPay.Tc_Timecard_Billing_Workers_Comp_wc_code_New_Old_Id wc
+JOIN CapsPay.Cf_Wc_Code_New_Old_Id c ON c.wc_code_id=wc.orig_Wc_Code_Id
+
+UPDATE CapsPay.Tc_Timecard_Billing_Workers_Comp
+SET Wc_Code_Id=new_wc_code_id
+FROM CapsPay.Tc_Timecard_Billing_Workers_Comp wc
+JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp_wc_code_New_Old_Id c ON c.Timecard_Billing_Workers_Comp_Id=wc.Timecard_Billing_Workers_Comp_Id
+
 
 --UPDATE Capspay.Cf_Wc_State
 --SET    wc_code_id = wc.new_wc_code_id
