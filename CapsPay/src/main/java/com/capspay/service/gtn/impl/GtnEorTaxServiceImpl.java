@@ -19,6 +19,7 @@ import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
+import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
@@ -49,7 +50,8 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception {
+	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
+			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
 		logger.info("processEmployees - Started");
 		
 		STEPayrollCalculator ste = null;
@@ -145,8 +147,12 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			    	boolean usePayPeriod = false;
 			    	firstWorkPeriod = grossRow.getWorkPeriod();
 					
+			    	// Load deductions
 			    	gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
-					
+			    	
+					// Load MTD local tax rates - override from Symmetry tax
+			    	gtnData.setMtdLocalTaxes(mtdLocalTaxLimitData);
+			    	
 					// Load Employee Address
 					gtnCalculationService.loadEmployeeAddress(gtnData, gtnData.getEorEmployeeId(), payDate);
 					

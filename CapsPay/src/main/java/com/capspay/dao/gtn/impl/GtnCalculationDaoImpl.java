@@ -30,6 +30,7 @@ import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
+import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.eor.BillingTax;
@@ -412,6 +413,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 			result = "Errored";
 		}
 		return result;
+	}
+	
+	@Override
+	public List<MtdLocalTaxLimitData> getMtdLocalTaxLimitList() {
+		logger.info("GtnCalculationDaoImpl -> getMtdLocalTaxLimitList");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getMtdLocalTaxLimitList");
 	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {

@@ -580,8 +580,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
+			
+			
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
-				
+				boolean foundOptTax = false;
 				// only POP and Head taxes 
 				if (taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
 						|| taxCalculation.getUniqueTaxID().contains("HEAD_TAX")
@@ -659,6 +661,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					BigDecimal actualTaxableWages = taxCalculation.getSubjectWages().asBigDecimal();
 					BigDecimal taxAmount = taxCalculation.getTaxAmt().toBigDecimal();
 					
+					MtdLocalTaxLimitData cityTaxData = null;
 					if (taxCalculation.getUniqueTaxID().contains("ER_POP-")
 						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) {
 						actualTaxableWages = GtnServiceHelper.findWages(taxCalculation.getLocationCode().substring(0, 2), countyCode, featureCode, gtnData.getLocationGrossDetails());						
@@ -666,6 +669,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 						if (taxAmount.compareTo(BigDecimal.ZERO) != 0) {
 							taxAmount = ((taxAmount.setScale(2, RoundingMode.HALF_UP).multiply(actualTaxableWages.setScale(2, RoundingMode.HALF_UP))).divide(taxCalculation.getSubjectWages().asBigDecimal(), 2, RoundingMode.HALF_UP)).setScale(2, RoundingMode.HALF_UP);
+						}
+					} else if (taxCalculation.getUniqueTaxID().contains("ER_EHT")) {
+						// OPT Taxes
+						cityTaxData = gtnData.getMtdLocalTaxes().get(taxId);
+						
+						if (cityTaxData != null) {
+							foundOptTax = true;
 						}
 					}
 					
@@ -687,6 +697,24 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 					logger.info("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
 					calculatedTaxes.add(taxData);
+					
+					if (foundOptTax && gtnData.getIsBilling() == 0) {
+						// Insert equivalent city tax for OPT Tax
+						
+						taxData = new GtnCalculatedTaxData();
+						taxData.setTaxId(cityTaxData.getCityTaxType());
+						taxData.setTaxGeoCode(taxCalculation.getLocationCode());
+						taxData.setTaxGrossWages(actualTaxableWages);
+						taxData.setTaxGrossSubjectWages(actualTaxableWages);
+						taxData.setTaxSubjectWages(actualTaxableWages);
+						taxData.setTaxAmount(cityTaxData.getCityTaxAmount());
+						taxData.setTaxDescription(cityTaxData.getCityTaxDescription());
+						taxData.setTaxPayType(payType);
+						taxData.setTaxPercentage(percent);
+						taxData.setCalcBy(calcBy);
+						taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
+						calculatedTaxes.add(taxData);
+					}
 			    }
 			}
 		}
@@ -1250,7 +1278,25 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					if (localTaxCode.contains("ER_EHT-")) {
 						// Employer head count
-						ste.setHeadTax(fullLocation, 1, false);
+						BigDecimal wages = GtnServiceHelper.findWages(stateCode, countyCode, featureCode, gtnData.getLocationGrossDetails()).setScale(2, RoundingMode.HALF_UP);
+						if ((stateCode.equals("08")  // COLORADO
+								|| stateCode.equals("10")
+								|| stateCode.equals("17"))
+								&& GtnServiceHelper.getMtdTaxes(gtnData, localTaxCode).compareTo(BigDecimal.ZERO) == 0) {
+							// Monthly Limit
+							
+							MtdLocalTaxLimitData mtdLocalTaxLimit = GtnServiceHelper.getMtdLocalTaxLimits(gtnData, stateCode + localTaxCode);
+							
+							GtnGrossYtdData mtdGrossDto = GtnServiceHelper.getMtdTaxDto(gtnData, localTaxCode);
+							
+							if (mtdLocalTaxLimit == null || mtdLocalTaxLimit.getTaxLimit().compareTo(wages.add(mtdGrossDto.getTaxable())) <= 0) {
+								ste.setHeadTax(fullLocation, 1, false);
+							}
+						} else if ((stateCode.equals("35") || stateCode.equals("50")) && GtnServiceHelper.getQtdTaxes(gtnData, localTaxCode).compareTo(BigDecimal.ZERO) == 0) {
+							// Quarterly Limit
+							ste.setHeadTax(fullLocation, 1, false);
+						}
+						
 					} else if (localTaxCode.contains("-000-0000-ER_TRANS")) {
 						// Transit Tax
 						String transitCode = GtnServiceHelper.getTransitCode(gtnData, stateCode, countyCode, featureCode);
@@ -1316,13 +1362,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 					} else if (localTaxCode.contains("CITY")) {
 						// City Taxes
-						boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());
-						ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResidentLocal, 0, new Money(0.0));
-						if (fullLocation.substring(0, 2).equals("08")) {
-							ste.setOption(OptionType.PRORATE, "false");
-							getMtdTaxes(gtnData, stateCode + localTaxCode);
-						} else {
-							//amount = pcd.getCPTaxes(state + localTaxCode);
+						if (!fullLocation.substring(0, 2).equals("08")) {
+							boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());
+							ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResidentLocal, 0, new Money(0.0));
 						}
 						
 					} else if (localTaxCode.contains("CNTY")) {
@@ -1571,23 +1613,5 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}
 		
 		return locationCode;
-	}
-	
-	private BigDecimal getMtdTaxes(GtnGrossData gtnData, String locTaxCode) {
-		
-		Map<String, GtnGrossYtdData> mtdStateTaxes = gtnData.getMtdStateTaxGross();
-		if (mtdStateTaxes.containsKey(locTaxCode)) {
-			return mtdStateTaxes.get(locTaxCode).getTaxes();
-		}		
-		return BigDecimal.ZERO;
-	}
-	
-	private MtdLocalTaxLimitData getMtdLocalTaxLimits(GtnGrossData gtnData, String localTaxCode) {
-		Map<String, MtdLocalTaxLimitData> mtdLocalTaxes = gtnData.getMtdLocalTaxes();
-		if (mtdLocalTaxes != null) {
-			return mtdLocalTaxes.get(localTaxCode);
-		} else {
-			return null;
-		}
 	}
 }

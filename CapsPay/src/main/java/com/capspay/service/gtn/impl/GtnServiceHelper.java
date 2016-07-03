@@ -20,6 +20,7 @@ import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateGrossDataDetails;
+import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
@@ -1462,17 +1463,21 @@ public class GtnServiceHelper {
 		return BigDecimal.ZERO;
 	}
 	
-	private static BigDecimal getQtdCalculatedOn(GtnGrossData gtnData, String locTaxCode) {
+	public static BigDecimal getQtdCalculatedOn(GtnGrossData gtnData, String locTaxCode) {
 		
 		Map<String, GtnGrossYtdData> qtdStateTaxes = gtnData.getQtdStateTaxGross();
 		if (qtdStateTaxes.containsKey(locTaxCode)) {
 			return qtdStateTaxes.get(locTaxCode).getCalculatedOn();
 		}	
-		/*for (int i = 0; i < gtnData.getQtdStateTaxGross().size(); i++) {
-			if (gtnData.getQtdStateTaxGross().containsKey(locTaxCode)) {
-				return gtnData.getQtdStateTaxGross().get(locTaxCode).getCalculatedOn();
-			}
-		}*/
+		return BigDecimal.ZERO;
+	}
+	
+	public static BigDecimal getQtdTaxes(GtnGrossData gtnData, String locTaxCode) {
+		
+		Map<String, GtnGrossYtdData> qtdStateTaxes = gtnData.getQtdStateTaxGross();
+		if (qtdStateTaxes.containsKey(locTaxCode)) {
+			return qtdStateTaxes.get(locTaxCode).getTaxes();
+		}	
 		return BigDecimal.ZERO;
 	}
 
@@ -1630,5 +1635,34 @@ public class GtnServiceHelper {
 			}
 		}
 		return fullLocation;
+	}
+	
+	// Get Mtd taxes
+	public static BigDecimal getMtdTaxes(GtnGrossData gtnData, String locTaxCode) {
+		
+		Map<String, GtnGrossYtdData> mtdStateTaxes = gtnData.getMtdStateTaxGross();
+		if (mtdStateTaxes.containsKey(locTaxCode)) {
+			return mtdStateTaxes.get(locTaxCode).getTaxes();
+		}		
+		return BigDecimal.ZERO;
+	}
+	
+	// Get Mtd taxes
+	public static GtnGrossYtdData getMtdTaxDto(GtnGrossData gtnData, String locTaxCode) {
+		Map<String, GtnGrossYtdData> mtdStateTaxes = gtnData.getMtdStateTaxGross();
+		if (mtdStateTaxes.containsKey(locTaxCode)) {
+			return mtdStateTaxes.get(locTaxCode);
+		}		
+		return new GtnGrossYtdData();
+	}
+	
+	// This method gives Mtd taxes which we have overridden
+	public static MtdLocalTaxLimitData getMtdLocalTaxLimits(GtnGrossData gtnData, String localTaxCode) {
+		Map<String, MtdLocalTaxLimitData> mtdLocalTaxes = gtnData.getMtdLocalTaxes();
+		if (mtdLocalTaxes != null) {
+			return mtdLocalTaxes.get(localTaxCode);
+		} 
+		
+		return null;
 	}
 }

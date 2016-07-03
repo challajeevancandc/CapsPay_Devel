@@ -295,7 +295,7 @@
 	 	EXEC Capspay.usp_reissue_check_pay_sheets #{invoiceGroupId}, #{payDate}, #{updateUser};
 	 </select> 
 	 
-	 <select id="getEorEmployeeMtdLocalTaxLimitList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.MtdLocalTaxLimitData">
-	 	EXEC CapsPay.usp_gtn_get_eor_employee_mtd_local_tax_limit_list #{eorEmployeeId}, #{invoiceGroupId}, #{payDate}, #{eorId};
+	 <select id="getMtdLocalTaxLimitList" resultType="com.capspay.dto.gtn.MtdLocalTaxLimitData">
+	 	EXEC CapsPay.usp_gtn_get_mtd_local_tax_limit_list;
 	 </select>
 </mapper>
