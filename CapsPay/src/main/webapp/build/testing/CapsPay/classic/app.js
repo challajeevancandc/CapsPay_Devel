@@ -300544,7 +300544,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN
+                'ssn': txtSSN,
+                'isInternalUser': Helper.isInternalUser ? 1 : 0
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -302554,7 +302555,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN
+            'ssn': txtSSN,
+            'isInternalUser': Helper.isInternalUser ? 1 : 0
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -302568,7 +302570,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
-        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -347725,7 +347726,9 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
             formFieldValues.calculateBy = "F";
         }
         formFieldValues.description = me.lookupReference('deductionTypeCombo').getRawValue();
-        if (me.currentForm.isValid() && me.isRateValid()) {
+        if (formFieldValues.isNotTaken == 1 && (formFieldValues.note == undefined || formFieldValues.note == "" || formFieldValues.note.length < 1)) {
+            Helper.showMessage('Error', "You must enter a Note when Deduction is not taken", null, Ext.MessageBox.ERROR);
+        } else if (me.currentForm.isValid() && me.isRateValid()) {
             if (formFieldValues.timecardHeaderId == null) {
                 var timecardDeduction = Ext.create('CapsPay.model.timecard.Deduction');
                 Ext.apply(timecardDeduction.data, formFieldValues);
@@ -369413,5 +369416,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
