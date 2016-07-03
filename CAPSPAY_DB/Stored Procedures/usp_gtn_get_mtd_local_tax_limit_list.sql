@@ -7,7 +7,7 @@ GO
 -- Create date: 07/02/2016
 -- Description:	Return the local tax rates for OPT 
 -- =============================================
-CREATE PROCEDURE usp_gtn_get_mtd_local_tax_limit_list
+CREATE PROCEDURE [CapsPay].usp_gtn_get_mtd_local_tax_limit_list
 AS
 BEGIN	
 	SET NOCOUNT ON;
