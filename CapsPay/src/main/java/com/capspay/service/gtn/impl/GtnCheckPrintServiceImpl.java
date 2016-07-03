@@ -482,7 +482,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		postGtnDto.setErrorMessage("");
 		postGtnDto = invoiceDao.runPostGtnByInvoiceGroupId(postGtnDto);
 		
-		if (postGtnDto.getProcedureReturnCode() <= 0) {
+		if (postGtnDto.getProcedureReturnCode() < 0) {
 			checkNumberDto.setErrorMessage("Post-GTN error : " + postGtnDto.getErrorMessage());
 			return checkNumberDto;
 		}
