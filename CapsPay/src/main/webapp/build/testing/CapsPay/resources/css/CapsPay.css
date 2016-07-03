@@ -314,6 +314,7 @@ img.logoImg {
 .marquee {
    /*  width:  800px; */
     margin: 0 auto;
+    top: -4px !important;
     white-space: nowrap;
     overflow: hidden;
     box-sizing: border-box;
@@ -323,9 +324,8 @@ img.logoImg {
 .marquee span {
     display: inline-block;
     padding-left: 100%;
-    text-indent: 0;
-    color : red ;
-    /* border: 1px red solid; */
+    text-indent: 0;    
+    /* color : red ;border: 1px red solid; */
     animation: marquee 30s linear infinite;
 }
 .marquee span:hover {
@@ -712,6 +712,11 @@ input[role=combobox] + div.saki-gms-clear {
 	background: #FCFCFB !important;
 }
 
+.x-panel-header-default,
+.x-tab-bar-default {
+	background-color: #025b80;
+} 
+
 .app-header {
 	background: none !important;
 	border: none !important;    
@@ -738,5 +743,56 @@ input[role=combobox] + div.saki-gms-clear {
     -ms-box-shadow: 0 5px 32px -5px lightslategrey;
     box-shadow: 0 5px 32px -5px lightslategrey;
     margin: 0 0 5px 0;
+}
+
+#headerPanel {
+	-webkit-box-shadow: 0 5px 32px -5px lightslategrey;
+	-ms-box-shadow: 0 5px 32px -5px lightslategrey;
+	box-shadow: 0 5px 32px -5px lightslategrey;
+	margin: 0 0 6px 0;
+}
+
+#headerPanel_header {        
+    background-color: #0080c0;	
+}
+
+#headerPanel_header .x-btn-default-medium {
+	background-color: inherit;
+	border: none;
+}
+
+#headerPanel .x-title-icon-wrap-default {
+    height: 32px !important;
+    width: 120px !important;
+}
+
+#headerPanel .x-title-icon-default {
+	width: 120px !important;
+    height: 100%;
+}
+/*
+div#headerPanel_header-title-iconWrapEl {
+    height: 32px !important;
+    width: 120px !important;
+}
+
+div#headerPanel_header-title-iconEl {
+    width: 120px !important;
+    height: 100%;
+}
+*/
+.capsLogo {
+	background-image: url('../../resources/images/CAPSWhite.png') !important;
+	transform: scale(0.75, 0.75);
+    -ms-transform: scale(0.75, 0.75);
+    -webkit-transform: scale(0.75, 0.75);
+}
+ 
+.welcomeText {
+    color: whitesmoke;
+    margin: 0 -6px !important;
+    top: 4px !important;
+    font-size: 12px;
+    font-weight: bold;
 }
 
