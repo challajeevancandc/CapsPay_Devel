@@ -72,4 +72,8 @@ public interface GtnService {
 
 	Map<String, MtdLocalTaxLimitData> getMtdLocalTaxLimitList();
 
+	void createNegativesForAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception;
+
+	void processInvoiceGroupAdjustments(Long invoiceGroupId);
+
 }

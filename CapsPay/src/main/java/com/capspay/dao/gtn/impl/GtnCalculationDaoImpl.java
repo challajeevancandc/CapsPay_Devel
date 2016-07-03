@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
+import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
@@ -82,6 +83,17 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeYtdList", params);
+	}
+	
+	@Override
+	public List<GtnYtdTaxGrossDto> getEorEmployeeYtdForAdjustmentList(int eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getEorEmployeeYtdForAdjustmentList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeYtdForAdjustmentList", params);
 	}
 	
 	@Override
@@ -201,6 +213,17 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingYtdList", params);
+	}
+	
+	@Override
+	public List<GtnYtdTaxGrossDto> getEorEmployeeBillingYtdForAdjustmentList(int eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getEorEmployeeBillingYtdForAdjustmentList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingYtdForAdjustmentList", params);
 	}
 	
 	@Override
@@ -421,10 +444,41 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getMtdLocalTaxLimitList");
 	}
 	
+	@Override
+	public String createNegativesForAdjustments(Long invoiceGroupId, Integer updateUser) {
+		logger.info("GtnCalculationDaoImpl -> createNegativesForAdjustments");
+		Map<String, Object> params = new HashMap<String, Object>();
+		String result = "";
+		try {
+			params.put("invoiceGroupId", invoiceGroupId);
+			params.put("updateUser", updateUser);
+			result = sessionTemplate.selectOne("gtnCalculationSqlMap.createNegativesForAdjustments", params);
+		} catch (Exception e) {
+			result = "Errored";
+		}
+		return result;
+	}
+
+	@Override
+	public void updateEorTax(AdjustmentDto adjustmentTax) {
+		logger.info("GtnCalculationDaoImpl -> updateEorTax");
+		sessionTemplate.update("gtnCalculationSqlMap.updateEorTax", adjustmentTax);
+	}
+
+	@Override
+	public void updateBillingTax(AdjustmentDto adjustmentTax) {
+		logger.info("GtnCalculationDaoImpl -> updateBillingTax");
+		sessionTemplate.update("gtnCalculationSqlMap.updateBillingTax", adjustmentTax);
+	}
+
+	@Override
+	public List<AdjustmentDto> getAdjustmentList(Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getAdjustmentList");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getAdjustmentList", invoiceGroupId);
+	}
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
 
-	
-	
 }

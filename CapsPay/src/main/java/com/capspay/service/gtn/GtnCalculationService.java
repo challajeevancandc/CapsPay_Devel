@@ -14,6 +14,7 @@ import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
+import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
@@ -26,7 +27,7 @@ public interface GtnCalculationService {
 
 	List<TaxableGrossDto> getTaxableGrossList(Long invoiceGroupId, String type);
 
-	void loadEorEmployeeYtdGross(GtnGrossData gtnData);
+	void loadEorEmployeeYtdGross(GtnGrossData gtnData, boolean isAdjustment);
 
 	void loadEorEmployeeQtdGross(GtnGrossData gtnData);
 
@@ -38,7 +39,7 @@ public interface GtnCalculationService {
 
 	void loadStateW4Info(GtnGrossData gtnData, String stateCode, String state);
 	
-	void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData);
+	void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData, boolean isAdjustment);
 
 	void loadEorEmployeeBillingQtdGross(GtnGrossData gtnData);
 
@@ -87,5 +88,7 @@ public interface GtnCalculationService {
 	ReportAuditDto saveReportAuditRow(ReportAuditDto auditRowDto) throws IllegalAccessException, InvocationTargetException, Exception;
 
 	void updateInvoiceGroupStatus(Long invoiceGroupId, String status) throws Exception;
+
+	void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross);
 	
 }

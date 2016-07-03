@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
+import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
@@ -110,5 +111,17 @@ public interface GtnCalculationDao {
 	String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser);
 
 	List<MtdLocalTaxLimitData> getMtdLocalTaxLimitList();
+
+	String createNegativesForAdjustments(Long invoiceGroupId, Integer updateUser);
+
+	List<AdjustmentDto> getAdjustmentList(Long invoiceGroupId);
+
+	List<GtnYtdTaxGrossDto> getEorEmployeeYtdForAdjustmentList(int eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
+
+	List<GtnYtdTaxGrossDto> getEorEmployeeBillingYtdForAdjustmentList(int eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
+
+	void updateEorTax(AdjustmentDto adjustmentTax);
+
+	void updateBillingTax(AdjustmentDto adjustmentTax);
 	
 }
