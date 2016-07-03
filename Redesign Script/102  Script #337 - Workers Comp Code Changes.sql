@@ -102,7 +102,7 @@ FROM   Capspay.Cf_Wc_Code
 
 SELECT *
 INTO   Capspay.Cf_Wc_State_Bkp
-FROM   Capspay.Cf_Wc_Code
+FROM   Capspay.Cf_Wc_State
 
 
 
@@ -198,12 +198,16 @@ SET    wc_code_id = wsfin.wc_code_new_id
 FROM   Capspay.Cf_Wc_State ws
 JOIN #tmp_wc_state_wc_code_id wsfin ON wsfin.Wc_State_Id = ws.Wc_State_Id
 
-IF EXISTS(SELECT 1 FROM CapsPay.Cf_Wc_Code_New_Old_Id)
-DROP TABLE CapsPay.Cf_Wc_Code_New_Old_Id
-
 SELECT *
 INTO CapsPay.Cf_Wc_Code_New_Old_Id
 FROM #tmp_cf_wc_code_final
+
+
+UPDATE CapsPay.cf_wc_code
+SET Description=b.description
+FROM CapsPay.Cf_Wc_Code c
+JOIN CapsPay.Cf_Wc_Code_New_Old_Id b ON c.Wc_Code=b.orig_wc_code
+
 
 --UPDATE Capspay.Cf_Wc_State
 --SET    wc_code_id = wc.new_wc_code_id
