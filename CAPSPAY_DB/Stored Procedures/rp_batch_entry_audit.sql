@@ -1291,15 +1291,15 @@ FROM   #beahol
                    SUM(pension_hours) pension_hours,
                    rate_units,
                    is_hide_rate,
-                   SUM(vac_hol_paid) vac_hol_paid,
-                   SUM(holiday_accrued) holiday_accrued,
+                   vac_hol_paid vac_hol_paid,
+                   holiday_accrued holiday_accrued,
                    is_billable_deduction,
                    SUM(hour_units) hour_units,
                    timecard_type
             FROM   #beatxtemp
             GROUP  BY
               project_employee_id,
-              timecard_header_id,
+              timecard_header_id,vac_hol_paid,holiday_accrued,
               tx_type,
               union_id,
               work_state,
