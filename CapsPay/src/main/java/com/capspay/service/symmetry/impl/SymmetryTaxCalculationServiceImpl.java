@@ -674,6 +674,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						// OPT Taxes
 						cityTaxData = gtnData.getMtdLocalTaxes().get(taxId);
 						
+						if (actualTaxableWages.compareTo(BigDecimal.ZERO) == 0) {
+							actualTaxableWages = GtnServiceHelper.findWages(taxCalculation.getLocationCode().substring(0, 2), countyCode, featureCode, gtnData.getLocationGrossDetails());		
+						}
+						
 						if (cityTaxData != null) {
 							foundOptTax = true;
 						}
@@ -1282,12 +1286,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						if ((stateCode.equals("08")  // COLORADO
 								|| stateCode.equals("10")
 								|| stateCode.equals("17"))
-								&& GtnServiceHelper.getMtdTaxes(gtnData, localTaxCode).compareTo(BigDecimal.ZERO) == 0) {
+								&& GtnServiceHelper.getMtdTaxes(gtnData, stateCode + localTaxCode).compareTo(BigDecimal.ZERO) == 0) {
 							// Monthly Limit
 							
 							MtdLocalTaxLimitData mtdLocalTaxLimit = GtnServiceHelper.getMtdLocalTaxLimits(gtnData, stateCode + localTaxCode);
 							
-							GtnGrossYtdData mtdGrossDto = GtnServiceHelper.getMtdTaxDto(gtnData, localTaxCode);
+							GtnGrossYtdData mtdGrossDto = GtnServiceHelper.getMtdTaxDto(gtnData, stateCode + localTaxCode);
 							
 							if (mtdLocalTaxLimit == null || mtdLocalTaxLimit.getTaxLimit().compareTo(wages.add(mtdGrossDto.getTaxable())) <= 0) {
 								ste.setHeadTax(fullLocation, 1, false);
