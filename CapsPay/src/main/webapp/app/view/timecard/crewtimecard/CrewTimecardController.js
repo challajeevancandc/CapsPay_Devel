@@ -5074,18 +5074,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.requestType = "NewTimesNewEmployee";
 		
 		/***Time Card Grid default column setting Start***/
-		if(Helper.getClientType() == "COMMERCIAL") {
-			/***default setting for Commercials client ***/
+		/*if(Helper.getClientType() == "COMMERCIAL") {
+			*//***default setting for Commercials client ***//*
 			me.initializeDefaultColumns(true, false, false);
 		} else {
 			if(Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
-				/***default setting for Venue client and venue timecard type  ***/
+				*//***default setting for Venue client and venue timecard type  ***//*
 				me.initializeDefaultColumns(false, true, false);
 			} else {
-				/***default setting for others  ***/
+				*//***default setting for others  ***//*
 				me.initializeDefaultColumns(false, false, true);
 			}
-		}
+		}*/
 		/***end of Time Card Grid default column setting Start ***/
 		me.setTrackingKeysColumn();
 	},
