@@ -189,14 +189,18 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			formFieldValues.calculateBy = "F";
 		}
 		formFieldValues.description =  me.lookupReference('deductionTypeCombo').getRawValue();
-		if (me.currentForm.isValid() && me.isRateValid()) {
+		
+		if (formFieldValues.isNotTaken == 1 && (formFieldValues.note == undefined || formFieldValues.note == "" || formFieldValues.note.length < 1)) {
+			Helper.showMessage('Error', "You must enter a Note when Deduction is not taken",null, Ext.MessageBox.ERROR);
+			
+		} else if (me.currentForm.isValid() && me.isRateValid()) {
 			
 			if (formFieldValues.timecardHeaderId == null) {
 				var timecardDeduction = Ext.create('CapsPay.model.timecard.Deduction');
 				Ext.apply(timecardDeduction.data, formFieldValues);
 				var deductionStore = me.lookupReference('deductionWindowGrid').getStore();
 				if (timecardDeduction.get('calculatedOn') == 'F') {
-					timecardDeduction.set('amount', timecardDeduction.get('calculateRate'))
+					timecardDeduction.set('amount', timecardDeduction.get('calculateRate'));
 				}
 				if (formFieldValues.updateCount == "") {
 					timecardDeduction.set('timecardDeductionId', 0);
@@ -227,7 +231,6 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 				me.getDeductionList(me.timecardHeaderId);
 			}
 		}
-		
 	},
 	
 	onDeleteBtnClick : function(btn) {
