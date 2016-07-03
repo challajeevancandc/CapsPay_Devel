@@ -83,8 +83,8 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		} else {
 			timecardDeduction.setIsOneTimeDeduction(1);
 		}
-		
-		timecardDeduction.setIsNotTaken(timecardDeductionDto.getIsZeroNetCheck() == 0 ? 0 : 1);
+		timecardDeduction.setIsZeroNet(timecardDeductionDto.getIsZeroNetCheck() == 1 ? 1 : 0);
+		timecardDeduction.setIsNotTaken(timecardDeductionDto.getIsNotTaken() == 1 ? 1 : 0);
 		timecardDeduction.setDeleted(timecardDeductionDto.getDeleted() == 1 ? 1 : 0);
 		timecardDeduction.setTk1Value(timecardDeduction.getTk1Value() == null || timecardDeduction.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk1Value());
 		timecardDeduction.setTk2Value(timecardDeduction.getTk2Value() == null || timecardDeduction.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk2Value());
@@ -100,7 +100,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		timecardDeduction.setContractUnionDeductionId(timecardDeduction.getContractUnionDeductionId() == null || timecardDeduction.getContractUnionDeductionId() == 0 ? null : timecardDeduction.getContractUnionDeductionId());
 		timecardDeduction.setEorEmployeeDeductionId(timecardDeductionDto.getEorEmployeeDeductionId() == null || timecardDeductionDto.getEorEmployeeDeductionId() == 0 ? null :timecardDeductionDto.getEorEmployeeDeductionId());
 		timecardDeduction.setUpdateDatetime(new Date());
-		timecardDeduction = this.deductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
+		timecardDeduction = deductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 		
 		BeanUtils.copyProperties(timecardDeduction, timecardDeductionDto);
 		return timecardDeductionDto;

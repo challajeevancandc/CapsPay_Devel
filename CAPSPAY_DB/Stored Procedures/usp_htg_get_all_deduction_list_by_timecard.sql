@@ -69,7 +69,7 @@ AS
                           COALESCE(pb_ded.note, tc_ded.note) AS note,
                           tc_ded.pr_vendor_id AS vendorId,
                           ded_type.is_billable_deduction AS isBillableDeduction,
-                          tc_ded.is_zero_net AS zeroNet,
+                          tc_ded.is_zero_net AS isZeroNetCheck,
                           tc_ded.tk1_val AS tk1Value,
                           tc_ded.tk2_val AS tk2Value,
                           tc_ded.tk3_val AS tk3Value,
