@@ -104,19 +104,20 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();
 				
 				List<MessageDto> messages = crewTimecardHeaderDto.getMessageList();
+				if (crewTimecardHeaderDto.getIsSucces() == 1) {
+					crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getTimecardType(), isFirstCompute);
+					crewTimecardHeaderDto.setIsSucces(isSuccess);
 				
-				crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getTimecardType(), isFirstCompute);
-				crewTimecardHeaderDto.setIsSucces(isSuccess);
-				
-				if (messages != null && !messages.isEmpty()) {
-					if (crewTimecardHeaderDto.getMessageList() != null) {
-						crewTimecardHeaderDto.getMessageList().addAll(messages);	
-					} else {
-						crewTimecardHeaderDto.setMessageList(messages);
+					if (messages != null && !messages.isEmpty()) {
+						if (crewTimecardHeaderDto.getMessageList() != null) {
+							crewTimecardHeaderDto.getMessageList().addAll(messages);	
+						} else {
+							crewTimecardHeaderDto.setMessageList(messages);
+						}
+						
 					}
-					
+					crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
 				}
-				crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
 			}
 			
 			System.out.println(crewTimecardHeaderDto.getMessageList());
