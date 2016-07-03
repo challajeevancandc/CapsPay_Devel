@@ -6,19 +6,36 @@
     
     <select id="getUnionHolidayList" resultType="com.capspay.dto.setup.UnionHolidayDto">
     
-		SELECT  t1.union_holiday_id AS unionHolidayId,
-		        t1.holiday_def_id AS holidayDefinitionId,
-		        t2.holiday_code AS holidayCode,
-		        t2.holiday_name AS holidayName,
-		        t1.contract_id AS contractId,
-		        t1.union_local_id AS unionLocalId
-		FROM    Capspay.Ax_Union_Holiday t1
-		        INNER JOIN Capspay.Su_Holiday_Def t2 ON t1.holiday_def_id = t2.holiday_def_id
-		        LEFT OUTER JOIN Capspay.Sys_Security_User su ON su.security_user_id = t1.updated_by
-		                                                        AND su.is_deleted = 0
-		WHERE   t1.is_deleted = 0
-		        AND t1.contract_id = #{contractId}
-		        AND ( ( #{unionLocalId} IS NOT NULL AND t1.union_local_id = #{unionLocalId}) OR ( #{unionLocalId} IS NULL AND t1.union_local_id IS NULL)); 
+	<!-- 		Show only contract holidays -->
+		SELECT          un_hol.union_holiday_id AS unionHolidayId,
+		                un_hol.holiday_def_id AS holidayDefinitionId,
+		                hol_def.holiday_code AS holidayCode,
+		                hol_def.holiday_name AS holidayName,
+		                un_hol.contract_id AS contractId,
+		                un_hol.union_local_id AS unionLocalId
+		FROM            Capspay.Ax_Union_Holiday un_hol
+		INNER JOIN      Capspay.Su_Holiday_Def hol_def ON un_hol.holiday_def_id = hol_def.holiday_def_id
+		LEFT OUTER JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = un_hol.updated_by
+		                                                 AND usr.is_deleted = 0
+		WHERE           un_hol.is_deleted = 0
+		                AND un_hol.contract_id = #{contractId} 
+		                AND un_hol.union_local_id IS NULL
+		UNION
+<!-- 		When unionId selected show both union and contract holidays -->
+		SELECT          un_hol.union_holiday_id AS unionHolidayId,
+		                un_hol.holiday_def_id AS holidayDefinitionId,
+		                hol_def.holiday_code AS holidayCode,
+		                hol_def.holiday_name AS holidayName,
+		                un_hol.contract_id AS contractId,
+		                un_hol.union_local_id AS unionLocalId
+		FROM            Capspay.Ax_Union_Holiday un_hol
+		INNER JOIN      Capspay.Su_Holiday_Def hol_def ON un_hol.holiday_def_id = hol_def.holiday_def_id
+		LEFT OUTER JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = un_hol.updated_by
+		                                                 AND usr.is_deleted = 0
+		WHERE           un_hol.is_deleted = 0
+		                AND un_hol.contract_id = #{contractId} 
+		                AND un_hol.union_local_id = #{unionLocalId}
+
 
     </select>
     
