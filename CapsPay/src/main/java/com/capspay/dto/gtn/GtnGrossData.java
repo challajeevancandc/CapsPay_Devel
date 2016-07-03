@@ -308,6 +308,8 @@ public class GtnGrossData implements Serializable {
 	
 	Map<String, MtdLocalTaxLimitData> mtdLocalTaxes = new HashMap<String, MtdLocalTaxLimitData>();
 	
+	private BigDecimal overWageBase = BigDecimal.ZERO;
+	
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -2022,6 +2024,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setMtdLocalTaxes(Map<String, MtdLocalTaxLimitData> mtdLocalTaxes) {
 		this.mtdLocalTaxes = mtdLocalTaxes;
+	}
+
+	public BigDecimal getOverWageBase() {
+		return overWageBase;
+	}
+
+	public void setOverWageBase(BigDecimal overWageBase) {
+		this.overWageBase = overWageBase;
 	}
 	
 }

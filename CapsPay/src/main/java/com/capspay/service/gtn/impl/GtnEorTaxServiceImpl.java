@@ -224,7 +224,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						gtnData.setWorkEndDate(grossRow.getWorkEndDate());
 						
 						// Load YTD for employee
-						gtnCalculationService.loadEorEmployeeYtdGross(gtnData);
+						gtnCalculationService.loadEorEmployeeYtdGross(gtnData, false);
 						
 						// Load QTD for employee
 						gtnCalculationService.loadEorEmployeeQtdGross(gtnData); 

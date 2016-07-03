@@ -227,12 +227,14 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public void loadEorEmployeeYtdGross(GtnGrossData gtnData) {
+	public void loadEorEmployeeYtdGross(GtnGrossData gtnData, boolean isAdjustment) {
 		logger.info("loadEorEmployeeYtdGross Started");
-		
-		// TODO: Add adjustment logic during implementation.
-		List<GtnYtdTaxGrossDto> ytdGrossList = gtnCalculationDao.getEorEmployeeYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
-		
+		List<GtnYtdTaxGrossDto> ytdGrossList = null;
+		if (isAdjustment) {
+			ytdGrossList = gtnCalculationDao.getEorEmployeeYtdForAdjustmentList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		} else {
+			ytdGrossList = gtnCalculationDao.getEorEmployeeYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		}
 		if (ytdGrossList != null && !ytdGrossList.isEmpty()) {
 			for (GtnYtdTaxGrossDto ytdGross : ytdGrossList) {
 				if (!(ytdGross.getIsSupplemental() == 1 && !ytdGross.getTaxType().equals(TAX_CODE_FIT)
@@ -386,7 +388,8 @@ import com.symmetry.ste.FederalFilingStatus;
 		return true;
 	}
 	
-	private void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
+	@Override
+	public void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
 		logger.info("addYtdGrossForEmployee - Started");
 		if (ytdGross.getTaxType().substring(0, 2).equals(STR_ZERO)) {
 			// FED TAX
@@ -567,11 +570,14 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 
 	@Override
-	public void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData) {
+	public void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData, boolean isAdjustment) {
 		logger.info("loadEorEmployeeBillingYtdGross - Started");
-		
-		// TODO: Add adjustment logic during implementation.
-		List<GtnYtdTaxGrossDto> billingYtdGrossList = gtnCalculationDao.getEorEmployeeBillingYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		List<GtnYtdTaxGrossDto> billingYtdGrossList = null;
+		if (isAdjustment) {
+			billingYtdGrossList = gtnCalculationDao.getEorEmployeeBillingYtdForAdjustmentList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		} else {
+			billingYtdGrossList = gtnCalculationDao.getEorEmployeeBillingYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		}
 		
 		if (billingYtdGrossList != null && !billingYtdGrossList.isEmpty()) {
 			for (GtnYtdTaxGrossDto billingYtdGross : billingYtdGrossList) {

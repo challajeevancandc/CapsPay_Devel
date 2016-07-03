@@ -43,6 +43,10 @@
 		EXEC CapsPay.usp_gtn_get_eor_employee_ytd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
 	</select>
 	
+	<select id="getEorEmployeeYtdForAdjustmentList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_eor_employee_ytd_for_adjustments_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
+	</select>
+	
 	<select id="getEorEmployeeQtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
 		EXEC CapsPay.usp_gtn_get_eor_employee_qtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
 	</select>
@@ -118,6 +122,10 @@
 	
 	<select id="getEorEmployeeBillingYtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
 		EXEC CapsPay.usp_gtn_get_billing_employee_ytd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
+	</select>
+	
+	<select id="getEorEmployeeBillingYtdForAdjustmentList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
+		EXEC CapsPay.usp_gtn_get_billing_employee_ytd_for_adjustments_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
 	</select>
 	
 	<select id="getEorEmployeeBillingQtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
@@ -293,9 +301,35 @@
 	 
 	 <select id="reIssueChecks" parameterType="java.util.Map" resultType="java.lang.String">
 	 	EXEC Capspay.usp_reissue_check_pay_sheets #{invoiceGroupId}, #{payDate}, #{updateUser};
-	 </select> 
-	 
+	 </select> 	
+	  
 	 <select id="getMtdLocalTaxLimitList" resultType="com.capspay.dto.gtn.MtdLocalTaxLimitData">
 	 	EXEC CapsPay.usp_gtn_get_mtd_local_tax_limit_list;
 	 </select>
+	 
+	 
+	 <select id="createNegativesForAdjustments" parameterType="java.util.Map" resultType="java.lang.String">
+	 	EXEC Capspay.usp_adjust_inv_group_negatives #{invoiceGroupId}, #{updateUser};
+	 </select>
+	 
+	 <select id="getAdjustmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.AdjustmentDto">
+	 	EXEC Capspay.usp_gtn_get_adjustment_list #{invoiceGroupId};
+	 </select>
+	 
+	 <update id="updateEorTax" parameterType="com.capspay.dto.gtn.AdjustmentDto">
+	 	UPDATE Capspay.Ps_Eor_Tax
+		SET    amount_calculated_on = #{calculatedOn},
+       		   amount = #{amount},
+       		   update_count = 1
+		WHERE  ps_eor_tax_id = #{rowId}
+        	   AND update_count = 0 
+	 </update>
+	 
+	 <update id="updateBillingTax" parameterType="com.capspay.dto.gtn.AdjustmentDto">
+	 	UPDATE Capspay.Tc_Timecard_Billing_Tax
+		SET    amount_billed_on = #{calculatedOn},
+       		   amount = #{amount}
+		WHERE  timecard_billing_tax_id = #{rowId} 
+	 </update>
+	 
 </mapper>
