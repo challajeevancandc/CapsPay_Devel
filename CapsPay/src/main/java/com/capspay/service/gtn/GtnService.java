@@ -7,6 +7,7 @@ import java.util.Map;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
+import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 
 public interface GtnService {
@@ -62,11 +63,13 @@ public interface GtnService {
 	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 
 	boolean calculatedEorTaxes(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception;
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception;
 
 	boolean calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception;
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception;
 
 	String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser);
+
+	Map<String, MtdLocalTaxLimitData> getMtdLocalTaxLimitList();
 
 }

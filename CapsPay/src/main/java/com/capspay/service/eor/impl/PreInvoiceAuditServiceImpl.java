@@ -18,6 +18,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
+import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -250,7 +251,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			logger.info("pre-gtn stored procedure is completed for invoice group " + invoiceGroupId);
 			
-			
 			// Delete Fees, EOR/Billing Taxes, Workers Comp, Billable Deductions
 			gtnService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
 			
@@ -259,14 +259,15 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Calculate new deductions
 			Map<Integer, List<GtnDeductionDto>> deductionList = gtnService.calculateGtnDeductions(invoiceGroupId, updateUser, payDate);  
-			
+
+			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
 			// Calculate EOR Taxes
-			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser)) { // only preTax deductions
+			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser)) { // only preTax deductions
 				return "Errored";
 			}
 			
 			// Calculate Billing Taxes
-			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, updateUser)) {
+			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser)) {
 				return "Errored";
 			}
 			

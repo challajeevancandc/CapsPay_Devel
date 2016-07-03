@@ -1,6 +1,7 @@
 package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -18,6 +19,7 @@ import com.capspay.dao.projects.BatchDao;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
+import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -245,16 +247,18 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public boolean calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
+	public boolean calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedEorTaxes");
-		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
+		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public boolean calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, final Integer updateUser) throws Exception {
+	public boolean calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedBillingTaxes");
-		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, updateUser);
+		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
 	}
 	
 	@Override
@@ -422,5 +426,19 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	public String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser) {
 		logger.info("GtnServiceImpl -> reIssueChecks");
 		return gtnCalculationDao.reIssueChecks(invoiceGroupId, payDate, updateUser);
+	}
+	
+	@Override
+	public Map<String, MtdLocalTaxLimitData> getMtdLocalTaxLimitList() {
+		logger.info("GtnServiceImpl -> getMtdLocalTaxLimitList");
+		List<MtdLocalTaxLimitData> mtdLocalTaxList = gtnCalculationDao.getMtdLocalTaxLimitList();;
+		
+		Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitMap = new HashMap<String, MtdLocalTaxLimitData>();
+		
+		for (MtdLocalTaxLimitData mtdLocalTaxLimitData : mtdLocalTaxList) {
+			mtdLocalTaxLimitMap.put(mtdLocalTaxLimitData.getOptTaxType(), mtdLocalTaxLimitData);
+		}
+		
+		return mtdLocalTaxLimitMap;
 	}
 }

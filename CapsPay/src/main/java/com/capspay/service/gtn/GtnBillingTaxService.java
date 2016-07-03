@@ -4,9 +4,11 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.gtn.GtnDeductionDto;
+import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 
 public interface GtnBillingTaxService {
 
-	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, List<GtnDeductionDto>> deductionList, Integer updateUser) throws Exception;
+	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
+			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception;
 
 }

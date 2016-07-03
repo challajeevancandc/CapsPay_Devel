@@ -7,44 +7,35 @@ public class MtdLocalTaxLimitData implements Serializable {
 
 	private static final long serialVersionUID = -5487377256724840768L;
 
-	private String localTaxCode;
-	private String localTaxDescription;
-	private BigDecimal taxLimit;
-	private String cityTaxCode;
+	private String optTaxType;
+	private String optTaxDescription;
+	private String cityTaxType;
 	private String cityTaxDescription;
+	private BigDecimal taxLimit;
 	private BigDecimal cityTaxAmount;
-	private BigDecimal mtdWages;
 
-	public String getLocalTaxCode() {
-		return localTaxCode;
+	public String getOptTaxType() {
+		return optTaxType;
 	}
 
-	public void setLocalTaxCode(String localTaxCode) {
-		this.localTaxCode = localTaxCode;
+	public void setOptTaxType(String optTaxType) {
+		this.optTaxType = optTaxType;
 	}
 
-	public String getLocalTaxDescription() {
-		return localTaxDescription;
+	public String getOptTaxDescription() {
+		return optTaxDescription;
 	}
 
-	public void setLocalTaxDescription(String localTaxDescription) {
-		this.localTaxDescription = localTaxDescription;
+	public void setOptTaxDescription(String optTaxDescription) {
+		this.optTaxDescription = optTaxDescription;
 	}
 
-	public BigDecimal getTaxLimit() {
-		return taxLimit;
+	public String getCityTaxType() {
+		return cityTaxType;
 	}
 
-	public void setTaxLimit(BigDecimal taxLimit) {
-		this.taxLimit = taxLimit;
-	}
-
-	public String getCityTaxCode() {
-		return cityTaxCode;
-	}
-
-	public void setCityTaxCode(String cityTaxCode) {
-		this.cityTaxCode = cityTaxCode;
+	public void setCityTaxType(String cityTaxType) {
+		this.cityTaxType = cityTaxType;
 	}
 
 	public String getCityTaxDescription() {
@@ -55,20 +46,20 @@ public class MtdLocalTaxLimitData implements Serializable {
 		this.cityTaxDescription = cityTaxDescription;
 	}
 
+	public BigDecimal getTaxLimit() {
+		return taxLimit;
+	}
+
+	public void setTaxLimit(BigDecimal taxLimit) {
+		this.taxLimit = taxLimit;
+	}
+
 	public BigDecimal getCityTaxAmount() {
 		return cityTaxAmount;
 	}
 
 	public void setCityTaxAmount(BigDecimal cityTaxAmount) {
 		this.cityTaxAmount = cityTaxAmount;
-	}
-
-	public BigDecimal getMtdWages() {
-		return mtdWages;
-	}
-
-	public void setMtdWages(BigDecimal mtdWages) {
-		this.mtdWages = mtdWages;
 	}
 
 }

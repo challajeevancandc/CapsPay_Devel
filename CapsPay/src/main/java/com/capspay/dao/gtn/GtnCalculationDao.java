@@ -17,6 +17,7 @@ import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
+import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.eor.BillingTax;
@@ -107,5 +108,7 @@ public interface GtnCalculationDao {
 	void updateInvoiceGroupStatus(Long invoiceGroupId, String status);
 
 	String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser);
+
+	List<MtdLocalTaxLimitData> getMtdLocalTaxLimitList();
 	
 }
