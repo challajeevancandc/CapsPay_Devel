@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE VIEW [CapsPay].[Vw_Timecard_Billing]
 AS
@@ -38,7 +41,7 @@ AS
          tk9_val AS Tk9_Val,
          tk10_val AS Tk10_Val,
          tk_work_state AS Tk_Work_State,
-	    NULL AS Tax_Type,
+         NULL AS Tax_Type,
          is_deleted AS Is_Deleted,
          update_count AS Update_Count,
          created_on AS Created_On,
@@ -81,7 +84,7 @@ AS
          tk9_val,
          tk10_val,
          tk_work_state,
-	    NULL AS Tax_Type,
+         NULL AS Tax_Type,
          is_deleted,
          update_count,
          created_on,
@@ -124,7 +127,7 @@ AS
          tk9_val,
          tk10_val,
          tk_work_state,
-	    Tax_Type AS Tax_Type,
+         tax_type AS Tax_Type,
          is_deleted,
          update_count,
          created_on,
@@ -167,7 +170,7 @@ AS
          tk9_val,
          tk10_val,
          tk_work_state,
-	    NULL AS Tax_Type,
+         NULL AS Tax_Type,
          is_deleted,
          update_count,
          created_on,
@@ -177,4 +180,4 @@ AS
          'W' AS Line_Type
   FROM   Capspay.Tc_Timecard_Billing_Workers_Comp
 
-GO
+Go 

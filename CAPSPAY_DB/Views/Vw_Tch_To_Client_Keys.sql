@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE VIEW [CapsPay].[Vw_Tch_To_Client_Keys]
 AS
@@ -19,4 +22,4 @@ AS
   INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.client_id
                                      AND cl.is_deleted = 0
 
-GO
+Go 
