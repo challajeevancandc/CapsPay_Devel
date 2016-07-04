@@ -97,6 +97,7 @@ AS
                       pt.is_show_location AS isShowLocation,
                       tcg.expense_location AS expenseLocation,
                       COALESCE(tcg.project_employee_id, tch.project_employee_id) AS projectEmployeeId,
+				  tch.Is_Cfwt_Exempt AS isCwftExempt,
                       loc.loc_code AS locationCode
       FROM            Capspay.Tc_Timecard_Header tch
       JOIN            Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
