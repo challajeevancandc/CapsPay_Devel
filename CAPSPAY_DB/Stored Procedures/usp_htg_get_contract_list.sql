@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_contract_list] @P_Client_Id               INT,
                                                        @P_Project_Id              INT,
@@ -11,7 +14,6 @@ CREATE PROCEDURE [CapsPay].[usp_htg_get_contract_list] @P_Client_Id             
                                                        @P_Schedule_Occcupation_Id INT,
                                                        @P_Contract_Type_Id        SMALLINT
 AS
-
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
@@ -50,9 +52,9 @@ AS
               LEFT OUTER JOIN Capspay.Cl_Client_Contract cl_cont ON cl_cont.contract_id = cont.contract_id
                                                                     AND cl_cont.is_deleted = 0
                                                                     AND cl_cont.client_id = @P_Client_Id
-              LEFT OUTER JOIN Capspay.Cl_Project_Contract proj_cont ON proj_cont.Contract_Id = cont.Contract_Id
-                                                                       AND proj_cont.Is_Deleted = 0
-                                                                       AND proj_cont.Project_Id = @P_Project_Id
+              LEFT OUTER JOIN Capspay.Cl_Project_Contract proj_cont ON proj_cont.contract_id = cont.contract_id
+                                                                       AND proj_cont.is_deleted = 0
+                                                                       AND proj_cont.project_id = @P_Project_Id
               WHERE           un.union_id = @P_Union_Local_Id
                               AND cont_work_loc.location_id = @P_Location_Id
                               AND sched_occ.occ_code = @P_Schedule_Occcupation_Id
@@ -82,4 +84,4 @@ AS
       END Catch
   END
 
-GO
+Go 

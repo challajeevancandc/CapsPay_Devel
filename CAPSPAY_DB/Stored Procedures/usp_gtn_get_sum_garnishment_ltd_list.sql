@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_garnishment_ltd_list] @P_Eor_Employee_Id             INT,
                                                                   @P_Eor_Employee_Garnishment_Id INT,
@@ -14,8 +17,8 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
-          SELECT          COALESCE(SUM(COALESCE(ps_ded.Amount, 0.00)), 0.00) AS ltdAmount,
-                          COALESCE(SUM(COALESCE(ps_ded.Amount_Calculated_On, 0.00)), 0.00) AS ltdCalculatedOn
+          SELECT          COALESCE(SUM(COALESCE(ps_ded.amount, 0.00)), 0.00) AS ltdAmount,
+                          COALESCE(SUM(COALESCE(ps_ded.amount_calculated_on, 0.00)), 0.00) AS ltdCalculatedOn
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                                      AND ps.eor_employee_id = @P_Eor_Employee_Id
@@ -48,4 +51,4 @@ AS
       END Catch
   END
 
-GO
+Go 

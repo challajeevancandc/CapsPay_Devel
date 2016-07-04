@@ -1,9 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
+Go
 
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_state] @P_Eor_Employee_Id INT,
                                                                     @P_Pay_Sheet_Id    BIGINT,
@@ -20,7 +21,7 @@ AS
       DECLARE @V_Pay_Year_Month_To INT
       DECLARE @V_Pay_Year_Month_From INT
 
-      BEGIN TRY
+      BEGIN Try
           IF @P_Quarter = 5
             BEGIN
                 SET @V_Pay_Year_Month_To = (@P_Tax_Year * 100) + 12
@@ -35,131 +36,129 @@ AS
           CREATE TABLE #tmp_results
             (
                totals           VARCHAR(10),
-               sutaGross        DECIMAL(18, 2),
-               sutaWh           DECIMAL(18, 2),
-               stateGross       DECIMAL(18, 2),
-               stateWh          DECIMAL(18, 2),
-               stateSDIGross    DECIMAL(18, 2),
-               stateSDIWh       DECIMAL(18, 2),
-               stateOtherGross  DECIMAL(18, 2),
-               stateOtherWh     DECIMAL(18, 2),			
+               sutagross        DECIMAL(18, 2),
+               sutawh           DECIMAL(18, 2),
+               stategross       DECIMAL(18, 2),
+               statewh          DECIMAL(18, 2),
+               statesdigross    DECIMAL(18, 2),
+               statesdiwh       DECIMAL(18, 2),
+               stateothergross  DECIMAL(18, 2),
+               stateotherwh     DECIMAL(18, 2),
                [state]          VARCHAR(2),
-               taxType          VARCHAR(50),
-               stateDescription VARCHAR(255),
-			stateTaxTotal     DECIMAL(18, 2)
+               taxtype          VARCHAR(50),
+               statedescription VARCHAR(255),
+               statetaxtotal    DECIMAL(18, 2)
             )
-	     
-		INSERT INTO #tmp_results
-		SELECT *,ISNULL(stateWh,0)+ISNULL(stateSDIWh,0)+ISNULL(stateOtherWh,0) AS stateTaxTotal
-		FROM (
-          SELECT     'Totals' AS Totals,
-				  SUM(CASE
-                           WHEN tax_type.is_employer = 1
-                                AND eor_tax.amount != 0
-                                AND tax_type.tax_type LIKE '%-ER_SUTA-%' THEN
-                             eor_tax.amount_calculated_on
-                           ELSE
-                             0
-                         END) AS sutaTaxableGross,
-                     SUM(CASE
-                           WHEN tax_type.is_employer = 1
-                                AND tax_type.tax_type LIKE '%-ER_SUTA%' THEN
-                             eor_tax.amount
-                           ELSE
-                             0
-                         END) AS sutaWh,
-                     SUM(CASE
-                           WHEN tax_type.is_employer = 0
-                                AND tax_type.tax_type LIKE '%-SIT-%' THEN
-                             eor_tax.amount_calculated_on
-                           ELSE
-                             0
-                         END) AS stateTaxableGross,
-                     SUM(CASE
-                           WHEN tax_type.is_employer = 0
-                                AND tax_type.tax_type LIKE '%-SIT-%' THEN
-                             eor_tax.amount
-                           ELSE
-                             0
-                         END) AS stateWh,
-                     SUM(CASE
-                           WHEN tax_type.is_employer = 0
-                                AND tax_type.tax_type LIKE '%-SDI-%' THEN
-                             eor_tax.amount_calculated_on
-                           ELSE
-                             0
-                         END) AS stateSDIGross,
-                     SUM(CASE
-                           WHEN tax_type.is_employer = 0
-                                AND tax_type.tax_type LIKE '%-SDI-%' THEN
-                             eor_tax.amount
-                           ELSE
-                             0
-                         END) AS stateSDIWh,
-                     SUM(CASE
-                           WHEN tax_type.is_employer = 0
-                                AND tax_type.tax_type NOT LIKE '%-SIT-%'
-                                AND tax_type.tax_type NOT LIKE '%-SDI-%' THEN
-                             eor_tax.amount_calculated_on
-                           ELSE
-                             0
-                         END) AS stateOtherTaxableGross,
-                     SUM(CASE
-                           WHEN tax_type.is_employer = 0
-                                AND tax_type.tax_type NOT LIKE '%-SIT-%'
-                                AND tax_type.tax_type NOT LIKE '%-SDI-%' THEN
-                             eor_tax.amount
-                           ELSE
-                             0
-                         END) AS stateOtherWh,
-                     tax_type.[state] AS [state],
-                     MAX(tax_type.tax_type) AS taxType,
-                     MAX(tax_type.[description]) AS stateDescription
-          FROM       Capspay.Ps_Eor_Tax eor_tax
-          INNER JOIN Capspay.Pr_Tax_Type tax_type ON eor_tax.tax_type_id = tax_type.tax_type_id
-                                                     AND tax_type.is_state = 1
-                                                     AND tax_type.is_deleted = 0
-                                                     AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL
-                                                           OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
-                                                       AND tch.is_deleted = 0
-          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                AND ps.eor_employee_id = @P_Eor_Employee_Id
-                                                AND ps.is_deleted = 0
-                                                AND (@P_Pay_Sheet_Id IS NULL
-                                                      OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
-          INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
-                                                    AND ig.is_checks_printed = 1
-          WHERE      eor_tax.is_deleted = 0
-                     AND (@P_All_Chk_Dates = 1
-                           OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-          GROUP      BY
-            tax_type.[state]) AS a
 
-          SELECT 
-               SUM(sutaGross) AS sutaTaxableGross,
-               SUM(sutaWh) AS sutaWh,
-               SUM(stateGross) AS stateTaxableGross,
-               SUM(stateWh) AS stateWh,
-               SUM(stateSDIGross) AS stateSDIGross,
-               SUM(stateSDIWh) AS stateSDIWh,
-               SUM(stateOtherGross) AS stateOtherTaxableGross,
-               SUM(stateOtherWh) AS stateOtherWh,
-			SUM(stateTaxTotal) AS stateTaxTotal,
-               [state],
-               taxType,
-               stateDescription
+          INSERT INTO #tmp_results
+          SELECT *,
+                 isnull(statewh, 0) + isnull(statesdiwh, 0)
+                 + isnull(stateotherwh, 0) AS stateTaxTotal
+          FROM   (SELECT     'Totals' AS Totals,
+                             SUM(CASE
+                                   WHEN tax_type.is_employer = 1
+                                        AND eor_tax.amount != 0
+                                        AND tax_type.tax_type LIKE '%-ER_SUTA-%' THEN
+                                     eor_tax.amount_calculated_on
+                                   ELSE
+                                     0
+                                 END) AS sutaTaxableGross,
+                             SUM(CASE
+                                   WHEN tax_type.is_employer = 1
+                                        AND tax_type.tax_type LIKE '%-ER_SUTA%' THEN
+                                     eor_tax.amount
+                                   ELSE
+                                     0
+                                 END) AS sutaWh,
+                             SUM(CASE
+                                   WHEN tax_type.is_employer = 0
+                                        AND tax_type.tax_type LIKE '%-SIT-%' THEN
+                                     eor_tax.amount_calculated_on
+                                   ELSE
+                                     0
+                                 END) AS stateTaxableGross,
+                             SUM(CASE
+                                   WHEN tax_type.is_employer = 0
+                                        AND tax_type.tax_type LIKE '%-SIT-%' THEN
+                                     eor_tax.amount
+                                   ELSE
+                                     0
+                                 END) AS stateWh,
+                             SUM(CASE
+                                   WHEN tax_type.is_employer = 0
+                                        AND tax_type.tax_type LIKE '%-SDI-%' THEN
+                                     eor_tax.amount_calculated_on
+                                   ELSE
+                                     0
+                                 END) AS stateSDIGross,
+                             SUM(CASE
+                                   WHEN tax_type.is_employer = 0
+                                        AND tax_type.tax_type LIKE '%-SDI-%' THEN
+                                     eor_tax.amount
+                                   ELSE
+                                     0
+                                 END) AS stateSDIWh,
+                             SUM(CASE
+                                   WHEN tax_type.is_employer = 0
+                                        AND tax_type.tax_type NOT LIKE '%-SIT-%'
+                                        AND tax_type.tax_type NOT LIKE '%-SDI-%' THEN
+                                     eor_tax.amount_calculated_on
+                                   ELSE
+                                     0
+                                 END) AS stateOtherTaxableGross,
+                             SUM(CASE
+                                   WHEN tax_type.is_employer = 0
+                                        AND tax_type.tax_type NOT LIKE '%-SIT-%'
+                                        AND tax_type.tax_type NOT LIKE '%-SDI-%' THEN
+                                     eor_tax.amount
+                                   ELSE
+                                     0
+                                 END) AS stateOtherWh,
+                             tax_type.[state] AS [state],
+                             MAX(tax_type.tax_type) AS taxType,
+                             MAX(tax_type.[description]) AS stateDescription
+                  FROM       Capspay.Ps_Eor_Tax eor_tax
+                  INNER JOIN Capspay.Pr_Tax_Type tax_type ON eor_tax.tax_type_id = tax_type.tax_type_id
+                                                             AND tax_type.is_state = 1
+                                                             AND tax_type.is_deleted = 0
+                                                             AND (1900 > @P_Tax_Year
+                                                                   OR @P_Tax_Year IS NULL
+                                                                   OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
+                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
+                                                               AND tch.is_deleted = 0
+                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                        AND ps.eor_employee_id = @P_Eor_Employee_Id
+                                                        AND ps.is_deleted = 0
+                                                        AND (@P_Pay_Sheet_Id IS NULL
+                                                              OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
+                  INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
+                                                            AND ig.is_checks_printed = 1
+                  WHERE      eor_tax.is_deleted = 0
+                             AND (@P_All_Chk_Dates = 1
+                                   OR (ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
+                  GROUP      BY
+                   tax_type.[state]) AS a
+
+          SELECT SUM(sutagross) AS sutaTaxableGross,
+                 SUM(sutawh) AS sutaWh,
+                 SUM(stategross) AS stateTaxableGross,
+                 SUM(statewh) AS stateWh,
+                 SUM(statesdigross) AS stateSDIGross,
+                 SUM(statesdiwh) AS stateSDIWh,
+                 SUM(stateothergross) AS stateOtherTaxableGross,
+                 SUM(stateotherwh) AS stateOtherWh,
+                 SUM(statetaxtotal) AS stateTaxTotal,
+                 [state],
+                 taxtype,
+                 statedescription
           FROM   #tmp_results
           GROUP  BY
-            Grouping Sets(([state],taxType,stateDescription), (Totals))
-      END TRY
+            Grouping Sets(([state], taxtype, statedescription), (totals))
+      END Try
 
-
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
 
-
-
-GO
+Go 

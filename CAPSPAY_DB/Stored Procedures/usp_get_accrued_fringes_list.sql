@@ -1,17 +1,20 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_accrued_fringes_list] (@P_Eor_Id               TINYINT,
-                                                         @P_Show_All_Clients     BIT,
-                                                         @P_Client_Id            INT,
-                                                         @P_Fringe_Type_Id       SMALLINT,
-                                                         @P_Show_Pending_Batches BIT,
-                                                         @P_Filter               VARCHAR(250),
-                                                         @P_Order_By             VARCHAR(100),
-                                                         @P_Offset               INT,
-                                                         @P_Pagelimit            INT)
+                                                           @P_Show_All_Clients     BIT,
+                                                           @P_Client_Id            INT,
+                                                           @P_Fringe_Type_Id       SMALLINT,
+                                                           @P_Show_Pending_Batches BIT,
+                                                           @P_Filter               VARCHAR(250),
+                                                           @P_Order_By             VARCHAR(100),
+                                                           @P_Offset               INT,
+                                                           @P_Pagelimit            INT)
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -228,4 +231,4 @@ AS
         DROP TABLE #tmp_results;
   END
 
-GO
+Go 

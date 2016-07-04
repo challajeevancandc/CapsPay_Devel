@@ -1,21 +1,25 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_eor_employee_details] (@P_Eor_Id          TINYINT,
-                                                         @P_Eor_Employee_Id INT)
+                                                           @P_Eor_Employee_Id INT)
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      SELECT    DISTINCT      Emp.eor_employee_id AS eorEmployeeId,
+      SELECT          DISTINCT
+                      Emp.eor_employee_id AS eorEmployeeId,
                       Emp.eor_id AS eorId,
                       Emp_m.eor_employee_master_id AS eorEmployeeMasterId,
                       Emp_m.ssn AS ssn,
                       Emp.[status] AS employeeStatus,
-				  emp.Eor_Loan_Out_Corp_Id AS eorEmployeeCorporationId,
+                      emp.eor_loan_out_corp_id AS eorEmployeeCorporationId,
                       Emp.term_date AS termDate,
                       Emp_m.last_name AS lastName,
                       Emp_m.first_name AS firstName,
@@ -131,11 +135,12 @@ AS
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address Emp_mailing_addr ON Emp_mailing_addr.eor_employee_id = Emp.eor_employee_id
                                                                           AND Emp_mailing_addr.is_deleted = 0
                                                                           AND Emp_mailing_addr.is_latest = 1
-																		  AND Emp_mailing_addr.Addr_Type='M'
+                                                                          AND Emp_mailing_addr.addr_type = 'M'
       LEFT OUTER JOIN Capspay.Sys_Security_User Mailing_addr_usr ON Mailing_addr_usr.security_user_id = Emp_mailing_addr.updated_by
                                                                     AND Mailing_addr_usr.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed Emp_w4_fed ON Emp_w4_fed.eor_employee_id = Emp.eor_employee_id
-                                                                   AND Emp_w4_fed.is_deleted = 0 AND Emp_w4_fed.Is_Latest=1
+                                                                   AND Emp_w4_fed.is_deleted = 0
+                                                                   AND Emp_w4_fed.is_latest = 1
       LEFT OUTER JOIN Capspay.Sys_Security_User Emp_w4_fed_usr ON Emp_w4_fed_usr.security_user_id = Emp_w4_fed.updated_by
                                                                   AND Emp_w4_fed_usr.is_deleted = 0
       WHERE           emp.eor_id = @P_Eor_Id
@@ -143,4 +148,4 @@ AS
                       AND Emp_m.is_deleted = 0
   END
 
-GO
+Go 

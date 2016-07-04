@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_employee_worked_by_state_inquiry_list] @P_Eor_Employee_Id INT,
                                                                        @P_Office_Id       INT,
@@ -63,8 +66,8 @@ AS
            nontaxablegross      DECIMAL(20, 2),
            checknumbersassigned BIT,
            isadjustment         BIT,
-		 offsetrecordscount   INT,
-		 detail_type          VARCHAR(15),
+           offsetrecordscount   INT,
+           detail_type          VARCHAR(15),
            id                   INT IDENTITY
         )
 
@@ -401,4 +404,4 @@ AS
       id
 END
 
-GO
+Go 

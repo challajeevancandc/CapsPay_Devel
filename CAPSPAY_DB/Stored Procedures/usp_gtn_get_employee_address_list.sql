@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_employee_address_list] @P_Eor_Employee_Id INT,
                                                                @P_Effective_Date  DATE
@@ -26,14 +29,14 @@ AS
                        WHEN emp_addr.country = 'US' THEN
                          'XX'
                        ELSE
-                         tax_state.State_Code
+                         tax_state.state_code
                      END AS [state],
                      emp_addr.zip AS zip,
                      emp_addr.country AS country,
                      CASE
                        WHEN emp_addr.country = 'US'
-                            AND LEN(COALESCE(emp_addr.Addr_Geocode, '')) > 2 THEN
-                         emp_addr.Addr_Geocode
+                            AND LEN(COALESCE(emp_addr.addr_geocode, '')) > 2 THEN
+                         emp_addr.addr_geocode
                        WHEN emp_addr.country = 'US' THEN
                          '99-999-999999'
                        ELSE
@@ -41,7 +44,7 @@ AS
                      END AS addressGeocode,
                      municipality_code AS addressMunicipalitycode,
                      school_district_code AS addressSchoolDistrictcode,
-                     Transit_district_code AS addressTransitDistrictcode
+                     transit_district_code AS addressTransitDistrictcode
           FROM       Capspay.Eo_Eor_Employee_Address emp_addr
           INNER JOIN(SELECT TOP(1) iemp_addr.eor_employee_address_id
                      FROM   Capspay.Eo_Eor_Employee_Address iemp_addr
@@ -50,20 +53,20 @@ AS
                             AND iemp_addr.is_deleted = 0
                             AND CAST(iemp_addr.effective_date AS DATE) <= @P_Effective_Date
                      ORDER  BY
-                      iemp_addr.effective_date DESC) perm_addr_id ON emp_addr.eor_employee_address_id = perm_addr_id.Eor_employee_address_id
-                                                           AND emp_addr.eor_employee_id = @P_Eor_Employee_Id
+                      iemp_addr.effective_date DESC) perm_addr_id ON emp_addr.eor_employee_address_id = perm_addr_id.eor_employee_address_id
+                                                                     AND emp_addr.eor_employee_id = @P_Eor_Employee_Id
           INNER JOIN Capspay.Su_Lookup lkp ON lkp.lookup_name = 'OVERSEAS_EMPLOYEE_DEFAULT_RESIDENT_GEOCODE'
                                               AND lkp.is_deleted = 0
-          INNER JOIN Capspay.Pr_Tax_States tax_state ON tax_state.State_Num = SUBSTRING(lkp.value, 1, 2)
+          INNER JOIN Capspay.Pr_Tax_States tax_state ON tax_state.state_num = SUBSTRING(lkp.value, 1, 2)
           UNION ALL
           SELECT     emp_addr.addr_type AS addressType,
                      emp_addr.eor_employee_address_id AS idEorEmployeeAddress,
-                     emp_addr.Addr_Line_1 AS address1,
+                     emp_addr.addr_line_1 AS address1,
                      emp_addr.city,
                      emp_addr.[state],
                      emp_addr.zip,
                      emp_addr.country,
-                     emp_addr.Addr_Geocode AS addressGeocode,
+                     emp_addr.addr_geocode AS addressGeocode,
                      municipality_code AS addressMunicipalitycode,
                      school_district_code AS addressSchoolDistrictcode,
                      transit_district_code AS addressTransitDistrictcode
@@ -76,8 +79,8 @@ AS
                             AND iemp_addr.is_deleted = 0
                             AND CAST(iemp_addr.effective_date AS DATE) <= @P_Effective_Date
                      ORDER  BY
-                      iemp_addr.effective_date DESC) mailing_addr_id ON emp_addr.eor_employee_address_id = mailing_addr_id.Eor_employee_address_id
-                                                           AND emp_addr.eor_employee_id = @P_Eor_Employee_Id
+                      iemp_addr.effective_date DESC) mailing_addr_id ON emp_addr.eor_employee_address_id = mailing_addr_id.eor_employee_address_id
+                                                                        AND emp_addr.eor_employee_id = @P_Eor_Employee_Id
       END Try
 
       BEGIN Catch
@@ -85,4 +88,4 @@ AS
       END Catch
   END
 
-GO
+Go 

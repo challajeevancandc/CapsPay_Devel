@@ -1,10 +1,12 @@
 SET Ansi_nulls ON
+
 Go
 
 SET Quoted_identifier ON
+
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_get_void_adjustment_list] (@P_Eor_Employee_Id       INT,
+CREATE PROCEDURE [CapsPay].[usp_get_void_adjustment_list] (@P_Eor_Employee_Id       INT,
                                                            @P_Client_Id             INT,
                                                            @P_Project_Id            INT,
                                                            @P_Office_Id             INT,
@@ -28,7 +30,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_pay_sheets') IS NOT NULL
         DROP TABLE #tmp_pay_sheets
 
-	  IF (@P_Eor_Employee_Id IS NULL
+      IF (@P_Eor_Employee_Id IS NULL
           AND @P_Client_Id IS NULL
           AND @P_Project_Id IS NULL
           AND @P_Office_Id IS NULL
@@ -61,10 +63,8 @@ AS
             --       NULL AS Batchtype,
             --       NULL AS Paymentamount,
             --       'Error' AS Eorstatus;
-      
             RETURN;
-        END 
-      
+        END
 
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results
@@ -174,7 +174,7 @@ AS
                                              Proj.proj_name AS Proj_name
                              FROM            Capspay.Tc_Timecard_Header tch
                              INNER JOIN      #tmp_pay_sheets zz ON Zz.pay_sheet_id = Tch.pay_sheet_id
-                             --INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+                             --INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                              --                                                              AND ISNULL(tcha.is_negative_adjustment,0) = 0
                              --                                                              AND Tcha.is_deleted = 0
                              INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
@@ -188,7 +188,7 @@ AS
                                                                                    AND Tch_adj.is_deleted = 0
                              --INNER JOIN      Capspay.Tc_Timecard_Header tch_adj_void ON Tch_adj_void.timecard_header_id = Tch_adj.timecard_header_adjusted_from_id
                              --                                                           AND Tch_adj_void.is_deleted = 0
-                             --INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha_adj_void ON Tcha_adj_void.timecard_header_adjustment_id = Tch_adj_void.timecard_header_id
+                             --INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha_adj_void ON Tcha_adj_void.Timecard_Header_Id = Tch_adj_void.timecard_header_id
                              --                                                                       AND Tcha_adj_void.void_type = 'Void'
                              WHERE           --1 = @P_Reissue_Chk  AND 
                               Tch.is_deleted = 0

@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_copy_locations] @P_Project_Id INT,
                                                 @P_User_Id    INT
@@ -31,7 +34,7 @@ AS
                        updated_on,
                        updated_by)
           SELECT          DISTINCT
-                          loc.Location_Id,
+                          loc.location_id,
                           @P_Project_Id,
                           NULL AS address_1,
                           NULL AS city,
@@ -68,4 +71,4 @@ AS
       END Catch
   END
 
-GO
+Go 

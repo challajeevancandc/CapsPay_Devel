@@ -69,9 +69,9 @@ AS
                                           pb.project_id,
                                           tch.eor_employee_id,
                                           tch.timecard_header_adjusted_from_id,
-								  tcg.Is_Taxable,
-								  loc.Location_Id,
-								  ig.Invoice_Group_Id
+                                          tcg.is_taxable,
+                                          loc.location_id,
+                                          ig.invoice_group_id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                          AND tcd.is_deleted = 0
@@ -130,9 +130,9 @@ AS
                                           pb.project_id,
                                           tch.eor_employee_id,
                                           tch.timecard_header_adjusted_from_id,
-								  tcg.Is_Taxable,
-								  loc.Location_Id,
-								  ig.Invoice_Group_Id
+                                          tcg.is_taxable,
+                                          loc.location_id,
+                                          ig.invoice_group_id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                            AND tcg.is_deleted = 0
@@ -189,9 +189,9 @@ AS
                                           pb.project_id,
                                           tch.eor_employee_id,
                                           tch.timecard_header_adjusted_from_id,
-								  tce.Is_Taxable,
-								  loc.Location_Id,
-								  ig.Invoice_Group_Id
+                                          tce.is_taxable,
+                                          loc.location_id,
+                                          ig.invoice_group_id
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                                     AND tce.is_deleted = 0
@@ -249,9 +249,9 @@ AS
                                            pb.project_id,
                                            tch.eor_employee_id,
                                            tch.timecard_header_adjusted_from_id,
-								   tco.Is_Taxable,
-								  loc.Location_Id,
-								  ig.Invoice_Group_Id
+                                           tco.is_taxable,
+                                           loc.location_id,
+                                           ig.invoice_group_id
                            FROM            Capspay.Tc_Timecard_Header tch
                            INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                                        AND tco.is_deleted = 0
@@ -362,6 +362,7 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_invg_paysheets_adjust_1') IS NOT NULL
             DROP TABLE #tmp_invg_paysheets_adjust_1 -- Ticket --2997 & 3117
+
           SELECT     DISTINCT
                      ps.pay_sheet_id,
                      CASE
@@ -637,13 +638,12 @@ AS
                err_message        VARCHAR(255)
             )
 
-
           SELECT     Emp_m.ssn,
                      Emp_m.first_name,
                      Emp_m.last_name,
-                     Invoice_group_id,
+                     invoice_group_id,
                      SUM(tcg.pay_amount) AS gross,
-                     SUM(IIF(ded_type.deduction_type='CANADA',tc_ded.amount, 0)) AS ded_amount,
+                     SUM(iif(ded_type.deduction_type = 'CANADA', tc_ded.amount, 0)) AS ded_amount,
                      tch.is_cfwt_exempt
           INTO       #tmp_canada_deductions
           FROM       #tmp_gross_lines tcg
@@ -662,11 +662,11 @@ AS
           WHERE      loc.country = 'CA'
                      AND tcg.is_taxable = 1
           GROUP      BY
-				 Emp_m.ssn,
-                     Emp_m.first_name,
-                     Emp_m.last_name,
-                     Invoice_group_id,
-                     tch.is_cfwt_exempt
+            Emp_m.ssn,
+            Emp_m.first_name,
+            Emp_m.last_name,
+            invoice_group_id,
+            tch.is_cfwt_exempt
 
           --missing canada taxes
           INSERT INTO Capspay.Pr_Invoice_Messages
@@ -2994,10 +2994,10 @@ AS
 
           SELECT @V_Bad_Rows = COUNT(invoice_group_id)
           FROM   Capspay.Pr_Invoice_Messages
-          WHERE  Message_Type = 'GTN'
+          WHERE  message_type = 'GTN'
                  AND severity = 'E'
-			  AND Invoice_Group_Id=@P_Invoice_Group_Id
-			  AND Is_Deleted=0
+                 AND invoice_group_id = @P_Invoice_Group_Id
+                 AND is_deleted = 0
 
           BAD_ROWS:
 

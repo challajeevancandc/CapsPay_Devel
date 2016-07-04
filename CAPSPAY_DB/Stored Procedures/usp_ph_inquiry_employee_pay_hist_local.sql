@@ -1,8 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_local] @P_Eor_Employee_Id INT,
                                                                     @P_Pay_Sheet_Id    BIGINT,
@@ -19,7 +21,7 @@ AS
       DECLARE @V_Pay_Year_Month_To INT
       DECLARE @V_Pay_Year_Month_From INT
 
-      BEGIN TRY
+      BEGIN Try
           IF @P_Quarter = 5
             BEGIN
                 SET @V_Pay_Year_Month_To = (@P_Tax_Year * 100) + 12
@@ -33,15 +35,15 @@ AS
 
           CREATE TABLE #tmp_results
             (
-               Totals           VARCHAR(10),
-               localGross    DECIMAL(18, 2),
-               localWh DECIMAL(18, 2),
-               localCode       VARCHAR(50)
+               totals     VARCHAR(10),
+               localgross DECIMAL(18, 2),
+               localwh    DECIMAL(18, 2),
+               localcode  VARCHAR(50)
             )
-	     
-		INSERT INTO #tmp_results
+
+          INSERT INTO #tmp_results
           SELECT     'Totals' AS Totals,
-		           SUM(eor_tax.amount_calculated_on) AS localGross,
+                     SUM(eor_tax.amount_calculated_on) AS localGross,
                      SUM(eor_tax.amount) AS localWh,
                      tax_type.[description] AS localCode
           FROM       Capspay.Ps_Eor_Tax eor_tax
@@ -51,7 +53,8 @@ AS
                                                      AND tax_type.is_local = 1
                                                      AND tax_type.is_employer = 0
                                                      AND tax_type.is_deleted = 0
-                                                     AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL
+                                                     AND (1900 > @P_Tax_Year
+                                                           OR @P_Tax_Year IS NULL
                                                            OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                 AND ps.eor_employee_id = @P_Eor_Employee_Id
@@ -68,20 +71,17 @@ AS
             tax_type.[state],
             tax_type.[description]
 
-          SELECT 
-                 SUM(localGross) AS localGross,
-                 SUM(localWh) AS localWh,
-                 localCode
+          SELECT SUM(localgross) AS localGross,
+                 SUM(localwh) AS localWh,
+                 localcode
           FROM   #tmp_results
           GROUP  BY
-            Grouping Sets((localCode), (Totals))
+            Grouping Sets((localcode), (totals))
+      END Try
 
-      END TRY
-
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
 
-
-GO
+Go 

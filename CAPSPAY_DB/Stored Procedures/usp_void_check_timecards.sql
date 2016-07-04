@@ -197,7 +197,7 @@ AS
       WHERE      tch.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Adjustment
-                  (timecard_header_adjustment_id,
+                  (timecard_header_id,
                    is_negative_adjustment,
                    is_adjust_billing,
                    is_adjust_eor,
@@ -216,7 +216,7 @@ AS
                    created_on,
                    updated_by,
                    updated_on)
-      SELECT     timecard_header_id AS Timecard_Header_Adjustment_Id,
+      SELECT     timecard_header_id AS Timecard_Header_Id,
                  1 AS Is_Negative_Adjustment,
                  0 AS Is_Adjust_Billing,
                  0 AS Is_Adjust_EOR,

@@ -1,11 +1,15 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_htg_get_batch_defaults_list] @P_Batch_Id BIGINT
 AS
   BEGIN
-      BEGIN TRY
+      BEGIN Try
           IF @P_Batch_Id = 0
             RETURN
               SELECT pb_defaults.batch_id AS batchId,
@@ -32,16 +36,15 @@ AS
                      COALESCE(pb_defaults.tk9_val, '') AS tk9Value,
                      COALESCE(pb_defaults.tk10_val, '') AS tk10Value
               FROM   Capspay.Pa_Batch_Defaults pb_defaults
-              WHERE  pb_defaults.Batch_Id = @P_Batch_Id
-                     AND pb_defaults.Is_Deleted = 0
+              WHERE  pb_defaults.batch_id = @P_Batch_Id
+                     AND pb_defaults.is_deleted = 0
               ORDER  BY
                 pb_defaults.shoot_date
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
 
-
-GO
+Go 

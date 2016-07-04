@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_check_payment_net] @P_Invoice_Group_Id BIGINT
 AS
@@ -44,11 +47,16 @@ AS
                       (emp,
                        ppnet,
                        psnet)
-          SELECT          TOP(1) concat('**ERROR** Failure on SSN: ', ee.eor_SSN, ' - ', ee.eor_Last_Name, ', ', ee.eor_First_Name, '.  Net on checks/DD should be: ', MAX(ps.net_amount), ' but is is: ', SUM(COALESCE(pp.amount, 0))) AS emp,
+          SELECT          TOP(1) concat('**ERROR** Failure on SSN: ', ee.eor_ssn, ' - ', ee.eor_last_name, ', ', ee.eor_first_name, '.  Net on checks/DD should be: ', MAX(ps.net_amount),
+                                 ' but is is: ',
+                                 SUM
+                                 (
+                                 COALESCE(pp.amount, 0)))
+                                 AS emp,
                                  SUM(COALESCE(pp.amount, 0)) AS ppNet,
                                  SUM(ps.net_amount) AS psNet
           FROM            Capspay.Ps_Pay_Sheet ps
-          INNER JOIN      CapsPay.vw_employee_keys ee ON ee.eor_employee_id = ps.eor_employee_id
+          INNER JOIN      Capspay.Vw_Employee_Keys ee ON ee.eor_employee_id = ps.eor_employee_id
           LEFT OUTER JOIN (SELECT     pm.pay_sheet_id,
                                       SUM(amount) AS amount,
                                       pm.payment_status
@@ -67,9 +75,9 @@ AS
                           AND ps.is_deleted = 0
           GROUP           BY
             ps.pay_sheet_id,
-            ee.eor_SSN,
-            ee.eor_Last_Name,
-            ee.eor_First_Name
+            ee.eor_ssn,
+            ee.eor_last_name,
+            ee.eor_first_name
           HAVING
             SUM(COALESCE(pp.amount, 0)) != SUM(ps.net_amount)
           ORDER           BY
@@ -84,4 +92,4 @@ AS
       END Catch
   END
 
-GO
+Go 

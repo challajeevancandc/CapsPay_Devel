@@ -1,17 +1,20 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[usp_get_projects_accrued_list] (@P_Project_Id         INT,
-                                                          @P_Start_Of_Week_From DATE,
-                                                          @P_Start_Of_Week_To   DATE,
-                                                          @P_Fringe_Type_Id     SMALLINT,
-                                                          @P_Show_Pending_Batches BIT,
-                                                          @P_Filter             VARCHAR(250),
-                                                          @P_Order_By           VARCHAR(100),
-                                                          @P_Offset             INT,
-                                                          @P_Pagelimit          INT)
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_get_projects_accrued_list] (@P_Project_Id           INT,
+                                                            @P_Start_Of_Week_From   DATE,
+                                                            @P_Start_Of_Week_To     DATE,
+                                                            @P_Fringe_Type_Id       SMALLINT,
+                                                            @P_Show_Pending_Batches BIT,
+                                                            @P_Filter               VARCHAR(250),
+                                                            @P_Order_By             VARCHAR(100),
+                                                            @P_Offset               INT,
+                                                            @P_Pagelimit            INT)
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -28,7 +31,7 @@ AS
       SELECT          Cl_emp.employee_id AS Employeeid,
                       concat(Cl_emp.last_name, ', ', Cl_emp.first_name) AS Employeename,
                       Cl_emp.ssn AS Ssn,
-                      Frt.Fringe_Type AS Fringetype,
+                      Frt.fringe_type AS Fringetype,
                       Frl.pay_type_code AS Paytypecode,
                       Proj_emp.project_id AS projectId,
                       '' AS Batchnumber,
@@ -91,8 +94,8 @@ AS
                                        AND Pb.is_deleted = 0
                                        AND Tcd.g_time_out = 0
                                        --AND tcg.pay_type_code = 'HOL'
-							    /*pay_type_code is not matching when tc override to HRC type, changing condition to pay_type rather pay_type_code*/
-							    AND tcg.pay_type='172'
+                                       /*pay_type_code is not matching when tc override to HRC type, changing condition to pay_type rather pay_type_code*/
+                                       AND tcg.pay_type = '172'
                                        AND Tcd.work_status NOT IN ('Work', 'Travel', 'Idle', 'Paid Idle', 'Hold')
                                        AND Tcd.g_is_holiday = 1
                                        AND Tch.start_of_week BETWEEN isnull(@P_Start_Of_Week_From, Tch.start_of_week) AND isnull(@P_Start_Of_Week_To, Tch.start_of_week)
@@ -111,7 +114,7 @@ AS
       GROUP           BY
         Cl_emp.employee_id,
         concat(Cl_emp.last_name, ', ', Cl_emp.first_name),
-        Frt.Fringe_Type,
+        Frt.fringe_type,
         Frl.pay_type_code,
         Proj_emp.project_id,
         Hnw.paid_hnw,
@@ -164,4 +167,4 @@ AS
         DROP TABLE #tmp_results;
   END
 
-GO
+Go 

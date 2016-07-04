@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_minor_trust_fund_list] @P_Invoice_Group_Id BIGINT,
                                                                @P_Pay_Date         DATE,
@@ -79,7 +82,7 @@ AS
                                                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                   INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                 AND (tch.timecard_header_adjusted_from_id IS NULL
                                                                                       OR tcha.is_adjust_eor = 1)
@@ -148,5 +151,4 @@ AS
       END Catch
   END
 
-
-GO
+Go 

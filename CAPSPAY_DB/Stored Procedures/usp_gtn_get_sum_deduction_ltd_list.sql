@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_ltd_list] @P_Eor_Employee_Id             INT,
                                                                 @P_Eor_Employee_Deduction_Id   INT,
@@ -37,7 +40,7 @@ AS
                                                                        AND tc_ded.union_contract_deduction_id = @P_Union_Contract_Deduction_Id))
                                                              AND tc_ded.is_deleted = 0
                                                              AND tc_ded.is_not_taken = 0
-          INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.Batch_Id
+          INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                             AND pb.is_deleted = 0
           INNER JOIN Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
                                                     AND ig.eor_id = emp.eor_id
@@ -54,4 +57,4 @@ AS
       END Catch
   END
 
-GO
+Go 

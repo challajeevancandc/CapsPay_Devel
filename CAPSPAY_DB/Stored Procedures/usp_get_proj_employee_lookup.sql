@@ -196,7 +196,7 @@ AS
           WHERE           Proj_emp.is_deleted = 0
                           AND Proj_emp.project_id = @P_Project_Id
                           AND Cl_emp.employee_id = @P_Client_Employee_Id
-          ORDER BY Proj_emp.Updated_on DESC Offset 0 Rows FETCH Next 1 Row Only
+      ORDER BY Proj_emp.Updated_on DESC Offset 0 Rows FETCH Next 1 Row Only
       END Try
 
       BEGIN Catch

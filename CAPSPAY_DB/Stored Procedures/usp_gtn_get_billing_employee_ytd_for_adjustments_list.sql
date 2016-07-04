@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_ytd_for_adjustments_list] @P_Eor_Id           TINYINT,
                                                                                    @P_Invoice_Group_Id BIGINT,
@@ -80,10 +83,10 @@ AS
           WHERE           tax.is_deleted = 0
                           AND ((@V_Client_Billing_Pool_Id IS NULL
                                 AND cl.client_id = @V_Client_Id)
-                                OR (cl.Is_Wage_Base_Per_Client = 1
+                                OR (cl.is_wage_base_per_client = 1
                                     AND cl.client_id = @V_Client_Id)
                                 OR (@V_Client_Billing_Pool_Id = billing_pool.client_billing_pool_id
-                                    AND cl.Is_Wage_Base_Per_Client = 0))
+                                    AND cl.is_wage_base_per_client = 0))
           GROUP           BY
             tax.tax_type_id,
             tax_type.[description],
@@ -102,4 +105,4 @@ AS
       END Catch
   END
 
-GO
+Go 

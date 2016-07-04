@@ -1,7 +1,11 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_client_payroll_weeks_list] @P_Client_Id INT
 AS
   BEGIN
@@ -11,9 +15,9 @@ AS
       BEGIN Try
           IF @P_Client_Id IS NULL
             RETURN
-              SELECT COUNT(Invoice_Group_Id) AS clientPayWeeks
+              SELECT COUNT(invoice_group_id) AS clientPayWeeks
               FROM   Capspay.Pr_Invoice_Group
-              WHERE  Client_Id = @P_Client_Id
+              WHERE  client_id = @P_Client_Id
                      AND is_sent_to_accounting = 1
                      AND is_deleted = 0
       END Try
@@ -23,4 +27,4 @@ AS
       END Catch
   END
 
-GO
+Go 

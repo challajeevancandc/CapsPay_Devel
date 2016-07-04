@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_gross_non_flat_list] @P_Invoice_Group_Id BIGINT
 AS
@@ -15,9 +18,6 @@ AS
       IF OBJECT_ID('tempdb..#tPaperlessEmp') IS NOT NULL
         DROP TABLE #tpaperlessemp;
 
-      --CREATE INDEX Ix_#tmp_tcg
-      --  ON #tmp_tcg(timecard_header_id, schedule_occupation_id, is_deleted, invoice_group_id, location_id, timecard_expense_id, is_taxable, union_local_id, is_feesable)
-
       CREATE TABLE #tpaperlessemp
         (
            eoremployeeid BIGINT,
@@ -27,53 +27,36 @@ AS
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
-    WITH tmp_gross_lines(timecard_header_id,
-             timecard_day_id,
-             work_start_date,
-             pay_type,
-             g_mult,
-             schedule_occupation_id,
-             tk1_val,
-             tk2_val,
-             tk3_val,
-             tk4_val,
-             tk5_val,
-             actual_work_hours,
-             g_hours,
-             pay_amount,
-             is_deleted,
-             invoice_group_id,
-             location_id,
-             timecard_expense_id,
-             is_taxable,
-             pay_rate,
-             union_local_id,
-             is_feesable)
-      AS (SELECT timecard_header_id,
-             timecard_day_id,
-             work_start_date,
-             pay_type,
-             multiplier AS g_mult,
-             schedule_occupation_id,
-             tk1_val,
-             tk2_val,
-             tk3_val,
-             tk4_val,
-             tk5_val,
-             actual_work_hours,
-             pay_units AS g_hours,
-             pay_amount,
-             is_deleted,
-             invoice_group_id,
-             location_id,
-             timecard_expense_id,
-             is_taxable,
-             pay_rate,
-             union_local_id,
-             is_feesable
-      --INTO   #tmp_tcg
-      FROM   Capspay.Vw_Gross_Lines
-      WHERE  invoice_group_id = @P_Invoice_Group_Id)
+
+          WITH Tmp_gross_lines(timecard_header_id, timecard_day_id, work_start_date, pay_type, g_mult, schedule_occupation_id, tk1_val, tk2_val, tk3_val, tk4_val, tk5_val, actual_work_hours, g_hours,
+               pay_amount
+               ,
+               is_deleted, invoice_group_id, location_id, timecard_expense_id, is_taxable, pay_rate, union_local_id, is_feesable)
+               AS (SELECT timecard_header_id,
+                          timecard_day_id,
+                          work_start_date,
+                          pay_type,
+                          multiplier AS g_mult,
+                          schedule_occupation_id,
+                          tk1_val,
+                          tk2_val,
+                          tk3_val,
+                          tk4_val,
+                          tk5_val,
+                          actual_work_hours,
+                          pay_units AS g_hours,
+                          pay_amount,
+                          is_deleted,
+                          invoice_group_id,
+                          location_id,
+                          timecard_expense_id,
+                          is_taxable,
+                          pay_rate,
+                          union_local_id,
+                          is_feesable
+                   --INTO   #tmp_tcg
+                   FROM   Capspay.Vw_Gross_Lines
+                   WHERE  invoice_group_id = @P_Invoice_Group_Id)
           ----
           ---- Client Level
           ---- Based on WC Type
@@ -235,7 +218,7 @@ AS
                                                                                   AND tch.batch_id = pb.batch_id
                                                                                   AND tch.project_employee_id = ivs.project_employee_id
                                                                                   AND tch.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
                                                                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                 AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
@@ -244,10 +227,10 @@ AS
                                                                            AND proj.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      tmp_gross_lines tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                AND tcg.is_feesable = 1
-                                                                AND tcg.is_deleted = 0
-                                                                AND tcg.invoice_group_id = @P_Invoice_Group_Id
+                  INNER JOIN      Tmp_gross_lines tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                                                                       AND tcg.is_feesable = 1
+                                                                       AND tcg.is_deleted = 0
+                                                                       AND tcg.invoice_group_id = @P_Invoice_Group_Id
                   INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
@@ -582,7 +565,7 @@ AS
                   INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                                   AND pb.batch_id = tch.batch_id
                                                                                   AND tch.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                 AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                                       OR tcha.is_adjust_billing = 1)
@@ -591,9 +574,9 @@ AS
                                                                            AND proj.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      tmp_gross_lines tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                AND tcg.is_feesable = 1
-                                                                AND tcg.is_deleted = 0
+                  INNER JOIN      Tmp_gross_lines tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                                                                       AND tcg.is_feesable = 1
+                                                                       AND tcg.is_deleted = 0
                   INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
@@ -896,7 +879,7 @@ AS
                                                                                   AND tch.timecard_header_id = tch.timecard_header_id
                                                                                   AND tch.is_deleted = 0
                                                                                   AND tch.batch_id = pb.batch_id
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                 AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                                       OR tcha.is_adjust_billing = 1)
@@ -905,9 +888,9 @@ AS
                                                                            AND proj.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      tmp_gross_lines tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                AND tcg.is_feesable = 1
-                                                                AND tcg.is_deleted = 0
+                  INNER JOIN      Tmp_gross_lines tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                                                                       AND tcg.is_feesable = 1
+                                                                       AND tcg.is_deleted = 0
                   INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
@@ -1202,7 +1185,7 @@ AS
                   INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (Nolock) ON tch.batch_id = pb.batch_id
                                                                                   AND ps.pay_sheet_id = tch.pay_sheet_id
                                                                                   AND tch.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha WITH (Nolock) ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha WITH (Nolock) ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                               AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                               AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                                                     OR tcha.is_adjust_billing = 1)
@@ -1211,9 +1194,9 @@ AS
                                                                            AND proj.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
                                                                         AND cl.is_deleted = 0
-                  INNER JOIN      tmp_gross_lines tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
-                                                                AND tcg.is_feesable = 1
-                                                                AND tcg.is_deleted = 0
+                  INNER JOIN      Tmp_gross_lines tcg WITH (Nolock) ON tch.timecard_header_id = tcg.timecard_header_id
+                                                                       AND tcg.is_feesable = 1
+                                                                       AND tcg.is_deleted = 0
                   INNER JOIN      Capspay.Su_Location loc WITH (Nolock) ON tcg.location_id = loc.location_id
                                                                            AND loc.is_deleted = 0
                   INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON tch.eor_employee_id = emp.eor_employee_id
@@ -1406,4 +1389,4 @@ AS
       END Catch
   END
 
-GO
+Go 

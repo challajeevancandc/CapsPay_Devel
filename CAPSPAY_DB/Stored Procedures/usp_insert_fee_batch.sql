@@ -1,16 +1,19 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[usp_insert_fee_batch] @p_Batch_Id INT,
-                                                  @p_User_Id  INT
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_insert_fee_batch] @P_Batch_Id INT,
+                                                  @P_User_Id  INT
 AS
   BEGIN
-      SET NOCOUNT ON;
+      SET Nocount ON;
 
-      BEGIN TRY
-          IF @p_Batch_Id IS NULL
+      BEGIN Try
+          IF @P_Batch_Id IS NULL
             RETURN
 
           BEGIN TRANSACTION
@@ -47,17 +50,17 @@ AS
                      0 AS update_count,
                      GETDATE() AS create_datetime,
                      GETDATE() AS update_datetime,
-                     @p_User_Id AS update_user
+                     @P_User_Id AS update_user
           INTO       #tmp_batch_fees
-          FROM       capspay.cl_project_batch_fee pbf
-          INNER JOIN capspay.pa_batch pb ON pb.project_id = pbf.project_id
+          FROM       Capspay.Cl_Project_Batch_Fee pbf
+          INNER JOIN Capspay.Pa_Batch pb ON pb.project_id = pbf.project_id
                                             AND pbf.is_deleted = 0
-          WHERE      pb.batch_id = @p_Batch_Id
+          WHERE      pb.batch_id = @P_Batch_Id
 
-          CREATE INDEX IX_tmp_batch_fees_batch_id_fee_type_id
+          CREATE INDEX Ix_tmp_batch_fees_batch_id_fee_type_id
             ON #tmp_batch_fees (batch_id, fee_type_id)
 
-          INSERT INTO capspay.pa_batch_fee
+          INSERT INTO Capspay.Pa_Batch_Fee
                       (batch_id,
                        fee_type_id,
                        is_flat_fee_for_batch,
@@ -122,13 +125,13 @@ AS
             DROP TABLE #tmp_batch_fees
 
           COMMIT
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           ROLLBACK;
 
           THROW;
-      END CATCH
+      END Catch
   END
 
-GO
+Go 

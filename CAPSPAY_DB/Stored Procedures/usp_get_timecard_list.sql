@@ -7,14 +7,14 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
-                                                   @P_Last_Name      VARCHAR(45),
-                                                   @P_Show_Flagged   BIT,
-                                                   @P_Show_Errors    BIT,
-                                                   @P_Show_Notes     BIT,
-                                                   @P_Order_By       VARCHAR(100),
-                                                   @P_Is_Client_User BIT,
-                                                   @P_Pageoffset     SMALLINT,
-                                                   @P_Pagelimit      SMALLINT)
+                                                    @P_Last_Name      VARCHAR(45),
+                                                    @P_Show_Flagged   BIT,
+                                                    @P_Show_Errors    BIT,
+                                                    @P_Show_Notes     BIT,
+                                                    @P_Order_By       VARCHAR(100),
+                                                    @P_Is_Client_User BIT,
+                                                    @P_Pageoffset     SMALLINT,
+                                                    @P_Pagelimit      SMALLINT)
 AS
     SET Nocount ON
     SET TRANSACTION Isolation Level READ Uncommitted
@@ -49,8 +49,9 @@ AS
                              FROM       Capspay.Tc_Timecard_Header Itch
                              LEFT JOIN  Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Itch.timecard_header_id
                                                                        AND Tcd.is_deleted = 0
-					    LEFT JOIN CapsPay.Tc_Timecard_Gross tcg ON tcd.Timecard_Day_Id=tcg.Timecard_Day_Id AND tcg.Is_Deleted=0
-                             LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.Occupation_Id,Tcd.occupation_id, Itch.occupation_id)
+                             LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
+                                                                         AND tcg.is_deleted = 0
+                             LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, Tcd.occupation_id, Itch.occupation_id)
                                                                      AND Occ.is_deleted = 0
                              INNER JOIN Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                                     AND Sched_occ.is_deleted = 0
@@ -68,8 +69,9 @@ AS
                              FROM       Capspay.Tc_Timecard_Header Itch
                              LEFT JOIN  Capspay.Tc_Timecard_Day Tcd ON Tcd.timecard_header_id = Itch.timecard_header_id
                                                                        AND Tcd.is_deleted = 0
-                             LEFT JOIN CapsPay.Tc_Timecard_Gross tcg ON tcd.Timecard_Day_Id=tcg.Timecard_Day_Id AND tcg.Is_Deleted=0
-					    LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.Occupation_Id,Tcd.occupation_id, Itch.occupation_id)
+                             LEFT JOIN  Capspay.Tc_Timecard_Gross tcg ON tcd.timecard_day_id = tcg.timecard_day_id
+                                                                         AND tcg.is_deleted = 0
+                             LEFT JOIN  Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, Tcd.occupation_id, Itch.occupation_id)
                                                                      AND Occ.is_deleted = 0
                              INNER JOIN Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                                     AND Sched_occ.is_deleted = 0

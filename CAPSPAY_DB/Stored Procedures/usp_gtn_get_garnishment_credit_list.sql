@@ -1,7 +1,11 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_credit_list] @P_Eor_Employee_Garnishment_Id INT
 AS
   BEGIN
@@ -11,8 +15,7 @@ AS
       BEGIN Try
           IF @P_Eor_Employee_Garnishment_Id IS NULL
             RETURN
-
-              SELECT     cred.Timecard_Deduction_Id AS Timecard_Deduction_Id,
+              SELECT     cred.timecard_deduction_id AS Timecard_Deduction_Id,
                          SUM(cred.amount) AS amount
               FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit cred
               INNER JOIN Capspay.Pr_Invoice_Group ig ON cred.invoice_group_id = ig.invoice_group_id
@@ -29,4 +32,4 @@ AS
       END Catch
   END
 
-GO
+Go 

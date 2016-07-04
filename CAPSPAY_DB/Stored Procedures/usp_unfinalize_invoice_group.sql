@@ -1,86 +1,91 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[usp_unfinalize_invoice_group] @p_Invoice_Group_Id BIGINT,
-                                                          @p_User_id          INT,
-                                                          @p_rows_updated     INT OUTPUT
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_unfinalize_invoice_group] @P_Invoice_Group_Id BIGINT,
+                                                          @P_User_Id          INT,
+                                                          @P_Rows_Updated     INT Output
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
-      DECLARE @v_is_finalized SMALLINT
-      DECLARE @v_error_msg VARCHAR(100)
-      DECLARE @v_bank_check_rows INT
-      DECLARE @v_payment_rows INT
-      DECLARE @v_ig_rows INT
-      DECLARE @v_garn_credit_rows INT
-      DECLARE @v_mtf_credit_rows INT
-      DECLARE @v_tot_rows INT
+      DECLARE @V_Is_Finalized SMALLINT
+      DECLARE @V_Error_Msg VARCHAR(100)
+      DECLARE @V_Bank_Check_Rows INT
+      DECLARE @V_Payment_Rows INT
+      DECLARE @V_Ig_Rows INT
+      DECLARE @V_Garn_Credit_Rows INT
+      DECLARE @V_Mtf_Credit_Rows INT
+      DECLARE @V_Tot_Rows INT
 
-      BEGIN TRY
-          IF @p_Invoice_Group_Id = 0
-              OR @p_User_id = 0
+      BEGIN Try
+          IF @P_Invoice_Group_Id = 0
+              OR @P_User_Id = 0
             BEGIN
-                SET @p_rows_updated = -1
+                SET @P_Rows_Updated = -1
 
                 RETURN
             END
 
-          SET @p_rows_updated = 0
-          SET @v_is_finalized = 0
+          SET @P_Rows_Updated = 0
+          SET @V_Is_Finalized = 0
 
-          SELECT @v_is_finalized = ig.is_finalized
-          FROM   CapsPay.pr_invoice_group ig
-          WHERE  ig.invoice_group_id = @p_Invoice_Group_Id
+          SELECT @V_Is_Finalized = ig.is_finalized
+          FROM   Capspay.Pr_Invoice_Group ig
+          WHERE  ig.invoice_group_id = @P_Invoice_Group_Id
 
-          IF @v_is_finalized != 1
+          IF @V_Is_Finalized != 1
             BEGIN
-                SET @p_rows_updated = -1
-                SET @v_error_msg = concat('Cannot unfinalize Invoice Group ', @p_Invoice_Group_Id)
+                SET @P_Rows_Updated = -1
+                SET @V_Error_Msg = concat('Cannot unfinalize Invoice Group ', @P_Invoice_Group_Id)
 
                 RETURN
             END
 
-		  UPDATE CapsPay.Pa_Batch
-			SET Batch_Status = 'Invoiced', Updated_By = @p_User_id
-		  FROM CapsPay.Pa_Batch pb 
-		  INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
-		  WHERE pb.Is_Deleted = 0 AND inv.Is_Deleted = 0 
-			AND inv.Invoice_Group_Id = @p_Invoice_Group_Id
-		  
-          UPDATE CapsPay.aa_bank_check_num_audit
+          UPDATE Capspay.Pa_Batch
+          SET    batch_status = 'Invoiced',
+                 updated_by = @P_User_Id
+          FROM   Capspay.Pa_Batch pb
+                 INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+          WHERE  pb.is_deleted = 0
+                 AND inv.is_deleted = 0
+                 AND inv.invoice_group_id = @P_Invoice_Group_Id
+
+          UPDATE Capspay.Aa_Bank_Check_Num_Audit
           SET    is_deleted = 1,
-                 updated_by = @p_User_id
-          WHERE  invoice_group_id = @p_Invoice_Group_Id
+                 updated_by = @P_User_Id
+          WHERE  invoice_group_id = @P_Invoice_Group_Id
 
-          SET @v_bank_check_rows = @@ROWCOUNT
+          SET @V_Bank_Check_Rows = @@ROWCOUNT
 
-          UPDATE CapsPay.ps_payment
+          UPDATE Capspay.Ps_Payment
           SET    is_deleted = 1
-          FROM   CapsPay.ps_payment pp
-                 INNER JOIN CapsPay.ps_pay_sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
-                                                       AND ps.invoice_group_id = @p_Invoice_Group_Id
+          FROM   Capspay.Ps_Payment pp
+                 INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
+                                                       AND ps.invoice_group_id = @P_Invoice_Group_Id
                                                        AND ps.is_deleted = 0
                                                        AND pp.payment_status != 'V'
           WHERE  pp.is_deleted = 0
 
-          SET @v_payment_rows = @@ROWCOUNT
+          SET @V_Payment_Rows = @@ROWCOUNT
 
-          UPDATE CapsPay.pr_invoice_group
+          UPDATE Capspay.Pr_Invoice_Group
           SET    is_finalized = 0,
                  finalized_date = NULL,
                  is_check_numbers_assigned = 0,
                  is_checks_printed = 0,
                  is_on_hold = 1,
                  updated_on = GETDATE(),
-                 updated_by = @p_User_id
-          WHERE  invoice_group_id = @p_Invoice_Group_Id
+                 updated_by = @P_User_Id
+          WHERE  invoice_group_id = @P_Invoice_Group_Id
                  AND is_finalized = 1
 
-          SET @v_ig_rows = @@ROWCOUNT
+          SET @V_Ig_Rows = @@ROWCOUNT
 
           -- Delete Garnishment Credits as IG has been unfinalized
           IF OBJECT_ID('tempdb..#tmp_garnishment_credit') IS NOT NULL
@@ -88,25 +93,25 @@ AS
 
           SELECT     eor_gar_cred.eor_employee_garnishment_credit_id
           INTO       #tmp_garnishment_credit
-          FROM       CapsPay.pr_invoice_group ig
-          INNER JOIN CapsPay.ps_pay_sheet ps ON ps.invoice_group_id = ig.invoice_group_id
+          FROM       Capspay.Pr_Invoice_Group ig
+          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
                                                 AND ps.is_deleted = 0
-          INNER JOIN CapsPay.eo_eor_employee_garnishment eor_gar ON eor_gar.eor_employee_id = ps.eor_employee_id
+          INNER JOIN Capspay.Eo_Eor_Employee_Garnishment eor_gar ON eor_gar.eor_employee_id = ps.eor_employee_id
                                                                     AND eor_gar.is_deleted = 0
-          INNER JOIN CapsPay.eo_eor_employee_garnishment_credit eor_gar_cred ON eor_gar_cred.eor_employee_garnishment_id = eor_gar.eor_employee_garnishment_id
+          INNER JOIN Capspay.Eo_Eor_Employee_Garnishment_Credit eor_gar_cred ON eor_gar_cred.eor_employee_garnishment_id = eor_gar.eor_employee_garnishment_id
                                                                                 AND eor_gar_cred.invoice_group_id = ig.invoice_group_id
                                                                                 AND eor_gar_cred.is_deleted = 0
-          WHERE      ig.invoice_group_id = @p_Invoice_Group_Id
+          WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
 
-          UPDATE CapsPay.eo_eor_employee_garnishment_credit
+          UPDATE Capspay.Eo_Eor_Employee_Garnishment_Credit
           SET    is_deleted = 1,
                  updated_on = GETDATE(),
-                 updated_by = @p_User_id
-          FROM   CapsPay.eo_eor_employee_garnishment_credit eor_gar_cred,
+                 updated_by = @P_User_Id
+          FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit eor_gar_cred,
                  #tmp_garnishment_credit gar_cred
           WHERE  eor_gar_cred.eor_employee_garnishment_credit_id = gar_cred.eor_employee_garnishment_credit_id
 
-          SET @v_garn_credit_rows = @@ROWCOUNT
+          SET @V_Garn_Credit_Rows = @@ROWCOUNT
 
           IF OBJECT_ID('tempdb..#tmp_garnishment_credit') IS NOT NULL
             DROP TABLE #tmp_garnishment_credit
@@ -117,37 +122,37 @@ AS
 
           SELECT     eor_mtf_cred.eor_employee_minor_trust_fund_credit_id
           INTO       #tmp_minor_trust_fund_credit
-          FROM       CapsPay.pr_invoice_group ig
-          INNER JOIN CapsPay.ps_pay_sheet ps ON ps.invoice_group_id = ig.invoice_group_id
+          FROM       Capspay.Pr_Invoice_Group ig
+          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.invoice_group_id = ig.invoice_group_id
                                                 AND ps.is_deleted = 0
-          INNER JOIN CapsPay.eo_eor_employee_minor_trust_fund eor_mtf ON eor_mtf.eor_employee_id = ps.eor_employee_id
+          INNER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund eor_mtf ON eor_mtf.eor_employee_id = ps.eor_employee_id
                                                                          AND eor_mtf.is_deleted = 0
-          INNER JOIN CapsPay.eo_eor_employee_minor_trust_fund_credit eor_mtf_cred ON eor_mtf_cred.eor_employee_minor_trust_fund_id = eor_mtf.eor_employee_minor_trust_fund_id
+          INNER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit eor_mtf_cred ON eor_mtf_cred.eor_employee_minor_trust_fund_id = eor_mtf.eor_employee_minor_trust_fund_id
                                                                                      AND eor_mtf_cred.invoice_group_id = Ig.invoice_group_id
                                                                                      AND eor_mtf_cred.is_deleted = 0
-          WHERE      ig.invoice_group_id = @p_Invoice_Group_Id
+          WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
 
-          UPDATE CapsPay.eo_eor_employee_minor_trust_fund_credit
+          UPDATE Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit
           SET    is_deleted = 1,
-                 Updated_On = GETDATE(),
-                 Updated_By = @p_User_id
-          FROM   CapsPay.eo_eor_employee_minor_trust_fund_credit eor_mtf_cred
+                 updated_on = GETDATE(),
+                 updated_by = @P_User_Id
+          FROM   Capspay.Eo_Eor_Employee_Minor_Trust_Fund_Credit eor_mtf_cred
                  INNER JOIN #tmp_minor_trust_fund_credit mtf_cred ON mtf_cred.eor_employee_minor_trust_fund_credit_id = eor_mtf_cred.eor_employee_minor_trust_fund_credit_id
 
-          SET @v_mtf_credit_rows = @@ROWCOUNT
+          SET @V_Mtf_Credit_Rows = @@ROWCOUNT
 
           IF OBJECT_ID('tempdb..#tmp_minor_trust_fund_credit') IS NOT NULL
             DROP TABLE #tmp_minor_trust_fund_credit
 
-          SET @v_tot_rows = @v_payment_rows + @v_ig_rows
-                            + @v_bank_check_rows + @v_garn_credit_rows
-                            + @v_mtf_credit_rows
-          SET @p_rows_updated = @v_tot_rows
-      END TRY
+          SET @V_Tot_Rows = @V_Payment_Rows + @V_Ig_Rows
+                            + @V_Bank_Check_Rows + @V_Garn_Credit_Rows
+                            + @V_Mtf_Credit_Rows
+          SET @P_Rows_Updated = @V_Tot_Rows
+      END Try
 
-      BEGIN CATCH
-          THROW 1, @v_error_msg, 1;
-      END CATCH
+      BEGIN Catch
+          THROW 1, @V_Error_Msg, 1;
+      END Catch
   END
 
-GO
+Go 

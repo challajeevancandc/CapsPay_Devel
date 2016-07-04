@@ -1,11 +1,14 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_fringe_rule_list] @P_Timecard_Header_Id BIGINT,
-                                                         @P_Pass               INT,--1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
-                                                         @P_Accrual            INT
+                                                          @P_Pass               INT,--1 - Is_Pay_to_Employee, 2 - Is_Bill_to_client
+                                                          @P_Accrual            INT
 AS
   BEGIN
       SET Nocount ON;
@@ -268,19 +271,19 @@ AS
                  g_is_on_prod = tcd.g_is_on_prod,
                  work_status = tcd.work_status,
                  work_status_desc = tcd.work_status,
-                 g_work_day_num = ISNULL(tcd.g_work_day_num,t1.g_work_day_num),
+                 g_work_day_num = isnull(tcd.g_work_day_num, t1.g_work_day_num),
                  guaranteehours = tcd.g_guarantee_hours
           FROM   #tmp_tcg_cards t1
                  INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = t1.timecard_day_id
 
           UPDATE #tmp_tcg_cards
-          SET    g_work_zone = tcg.Work_Zone,
-                 work_status = tcg.Work_Status,
-                 work_status_desc = tcg.Work_Status,
-                 g_work_day_num = ISNULL(tcg.Work_Day_Num,t1.g_work_day_num)
+          SET    g_work_zone = tcg.work_zone,
+                 work_status = tcg.work_status,
+                 work_status_desc = tcg.work_status,
+                 g_work_day_num = isnull(tcg.work_day_num, t1.g_work_day_num)
           FROM   #tmp_tcg_cards t1
-                 INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.Timecard_Gross_Id = t1.timecard_gross_id
-				 WHERE t1.timecard_day_id IS NULL
+                 INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_gross_id = t1.timecard_gross_id
+          WHERE  t1.timecard_day_id IS NULL
 
           --
           SELECT     tcg.contract_id AS contractId,
@@ -544,11 +547,11 @@ AS
                                                   AND Frm.is_deleted = 0
           WHERE  Frm.client_id = @V_Client_Id
 
-        UPDATE #tmp_fringe_results
-        SET    tk1value = frm.tk1_val
-        FROM   #tmp_fringe_results t
-               INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
-        WHERE  REPLACE(t.tk1value, '-', '') BETWEEN frm.tk1_from AND frm.tk1_to
+          UPDATE #tmp_fringe_results
+          SET    tk1value = frm.tk1_val
+          FROM   #tmp_fringe_results t
+                 INNER JOIN #tmp_client_fringe_mapping frm ON frm.pay_type_code = t.fringepaytypecode
+          WHERE  REPLACE(t.tk1value, '-', '') BETWEEN frm.tk1_from AND frm.tk1_to
 
           SELECT *
           FROM   #tmp_fringe_results
@@ -557,5 +560,4 @@ AS
       BEGIN Catch
           THROW;
       END Catch
-  END
-
+  END 

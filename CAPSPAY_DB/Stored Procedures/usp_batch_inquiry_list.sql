@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_batch_inquiry_list] (@P_Office_Id           TINYINT,
                                                      @P_Invoice_Num         BIGINT,
@@ -27,13 +30,19 @@ AS
 
   BEGIN
       /*Usage: Batch Enquiry Screen in the Main App*/
-
-
-    IF (@P_Invoice_Num IS NULL AND @P_Batch_Id IS NULL AND @P_Client_Id IS NULL AND @P_Project_Id IS NULL AND @P_Inv_Pay_Date_From IS NULL AND @P_Inv_Pay_Date_To IS NULL
-    AND @P_Batch_Created_From IS NULL AND @P_Batch_Created_To IS NULL AND @P_Batch_Due_From IS NULL AND @P_Batch_Due_To IS NULL)
-    BEGIN
-    RETURN;
-    END;
+      IF (@P_Invoice_Num IS NULL
+          AND @P_Batch_Id IS NULL
+          AND @P_Client_Id IS NULL
+          AND @P_Project_Id IS NULL
+          AND @P_Inv_Pay_Date_From IS NULL
+          AND @P_Inv_Pay_Date_To IS NULL
+          AND @P_Batch_Created_From IS NULL
+          AND @P_Batch_Created_To IS NULL
+          AND @P_Batch_Due_From IS NULL
+          AND @P_Batch_Due_To IS NULL)
+        BEGIN
+            RETURN;
+        END;
 
       BEGIN Try
           DECLARE @Offset_Rec_Count INT
@@ -78,7 +87,7 @@ AS
                           Pb.Batch_id AS Batch_id,
                           Tch.Timecard_header_id AS Timecard_header_id
           FROM            Capspay.Pa_batch pb
-          LEFT OUTER JOIN      Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
+          LEFT OUTER JOIN Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
                                                             AND Tch.Is_deleted = 0
           INNER JOIN      Capspay.Cl_project proj ON Proj.Project_id = Pb.Project_id
                                                      AND Proj.Is_deleted = 0
@@ -104,7 +113,7 @@ AS
                           AND (@P_All_Invoices = 1
                                 OR (Ig.Pay_date BETWEEN @P_Inv_Pay_Date_From AND @P_Inv_Pay_Date_To))
                           AND (@P_All_Created_Batches = 1
-                                OR (CONVERT(DATE,Pb.Created_on) BETWEEN @P_Batch_Created_From AND @P_Batch_Created_To))
+                                OR (CONVERT(DATE, Pb.Created_on) BETWEEN @P_Batch_Created_From AND @P_Batch_Created_To))
                           AND (@P_All_Due_Batches = 1
                                 OR (Pb.Due_date BETWEEN @P_Batch_Due_From AND @P_Batch_Due_To))
 
@@ -116,85 +125,87 @@ AS
 
           --First and Last Work Date By Batch
           SELECT     Ttc.Batch_id AS Batch_id,
-                     MIN(ISNULL(tcg.Work_Start_Date,Tcd.G_date)) AS First_work_date,
-                     MAX(ISNULL(tcg.Work_End_Date,Tcd.G_date)) AS Last_work_date
+                     MIN(isnull(Tcg.Work_start_date, Tcd.G_date)) AS First_work_date,
+                     MAX(isnull(Tcg.Work_end_date, Tcd.G_date)) AS Last_work_date
           INTO       #tmp_batch_fl_date
           FROM       #tmp_tc_list ttc
           INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
                                                        AND Tch.Is_deleted = 0
           INNER JOIN Capspay.Tc_timecard_day tcd ON Tcd.Timecard_header_id = Ttc.Timecard_header_id
                                                     AND Tcd.Is_deleted = 0
-	     INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.Timecard_header_id = Ttc.Timecard_header_id
-                                                    AND Tcd.Is_deleted = 0
+          INNER JOIN Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = Ttc.Timecard_header_id
+                                                      AND Tcd.Is_deleted = 0
           GROUP      BY
             Ttc.Batch_id
 
           --Gross Amount
-          SELECT     Ttc.Batch_id AS Batch_id,
-                     SUM(Tcg.G_gross) AS Gross_amount,
-                     SUM(iif((Emp.Employee_type_id != 2
-                              AND Tcg.Is_taxable = 1), Tcg.G_gross, 0)) AS Taxable_gross,
-                     SUM(iif((Emp.Employee_type_id != 2
-                              AND Tcg.Is_taxable = 0), Tcg.G_gross, 0)) AS Nontaxable_gross,
-                     SUM(iif((Emp.Employee_type_id = 2), Tcg.G_gross, 0)) AS Corp_gross
-          INTO       #tmp_batch_gross
-          FROM       #tmp_tc_list ttc
-          INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
-                                                       AND Tch.Is_deleted = 0
-          INNER JOIN Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = Ttc.Timecard_header_id
-                                                      AND Tcg.Is_deleted = 0
-          INNER JOIN Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
-                                                             AND Proj_emp.Is_deleted = 0
-          INNER JOIN Capspay.Em_employee cl_emp ON Cl_emp.Employee_id = Proj_emp.Employee_id
-                                                   AND Cl_emp.Is_deleted = 0
+          SELECT          Ttc.Batch_id AS Batch_id,
+                          SUM(Tcg.G_gross) AS Gross_amount,
+                          SUM(iif((Emp.Employee_type_id != 2
+                                   AND Tcg.Is_taxable = 1), Tcg.G_gross, 0)) AS Taxable_gross,
+                          SUM(iif((Emp.Employee_type_id != 2
+                                   AND Tcg.Is_taxable = 0), Tcg.G_gross, 0)) AS Nontaxable_gross,
+                          SUM(iif((Emp.Employee_type_id = 2), Tcg.G_gross, 0)) AS Corp_gross
+          INTO            #tmp_batch_gross
+          FROM            #tmp_tc_list ttc
+          INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
+                                                            AND Tch.Is_deleted = 0
+          INNER JOIN      Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = Ttc.Timecard_header_id
+                                                           AND Tcg.Is_deleted = 0
+          INNER JOIN      Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
+                                                                  AND Proj_emp.Is_deleted = 0
+          INNER JOIN      Capspay.Em_employee cl_emp ON Cl_emp.Employee_id = Proj_emp.Employee_id
+                                                        AND Cl_emp.Is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_id = Cl_emp.Eor_employee_id
-                                                    AND Emp.Is_deleted = 0
-          GROUP      BY
+                                                         AND Emp.Is_deleted = 0
+          GROUP           BY
             Ttc.Batch_id
 
           --Expense Amount
-          SELECT     Ttc.Batch_id AS Batch_id,
-                     SUM(CONVERT(DECIMAL(13,4),FORMAT(Tce.Expense_amount,'0.00'))) AS Expense_amount,
-                     SUM(iif((Ed.Is_taxable = 1
-                              AND Emp.Employee_type_id != 2), Tce.Expense_amount, 0)) AS Expense_taxable,
-                     SUM(iif((Ed.Is_taxable = 0
-                              AND Emp.Employee_type_id != 2), Tce.Expense_amount, 0)) AS Expense_non_taxable,
-                     SUM(iif((Emp.Employee_type_id = 2), Tce.Expense_amount, 0)) AS Corp_expense
-          INTO       #tmp_batch_expenses
-          FROM       #tmp_tc_list ttc
-          INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
-                                                       AND Tch.Is_deleted = 0 AND ISNULL(tch.Timecard_Type_Id,0)!=5
-          INNER JOIN Capspay.Tc_expense tce ON Tce.Timecard_header_id = Ttc.Timecard_header_id
-                                               AND Tce.Is_deleted = 0
-          INNER JOIN Capspay.As_expense_definition ed ON Ed.Expense_definition_id = Tce.Expense_definition_id
-                                                         AND Ed.Is_deleted = 0
-          INNER JOIN Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
-                                                             AND Proj_emp.Is_deleted = 0
-          INNER JOIN Capspay.Em_employee cl_emp ON Cl_emp.Employee_id = Proj_emp.Employee_id
-                                                   AND Cl_emp.Is_deleted = 0
+          SELECT          Ttc.Batch_id AS Batch_id,
+                          SUM(CONVERT(DECIMAL(13, 4), format(Tce.Expense_amount, '0.00'))) AS Expense_amount,
+                          SUM(iif((Ed.Is_taxable = 1
+                                   AND Emp.Employee_type_id != 2), Tce.Expense_amount, 0)) AS Expense_taxable,
+                          SUM(iif((Ed.Is_taxable = 0
+                                   AND Emp.Employee_type_id != 2), Tce.Expense_amount, 0)) AS Expense_non_taxable,
+                          SUM(iif((Emp.Employee_type_id = 2), Tce.Expense_amount, 0)) AS Corp_expense
+          INTO            #tmp_batch_expenses
+          FROM            #tmp_tc_list ttc
+          INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
+                                                            AND Tch.Is_deleted = 0
+                                                            AND isnull(Tch.Timecard_type_id, 0) != 5
+          INNER JOIN      Capspay.Tc_expense tce ON Tce.Timecard_header_id = Ttc.Timecard_header_id
+                                                    AND Tce.Is_deleted = 0
+          INNER JOIN      Capspay.As_expense_definition ed ON Ed.Expense_definition_id = Tce.Expense_definition_id
+                                                              AND Ed.Is_deleted = 0
+          INNER JOIN      Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
+                                                                  AND Proj_emp.Is_deleted = 0
+          INNER JOIN      Capspay.Em_employee cl_emp ON Cl_emp.Employee_id = Proj_emp.Employee_id
+                                                        AND Cl_emp.Is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_id = Cl_emp.Eor_employee_id
-                                                    AND Emp.Is_deleted = 0
-          GROUP      BY
+                                                         AND Emp.Is_deleted = 0
+          GROUP           BY
             Ttc.Batch_id
 
           --Other Pay Amount
-          SELECT     Ttc.Batch_id AS Batch_id,
-                     SUM(Tco.Other_pay_total_gross) AS Other_pay_amount,
-                     SUM(iif(Emp.Employee_type_id != 2, Tco.Other_pay_total_gross, 0)) AS Other_pay_non_corp,
-                     SUM(iif((Emp.Employee_type_id = 2), Tco.Other_pay_total_gross, 0)) AS Other_pay_corp
-          INTO       #tmp_batch_other_pay
-          FROM       #tmp_tc_list ttc
-          INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
-                                                       AND Tch.Is_deleted = 0 AND ISNULL(tch.Timecard_Type_Id,0)!=5
-          INNER JOIN Capspay.Tc_other_pay tco ON Tco.Timecard_header_id = Ttc.Timecard_header_id
-                                                 AND Tco.Is_deleted = 0
-          INNER JOIN Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
-                                                             AND Proj_emp.Is_deleted = 0
-          INNER JOIN Capspay.Em_employee cl_emp ON Cl_emp.Employee_id = Proj_emp.Employee_id
-                                                   AND Cl_emp.Is_deleted = 0
+          SELECT          Ttc.Batch_id AS Batch_id,
+                          SUM(Tco.Other_pay_total_gross) AS Other_pay_amount,
+                          SUM(iif(Emp.Employee_type_id != 2, Tco.Other_pay_total_gross, 0)) AS Other_pay_non_corp,
+                          SUM(iif((Emp.Employee_type_id = 2), Tco.Other_pay_total_gross, 0)) AS Other_pay_corp
+          INTO            #tmp_batch_other_pay
+          FROM            #tmp_tc_list ttc
+          INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
+                                                            AND Tch.Is_deleted = 0
+                                                            AND isnull(Tch.Timecard_type_id, 0) != 5
+          INNER JOIN      Capspay.Tc_other_pay tco ON Tco.Timecard_header_id = Ttc.Timecard_header_id
+                                                      AND Tco.Is_deleted = 0
+          INNER JOIN      Capspay.Em_project_employee proj_emp ON Proj_emp.Project_employee_id = Tch.Project_employee_id
+                                                                  AND Proj_emp.Is_deleted = 0
+          INNER JOIN      Capspay.Em_employee cl_emp ON Cl_emp.Employee_id = Proj_emp.Employee_id
+                                                        AND Cl_emp.Is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_id = Cl_emp.Eor_employee_id
-                                                    AND Emp.Is_deleted = 0
-          GROUP      BY
+                                                         AND Emp.Is_deleted = 0
+          GROUP           BY
             Ttc.Batch_id
 
           --Bill Amount
@@ -220,16 +231,17 @@ AS
           GROUP      BY
             Ttc.Batch_id
 
-	     --Fee Only Batches
-	   SELECT     pb_billing.Batch_Id,
-				SUM(pb_billing.amount) AS bill_amount
-	   INTO #tmp_batch_fee
-	   FROM       CapsPay.Pa_Batch_Billing pb_billing
-	   INNER JOIN (SELECT DISTINCT batch_id FROM #tmp_tc_list) ttc ON ttc.Batch_id = pb_billing.Batch_Id
-	   WHERE      pb_billing.Is_Deleted = 0
-	   GROUP      BY
-		  pb_billing.Batch_Id 
-
+          --Fee Only Batches
+          SELECT     Pb_billing.Batch_id,
+                     SUM(Pb_billing.Amount) AS Bill_amount
+          INTO       #tmp_batch_fee
+          FROM       Capspay.Pa_batch_billing pb_billing
+          INNER JOIN (SELECT DISTINCT
+                             Batch_id
+                      FROM   #tmp_tc_list) ttc ON Ttc.Batch_id = Pb_billing.Batch_id
+          WHERE      Pb_billing.Is_deleted = 0
+          GROUP      BY
+            Pb_billing.Batch_id
 
           SELECT          DISTINCT
                           Proj.Proj_name AS Projectname,
@@ -250,7 +262,8 @@ AS
                           + isnull(Be.Expense_amount, 0)
                           + isnull(Bo.Other_pay_amount, 0)
                           + isnull(Bb.Bill_amount, 0)
-                          + isnull(Bf.Fringe_amount, 0)+ISNULL(bfbill.bill_amount,0) AS Invoicetotal,
+                          + isnull(Bf.Fringe_amount, 0)
+                          + isnull(Bfbill.Bill_amount, 0) AS Invoicetotal,
                           Cl.Client_name AS Clientname,
                           Cont_type.Contract_type AS Jobproduct,
                           isnull(Bg.Taxable_gross, 0)
@@ -261,11 +274,11 @@ AS
                           isnull(Bg.Corp_gross, 0)
                           + isnull(Be.Corp_expense, 0)
                           + isnull(Bo.Other_pay_corp, 0) AS Corporatewages,
-                          ISNULL(Bfl.First_work_date,Pb.Work_Start_Date) AS Firstworkdate,
-                          ISNULL(Bfl.Last_work_date,Pb.Work_Start_Date) AS Lastworkdate,
-					ISNULL(ig.is_check_numbers_assigned, 0) AS isCheckNumbersAssigned,
-					IIF(pb.Batch_Type = 'Adjustment'
-						   OR pb.Batch_Type = 'Reissue-Checks',1,0) AS isAdjustment,
+                          isnull(Bfl.First_work_date, Pb.Work_start_date) AS Firstworkdate,
+                          isnull(Bfl.Last_work_date, Pb.Work_start_date) AS Lastworkdate,
+                          isnull(Ig.Is_check_numbers_assigned, 0) AS Ischecknumbersassigned,
+                          iif(Pb.Batch_type = 'Adjustment'
+                               OR Pb.Batch_type = 'Reissue-Checks', 1, 0) AS Isadjustment,
                           NULL AS Offsetrecordscount,
                           '01-detail' AS Detailtype
           INTO            #tmp_result
@@ -286,7 +299,7 @@ AS
           LEFT OUTER JOIN #tmp_batch_bill bb ON Bb.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_fringe bf ON Bf.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_fl_date bfl ON Bfl.Batch_id = Ttc.Batch_id
-		LEFT OUTER JOIN #tmp_batch_fee bfbill ON bfbill.Batch_Id = pb.Batch_Id
+          LEFT OUTER JOIN #tmp_batch_fee bfbill ON Bfbill.Batch_id = Pb.Batch_id
           LEFT OUTER JOIN Capspay.Hg_contract_type cont_type ON Cont_type.Contract_type_id = Proj.Contract_type_id
           ORDER           BY
             Pb.Batch_id DESC Offset @P_Pageoffset Rows FETCH Next @P_Pagelimit Rows Only
@@ -308,7 +321,8 @@ AS
                               + isnull(Be.Expense_amount, 0)
                               + isnull(Bo.Other_pay_amount, 0)
                               + isnull(Bb.Bill_amount, 0)
-                              + isnull(Bf.Fringe_amount, 0)+ISNULL(bfbill.bill_amount,0)) AS Total_invoiced,
+                              + isnull(Bf.Fringe_amount, 0)
+                              + isnull(Bfbill.Bill_amount, 0)) AS Total_invoiced,
                           0 AS Client_name,
                           NULL AS Job_product,
                           NULL AS Taxable_wages,
@@ -316,8 +330,8 @@ AS
                           NULL AS Corp_wages,
                           NULL AS First_work_date,
                           NULL AS Last_work_date,
-					 0 AS isCheckNumbersAssigned,
-					 0 AS isAdjustment,
+                          0 AS Ischecknumbersassigned,
+                          0 AS Isadjustment,
                           @Offset_Rec_Count AS Offset_rec_count,
                           '02-Totals' AS Detail_type
           FROM            (SELECT DISTINCT
@@ -329,7 +343,7 @@ AS
           LEFT OUTER JOIN #tmp_batch_bill bb ON Bb.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_fringe bf ON Bf.Batch_id = Ttc.Batch_id
           LEFT OUTER JOIN #tmp_batch_fl_date bfl ON Bfl.Batch_id = Ttc.Batch_id
-		LEFT OUTER JOIN #tmp_batch_fee bfbill ON bfbill.Batch_Id = Ttc.Batch_Id
+          LEFT OUTER JOIN #tmp_batch_fee bfbill ON Bfbill.Batch_id = Ttc.Batch_id
 
           SET @Sql='SELECT * FROM   #tmp_result ORDER BY detailType,'
                    + isnull(@P_Order_By, 'batchId desc')
@@ -371,4 +385,4 @@ AS
           THROW;
       END Catch
   END
-GO
+Go 

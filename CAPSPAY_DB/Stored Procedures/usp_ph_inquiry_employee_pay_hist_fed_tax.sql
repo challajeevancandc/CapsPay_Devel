@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_fed_tax] @P_Eor_Employee_Id INT,
                                                                       @P_Pay_Sheet_Id    BIGINT,
@@ -95,7 +98,8 @@ AS
                                                         AND ps.is_deleted = 0
                                                         AND (@P_Pay_Sheet_Id IS NULL
                                                               OR ps.pay_sheet_id = @P_Pay_Sheet_Id)
-                                                        AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL
+                                                        AND (1900 > @P_Tax_Year
+                                                              OR @P_Tax_Year IS NULL
                                                               OR (eor_tax.pay_year_month BETWEEN @V_Pay_Year_Month_From AND @V_Pay_Year_Month_To))
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                             AND ig.is_checks_printed = 1
@@ -111,4 +115,4 @@ AS
       END Catch
   END
 
-GO
+Go 

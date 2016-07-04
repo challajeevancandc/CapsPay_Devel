@@ -1,49 +1,50 @@
-SET QUOTED_IDENTIFIER OFF
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier OFF
 
+Go
 
+SET Ansi_nulls ON
 
-CREATE PROCEDURE [CapsPay].[usp_copy_union] @p_OldContractId   INT,
-                                           @p_OldUnionLocalId INT,
-                                           @p_NewContractId   INT,
-                                           @p_NewUnionLocalId INT,
-                                           @p_UpdateUserId    INT
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_copy_union] @P_Oldcontractid   INT,
+                                            @P_Oldunionlocalid INT,
+                                            @P_Newcontractid   INT,
+                                            @P_Newunionlocalid INT,
+                                            @P_Updateuserid    INT
 AS
     SPROC:
 
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       -- This procedure was converted on Tue Feb 17 17:11:11 2015 using Ispirer SQLWays 6.0 Build 2621 64bit Licensed to CAPS Payroll - David Lee - US (Professional License, Ispirer SQLWays 6.0 MySQL to MSSQLServer Database Migration Tool, 200 GB, 3000 Tables, 175000 LOC, 12 Months, 20150815).
-      DECLARE @SWGV_p_OldContractId VARCHAR(8000)
-      DECLARE @SWGV_p_OldUnionLocalId VARCHAR(8000)
-      DECLARE @SWGV_p_NewContractId VARCHAR(8000)
-      DECLARE @SWGV_p_NewUnionLocalId VARCHAR(8000)
-      DECLARE @SWGV_p_UpdateUserId VARCHAR(8000)
+      DECLARE @Swgv_P_Oldcontractid VARCHAR(8000)
+      DECLARE @Swgv_P_Oldunionlocalid VARCHAR(8000)
+      DECLARE @Swgv_P_Newcontractid VARCHAR(8000)
+      DECLARE @Swgv_P_Newunionlocalid VARCHAR(8000)
+      DECLARE @Swgv_P_Updateuserid VARCHAR(8000)
 
-      BEGIN TRY
-          SET @SWGV_p_OldContractId = @p_OldContractId
-          SET @SWGV_p_OldUnionLocalId = @p_OldUnionLocalId
-          SET @SWGV_p_NewContractId = @p_NewContractId
-          SET @SWGV_p_NewUnionLocalId = @p_NewUnionLocalId
-          SET @SWGV_p_UpdateUserId = @p_UpdateUserId
+      BEGIN Try
+          SET @Swgv_P_Oldcontractid = @P_Oldcontractid
+          SET @Swgv_P_Oldunionlocalid = @P_Oldunionlocalid
+          SET @Swgv_P_Newcontractid = @P_Newcontractid
+          SET @Swgv_P_Newunionlocalid = @P_Newunionlocalid
+          SET @Swgv_P_Updateuserid = @P_Updateuserid
 
-          IF @SWGV_p_OldContractId = 0
-              OR @SWGV_p_NewContractId = 0
+          IF @Swgv_P_Oldcontractid = 0
+              OR @Swgv_P_Newcontractid = 0
             RETURN
 
           BEGIN TRANSACTION
 
-          SET @SWGV_p_OldContractId = @p_OldContractId
-          SET @SWGV_p_OldUnionLocalId = @p_OldUnionLocalId
-          SET @SWGV_p_NewContractId = @p_NewContractId
-          SET @SWGV_p_NewUnionLocalId = @p_NewUnionLocalId
-          SET @SWGV_p_UpdateUserId = @p_UpdateUserId
+          SET @Swgv_P_Oldcontractid = @P_Oldcontractid
+          SET @Swgv_P_Oldunionlocalid = @P_Oldunionlocalid
+          SET @Swgv_P_Newcontractid = @P_Newcontractid
+          SET @Swgv_P_Newunionlocalid = @P_Newunionlocalid
+          SET @Swgv_P_Updateuserid = @P_Updateuserid
 
-          INSERT INTO capspay.hg_union_contract
+          INSERT INTO Capspay.Hg_Union_Contract
                       (contract_id,
                        union_local_id,
                        is_deleted,
@@ -51,18 +52,18 @@ AS
                        updated_on,
                        updated_by)
           SELECT DISTINCT
-                 @SWGV_p_NewContractId,
-                 @SWGV_p_NewUnionLocalId,
+                 @Swgv_P_Newcontractid,
+                 @Swgv_P_Newunionlocalid,
                  0 AS is_deleted,
                  0 AS update_count,
                  GETDATE() AS updated_on,
-                 @SWGV_p_UpdateUserId AS updated_by
-          FROM   capspay.hg_union_contract uc
-          WHERE  uc.contract_id = @SWGV_p_OldContractId
-                 AND uc.union_local_id = @SWGV_p_OldUnionLocalId
+                 @Swgv_P_Updateuserid AS updated_by
+          FROM   Capspay.Hg_Union_Contract uc
+          WHERE  uc.contract_id = @Swgv_P_Oldcontractid
+                 AND uc.union_local_id = @Swgv_P_Oldunionlocalid
                  AND uc.is_deleted = 0
 
-          INSERT INTO hg_schedule
+          INSERT INTO Hg_Schedule
                       (union_contract_id,
                        schedule_code,
                        schedule_name,
@@ -83,7 +84,7 @@ AS
                        is_on_call_pay_np,
                        is_on_call_pay_rv,
                        is_on_call_pay_ld,
-                       Timecard_Type_Id,
+                       timecard_type_id,
                        is_waive_2_of_150,
                        ot_hourly_cap,
                        max_mult_when_ot_cap_reached,
@@ -103,7 +104,7 @@ AS
                        is_venue_loading_time,
                        is_venue_maint_costcode_time,
                        venue_maint_costcode_value,
-                       Is_2X_After_8Hrs_1_Pnt_5X,
+                       is_2x_after_8hrs_1_pnt_5x,
                        is_pay_2nd_meal,
                        is_pay_wkly_unworked_hrs_at_1x,
                        is_auto_apply_wrap_grace,
@@ -143,7 +144,7 @@ AS
                      is_on_call_pay_np,
                      is_on_call_pay_rv,
                      is_on_call_pay_ld,
-                     Timecard_Type_Id,
+                     timecard_type_id,
                      is_waive_2_of_150,
                      ot_hourly_cap,
                      max_mult_when_ot_cap_reached,
@@ -163,7 +164,7 @@ AS
                      is_venue_loading_time,
                      is_venue_maint_costcode_time,
                      venue_maint_costcode_value,
-                     Is_2X_After_8Hrs_1_Pnt_5X,
+                     is_2x_after_8hrs_1_pnt_5x,
                      is_pay_2nd_meal,
                      is_pay_wkly_unworked_hrs_at_1x,
                      is_auto_apply_wrap_grace,
@@ -181,18 +182,18 @@ AS
                      0 AS is_deleted,
                      0 AS update_count,
                      GETDATE() AS updated_on,
-                     @SWGV_p_UpdateUserId AS updated_by
-          FROM       capspay.hg_schedule sch
-          INNER JOIN capspay.hg_union_contract uc ON sch.union_contract_id = uc.union_contract_id
-          INNER JOIN capspay.hg_union_contract newuc ON newuc.contract_id = @SWGV_p_NewContractId
-                                                AND newuc.union_local_id = @SWGV_p_NewUnionLocalId
-          WHERE      uc.contract_id = @SWGV_p_OldContractId
-                     AND uc.union_local_id = @SWGV_p_OldUnionLocalId
+                     @Swgv_P_Updateuserid AS updated_by
+          FROM       Capspay.Hg_Schedule sch
+          INNER JOIN Capspay.Hg_Union_Contract uc ON sch.union_contract_id = uc.union_contract_id
+          INNER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @Swgv_P_Newcontractid
+                                                        AND newuc.union_local_id = @Swgv_P_Newunionlocalid
+          WHERE      uc.contract_id = @Swgv_P_Oldcontractid
+                     AND uc.union_local_id = @Swgv_P_Oldunionlocalid
                      AND uc.is_deleted = 0
                      AND newuc.is_deleted = 0
                      AND sch.is_deleted = 0
 
-          INSERT INTO capspay.hg_schedule_occupation
+          INSERT INTO Capspay.Hg_Schedule_Occupation
                       (schedule_id,
                        occ_code,
                        description,
@@ -231,16 +232,16 @@ AS
                      0 AS is_deleted,
                      0 AS update_count,
                      GETDATE() AS updated_on,
-                     @SWGV_p_UpdateUserId AS updated_by
-          FROM       capspay.hg_schedule_occupation so
-          INNER JOIN capspay.hg_schedule sch ON so.schedule_id = sch.schedule_id
-          INNER JOIN capspay.hg_union_contract uc ON sch.union_contract_id = uc.union_contract_id
-          INNER JOIN capspay.hg_union_contract newuc ON newuc.contract_id = @SWGV_p_NewContractId
-                                                AND newuc.union_local_id = @SWGV_p_NewUnionLocalId
-          INNER JOIN capspay.hg_schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
-                                           AND newsch.schedule_code = sch.schedule_code
-          WHERE      uc.contract_id = @SWGV_p_OldContractId
-                     AND uc.union_local_id = @SWGV_p_OldUnionLocalId
+                     @Swgv_P_Updateuserid AS updated_by
+          FROM       Capspay.Hg_Schedule_Occupation so
+          INNER JOIN Capspay.Hg_Schedule sch ON so.schedule_id = sch.schedule_id
+          INNER JOIN Capspay.Hg_Union_Contract uc ON sch.union_contract_id = uc.union_contract_id
+          INNER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @Swgv_P_Newcontractid
+                                                        AND newuc.union_local_id = @Swgv_P_Newunionlocalid
+          INNER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
+                                                   AND newsch.schedule_code = sch.schedule_code
+          WHERE      uc.contract_id = @Swgv_P_Oldcontractid
+                     AND uc.union_local_id = @Swgv_P_Oldunionlocalid
                      AND uc.is_deleted = 0
                      AND newuc.is_deleted = 0
                      AND sch.is_deleted = 0
@@ -248,11 +249,11 @@ AS
                      AND so.is_active = 1
 
           --
-          INSERT INTO capspay.hg_scale_rate
+          INSERT INTO Capspay.Hg_Scale_Rate
                       (schedule_occupation_id,
                        work_zone,
                        is_prod,
-                       contract_type_Id,
+                       contract_type_id,
                        scale_rate,
                        distant_scale_rate,
                        rate_units,
@@ -272,7 +273,7 @@ AS
           SELECT     newso.schedule_occupation_id,
                      sr.work_zone,
                      sr.is_prod,
-                     sr.contract_type_Id,
+                     sr.contract_type_id,
                      sr.scale_rate,
                      sr.distant_scale_rate,
                      sr.rate_units,
@@ -288,21 +289,21 @@ AS
                      0 AS is_deleted,
                      0 AS update_count,
                      GETDATE() AS updated_on,
-                     @SWGV_p_UpdateUserId AS updated_by
-          FROM       capspay.hg_scale_rate sr
-		INNER JOIN capspay.hg_schedule_occupation so ON sr.schedule_occupation_id = so.schedule_occupation_id
-          INNER JOIN capspay.hg_schedule sch ON so.schedule_id = sch.schedule_id
-          INNER JOIN capspay.hg_union_contract uc ON sch.union_contract_id = uc.union_contract_id
-          INNER JOIN capspay.hg_union_contract newuc ON newuc.contract_id = @SWGV_p_NewContractId
-                                                AND newuc.union_local_id = @SWGV_p_NewUnionLocalId
-          INNER JOIN capspay.hg_schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
-                                           AND newsch.schedule_code = sch.schedule_code
-          INNER JOIN capspay.hg_schedule_occupation newso ON newso.schedule_id = newsch.schedule_id
-                                                     AND newso.occ_code = so.occ_code
-                                                     AND newso.description = so.description
-                                                     AND newso.am_occ_code = so.am_occ_code
-          WHERE      uc.contract_id = @SWGV_p_OldContractId
-                     AND uc.union_local_id = @SWGV_p_OldUnionLocalId
+                     @Swgv_P_Updateuserid AS updated_by
+          FROM       Capspay.Hg_Scale_Rate sr
+          INNER JOIN Capspay.Hg_Schedule_Occupation so ON sr.schedule_occupation_id = so.schedule_occupation_id
+          INNER JOIN Capspay.Hg_Schedule sch ON so.schedule_id = sch.schedule_id
+          INNER JOIN Capspay.Hg_Union_Contract uc ON sch.union_contract_id = uc.union_contract_id
+          INNER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @Swgv_P_Newcontractid
+                                                        AND newuc.union_local_id = @Swgv_P_Newunionlocalid
+          INNER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
+                                                   AND newsch.schedule_code = sch.schedule_code
+          INNER JOIN Capspay.Hg_Schedule_Occupation newso ON newso.schedule_id = newsch.schedule_id
+                                                             AND newso.occ_code = so.occ_code
+                                                             AND newso.description = so.description
+                                                             AND newso.am_occ_code = so.am_occ_code
+          WHERE      uc.contract_id = @Swgv_P_Oldcontractid
+                     AND uc.union_local_id = @Swgv_P_Oldunionlocalid
                      AND uc.is_deleted = 0
                      AND newuc.is_deleted = 0
                      AND sch.is_deleted = 0
@@ -310,13 +311,11 @@ AS
                      AND sr.is_deleted = 0
 
           COMMIT
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           ROLLBACK
-      END CATCH
+      END Catch
   END
 
-
-
-GO
+Go 

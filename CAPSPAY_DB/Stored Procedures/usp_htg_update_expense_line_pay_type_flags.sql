@@ -1,19 +1,22 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
+
 -- =============================================
 -- Author:		Patil
 -- Create date: 5/22/2016
 -- Description:	Updates payment type information for timecard expenses
 -- =============================================
-CREATE PROCEDURE CapsPay.usp_htg_update_expense_line_pay_type_flags
-	 @P_Timecard_Header_Id BIGINT
+CREATE PROCEDURE Capspay.usp_htg_update_expense_line_pay_type_flags @P_Timecard_Header_Id BIGINT
 AS
-BEGIN
-	SET NOCOUNT ON;
+  BEGIN
+      SET Nocount ON;
 
-    UPDATE Capspay.Tc_Expense
+      UPDATE Capspay.Tc_Expense
       SET    is_vacation = Pt.is_vacation,
              is_taxable = Pt.is_taxable,
              is_expense = Pt.is_expense,
@@ -31,14 +34,15 @@ BEGIN
              rev_mask = Pt.rev_mask,
              rev_mask_corp = Pt.rev_mask_corp,
              pay_type_id = pt.pay_type_id
-    FROM   Capspay.Tc_Timecard_Header tch
+      FROM   Capspay.Tc_Timecard_Header tch
              INNER JOIN Capspay.Tc_Expense tce ON Tch.timecard_header_id = Tce.timecard_header_id
                                                   AND Tce.is_deleted = 0
              INNER JOIN Capspay.As_Expense_Definition expense_def ON Tce.expense_definition_id = Expense_def.expense_definition_id
                                                                      AND Expense_def.is_deleted = 0
              INNER JOIN Capspay.Pr_Pay_Type pt ON Expense_def.am_pay_code = Pt.pay_type
                                                   AND Pt.is_deleted = 0
-    WHERE  tch.Is_Deleted = 0 
-		  AND tch.Timecard_Header_Id = @P_Timecard_Header_Id
-END
-GO
+      WHERE  tch.is_deleted = 0
+             AND tch.timecard_header_id = @P_Timecard_Header_Id
+  END
+
+Go 

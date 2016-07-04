@@ -1,12 +1,15 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_all_deduction_list] @P_Invoice_Group_Id BIGINT,
                                                             @P_Pay_Date         VARCHAR(30)
 AS
-    SET NOCOUNT ON;
+    SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
@@ -32,11 +35,10 @@ AS
             ON #tmp_gross_lines(project_employee_id)
 
           CREATE INDEX Ix_#tmp_gross_lines_contract_id_union_local_id
-            ON #tmp_gross_lines(contract_id,union_local_id)
+            ON #tmp_gross_lines(contract_id, union_local_id)
 
-          CREATE INDEX Ix_#tmp_gross_lines_Work_Start_Date
-            ON #tmp_gross_lines(Work_Start_Date)
-
+          CREATE INDEX Ix_#tmp_gross_lines_work_start_date
+            ON #tmp_gross_lines(work_start_date)
 
           IF OBJECT_ID('tempdb..#tmp_eoremp_deds') IS NOT NULL
             DROP TABLE #tmp_eoremp_deds;
@@ -58,13 +60,13 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
           --                                               AND tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           --AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                           AND tcg.is_deleted = 0
+                                                  --AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                  AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
                                                          AND cl.eor_id = emp.eor_id
                                                          AND emp.is_deleted = 0
@@ -127,13 +129,13 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
           --                                               AND tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           --AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                           AND tcg.is_deleted = 0
+                                                  --AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                  AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
                                                          AND cl.eor_id = emp.eor_id
                                                          AND emp.is_deleted = 0
@@ -199,13 +201,13 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
           --                                               AND tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           --AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                           AND tcg.is_deleted = 0
+                                                  --AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                  AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = isnull(tcg.project_employee_id, tch.project_employee_id)
                                                                   AND proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
@@ -426,7 +428,7 @@ AS
                           emp_ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
-					 emp_type.employee_type_id AS employeeTypeId
+                          emp_type.employee_type_id AS employeeTypeId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -437,13 +439,13 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
           --                                               AND tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           --AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                           AND tcg.is_deleted = 0
+                                                  --AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                  AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
                                                          AND cl.eor_id = emp.eor_id
                                                          AND emp.is_deleted = 0
@@ -662,10 +664,10 @@ AS
                           NULL AS tk7Value,
                           NULL AS tk8Value,
                           NULL AS tk9Value,
-                          NULL AS  tk10Value,
+                          NULL AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
-					 emp_type.employee_type_id AS employeeTypeId
+                          emp_type.employee_type_id AS employeeTypeId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -676,13 +678,13 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
           --                                               AND tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           --AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                           AND tcg.is_deleted = 0
+                                                  --AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                  AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON isnull(tcg.project_employee_id, tch.project_employee_id) = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON tch.eor_employee_id = emp.eor_employee_id
@@ -849,7 +851,7 @@ AS
                           pb_ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
-					 emp_type.employee_type_id AS employeeTypeId
+                          emp_type.employee_type_id AS employeeTypeId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -860,13 +862,13 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
           --                                               AND tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           --AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                           AND tcg.is_deleted = 0
+                                                  --AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                  AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND un_cont.is_deleted = 0
@@ -1257,7 +1259,7 @@ AS
                           one_Ded.tk10_val AS tk10Value,
                           ded_class.[description] AS deductionClass,
                           ded_type.deduction_type AS strdeductionType,
-					 emp_type.employee_type_id AS employeeTypeId
+                          emp_type.employee_type_id AS employeeTypeId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -1268,13 +1270,13 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           --INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
           --                                               AND tcd.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
-                                                           --AND tcg.timecard_day_id = tcd.timecard_day_id
-                                                           AND tcg.is_deleted = 0
+                                                  --AND tcg.timecard_day_id = tcd.timecard_day_id
+                                                  AND tcg.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND un_cont.is_deleted = 0
@@ -1318,19 +1320,20 @@ AS
                                               AND pb_ded.is_deleted = 0))))
           -- Zero Net Deduction should always be last
           ORDER           BY
-            eorEmployeeId,
-            isZeroNet,
-            isPreTax DESC,
+            eoremployeeid,
+            iszeronet,
+            ispretax DESC,
             priority,
-            payFrequency,
-            employeeType,
-            batchId,
+            payfrequency,
+            employeetype,
+            batchid,
             startofweek,
-            timecardHeaderId
+            timecardheaderid
       END Try
 
       BEGIN Catch
           THROW;
       END Catch
-  END 
-GO
+  END
+
+Go 

@@ -198,11 +198,14 @@ AS
                                                    AND df.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cf_Wc_Group wc ON wc.wc_group_id = t1.wc_group_id
                                                 AND wc.is_deleted = 0
-	  LEFT OUTER JOIN CapsPay.Cc_Cost_Group cg ON cg.Cost_Group_Id = t1.Cost_Group_Id AND cg.Is_Deleted = 0
+      LEFT OUTER JOIN Capspay.Cc_Cost_Group cg ON cg.cost_group_id = t1.cost_group_id
+                                                  AND cg.is_deleted = 0
       LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = t1.client_prod_job_num_id
                                                              AND cpjn.is_deleted = 0
-	  LEFT OUTER JOIN CapsPay.Rp_Report_Group rg ON rg.Report_Group_Id = t1.Report_Group_Id AND rg.Is_Deleted = 0
-	  LEFT OUTER JOIN CapsPay.Su_Hire_Location hl ON hl.Hire_Location_Id = t1.Hire_Location_Id AND hl.Is_Deleted = 0
+      LEFT OUTER JOIN Capspay.Rp_Report_Group rg ON rg.report_group_id = t1.report_group_id
+                                                    AND rg.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Su_Hire_Location hl ON hl.hire_location_id = t1.hire_location_id
+                                                     AND hl.is_deleted = 0
       LEFT JOIN       Capspay.Cl_Client_Billing_Contact cbc ON cbc.client_billing_contact_id = t1.client_billing_contact_id
                                                                AND cbc.is_deleted = 0
       WHERE           t1.is_deleted = 0

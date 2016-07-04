@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_delete_tc_billing_by_invg] @P_Invoice_Group_Id BIGINT,
                                                                @P_Linetype         VARCHAR(5)
@@ -30,7 +33,7 @@ AS
                           Tch.timecard_header_id
           INTO            #tmp_timecard_billing
           FROM            Capspay.Tc_Timecard_Header tch
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tch.timecard_header_id = Tcha.timecard_header_adjustment_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tch.timecard_header_id = Tcha.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND Tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
@@ -84,4 +87,4 @@ AS
         DROP TABLE #tmp_timecard_billing;
   END
 
-GO
+Go 

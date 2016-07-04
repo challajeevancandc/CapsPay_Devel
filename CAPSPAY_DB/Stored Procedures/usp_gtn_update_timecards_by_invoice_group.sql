@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_update_timecards_by_invoice_group] @P_Invoice_Group_Id BIGINT,
                                                                        @P_User_Id          INT
@@ -114,7 +117,8 @@ AS
 
           SELECT DISTINCT
                  tch.timecard_header_id,
-                 ps.pay_sheet_id,ps.eor_employee_id
+                 ps.pay_sheet_id,
+                 ps.eor_employee_id
           INTO   #tmp_tc_timecard_header_ids
           FROM   Capspay.Pr_Invoice_Group ig,
                  Capspay.Ps_Pay_Sheet ps,
@@ -144,7 +148,8 @@ AS
                  AND COALESCE(tch.pay_sheet_id, 0) != ps.pay_sheet_id
 
           UPDATE Capspay.Tc_Timecard_Header
-          SET    pay_sheet_id = zz.pay_sheet_id,eor_employee_id=ISNULL(tch.eor_employee_id,zz.eor_employee_id)
+          SET    pay_sheet_id = zz.pay_sheet_id,
+                 eor_employee_id = isnull(tch.eor_employee_id, zz.eor_employee_id)
           FROM   Capspay.Tc_Timecard_Header tch,
                  #tmp_tc_timecard_header_ids zz
           WHERE  tch.timecard_header_id = zz.timecard_header_id
@@ -178,7 +183,7 @@ AS
                                                             AND ps.invoice_group_id = @P_Invoice_Group_Id
                                                             AND ps.is_deleted = 0
                                                             AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_check_reissue = 0
@@ -215,20 +220,19 @@ AS
           --WHERE  tch.idPay_Card = zz.idPay_card
           IF OBJECT_ID('tempdb..#zz_pay_card_gl') IS NOT NULL
             DROP TABLE #zz_pay_card_gl;
-			
-		--Updating Geocode for gross lines during GTN process
-		UPDATE tcg
-		SET    Geocode = proj_loc.geocode
-		FROM   Capspay.Tc_Timecard_Gross tcg
-			  INNER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
-													   AND proj_loc.is_deleted = 0
-			  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
-												  AND tch.is_deleted = 0
-			  INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-											AND ps.is_deleted = 0
-		WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
-			  AND tcg.is_deleted = 0
-			  
+
+          --Updating Geocode for gross lines during GTN process
+          UPDATE tcg
+          SET    Geocode = proj_loc.geocode
+          FROM   Capspay.Tc_Timecard_Gross tcg
+                 INNER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
+                                                                    AND proj_loc.is_deleted = 0
+                 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                              AND tch.is_deleted = 0
+                 INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                       AND ps.is_deleted = 0
+          WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+                 AND tcg.is_deleted = 0
       END Try
 
       BEGIN Catch
@@ -245,4 +249,4 @@ AS
         DROP TABLE #zz_pay_card_gl;
   END
 
-GO
+Go 
