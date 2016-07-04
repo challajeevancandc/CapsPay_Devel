@@ -257,7 +257,7 @@ AS
                                                           AND Exp_def.is_deleted = 0
                                                           AND Tcg.timecard_expense_id IS NOT NULL
       LEFT JOIN  Capspay.Su_Location loc ON Tcg.location_id = Loc.location_id
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tcg.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tcg.timecard_header_id
       WHERE      (@P_Pay_Sheet_Id = Tcg.pay_sheet_id)
                  AND (@P_Void_Status IS NULL
                        OR @P_Void_Status = isnull(Tcha.is_void_check, 0))

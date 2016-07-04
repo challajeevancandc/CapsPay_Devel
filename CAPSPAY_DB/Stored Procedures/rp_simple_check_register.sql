@@ -152,7 +152,7 @@ AS
                    WHEN RTRIM(LTRIM(tchavoid.adjustment_type)) != 'REISSUE_CHECK' THEN
                      isnull(iif(tchavoid.is_void_check > tchavoid.is_negative_adjustment, tchavoid.is_void_check, tchavoid.is_negative_adjustment), (
                      CASE
-                       WHEN tchavoid.timecard_header_adjustment_id IS NOT NULL THEN
+                       WHEN tchavoid.Timecard_Header_Id IS NOT NULL THEN
                          1
                        ELSE
                          0
@@ -180,7 +180,7 @@ AS
       -- 	for adjustments
       LEFT JOIN  Capspay.Tc_Timecard_Header tchvoid ON tch.timecard_header_adjusted_from_id = tchvoid.timecard_header_id
                                                        AND tchvoid.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tchavoid ON tchavoid.timecard_header_adjustment_id = tchvoid.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tchavoid ON tchavoid.Timecard_Header_Id = tchvoid.timecard_header_id
                                                                    AND tchavoid.is_deleted = 0
                                                                    AND tchavoid.void_type = 'Void'
       WHERE      ig.eor_id = @P_Eor_Id
@@ -279,7 +279,7 @@ AS
                                                          AND tcg.is_deleted = 0
              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                      AND un.is_deleted = 0
-             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                       AND tcha.is_deleted = 0
              WHERE      tch.is_deleted = 0
              UNION ALL
@@ -298,7 +298,7 @@ AS
                                                          AND tcg.is_deleted = 0
              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                      AND un.is_deleted = 0
-             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                       AND tcha.is_deleted = 0
              WHERE      tch.is_deleted = 0
                         AND tcg.timecard_day_id IS NULL
@@ -318,7 +318,7 @@ AS
                                                   AND tce.is_deleted = 0
              INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                                      AND un.is_deleted = 0
-             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+             LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                       AND tcha.is_deleted = 0
              WHERE      tch.is_deleted = 0
                         AND isnull(tch.timecard_type_id, 0) != 5
@@ -338,7 +338,7 @@ AS
                                                      AND tco.is_deleted = 0
               INNER JOIN Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                                       AND un.is_deleted = 0
-              LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+              LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                        AND tcha.is_deleted = 0
               WHERE      tch.is_deleted = 0
                          AND isnull(tch.timecard_type_id, 0) != 5) AS a
@@ -431,7 +431,7 @@ AS
                                                AND emp_tax.is_deleted = 0
       INNER JOIN Capspay.Pr_Tax_Type tax_type ON emp_tax.tax_type_id = tax_type.tax_type_id
                                                  AND tax_type.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = emp_tax.timecard_header_void_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = emp_tax.timecard_header_void_id
                                                                AND tcha.is_deleted = 0
       GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
@@ -464,7 +464,7 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Deduction deduction ON tch.timecard_header_id = deduction.timecard_header_id
                                                             AND deduction.is_not_taken = 0
                                                             AND deduction.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
@@ -482,7 +482,7 @@ AS
                                                    AND deduction.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = deduction.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
@@ -523,9 +523,9 @@ AS
                                                AND payment.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = payment.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
-      WHERE      (tcha.timecard_header_adjustment_id IS NULL
+      WHERE      (tcha.Timecard_Header_Id IS NULL
                    OR payment.payment_status = 'V')
 
       SELECT pay_sheet_id,
