@@ -197660,11 +197660,11 @@ Ext.define('CapsPay.view.header.HeaderController', {
 				batchComboStore.removeAll();
 				me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),null, null);*/
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-        var projectTab = Ext.ComponentQuery.query('client-projects');
+        /*var projectTab = Ext.ComponentQuery.query('client-projects');*/
         var batchTab = Ext.ComponentQuery.query('project-batches');
-        if (projectTab) {
-            tabPanel.remove(projectTab[0]);
-        }
+        /*if (projectTab) {
+            		tabPanel.remove(projectTab[0]);
+            	}*/
         if (batchTab) {
             tabPanel.remove(batchTab[0]);
         }
@@ -286109,9 +286109,19 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
             proxy: {
                 type: 'ajax',
                 url: 'projectController/getProjectList',
+                simpleSortMode: true,
+                startParam: 'startIndex',
+                limitParam: 'pageSize',
+                sortParam: 'sortColumn',
+                directionParam: 'sortOrder',
+                actionMethods: {
+                    read: 'GET'
+                },
+                jsonData: true,
                 reader: {
                     type: 'json',
-                    rootProperty: ''
+                    rootProperty: 'data',
+                    totalProperty: 'total'
                 }
             }
         },
@@ -286813,7 +286823,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     },
     onTrackingKeySetSelect: function(cmb, rec, eOpts) {
         var localIdTrackingKeySet = "";
-        if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+        if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
             if (localIdTrackingKeySet != cmb.getValue()) {
                 this.setDefaultTrackingKeys();
             }
@@ -286926,7 +286936,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
             me.currentForm = me.lookupReference('projectsForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
-            if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+            if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
                 me.setTrackingKeysBasedOnProjectSelect();
             }
             me.enableButtonsOnRecordSelection(me.currentForm);
@@ -286998,7 +287008,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     },
     setDefaultValue: function() {
         var me = this;
-        if (Helper.getCurrentClientData().clientType.toUpperCase() == 'COMMERCIAL') {
+        if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'COMMERCIAL') {
             me.lookupReference('isAllowWalkingMealsCb').setValue(true);
         }
         if (Helper.getCurrentClientData().isSickTimeAccrual == '1') {
@@ -287011,7 +287021,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         } else {
             me.lookupReference('isSickTimeAccrualCb').hide();
         }
-        if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+        if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
             me.lookupReference('defaultMealOutIn').show();
             me.lookupReference('defaultOutInTimes').show();
             me.setTrackingKeys();
@@ -300557,8 +300567,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN,
-                'isInternalUser': Helper.isInternalUser ? 1 : 0
+                'ssn': txtSSN
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -302568,8 +302577,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN,
-            'isInternalUser': Helper.isInternalUser ? 1 : 0
+            'ssn': txtSSN
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -302583,6 +302591,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
+        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -345761,6 +345770,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
     alias: 'controller.main-reports-submitreport-viewctrl',
     isSucess: false,
     myMask: null,
+    tempParamList: null,
     onReportComboSelect: function(cmb, record, eOpts) {
         // write code here after report combo select
         this.lookupReference('submitReportForm').removeAll(true);
@@ -345779,6 +345789,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         rptParamsStore.load(function(records, operation, success) {
             if (success) {
                 var paramsList = records;
+                me.tempParamList = records;
                 me.buildReportParamsUI(paramsList);
             }
         });
@@ -345892,6 +345903,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                     pack: 'start'
                 },
                 margin: '5 0 0 0',
+                reference: record.get('parameterName'),
                 items: [
                     {
                         columnWidth: 0.2,
@@ -345932,7 +345944,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 valueField: 'sourceReportValue',
                                 displayField: 'sourceDisplayValue',
                                 name: name + '_from',
-                                /*queryMode : 'remote',*/
+                                queryMode: 'local',
                                 //multiSelect : true,
                                 disabled: true,
                                 //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -345965,7 +345977,25 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             } else // this.lookupReference(toRange).enable();
             {
                 if (this.lookupReference(fromRange).getValue()) {
-                    this.lookupReference(fromRange).setValue('');
+                    this.lookupReference(fromRange).reset();
+                    var paramNum = null;
+                    for (var i = 0; i < this.tempParamList.length; i++) {
+                        var parameterName = this.tempParamList[i].get('parameterName');
+                        if (parameterName == 'pClient') {
+                            paramNum = i;
+                        }
+                        if (paramNum == num) {
+                            if (parameterName == 'pProject') {
+                                if (this.lookupReference('cbRange' + i).getValue() == 1) {
+                                    this.lookupReference('cbRange' + i).setValue(0);
+                                }
+                            } else if (parameterName == 'pCPJob') {
+                                if (this.lookupReference('cbRange' + i).getValue() == 1) {
+                                    this.lookupReference('cbRange' + i).setValue(0);
+                                }
+                            }
+                        }
+                    }
                 }
                 /*if(this.lookupReference(toRange).getValue()) {
 					this.lookupReference(toRange).setValue('');
@@ -346100,7 +346130,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 disabled: true,
                                 //value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
                                 //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
-                                reference: 'fromDate' + i
+                                reference: 'fromDate' + i,
+                                listeners: {
+                                    blur: 'updateFromToValue'
+                                }
                             }
                         ]
                     },
@@ -346148,6 +346181,19 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                     this.lookupReference(toDateRef).setValue('');
                 }
                 this.lookupReference(toDateRef).disable();
+            }
+        }
+    },
+    updateFromToValue: function(field, newValue, oldValue, eOpts) {
+        var currentDateRef = field.getReference();
+        if (field.getRawValue().length == 10) {
+            if (currentDateRef != undefined && currentDateRef != null) {
+                var num = currentDateRef.replace('fromDate', '');
+                var fromDateRef = 'fromDate' + num;
+                var toDateRef = 'toDate' + num;
+                if (field.getRawValue() != '') {
+                    this.lookupReference(toDateRef).setValue(field.getRawValue());
+                }
             }
         }
     },
@@ -369435,5 +369481,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
