@@ -472,9 +472,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		logger.info("CrewTimecardServiceImpl -> getTimecardHeaderDetail");
 		try {
 			CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
+			CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
 			//Get header detail
 			timecardHeaderDto = this.crewTimecardDao.getCrewTimecardHeaderDetail(timecardHeaderId);
-			
+			if (timecardHeaderDto != null) {
 			// added this code to check timecard start of week ('SUNPRIOR')
 			Calendar cal = Calendar.getInstance();
 			Date tempDate = sdf.parse(timecardHeaderDto.getStartOfWeek());
@@ -489,10 +490,16 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				}
 			}
 			//End of Sun prior code
-			if (timecardHeaderDto != null) {
+			
 				timecardHeaderDto = processCrewTimecardHeaderDetail(timecardHeaderId, timecardType, timecardHeaderDto, isFirstCompute);
+				return timecardHeaderDto;
 			}
-			return timecardHeaderDto;
+			else {
+				crewTimecardHeaderDto.setIsSucces(0);
+				crewTimecardHeaderDto.getMessageList().add(new MessageDto(0, "Error - No Contract Found, check the Work / Hire Location / Union Id / Job combination or contact System Support - Compute cancelled."));
+				return crewTimecardHeaderDto;
+			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -605,11 +612,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		List<CrewTimecardDayDto> timecardDayList = new ArrayList<CrewTimecardDayDto>(7);
 		List<CrewTimecardDayDto> updatedTimecardDayList = timecardHeaderDto.getTimecardDayList();
 		timecardDayList = crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
-		
-		for (CrewTimecardDayDto timecardDayDto : timecardDayList) 
-		{
+		for (CrewTimecardDayDto timecardDayDto : timecardDayList) {
 			CrewTimecardDayDto currentTimecardDay = updatedTimecardDayList.get(timecardDayDto.getGridIndex());
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+			timecardDayDto.setGridDate(currentTimecardDay.getGridDate());
 			BeanUtils.copyProperties(currentTimecardDay, timecardDayDto);
 			updatedTimecardDayList.set(timecardDayDto.getGridIndex(), currentTimecardDay);
 		}
