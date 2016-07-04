@@ -79,7 +79,7 @@ AS
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = bat.batch_id
                                                             AND ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
 
           SET @V_Num_Batches = 0

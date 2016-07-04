@@ -114,7 +114,7 @@ AS
                                                                   AND newded.is_deleted = 0
                    INNER JOIN      Capspay.Tc_Timecard_Header tchold ON tch.timecard_header_adjusted_from_id = tchold.timecard_header_id
                                                                         AND tchold.is_deleted = 0
-                   INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                   INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                                  AND tcha.is_deleted = 0
                    INNER JOIN      Capspay.Ps_Pay_Sheet psold ON tchold.pay_sheet_id = psold.pay_sheet_id
                                                                  AND psold.is_deleted = 0

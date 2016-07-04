@@ -117,7 +117,7 @@ AS
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
                               iif(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,
-                              iif(Tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS IsAdjustment,
+                              iif(Tcha.Timecard_Header_Id IS NOT NULL, 1, 0) AS IsAdjustment,
                               Tcd.timecard_day_id
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
@@ -147,7 +147,7 @@ AS
                                                         AND Inv.is_deleted = 0
               LEFT OUTER JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Inv.invoice_group_id
                                                              AND Ig.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                             AND Tcha.is_deleted = 0
               LEFT OUTER JOIN Capspay.Hg_Contract Cont ON Cont.contract_id = isnull(tcg.contract_id, Tch.contract_id)
                                                           AND Cont.is_deleted = 0
@@ -222,7 +222,7 @@ AS
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
                               iif(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,
-                              iif(Tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS IsAdjustment,
+                              iif(Tcha.Timecard_Header_Id IS NOT NULL, 1, 0) AS IsAdjustment,
                               NULL AS timecard_day_id
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
@@ -250,7 +250,7 @@ AS
                                                         AND Inv.is_deleted = 0
               LEFT OUTER JOIN Capspay.Pr_Invoice_Group Ig ON Ig.invoice_group_id = Inv.invoice_group_id
                                                              AND Ig.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                             AND Tcha.is_deleted = 0
               LEFT OUTER JOIN Capspay.Hg_Contract Cont ON Cont.contract_id = isnull(tcg.contract_id, Tch.contract_id)
                                                           AND Cont.is_deleted = 0
@@ -326,7 +326,7 @@ AS
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
                               iif(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,
-                              iif(Tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS IsAdjustment,
+                              iif(Tcha.Timecard_Header_Id IS NOT NULL, 1, 0) AS IsAdjustment,
                               Tce.timecard_expense_id
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
@@ -355,7 +355,7 @@ AS
                                                         AND Inv.is_deleted = 0
               LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id
                                                              AND Ig.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                             AND Tcha.is_deleted = 0
               LEFT OUTER JOIN Capspay.Hg_Contract cont ON Cont.contract_id = Tch.contract_id
                                                           AND Cont.is_deleted = 0
@@ -434,7 +434,7 @@ AS
                                     OR Tcha.is_negative_adjustment = 1)
                                   AND Ig.is_sent_to_accounting = 1, 'Paid', 'Unpaid') AS Payment_status,
                               iif(Ps.check_number IS NOT NULL, 1, 0) AS IsCheckNumbersAssigned,
-                              iif(Tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS IsAdjustment,
+                              iif(Tcha.Timecard_Header_Id IS NOT NULL, 1, 0) AS IsAdjustment,
                               Tco.timecard_other_pay_id
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
@@ -463,7 +463,7 @@ AS
                                                         AND Inv.is_deleted = 0
               LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id
                                                              AND Ig.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                             AND Tcha.is_deleted = 0
               LEFT OUTER JOIN Capspay.Hg_Contract cont ON Cont.contract_id = Tch.contract_id
                                                           AND Cont.is_deleted = 0

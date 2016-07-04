@@ -45,7 +45,7 @@ AS
                                                                         AND ps.pay_sheet_id = @P_Pay_Sheet_Id
                                                                         AND ps.is_deleted = 0
                                                                         AND tch.is_deleted = 0
-                      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                                     AND tcha.is_deleted = 0
                                                                                     AND isnull(tcha.is_negative_adjustment, 0) = 0
                       INNER JOIN      Capspay.Pa_Batch ba ON tch.batch_id = ba.batch_id

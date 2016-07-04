@@ -170,7 +170,7 @@ AS
           UPDATE #tmp_all_keys
           SET    is_void = 1
           FROM   #tmp_all_keys
-                 INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = #tmp_All_Keys.reissue_timecard_header_id
+                 INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = #tmp_All_Keys.reissue_timecard_header_id
                                                                           AND tcha.is_deleted = 0
           WHERE  isnull(tcha.is_void_check, 0) = 1
 
