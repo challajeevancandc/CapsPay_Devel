@@ -750,10 +750,16 @@ input[role=combobox] + div.saki-gms-clear {
 	-ms-box-shadow: 0 5px 32px -5px lightslategrey;
 	box-shadow: 0 5px 32px -5px lightslategrey;
 	margin: 0 0 6px 0;
+	border: 1px solid;
+	border-color: lightslategrey;
+}
+#prodMaintenanceMessage {
+	
 }
 
-#headerPanel_header {        
-    background-color: #0080c0;	
+#headerPanel_header {
+	background-image: linear-gradient(#34495e, #34495e, #607D8B);
+    /*background-color: #34495e; #0080c0;*/	
 }
 
 #headerPanel_header .x-btn-default-medium {
