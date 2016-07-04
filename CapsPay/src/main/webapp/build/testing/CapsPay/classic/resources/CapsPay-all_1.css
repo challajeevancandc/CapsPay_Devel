@@ -4421,7 +4421,7 @@ the height of a multi-line element */
     font-size: 12px;
     line-height: 14px;
     font-family: 'Open Sans', 'Helvetica Neue', helvetica, arial, verdana, sans-serif;
-    background: #f6f6f6;
+    background: #222326;
 }
 /* http://localhost:1841/ext/classic/theme-neutral/sass/src/Component.scss:18 */
 .x-animating-size,

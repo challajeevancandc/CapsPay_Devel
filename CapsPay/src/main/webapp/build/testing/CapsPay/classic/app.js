@@ -300544,8 +300544,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN,
-                'isInternalUser': Helper.isInternalUser ? 1 : 0
+                'ssn': txtSSN
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -302555,8 +302554,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN,
-            'isInternalUser': Helper.isInternalUser ? 1 : 0
+            'ssn': txtSSN
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -302570,6 +302568,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
+        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -360476,18 +360475,24 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         me.showEmployeeSearchWindow();
         me.requestType = "NewTimesNewEmployee";
         /***Time Card Grid default column setting Start***/
-        if (Helper.getClientType() == "COMMERCIAL") {
-            /***default setting for Commercials client ***/
-            me.initializeDefaultColumns(true, false, false);
-        } else {
-            if (Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
-                /***default setting for Venue client and venue timecard type  ***/
-                me.initializeDefaultColumns(false, true, false);
-            } else {
-                /***default setting for others  ***/
-                me.initializeDefaultColumns(false, false, true);
-            }
-        }
+        /*if(Helper.getClientType() == "COMMERCIAL") {
+			*/
+        /***default setting for Commercials client ***/
+        /*
+			me.initializeDefaultColumns(true, false, false);
+		} else {
+			if(Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
+				*/
+        /***default setting for Venue client and venue timecard type  ***/
+        /*
+				me.initializeDefaultColumns(false, true, false);
+			} else {
+				*/
+        /***default setting for others  ***/
+        /*
+				me.initializeDefaultColumns(false, false, true);
+			}
+		}*/
         /***end of Time Card Grid default column setting Start ***/
         me.setTrackingKeysColumn();
     },
@@ -369416,5 +369421,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
