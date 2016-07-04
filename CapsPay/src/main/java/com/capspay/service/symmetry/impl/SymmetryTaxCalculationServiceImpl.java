@@ -674,13 +674,20 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						// OPT Taxes
 						cityTaxData = gtnData.getMtdLocalTaxes().get(taxId);
 						
+						GtnGrossYtdData mtdGrossDto = GtnServiceHelper.getMtdTaxDto(gtnData, taxCalculation.getLocationCode().substring(0, 2) + localTaxCode);
+						
+						
 						if (actualTaxableWages.compareTo(BigDecimal.ZERO) == 0) {
 							actualTaxableWages = GtnServiceHelper.findWages(taxCalculation.getLocationCode().substring(0, 2), countyCode, featureCode, gtnData.getLocationGrossDetails());		
 						}
 						
 						if (cityTaxData != null) {
-							foundOptTax = true;
-						}
+							foundOptTax = true; 
+							if (cityTaxData.getTaxLimit().compareTo(actualTaxableWages.add(mtdGrossDto.getTaxable())) >= 0) {
+								taxAmount = BigDecimal.ZERO;
+								foundOptTax = false;
+							}
+						} 
 					}
 					
 					
@@ -1288,14 +1295,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								|| stateCode.equals("17"))
 								&& GtnServiceHelper.getMtdTaxes(gtnData, stateCode + localTaxCode).compareTo(BigDecimal.ZERO) == 0) {
 							// Monthly Limit
+							ste.setHeadTax(fullLocation, 1, false);
 							
-							MtdLocalTaxLimitData mtdLocalTaxLimit = GtnServiceHelper.getMtdLocalTaxLimits(gtnData, stateCode + localTaxCode);
-							
-							GtnGrossYtdData mtdGrossDto = GtnServiceHelper.getMtdTaxDto(gtnData, stateCode + localTaxCode);
-							
-							if (mtdLocalTaxLimit == null || mtdLocalTaxLimit.getTaxLimit().compareTo(wages.add(mtdGrossDto.getTaxable())) <= 0) {
-								ste.setHeadTax(fullLocation, 1, false);
-							}
 						} else if ((stateCode.equals("35") || stateCode.equals("50")) && GtnServiceHelper.getQtdTaxes(gtnData, localTaxCode).compareTo(BigDecimal.ZERO) == 0) {
 							// Quarterly Limit
 							ste.setHeadTax(fullLocation, 1, false);
