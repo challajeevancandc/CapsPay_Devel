@@ -13,13 +13,31 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 		projectsList : {
 			model : 'CapsPay.model.client.Projects',
 			autoLoad : false,
-			autoDestroy:true,
+			autoDestroy : true,
+			remoteSort : true,
+			pageSize : 100,
+			startIndex : 0,
+			remoteFilter : true,
+			sorters : [ {
+				property : 'projectName',
+				direction : 'ASC'
+			} ],
 			proxy : {
 				type : 'ajax',
 				url : 'projectController/getProjectList',
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortOrder',
+				actionMethods : {
+					read : 'GET'
+				},
+				jsonData : true,
 				reader : {
 					type : 'json',
-					rootProperty : ''
+					rootProperty : 'data',
+					totalProperty : 'total'
 				}
 			}
 		},

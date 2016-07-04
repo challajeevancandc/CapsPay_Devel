@@ -17,6 +17,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.service.client.ProjectService;
+import com.capspay.utils.ResponseList;
 
 /**
  * Projects - projects Controller
@@ -39,7 +40,7 @@ public class ProjectController extends ErrorHandlingController {
 		logger.info("ProjectController -> getProjectHeaderComboList");
 		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
-			projectHeaderComboDtoList = this.projectService.getProjectHeaderComboList(clientId, projectId);
+			projectHeaderComboDtoList = projectService.getProjectHeaderComboList(clientId, projectId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -52,7 +53,7 @@ public class ProjectController extends ErrorHandlingController {
 		logger.info("ProjectController -> getRecentProjectHeaderComboListByClientId");
 		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
-			projectHeaderComboDtoList = this.projectService.getRecentProjectHeaderComboListByClientId(clientId);
+			projectHeaderComboDtoList = projectService.getRecentProjectHeaderComboListByClientId(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -65,7 +66,7 @@ public class ProjectController extends ErrorHandlingController {
 		logger.info("projectController -> getCurrentProjectDetailByProjectId");
 		List<ProjectHeaderComboDto> currentProjectDetailByProjectId = new ArrayList<ProjectHeaderComboDto>();
 		try {
-			currentProjectDetailByProjectId = this.projectService.getCurrentProjectDetailByProjectId(projectId);
+			currentProjectDetailByProjectId = projectService.getCurrentProjectDetailByProjectId(projectId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -74,12 +75,18 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/projectController/getProjectList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectDto> getProjectList(@RequestParam Integer clientId, @RequestParam Integer projectId) throws Exception {
+	ResponseList<List<ProjectDto>> getProjectList(@RequestParam Integer clientId, @RequestParam Integer projectId, @RequestParam Integer page, 
+			@RequestParam Integer startIndex, @RequestParam String sortColumn, @RequestParam String sortOrder, String filter) throws Exception {
 		logger.info("projectController -> getProjectList");
 		List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
+		Integer totalRecords = 0;
 		try {
-			projectDtoList = this.projectService.getProjectList(clientId, projectId);
-			return projectDtoList;
+			projectDtoList = projectService.getProjectList(clientId, projectId, page, startIndex, sortColumn, sortOrder, filter);
+			ProjectDto projectDto = projectDtoList.get(projectDtoList.size() - 1);
+			projectDtoList.remove(projectDtoList.size() - 1);
+			totalRecords = projectDto.getOffsetRecordCount();
+			ResponseList<List<ProjectDto>> resultProjectList = new ResponseList<List<ProjectDto>>(projectDtoList, totalRecords, true);
+			return resultProjectList;
 		} catch (Exception e) {
 			throw e;
 		}

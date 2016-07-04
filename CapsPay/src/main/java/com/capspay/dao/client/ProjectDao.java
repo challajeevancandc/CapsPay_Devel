@@ -14,7 +14,7 @@ public interface ProjectDao {
 	
 	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Integer projectId);
 	
-	List<ProjectDto> getProjectList(Integer clientId, Integer projectId);
+	List<ProjectDto> getProjectList(Integer clientId, Integer projectId, Integer page, Integer startIndex, String sortParams, String filterParams);
 	
 	Project saveOrUpdateProject(Project project);
 	

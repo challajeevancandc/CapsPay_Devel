@@ -123,7 +123,7 @@ public class TimecardController extends ErrorHandlingController {
 	TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds) throws Exception {
 		logger.info("TimecardController -> deleteTimecards");
 		try {
-			return this.timecardService.deleteTimecards(updateUser, timecardHeaderIds);
+			return timecardService.deleteTimecards(updateUser, timecardHeaderIds);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

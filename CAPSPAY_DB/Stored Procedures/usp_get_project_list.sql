@@ -1,220 +1,384 @@
-SET Quoted_identifier ON
+SET QUOTED_IDENTIFIER ON;
 
-Go
+GO
 
-SET Ansi_nulls ON
+SET ANSI_NULLS ON;
 
-Go
+GO
 
-CREATE PROCEDURE [CapsPay].[usp_get_project_list] (@P_Client_Id  INT,
-                                                   @P_Project_Id INT)
+CREATE PROCEDURE [CapsPay].[usp_get_project_list]
+    (
+      @P_Client_Id INT,
+      @P_Project_Id INT,
+      @P_Order_By VARCHAR(100),
+      @P_Pageoffset SMALLINT,
+      @P_Pagelimit SMALLINT,
+      @P_Filterparam VARCHAR(200)
+    )
 AS
-    SET Nocount ON;
-    SET TRANSACTION Isolation Level READ Uncommitted;
+    BEGIN
 
-  BEGIN
-      SELECT *
-      INTO   #tmp_proj_loc
-      FROM   (SELECT     projloc.project_id,
-                         projloc.project_location_id,
-                         projloc.location_id,
-                         projloc.state AS location_state,
-                         projloc.zip,
-                         projloc.geocode,
-                         projloc.update_count AS updatecount,
-                         row_number()
-                           OVER (
-                             Partition BY proj.project_id
-                             ORDER BY projloc.project_location_id ASC ) AS ROWNUM
-              FROM       Capspay.Cl_Project_Location projloc
-              INNER JOIN Capspay.Cl_Project proj ON proj.project_id = projloc.project_id
-                                                    AND projloc.is_deleted = 0
-              WHERE      proj.client_id = @P_Client_Id
-                         AND proj.is_deleted = 0) AS a
-      WHERE  a.rownum <= 4
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      CREATE INDEX Ix_#tmp_proj_loc_project_id
+        DECLARE @Sql NVARCHAR(4000);
+        SELECT  *
+        INTO    #tmp_proj_loc
+        FROM    ( SELECT    projloc.project_id,
+                            projloc.project_location_id,
+                            projloc.location_id,
+                            projloc.state AS location_state,
+                            projloc.zip,
+                            projloc.geocode,
+                            projloc.update_count AS updatecount,
+                            ROW_NUMBER() OVER ( PARTITION BY proj.project_id ORDER BY projloc.project_location_id ASC ) AS ROWNUM
+                  FROM      Capspay.Cl_Project_Location projloc
+                            INNER JOIN Capspay.Cl_Project proj ON proj.project_id = projloc.project_id
+                                                              AND projloc.is_deleted = 0
+                  WHERE     proj.client_id = @P_Client_Id
+                            AND proj.is_deleted = 0
+                ) AS a
+        WHERE   a.rownum <= 4;
+
+        CREATE INDEX Ix_#tmp_proj_loc_project_id
         ON #tmp_proj_loc(project_id)
-        Include(Project_location_id, Location_state, Geocode, Zip, Updatecount)
+        INCLUDE(Project_location_id, Location_state, Geocode, Zip, Updatecount);
 
-      SELECT          loc1.project_location_id AS projectLocationId1,
-                      loc2.project_location_id AS projectLocationId2,
-                      loc3.project_location_id AS projectLocationId3,
-                      loc4.project_location_id AS projectLocationId4,
-                      loc1.location_id AS locationId1,
-                      loc2.location_id AS locationId2,
-                      loc3.location_id AS locationId3,
-                      loc4.location_id AS locationId4,
-                      loc1.location_state AS locationState1,
-                      loc2.location_state AS locationState2,
-                      loc3.location_state AS locationState3,
-                      loc4.location_state AS locationState4,
-                      loc1.geocode AS locationGeocode1,
-                      loc2.geocode AS locationGeocode2,
-                      loc3.geocode AS locationGeocode3,
-                      loc4.geocode AS locationGeocode4,
-                      loc1.zip AS locationZip1,
-                      loc2.zip AS locationZip2,
-                      loc3.zip AS locationZip3,
-                      loc4.zip AS locationZip4,
-                      loc1.updatecount AS projectLocationUpdateCount1,
-                      loc2.updatecount AS projectLocationUpdateCount2,
-                      loc3.updatecount AS projectLocationUpdateCount3,
-                      loc4.updatecount AS projectLocationUpdateCount4,
-                      t1.project_id AS projectId,
-                      t1.proj_name AS projectName,
-                      t1.description AS description,
-                      ct.contract_type_id AS contractTypeId,
-                      ct.contract_type AS contractType,
-                      bt.budget_type AS budget,
-                      bt.budget_type_id AS budgetTypeId,
-                      COALESCE(t1.is_allow_walking_meals, 1) AS isAllowWalkingMeals,
-                      t1.is_waive_mp AS isWaiveMP,
-                      t1.is_no_billing_cutoffs AS isNoBillingCutOffs,
-                      t1.is_option_to_waive_mp AS isOptionToWaiveMP,
-                      t1.job_number AS jobNumber,
-                      t1.is_use_french_hours AS isUseFrenchHours,
-                      t1.is_ignore_premium_ot AS isIgnorePremiumOT,
-                      t1.is_force_zero_scale AS isForceZeroScale,
-                      t1.is_active AS isActive,
-                      t1.contact_name AS contactName,
-                      t1.contact_email AS contactEmail,
-                      t1.contact_phone AS contactPhone,
-                      t1.start_of_producers_week AS startOfProducersWeek,
-                      t1.am_job_num AS amJobNumber,
-                      tks.tracking_key_set_id AS trackingKeySetId,
-                      t1.client_id AS clientId,
-                      COALESCE(hl.hire_location_id, '') AS hireLocationId,
-                      t1.is_allow_pay_below_scale AS isAllowPayBelowScale,
-                      dpt.department_id AS departmentId,
-                      dpt.department_name AS amDepartment,
-                      COALESCE(t1.default_work_zone, '') AS defaultWorkZone,
-                      COALESCE(t1.is_default_on_prod, '0') AS isDefaultOnProd,
-                      COALESCE(t1.default_time_in, '0') AS defaultTimeIn,
-                      COALESCE(t1.default_time_m1_out, '0') AS defaultTimeM1Out,
-                      COALESCE(t1.default_time_m1_in, '0') AS defaultTimeM1In,
-                      COALESCE(t1.default_time_out, '0') AS defaultTimeOut,
-                      pc.project_category_id AS projectCategoryId,
-                      COALESCE(pc.project_category, '') AS projectCategory,
-                      psr.project_special_rule_id AS projectSpecialRuleId,
-                      COALESCE(psr.project_special_rule, '') AS projectSpecialRule,
-                      COALESCE(usr.user_id, '') AS projectUserId,
-                      t1.is_use_costcode_mapping AS isUseCostCodeMapping,
-                      t1.is_travel_at_ot_prem_rate AS isTravelAtOTpremiumRate,
-                      t1.is_deleted AS deleted,
-                      t1.update_count AS updateCount,
-                      t1.updated_on AS updateDatetime,
-                      t1.updated_by AS updateUser,
-                      COALESCE(usr2.user_id, '') AS userId,
-                      COALESCE(pl.project_location_id, '-1') AS idProjectLocation,
-                      COALESCE(pl.location_id, '-1') AS idLocation,
-                      COALESCE(pl.zip, '') AS locationZip,
-                      COALESCE(pl.state, '') AS locationState,
-                      COALESCE(pl.geocode, '') AS locationGeocode,
-                      COALESCE(pl.update_count, '0') AS plUpdateCount,
-                      COALESCE(rg.report_group_id, '0') AS reportGroupId,
-                      t1.principal_photo_start_date AS principalPhotoStartDate,
-                      COALESCE(t1.is_other_pay, '1') AS isSession,
-                      COALESCE(cpjn.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
-                      t1.signatory_number AS signatoryNumber,
-                      COALESCE(cbc.client_billing_contact_id, 0) AS clientBillingContactId,
-                      COALESCE(wc.wc_group_id, 0) AS wcGroupId,
-                      COALESCE(cg.cost_group_id, '') AS costGroupId,
-                      COALESCE(t1.default_tk1_val, '') AS defaultTK1Value,
-                      COALESCE(t1.default_tk2_val, '') AS defaultTK2Value,
-                      COALESCE(t1.default_tk3_val, '') AS defaultTK3Value,
-                      COALESCE(t1.default_tk4_val, '') AS defaultTK4Value,
-                      COALESCE(t1.default_tk5_val, '') AS defaultTK5Value,
-                      COALESCE(t1.default_tk6_val, '') AS defaultTK6Value,
-                      COALESCE(t1.default_tk7_val, '') AS defaultTK7Value,
-                      COALESCE(t1.default_tk8_val, '') AS defaultTK8Value,
-                      COALESCE(t1.default_tk9_val, '') AS defaultTK9Value,
-                      COALESCE(t1.default_tk10_val, '') AS defaultTK10Value,
-                      COALESCE(tks.tk1_name, '') AS tk1Name,
-                      COALESCE(tks.is_tk1_allow, '0') AS tk1Allow,
-                      COALESCE(tks.tk2_name, '') AS tk2Name,
-                      COALESCE(tks.is_tk2_allow, '0') AS tk2Allow,
-                      COALESCE(tks.tk3_name, '') AS tk3Name,
-                      COALESCE(tks.is_tk3_allow, '0') AS tk3Allow,
-                      COALESCE(tks.tk4_name, '') AS tk4Name,
-                      COALESCE(tks.is_tk4_allow, '0') AS tk4Allow,
-                      COALESCE(tks.tk5_name, '') AS tk5Name,
-                      COALESCE(tks.is_tk5_allow, '0') AS tk5Allow,
-                      COALESCE(tks.tk6_name, '') AS tk6Name,
-                      COALESCE(tks.is_tk6_allow, '0') AS tk6Allow,
-                      COALESCE(tks.tk7_name, '') AS tk7Name,
-                      COALESCE(tks.is_tk7_allow, '0') AS tk7Allow,
-                      COALESCE(tks.tk8_name, '') AS tk8Name,
-                      COALESCE(tks.is_tk8_allow, '0') AS tk8Allow,
-                      COALESCE(tks.tk9_name, '') AS tk9Name,
-                      COALESCE(tks.is_tk9_allow, '0') AS tk9Allow,
-                      COALESCE(tks.tk10_name, '') AS tk10Name,
-                      COALESCE(tks.is_tk10_allow, '0') AS tk10Allow,
-                      batches.num_batches AS numberOfBatches,
-                      t1.is_cfwt_exempt AS isCFWTExempt,
-                      t1.is_sick_time_accrual AS isSickTimeAccrual,
-                      t2.is_sick_time_accrual AS isSickTimeAccrualForClient,
-                      COALESCE(df.disk_format_id, '') AS diskFormatId,
-                      COALESCE(t1.credit_terms, '') AS creditTerms
-      FROM            Capspay.Cl_Project t1 WITH ( Nolock )
-      LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
-                                                                             AND psr.is_deleted = 0
-      LEFT JOIN       Capspay.Cl_Project_Category pc WITH ( Nolock ) ON t1.project_category_id = pc.project_category_id
-                                                                        AND pc.is_deleted = 0
-      LEFT JOIN       Capspay.Hg_Contract_Type ct WITH ( Nolock ) ON t1.contract_type_id = ct.contract_type_id
-                                                                     AND ct.is_deleted = 0
-      LEFT JOIN       Capspay.Cl_Budget_Type bt WITH ( Nolock ) ON t1.budget_type_id = bt.budget_type_id
-                                                                   AND bt.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Cl_Project_Location pl WITH ( Nolock ) ON t1.project_id = pl.project_id
-                                                                        AND pl.is_deleted = 0
-      LEFT OUTER JOIN (SELECT project_id,
-                              MIN(security_user_id) AS security_user_id
-                       FROM   Capspay.Sys_Security_User u1 WITH ( Nolock )
-                       WHERE  u1.is_deleted = 0
-                       GROUP  BY
-                        u1.project_id) umax ON t1.project_id = umax.project_id
-      LEFT OUTER JOIN Capspay.Sys_Security_User usr WITH ( Nolock ) ON umax.security_user_id = usr.security_user_id
-      LEFT OUTER JOIN Capspay.Sys_Security_User usr2 WITH ( Nolock ) ON usr2.security_user_id = t1.updated_by
-      LEFT OUTER JOIN Capspay.Su_Tracking_Key_Set tks WITH ( Nolock ) ON t1.tracking_key_set_id = tks.tracking_key_set_id
-                                                                         AND tks.is_deleted = 0
-      LEFT OUTER JOIN (SELECT project_id,
-                              COUNT(*) AS num_batches
-                       FROM   Capspay.Pa_Batch bax WITH ( Nolock )
-                       WHERE  bax.is_deleted = 0
-                       GROUP  BY
-                        project_id) batches ON batches.project_id = t1.project_id
-      LEFT OUTER JOIN Capspay.Cl_Client t2 WITH ( Nolock ) ON t1.client_id = t2.client_id
-      LEFT OUTER JOIN #tmp_proj_loc AS loc1 ON loc1.project_id = t1.project_id
-                                               AND loc1.rownum = 1
-      LEFT OUTER JOIN #tmp_proj_loc AS loc2 ON loc2.project_id = t1.project_id
-                                               AND loc2.rownum = 2
-      LEFT OUTER JOIN #tmp_proj_loc AS loc3 ON loc3.project_id = t1.project_id
-                                               AND loc3.rownum = 3
-      LEFT OUTER JOIN #tmp_proj_loc AS loc4 ON loc4.project_id = t1.project_id
-                                               AND loc4.rownum = 4
-      LEFT OUTER JOIN Capspay.Cl_Department dpt ON dpt.department_id = t1.department_id
-                                                   AND dpt.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Ax_Disk_Format df ON df.disk_format_id = t1.disk_format_id
-                                                   AND df.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Cf_Wc_Group wc ON wc.wc_group_id = t1.wc_group_id
-                                                AND wc.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Cc_Cost_Group cg ON cg.cost_group_id = t1.cost_group_id
-                                                  AND cg.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = t1.client_prod_job_num_id
-                                                             AND cpjn.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Rp_Report_Group rg ON rg.report_group_id = t1.report_group_id
-                                                    AND rg.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Su_Hire_Location hl ON hl.hire_location_id = t1.hire_location_id
-                                                     AND hl.is_deleted = 0
-      LEFT JOIN       Capspay.Cl_Client_Billing_Contact cbc ON cbc.client_billing_contact_id = t1.client_billing_contact_id
-                                                               AND cbc.is_deleted = 0
-      WHERE           t1.is_deleted = 0
-                      AND t1.client_id = @P_Client_Id
-                      AND (@P_Project_Id IS NULL
-                            OR t1.project_id = @P_Project_Id)
-      ORDER           BY
-        t1.proj_name,
-        pl.project_location_id;
-  END
+        SELECT  loc1.project_location_id AS projectLocationId1,
+                loc2.project_location_id AS projectLocationId2,
+                loc3.project_location_id AS projectLocationId3,
+                loc4.project_location_id AS projectLocationId4,
+                loc1.location_id AS locationId1,
+                loc2.location_id AS locationId2,
+                loc3.location_id AS locationId3,
+                loc4.location_id AS locationId4,
+                loc1.location_state AS locationState1,
+                loc2.location_state AS locationState2,
+                loc3.location_state AS locationState3,
+                loc4.location_state AS locationState4,
+                loc1.geocode AS locationGeocode1,
+                loc2.geocode AS locationGeocode2,
+                loc3.geocode AS locationGeocode3,
+                loc4.geocode AS locationGeocode4,
+                loc1.zip AS locationZip1,
+                loc2.zip AS locationZip2,
+                loc3.zip AS locationZip3,
+                loc4.zip AS locationZip4,
+                loc1.updatecount AS projectLocationUpdateCount1,
+                loc2.updatecount AS projectLocationUpdateCount2,
+                loc3.updatecount AS projectLocationUpdateCount3,
+                loc4.updatecount AS projectLocationUpdateCount4,
+                t1.project_id AS projectId,
+                t1.proj_name AS projectName,
+                t1.description AS description,
+                ct.contract_type_id AS contractTypeId,
+                ct.contract_type AS contractType,
+                bt.budget_type AS budget,
+                bt.budget_type_id AS budgetTypeId,
+                COALESCE(t1.is_allow_walking_meals, 1) AS isAllowWalkingMeals,
+                t1.is_waive_mp AS isWaiveMP,
+                t1.is_no_billing_cutoffs AS isNoBillingCutOffs,
+                t1.is_option_to_waive_mp AS isOptionToWaiveMP,
+                t1.job_number AS jobNumber,
+                t1.is_use_french_hours AS isUseFrenchHours,
+                t1.is_ignore_premium_ot AS isIgnorePremiumOT,
+                t1.is_force_zero_scale AS isForceZeroScale,
+                t1.is_active AS isActive,
+                t1.contact_name AS contactName,
+                t1.contact_email AS contactEmail,
+                t1.contact_phone AS contactPhone,
+                t1.start_of_producers_week AS startOfProducersWeek,
+                t1.am_job_num AS amJobNumber,
+                tks.tracking_key_set_id AS trackingKeySetId,
+                t1.client_id AS clientId,
+                COALESCE(hl.hire_location_id, '') AS hireLocationId,
+                t1.is_allow_pay_below_scale AS isAllowPayBelowScale,
+                dpt.department_id AS departmentId,
+                dpt.department_name AS amDepartment,
+                COALESCE(t1.default_work_zone, '') AS defaultWorkZone,
+                COALESCE(t1.is_default_on_prod, '0') AS isDefaultOnProd,
+                COALESCE(t1.default_time_in, '0') AS defaultTimeIn,
+                COALESCE(t1.default_time_m1_out, '0') AS defaultTimeM1Out,
+                COALESCE(t1.default_time_m1_in, '0') AS defaultTimeM1In,
+                COALESCE(t1.default_time_out, '0') AS defaultTimeOut,
+                pc.project_category_id AS projectCategoryId,
+                COALESCE(pc.project_category, '') AS projectCategory,
+                psr.project_special_rule_id AS projectSpecialRuleId,
+                COALESCE(psr.project_special_rule, '') AS projectSpecialRule,
+                COALESCE(usr.user_id, '') AS projectUserId,
+                t1.is_use_costcode_mapping AS isUseCostCodeMapping,
+                t1.is_travel_at_ot_prem_rate AS isTravelAtOTpremiumRate,
+                t1.is_deleted AS deleted,
+                t1.update_count AS updateCount,
+                t1.updated_on AS updateDatetime,
+                t1.updated_by AS updateUser,
+                COALESCE(usr2.user_id, '') AS userId,
+                COALESCE(pl.project_location_id, '-1') AS idProjectLocation,
+                COALESCE(pl.location_id, '-1') AS idLocation,
+                COALESCE(pl.zip, '') AS locationZip,
+                COALESCE(pl.state, '') AS locationState,
+                COALESCE(pl.geocode, '') AS locationGeocode,
+                COALESCE(pl.update_count, '0') AS plUpdateCount,
+                COALESCE(rg.report_group_id, '0') AS reportGroupId,
+                t1.principal_photo_start_date AS principalPhotoStartDate,
+                COALESCE(t1.is_other_pay, '1') AS isSession,
+                COALESCE(cpjn.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
+                t1.signatory_number AS signatoryNumber,
+                COALESCE(cbc.client_billing_contact_id, 0) AS clientBillingContactId,
+                COALESCE(wc.wc_group_id, 0) AS wcGroupId,
+                COALESCE(cg.cost_group_id, '') AS costGroupId,
+                COALESCE(t1.default_tk1_val, '') AS defaultTK1Value,
+                COALESCE(t1.default_tk2_val, '') AS defaultTK2Value,
+                COALESCE(t1.default_tk3_val, '') AS defaultTK3Value,
+                COALESCE(t1.default_tk4_val, '') AS defaultTK4Value,
+                COALESCE(t1.default_tk5_val, '') AS defaultTK5Value,
+                COALESCE(t1.default_tk6_val, '') AS defaultTK6Value,
+                COALESCE(t1.default_tk7_val, '') AS defaultTK7Value,
+                COALESCE(t1.default_tk8_val, '') AS defaultTK8Value,
+                COALESCE(t1.default_tk9_val, '') AS defaultTK9Value,
+                COALESCE(t1.default_tk10_val, '') AS defaultTK10Value,
+                COALESCE(tks.tk1_name, '') AS tk1Name,
+                COALESCE(tks.is_tk1_allow, '0') AS tk1Allow,
+                COALESCE(tks.tk2_name, '') AS tk2Name,
+                COALESCE(tks.is_tk2_allow, '0') AS tk2Allow,
+                COALESCE(tks.tk3_name, '') AS tk3Name,
+                COALESCE(tks.is_tk3_allow, '0') AS tk3Allow,
+                COALESCE(tks.tk4_name, '') AS tk4Name,
+                COALESCE(tks.is_tk4_allow, '0') AS tk4Allow,
+                COALESCE(tks.tk5_name, '') AS tk5Name,
+                COALESCE(tks.is_tk5_allow, '0') AS tk5Allow,
+                COALESCE(tks.tk6_name, '') AS tk6Name,
+                COALESCE(tks.is_tk6_allow, '0') AS tk6Allow,
+                COALESCE(tks.tk7_name, '') AS tk7Name,
+                COALESCE(tks.is_tk7_allow, '0') AS tk7Allow,
+                COALESCE(tks.tk8_name, '') AS tk8Name,
+                COALESCE(tks.is_tk8_allow, '0') AS tk8Allow,
+                COALESCE(tks.tk9_name, '') AS tk9Name,
+                COALESCE(tks.is_tk9_allow, '0') AS tk9Allow,
+                COALESCE(tks.tk10_name, '') AS tk10Name,
+                COALESCE(tks.is_tk10_allow, '0') AS tk10Allow,
+                batches.num_batches AS numberOfBatches,
+                t1.is_cfwt_exempt AS isCFWTExempt,
+                t1.is_sick_time_accrual AS isSickTimeAccrual,
+                t2.is_sick_time_accrual AS isSickTimeAccrualForClient,
+                COALESCE(df.disk_format_id, '') AS diskFormatId,
+                COALESCE(t1.credit_terms, '') AS creditTerms,
+                NULL AS offsetRecordCount,
+                '01-details' AS detail_type
+        INTO    #project_list
+        FROM    Capspay.Cl_Project t1 WITH ( NOLOCK )
+                LEFT JOIN Capspay.Cl_Project_Special_Rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id
+                                                              AND psr.is_deleted = 0
+                LEFT JOIN Capspay.Cl_Project_Category pc WITH ( NOLOCK ) ON t1.project_category_id = pc.project_category_id
+                                                              AND pc.is_deleted = 0
+                LEFT JOIN Capspay.Hg_Contract_Type ct WITH ( NOLOCK ) ON t1.contract_type_id = ct.contract_type_id
+                                                              AND ct.is_deleted = 0
+                LEFT JOIN Capspay.Cl_Budget_Type bt WITH ( NOLOCK ) ON t1.budget_type_id = bt.budget_type_id
+                                                              AND bt.is_deleted = 0
+                LEFT OUTER JOIN Capspay.Cl_Project_Location pl WITH ( NOLOCK ) ON t1.project_id = pl.project_id
+                                                              AND pl.is_deleted = 0
+                LEFT OUTER JOIN ( SELECT    project_id,
+                                            MIN(security_user_id) AS security_user_id
+                                  FROM      Capspay.Sys_Security_User u1 WITH ( NOLOCK )
+                                  WHERE     u1.is_deleted = 0
+                                  GROUP BY  u1.project_id
+                                ) umax ON t1.project_id = umax.project_id
+                LEFT OUTER JOIN Capspay.Sys_Security_User usr WITH ( NOLOCK ) ON umax.security_user_id = usr.security_user_id
+                LEFT OUTER JOIN Capspay.Sys_Security_User usr2 WITH ( NOLOCK ) ON usr2.security_user_id = t1.updated_by
+                LEFT OUTER JOIN Capspay.Su_Tracking_Key_Set tks WITH ( NOLOCK ) ON t1.tracking_key_set_id = tks.tracking_key_set_id
+                                                              AND tks.is_deleted = 0
+                LEFT OUTER JOIN ( SELECT    project_id,
+                                            COUNT(*) AS num_batches
+                                  FROM      Capspay.Pa_Batch bax WITH ( NOLOCK )
+                                  WHERE     bax.is_deleted = 0
+                                  GROUP BY  project_id
+                                ) batches ON batches.project_id = t1.project_id
+                LEFT OUTER JOIN Capspay.Cl_Client t2 WITH ( NOLOCK ) ON t1.client_id = t2.client_id
+                LEFT OUTER JOIN #tmp_proj_loc AS loc1 ON loc1.project_id = t1.project_id
+                                                         AND loc1.rownum = 1
+                LEFT OUTER JOIN #tmp_proj_loc AS loc2 ON loc2.project_id = t1.project_id
+                                                         AND loc2.rownum = 2
+                LEFT OUTER JOIN #tmp_proj_loc AS loc3 ON loc3.project_id = t1.project_id
+                                                         AND loc3.rownum = 3
+                LEFT OUTER JOIN #tmp_proj_loc AS loc4 ON loc4.project_id = t1.project_id
+                                                         AND loc4.rownum = 4
+                LEFT OUTER JOIN Capspay.Cl_Department dpt ON dpt.department_id = t1.department_id
+                                                             AND dpt.is_deleted = 0
+                LEFT OUTER JOIN Capspay.Ax_Disk_Format df ON df.disk_format_id = t1.disk_format_id
+                                                             AND df.is_deleted = 0
+                LEFT OUTER JOIN Capspay.Cf_Wc_Group wc ON wc.wc_group_id = t1.wc_group_id
+                                                          AND wc.is_deleted = 0
+                LEFT OUTER JOIN CapsPay.Cc_Cost_Group cg ON cg.Cost_Group_Id = t1.Cost_Group_Id
+                                                            AND cg.Is_Deleted = 0
+                LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = t1.client_prod_job_num_id
+                                                              AND cpjn.is_deleted = 0
+                LEFT OUTER JOIN CapsPay.Rp_Report_Group rg ON rg.Report_Group_Id = t1.Report_Group_Id
+                                                              AND rg.Is_Deleted = 0
+                LEFT OUTER JOIN CapsPay.Su_Hire_Location hl ON hl.Hire_Location_Id = t1.Hire_Location_Id
+                                                              AND hl.Is_Deleted = 0
+                LEFT JOIN Capspay.Cl_Client_Billing_Contact cbc ON cbc.client_billing_contact_id = t1.client_billing_contact_id
+                                                              AND cbc.is_deleted = 0
+        WHERE   t1.is_deleted = 0
+                AND t1.client_id = @P_Client_Id
+                AND ( @P_Project_Id IS NULL
+                      OR t1.project_id = @P_Project_Id
+                    )
+        ORDER BY t1.proj_name,
+                pl.project_location_id;
 
-Go 
+        SELECT TOP 0
+                *
+        INTO    #tmp_results
+        FROM    #project_list;
+
+        ALTER TABLE #tmp_results
+        ADD id INT IDENTITY;
+
+
+        SET @Sql = 'INSERT INTO #tmp_results Select * From #project_list WHERE '
+            + @P_Filterparam + ' ORDER BY ' + @P_Order_By + ' OFFSET '
+            + CONVERT(VARCHAR, @P_Pageoffset) + ' ROWS FETCH NEXT '
+            + CONVERT(VARCHAR, @P_Pagelimit) + ' ROWS ONLY';
+
+        EXEC sp_executesql @Sql;
+
+        INSERT  INTO #tmp_results
+                SELECT  0 AS projectLocationId1,
+                        0 AS projectLocationId2,
+                        0 AS projectLocationId3,
+                        0 AS projectLocationId4,
+                        0 AS locationId1,
+                        0 AS locationId2,
+                        0 AS locationId3,
+                        0 AS locationId4,
+                        '' AS locationState1,
+                        '' AS locationState2,
+                        '' AS locationState3,
+                        '' AS locationState4,
+                        '' AS locationGeocode1,
+                        '' AS locationGeocode2,
+                        '' AS locationGeocode3,
+                        '' AS locationGeocode4,
+                        '' AS locationZip1,
+                        '' AS locationZip2,
+                        '' AS locationZip3,
+                        '' AS locationZip4,
+                        0 AS projectLocationUpdateCount1,
+                        0 AS projectLocationUpdateCount2,
+                        0 AS projectLocationUpdateCount3,
+                        0 AS projectLocationUpdateCount4,
+                        0 AS projectId,
+                        '' AS projectName,
+                        '' AS description,
+                        0 AS contractTypeId,
+                        '' AS contractType,
+                        '' AS budget,
+                        0 AS budgetTypeId,
+                        0 AS isAllowWalkingMeals,
+                        0 AS isWaiveMP,
+                        0 AS isNoBillingCutOffs,
+                        0 AS isOptionToWaiveMP,
+                        '' AS jobNumber,
+                        0 AS isUseFrenchHours,
+                        0 AS isIgnorePremiumOT,
+                        0 AS isForceZeroScale,
+                        0 AS isActive,
+                        '' AS contactName,
+                        '' AS contactEmail,
+                        '' AS contactPhone,
+                        '' AS startOfProducersWeek,
+                        '' AS amJobNumber,
+                        0 AS trackingKeySetId,
+                        0 AS clientId,
+                        0 AS hireLocationId,
+                        0 AS isAllowPayBelowScale,
+                        0 AS departmentId,
+                        '' AS amDepartment,
+                        '' AS defaultWorkZone,
+                        0 AS isDefaultOnProd,
+                        0 AS defaultTimeIn,
+                        0 AS defaultTimeM1Out,
+                        0 AS defaultTimeM1In,
+                        0 AS defaultTimeOut,
+                        0 AS projectCategoryId,
+                        '' AS projectCategory,
+                        0 AS projectSpecialRuleId,
+                        '' AS projectSpecialRule,
+                        0 AS projectUserId,
+                        0 AS isUseCostCodeMapping,
+                        0 AS isTravelAtOTpremiumRate,
+                        '' AS deleted,
+                        '' AS updateCount,
+                        '' AS updateDatetime,
+                        '' AS updateUser,
+                        0 AS userId,
+                        '' AS idProjectLocation,
+                        0 AS idLocation,
+                        '' AS locationZip,
+                        '' AS locationState,
+                        '' AS locationGeocode,
+                        '' AS plUpdateCount,
+                        0 AS reportGroupId,
+                        '' AS principalPhotoStartDate,
+                        0 AS isSession,
+                        0 AS clientProductionJobNumberId,
+                        '' AS signatoryNumber,
+                        0 AS clientBillingContactId,
+                        0 AS wcGroupId,
+                        0 AS costGroupId,
+                        '' AS defaultTK1Value,
+                        '' AS defaultTK2Value,
+                        '' AS defaultTK3Value,
+                        '' AS defaultTK4Value,
+                        '' AS defaultTK5Value,
+                        '' AS defaultTK6Value,
+                        '' AS defaultTK7Value,
+                        '' AS defaultTK8Value,
+                        '' AS defaultTK9Value,
+                        '' AS defaultTK10Value,
+                        '' AS tk1Name,
+                        '' AS tk1Allow,
+                        '' AS tk2Name,
+                        '' AS tk2Allow,
+                        '' AS tk3Name,
+                        '' AS tk3Allow,
+                        '' AS tk4Name,
+                        '' AS tk4Allow,
+                        '' AS tk5Name,
+                        '' AS tk5Allow,
+                        '' AS tk6Name,
+                        '' AS tk6Allow,
+                        '' AS tk7Name,
+                        '' AS tk7Allow,
+                        '' AS tk8Name,
+                        '' AS tk8Allow,
+                        '' AS tk9Name,
+                        '' AS tk9Allow,
+                        '' AS tk10Name,
+                        '' AS tk10Allow,
+                        0 AS numberOfBatches,
+                        0 AS isCFWTExempt,
+                        0 AS isSickTimeAccrual,
+                        0 AS isSickTimeAccrualForClient,
+                        0 AS diskFormatId,
+                        '' AS creditTerms,
+                        COUNT(*) AS offsetRecordCount,
+                        '02-Totals' AS detail_type
+                FROM    #project_list;
+			           
+
+        SELECT  *
+        FROM    #tmp_results
+        ORDER BY id;
+        IF OBJECT_ID('tempdb..#tmp_proj_loc') IS NOT NULL
+            DROP TABLE #tmp_proj_loc;
+
+        IF OBJECT_ID('tempdb..#project_list') IS NOT NULL
+            DROP TABLE #project_list;
+
+        IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+            DROP TABLE #tmp_results;
+
+    END;
+
+GO 

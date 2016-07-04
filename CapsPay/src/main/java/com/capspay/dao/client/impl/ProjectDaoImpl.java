@@ -71,11 +71,15 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public List<ProjectDto> getProjectList(Integer clientId, Integer projectId) {
+	public List<ProjectDto> getProjectList(Integer clientId, Integer projectId, Integer page, Integer startIndex, String sortParams, String filterParams) {
 		logger.info("ProjectDaoImpl -> getProjectList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
+		params.put("startIndex", startIndex); //Offset
+		params.put("sortParams", sortParams);
+		params.put("filterParams", filterParams);
+		//params.put("page", page);
 		return sessionTemplate.selectList("projectSqlMap.getProjectList", params);
 	}
 	

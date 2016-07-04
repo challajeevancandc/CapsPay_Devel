@@ -5,7 +5,7 @@
 <mapper namespace="projectSqlMap">
    
     <select id="getProjectList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ProjectDto">
-    	EXEC CapsPay.usp_get_project_list #{clientId}, #{projectId};
+    	EXEC CapsPay.usp_get_project_list #{clientId}, #{projectId}, #{sortParams}, #{startIndex}, 100, #{filterParams};
     	<!-- WITH    Proj_Loc ( Project_Id, Project_Location_Id, Location_Id, Location_State, Zip, Geocode, updateCount, RowNum )
           AS ( <![CDATA[
           SELECT   *

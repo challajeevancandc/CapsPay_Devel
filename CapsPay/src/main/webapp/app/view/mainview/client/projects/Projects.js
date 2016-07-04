@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		modelName : 'CapsPay.model.client.Projects',
+		enablePaging: {storeName : '{projectsList}'},
 		region : 'center',
 		reference : 'projectsGrid',
 
