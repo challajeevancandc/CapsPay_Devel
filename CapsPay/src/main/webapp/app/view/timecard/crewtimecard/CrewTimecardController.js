@@ -5778,7 +5778,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						isTimecardDayValid = false;
 					}
 					
-					var trackingKeydData = Helper.getCurrentTrackingKeyData();
+					var trackingKeydData = Helper.getCurrentProjectData();
 					if(isTimecardDayValid) {
 						if(Helper.getClientType() == "COMMERCIAL") {
 							if(me.getFloatValue(record.get('timeOut')) == 0
