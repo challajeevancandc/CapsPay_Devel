@@ -82,7 +82,7 @@ AS
         DROP TABLE #tmp_project_id
 
       IF OBJECT_ID('tempdb..#tmp_Client_Prod_Job_Num_Id') IS NOT NULL
-        DROP TABLE #tmp_Client_Prod_Job_Num_Id
+        DROP TABLE #tmp_client_prod_job_num_id
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
@@ -177,16 +177,16 @@ AS
            cost_code_hdr         VARCHAR(15) DEFAULT '' NOT NULL,
            cost_code             VARCHAR(50) DEFAULT '' NOT NULL,
            payment_type          VARCHAR(63) DEFAULT NULL,
-           pay_units             DECIMAL(31, 2) DEFAULT NULL,
+           pay_units             DECIMAL(31, 2) DEFAULT 0,
            calc_rate             DECIMAL(20, 6) DEFAULT '0.000000' NOT NULL,
-           pay_amount            DECIMAL(31, 2) DEFAULT NULL,
-           pension_hours         DECIMAL(31, 2) DEFAULT NULL,
+           pay_amount            DECIMAL(31, 2) DEFAULT 0,
+           pension_hours         DECIMAL(31, 2) DEFAULT 0,
            rate_units            VARCHAR(3) DEFAULT NULL,
-           is_hide_rate          TINYINT,
-           vac_hol_paid          DECIMAL(31, 2) DEFAULT NULL,
+           is_hide_rate          TINYINT DEFAULT 0,
+           vac_hol_paid          DECIMAL(31, 2) DEFAULT 0,
            holiday_accrued       DECIMAL(35, 2) DEFAULT '0.00' NOT NULL,
            is_billable_deduction INT DEFAULT '0' NOT NULL,
-           hour_units            DECIMAL(31, 2) DEFAULT NULL,
+           hour_units            DECIMAL(31, 2) DEFAULT 0,
            timecard_type         VARCHAR(5)
         );
 
@@ -941,33 +941,33 @@ AS
       JOIN   Capspay.Su_Location loc ON loc.location_id = tce.location_id
                                         AND loc.is_deleted = 0
 
---Holiday Amount
-SELECT     #beakeys.timecard_header_id,
-           SUM(isnull(Tcf.fringe_amount, 0)) AS Holiday_accrued,
-           0 AS Vac_hol_paid
-INTO       #beahol
-FROM       #beakeys
-INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
-                                             AND Tch.is_deleted = 0
-INNER JOIN Capspay.Tc_Fringe tcf ON Tch.timecard_header_id = Tcf.timecard_header_id
-                                    AND 0 = Tcf.is_deleted
-INNER JOIN Capspay.Fr_Fringe_Line fl ON Tcf.fr_fringe_line_id = Fl.fr_fringe_line_id
-INNER JOIN Capspay.Fr_Fringe_Type ft ON Fl.fr_fringe_type_id = Ft.fr_fringe_type_id
-WHERE      Ft.is_holiday = 1
-           AND Fl.is_pay_to_employee = 0
-GROUP      BY
-  #beakeys.timecard_header_id
+      --Holiday Amount
+      SELECT     #beakeys.timecard_header_id,
+                 SUM(isnull(Tcf.fringe_amount, 0)) AS Holiday_accrued,
+                 0 AS Vac_hol_paid
+      INTO       #beahol
+      FROM       #beakeys
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
+                                                   AND Tch.is_deleted = 0
+      INNER JOIN Capspay.Tc_Fringe tcf ON Tch.timecard_header_id = Tcf.timecard_header_id
+                                          AND 0 = Tcf.is_deleted
+      INNER JOIN Capspay.Fr_Fringe_Line fl ON Tcf.fr_fringe_line_id = Fl.fr_fringe_line_id
+      INNER JOIN Capspay.Fr_Fringe_Type ft ON Fl.fr_fringe_type_id = Ft.fr_fringe_type_id
+      WHERE      Ft.is_holiday = 1
+                 AND Fl.is_pay_to_employee = 0
+      GROUP      BY
+        #beakeys.timecard_header_id
 
---Vacation Amount
-UPDATE #beahol
-SET    vac_hol_paid = a.vac_hol_paid
-FROM   #beahol
-       INNER JOIN (SELECT tcg.timecard_header_id,
-                          SUM(iif(tcg.Is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid
-                   FROM   #tmp_gross_lines tcg
-                   WHERE  tcg.is_deleted = 0
-                   GROUP  BY
-                    tcg.timecard_header_id) AS a ON a.timecard_header_id = #beahol.timecard_header_id 
+      --Vacation Amount
+      UPDATE #beahol
+      SET    vac_hol_paid = a.vac_hol_paid
+      FROM   #beahol
+             INNER JOIN (SELECT tcg.timecard_header_id,
+                                SUM(iif(tcg.is_vacation = 1, isnull(Tcg.pay_amount, 0), 0)) AS Vac_hol_paid
+                         FROM   #tmp_gross_lines tcg
+                         WHERE  tcg.is_deleted = 0
+                         GROUP  BY
+                          tcg.timecard_header_id) AS a ON a.timecard_header_id = #beahol.timecard_header_id
 
       --  ---------------------------------
       --  transactions: earnings
@@ -1073,7 +1073,7 @@ FROM   #beahol
                       iif(@P_Report_Id IN (2, 3)
                           AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units) AS rate_units,
                       tcg.is_hide_rate,
-                      ISNULL(Hol.Vac_hol_paid,0) AS Vac_hol_paid,
+                      isnull(Hol.vac_hol_paid, 0) AS Vac_hol_paid,
                       isnull(Hol.holiday_accrued, 0) AS Holiday_accrued,
                       0 AS Is_billable_deduction,
                       SUM(iif(@P_Report_Id IN (2, 3)
@@ -1189,7 +1189,7 @@ FROM   #beahol
             AND #beakeys.timecard_type = 'HRC', 'H', Tcg.rate_units),
         tcg.is_hide_rate,
         isnull(Hol.holiday_accrued, 0),
-	   ISNULL(Hol.Vac_hol_paid,0)
+        isnull(Hol.vac_hol_paid, 0)
 
       IF @P_Report_Id IN (2, 3)
         BEGIN
@@ -1299,7 +1299,9 @@ FROM   #beahol
             FROM   #beatxtemp
             GROUP  BY
               project_employee_id,
-              timecard_header_id,vac_hol_paid,holiday_accrued,
+              timecard_header_id,
+              vac_hol_paid,
+              holiday_accrued,
               tx_type,
               union_id,
               work_state,
@@ -1351,7 +1353,9 @@ FROM   #beahol
                    sort_order,
                    cost_code,
                    payment_type,
-                   pay_amount)
+                   pay_amount,
+                   holiday_accrued,
+                   vac_hol_paid)
       SELECT     #beakeys.project_employee_id,
                  #beakeys.timecard_header_id,
                  NULL,
@@ -1412,7 +1416,9 @@ FROM   #beahol
                                                                      END) AS Cost_code,
                  Ded_type.deduction_type + ' - '
                  + Ded_type.[description] AS Payment_type,
-                 SUM(isnull(ded.amount, 0)) AS Pay_amount
+                 SUM(isnull(ded.amount, 0)) AS Pay_amount,
+                 hol.holiday_accrued,
+                 hol.vac_hol_paid
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
@@ -1421,9 +1427,12 @@ FROM   #beahol
                                                       AND ded.is_not_taken = 0
       INNER JOIN Capspay.Pr_Deduction_Type ded_type ON ded.deduction_type_id = Ded_type.deduction_type_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_Deduction emp_ded ON ded.eor_employee_deduction_id = emp_ded.eor_employee_deduction_id
+      LEFT JOIN  #beahol Hol ON #beakeys.timecard_header_id = Hol.timecard_header_id
       GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
+        hol.holiday_accrued,
+        hol.vac_hol_paid,
         isnull(Ded_type.is_billable_deduction, 0),
         concat(CASE
                  WHEN ded.tk1_val = '' THEN
