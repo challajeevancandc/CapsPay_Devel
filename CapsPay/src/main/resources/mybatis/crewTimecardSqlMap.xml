@@ -45,6 +45,22 @@
 					   AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
 					]]>     
 		        AND union_cont.Is_Deleted = 0
+		ORDER BY hol_date.Holiday_Date
+		UNION
+		SELECT  DISTINCT hol_date.Holiday_Date AS holidayDate ,
+		        hol_def.Holiday_Name AS holidayName
+		FROM    CapsPay.Hg_Union_Contract union_cont WITH (NOLOCK)
+		        INNER JOIN CapsPay.Ax_Union_Local union_loc WITH (NOLOCK) ON union_loc.Union_Local_Id = union_cont.Union_Local_Id AND union_loc.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Holiday union_hol WITH (NOLOCK) ON union_cont.Contract_Id = union_hol.Contract_Id AND union_hol.Union_Local_Id = union_loc.Union_Local_Id AND union_hol.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Date hol_date WITH (NOLOCK) ON hol_date.Holiday_Def_Id = hol_date.Holiday_Def_Id AND hol_date.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Def hol_def WITH (NOLOCK) ON hol_date.Holiday_Def_Id = hol_def.Holiday_Def_Id AND hol_def.Is_Deleted = 0
+		WHERE   union_cont.Contract_Id = #{contractId} 
+		        AND union_loc.Union_Id IS NULL
+				  <![CDATA[
+					   AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) >= DATEDIFF(day , '1900-01-01', #{startOfWeek}) 
+					   AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
+					]]>     
+		        AND union_cont.Is_Deleted = 0
 		ORDER BY hol_date.Holiday_Date;
     
     </select>
