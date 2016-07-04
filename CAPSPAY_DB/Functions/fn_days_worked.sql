@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE FUNCTION [CapsPay].[fn_days_worked] (@P_Timecard_Header_Id INT)
 Returns VARCHAR(Max)
@@ -24,10 +27,10 @@ AS
         SELECT DATEPART(Month, tcd.g_date) cMth,
                DATEPART(Day, tcd.g_date) cDay,
                DATEPART(Year, tcd.g_date) cYear
-        FROM   CapsPay.Tc_Timecard_Day tcd WITH (Nolock)
-        WHERE  tcd.Timecard_Header_Id = @P_Timecard_Header_Id
-               AND tcd.G_Is_Work = 1
-               AND tcd.Is_Deleted = 0
+        FROM   Capspay.Tc_Timecard_Day tcd WITH (Nolock)
+        WHERE  tcd.timecard_header_id = @P_Timecard_Header_Id
+               AND tcd.g_is_work = 1
+               AND tcd.is_deleted = 0
         GROUP  BY
           tcd.g_date
         ORDER  BY
@@ -80,5 +83,4 @@ AS
       RETURN @Returnstr;
   END
 
-
-GO
+Go 

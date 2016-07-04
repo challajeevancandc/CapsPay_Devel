@@ -1,31 +1,34 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE FUNCTION [CapsPay].[fn_group_concat_invoices]
-(
-	@P_Invoice_Group_id int
-)
-RETURNS VARCHAR(MAX)
-AS
-BEGIN
-Declare @return_val VARCHAR(MAX);
+SET Quoted_identifier ON
 
-SELECT  @return_val = CAST((
-			SELECT CONVERT(varchar(max), pri.Invoice_Num) +', '
-          FROM CapsPay.Pr_Invoice pri		
-		  INNER JOIN CapsPay.Pr_Invoice_Group inv_grp	on pri.Invoice_Group_Id = inv_grp.Invoice_Group_Id
-														and inv_grp.Is_Deleted = 0
-														and pri.is_Deleted = 0
-          WHERE ig.Invoice_Group_Id = pri.Invoice_Group_Id
-          FOR XML PATH(''))as varchar(max))
-FROM	CapsPay.Pr_Invoice_Group ig		
-		INNER JOIN CapsPay.Pr_Invoice inv	on ig.Invoice_Group_Id = inv.Invoice_Group_Id
-												and ig.Is_Deleted = 0
-												and inv.Is_Deleted = 0
-WHERE 
-		ig.Invoice_Group_Id = @P_Invoice_Group_id
-GROUP BY ig.Invoice_Group_Id
-RETURN LEFT(@return_val,LEN(@return_val)-1);
-END
-GO
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE FUNCTION [CapsPay].[fn_group_concat_invoices] (@P_Invoice_Group_Id INT)
+Returns VARCHAR(Max)
+AS
+  BEGIN
+      DECLARE @Return_Val VARCHAR(Max);
+
+      SELECT     @Return_Val = CAST((SELECT     CONVERT(VARCHAR(Max), pri.invoice_num)
+                                                + ', '
+                                     FROM       Capspay.Pr_Invoice pri
+                                     INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON pri.invoice_group_id = inv_grp.invoice_group_id
+                                                                                    AND inv_grp.is_deleted = 0
+                                                                                    AND pri.is_deleted = 0
+                                     WHERE      ig.invoice_group_id = pri.invoice_group_id
+                                     FOR Xml Path(''))AS VARCHAR(Max))
+      FROM       Capspay.Pr_Invoice_Group ig
+      INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                           AND ig.is_deleted = 0
+                                           AND inv.is_deleted = 0
+      WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
+      GROUP      BY
+        ig.invoice_group_id
+
+      RETURN LEFT(@Return_Val, LEN(@Return_Val) - 1);
+  END
+
+Go 
