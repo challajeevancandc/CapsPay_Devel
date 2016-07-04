@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
                                                        @P_Is_Recalc_Billing BIT,
@@ -548,9 +551,13 @@ AS
                                                     AND tcb.work_period_w = rate.work_period_w
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON rate.timecard_header_id = tch.timecard_header_id
                                                              AND tch.is_deleted = 0
-			 /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
-			   as taxes will be loaded only with one of the timecard*/
-			 INNER JOIN (SELECT DISTINCT timecard_header_id FROM CapsPay.Vw_Timecard_Billing WHERE Line_Type='T' AND is_deleted=3) tcb2 ON tcb2.Timecard_Header_Id=tch.Timecard_Header_Id
+                /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
+                  as taxes will be loaded only with one of the timecard*/
+                INNER JOIN (SELECT DISTINCT
+                                   timecard_header_id
+                            FROM   Capspay.Vw_Timecard_Billing
+                            WHERE  line_type = 'T'
+                                   AND is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
                 INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
@@ -764,9 +771,13 @@ AS
                                                             AND tcb.work_period_w = rate.work_period_w
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON rate.timecard_header_id = tch.timecard_header_id
                                                              AND tch.is_deleted = 0
-			 /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
-			   as taxes will be loaded only with one of the timecard*/
-			 INNER JOIN (SELECT DISTINCT timecard_header_id FROM CapsPay.Vw_Timecard_Billing WHERE Line_Type='T' AND is_deleted=3) tcb2 ON tcb2.Timecard_Header_Id=tch.Timecard_Header_Id
+                /*below join CapsPay.Vw_Timecard_Billing tcb2 to handle same employee with multiple tc for same pay period, 
+                  as taxes will be loaded only with one of the timecard*/
+                INNER JOIN (SELECT DISTINCT
+                                   timecard_header_id
+                            FROM   Capspay.Vw_Timecard_Billing
+                            WHERE  line_type = 'T'
+                                   AND is_deleted = 3) tcb2 ON tcb2.timecard_header_id = tch.timecard_header_id
                 INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                   AND pb.is_deleted = 0
                 INNER JOIN Capspay.Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
@@ -1483,7 +1494,7 @@ AS
                                                                                                                                   AND
                                                  isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
           LEFT OUTER JOIN #tmp_missing_state_taxes zzmiss ON tcb.timecard_header_id = zzmiss.timecard_header_id
-                                                             AND tcb.tax_type_id = zzmiss.tax_type_id		
+                                                             AND tcb.tax_type_id = zzmiss.tax_type_id
           WHERE           (isnull(tcb.work_state, '') = ''
                             OR tcb.is_force_sui = 1
                             OR zzmiss.timecard_header_id IS NOT NULL)
@@ -2677,7 +2688,6 @@ AS
                 --       AND @P_Is_Recalc_Billing = 0
                 --       AND isnull(tcb.tk1_val, '') = ''
                 --       AND isnull(zz.tk1_val, '') > ''
-
                 UPDATE Capspay.Tc_Timecard_Billing_Fee
                 SET    tk1_val = zz.tk1_val
                 FROM   #tmp_timecard_billing_cpjn zz
@@ -3588,7 +3598,6 @@ AS
           --       INNER JOIN Capspay.Tc_Timecard_Billing_Fringe tcb ON tcb.timecard_header_id = zz.timecard_header_id
           --                                                            AND tcb.is_deleted = 0
           --WHERE  tcb.tk1_val_fringe IS NULL
-
           UPDATE Capspay.Tc_Timecard_Billing_Tax
           SET    tk1_val_fringe = tcb.tk1_val
           FROM   #tmp_work_billing1 zz

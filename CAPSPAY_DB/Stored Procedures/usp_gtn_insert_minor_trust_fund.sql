@@ -1,11 +1,14 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT,
-                                                               @P_Pay_Date         DATE,
-                                                               @P_User_Id          INT
+                                                             @P_Pay_Date         DATE,
+                                                             @P_User_Id          INT
 AS
   BEGIN
       SET Nocount ON;
@@ -15,8 +18,8 @@ AS
           IF @P_Invoice_Group_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
-		
-		--Delete Existing records for the invoice group
+
+          --Delete Existing records for the invoice group
           UPDATE Capspay.Ps_Deduction
           SET    is_deleted = 1
           FROM   Capspay.Ps_Deduction ded
@@ -51,6 +54,7 @@ AS
 
           IF OBJECT_ID('tempdb..#tmp_mtf') IS NOT NULL
             DROP TABLE #tmp_mtf
+
           INSERT INTO Capspay.Ps_Deduction
                       (pay_sheet_id,
                        eor_employee_garnishment_id,
@@ -89,7 +93,7 @@ AS
                                                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                   INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                     AND tch.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                 AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                 AND (tch.timecard_header_adjusted_from_id IS NULL
                                                                                       OR tcha.is_adjust_eor = 1)
@@ -158,4 +162,4 @@ AS
       END Catch
   END
 
-GO
+Go 

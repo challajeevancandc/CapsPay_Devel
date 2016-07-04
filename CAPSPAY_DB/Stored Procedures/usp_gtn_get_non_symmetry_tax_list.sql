@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_non_symmetry_tax_list] @P_Invoice_Group_Id BIGINT,
                                                                @P_Pay_Date         DATE
@@ -117,7 +120,7 @@ AS
           ORDER           BY
             tax.eor_id,
             cl.client_id,
-            employeeTypeId,
+            employeetypeid,
             tax_type.tax_type,
             tax.wage_min_d,
             tax.wage_min_w,
@@ -134,4 +137,4 @@ AS
       END Catch
   END
 
-GO
+Go 

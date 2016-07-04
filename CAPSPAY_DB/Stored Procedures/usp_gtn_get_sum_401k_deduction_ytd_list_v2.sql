@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_401k_deduction_ytd_list_v2] @P_Invoice_Group_Id BIGINT,
                                                                         @P_Eor_Employee_Id  INT,
@@ -30,7 +33,8 @@ AS
                                                      AND ps.eor_employee_id = ivs.eor_employee_id
                                                      AND ivs.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                       AND tch.is_deleted = 0 AND tch.eor_employee_id = @P_Eor_Employee_Id
+                                                       AND tch.is_deleted = 0
+                                                       AND tch.eor_employee_id = @P_Eor_Employee_Id
           INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                              AND tc_ded.is_deleted = 0
                                                              AND tc_ded.is_not_taken = 0
@@ -47,7 +51,7 @@ AS
                                             AND pb.is_deleted = 0
           WHERE      ig.is_deleted = 0
                      AND (@P_Deduction_Id IS NULL
-                           OR tc_ded.Deduction_Type_Id = @P_Deduction_Id)
+                           OR tc_ded.deduction_type_id = @P_Deduction_Id)
                      AND (ig.is_finalized = 1
                            OR ig.invoice_group_id = @P_Invoice_Group_Id)
                      AND ig.pay_date <= @P_Pay_Date
@@ -60,4 +64,4 @@ AS
       END Catch
   END
 
-GO
+Go 

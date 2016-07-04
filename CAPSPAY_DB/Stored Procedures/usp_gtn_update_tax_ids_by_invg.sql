@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_update_tax_ids_by_invg] @P_Invoice_Group_Id BIGINT,
                                                             @P_User_Id          INT
@@ -17,7 +20,7 @@ AS
             DROP TABLE #tmp_eor_tax_type;
 
           SELECT     tax.ps_eor_tax_id,
-                     tax_type.Tax_type_id
+                     tax_type.tax_type_id
           INTO       #tmp_eor_tax_type
           FROM       Capspay.Ps_Eor_Tax tax
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
@@ -225,4 +228,4 @@ AS
         DROP TABLE #tmp_tc_billing_null_tax_rate;
   END
 
-GO
+Go 

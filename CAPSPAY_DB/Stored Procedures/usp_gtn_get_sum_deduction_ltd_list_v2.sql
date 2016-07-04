@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_ltd_list_v2] @P_Invoice_Group_Id            BIGINT,
                                                                    @P_Eor_Employee_Id             INT,
@@ -20,7 +23,7 @@ AS
             RETURN;
 
           SELECT     SUM(tc_ded.amount) AS amount,
-                     SUM(tc_ded.Amount_Calculated_On) AS calculatedOn
+                     SUM(tc_ded.amount_calculated_on) AS calculatedOn
           FROM       Capspay.Pr_Invoice_Group ig
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                                 AND ps.is_deleted = 0
@@ -32,7 +35,7 @@ AS
           INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                        AND tch.is_deleted = 0
           INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
-                                                             AND (tc_ded.Eor_Employee_Deduction_Id = @P_Eor_Employee_Deduction_Id
+                                                             AND (tc_ded.eor_employee_deduction_id = @P_Eor_Employee_Deduction_Id
                                                                    OR tc_ded.union_contract_deduction_id = @P_Union_Contract_Deduction_Id)
                                                              AND tc_ded.is_deleted = 0
                                                              AND tc_ded.is_not_taken = 0
@@ -54,4 +57,4 @@ AS
       END Catch
   END
 
-GO
+Go 

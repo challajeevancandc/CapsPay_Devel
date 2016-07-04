@@ -48,7 +48,7 @@ AS
                            COALESCE(tch.guarantee_days, occ.guarantee_days) AS guaranteeDays,
                            COALESCE(tch.is_pay_premium_ot, occ.is_pay_premium_ot) AS isPayPremiumOt,
                            COALESCE(tch.ot_premium_based_on, occ.ot_premium_based_on) AS payPremiumOtBasedOn,
-					  ISNULL(cont.Is_Force_Prem_Ot_Based_10,0) AS isForcePremOtBased10
+                           isnull(cont.is_force_prem_ot_based_10, 0) AS isForcePremOtBased10
         FROM       Capspay.Em_Employee em
         INNER JOIN Capspay.Em_Project_Employee epe ON epe.employee_id = em.employee_id
         INNER JOIN Capspay.Cl_Client cl ON cl.client_id = em.client_id
@@ -61,7 +61,8 @@ AS
                                                               AND eomaster.is_deleted = 0
         LEFT JOIN  Capspay.Hg_Union_Contract huc ON huc.union_contract_id = epe.union_contract_id
                                                     AND huc.is_deleted = 0
-        LEFT JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = huc.Contract_Id AND cont.Is_Deleted=0
+        LEFT JOIN  Capspay.Hg_Contract cont ON cont.contract_id = huc.contract_id
+                                               AND cont.is_deleted = 0
         LEFT JOIN  Capspay.Ax_Union_Local aul ON aul.union_local_id = huc.union_local_id
                                                  AND aul.is_deleted = 0
         LEFT JOIN  Capspay.Hg_Schedule hs ON hs.schedule_id = epe.schedule_id
@@ -127,8 +128,8 @@ AS
                            COALESCE(tch.guarantee_days, occ.guarantee_days) AS guaranteeDays,
                            COALESCE(tch.is_pay_premium_ot, occ.is_pay_premium_ot) AS isPayPremiumOt,
                            COALESCE(tch.ot_premium_based_on, occ.ot_premium_based_on) AS payPremiumOtBasedOn,
-					  ISNULL(cont.Is_Force_Prem_Ot_Based_10,0) AS isForcePremOtBased10,
-					  ISNULL(aul.Is_Allow_Ot_Premium,0) AS isAllowPremiumOT
+                           isnull(cont.is_force_prem_ot_based_10, 0) AS isForcePremOtBased10,
+                           isnull(aul.is_allow_ot_premium, 0) AS isAllowPremiumOT
         FROM       Capspay.Eo_Eor_Employee eo
         INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0
@@ -147,7 +148,8 @@ AS
                                             AND cp.project_id = @P_Project_Id
         LEFT JOIN  Capspay.Hg_Union_Contract huc ON huc.union_contract_id = epe.union_contract_id
                                                     AND huc.is_deleted = 0
-	   LEFT JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = huc.Contract_Id AND cont.Is_Deleted=0
+        LEFT JOIN  Capspay.Hg_Contract cont ON cont.contract_id = huc.contract_id
+                                               AND cont.is_deleted = 0
         LEFT JOIN  Capspay.Ax_Union_Local aul ON aul.union_local_id = huc.union_local_id
                                                  AND aul.is_deleted = 0
         LEFT JOIN  Capspay.Hg_Schedule hs ON hs.schedule_id = epe.schedule_id

@@ -1,7 +1,9 @@
 SET Ansi_nulls ON
+
 Go
 
 SET Quoted_identifier ON
+
 Go
 
 CREATE PROCEDURE [Capspay].[usp_pc_point_zero] (@P_Batch_Id INT)
@@ -10,7 +12,7 @@ AS
       --
       -- EXEC capspay.usp_pc_point_zero 78469;
       -- 
-	  SET TRANSACTION Isolation Level READ Uncommitted;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @Batchid INT;
 

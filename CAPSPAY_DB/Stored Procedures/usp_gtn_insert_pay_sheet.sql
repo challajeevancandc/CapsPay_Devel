@@ -252,8 +252,6 @@ AS
                                                   AND Pt.is_deleted = 0
       WHERE  ig.is_deleted = 0
              AND ig.invoice_group_id = @P_Invoice_Group_Id
-
-
   END
 
 Go 

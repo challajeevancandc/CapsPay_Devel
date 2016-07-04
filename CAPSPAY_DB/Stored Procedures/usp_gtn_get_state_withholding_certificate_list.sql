@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_state_withholding_certificate_list] @P_Eor_Employee_Id INT,
                                                                             @P_Effective_Date  DATE
@@ -15,10 +18,10 @@ AS
               OR @P_Effective_Date IS NULL
             RETURN;
 
-          SELECT     emp_w4_state.Eor_Employee_W4_State_Id AS Eor_Employee_W4_State_Id,
+          SELECT     emp_w4_state.eor_employee_w4_state_id AS Eor_Employee_W4_State_Id,
                      emp_w4_state.[state] AS [state],
                      tax_states.state_num AS stateNum,
-                     emp_w4_state.Internal_Param_Name AS internalParmName,
+                     emp_w4_state.internal_param_name AS internalParmName,
                      emp_w4_state.value AS parmValue,
                      emp_w4_state.effective_date AS stateW4EffectiveDate
           FROM       Capspay.Eo_Eor_Employee_W4_State emp_w4_state
@@ -28,7 +31,7 @@ AS
                      AND emp_w4_state.is_deleted = 0
                      AND emp_w4_state.effective_date = (SELECT TOP(1) iemp_w4_state.effective_date
                                                         FROM   Capspay.Eo_Eor_Employee_W4_State iemp_w4_state
-                                                        WHERE  iemp_w4_state.Eor_Employee_Id = @P_Eor_Employee_Id
+                                                        WHERE  iemp_w4_state.eor_employee_id = @P_Eor_Employee_Id
                                                                AND emp_w4_state.[state] = iemp_w4_state.[state]
                                                                AND iemp_w4_state.is_deleted = 0
                                                                AND CAST(iemp_w4_state.effective_date AS DATE) <= @P_Effective_Date
@@ -36,7 +39,7 @@ AS
                                                          iemp_w4_state.effective_date DESC)
           ORDER      BY
             tax_states.state_num,
-            emp_w4_state.Internal_Param_Name,
+            emp_w4_state.internal_param_name,
             emp_w4_state.effective_date DESC
       END Try
 
@@ -45,4 +48,4 @@ AS
       END Catch
   END
 
-GO
+Go 

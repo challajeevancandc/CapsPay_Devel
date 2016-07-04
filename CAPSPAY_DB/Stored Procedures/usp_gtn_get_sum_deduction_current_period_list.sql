@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_deduction_current_period_list] @P_Invoice_Group_Id            BIGINT,
                                                                            @P_Eor_Employee_Id             INT,
@@ -72,4 +75,4 @@ AS
       END Catch
   END
 
-GO
+Go 

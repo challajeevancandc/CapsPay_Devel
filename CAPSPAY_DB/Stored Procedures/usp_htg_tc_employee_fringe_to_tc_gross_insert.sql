@@ -1,14 +1,18 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_htg_tc_employee_fringe_to_tc_gross_insert] @P_Batch_Id           BIGINT,
                                                                            @P_Timecard_Header_Id BIGINT,
                                                                            @P_User_Id            INT
 AS
   BEGIN
-  SET NOCOUNT ON;
+      SET Nocount ON;
+
       BEGIN Try
           IF @P_Batch_Id IS NULL
               OR @P_User_Id IS NULL
@@ -63,7 +67,6 @@ AS
                                 OR Tch.timecard_header_id = @P_Timecard_Header_Id)
                           AND (@P_Timecard_Header_Id IS NOT NULL
                                 OR isnull(Tch.timecard_type_id, 0) != 5) --'HRC'
-
           IF OBJECT_ID('tempdpb..#tmp_batch_pcg_inserts') IS NOT NULL
             DROP TABLE #tmp_batch_pcg_inserts;
 
@@ -1069,8 +1072,7 @@ AS
                                                        AND tcg.is_deleted = 0
                  LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                                      AND T2.is_deleted = 0
-		WHERE SUBSTRING(Tcg.pay_type_code, 1, 3) != 'FR-'
-
+          WHERE  SUBSTRING(Tcg.pay_type_code, 1, 3) != 'FR-'
 
           UPDATE Capspay.Tc_Timecard_Gross
           SET    tk1_val = t1.tk1_val,
@@ -1140,11 +1142,11 @@ AS
                                                        AND tcg.is_deleted = 0
                  LEFT JOIN Capspay.Pr_Pay_Type t2 ON T1.pay_type_id = T2.pay_type_id
                                                      AND T2.is_deleted = 0
-		WHERE SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
+          WHERE  SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
 
           EXEC Capspay.[usp_htg_update_gross_line_pay_type_flags]
             @P_Timecard_Header_Id,
-		  @P_Batch_Id
+            @P_Batch_Id
       END Try
 
       BEGIN Catch
@@ -1167,4 +1169,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END
 
-GO
+Go 

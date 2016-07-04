@@ -1,8 +1,10 @@
+SET Ansi_nulls ON
 
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_employee_inquiry_list] (@P_Eor_Employee_Id INT,
                                                         @P_Client_Id       INT,
@@ -133,9 +135,9 @@ AS
                                                          AND Proj.is_deleted = 0
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id
                                                       AND Cl.is_deleted = 0
-              INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = COALESCE(tcg.Location_Id,Tcd.location_id,tch.Location_Id)
+              INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = COALESCE(tcg.location_id, Tcd.location_id, tch.location_id)
                                                          AND Loc.is_deleted = 0
-              INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.Occupation_Id,Tcd.occupation_id, tch.occupation_id)
+              INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, Tcd.occupation_id, tch.occupation_id)
                                                            AND Occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                           AND Sched_occ.is_deleted = 0
@@ -163,7 +165,7 @@ AS
                               AND (@P_Union_Local_Id IS NULL
                                     OR Un.union_local_id = @P_Union_Local_Id)
                               AND (@P_Occ_Code IS NULL
-                                    OR Sched_occ.Occ_Code = @P_Occ_Code)
+                                    OR Sched_occ.occ_code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
                                     OR Tcg.pay_type_id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
@@ -224,7 +226,7 @@ AS
                               NULL AS timecard_day_id
               FROM            Capspay.Tc_Timecard_Header tch
               INNER JOIN      #tmp_proj_emp proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
-              INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_header_id = tch.Timecard_header_id
+              INNER JOIN      Capspay.Tc_Timecard_Gross Tcg ON Tcg.timecard_header_id = tch.timecard_header_id
               INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = proj_emp.eor_employee_id
                                                              AND emp.is_deleted = 0
               INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
@@ -236,9 +238,9 @@ AS
                                                          AND Proj.is_deleted = 0
               INNER JOIN      Capspay.Cl_Client Cl ON Cl.client_id = Proj.client_id
                                                       AND Cl.is_deleted = 0
-              INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = ISNULL(tcg.Location_id,tch.Location_Id)
+              INNER JOIN      Capspay.Su_Location Loc ON Loc.location_id = isnull(tcg.location_id, tch.location_id)
                                                          AND Loc.is_deleted = 0
-              INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.Occupation_Id, tch.occupation_id)
+              INNER JOIN      Capspay.Em_Occupation Occ ON Occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
                                                            AND Occ.is_deleted = 0
               INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                           AND Sched_occ.is_deleted = 0
@@ -252,7 +254,7 @@ AS
                                                                             AND Tcha.is_deleted = 0
               LEFT OUTER JOIN Capspay.Hg_Contract Cont ON Cont.contract_id = isnull(tcg.contract_id, Tch.contract_id)
                                                           AND Cont.is_deleted = 0
-              LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Job_num ON isnull(tcg.client_prod_job_num_id, tch.Client_Prod_Job_Num_Id) = Job_num.client_prod_job_num_id
+              LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Job_num ON isnull(tcg.client_prod_job_num_id, tch.client_prod_job_num_id) = Job_num.client_prod_job_num_id
                                                                         AND Job_num.is_deleted = 0
               LEFT OUTER JOIN Capspay.Ax_Agent Agent ON Agent.agent_id = Ps.agent_id
                                                         AND Agent.is_deleted = 0
@@ -267,7 +269,7 @@ AS
                               AND (@P_Union_Local_Id IS NULL
                                     OR Un.union_local_id = @P_Union_Local_Id)
                               AND (@P_Occ_Code IS NULL
-                                    OR Sched_occ.Occ_Code = @P_Occ_Code)
+                                    OR Sched_occ.occ_code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
                                     OR Tcg.pay_type_id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
@@ -281,7 +283,7 @@ AS
                                          OR (Ps.pay_date BETWEEN @P_Ck_From_Date AND @P_Ck_End_Date)))
                               AND (@P_All_Work_Dates = 1
                                     OR ((@P_Work_Start_Date IS NULL
-                                          OR Tcg.work_start_date  >= @P_Work_Start_Date)
+                                          OR Tcg.work_start_date >= @P_Work_Start_Date)
                                         AND (@P_Work_End_Date IS NULL
                                               OR Tcg.work_end_date <= @P_Work_End_Date)))
                               AND (@P_Payment_Status = 1
@@ -377,7 +379,7 @@ AS
                               AND (@P_Union_Local_Id IS NULL
                                     OR Un.union_local_id = @P_Union_Local_Id)
                               AND (@P_Occ_Code IS NULL
-                                    OR sched_occ.Occ_Code = @P_Occ_Code)
+                                    OR sched_occ.occ_code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
                                     OR exp_def.expense_definition_id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
@@ -485,7 +487,7 @@ AS
                               AND (@P_Union_Local_Id IS NULL
                                     OR Un.union_local_id = @P_Union_Local_Id)
                               AND (@P_Occ_Code IS NULL
-                                    OR sched_occ.Occ_Code = @P_Occ_Code)
+                                    OR sched_occ.occ_code = @P_Occ_Code)
                               AND (@P_Pay_Type IS NULL
                                     OR other_pay_def.other_pay_definition_id = @P_Pay_Type)
                               AND (@P_Batch_Id IS NULL
@@ -603,5 +605,4 @@ AS
         DROP TABLE #tmp_pre_result;
   END
 
-  GO
-
+Go 

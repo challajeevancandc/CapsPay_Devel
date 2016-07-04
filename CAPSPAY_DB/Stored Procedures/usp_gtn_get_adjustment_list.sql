@@ -1,7 +1,3 @@
-DROP PROCEDURE [CapsPay].[usp_gtn_get_adjustment_list]
-
-Go
-
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_adjustment_list] @P_Invoice_Group_Id     BIGINT,
                                                          @P_Adjust_Eor_Taxes     BIT,
                                                          @P_Adjust_Billing_Taxes BIT
@@ -65,7 +61,7 @@ AS
                                                     AND inv.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                             AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
                                                                         AND tcha.is_negative_adjustment = 1
                                                                         AND tcha.is_adjust_eor = 1
@@ -153,7 +149,7 @@ AS
                                                     AND inv.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                             AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
                                                                         AND tcha.is_negative_adjustment = 1
                                                                         AND tcha.is_adjust_billing = 1
@@ -209,4 +205,4 @@ AS
       END Catch
   END
 
-Go
+Go 

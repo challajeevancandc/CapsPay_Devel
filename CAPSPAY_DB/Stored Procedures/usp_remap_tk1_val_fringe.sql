@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_remap_tk1_val_fringe] @P_Invoice_Num BIGINT,
                                                       @P_User_Id     INT,
@@ -101,7 +104,7 @@ AS
           FROM            #tmp_keys zz
           INNER JOIN      Capspay.Vw_Timecard_Billing tcb ON tcb.timecard_header_id = zz.timecard_header_id
                                                              AND tcb.is_deleted = 0
-          INNER JOIN      Capspay.Cl_Project proj ON proj.Project_id = zz.project_id
+          INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = zz.project_id
           INNER JOIN      Capspay.Cl_Client cl ON cl.client_id = zz.client_id
           LEFT OUTER JOIN Capspay.Pr_Tax_Type tt ON tcb.tax_type_id = tt.tax_type_id
           INNER JOIN      Capspay.Cc_Overhead_Type coh ON coh.eor_id = cl.eor_id
@@ -115,7 +118,7 @@ AS
                                                                     AND coh.overhead_type = 'OTHER'))
                                                           AND coh.is_deleted = 0
           INNER JOIN      Capspay.Cc_Cost_Group_Overhead cgo ON cgo.eor_id = cl.eor_id
-                                                                AND cgo.cost_group_id = COALESCE(proj.Cost_group_id, cl.cost_group_id)
+                                                                AND cgo.cost_group_id = COALESCE(proj.cost_group_id, cl.cost_group_id)
                                                                 AND coh.overhead_type_id = cgo.overhead_type_id
                                                                 AND cgo.is_deleted = 0
           INNER JOIN      Capspay.Cc_Cost_Code cc ON cl.eor_id = cc.eor_id
@@ -238,4 +241,4 @@ AS
       END Catch
   END
 
-GO
+Go 

@@ -108,7 +108,7 @@ AS
       INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
                                                        AND tcg.timecard_header_id = tch.timecard_header_id
                                                        AND tcg.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.Project_Location_Id)
+      LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
                                                               AND proj_loc.is_deleted = 0
       LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                  AND loc.is_deleted = 0
@@ -373,4 +373,4 @@ AS
         paytype
   END;
 
-Go
+Go 

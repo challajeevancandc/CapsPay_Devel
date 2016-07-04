@@ -1,7 +1,11 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_ohio_jedd_list]
 AS
   BEGIN
@@ -20,4 +24,4 @@ AS
       END Catch
   END
 
-GO
+Go 

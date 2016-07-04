@@ -1,15 +1,16 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
+Go
 
+SET Ansi_nulls ON
 
-CREATE PROCEDURE [CapsPay].[usp_htg_get_all_deduction_list_by_timecard] (@p_Timecard_Header_Id BIGINT)
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_htg_get_all_deduction_list_by_timecard] (@P_Timecard_Header_Id BIGINT)
 AS
   BEGIN
-      BEGIN TRY
-          SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      BEGIN Try
+          SET TRANSACTION Isolation Level READ Uncommitted;
 
           SELECT          tc_ded.timecard_header_id AS timecardHeaderId,
                           CASE
@@ -86,42 +87,39 @@ AS
                           tc_ded.updated_on AS updateDatetime,
                           tc_ded.updated_by AS updateUser,
                           pb.batch_type AS batchType,
-					 sysUser.User_Id AS userId
-          FROM            CapsPay.tc_timecard_deduction tc_ded
-          INNER JOIN      CapsPay.tc_timecard_header tch ON tc_ded.timecard_header_id = tch.timecard_header_id
+                          sysUser.user_id AS userId
+          FROM            Capspay.Tc_Timecard_Deduction tc_ded
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0
-          INNER JOIN      CapsPay.pa_batch pb ON tch.batch_id = pb.batch_id
+          INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
-          INNER JOIN      CapsPay.pr_deduction_type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
+          INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON ded_type.deduction_type_id = tc_ded.deduction_type_id
                                                                 AND ded_type.is_deleted = 0
-          INNER JOIN      CapsPay.pr_deduction_class ded_class ON ded_class.deduction_class_id = ded_type.deduction_class_id
+          INNER JOIN      Capspay.Pr_Deduction_Class ded_class ON ded_class.deduction_class_id = ded_type.deduction_class_id
                                                                   AND ded_class.is_deleted = 0
-          LEFT OUTER JOIN CapsPay.eo_eor_employee_deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
                                                                        AND eor_ded.is_deleted = 0
                                                                        AND eor_ded.is_active = 1
                                                                        AND tc_ded.is_one_time_deduction = 0
-          LEFT OUTER JOIN CapsPay.hg_union_contract_deduction un_ded ON tc_ded.union_contract_deduction_id = un_ded.union_contract_deduction_id
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract_Deduction un_ded ON tc_ded.union_contract_deduction_id = un_ded.union_contract_deduction_id
                                                                         AND un_ded.is_deleted = 0
                                                                         AND un_ded.is_active = 1
                                                                         AND tc_ded.is_one_time_deduction = 0
-          LEFT OUTER JOIN CapsPay.pa_batch_deduction pb_ded ON pb_ded.batch_deduction_id = tc_ded.batch_deduction_id
+          LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON pb_ded.batch_deduction_id = tc_ded.batch_deduction_id
                                                                AND pb_ded.is_deleted = 0
                                                                AND tc_ded.is_one_time_deduction = 0
-		LEFT OUTER JOIN CapsPay.Sys_Security_User sysUser ON tc_ded.Updated_By = sysUser.Security_User_Id
-          WHERE           tc_ded.timecard_header_id = @p_Timecard_Header_Id
+          LEFT OUTER JOIN Capspay.Sys_Security_User sysUser ON tc_ded.updated_by = sysUser.security_user_id
+          WHERE           tc_ded.timecard_header_id = @P_Timecard_Header_Id
                           AND tc_ded.is_deleted = 0
           ORDER           BY
             pretax DESC,
             priority,
             ded_class.description
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
 
-
-
-
-GO
+Go 

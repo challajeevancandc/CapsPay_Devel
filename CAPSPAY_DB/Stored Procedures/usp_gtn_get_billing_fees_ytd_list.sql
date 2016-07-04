@@ -1,14 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-/*
-    EXEC CapsPay.usp_gtn_get_billing_fees_ytd_list 
-    1, --@P_Eor_Id           TINYINT,
-    15326, --@P_Invoice_Group_Id BIGINT,
-    667701, --@P_Eor_Employee_Id  INT,
-    '2014-01-22'--@P_Pay_Date DATE
-*/
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_fees_ytd_list] @P_Eor_Id           TINYINT,
                                                                @P_Invoice_Group_Id BIGINT,
@@ -16,13 +12,13 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_fees_ytd_list] @P_Eor_Id        
                                                                @P_Pay_Date         DATE
 AS
   BEGIN
-      SET NOCOUNT ON;
+      SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @V_Client_Billing_Pool_Id INT
       DECLARE @Pay_Date DATE
 
-      BEGIN TRY
+      BEGIN Try
           --SET @V_Client_Billing_Pool_Id = 0
           IF @P_Eor_Id IS NULL
               OR @P_Invoice_Group_Id IS NULL
@@ -61,8 +57,8 @@ AS
                           fees.[state] AS state,
                           SUM(fees.amount) AS amount,
                           SUM(fees.amount_billed_on) AS amountBilledOn -- calculatedOn
-          FROM            Capspay.Ps_Pay_Sheet ps WITH (NOLOCK)
-          INNER JOIN      Capspay.Pr_Invoice_Group ig WITH (NOLOCK) ON ps.invoice_group_id = ig.invoice_group_id
+          FROM            Capspay.Ps_Pay_Sheet ps WITH (Nolock)
+          INNER JOIN      Capspay.Pr_Invoice_Group ig WITH (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
                                                                        AND ps.eor_employee_id = @P_Eor_Employee_Id
                                                                        AND ps.pay_year = YEAR(@Pay_Date)
                                                                        AND ps.pay_date <= @Pay_Date
@@ -71,13 +67,13 @@ AS
                                                                        AND ig.eor_id = @P_Eor_Id
                                                                        AND (ig.is_finalized = 1
                                                                              OR ig.invoice_group_id = @P_Invoice_Group_Id)
-          INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.pay_sheet_id = ps.Pay_Sheet_Id
+          INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (Nolock) ON tch.pay_sheet_id = ps.pay_sheet_id
                                                                           AND tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Billing_Fee fees WITH (NOLOCK) ON tch.timecard_header_id = fees.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Billing_Fee fees WITH (Nolock) ON tch.timecard_header_id = fees.timecard_header_id
                                                                                 AND fees.is_deleted = 0
-          INNER JOIN      Capspay.Cl_Client cl WITH (NOLOCK) ON ig.client_id = cl.client_id
+          INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON ig.client_id = cl.client_id
                                                                 AND cl.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Cl_Client_Billing_Pool billing_pool WITH (NOLOCK) ON cl.client_billing_pool_id = billing_pool.client_billing_pool_id
+          LEFT OUTER JOIN Capspay.Cl_Client_Billing_Pool billing_pool WITH (Nolock) ON cl.client_billing_pool_id = billing_pool.client_billing_pool_id
                                                                                        AND billing_pool.is_deleted = 0
           WHERE           (@V_Client_Billing_Pool_Id IS NULL
                             OR @V_Client_Billing_Pool_Id = billing_pool.client_billing_pool_id)
@@ -89,15 +85,11 @@ AS
             fees.fee_type_id,
             country,
             fees.[state]
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
 
-
-
-
-
-GO
+Go 

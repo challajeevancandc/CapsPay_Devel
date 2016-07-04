@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_payment_list] @P_Invoice_Group_Id BIGINT
 AS
@@ -20,8 +23,8 @@ AS
           FROM   Capspay.Vw_Gross_Lines
           WHERE  invoice_group_id = @P_Invoice_Group_Id
                  AND is_deleted = 0
-                 --AND is_taxable = 1
 
+          --AND is_taxable = 1
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)
 
@@ -73,7 +76,7 @@ AS
                                                                           AND tch.is_deleted = 0
           INNER JOIN      #tmp_gross_lines tcg WITH (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                 AND tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tcg.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
@@ -338,7 +341,7 @@ AS
                                                                         AND tax_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON emp.eor_employee_id = tch.eor_employee_id
                                                                        AND emp.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
                           AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -402,7 +405,7 @@ AS
                                                                         AND tax_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee emp WITH (Nolock) ON emp.eor_employee_id = tch.eor_employee_id
                                                                        AND emp.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha WITH (Nolock) ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha WITH (Nolock) ON tch.timecard_header_id = tcha.timecard_header_id
                                                                                       AND tcha.is_deleted = 0
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
                           AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -472,11 +475,11 @@ AS
             ps.eor_employee_id,
             emp.employee_type_id
           ORDER      BY
-            employeeTypeId,
-            paySheetId,
+            employeetypeid,
+            paysheetid,
             paydate,
             rowtype,
-            isZeroNet,
+            iszeronet,
             istaxable,
             ispayexpensesepcheck,
             swtstate
@@ -487,4 +490,4 @@ AS
       END Catch
   END
 
-GO
+Go 

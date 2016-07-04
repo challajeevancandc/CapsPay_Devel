@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_tax_list] @P_Invoice_Group_Id INT
 AS
@@ -185,8 +188,8 @@ AS
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Billing_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
                                                                  AND tax.is_deleted = 0
-          LEFT OUTER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
-                                                                        AND ISNULL(tcha.is_negative_adjustment,0) = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND (tch.timecard_header_adjusted_from_id IS NULL
                                                                               OR tcha.is_adjust_billing = 1)
                                                                         AND tcha.is_deleted = 0
@@ -291,14 +294,14 @@ AS
             END,
             proj.project_id
           ORDER           BY
-            feeTypeId,
-            eorEmployeeId,
+            feetypeid,
+            eoremployeeid,
             ssn,
-            eoremp.Pay_Frequency,
-            etype.Employee_Type,
-            pb.Batch_Id,
-            pb.Work_Start_Date,
-            tch.Timecard_Header_Id
+            eoremp.pay_frequency,
+            etype.employee_type,
+            pb.batch_id,
+            pb.work_start_date,
+            tch.timecard_header_id
       END Try
 
       BEGIN Catch
@@ -306,4 +309,4 @@ AS
       END Catch
   END
 
-GO
+Go 

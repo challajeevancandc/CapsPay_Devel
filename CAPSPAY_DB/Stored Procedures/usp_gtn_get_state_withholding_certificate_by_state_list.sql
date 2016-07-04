@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_state_withholding_certificate_by_state_list] @P_Eor_Employee_Id INT,
                                                                                      @P_State           VARCHAR(2),
@@ -22,31 +25,31 @@ AS
           IF OBJECT_ID('tempdb..#tmp_state_parms') IS NOT NULL
             DROP TABLE #tmp_state_parms;
 
-          SELECT     w4_state.[state] AS [state],
-                     tax_states.state_num AS stateNum,
-                     w4_state.internal_param_name AS internalParmName,
-                     w4_state.value AS parmValue,
-                     w4_state.effective_date AS stateW4EffectiveDate,
-                     'EOR STATE' AS w4Source
+          SELECT     W4_state.[state] AS [state],
+                     Tax_states.State_num AS Statenum,
+                     W4_state.Internal_param_name AS Internalparmname,
+                     W4_state.Value AS Parmvalue,
+                     W4_state.Effective_date AS Statew4effectivedate,
+                     'EOR STATE' AS W4source
           INTO       #tmp_state_parms
-          FROM       Capspay.Eo_Eor_Employee eor_emp
-          INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON eor_emp.eor_employee_id = w4_state.eor_employee_id
-                                                                  AND w4_state.[state] = @P_State
-                                                                  AND CAST(w4_state.effective_date AS DATE) <= @P_Effective_Date
-                                                                  AND w4_state.is_deleted = 0
-          INNER JOIN Capspay.Pr_Tax_States tax_states ON w4_state.[state] = tax_states.state_code
-          WHERE      eor_emp.eor_employee_id = @P_Eor_Employee_Id
-                     AND (w4_state.eor_employee_w4_state_id IS NULL
-                           OR w4_state.eor_employee_w4_state_id = (SELECT w4_state2.eor_employee_w4_state_id
-                                                                   FROM   Capspay.Eo_Eor_Employee_W4_State w4_state2
-                                                                   WHERE  w4_state2.eor_employee_id = eor_emp.eor_employee_id
-                                                                          AND w4_state2.[state] = @P_State
-														    AND w4_state2.Eor_Employee_Id=@P_Eor_Employee_Id
-                                                                          AND w4_state2.internal_param_name = w4_state.internal_param_name
-                                                                          AND CAST(w4_state2.effective_date AS DATE) <= @P_Effective_Date
-                                                                          AND w4_state2.is_deleted = 0
+          FROM       Capspay.Eo_eor_employee eor_emp
+          INNER JOIN Capspay.Eo_eor_employee_w4_state w4_state ON Eor_emp.Eor_employee_id = W4_state.Eor_employee_id
+                                                                  AND W4_state.[state] = @P_State
+                                                                  AND CAST(W4_state.Effective_date AS DATE) <= @P_Effective_Date
+                                                                  AND W4_state.Is_deleted = 0
+          INNER JOIN Capspay.Pr_tax_states tax_states ON W4_state.[state] = Tax_states.State_code
+          WHERE      Eor_emp.Eor_employee_id = @P_Eor_Employee_Id
+                     AND (W4_state.Eor_employee_w4_state_id IS NULL
+                           OR W4_state.Eor_employee_w4_state_id = (SELECT W4_state2.Eor_employee_w4_state_id
+                                                                   FROM   Capspay.Eo_eor_employee_w4_state w4_state2
+                                                                   WHERE  W4_state2.Eor_employee_id = Eor_emp.Eor_employee_id
+                                                                          AND W4_state2.[state] = @P_State
+														    AND W4_state2.Eor_employee_id=@P_Eor_Employee_Id
+                                                                          AND W4_state2.Internal_param_name = W4_state.Internal_param_name
+                                                                          AND CAST(W4_state2.Effective_date AS DATE) <= @P_Effective_Date
+                                                                          AND W4_state2.Is_deleted = 0
                                                                    ORDER  BY
-                                                                    w4_state2.effective_date DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY))
+                                                                    W4_state2.Effective_date DESC Offset 0 Rows FETCH Next 1 Row Only))
 
           SET @V_Parm_Rows = @@ROWCOUNT;
 
@@ -56,62 +59,62 @@ AS
                 IF OBJECT_ID('tempdb..#tmp_state_parms1') IS NOT NULL
                   DROP TABLE #tmp_state_parms1
 
-                SELECT     tax_states.state_code AS [state],
-                           tax_states.state_num AS stateNum,
-                           sym.internalparmname AS internalParmName,
+                SELECT     Tax_states.State_code AS [state],
+                           Tax_states.State_num AS Statenum,
+                           Sym.Internalparmname AS Internalparmname,
                            CASE
-                             WHEN sym.internalparmname = 'FILINGSTATUS' THEN
+                             WHEN Sym.Internalparmname = 'FILINGSTATUS' THEN
                                CASE
                                  WHEN @P_State = 'GA' THEN
                                    CASE
-                                     WHEN w4_fed.filing_status = 2 THEN
+                                     WHEN W4_fed.Filing_status = 2 THEN
                                        'B'
                                      ELSE
                                        'A'
                                    END
                                  ELSE
                                    CASE
-                                     WHEN w4_fed.filing_status = 2 THEN
+                                     WHEN W4_fed.Filing_status = 2 THEN
                                        'M'
                                      ELSE
                                        'S'
                                    END
                                END
-                             WHEN sym.internalparmname = 'EXEMPT' THEN
+                             WHEN Sym.Internalparmname = 'EXEMPT' THEN
                                CASE
-                                 WHEN w4_fed.is_fwt_exempt = 1 THEN
+                                 WHEN W4_fed.Is_fwt_exempt = 1 THEN
                                    'TRUE'
                                  ELSE
                                    'FALSE'
                                END
                              ELSE
-                               concat('0', w4_fed.num_allowances)
-                           END AS parmValue,
-                           w4_fed.effective_date AS stateW4EffectiveDate,
-                           'EOR FEDERAL' AS w4Source
+                               concat('0', W4_fed.Num_allowances)
+                           END AS Parmvalue,
+                           W4_fed.Effective_date AS Statew4effectivedate,
+                           'EOR FEDERAL' AS W4source
                 INTO       #tmp_state_parms1
-                FROM       Capspay.Eo_Eor_Employee eor_emp
-                INNER JOIN Capspay.Pr_Tax_States tax_states ON tax_states.state_code = @P_State
-                                                               AND tax_states.is_default_fed_w4 = 1
-                INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON eor_emp.eor_employee_id = w4_fed.eor_employee_id
-                                                                    AND CAST(w4_fed.effective_date AS DATE) <= @P_Effective_Date
-                                                                    AND w4_fed.is_deleted = 0
-                INNER JOIN Symmetrytaxes.Dbo.State_Parms sym ON sym.stateabbrev = @P_State
-                                                                AND (sym.internalparmname = 'FILINGSTATUS'
-                                                                      OR sym.internalparmname = 'REGULARALLOWANCES'
-                                                                      OR sym.internalparmname = 'TOTALALLOWANCES'
-                                                                      OR sym.internalparmname = 'EXEMPT'
-                                                                      OR sym.internalparmname = 'DEPENDENTS') -- AL
-                                                                AND sym.taxactivationdate <= @P_Effective_Date
-                                                                AND sym.taxterminationdate > @P_Effective_Date
-                WHERE      eor_emp.eor_employee_id = @P_Eor_Employee_Id
-                           AND w4_fed.eor_employee_w4_fed_id = (SELECT w4_fed2.eor_employee_w4_fed_id
-                                                                FROM   Capspay.Eo_Eor_Employee_W4_Fed w4_fed2
-                                                                WHERE  w4_fed2.eor_employee_id = eor_emp.eor_employee_id
-                                                                       AND CAST(w4_fed2.effective_date AS DATE) <= @P_Effective_Date
-                                                                       AND w4_fed2.is_deleted = 0
+                FROM       Capspay.Eo_eor_employee eor_emp
+                INNER JOIN Capspay.Pr_tax_states tax_states ON Tax_states.State_code = @P_State
+                                                               AND Tax_states.Is_default_fed_w4 = 1
+                INNER JOIN Capspay.Eo_eor_employee_w4_fed w4_fed ON Eor_emp.Eor_employee_id = W4_fed.Eor_employee_id
+                                                                    AND CAST(W4_fed.Effective_date AS DATE) <= @P_Effective_Date
+                                                                    AND W4_fed.Is_deleted = 0
+                INNER JOIN Symmetrytaxes.Dbo.State_parms sym ON Sym.Stateabbrev = @P_State
+                                                                AND (Sym.Internalparmname = 'FILINGSTATUS'
+                                                                      OR Sym.Internalparmname = 'REGULARALLOWANCES'
+                                                                      OR Sym.Internalparmname = 'TOTALALLOWANCES'
+                                                                      OR Sym.Internalparmname = 'EXEMPT'
+                                                                      OR Sym.Internalparmname = 'DEPENDENTS') -- AL
+                                                                AND Sym.Taxactivationdate <= @P_Effective_Date
+                                                                AND Sym.Taxterminationdate > @P_Effective_Date
+                WHERE      Eor_emp.Eor_employee_id = @P_Eor_Employee_Id
+                           AND W4_fed.Eor_employee_w4_fed_id = (SELECT W4_fed2.Eor_employee_w4_fed_id
+                                                                FROM   Capspay.Eo_eor_employee_w4_fed w4_fed2
+                                                                WHERE  W4_fed2.Eor_employee_id = Eor_emp.Eor_employee_id
+                                                                       AND CAST(W4_fed2.Effective_date AS DATE) <= @P_Effective_Date
+                                                                       AND W4_fed2.Is_deleted = 0
                                                                 ORDER  BY
-                                                                 w4_fed2.effective_date DESC  OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY)
+                                                                 W4_fed2.Effective_date DESC  Offset 0 Rows FETCH Next 1 Row Only)
 
                 SET @V_Parm_Rows = @@ROWCOUNT;
 
@@ -121,24 +124,24 @@ AS
                       IF OBJECT_ID('tempdb..#tmp_state_parms2') IS NOT NULL
                         DROP TABLE #tmp_state_parms2;
 
-                      SELECT     tax_states.state_code AS [state],
-                                 tax_states.state_num AS stateNum,
-                                 w4_state.internalparmname AS internalParmName,
-                                 w4_state.defaultvalue AS parmValue,
+                      SELECT     Tax_states.State_code AS [state],
+                                 Tax_states.State_num AS Statenum,
+                                 W4_state.Internalparmname AS Internalparmname,
+                                 W4_state.Defaultvalue AS Parmvalue,
                                  CASE
-                                   WHEN w4_state.taxactivationdate = '1900-01-01' THEN
+                                   WHEN W4_state.Taxactivationdate = '1900-01-01' THEN
                                      '2000-01-01'
                                    ELSE
-                                     w4_state.taxactivationdate
-                                 END AS stateW4EffectiveDate,
-                                 'SYMMETRY STATE' AS w4Source
+                                     W4_state.Taxactivationdate
+                                 END AS Statew4effectivedate,
+                                 'SYMMETRY STATE' AS W4source
                       INTO       #tmp_state_parms2
-                      FROM       Capspay.Eo_Eor_Employee eor_emp
-                      INNER JOIN Capspay.Pr_Tax_States tax_states ON tax_states.state_code = @P_State
-                      INNER JOIN Symmetrytaxes.Dbo.State_Parms w4_state ON w4_state.stateabbrev = @P_State
-                                                                           AND w4_state.taxactivationdate <= @P_Effective_Date
-                                                                           AND w4_state.taxterminationdate > @P_Effective_Date
-                      WHERE      eor_emp.eor_employee_id = @P_Eor_Employee_Id
+                      FROM       Capspay.Eo_eor_employee eor_emp
+                      INNER JOIN Capspay.Pr_tax_states tax_states ON Tax_states.State_code = @P_State
+                      INNER JOIN Symmetrytaxes.Dbo.State_parms w4_state ON W4_state.Stateabbrev = @P_State
+                                                                           AND W4_state.Taxactivationdate <= @P_Effective_Date
+                                                                           AND W4_state.Taxterminationdate > @P_Effective_Date
+                      WHERE      Eor_emp.Eor_employee_id = @P_Eor_Employee_Id
 
                       --  return rows
                       SELECT *
@@ -163,5 +166,4 @@ AS
           THROW;
       END Catch
   END
-
-GO
+Go 

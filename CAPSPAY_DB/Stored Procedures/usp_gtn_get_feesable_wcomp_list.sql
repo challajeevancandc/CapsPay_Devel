@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_wcomp_list] @P_Invoice_Group_Id BIGINT
 AS
@@ -136,7 +139,7 @@ AS
                                                           AND Ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND (Tch.timecard_header_adjusted_from_id IS NULL
                                                                               OR Tcha.is_adjust_billing = 1)
@@ -459,7 +462,7 @@ AS
                                                           AND Ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          INNER JOIN      Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                         AND isnull(isnull(tcha.is_negative_adjustment, 0), 0) = 0
                                                                         AND (COALESCE(Tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR Tcha.is_adjust_billing = 1)
@@ -604,4 +607,4 @@ AS
       END Catch
   END
 
-GO
+Go 

@@ -1,18 +1,19 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
+Go
 
+SET Ansi_nulls ON
 
-CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_list] (@P_Project_Id          INT,
-                                                     @P_Filter              VARCHAR(250),
-                                                     @P_Order_By            VARCHAR(100),
-                                                     @P_Offset              INT,
-                                                     @P_Pagelimit           INT)
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_get_proj_employee_list] (@P_Project_Id INT,
+                                                         @P_Filter     VARCHAR(250),
+                                                         @P_Order_By   VARCHAR(100),
+                                                         @P_Offset     INT,
+                                                         @P_Pagelimit  INT)
 AS
-    SET NOCOUNT ON;
-    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    SET Nocount ON;
+    SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
       DECLARE @Sql NVARCHAR(4000);
@@ -23,7 +24,7 @@ AS
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results;
 
-      BEGIN TRY
+      BEGIN Try
           WITH Min_occ(project_employee_id, occupation_id)
                AS (SELECT     Occ.project_employee_id,
                               MIN(occupation_id) AS Occupation_id
@@ -110,7 +111,8 @@ AS
                                                                       AND proj_emp.is_deleted = 0
                    INNER JOIN Capspay.Em_Occupation occ ON occ.occupation_id = tch.occupation_id
                                                            AND occ.is_deleted = 0
-                   WHERE      proj_emp.Project_Id = @P_Project_Id AND tch.Is_Deleted=0)
+                   WHERE      proj_emp.project_id = @P_Project_Id
+                              AND tch.is_deleted = 0)
           --Results Loading
           SELECT          Proj_emp.project_employee_id AS projectEmployeeId,
                           Cl_emp.last_name AS lastName,
@@ -183,8 +185,8 @@ AS
                           Occ.distant_tk9_default AS distantTk9Default,
                           Occ.distant_tk10_default AS distantTk10Default,
                           COALESCE(Occ.update_count, 0) AS occUpdateCount,
-                          IIF(Occ_in_use.project_employee_id IS NOT NULL, 1, 0) AS occupationInUse,
-					 proj_emp.Updated_On AS updateDatetime, 
+                          iif(Occ_in_use.project_employee_id IS NOT NULL, 1, 0) AS occupationInUse,
+                          proj_emp.updated_on AS updateDatetime,
                           NULL AS totalCount,
                           '01-details' AS detailType
           INTO            #tmp_pre_results
@@ -222,7 +224,7 @@ AS
           --Insert detail records
           SET @Sql = 'Insert INTO #tmp_results SELECT * FROM   #tmp_pre_results Where '
                      + @P_Filter + ' ORDER BY '
-                     + ISNULL(@P_Order_By, 'Userid') + ' Offset '
+                     + isnull(@P_Order_By, 'Userid') + ' Offset '
                      + CONVERT(VARCHAR, @P_Offset)
                      + ' Rows FETCH Next '
                      + CONVERT(VARCHAR, @P_Pagelimit)
@@ -230,7 +232,6 @@ AS
 
           EXECUTE sp_executesql
             @Sql;
-
 
           --Insert Total Record
           SET @Sql =
@@ -244,11 +245,11 @@ AS
     FROM   #tmp_results
     ORDER  BY
       id;
-END TRY
+END Try
 
-    BEGIN CATCH
+    BEGIN Catch
         THROW;
-    END CATCH
+    END Catch
 
     IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
       DROP TABLE #tmp_pre_results;
@@ -257,6 +258,4 @@ END TRY
       DROP TABLE #tmp_results;
 END
 
-
-
-GO
+Go 

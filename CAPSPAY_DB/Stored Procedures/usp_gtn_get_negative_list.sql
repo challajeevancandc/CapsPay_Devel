@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_negative_list] @P_Invoice_Group_Id BIGINT
 AS
@@ -29,8 +32,9 @@ AS
           FROM       Capspay.Pr_Invoice_Group ig
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
                                                 AND ps.is_deleted = 0
-          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
-          INNER JOIN Capspay.Ps_Eor_Tax tax ON tch.Timecard_Header_Id = tax.Timecard_Header_Id
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                       AND tch.is_deleted = 0
+          INNER JOIN Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
                                                AND tax.is_deleted = 0
           WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
                      AND ig.is_deleted = 0
@@ -56,4 +60,4 @@ AS
       END Catch
   END
 
-GO
+Go 

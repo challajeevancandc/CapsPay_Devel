@@ -264,7 +264,6 @@ AS
                                                            OR lkp.value = 'OSETMTF2')
                                                      AND lkp.is_deleted = 0
 
-
           -- Update timecard_billing so billed_on does not get re-adjusted 
           UPDATE Capspay.Tc_Timecard_Billing_Workers_Comp
           SET    update_count = 1

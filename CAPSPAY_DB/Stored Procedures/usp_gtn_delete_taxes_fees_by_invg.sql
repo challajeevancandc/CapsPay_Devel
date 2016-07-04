@@ -138,4 +138,4 @@ AS
              AND inv_msgs.is_deleted = 0
   END
 
-Go
+Go 

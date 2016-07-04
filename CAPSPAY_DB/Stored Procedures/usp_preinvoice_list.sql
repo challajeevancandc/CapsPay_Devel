@@ -1,29 +1,32 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[usp_preinvoice_list] (@p_Eor_Id           TINYINT,
-                                                  @p_Invoice_Group_Id BIGINT,
-                                                  @p_Invoice_Num      BIGINT,
-                                                  @p_batch_id         BIGINT,
-                                                  @p_Office_id        TINYINT,
-                                                  @p_Client_id        INT,
-                                                  @p_Project_id       INT,
-                                                  @p_batch_type		VARCHAR(15),
-                                                  @p_Ig_Status        VARCHAR(15),
-                                                  @p_User_id          INT,
-                                                  @p_Pay_Date_From    DATE,
-                                                  @p_Pay_Date_To      DATE,
-                                                  @p_PageOffset       SMALLINT,
-                                                  @p_PageLimit        SMALLINT)
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_preinvoice_list] (@P_Eor_Id           TINYINT,
+                                                  @P_Invoice_Group_Id BIGINT,
+                                                  @P_Invoice_Num      BIGINT,
+                                                  @P_Batch_Id         BIGINT,
+                                                  @P_Office_Id        TINYINT,
+                                                  @P_Client_Id        INT,
+                                                  @P_Project_Id       INT,
+                                                  @P_Batch_Type		VARCHAR(15),
+                                                  @P_Ig_Status        VARCHAR(15),
+                                                  @P_User_Id          INT,
+                                                  @P_Pay_Date_From    DATE,
+                                                  @P_Pay_Date_To      DATE,
+                                                  @P_Pageoffset       SMALLINT,
+                                                  @P_Pagelimit        SMALLINT)
 AS
-    SET nocount ON;
-    SET TRANSACTION isolation level READ uncommitted;
+    SET Nocount ON;
+    SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
       /*Usage: Pre-Invoice/Audit Screen in the Main App*/
-      BEGIN TRY
+      BEGIN Try
           --Create Temp tables 
           IF OBJECT_ID('tempdb..#tmp_Ig_List') IS NOT NULL
             DROP TABLE #tmp_ig_list
@@ -47,296 +50,296 @@ AS
           --Filtered Invoice Groups Ids list
           CREATE TABLE #tmp_ig_list
             (
-               invoice_group_id BIGINT
+               Invoice_group_id BIGINT
             )
 
-          IF(@p_PageOffset IS NULL
-             AND @p_PageLimit IS NULL) --For Pagination total rows count
+          IF(@P_Pageoffset IS NULL
+             AND @P_Pagelimit IS NULL) --For Pagination total rows count
             BEGIN
                 INSERT INTO #tmp_ig_list
                 SELECT     DISTINCT
-                           ig.invoice_group_id
-                FROM       capspay.pr_invoice_group ig
-                INNER JOIN capspay.pr_invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                     AND inv.is_deleted = 0
-                INNER JOIN capspay.pa_batch pb ON pb.invoice_id = inv.invoice_id
-                                                  AND pb.is_deleted = 0
-                INNER JOIN capspay.cl_project proj ON proj.project_id = pb.project_id
-                                                      AND proj.is_deleted = 0
-                INNER JOIN capspay.cl_client cl ON cl.client_id = proj.client_id
-                                                   AND cl.is_deleted = 0
-                WHERE      ig.is_deleted = 0
-                           AND cl.eor_id = @p_Eor_Id
-                           AND ig.is_finalized = 0
-                           AND pb.batch_status IN ('Invoiced', 'Pre-Invoiced')
-                           AND (@p_batch_id IS NULL
-                                 OR pb.batch_id = @p_batch_id)
-                           AND (@p_Invoice_Num IS NULL
-                                 OR inv.invoice_num = @p_Invoice_Num)
-                           AND (@p_Invoice_Group_Id IS NULL
-                                 OR ig.invoice_group_id = @p_Invoice_Group_Id)
-                           AND (@p_Client_id IS NULL
-                                 OR cl.client_id = @p_Client_id)
-                           AND (@p_Project_id IS NULL
-                                 OR proj.project_id = @p_Project_id)
-                           AND ig.is_sent_to_accounting = 0
-                           AND (@p_Office_id IS NULL
-                                 OR isnull(ig.invoice_office_id, ig.office_id) = @p_Office_id)
-                           AND (@p_User_id IS NULL
-                                 OR ig.updated_by = @p_User_id)
-                           AND (@p_Pay_Date_From IS NULL
-                                 OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
-                           AND (@p_Ig_Status IS NULL
-                                 OR ig.[Status] =
-                                    @p_Ig_Status)
-                           AND (@p_batch_type IS NULL
-                                 OR pb.batch_type = @p_batch_type)
+                           Ig.Invoice_group_id
+                FROM       Capspay.Pr_invoice_group ig
+                INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Ig.Invoice_group_id
+                                                     AND Inv.Is_deleted = 0
+                INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
+                                                  AND Pb.Is_deleted = 0
+                INNER JOIN Capspay.Cl_project proj ON Proj.Project_id = Pb.Project_id
+                                                      AND Proj.Is_deleted = 0
+                INNER JOIN Capspay.Cl_client cl ON Cl.Client_id = Proj.Client_id
+                                                   AND Cl.Is_deleted = 0
+                WHERE      Ig.Is_deleted = 0
+                           AND Cl.Eor_id = @P_Eor_Id
+                           AND Ig.Is_finalized = 0
+                           AND Pb.Batch_status IN ('Invoiced', 'Pre-Invoiced')
+                           AND (@P_Batch_Id IS NULL
+                                 OR Pb.Batch_id = @P_Batch_Id)
+                           AND (@P_Invoice_Num IS NULL
+                                 OR Inv.Invoice_num = @P_Invoice_Num)
+                           AND (@P_Invoice_Group_Id IS NULL
+                                 OR Ig.Invoice_group_id = @P_Invoice_Group_Id)
+                           AND (@P_Client_Id IS NULL
+                                 OR Cl.Client_id = @P_Client_Id)
+                           AND (@P_Project_Id IS NULL
+                                 OR Proj.Project_id = @P_Project_Id)
+                           AND Ig.Is_sent_to_accounting = 0
+                           AND (@P_Office_Id IS NULL
+                                 OR isnull(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id)
+                           AND (@P_User_Id IS NULL
+                                 OR Ig.Updated_by = @P_User_Id)
+                           AND (@P_Pay_Date_From IS NULL
+                                 OR Ig.Pay_date BETWEEN @P_Pay_Date_From AND @P_Pay_Date_To)
+                           AND (@P_Ig_Status IS NULL
+                                 OR Ig.[Status] =
+                                    @P_Ig_Status)
+                           AND (@P_Batch_Type IS NULL
+                                 OR Pb.Batch_type = @P_Batch_Type)
 
-                SELECT COUNT(*) AS total_rows
+                SELECT COUNT(*) AS Total_rows
                 FROM   #tmp_ig_list
             END
           ELSE
             BEGIN
                 INSERT INTO #tmp_ig_list
                 SELECT     DISTINCT
-                           ig.invoice_group_id
-                FROM       capspay.pr_invoice_group ig
-                INNER JOIN capspay.pr_invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                     AND inv.is_deleted = 0
-                INNER JOIN capspay.pa_batch pb ON pb.invoice_id = inv.invoice_id
-                                                  AND pb.is_deleted = 0
-                INNER JOIN capspay.cl_project proj ON proj.project_id = pb.project_id
-                                                      AND proj.is_deleted = 0
-                INNER JOIN capspay.cl_client cl ON cl.client_id = proj.client_id
-                                                   AND cl.is_deleted = 0
-                WHERE      ig.is_deleted = 0
-                           AND cl.eor_id = @p_Eor_Id
-                           AND ig.is_finalized = 0
-                           AND pb.batch_status IN ('Invoiced', 'Pre-Invoiced')
-                           AND (@p_batch_id IS NULL
-                                 OR pb.batch_id = @p_batch_id)
-                           AND (@p_Invoice_Num IS NULL
-                                 OR inv.invoice_num = @p_Invoice_Num)
-                           AND (@p_Invoice_Group_Id IS NULL
-                                 OR ig.invoice_group_id = @p_Invoice_Group_Id)
-                           AND (@p_Client_id IS NULL
-                                 OR cl.client_id = @p_Client_id)
-                           AND (@p_Project_id IS NULL
-                                 OR proj.project_id = @p_Project_id)
-                           AND ig.is_sent_to_accounting = 0
-                           AND (@p_Office_id IS NULL
-                                 OR isnull(ig.invoice_office_id, ig.office_id) = @p_Office_id)
-                           AND (@p_User_id IS NULL
-                                 OR ig.updated_by = @p_User_id)
-                           AND (@p_Pay_Date_From IS NULL
-                                 OR ig.pay_date BETWEEN @p_Pay_Date_From AND @p_Pay_Date_To)
-                           AND (@p_Ig_Status IS NULL
-                                 OR ig.[Status] =
-                                    @p_Ig_Status)
-                           AND (@p_batch_type IS NULL
-                                 OR pb.batch_type = @p_batch_type)
-                ORDER BY ig.Invoice_Group_Id DESC OFFSET @p_PageOffset ROWS FETCH NEXT @p_PageLimit ROWS ONLY
+                           Ig.Invoice_group_id
+                FROM       Capspay.Pr_invoice_group ig
+                INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Ig.Invoice_group_id
+                                                     AND Inv.Is_deleted = 0
+                INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
+                                                  AND Pb.Is_deleted = 0
+                INNER JOIN Capspay.Cl_project proj ON Proj.Project_id = Pb.Project_id
+                                                      AND Proj.Is_deleted = 0
+                INNER JOIN Capspay.Cl_client cl ON Cl.Client_id = Proj.Client_id
+                                                   AND Cl.Is_deleted = 0
+                WHERE      Ig.Is_deleted = 0
+                           AND Cl.Eor_id = @P_Eor_Id
+                           AND Ig.Is_finalized = 0
+                           AND Pb.Batch_status IN ('Invoiced', 'Pre-Invoiced')
+                           AND (@P_Batch_Id IS NULL
+                                 OR Pb.Batch_id = @P_Batch_Id)
+                           AND (@P_Invoice_Num IS NULL
+                                 OR Inv.Invoice_num = @P_Invoice_Num)
+                           AND (@P_Invoice_Group_Id IS NULL
+                                 OR Ig.Invoice_group_id = @P_Invoice_Group_Id)
+                           AND (@P_Client_Id IS NULL
+                                 OR Cl.Client_id = @P_Client_Id)
+                           AND (@P_Project_Id IS NULL
+                                 OR Proj.Project_id = @P_Project_Id)
+                           AND Ig.Is_sent_to_accounting = 0
+                           AND (@P_Office_Id IS NULL
+                                 OR isnull(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id)
+                           AND (@P_User_Id IS NULL
+                                 OR Ig.Updated_by = @P_User_Id)
+                           AND (@P_Pay_Date_From IS NULL
+                                 OR Ig.Pay_date BETWEEN @P_Pay_Date_From AND @P_Pay_Date_To)
+                           AND (@P_Ig_Status IS NULL
+                                 OR Ig.[Status] =
+                                    @P_Ig_Status)
+                           AND (@P_Batch_Type IS NULL
+                                 OR Pb.Batch_type = @P_Batch_Type)
+                ORDER BY Ig.Invoice_group_id DESC Offset @P_Pageoffset Rows FETCH Next @P_Pagelimit Rows Only
 
-                CREATE INDEX ix_tmp_ig_list
-                  ON #tmp_ig_list(invoice_group_id)
+                CREATE INDEX Ix_tmp_ig_list
+                  ON #tmp_ig_list(Invoice_group_id)
 
                 --Number of Invoices By Invoice Group
-                SELECT     inv.invoice_group_id,
-                           COUNT(inv.invoice_id) AS Num_Of_Invoices
+                SELECT     Inv.Invoice_group_id,
+                           COUNT(Inv.Invoice_id) AS Num_of_invoices
                 INTO       #tmp_inv_count
-                FROM       capspay.pr_invoice inv
-                INNER JOIN #tmp_ig_list tig ON tig.invoice_group_id = inv.invoice_group_id
-                WHERE      inv.is_deleted = 0
+                FROM       Capspay.Pr_invoice inv
+                INNER JOIN #tmp_ig_list tig ON Tig.Invoice_group_id = Inv.Invoice_group_id
+                WHERE      Inv.Is_deleted = 0
                 GROUP      BY
-                  inv.invoice_group_id
+                  Inv.Invoice_group_id
 
-                CREATE INDEX ix_tmp_Inv_Count
-                  ON #tmp_Inv_Count(invoice_group_id) INCLUDE(Num_Of_Invoices)
+                CREATE INDEX Ix_tmp_inv_count
+                  ON #tmp_inv_count(Invoice_group_id) Include(Num_of_invoices)
 
                 --Number of Timecards By Invoice Group
-                SELECT     inv.invoice_group_id,
-                           COUNT(tch.timecard_header_id) AS Num_Of_Tc
+                SELECT     Inv.Invoice_group_id,
+                           COUNT(Tch.Timecard_header_id) AS Num_of_tc
                 INTO       #tmp_tc_count
-                FROM       capspay.pr_invoice inv
-                INNER JOIN #tmp_ig_list tig ON tig.invoice_group_id = inv.invoice_group_id
-                INNER JOIN capspay.pa_batch pb ON pb.invoice_id = inv.invoice_id
-                                                  AND pb.is_deleted = 0
-                INNER JOIN capspay.tc_timecard_header tch ON tch.batch_id = pb.batch_id
-                                                             AND tch.is_deleted = 0
-                WHERE      inv.is_deleted = 0
+                FROM       Capspay.Pr_invoice inv
+                INNER JOIN #tmp_ig_list tig ON Tig.Invoice_group_id = Inv.Invoice_group_id
+                INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
+                                                  AND Pb.Is_deleted = 0
+                INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Batch_id = Pb.Batch_id
+                                                             AND Tch.Is_deleted = 0
+                WHERE      Inv.Is_deleted = 0
                 GROUP      BY
-                  inv.invoice_group_id
+                  Inv.Invoice_group_id
 
-                CREATE INDEX ix_tmp_tc_Count
-                  ON #tmp_tc_Count(invoice_group_id) INCLUDE(Num_Of_Tc)
+                CREATE INDEX Ix_tmp_tc_count
+                  ON #tmp_tc_count(Invoice_group_id) Include(Num_of_tc)
 
                 --Invoice Group Notes
-                SELECT     tig.invoice_group_id,
-                           COUNT(tx.text_id) AS Num_Of_notes
+                SELECT     Tig.Invoice_group_id,
+                           COUNT(Tx.Text_id) AS Num_of_notes
                 INTO       #tmp_ig_notes
                 FROM       #tmp_ig_list tig
-                INNER JOIN capspay.su_text tx ON tig.invoice_group_id = tx.parent_key
-                                                 AND tx.parent_table = 'INVG'
-                                                 AND tx.is_deleted = 0
+                INNER JOIN Capspay.Su_text tx ON Tig.Invoice_group_id = Tx.Parent_key
+                                                 AND Tx.Parent_table = 'INVG'
+                                                 AND Tx.Is_deleted = 0
                 GROUP      BY
-                  tig.invoice_group_id
+                  Tig.Invoice_group_id
 
-                CREATE INDEX ix_tmp_ig_Notes
-                  ON #tmp_ig_Notes(invoice_group_id) INCLUDE(Num_Of_notes)
+                CREATE INDEX Ix_tmp_ig_notes
+                  ON #tmp_ig_notes(Invoice_group_id) Include(Num_of_notes)
 
                 --Invoice Group Errors
-                SELECT     tig.invoice_group_id,
-                           COUNT(inv_msg.invoice_messages_id) AS Num_Of_errors
+                SELECT     Tig.Invoice_group_id,
+                           COUNT(Inv_msg.Invoice_messages_id) AS Num_of_errors
                 INTO       #tmp_ig_errors
                 FROM       #tmp_ig_list tig
-                INNER JOIN capspay.pr_invoice_messages inv_msg ON tig.invoice_group_id = inv_msg.invoice_group_id
-                                                                  AND inv_msg.is_deleted = 0
-                                                                  AND inv_msg.severity = 'E'
+                INNER JOIN Capspay.Pr_invoice_messages inv_msg ON Tig.Invoice_group_id = Inv_msg.Invoice_group_id
+                                                                  AND Inv_msg.Is_deleted = 0
+                                                                  AND Inv_msg.Severity = 'E'
                 GROUP      BY
-                  tig.invoice_group_id
+                  Tig.Invoice_group_id
 
-                CREATE INDEX ix_tmp_ig_errors
-                  ON #tmp_ig_errors(invoice_group_id) INCLUDE(Num_Of_errors)
+                CREATE INDEX Ix_tmp_ig_errors
+                  ON #tmp_ig_errors(Invoice_group_id) Include(Num_of_errors)
 
                 --Invoice Group Warnings
-                SELECT     tig.invoice_group_id,
-                           COUNT(inv_msg.invoice_messages_id) AS Num_Of_warnings
+                SELECT     Tig.Invoice_group_id,
+                           COUNT(Inv_msg.Invoice_messages_id) AS Num_of_warnings
                 INTO       #tmp_ig_warnings
                 FROM       #tmp_ig_list tig
-                INNER JOIN capspay.pr_invoice_messages inv_msg ON tig.invoice_group_id = inv_msg.invoice_group_id
-                                                                  AND inv_msg.is_deleted = 0
-                                                                  AND inv_msg.severity = 'W'
+                INNER JOIN Capspay.Pr_invoice_messages inv_msg ON Tig.Invoice_group_id = Inv_msg.Invoice_group_id
+                                                                  AND Inv_msg.Is_deleted = 0
+                                                                  AND Inv_msg.Severity = 'W'
                 GROUP      BY
-                  tig.invoice_group_id
+                  Tig.Invoice_group_id
 
-                CREATE INDEX ix_tmp_ig_warnings
-                  ON #tmp_ig_warnings(invoice_group_id) INCLUDE(Num_Of_warnings)
+                CREATE INDEX Ix_tmp_ig_warnings
+                  ON #tmp_ig_warnings(Invoice_group_id) Include(Num_of_warnings)
 
                 --Batch and invoice List By Invoice Group
-                SELECT tig.invoice_group_id,
+                SELECT Tig.Invoice_group_id,
                        STUFF((SELECT DISTINCT
-                                     concat(',', pb.batch_id)
-                              FROM   CapsPay.pa_batch pb
-                              JOIN   CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
-                                                               AND inv.is_deleted = 0
-                              WHERE  inv.invoice_group_id = tig.invoice_group_id
-                                     AND pb.is_deleted = 0
-                              FOR XML PATH('')), 1, 1, '') AS batchList,
+                                     concat(',', Pb.Batch_id)
+                              FROM   Capspay.Pa_batch pb
+                              JOIN   Capspay.Pr_invoice inv ON Inv.Invoice_id = Pb.Invoice_id
+                                                               AND Inv.Is_deleted = 0
+                              WHERE  Inv.Invoice_group_id = Tig.Invoice_group_id
+                                     AND Pb.Is_deleted = 0
+                              FOR Xml Path('')), 1, 1, '') AS Batchlist,
                        STUFF((SELECT DISTINCT
-                                     concat(',', inv.invoice_num)
-                              FROM   CapsPay.pr_invoice inv
-                              WHERE  inv.invoice_group_id = tig.invoice_group_id
-                                     AND inv.is_deleted = 0
-                              FOR XML PATH('')), 1, 1, '') AS invoiceList,
+                                     concat(',', Inv.Invoice_num)
+                              FROM   Capspay.Pr_invoice inv
+                              WHERE  Inv.Invoice_group_id = Tig.Invoice_group_id
+                                     AND Inv.Is_deleted = 0
+                              FOR Xml Path('')), 1, 1, '') AS Invoicelist,
                        STUFF((SELECT     DISTINCT
-                                         concat(',', cl.client_id)
-                              FROM       CapsPay.cl_client cl
-                              INNER JOIN CapsPay.cl_project proj ON proj.client_id = cl.client_id
-                                                                    AND proj.is_deleted = 0
-                              INNER JOIN CapsPay.pa_batch pb ON pb.project_id = proj.project_id
-                                                                AND pb.is_deleted = 0
-                              INNER JOIN CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
-                                                                   AND inv.is_deleted = 0
-                              WHERE      inv.invoice_group_id = tig.invoice_group_id
-                                         AND inv.is_deleted = 0
-                              FOR XML PATH('')), 1, 1, '') AS clientIds,
+                                         concat(',', Cl.Client_id)
+                              FROM       Capspay.Cl_client cl
+                              INNER JOIN Capspay.Cl_project proj ON Proj.Client_id = Cl.Client_id
+                                                                    AND Proj.Is_deleted = 0
+                              INNER JOIN Capspay.Pa_batch pb ON Pb.Project_id = Proj.Project_id
+                                                                AND Pb.Is_deleted = 0
+                              INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_id = Pb.Invoice_id
+                                                                   AND Inv.Is_deleted = 0
+                              WHERE      Inv.Invoice_group_id = Tig.Invoice_group_id
+                                         AND Inv.Is_deleted = 0
+                              FOR Xml Path('')), 1, 1, '') AS Clientids,
                        STUFF((SELECT     DISTINCT
-                                         concat(proj.Project_Id, ',')
-                              FROM       CapsPay.cl_project proj
-                              INNER JOIN CapsPay.pa_batch pb ON pb.project_id = proj.project_id
-                                                                AND pb.is_deleted = 0
-                              INNER JOIN CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
-                                                                   AND inv.is_deleted = 0
-                              WHERE      inv.invoice_group_id = tig.invoice_group_id
-                                         AND inv.is_deleted = 0
-                              FOR XML PATH('')), 1, 1, '') AS projectIds,
+                                         concat(Proj.Project_id, ',')
+                              FROM       Capspay.Cl_project proj
+                              INNER JOIN Capspay.Pa_batch pb ON Pb.Project_id = Proj.Project_id
+                                                                AND Pb.Is_deleted = 0
+                              INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_id = Pb.Invoice_id
+                                                                   AND Inv.Is_deleted = 0
+                              WHERE      Inv.Invoice_group_id = Tig.Invoice_group_id
+                                         AND Inv.Is_deleted = 0
+                              FOR Xml Path('')), 1, 1, '') AS Projectids,
                        STUFF((SELECT     DISTINCT
-                                         concat(cl.client_name, ',')
-                              FROM       CapsPay.cl_client cl
-                              INNER JOIN CapsPay.cl_project proj ON proj.client_id = cl.client_id
-                                                                    AND proj.is_deleted = 0
-                              INNER JOIN CapsPay.pa_batch pb ON pb.project_id = proj.project_id
-                                                                AND pb.is_deleted = 0
-                              INNER JOIN CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
-                                                                   AND inv.is_deleted = 0
-                              WHERE      inv.invoice_group_id = tig.invoice_group_id
-                                         AND inv.is_deleted = 0
-                              FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS clientName,
+                                         concat(Cl.Client_name, ',')
+                              FROM       Capspay.Cl_client cl
+                              INNER JOIN Capspay.Cl_project proj ON Proj.Client_id = Cl.Client_id
+                                                                    AND Proj.Is_deleted = 0
+                              INNER JOIN Capspay.Pa_batch pb ON Pb.Project_id = Proj.Project_id
+                                                                AND Pb.Is_deleted = 0
+                              INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_id = Pb.Invoice_id
+                                                                   AND Inv.Is_deleted = 0
+                              WHERE      Inv.Invoice_group_id = Tig.Invoice_group_id
+                                         AND Inv.Is_deleted = 0
+                              FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Clientname,
                        STUFF((SELECT     DISTINCT
-                                         concat(proj.proj_name, ',')
-                              FROM       CapsPay.cl_project proj
-                              INNER JOIN CapsPay.pa_batch pb ON pb.project_id = proj.project_id
-                                                                AND pb.is_deleted = 0
-                              INNER JOIN CapsPay.pr_invoice inv ON inv.invoice_id = pb.invoice_id
-                                                                   AND inv.is_deleted = 0
-                              WHERE      inv.invoice_group_id = tig.invoice_group_id
-                                         AND inv.is_deleted = 0
-                              FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS projectName
+                                         concat(Proj.Proj_name, ',')
+                              FROM       Capspay.Cl_project proj
+                              INNER JOIN Capspay.Pa_batch pb ON Pb.Project_id = Proj.Project_id
+                                                                AND Pb.Is_deleted = 0
+                              INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_id = Pb.Invoice_id
+                                                                   AND Inv.Is_deleted = 0
+                              WHERE      Inv.Invoice_group_id = Tig.Invoice_group_id
+                                         AND Inv.Is_deleted = 0
+                              FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname
                 INTO   #tmp_ig_batch_invoice
                 FROM   #tmp_ig_list tig
                 GROUP  BY
-                  tig.invoice_group_id
+                  Tig.Invoice_group_id
 
                 --Result
-                SELECT          ofc.office_id AS officeId,
-                                ofc.office_abrev AS officeName,
-                                LEFT(igbi.clientName,LEN(igbi.clientName)-1) AS clientName,
-                                ig.client_id AS clientId,
-						  igbi.clientIds AS clientIds,
-                                LEFT(igbi.projectName,LEN(igbi.projectName)-1) AS projectName,
-						  ig.project_id AS projectId,
-						  igbi.projectIds AS projectIds,
-                                ig.invoice_group_id AS invoiceGroupId,
-                                igbi.invoiceList AS invoiceList,
+                SELECT          Ofc.Office_id AS Officeid,
+                                Ofc.Office_abrev AS Officename,
+                                LEFT(Igbi.Clientname,LEN(Igbi.Clientname)-1) AS Clientname,
+                                Ig.Client_id AS Clientid,
+						  Igbi.Clientids AS Clientids,
+                                LEFT(Igbi.Projectname,LEN(Igbi.Projectname)-1) AS Projectname,
+						  Ig.Project_id AS Projectid,
+						  Igbi.Projectids AS Projectids,
+                                Ig.Invoice_group_id AS Invoicegroupid,
+                                Igbi.Invoicelist AS Invoicelist,
                                 CASE
-                                  WHEN pb.batch_type = 'Adjustment' THEN
-                                    concat(CONVERT(VARCHAR, pb.batch_id), '*')
+                                  WHEN Pb.Batch_type = 'Adjustment' THEN
+                                    concat(CONVERT(VARCHAR, Pb.Batch_id), '*')
                                   ELSE
-                                    igbi.batchList
-                                END AS batchList,
-                                ig.status AS invoiceGroupStatus,
-                                format(ig.due_date, 'yyyy-MM-dd') AS dueDate,
-                                format(ig.pay_date, 'yyyy-MM-dd') AS payDate,
-                                isnull(tinvc.num_of_invoices, 0) AS numberOfInvoices,
-                                isnull(ttc.num_of_tc, 0) AS numberOfTimecards,
-                                isnull(tin.num_of_notes, 0) AS notes,
-                                ig.update_count AS updateCount,
+                                    Igbi.Batchlist
+                                END AS Batchlist,
+                                Ig.Status AS Invoicegroupstatus,
+                                format(Ig.Due_date, 'yyyy-MM-dd') AS Duedate,
+                                format(Ig.Pay_date, 'yyyy-MM-dd') AS Paydate,
+                                isnull(Tinvc.Num_of_invoices, 0) AS Numberofinvoices,
+                                isnull(Ttc.Num_of_tc, 0) AS Numberoftimecards,
+                                isnull(Tin.Num_of_notes, 0) AS Notes,
+                                Ig.Update_count AS Updatecount,
                                 CASE
-                                  WHEN pb.batch_type = 'Adjustment'
-                                        OR pb.batch_type = 'Reissue-Checks' THEN
+                                  WHEN Pb.Batch_type = 'Adjustment'
+                                        OR Pb.Batch_type = 'Reissue-Checks' THEN
                                     1
                                   ELSE
                                     0
-                                END AS isAdjustment,
-                                usr.[user_id] AS userId,
-                                tie.num_of_errors AS errors,
-                                tiw.num_of_warnings AS warnings,
-                                ig.is_check_reissue AS isCheckReIssue
+                                END AS Isadjustment,
+                                Usr.[user_id] AS Userid,
+                                Tie.Num_of_errors AS Errors,
+                                Tiw.Num_of_warnings AS Warnings,
+                                Ig.Is_check_reissue AS Ischeckreissue
                 FROM            #tmp_ig_list tig
-                INNER JOIN      capspay.pr_invoice_group ig ON tig.invoice_group_id = ig.invoice_group_id
-                                                               AND ig.is_deleted = 0
-                INNER JOIN      capspay.pr_invoice inv ON inv.invoice_group_id = ig.invoice_group_id
-                                                          AND inv.is_deleted = 0
-                INNER JOIN      capspay.pa_batch pb ON pb.invoice_id = inv.invoice_id
-                                                       AND pb.is_deleted = 0
-                INNER JOIN      capspay.cl_project proj ON proj.project_id = pb.project_id
-                                                           AND proj.is_deleted = 0
-                INNER JOIN      capspay.cl_client cl ON cl.client_id = proj.client_id
-                                                        AND cl.is_deleted = 0
-                INNER JOIN      capspay.ax_office ofc ON ofc.office_id = isnull(ig.invoice_office_id, ig.office_id)
-                LEFT OUTER JOIN capspay.sys_security_user usr ON usr.security_user_id = ig.updated_by
-                LEFT OUTER JOIN #tmp_inv_count tinvc ON tinvc.invoice_group_id = ig.invoice_group_id
-                LEFT OUTER JOIN #tmp_tc_count ttc ON ttc.invoice_group_id = ig.invoice_group_id
-                LEFT OUTER JOIN #tmp_ig_notes tin ON tin.invoice_group_id = inv.invoice_group_id
-                LEFT OUTER JOIN #tmp_ig_errors tie ON tie.invoice_group_id = ig.invoice_group_id
-                LEFT OUTER JOIN #tmp_ig_warnings tiw ON tiw.invoice_group_id = ig.invoice_group_id
-			 LEFT OUTER JOIN #tmp_ig_batch_invoice igbi ON igbi.invoice_group_id = tig.invoice_group_id
-                WHERE           ig.is_deleted = 0
+                INNER JOIN      Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
+                                                               AND Ig.Is_deleted = 0
+                INNER JOIN      Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Ig.Invoice_group_id
+                                                          AND Inv.Is_deleted = 0
+                INNER JOIN      Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
+                                                       AND Pb.Is_deleted = 0
+                INNER JOIN      Capspay.Cl_project proj ON Proj.Project_id = Pb.Project_id
+                                                           AND Proj.Is_deleted = 0
+                INNER JOIN      Capspay.Cl_client cl ON Cl.Client_id = Proj.Client_id
+                                                        AND Cl.Is_deleted = 0
+                INNER JOIN      Capspay.Ax_office ofc ON Ofc.Office_id = isnull(Ig.Invoice_office_id, Ig.Office_id)
+                LEFT OUTER JOIN Capspay.Sys_security_user usr ON Usr.Security_user_id = Ig.Updated_by
+                LEFT OUTER JOIN #tmp_inv_count tinvc ON Tinvc.Invoice_group_id = Ig.Invoice_group_id
+                LEFT OUTER JOIN #tmp_tc_count ttc ON Ttc.Invoice_group_id = Ig.Invoice_group_id
+                LEFT OUTER JOIN #tmp_ig_notes tin ON Tin.Invoice_group_id = Inv.Invoice_group_id
+                LEFT OUTER JOIN #tmp_ig_errors tie ON Tie.Invoice_group_id = Ig.Invoice_group_id
+                LEFT OUTER JOIN #tmp_ig_warnings tiw ON Tiw.Invoice_group_id = Ig.Invoice_group_id
+			 LEFT OUTER JOIN #tmp_ig_batch_invoice igbi ON Igbi.Invoice_group_id = Tig.Invoice_group_id
+                WHERE           Ig.Is_deleted = 0
                 ORDER           BY
-                  ig.invoice_group_id,
-                  cl.client_name,
-                  proj.proj_name,
-                  pb.batch_id DESC
+                  Ig.Invoice_group_id,
+                  Cl.Client_name,
+                  Proj.Proj_name,
+                  Pb.Batch_id DESC
             END
 
           --Drop Temp tables 
@@ -358,11 +361,10 @@ AS
           IF OBJECT_ID('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
             DROP TABLE #tmp_ig_batch_invoice
       --------------------------------------------------
-      END TRY
+      END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
-
-GO
+Go 

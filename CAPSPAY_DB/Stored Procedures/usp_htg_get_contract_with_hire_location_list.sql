@@ -1,15 +1,19 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_htg_get_contract_with_hire_location_list] @P_Client_Id              INT,
-                                                                      @P_Project_Id             INT,
-                                                                      @P_Union_Local_Id         INT,
-                                                                      @P_Location_Id            SMALLINT,
-                                                                      @P_Project_Location_Id    SMALLINT,
-                                                                      @P_Schedule_Occupation_Id INT,
-                                                                      @P_Contract_Type_Id       SMALLINT,
-                                                                      @P_Hire_Location_Id       SMALLINT
+                                                                          @P_Project_Id             INT,
+                                                                          @P_Union_Local_Id         INT,
+                                                                          @P_Location_Id            SMALLINT,
+                                                                          @P_Project_Location_Id    SMALLINT,
+                                                                          @P_Schedule_Occupation_Id INT,
+                                                                          @P_Contract_Type_Id       SMALLINT,
+                                                                          @P_Hire_Location_Id       SMALLINT
 AS
   BEGIN
       SET Nocount ON;
@@ -82,9 +86,9 @@ AS
                 cont.contract_name
       END Try
 
-      BEGIN CATCH
-      THROW;
+      BEGIN Catch
+          THROW;
       END Catch
   END
 
-GO
+Go 

@@ -1,8 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_deduction_grid] @P_Eor_Employee_Id INT,
                                                                              @P_Pay_Sheet_Id    BIGINT,
@@ -17,14 +19,14 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      BEGIN TRY
+      BEGIN Try
           DECLARE @V_Pay_Period_Q INT
 
           SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
 
           CREATE TABLE #tmp_results
             (
-               Totals           VARCHAR(10),
+               totals         VARCHAR(10),
                eoremployeeid  INT,
                deductioncode  VARCHAR(30),
                shortdesc      VARCHAR(255),
@@ -33,14 +35,14 @@ AS
                dedtotal       DECIMAL(18, 2),
                minytdgross    DECIMAL(18, 2),
                maxytdgross    DECIMAL(18, 2),
-			dedLimit       DECIMAL(18, 2),
+               dedlimit       DECIMAL(18, 2),
                maxcheckdeduct DECIMAL(18, 2),
                vendorno       VARCHAR(20)
             )
 
           INSERT INTO #tmp_results
           SELECT          'Totals' AS Totals,
-					 ps.eor_employee_id AS eoremployeeid,
+                          ps.eor_employee_id AS eoremployeeid,
                           garn_type.garnishment_type AS deductionCode,
                           garn_type.garnishment_type_description AS shortDescription,
                           '' AS type,
@@ -70,7 +72,8 @@ AS
           WHERE           (@P_All_Chk_Dates = 1
                             OR (@P_Chk_Date_From IS NULL
                                  OR ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                          AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL
+                          AND (1900 > @P_Tax_Year
+                                OR @P_Tax_Year IS NULL
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
@@ -80,10 +83,9 @@ AS
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id
 
-
           INSERT INTO #tmp_results
           SELECT          'Totals' AS Totals,
-					 ps.eor_employee_id,
+                          ps.eor_employee_id,
                           concat('MTF ', mtf.state) AS deductionCode,
                           concat('Minor Trust ', mtf.state) AS shortDesc,
                           mtf.state AS dedType,
@@ -112,13 +114,14 @@ AS
           WHERE           (@P_All_Chk_Dates = 1
                             OR (@P_Chk_Date_From IS NULL
                                  OR ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                          AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL
+                          AND (1900 > @P_Tax_Year
+                                OR @P_Tax_Year IS NULL
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
           GROUP           BY
-            CONCAT('MTF ', mtf.[state]),
-            CONCAT('Minor Trust ', mtf.[state]),
+            concat('MTF ', mtf.[state]),
+            concat('Minor Trust ', mtf.[state]),
             mtf.state,
             COALESCE(vendor.am_vendor_no, ''),
             ps.eor_employee_id,
@@ -126,7 +129,7 @@ AS
 
           INSERT INTO #tmp_results
           SELECT          'Totals' AS Totals,
-		                ps.eor_employee_id,
+                          ps.eor_employee_id,
                           ded_type.deduction_type AS deductionCode,
                           ded_type.short_description AS shortDesc,
                           ded_type.calc_by AS dedType,
@@ -160,7 +163,8 @@ AS
                           AND (@P_All_Chk_Dates = 1
                                 OR (@P_Chk_Date_From IS NULL
                                      OR ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                          AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL
+                          AND (1900 > @P_Tax_Year
+                                OR @P_Tax_Year IS NULL
                                 OR (COALESCE(ps.pay_year, 2011) = @P_Tax_Year
                                     AND (@P_Quarter = 5
                                           OR ps.pay_period_q = @V_Pay_Period_Q)))
@@ -187,17 +191,15 @@ AS
                  vendorno AS vendorNumber
           FROM   #tmp_results
           GROUP  BY
-            Grouping Sets((eoremployeeid, deductioncode, shortdesc, dedtype, vendorno), (Totals))
-          ORDER           BY
+            Grouping Sets((eoremployeeid, deductioncode, shortdesc, dedtype, vendorno), (totals))
+          ORDER  BY
             eoremployeeid,
             deductioncode
       END Try
 
-      BEGIN CATCH
+      BEGIN Catch
           THROW;
-      END CATCH
+      END Catch
   END
 
-
-
-GO
+Go 

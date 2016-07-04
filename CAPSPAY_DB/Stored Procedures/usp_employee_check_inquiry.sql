@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_employee_check_inquiry] @P_Eor_Employee_Id   INT,
                                                         @P_Check_Num         INT,
@@ -37,62 +40,67 @@ AS
 
           SET @V_Pay_Period_Q=concat(@P_Tax_Year, format(@P_Quarter, '00'))
 
-          SELECT     DISTINCT
-                     ps.pay_sheet_id,
-                     pp.check_number,
-                     pb.batch_type AS batch_type,
-                     pb.batch_id AS batch_id,
-                     inv.Invoice_Num AS invoice_id
-          INTO       #tmp_pay_sheets
-          FROM       Capspay.Ps_Pay_Sheet ps
-          INNER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
-                                              AND pp.is_deleted = 0
-                                              AND (@P_Eor_Employee_Id IS NULL
-                                                    OR ps.eor_employee_id = @P_Eor_Employee_Id)
-                                              AND (@P_Check_Num IS NULL
-                                                    OR ps.check_number = @P_Check_Num)
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                       AND tch.is_deleted = 0
-          INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
-                                            AND pb.is_deleted = 0
-	     LEFT OUTER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id AND inv.Is_Deleted=0
-          WHERE      (@P_Show_All_Ck_Dates = 1
-                       OR @P_Ck_Date_From IS NULL
-                       OR (ps.pay_date BETWEEN @P_Ck_Date_From AND @P_Ck_Date_To))
-                     AND (@P_Tax_Year IS NULL
-                           OR ps.pay_year = @P_Tax_Year)
-                     AND (@P_Quarter = 5
-                           OR ps.pay_period_q = @V_Pay_Period_Q)
-                     AND (@P_Check_Status = 'A'
-				 OR(@P_Check_Status='C' AND (@P_Check_Status = pp.payment_status OR pp.payment_status='') AND pp.Cleared_Datetime IS NULL)
-                           OR (@P_Check_Status='V' AND @P_Check_Status = pp.payment_status))
+          SELECT          DISTINCT
+                          ps.pay_sheet_id,
+                          pp.check_number,
+                          pb.batch_type AS batch_type,
+                          pb.batch_id AS batch_id,
+                          inv.invoice_num AS invoice_id
+          INTO            #tmp_pay_sheets
+          FROM            Capspay.Ps_Pay_Sheet ps
+          INNER JOIN      Capspay.Ps_Payment pp ON pp.pay_sheet_id = ps.pay_sheet_id
+                                                   AND pp.is_deleted = 0
+                                                   AND (@P_Eor_Employee_Id IS NULL
+                                                         OR ps.eor_employee_id = @P_Eor_Employee_Id)
+                                                   AND (@P_Check_Num IS NULL
+                                                         OR ps.check_number = @P_Check_Num)
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                            AND tch.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
+                                                 AND pb.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Pr_Invoice inv ON inv.invoice_id = pb.invoice_id
+                                                    AND inv.is_deleted = 0
+          WHERE           (@P_Show_All_Ck_Dates = 1
+                            OR @P_Ck_Date_From IS NULL
+                            OR (ps.pay_date BETWEEN @P_Ck_Date_From AND @P_Ck_Date_To))
+                          AND (@P_Tax_Year IS NULL
+                                OR ps.pay_year = @P_Tax_Year)
+                          AND (@P_Quarter = 5
+                                OR ps.pay_period_q = @V_Pay_Period_Q)
+                          AND (@P_Check_Status = 'A'
+                                OR (@P_Check_Status = 'C'
+                                    AND (@P_Check_Status = pp.payment_status
+                                          OR pp.payment_status = '')
+                                    AND pp.cleared_datetime IS NULL)
+                                OR (@P_Check_Status = 'V'
+                                    AND @P_Check_Status = pp.payment_status))
 
           CREATE INDEX Ix_#tmp_pay_sheets_pay_sheet_id
             ON #tmp_pay_sheets (pay_sheet_id);
 
-        SELECT DISTINCT
-               pay_sheet_id,
-               check_number,
-               STUFF((SELECT DISTINCT
-                             concat(',',batch_type)
-                      FROM   #tmp_pay_sheets i
-                      WHERE  O.pay_sheet_id = I.pay_sheet_id
-                      FOR Xml Path('')), 1, 1, '') AS Batch_type,
-               STUFF((SELECT DISTINCT
-                             concat(',',batch_id)
-                      FROM   #tmp_pay_sheets i
-                      WHERE  O.pay_sheet_id = I.pay_sheet_id
-                      FOR Xml Path('')), 1, 1, '') AS Batch_id,
-               STUFF((SELECT DISTINCT
-                             concat(',',invoice_id)
-                      FROM   #tmp_pay_sheets i
-                      WHERE  O.pay_sheet_id = I.pay_sheet_id
-                      FOR Xml Path('')), 1, 1, '') AS Invoice_id
-        INTO   #tmp_pay_sheets2
-        FROM   #tmp_pay_sheets o;
+          SELECT DISTINCT
+                 pay_sheet_id,
+                 check_number,
+                 STUFF((SELECT DISTINCT
+                               concat(',', batch_type)
+                        FROM   #tmp_pay_sheets i
+                        WHERE  O.pay_sheet_id = I.pay_sheet_id
+                        FOR Xml Path('')), 1, 1, '') AS Batch_type,
+                 STUFF((SELECT DISTINCT
+                               concat(',', batch_id)
+                        FROM   #tmp_pay_sheets i
+                        WHERE  O.pay_sheet_id = I.pay_sheet_id
+                        FOR Xml Path('')), 1, 1, '') AS Batch_id,
+                 STUFF((SELECT DISTINCT
+                               concat(',', invoice_id)
+                        FROM   #tmp_pay_sheets i
+                        WHERE  O.pay_sheet_id = I.pay_sheet_id
+                        FOR Xml Path('')), 1, 1, '') AS Invoice_id
+          INTO   #tmp_pay_sheets2
+          FROM   #tmp_pay_sheets o;
 
-        CREATE INDEX Ix_#tmp_pay_sheets2_pay_sheet_id
-          ON #tmp_pay_sheets2 (pay_sheet_id);
+          CREATE INDEX Ix_#tmp_pay_sheets2_pay_sheet_id
+            ON #tmp_pay_sheets2 (pay_sheet_id);
 
           WITH Pay_sheet_gross_tax_non_tax(pay_sheet_id, taxamount, nontaxamount, startdate, enddate)
                AS (SELECT          ps.pay_sheet_id,
@@ -121,7 +129,7 @@ AS
                                          OR pp.ps_payment_id IS NOT NULL)
                    GROUP           BY
                     ps.pay_sheet_id),
-               Pay_sheet_expense_tax_non_tax(pay_sheet_id, expense_taxamount,expense_nontaxamount)
+               Pay_sheet_expense_tax_non_tax(pay_sheet_id, expense_taxamount, expense_nontaxamount)
                AS (SELECT          Ps.pay_sheet_id,
                                    SUM(iif(Exp_def.is_taxable = 1, isnull(Tce.expense_amount, 0), 0)) AS Expense_taxamount,
                                    SUM(iif(Exp_def.is_taxable = 0, isnull(Tce.expense_amount, 0), 0)) AS Expense_nontaxamount
@@ -216,20 +224,23 @@ AS
                           SUM(iif(ppv.payment_status = 'V', pp.amount, 0)) AS voided,
                           iif(ppv.payment_status = 'V', ppv.pay_date, NULL) AS voidDate,
                           '' AS taxState,
-                          SUM(iif(zz.batch_type != 'Reissue-Checks', ISNULL(pcx.taxamount, 0)+ISNULL(pc_expense.expense_taxamount,0)+ISNULL(pc_other_pay.other_pay_taxable_amount,0),0)) AS taxAmount,
-                          SUM(iif(zz.batch_type != 'Reissue-Checks', ISNULL(pcx.nontaxamount,0)+ISNULL(pc_expense.expense_nontaxamount,0), 0)) AS nontaxAmount,
+                          SUM(iif(zz.batch_type != 'Reissue-Checks', isnull(pcx.taxamount, 0)
+                                                                     + isnull(pc_expense.expense_taxamount, 0)
+                                                                     + isnull(pc_other_pay.other_pay_taxable_amount, 0), 0)) AS taxAmount,
+                          SUM(iif(zz.batch_type != 'Reissue-Checks', isnull(pcx.nontaxamount, 0)
+                                                                     + isnull(pc_expense.expense_nontaxamount, 0), 0)) AS nontaxAmount,
                           iif(pp.payment_type = 'C'
                               AND zz.batch_type = 'Reissue-Checks', 'Reissue', iif(ps_mpt.max_payment_type != ps_mpt.min_payment_type, 'Check/DD', iif(pp.payment_type = 'D', 'Deposit', iif(
                                                                                                                                                    pp.payment_type != 'D', 'Check', ''))
                                                                                )) AS checkType,
                           ' ' AS paymentType,
-                          FORMAT(ISNULL(pp.cleared_datetime, IIF(pp.payment_type='D',ps.pay_date,pp.cleared_datetime)), 'yyyy-MM-dd') AS postDate,
+                          format(isnull(pp.cleared_datetime, iif(pp.payment_type = 'D', ps.pay_date, pp.cleared_datetime)), 'yyyy-MM-dd') AS postDate,
                           zz.batch_id AS batchId,
                           ig.project_id AS projectId,
                           ig.client_id AS clientId,
-						  cl.Client_Name AS clientName,
-						  cl.Am_Customer_Num AS amCustomerNum,
-                          zz.Invoice_id AS invoiceNumber,
+                          cl.client_name AS clientName,
+                          cl.am_customer_num AS amCustomerNum,
+                          zz.invoice_id AS invoiceNumber,
                           COALESCE(ps.ssn, '') AS payeeSSN,
                           COALESCE(ps.last_name, '') + ', '
                           + COALESCE(ps.first_name, '') AS payeeName,
@@ -255,11 +266,11 @@ AS
           LEFT OUTER JOIN Capspay.Ps_Payment ppr ON pp.ps_payment_reissue_from_id = ppr.ps_payment_id
                                                     AND ppr.is_deleted = 0
           LEFT OUTER JOIN Pay_sheet_gross_tax_non_tax pcx ON pcx.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
-		  LEFT OUTER JOIN Pay_sheet_expense_tax_non_tax pc_expense ON pc_expense.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
-		  LEFT OUTER JOIN Pay_sheet_other_pay_tax_non_tax pc_other_pay ON pc_other_pay.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
+          LEFT OUTER JOIN Pay_sheet_expense_tax_non_tax pc_expense ON pc_expense.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
+          LEFT OUTER JOIN Pay_sheet_other_pay_tax_non_tax pc_other_pay ON pc_other_pay.pay_sheet_id = COALESCE(ppr.pay_sheet_id, ps.pay_sheet_id)
           LEFT OUTER JOIN Pay_sheet_pay_status ppv ON ppv.pay_sheet_id = ps.pay_sheet_id
           LEFT OUTER JOIN Pay_sheet_deductions pd ON pd.pay_sheet_id = ps.pay_sheet_id
-		  LEFT OUTER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ig.Client_Id
+          LEFT OUTER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
           WHERE           pp.is_deleted = 0
           GROUP           BY
             pp.ps_payment_id,
@@ -268,8 +279,8 @@ AS
             ps.pay_date,
             pcx.startdate,
             pcx.enddate,
-			cl.Client_Name,
-			cl.Am_Customer_Num,
+            cl.client_name,
+            cl.am_customer_num,
             iif(ig.is_checks_printed = 1, ig.pay_date, NULL),
             iif(ppv.payment_status = 'V', ppv.pay_date, NULL),
             iif(pp.payment_type = 'C'
@@ -277,11 +288,11 @@ AS
                                                                                                                                      iif(pp.payment_type != 'D', 'Check', ''
                                                                                                                                      ))
                                                                  )),
-            ISNULL(pp.cleared_datetime, IIF(pp.payment_type='D',ps.pay_date,pp.cleared_datetime)),
+            isnull(pp.cleared_datetime, iif(pp.payment_type = 'D', ps.pay_date, pp.cleared_datetime)),
             zz.batch_id,
             ig.project_id,
             ig.client_id,
-            zz.Invoice_id,
+            zz.invoice_id,
             COALESCE(ps.ssn, ''),
             COALESCE(ps.last_name, '') + ', '
             + COALESCE(ps.first_name, ''),
@@ -331,8 +342,8 @@ AS
                  '' AS batchId,
                  0 AS projectId,
                  0 AS clientId,
-				 '' AS clientName,
-				 '' AS amCustomerNum,
+                 '' AS clientName,
+                 '' AS amCustomerNum,
                  0 AS invoiceNumber,
                  NULL AS payeeSSN,
                  NULL AS payeeName,
@@ -359,4 +370,4 @@ AS
         DROP TABLE #tmp_results
   END
 
-GO
+Go 

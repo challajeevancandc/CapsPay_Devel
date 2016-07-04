@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_update_paydate_for_check_print] @P_Invoice_Group_Id BIGINT,
                                                                     @P_User_Id          INT,
@@ -83,4 +86,4 @@ AS
       END Catch
   END
 
-GO
+Go 

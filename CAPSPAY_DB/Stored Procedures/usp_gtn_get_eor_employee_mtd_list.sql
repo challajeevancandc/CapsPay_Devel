@@ -1,11 +1,15 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_eor_employee_mtd_list] @P_Eor_Id           TINYINT,
-                                                           @P_Invoice_Group_Id BIGINT,
-                                                           @P_Eor_Employee_Id  INT,
-                                                           @P_Pay_Date         DATE
+                                                               @P_Invoice_Group_Id BIGINT,
+                                                               @P_Eor_Employee_Id  INT,
+                                                               @P_Pay_Date         DATE
 AS
   BEGIN
       SET Nocount ON;
@@ -18,33 +22,33 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
-          SELECT          eor_tax.Tax_Type_Id AS taxTypeId,
+          SELECT          eor_tax.tax_type_id AS taxTypeId,
                           tax_type.tax_type AS taxType,
                           eor_tax.is_employee_tax AS isEmployeeTax,
                           eor_tax.country AS country,
                           eor_tax.state AS state,
                           eor_tax.geocode AS geocode,
                           SUM(eor_tax.amount) AS amount,
-                          SUM(eor_tax.Amount_Calculated_On) AS calculatedOn,
-                          SUM(eor_tax.Taxable_Amount) AS taxable
+                          SUM(eor_tax.amount_calculated_on) AS calculatedOn,
+                          SUM(eor_tax.taxable_amount) AS taxable
           FROM            Capspay.Ps_Eor_Tax eor_tax
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                             AND eor_tax.is_deleted = 0
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                      AND ps.eor_employee_id = @P_Eor_Employee_Id
-                                                     AND ps.Pay_Year = YEAR(@P_Pay_Date)
+                                                     AND ps.pay_year = YEAR(@P_Pay_Date)
                                                      AND MONTH(ps.pay_date) = MONTH(@P_Pay_Date)
                                                      AND ps.pay_date <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
-                                                         AND ig.Eor_Id = @P_Eor_Id
+                                                         AND ig.eor_id = @P_Eor_Id
                                                          AND ig.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Tax_Type tax_type ON eor_tax.tax_type_id = tax_type.tax_type_id
                                                           AND tax_type.is_deleted = 0
           WHERE           eor_tax.is_deleted = 0
-                          AND (ig.is_finalized = 1 
+                          AND (ig.is_finalized = 1
                                 OR (ig.invoice_group_id = @P_Invoice_Group_Id
-                                    AND eor_tax.Taxable_Amount < 0.00))
+                                    AND eor_tax.taxable_amount < 0.00))
           GROUP           BY
             eor_tax.tax_type_id,
             tax_type.[description],
@@ -67,4 +71,4 @@ AS
       END Catch
   END
 
-GO
+Go 

@@ -1,14 +1,17 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_employee_search] (@P_Filter_Type VARCHAR(50),
-                                                @P_Filter_Id   VARCHAR(400),
-                                                @P_Eor_Id      TINYINT,
-                                                @P_Order_By    VARCHAR(100),
-                                                @P_Offset      INT,
-                                                @P_Pagelimit   INT)
+                                                  @P_Filter_Id   VARCHAR(400),
+                                                  @P_Eor_Id      TINYINT,
+                                                  @P_Order_By    VARCHAR(100),
+                                                  @P_Offset      INT,
+                                                  @P_Pagelimit   INT)
 AS
   BEGIN
       IF OBJECT_ID('tempdb..#tmp_Eor_employee_master_id') IS NOT NULL
@@ -67,37 +70,37 @@ AS
 
       CREATE TABLE #tmp_pre_results
         (
-           eoremployeeid   INT,
-           lastname        VARCHAR(200),
-           firstname       VARCHAR(200),
-           ssn             VARCHAR(10),
-           employeetype    VARCHAR(15),
-           [state]         VARCHAR(2),
-           phone           VARCHAR(20),
-           corporationName VARCHAR(100),
-           fulladdress     VARCHAR(200),
-		 eorLoanOutCorpId INT,
-		 employeeTypeId SMALLINT,
-           totalcount      INT,
-           detail_type     VARCHAR(15)
+           eoremployeeid    INT,
+           lastname         VARCHAR(200),
+           firstname        VARCHAR(200),
+           ssn              VARCHAR(10),
+           employeetype     VARCHAR(15),
+           [state]          VARCHAR(2),
+           phone            VARCHAR(20),
+           corporationname  VARCHAR(100),
+           fulladdress      VARCHAR(200),
+           eorloanoutcorpid INT,
+           employeetypeid   SMALLINT,
+           totalcount       INT,
+           detail_type      VARCHAR(15)
         )
 
       CREATE TABLE #tmp_results
         (
-           eoremployeeid   INT,
-           lastname        VARCHAR(200),
-           firstname       VARCHAR(200),
-           ssn             VARCHAR(10),
-           employeetype    VARCHAR(15),
-           [state]         VARCHAR(2),
-           phone           VARCHAR(20),
-           corporationName VARCHAR(100),
-           fulladdress     VARCHAR(200),
-		 eorLoanOutCorpId INT,
-		 employeeTypeId SMALLINT,
-           totalcount      INT,
-           detail_type     VARCHAR(15),
-           id              INT IDENTITY PRIMARY KEY
+           eoremployeeid    INT,
+           lastname         VARCHAR(200),
+           firstname        VARCHAR(200),
+           ssn              VARCHAR(10),
+           employeetype     VARCHAR(15),
+           [state]          VARCHAR(2),
+           phone            VARCHAR(20),
+           corporationname  VARCHAR(100),
+           fulladdress      VARCHAR(200),
+           eorloanoutcorpid INT,
+           employeetypeid   SMALLINT,
+           totalcount       INT,
+           detail_type      VARCHAR(15),
+           id               INT IDENTITY PRIMARY KEY
         )
 
       SET @Sql=
@@ -143,15 +146,13 @@ AS
             @Totsql;
       END
 
-
-    SET @Totsql =CONCAT('Insert Into #tmp_results Select * From #tmp_pre_results ', ' ' )+@Sql_Order_By;
+    SET @Totsql =concat('Insert Into #tmp_results Select * From #tmp_pre_results ', ' ' )
+                 + @Sql_Order_By;
 
     PRINT @Totsql
 
     EXEC sp_executesql
       @Totsql;
-
-
 
     INSERT INTO #tmp_results
     SELECT 0 AS Eor_Employee_Id,
@@ -163,8 +164,8 @@ AS
            '' AS Phone,
            '' AS Corp_Name,
            '' AS fullAddress,
-		 '' AS eorLoanOutCorpId,
-		 '' AS employeeTypeId,
+           '' AS eorLoanOutCorpId,
+           '' AS employeeTypeId,
            COUNT(*) AS c,
            '02-Totals' AS detail_type
     FROM   #tmp_pre_results
@@ -175,5 +176,4 @@ AS
       id;
 END
 
-
-GO
+Go 

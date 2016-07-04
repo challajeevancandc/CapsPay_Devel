@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_all_deduction_list_by_batch] @P_Batch_Id           BIGINT,
                                                                      @P_Timecard_Header_Id BIGINT,
@@ -50,7 +53,7 @@ AS
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Deduction emp_ded ON emp.eor_employee_id = emp_ded.eor_employee_id
                                                                        AND (COALESCE(emp_ded.union_local_id, '') = ''
-                                                                             OR emp_ded.union_local_id = isnull(tcg.Union_Local_Id, tch.union_local_id))
+                                                                             OR emp_ded.union_local_id = isnull(tcg.union_local_id, tch.union_local_id))
                                                                        AND COALESCE(emp_ded.effective_date, '2001-01-01') <= @P_Pay_Date
                                                                        AND (COALESCE(emp_ded.pay_cycle, '') = ''
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'AP'
@@ -67,7 +70,7 @@ AS
                                                                       OR COALESCE(ig.is_finalized, 0) = 1)
                                                                 AND ded_type.is_deleted = 0
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
-                                                               AND isnull(tcg.Union_Local_Id, tch.union_local_id) = un_cont.union_local_id
+                                                               AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND un_cont.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
@@ -168,7 +171,7 @@ AS
                           0 AS isOneTimeDeduction,
                           pb.batch_id AS batchId,
                           '' AS unionId,
-					 emp_ded.union_local_id AS unionLocalId,
+                          emp_ded.union_local_id AS unionLocalId,
                           SUM(CASE
                                 WHEN tch.timecard_type_id = 5
                                      AND tcg.work_start_date != tcg.work_end_date THEN
@@ -201,7 +204,7 @@ AS
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Deduction emp_ded ON emp.eor_employee_id = emp_ded.eor_employee_id
                                                                        AND (COALESCE(emp_ded.union_local_id, '') = ''
-                                                                             OR emp_ded.union_local_id = isnull(tcg.Union_Local_Id, tch.union_local_id))
+                                                                             OR emp_ded.union_local_id = isnull(tcg.union_local_id, tch.union_local_id))
                                                                        AND COALESCE(emp_ded.effective_date, '2001-01-01') <= @P_Pay_Date
                                                                        AND (COALESCE(emp_ded.pay_cycle, '') = ''
                                                                              OR COALESCE(emp_ded.pay_cycle, '') = 'AP'
@@ -240,7 +243,9 @@ AS
             cl_emp.eor_employee_id,
             pb.batch_id,
             tch.timecard_header_id,
-            emp_ded.eor_employee_deduction_id,emp_ded.union_local_id,emp_ded.union_contract_id
+            emp_ded.eor_employee_deduction_id,
+            emp_ded.union_local_id,
+            emp_ded.union_contract_id
 
           IF OBJECT_ID('tempdb..#tmp_final_union_deductions') IS NOT NULL
             DROP TABLE #tmp_final_union_deductions
@@ -256,7 +261,7 @@ AS
                           0 AS isOneTimeDeduction,
                           pb.batch_id AS batchId,
                           un.union_id AS unionId,
-					 un.Union_Local_Id AS unionLocalId,
+                          un.union_local_id AS unionLocalId,
                           SUM(CASE
                                 WHEN tch.timecard_type_id = 5
                                      AND tcg.work_start_date != tcg.work_end_date THEN
@@ -333,7 +338,7 @@ AS
             #zz_Union_Deds.union_contract_id,
             un_ded.union_contract_deduction_id,
             un.union_id,
-		  un.Union_Local_Id
+            un.union_local_id
 
           IF OBJECT_ID('tempdb..#zz_final_batch_deductions') IS NOT NULL
             DROP TABLE #zz_final_batch_deductions
@@ -413,9 +418,9 @@ AS
                           emp.eor_employee_id AS eorEmployeeId,
                           tch.timecard_header_id AS timecardHeaderId,
                           0 AS contractUnionId,
-                          tc_ded.Eor_Employee_Deduction_Id AS eorEmployeeDeductionId,
-                          tc_ded.Union_Contract_Deduction_Id AS contractUnionDeductionId,
-                          tc_ded.Batch_Deduction_Id AS batchDeductionId,
+                          tc_ded.eor_employee_deduction_id AS eorEmployeeDeductionId,
+                          tc_ded.union_contract_deduction_id AS contractUnionDeductionId,
+                          tc_ded.batch_deduction_id AS batchDeductionId,
                           tc_ded.timecard_deduction_id AS timecardDeductionId,
                           1 AS isOneTimeDeduction,
                           pb.batch_id AS batchId,
@@ -487,23 +492,22 @@ AS
             emp.eor_employee_id,
             pb.batch_id,
             tch.timecard_header_id,
-            tc_ded.Eor_Employee_Deduction_Id,
-            tc_ded.Union_Contract_Deduction_Id,
-            tc_ded.Batch_Deduction_Id,
+            tc_ded.eor_employee_deduction_id,
+            tc_ded.union_contract_deduction_id,
+            tc_ded.batch_deduction_id,
             tc_ded.timecard_deduction_id
 
-
-          SELECT          t1.deductionType,
-                          t1.eorEmployeeId,
+          SELECT          t1.deductiontype,
+                          t1.eoremployeeid,
                           emp_m.ssn,
                           emp_type.employee_type_id AS employeeTypeId,
-                          t1.timecardHeaderId,
-                          t1.contractUnionId,
-                          t1.eorEmployeeDeductionId,
-                          t1.contractUnionDeductionId,
-                          t1.batchDeductionId,
-                          t1.timecardDeductionId,
-                          t1.isOneTimeDeduction,
+                          t1.timecardheaderid,
+                          t1.contractunionid,
+                          t1.eoremployeedeductionid,
+                          t1.contractuniondeductionid,
+                          t1.batchdeductionid,
+                          t1.timecarddeductionid,
+                          t1.isonetimededuction,
                           CASE
                             WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
                               1
@@ -516,7 +520,7 @@ AS
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS isSymmetryNRA,
-                          t1.batchId,
+                          t1.batchid,
                           tch.start_of_week AS startOfWeek,
                           CASE
                             WHEN emp.pay_frequency = 'W' THEN
@@ -662,7 +666,7 @@ AS
                           COALESCE(emp_ded.net_check_min, 0) AS netCheckMinimum,
                           COALESCE(emp_ded.pay_cycle, emp.pay_frequency) AS payCycle,
                           t1.unionid AS unionId,
-					 t1.unionLocalId AS unionLocalId,
+                          t1.unionlocalid AS unionLocalId,
                           emp_ded.tk1_val AS tk1Value,
                           emp_ded.tk2_val AS tk2Value,
                           emp_ded.tk3_val AS tk3Value,
@@ -675,13 +679,13 @@ AS
                           emp_ded.tk10_val AS tk10Value,
                           0 AS isExcludeVacation,
                           0 AS isExcludeHoliday,
-                          t1.isDateRangeUsed
+                          t1.isdaterangeused
           FROM            #tmp_final_eor_deductions t1
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eorEmployeeId
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
-          INNER JOIN      Capspay.Eo_Eor_Employee_Deduction emp_ded ON emp_ded.eor_employee_deduction_id = t1.eorEmployeeDeductionId
+          INNER JOIN      Capspay.Eo_Eor_Employee_Deduction emp_ded ON emp_ded.eor_employee_deduction_id = t1.eoremployeedeductionid
                                                                        AND emp_ded.is_deleted = 0
           INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
                                                                 AND ded_type.is_deleted = 0
@@ -692,22 +696,22 @@ AS
                                                                   AND ded_limit.is_deleted = 0
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = emp.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = t1.timecardHeaderId
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = t1.timecardheaderid
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
           UNION ALL
-          SELECT          t1.deductionType,
-                          t1.eorEmployeeId,
+          SELECT          t1.deductiontype,
+                          t1.eoremployeeid,
                           emp_m.ssn,
                           emp_type.employee_type_id AS employeeTypeId,
-                          t1.timecardHeaderId,
-                          t1.contractUnionId,
-                          t1.eorEmployeeDeductionId,
-                          t1.contractUnionDeductionId,
-                          t1.batchDeductionId,
-                          t1.timecardDeductionId,
-                          t1.isOneTimeDeduction,
+                          t1.timecardheaderid,
+                          t1.contractunionid,
+                          t1.eoremployeedeductionid,
+                          t1.contractuniondeductionid,
+                          t1.batchdeductionid,
+                          t1.timecarddeductionid,
+                          t1.isonetimededuction,
                           CASE
                             WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
                               1
@@ -720,7 +724,7 @@ AS
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS isSymmetryNRA,
-                          t1.batchId,
+                          t1.batchid,
                           tch.start_of_week AS startOfWeek,
                           CASE
                             WHEN emp.pay_frequency = 'W' THEN
@@ -866,7 +870,7 @@ AS
                           COALESCE(emp_ded.net_check_min, 0) AS netCheckMin,
                           COALESCE(emp_ded.pay_cycle, emp.pay_frequency) AS payCycle,
                           t1.unionid AS unionId,
-					 t1.unionLocalId AS unionLocalId,
+                          t1.unionlocalid AS unionLocalId,
                           NULL AS tk1Value,
                           NULL AS tk2Value,
                           NULL AS tk3Value,
@@ -879,13 +883,13 @@ AS
                           NULL AS tk10Value,
                           0 AS isExcludeVacation,
                           0 AS isExcludeHoliday,
-                          t1.isDateRangeUsed
+                          t1.isdaterangeused
           FROM            #tmp_final_union_deductions t1
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eorEmployeeId
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
-          INNER JOIN      Capspay.Hg_Union_Contract_Deduction emp_ded ON emp_ded.union_contract_deduction_id = t1.contractUnionDeductionId
+          INNER JOIN      Capspay.Hg_Union_Contract_Deduction emp_ded ON emp_ded.union_contract_deduction_id = t1.contractuniondeductionid
                                                                          AND emp_ded.is_deleted = 0
           INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
                                                                 AND ded_type.is_deleted = 0
@@ -896,22 +900,22 @@ AS
                                                                   AND ded_limit.is_deleted = 0
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = emp.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = t1.timecardHeaderId
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = t1.timecardheaderid
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
           UNION ALL
-          SELECT          t1.deductionType,
-                          t1.eorEmployeeId,
+          SELECT          t1.deductiontype,
+                          t1.eoremployeeid,
                           emp_m.ssn,
                           emp_type.employee_type_id AS employeeTypeId,
-                          t1.timecardHeaderId,
-                          t1.contractUnionId,
-                          t1.eorEmployeeDeductionId,
-                          t1.contractUnionDeductionId,
-                          t1.batchDeductionId,
-                          t1.timecardDeductionId,
-                          t1.isOneTimeDeduction,
+                          t1.timecardheaderid,
+                          t1.contractunionid,
+                          t1.eoremployeedeductionid,
+                          t1.contractuniondeductionid,
+                          t1.batchdeductionid,
+                          t1.timecarddeductionid,
+                          t1.isonetimededuction,
                           CASE
                             WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
                               1
@@ -924,7 +928,7 @@ AS
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS isSymmetryNRA,
-                          t1.batchId,
+                          t1.batchid,
                           tch.start_of_week AS startOfWeek,
                           CASE
                             WHEN emp.pay_frequency = 'W' THEN
@@ -977,7 +981,7 @@ AS
                           COALESCE(ded_type.deduction_type_id, -2) AS idDeductionType,
                           COALESCE(ded_type.description, '') AS description,
                           COALESCE(emp_ded.calc_by, '') AS calcBy,
-					 ISNULL(ded_type.calc_on,'') AS calcOn,
+                          isnull(ded_type.calc_on, '') AS calcOn,
                           0.00 AS calculateOn,
                           COALESCE(emp_ded.calc_rate, 0) AS calcRate,
                           COALESCE(ded_type.cap_lifetime_amt, 0) AS capLifetimeAmt,
@@ -1007,7 +1011,7 @@ AS
                           0 AS netCheckMin,
                           '' AS payCycle,
                           '' AS unionId,
-					 null AS unionLocalId,
+                          NULL AS unionLocalId,
                           NULL AS tk1Value,
                           NULL AS tk2Value,
                           NULL AS tk3Value,
@@ -1020,13 +1024,13 @@ AS
                           NULL AS tk10Value,
                           0 AS isExcludeVacation,
                           0 AS isExcludeHoliday,
-                          t1.isDateRangeUsed
+                          t1.isdaterangeused
           FROM            #zz_final_batch_deductions t1
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eorEmployeeId
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
-          INNER JOIN      Capspay.Pa_Batch_Deduction emp_ded ON emp_ded.batch_deduction_id = t1.batchDeductionId
+          INNER JOIN      Capspay.Pa_Batch_Deduction emp_ded ON emp_ded.batch_deduction_id = t1.batchdeductionid
                                                                 AND emp_ded.is_deleted = 0
           INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
                                                                 AND ded_type.is_deleted = 0
@@ -1037,22 +1041,22 @@ AS
                                                                   AND ded_limit.is_deleted = 0
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = emp.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = t1.timecardHeaderId
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = t1.timecardheaderid
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
           UNION ALL
-          SELECT          t1.deductionType,
-                          t1.eorEmployeeId,
+          SELECT          t1.deductiontype,
+                          t1.eoremployeeid,
                           emp_m.ssn,
                           emp_type.employee_type_id AS employeeTypeId,
-                          t1.timecardHeaderId,
-                          t1.contractUnionId,
-                          t1.eorEmployeeDeductionId,
-                          t1.contractUnionDeductionId,
-                          t1.batchDeductionId,
-                          t1.timecardDeductionId,
-                          t1.isOneTimeDeduction,
+                          t1.timecardheaderid,
+                          t1.contractunionid,
+                          t1.eoremployeedeductionid,
+                          t1.contractuniondeductionid,
+                          t1.batchdeductionid,
+                          t1.timecarddeductionid,
+                          t1.isonetimededuction,
                           CASE
                             WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
                               1
@@ -1070,7 +1074,7 @@ AS
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS isSymmetryNRA,
-                          t1.batchId,
+                          t1.batchid,
                           tch.start_of_week AS startOfWeek,
                           CASE
                             WHEN emp.pay_frequency = 'W' THEN
@@ -1146,7 +1150,7 @@ AS
                           0 AS netCheckMin,
                           '' AS payCycle,
                           t1.unionid AS unionId,
-					 null AS unionLocalId,
+                          NULL AS unionLocalId,
                           emp_ded.tk1_val AS tk1Value,
                           emp_ded.tk2_val AS tk2Value,
                           emp_ded.tk3_val AS tk3Value,
@@ -1159,13 +1163,13 @@ AS
                           emp_ded.tk10_val AS tk10Value,
                           0 AS isExcludeVacation,
                           0 AS isExcludeHoliday,
-                          t1.isDateRangeUsed
+                          t1.isdaterangeused
           FROM            #zz_final_onetime_deductions t1
-          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eorEmployeeId
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
                                                          AND emp.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Deduction emp_ded ON emp_ded.timecard_deduction_id = t1.timecardDeductionId
+          INNER JOIN      Capspay.Tc_Timecard_Deduction emp_ded ON emp_ded.timecard_deduction_id = t1.timecarddeductionid
                                                                    AND emp_ded.is_deleted = 0
           INNER JOIN      Capspay.Pr_Deduction_Type ded_type ON emp_ded.deduction_type_id = ded_type.deduction_type_id
                                                                 AND ded_type.is_deleted = 0
@@ -1176,19 +1180,19 @@ AS
                                                                   AND ded_limit.is_deleted = 0
           INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = emp.employee_type_id
                                                                AND emp_type.is_deleted = 0
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = t1.timecardHeaderId
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = t1.timecardheaderid
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
           ORDER           BY
-            eorEmployeeId,
+            eoremployeeid,
             -- isPreTax DESC,
             [priority],
             pay_frequency,
             employee_type,
-            batchId,
+            batchid,
             tch.start_of_week,
-            timecardHeaderId;
+            timecardheaderid;
       END Try
 
       BEGIN Catch
@@ -1196,4 +1200,4 @@ AS
       END Catch
   END
 
-GO
+Go 

@@ -1,7 +1,3 @@
-DROP PROCEDURE [CapsPay].[usp_gtn_get_eor_employee_ytd_for_adjustments_list]
-
-Go
-
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_eor_employee_ytd_for_adjustments_list] @P_Eor_Id           TINYINT,
                                                                                @P_Invoice_Group_Id BIGINT,
                                                                                @P_Eor_Employee_Id  INT,
@@ -27,15 +23,15 @@ AS
           INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
                                              AND ig.invoice_group_id = @P_Invoice_Group_Id
 
-          SELECT          eor_tax.Tax_Type_Id AS idTaxType,
+          SELECT          eor_tax.tax_type_id AS idTaxType,
                           tax_type.tax_type AS taxType,
                           eor_tax.is_employee_tax AS isEmployeeTax,
                           eor_tax.country,
                           eor_tax.state,
                           eor_tax.geocode,
                           SUM(eor_tax.amount) AS amount,
-                          SUM(eor_tax.Amount_Calculated_On) AS calculatedOn,
-                          SUM(eor_tax.Taxable_Amount) AS taxable
+                          SUM(eor_tax.amount_calculated_on) AS calculatedOn,
+                          SUM(eor_tax.taxable_amount) AS taxable
           FROM            Capspay.Ps_Eor_Tax eor_tax
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                             AND tch.is_deleted = 0
@@ -72,7 +68,7 @@ AS
                           iif(tax_type.is_fed = 1, '', iif(tcb_tax.work_state > '', tcb_tax.work_state, tcb_tax.[state])) AS [state],
                           '00-000-0000' AS geocode,
                           ROUND(SUM(iif(tax_type.tax_type = '00-000-0000-ER_FUTA-000'
-                                         OR isnull(futa_credit_red.rate, 0.00) = 0.00, tcb_tax.amount, tcb_tax.Amount_Billed_On * futa_credit_red.rate)), 2) AS amount,
+                                         OR isnull(futa_credit_red.rate, 0.00) = 0.00, tcb_tax.amount, tcb_tax.amount_billed_on * futa_credit_red.rate)), 2) AS amount,
                           SUM(tcb_tax.amount_billed_on) AS calculatedOn,
                           SUM(COALESCE(tcb_tax.taxable_amount, tcb_tax.amount_billed_on)) AS taxable
           FROM            Capspay.Tc_Timecard_Billing_Tax tcb_tax
@@ -104,8 +100,8 @@ AS
                           AND ((tax_type.tax_type = '00-000-0000-ER_FUTA-000')
                                 OR (tax_type.tax_type = '00-000-0000-ER_FUTA-SUP'))
                           AND ((@V_Client_Billing_Pool_Id IS NULL
-                                AND cl.Client_Id = @V_Client_Id)
-                                OR (@V_Client_Billing_Pool_Id = billing_pool.Client_Billing_Pool_Id))
+                                AND cl.client_id = @V_Client_Id)
+                                OR (@V_Client_Billing_Pool_Id = billing_pool.client_billing_pool_id))
           GROUP           BY
             tcb_tax.tax_type_id,
             iif(tax_type.is_fed = 1, '', iif(tcb_tax.work_state > '', tcb_tax.work_state, tcb_tax.[state])),

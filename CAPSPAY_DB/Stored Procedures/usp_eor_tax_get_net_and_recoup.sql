@@ -1,9 +1,13 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[usp_eor_tax_get_net_and_recoup] @P_Invoice_Group_Id BIGINT,
-                                                        @P_Pay_Sheet_Id     BIGINT
+                                                            @P_Pay_Sheet_Id     BIGINT
 AS
   BEGIN
       SET Nocount ON;
@@ -83,4 +87,4 @@ AS
                       AND psps.invoice_group_id = @P_Invoice_Group_Id
   END
 
-GO
+Go 

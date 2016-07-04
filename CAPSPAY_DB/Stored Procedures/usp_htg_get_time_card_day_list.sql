@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_time_card_day_list] @P_Tch_Id VARCHAR(255)
 AS
@@ -178,9 +181,9 @@ AS
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
-          LEFT JOIN      Capspay.Em_Occupation occ ON occ.occupation_id = tcd.occupation_id
+          LEFT JOIN       Capspay.Em_Occupation occ ON occ.occupation_id = tcd.occupation_id
                                                        AND occ.is_deleted = 0
-          LEFT JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+          LEFT JOIN       Capspay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
           LEFT OUTER JOIN Capspay.Su_Location loc ON loc.location_id = tcd.location_id
                                                      AND loc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_id = proj.project_id
@@ -226,4 +229,4 @@ AS
       END Catch
   END
 
-GO
+Go 

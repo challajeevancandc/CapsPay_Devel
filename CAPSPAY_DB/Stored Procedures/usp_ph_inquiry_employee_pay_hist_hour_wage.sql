@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_hour_wage] @P_Eor_Employee_Id INT Output,
                                                                         @P_Pay_Sheet_Id    BIGINT Output,
@@ -65,7 +68,7 @@ AS
                  payeecorp,
                  eoremployeeid,
                  paysheetid,
-                 SUM(ISNULL(regularhours, 0))
+                 SUM(isnull(regularhours, 0))
                  + SUM(isnull(overtimehours, 0))
                  + SUM(isnull(holidayhours, 0))
                  + SUM(isnull(vacationhours, 0))
@@ -181,7 +184,8 @@ AS
                             AND (@P_All_Chk_Dates = 1
                                   OR (@P_Chk_Date_From IS NULL
                                        OR Ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                            AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL 
+                            AND (1900 > @P_Tax_Year
+                                  OR @P_Tax_Year IS NULL
                                   OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
                                       AND (@P_Quarter = 5
                                             OR Ps.pay_period_q = @V_Pay_Period_Q)))
@@ -255,7 +259,8 @@ AS
                             AND (@P_All_Chk_Dates = 1
                                   OR (@P_Chk_Date_From IS NULL
                                        OR Ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                            AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL 
+                            AND (1900 > @P_Tax_Year
+                                  OR @P_Tax_Year IS NULL
                                   OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
                                       AND (@P_Quarter = 5
                                             OR Ps.pay_period_q = @V_Pay_Period_Q)))
@@ -322,7 +327,8 @@ AS
                              AND (@P_All_Chk_Dates = 1
                                    OR (@P_Chk_Date_From IS NULL
                                         OR Ps.pay_date BETWEEN @P_Chk_Date_From AND @P_Chk_Date_To))
-                             AND (1900 > @P_Tax_Year OR @P_Tax_Year IS NULL 
+                             AND (1900 > @P_Tax_Year
+                                   OR @P_Tax_Year IS NULL
                                    OR (COALESCE(Ps.pay_year, 2011) = @P_Tax_Year
                                        AND (@P_Quarter = 5
                                              OR Ps.pay_period_q = @V_Pay_Period_Q)))) AS A
@@ -339,4 +345,4 @@ AS
       END Catch
   END
 
-GO
+Go 

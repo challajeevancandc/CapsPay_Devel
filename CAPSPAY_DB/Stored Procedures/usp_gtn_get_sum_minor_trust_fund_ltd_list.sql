@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_sum_minor_trust_fund_ltd_list] @P_Eor_Employee_Id INT,
                                                                        @P_State           VARCHAR(2),
@@ -41,4 +44,4 @@ AS
       END Catch
   END
 
-GO
+Go 

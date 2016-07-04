@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_non_symmetry_billing_tax_list] @P_Invoice_Group_Id BIGINT,
                                                                        @P_Pay_Date         DATE
@@ -37,7 +40,7 @@ AS
                           cl.client_id AS clientId,
                           iif(tax.is_all_employee_types_except_corps = 1
                               AND emp_type.employee_type != 'CORP', 1, 0) AS isAllEmployeeTypesExceptCorp,
-                          isnull(tax.Employee_Type_Id, -1) AS employeeTypeId,
+                          isnull(tax.employee_type_id, -1) AS employeeTypeId,
                           isnull(tax.wcomp_type_code, '') AS wcCode,
                           isnull(tax.exclude_wcomp_type_code, '') AS excludeWcCode,
                           tax.calc_on AS calculatedOn,
@@ -72,7 +75,7 @@ AS
           FROM            Capspay.Pr_Tax_Non_Symmetry tax
           INNER JOIN      Capspay.Pr_Tax_Type tax_type ON tax.tax_type_id = tax_type.tax_type_id
                                                           AND tax_type.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Pr_Tax_Type replace_tax_type ON tax.Tax_Type_To_Replace_Id = replace_tax_type.Tax_Type_Id
+          LEFT OUTER JOIN Capspay.Pr_Tax_Type replace_tax_type ON tax.tax_type_to_replace_id = replace_tax_type.tax_type_id
                                                                   AND replace_tax_type.is_deleted = 0
           LEFT OUTER JOIN Capspay.Aa_Employee_Type emp_type ON tax.employee_type_id = emp_type.employee_type_id
                                                                AND emp_type.is_deleted = 0
@@ -114,9 +117,9 @@ AS
                                                           ORDER  BY
                                                            tax2.effective_date DESC))
           ORDER           BY
-            cl.Eor_Id,
+            cl.eor_id,
             cl.client_id,
-            employeeTypeId,
+            employeetypeid,
             tax_type.tax_type,
             tax.wage_min_d,
             tax.wage_min_w,
@@ -133,4 +136,4 @@ AS
       END Catch
   END
 
-GO
+Go 

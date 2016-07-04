@@ -1,150 +1,157 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
-CREATE PROCEDURE [CapsPay].[usp_get_batches_list] (@p_client_id    INT,
-                                               @p_proj_id      INT,
-                                               @p_Batch_Status VARCHAR(15),
-                                               @p_Is_Client_User BIT)
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[usp_get_batches_list] (@P_Client_Id      INT,
+                                                   @P_Proj_Id        INT,
+                                                   @P_Batch_Status   VARCHAR(15),
+                                                   @P_Is_Client_User BIT)
 AS
   BEGIN
-      WITH batch_Notes_Count(batchid, notes)
-           AS (SELECT     txt.parent_key AS batchId,
-                          COUNT(*) AS notes
-               FROM       capspay.su_text txt
+      WITH Batch_notes_count(batchid, notes)
+           AS (SELECT     Txt.parent_key AS Batchid,
+                          COUNT(*) AS Notes
+               FROM       Capspay.Su_Text txt
                INNER JOIN (SELECT DISTINCT
                                   batch_id,
                                   is_deleted,
                                   project_id
-                           FROM   CapsPay.pa_batch
-					  ORDER BY Batch_Id OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY
-					  ) pb ON pb.batch_id = txt.parent_key
-                                                          AND pb.is_deleted = 0
-               JOIN       CapsPay.cl_project proj ON proj.project_id = pb.project_id
-                                                     AND proj.is_deleted = 0
-               WHERE      txt.is_deleted = 0
-                          AND txt.parent_table = 'BAT'
-                          AND proj.client_id = @p_client_id
+                           FROM   Capspay.Pa_Batch
+                          ORDER BY Batch_id Offset 0 Rows FETCH Next 1000 Rows Only
+                          ) Pb ON Pb.batch_id = Txt.parent_key
+                                  AND Pb.is_deleted = 0
+               JOIN       Capspay.Cl_Project Proj ON Proj.project_id = Pb.project_id
+                                                     AND Proj.is_deleted = 0
+               WHERE      Txt.is_deleted = 0
+                          AND Txt.parent_table = 'BAT'
+                          AND Proj.client_id = @P_Client_Id
                GROUP      BY
-                txt.parent_key),
-           batch_tc_count(batch_id, num_cards)
-           AS (SELECT     tch.batch_id,
-                          COUNT(*) AS num_cards
-               FROM       capspay.tc_timecard_header tch
-               WHERE      tch.is_deleted = 0
-               GROUP      BY
-                tch.batch_id)
-      SELECT          pb.batch_id AS batchId,
-                      pb.batch_type AS batchType,
-                      pb.batch_description AS batchDescription,
+                Txt.parent_key),
+           Batch_tc_count(batch_id, num_cards)
+           AS (SELECT Tch.batch_id,
+                      COUNT(*) AS Num_cards
+               FROM   Capspay.Tc_Timecard_Header tch
+               WHERE  Tch.is_deleted = 0
+               GROUP  BY
+                Tch.batch_id)
+      SELECT          Pb.batch_id AS Batchid,
+                      Pb.batch_type AS Batchtype,
+                      Pb.batch_description AS Batchdescription,
                       CASE
                         WHEN 0 = 1
-                             AND pb.is_rxd_from_client = 1
-                             AND pb.batch_status = 'Open' THEN
+                             AND Pb.is_rxd_from_client = 1
+                             AND Pb.batch_status = 'Open' THEN
                           'Submitted'
-                        WHEN ig.is_finalized IS NULL THEN
-                          pb.batch_status
-                        WHEN ig.is_finalized = 0 THEN
+                        WHEN Ig.is_finalized IS NULL THEN
+                          Pb.batch_status
+                        WHEN Ig.is_finalized = 0 THEN
                           'Pre-Invoiced'
-                        WHEN ig.is_sent_to_accounting = 1 THEN
+                        WHEN Ig.is_sent_to_accounting = 1 THEN
                           'Sent to GL'
-                        WHEN ig.is_check_numbers_assigned = 1 THEN
+                        WHEN Ig.is_check_numbers_assigned = 1 THEN
                           'Invoiced-cp'
-                        WHEN ig.is_finalized = 1 THEN
+                        WHEN Ig.is_finalized = 1 THEN
                           'Invoiced'
                         ELSE
-                          ig.status
-                      END AS batchStatus,
-                      format(pb.work_start_date, 'yyyy-MM-dd') AS workStartDate,
-                      format(pb.due_date, 'yyyy-MM-dd') AS dueDate,
-                      format(isnull(pb.created_on, '2001-01-01'), 'yyyy-MM-dd') AS createDatetime,
-                      pb.location_id AS locationId,
-                      isnull(pb.project_location_id, -1) AS projectLocationId,
-                      pb.pay_date AS payDate,
-                      pb.office_id AS officeId,
-                      pb.is_waive_mp AS isWaiveMp,
-                      pb.is_use_french_hours AS isUseFrenchHours,
-                      pb.french_hours_day_1 AS frenchHoursDay1,
-                      pb.french_hours_day_2 AS frenchHoursDay2,
-                      pb.french_hours_day_3 AS frenchHoursDay3,
-                      pb.french_hours_day_4 AS frenchHoursDay4,
-                      pb.french_hours_day_5 AS frenchHoursDay5,
-                      pb.french_hours_day_6 AS frenchHoursDay6,
-                      pb.french_hours_day_7 AS frenchHoursDay7,
-                      isnull(pb.default_work_zone, '') AS defaultWorkZone,
-                      isnull(pb.is_default_on_prod, '0') AS isDefaultOnProd,
-                      pb.is_allow_premium_ot AS isAllowPremiumOT,
-                      pb.is_ignore_premium_ot AS isIgnorePremiumOT,
-                      pb.is_allow_walking_meals AS isAllowWalkingMeals,
-                      pb.project_id AS projectId,
-                      proj.proj_name AS projectName,
-                      pb.is_deleted AS deleted,
-                      pb.update_count AS updateCount,
-                      pb.updated_by AS updateUser,
-                      isnull(tc.num_cards, 0) AS numCards,
-                      isnull(nt.notes, 0) AS notes,
-                      psr.project_special_rule_id AS projectSpecialRuleId,
-                      psr.project_special_rule AS projectSpecialRule,
-                      pb.is_suppress_reg_pay AS isSuppressRegPay,
-                      pb.is_ignore_producers_week AS isIgnoreProducersWeek,
-                      pb.is_travel_at_ot_prem_rate AS isTravelAtOTPremRate,
-                      isnull(pb.invoice_office_id, '') AS officeInvoiceId,
-                      pb.check_memo AS checkMemo,
-                      isnull(cpjn.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
-                      pb.signatory_number AS signatoryNumber,
-                      pb.signatory_account AS signatoryAccount,
-                      isnull(ig.is_check_numbers_assigned, 0) AS checkNumbersAssigned,
-                      isnull(ig.is_checks_printed, 0) AS checksPrinted,
-                      isnull(ig.is_sent_to_accounting, 0) AS sentToAccounting,
+                          Ig.status
+                      END AS Batchstatus,
+                      format(Pb.work_start_date, 'yyyy-MM-dd') AS Workstartdate,
+                      format(Pb.due_date, 'yyyy-MM-dd') AS Duedate,
+                      format(isnull(Pb.created_on, '2001-01-01'), 'yyyy-MM-dd') AS Createdatetime,
+                      Pb.location_id AS Locationid,
+                      isnull(Pb.project_location_id, -1) AS Projectlocationid,
+                      Pb.pay_date AS Paydate,
+                      Pb.office_id AS Officeid,
+                      Pb.is_waive_mp AS Iswaivemp,
+                      Pb.is_use_french_hours AS Isusefrenchhours,
+                      Pb.french_hours_day_1 AS Frenchhoursday1,
+                      Pb.french_hours_day_2 AS Frenchhoursday2,
+                      Pb.french_hours_day_3 AS Frenchhoursday3,
+                      Pb.french_hours_day_4 AS Frenchhoursday4,
+                      Pb.french_hours_day_5 AS Frenchhoursday5,
+                      Pb.french_hours_day_6 AS Frenchhoursday6,
+                      Pb.french_hours_day_7 AS Frenchhoursday7,
+                      isnull(Pb.default_work_zone, '') AS Defaultworkzone,
+                      isnull(Pb.is_default_on_prod, '0') AS Isdefaultonprod,
+                      Pb.is_allow_premium_ot AS Isallowpremiumot,
+                      Pb.is_ignore_premium_ot AS Isignorepremiumot,
+                      Pb.is_allow_walking_meals AS Isallowwalkingmeals,
+                      Pb.project_id AS Projectid,
+                      Proj.proj_name AS Projectname,
+                      Pb.is_deleted AS Deleted,
+                      Pb.update_count AS Updatecount,
+                      Pb.updated_by AS Updateuser,
+                      isnull(Tc.num_cards, 0) AS Numcards,
+                      isnull(Nt.notes, 0) AS Notes,
+                      Psr.project_special_rule_id AS Projectspecialruleid,
+                      Psr.project_special_rule AS Projectspecialrule,
+                      Pb.is_suppress_reg_pay AS Issuppressregpay,
+                      Pb.is_ignore_producers_week AS Isignoreproducersweek,
+                      Pb.is_travel_at_ot_prem_rate AS Istravelatotpremrate,
+                      isnull(Pb.invoice_office_id, '') AS Officeinvoiceid,
+                      Pb.check_memo AS Checkmemo,
+                      isnull(Cpjn.client_prod_job_num_id, 0) AS Clientproductionjobnumberid,
+                      Pb.signatory_number AS Signatorynumber,
+                      Pb.signatory_account AS Signatoryaccount,
+                      isnull(Ig.is_check_numbers_assigned, 0) AS Checknumbersassigned,
+                      isnull(Ig.is_checks_printed, 0) AS Checksprinted,
+                      isnull(Ig.is_sent_to_accounting, 0) AS Senttoaccounting,
                       CASE
-                        WHEN pb.batch_type = 'Adjustment'
-                              OR pb.batch_type = 'Reissue-Checks' THEN
+                        WHEN Pb.batch_type = 'Adjustment'
+                              OR Pb.batch_type = 'Reissue-Checks' THEN
                           1
                         ELSE
                           0
-                      END AS isAdjustment,
-                      pb.is_internal_use AS isInternalUse,
-                      isnull(ofc.office_abrev, '') AS officeAbbreviation,
-                      isnull(pb.check_pay_period_override, '') AS checkPayPeriodOverride,
-                      usr.[user_id] AS userId,
-                      pb.updated_on AS updateDatetime,
-                      pb.is_etc_batch AS isEtcBatch,
-                      pb.is_reviewed AS isReviewed,
-                      pb.is_cfwt_exempt AS isCfwtExempt
-      FROM            capspay.pa_batch pb
-      LEFT JOIN       capspay.cl_project_special_rule psr ON pb.project_special_rule_id = psr.project_special_rule_id
-                                                             AND psr.is_deleted = 0
-      INNER JOIN      capspay.cl_project proj ON pb.project_id = proj.project_id
-                                                 AND proj.is_deleted = 0
-	  LEFT OUTER JOIN CapsPay.Cl_Client_Prod_Job_Num cpjn ON cpjn.Client_Prod_Job_Num_Id = pb.Client_Prod_Job_Num_Id AND cpjn.Is_Deleted = 0
-      INNER JOIN      capspay.sys_security_user usr ON usr.security_user_id = pb.updated_by
-      LEFT OUTER JOIN batch_tc_count tc ON tc.batch_id = pb.batch_id
-      LEFT OUTER JOIN batch_Notes_Count nt ON nt.batchid = pb.batch_id
-      LEFT OUTER JOIN capspay.pr_invoice inv ON pb.invoice_id = inv.invoice_id
-                                                AND inv.is_deleted = 0
-      LEFT OUTER JOIN capspay.pr_invoice_group ig ON ig.invoice_group_id = inv.invoice_group_id
-      LEFT OUTER JOIN capspay.ax_office ofc ON ofc.office_id = pb.office_id
-      WHERE           pb.is_deleted = 0
-                      AND proj.client_id = @p_client_id
-                      AND (@p_proj_id IS NULL
-                            OR pb.project_id = @p_proj_id)
-                      AND (@p_Batch_Status IS NULL
-                            OR @p_Batch_Status = CASE
-                                                   WHEN ig.is_finalized IS NULL THEN
-                                                     pb.batch_status
-                                                   WHEN ig.is_finalized = 0 THEN
+                      END AS Isadjustment,
+                      Pb.is_internal_use AS Isinternaluse,
+                      isnull(Ofc.office_abrev, '') AS Officeabbreviation,
+                      isnull(Pb.check_pay_period_override, '') AS Checkpayperiodoverride,
+                      Usr.[user_id] AS Userid,
+                      Pb.updated_on AS Updatedatetime,
+                      Pb.is_etc_batch AS Isetcbatch,
+                      Pb.is_reviewed AS Isreviewed,
+                      Pb.is_cfwt_exempt AS Iscfwtexempt
+      FROM            Capspay.Pa_Batch pb
+      LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
+                                                             AND Psr.is_deleted = 0
+      INNER JOIN      Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
+                                                 AND Proj.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = Pb.client_prod_job_num_id
+                                                             AND Cpjn.is_deleted = 0
+      INNER JOIN      Capspay.Sys_Security_User usr ON Usr.security_user_id = Pb.updated_by
+      LEFT OUTER JOIN Batch_tc_count tc ON Tc.batch_id = Pb.batch_id
+      LEFT OUTER JOIN Batch_notes_count nt ON Nt.batchid = Pb.batch_id
+      LEFT OUTER JOIN Capspay.Pr_Invoice inv ON Pb.invoice_id = Inv.invoice_id
+                                                AND Inv.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Inv.invoice_group_id
+      LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = Pb.office_id
+      WHERE           Pb.is_deleted = 0
+                      AND Proj.client_id = @P_Client_Id
+                      AND (@P_Proj_Id IS NULL
+                            OR Pb.project_id = @P_Proj_Id)
+                      AND (@P_Batch_Status IS NULL
+                            OR @P_Batch_Status = CASE
+                                                   WHEN Ig.is_finalized IS NULL THEN
+                                                     Pb.batch_status
+                                                   WHEN Ig.is_finalized = 0 THEN
                                                      'Pre-Invoiced'
-                                                   WHEN ig.is_sent_to_accounting = 1 THEN
+                                                   WHEN Ig.is_sent_to_accounting = 1 THEN
                                                      'Sent to GL'
-                                                   WHEN ig.is_check_numbers_assigned = 1 THEN
+                                                   WHEN Ig.is_check_numbers_assigned = 1 THEN
                                                      'Invoiced-cp'
-                                                   WHEN ig.is_finalized = 1 THEN
+                                                   WHEN Ig.is_finalized = 1 THEN
                                                      'Invoiced'
                                                    ELSE
-                                                     ig.status
+                                                     Ig.status
                                                  END)
-                      AND (@p_Is_Client_User =0 OR pb.is_internal_use = 0)
-      ORDER           BY
-        pb.batch_id DESC OFFSET 0 ROWS FETCH NEXT 1000 ROWS ONLY
+                      AND (@P_Is_Client_User = 0
+                            OR Pb.is_internal_use = 0)
+  ORDER           BY
+    Pb.Batch_id DESC Offset 0 Rows FETCH Next 1000 Rows Only
   END
-GO
+
+Go 

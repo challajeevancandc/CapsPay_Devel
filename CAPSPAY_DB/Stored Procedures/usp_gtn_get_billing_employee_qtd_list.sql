@@ -1,11 +1,13 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_qtd_list] @P_Eor_Id           TINYINT,
                                                                    @P_Invoice_Group_Id BIGINT,
-                                                                   -- @P_Batch_Id         BIGINT,
                                                                    @P_Eor_Employee_Id  INT,
                                                                    @P_Pay_Date         DATE
 AS
@@ -18,7 +20,7 @@ AS
 
       BEGIN Try
           IF @P_Eor_Id IS NULL
-              OR @P_Invoice_Group_Id IS NULL --                  AND @P_Batch_Id IS NULL)
+              OR @P_Invoice_Group_Id IS NULL
               OR @P_Eor_Employee_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
@@ -38,7 +40,7 @@ AS
           FROM            Capspay.Tc_Timecard_Billing_Tax tax
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tax.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                      AND ps.eor_employee_id = @P_Eor_Employee_Id
@@ -94,4 +96,4 @@ AS
       END Catch
   END
 
-GO
+Go 
