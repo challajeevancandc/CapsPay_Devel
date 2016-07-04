@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE VIEW [CapsPay].[Vw_Gross_Lines]
 AS
@@ -46,16 +49,16 @@ AS
                   tch.rate_units,
                   --ISNULL(tcg.work_day_num, tcd.g_work_day_num) AS Work_Day_Num,
                   tcg.work_state,
-                  COALESCE(tcg.tk1_val,tcd.tk1_val,tch_tk.tk1_val) AS tk1_val,
-                  COALESCE(tcg.tk2_val,tcd.tk2_val,tch_tk.tk2_val) AS tk2_val,
-                  COALESCE(tcg.tk3_val,tcd.tk3_val,tch_tk.tk3_val) AS tk3_val,
-                  COALESCE(tcg.tk4_val,tcd.tk4_val,tch_tk.tk4_val) AS tk4_val,
-                  COALESCE(tcg.tk5_val,tcd.tk5_val,tch_tk.tk5_val) AS tk5_val,
-                  COALESCE(tcg.tk6_val,tcd.tk6_val,tch_tk.tk6_val) AS tk6_val,
-                  COALESCE(tcg.tk7_val,tcd.tk7_val,tch_tk.tk7_val) AS tk7_val,
-                  COALESCE(tcg.tk8_val,tcd.tk8_val,tch_tk.tk8_val) AS tk8_val,
-                  COALESCE(tcg.tk9_val,tcd.tk9_val,tch_tk.tk9_val) AS tk9_val,
-                  COALESCE(tcg.tk10_val,tcd.tk10_val,tch_tk.tk10_val) AS tk10_val,
+                  COALESCE(tcg.tk1_val, tcd.tk1_val, tch_tk.tk1_val) AS tk1_val,
+                  COALESCE(tcg.tk2_val, tcd.tk2_val, tch_tk.tk2_val) AS tk2_val,
+                  COALESCE(tcg.tk3_val, tcd.tk3_val, tch_tk.tk3_val) AS tk3_val,
+                  COALESCE(tcg.tk4_val, tcd.tk4_val, tch_tk.tk4_val) AS tk4_val,
+                  COALESCE(tcg.tk5_val, tcd.tk5_val, tch_tk.tk5_val) AS tk5_val,
+                  COALESCE(tcg.tk6_val, tcd.tk6_val, tch_tk.tk6_val) AS tk6_val,
+                  COALESCE(tcg.tk7_val, tcd.tk7_val, tch_tk.tk7_val) AS tk7_val,
+                  COALESCE(tcg.tk8_val, tcd.tk8_val, tch_tk.tk8_val) AS tk8_val,
+                  COALESCE(tcg.tk9_val, tcd.tk9_val, tch_tk.tk9_val) AS tk9_val,
+                  COALESCE(tcg.tk10_val, tcd.tk10_val, tch_tk.tk10_val) AS tk10_val,
                   tcg.pay_type_code AS Pay_Type_Code,
                   tcg.pay_type,
                   tcg.g_calc_pay_rate AS calc_rate,
@@ -130,14 +133,16 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id,tch.project_location_id) AND proj_loc.Is_Deleted=0
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = COALESCE(tcg.project_location_id, tcd.project_location_id, tch.project_location_id)
+                                                          AND proj_loc.is_deleted = 0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(proj_loc.location_id, tcd.location_id)
                                              AND loc.is_deleted = 0
-  INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = ISNULL(tcg.Contract_Id,tch.Contract_Id)
-                                                       AND cont.is_deleted = 0
-  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
+  INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
+                                              AND cont.is_deleted = 0
+  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                AND un.is_deleted = 0
-  LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id=tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
+  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
+                                                          AND tch_tk.is_deleted = 0
   LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                              AND ps.is_deleted = 0
   WHERE           tch.is_deleted = 0
@@ -183,16 +188,16 @@ AS
                   tch.rate_units,
                   --ISNULL(tcg.work_day_num, tcd.g_work_day_num) AS Work_Day_Num,
                   tcg.work_state,
-                  COALESCE(tcg.tk1_val,tch_tk.tk1_val) AS tk1_val,
-                  COALESCE(tcg.tk2_val,tch_tk.tk2_val) AS tk2_val,
-                  COALESCE(tcg.tk3_val,tch_tk.tk3_val) AS tk3_val,
-                  COALESCE(tcg.tk4_val,tch_tk.tk4_val) AS tk4_val,
-                  COALESCE(tcg.tk5_val,tch_tk.tk5_val) AS tk5_val,
-                  COALESCE(tcg.tk6_val,tch_tk.tk6_val) AS tk6_val,
-                  COALESCE(tcg.tk7_val,tch_tk.tk7_val) AS tk7_val,
-                  COALESCE(tcg.tk8_val,tch_tk.tk8_val) AS tk8_val,
-                  COALESCE(tcg.tk9_val,tch_tk.tk9_val) AS tk9_val,
-                  COALESCE(tcg.tk10_val,tch_tk.tk10_val) AS tk10_val,
+                  COALESCE(tcg.tk1_val, tch_tk.tk1_val) AS tk1_val,
+                  COALESCE(tcg.tk2_val, tch_tk.tk2_val) AS tk2_val,
+                  COALESCE(tcg.tk3_val, tch_tk.tk3_val) AS tk3_val,
+                  COALESCE(tcg.tk4_val, tch_tk.tk4_val) AS tk4_val,
+                  COALESCE(tcg.tk5_val, tch_tk.tk5_val) AS tk5_val,
+                  COALESCE(tcg.tk6_val, tch_tk.tk6_val) AS tk6_val,
+                  COALESCE(tcg.tk7_val, tch_tk.tk7_val) AS tk7_val,
+                  COALESCE(tcg.tk8_val, tch_tk.tk8_val) AS tk8_val,
+                  COALESCE(tcg.tk9_val, tch_tk.tk9_val) AS tk9_val,
+                  COALESCE(tcg.tk10_val, tch_tk.tk10_val) AS tk10_val,
                   tcg.pay_type_code AS Pay_Type_Code,
                   tcg.pay_type,
                   tcg.g_calc_pay_rate AS calc_rate,
@@ -264,14 +269,16 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = ISNULL(tcg.project_location_id,tch.project_location_id) AND proj_loc.Is_Deleted=0
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tcg.project_location_id, tch.project_location_id)
+                                                          AND proj_loc.is_deleted = 0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                              AND loc.is_deleted = 0
-  INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = ISNULL(tcg.Contract_Id,tch.Contract_Id)
-                                                       AND cont.is_deleted = 0
-  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = ISNULL(tcg.Union_Local_Id,tch.Union_Local_Id)
+  INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = isnull(tcg.contract_id, tch.contract_id)
+                                              AND cont.is_deleted = 0
+  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = isnull(tcg.union_local_id, tch.union_local_id)
                                                AND un.is_deleted = 0
-  LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id=tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
+  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
+                                                          AND tch_tk.is_deleted = 0
   LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                              AND ps.is_deleted = 0
   WHERE           tch.is_deleted = 0
@@ -318,16 +325,16 @@ AS
                   tch.rate_units,
                   --99 AS Work_Day_Num,
                   loc.loc_state AS work_state,
-                  COALESCE(tce.tk1_val,tch_tk.tk1_val) AS tk1_val,
-                  COALESCE(tce.tk2_val,tch_tk.tk2_val) AS tk2_val,
-                  COALESCE(tce.tk3_val,tch_tk.tk3_val) AS tk3_val,
-                  COALESCE(tce.tk4_val,tch_tk.tk4_val) AS tk4_val,
-                  COALESCE(tce.tk5_val,tch_tk.tk5_val) AS tk5_val,
-                  COALESCE(tce.tk6_val,tch_tk.tk6_val) AS tk6_val,
-                  COALESCE(tce.tk7_val,tch_tk.tk7_val) AS tk7_val,
-                  COALESCE(tce.tk8_val,tch_tk.tk8_val) AS tk8_val,
-                  COALESCE(tce.tk9_val,tch_tk.tk9_val) AS tk9_val,
-                  COALESCE(tce.tk10_val,tch_tk.tk10_val) AS tk10_val,
+                  COALESCE(tce.tk1_val, tch_tk.tk1_val) AS tk1_val,
+                  COALESCE(tce.tk2_val, tch_tk.tk2_val) AS tk2_val,
+                  COALESCE(tce.tk3_val, tch_tk.tk3_val) AS tk3_val,
+                  COALESCE(tce.tk4_val, tch_tk.tk4_val) AS tk4_val,
+                  COALESCE(tce.tk5_val, tch_tk.tk5_val) AS tk5_val,
+                  COALESCE(tce.tk6_val, tch_tk.tk6_val) AS tk6_val,
+                  COALESCE(tce.tk7_val, tch_tk.tk7_val) AS tk7_val,
+                  COALESCE(tce.tk8_val, tch_tk.tk8_val) AS tk8_val,
+                  COALESCE(tce.tk9_val, tch_tk.tk9_val) AS tk9_val,
+                  COALESCE(tce.tk10_val, tch_tk.tk10_val) AS tk10_val,
                   exp_def.expense_code AS Pay_Type_Code,
                   exp_def.am_pay_code AS Pay_type,
                   tce.expense_rate AS calc_rate,
@@ -398,16 +405,18 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id) AND proj_loc.Is_Deleted=0
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = isnull(tce.project_location_id, tch.project_location_id)
+                                                          AND proj_loc.is_deleted = 0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = COALESCE(tce.location_id, proj_loc.location_id, tch.location_id)
                                              AND loc.is_deleted = 0
-  INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = tch.Contract_Id
-                                                       AND cont.is_deleted = 0
-  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = tch.Union_Local_Id
+  INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = tch.contract_id
+                                              AND cont.is_deleted = 0
+  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                                AND un.is_deleted = 0
   INNER JOIN      Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
                                                            AND exp_def.is_deleted = 0
-  LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id=tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
+  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
+                                                          AND tch_tk.is_deleted = 0
   LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                              AND ps.is_deleted = 0
   WHERE           tch.is_deleted = 0
@@ -454,16 +463,16 @@ AS
                   tch.rate_units,
                   --NULL AS Work_Day_Num,
                   loc.loc_state AS work_state,
-                  COALESCE(tco.tk1_val,tch_tk.tk1_val) AS tk1_val,
-                  COALESCE(tco.tk2_val,tch_tk.tk2_val) AS tk2_val,
-                  COALESCE(tco.tk3_val,tch_tk.tk3_val) AS tk3_val,
-                  COALESCE(tco.tk4_val,tch_tk.tk4_val) AS tk4_val,
-                  COALESCE(tco.tk5_val,tch_tk.tk5_val) AS tk5_val,
-                  COALESCE(tco.tk6_val,tch_tk.tk6_val) AS tk6_val,
-                  COALESCE(tco.tk7_val,tch_tk.tk7_val) AS tk7_val,
-                  COALESCE(tco.tk8_val,tch_tk.tk8_val) AS tk8_val,
-                  COALESCE(tco.tk9_val,tch_tk.tk9_val) AS tk9_val,
-                  COALESCE(tco.tk10_val,tch_tk.tk10_val) AS tk10_val,
+                  COALESCE(tco.tk1_val, tch_tk.tk1_val) AS tk1_val,
+                  COALESCE(tco.tk2_val, tch_tk.tk2_val) AS tk2_val,
+                  COALESCE(tco.tk3_val, tch_tk.tk3_val) AS tk3_val,
+                  COALESCE(tco.tk4_val, tch_tk.tk4_val) AS tk4_val,
+                  COALESCE(tco.tk5_val, tch_tk.tk5_val) AS tk5_val,
+                  COALESCE(tco.tk6_val, tch_tk.tk6_val) AS tk6_val,
+                  COALESCE(tco.tk7_val, tch_tk.tk7_val) AS tk7_val,
+                  COALESCE(tco.tk8_val, tch_tk.tk8_val) AS tk8_val,
+                  COALESCE(tco.tk9_val, tch_tk.tk9_val) AS tk9_val,
+                  COALESCE(tco.tk10_val, tch_tk.tk10_val) AS tk10_val,
                   other_pay_def.other_pay_code AS Pay_Type_Code,
                   other_pay_def.am_pay_code AS Pay_type,
                   tco.other_pay_rate AS calc_rate,
@@ -534,18 +543,21 @@ AS
                                                               AND sched_occ.is_deleted = 0
   INNER JOIN      Capspay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
                                                AND sched.is_deleted = 0
-  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id AND proj_loc.Is_Deleted=0
+  INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tch.project_location_id
+                                                          AND proj_loc.is_deleted = 0
   INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                              AND loc.is_deleted = 0
-  INNER JOIN      Capspay.Hg_Contract cont ON cont.Contract_Id = tch.Contract_Id
-                                                       AND cont.is_deleted = 0
-  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = tch.Union_Local_Id
+  INNER JOIN      Capspay.Hg_Contract cont ON cont.contract_id = tch.contract_id
+                                              AND cont.is_deleted = 0
+  INNER JOIN      Capspay.Ax_Union_Local un ON un.union_local_id = tch.union_local_id
                                                AND un.is_deleted = 0
   INNER JOIN      Capspay.As_Other_Pay_Definition other_pay_def ON other_pay_def.other_pay_definition_id = tco.other_pay_definition_id
                                                                    AND other_pay_def.is_deleted = 0
-  LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id=tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
+  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.timecard_header_id = tch.timecard_header_id
+                                                          AND tch_tk.is_deleted = 0
   LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                              AND ps.is_deleted = 0
   WHERE           tch.is_deleted = 0
                   AND isnull(tch.timecard_type_id, 0) != 5
-GO
+
+Go 
