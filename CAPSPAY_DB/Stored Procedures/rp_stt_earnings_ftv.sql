@@ -994,7 +994,7 @@ FROM   (
           LEFT JOIN  CapsPay.Eo_Eor_Loan_Out_Corp loan_out_corp ON loan_out_corp.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
           LEFT JOIN  CapsPay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tcg.project_employee_id
           LEFT JOIN  CapsPay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
-		LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Adjustment_Id=tch.Timecard_Header_Id
+		LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id=tch.Timecard_Header_Id
 		LEFT JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = cont.Contract_Type_Id
 		LEFT JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
 		

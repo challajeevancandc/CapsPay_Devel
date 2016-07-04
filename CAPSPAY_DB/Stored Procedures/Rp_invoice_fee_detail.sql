@@ -2,7 +2,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-Create PROCEDURE [CapsPay].[Rp_invoice_fee_detail] @pidInvoice BIGINT
+CREATE PROCEDURE [CapsPay].[rp_invoice_fee_detail] @pidInvoice BIGINT
 AS
   BEGIN
       SET NOCOUNT ON;

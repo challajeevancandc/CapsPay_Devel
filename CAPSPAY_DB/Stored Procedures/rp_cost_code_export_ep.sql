@@ -1,5 +1,3 @@
-DROP PROCEDURE [CapsPay].[rp_cost_code_export_ep];
-GO
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON

@@ -359,7 +359,7 @@ AS
           LEFT JOIN  [CapsPay].Eo_Eor_Loan_Out_Corp ON Eo_Eor_Loan_Out_Corp.eor_loan_out_corp_id = Ps_Pay_Sheet.eor_loan_out_corp_id
           LEFT JOIN  [CapsPay].Em_Project_Employee ON Em_Project_Employee.project_employee_id = Tcg.project_employee_id
           LEFT JOIN  [CapsPay].Em_Employee ON Em_Employee.employee_id = Em_Project_Employee.employee_id
-		LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Adjustment_Id=Tc_Timecard_Header.Timecard_Header_Id AND tcha.Is_Deleted=0
+		LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id=Tc_Timecard_Header.Timecard_Header_Id AND tcha.Is_Deleted=0
           WHERE      (Aa_Eor.eor_id = @P_Eor_Id)
                      AND (@P_Invoice_Group_Id_From IS NULL
                            OR (Pr_Invoice_Group.invoice_group_id >= @P_Invoice_Group_Id_From

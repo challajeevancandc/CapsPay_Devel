@@ -1253,7 +1253,7 @@ AS
                   INNER JOIN      Capspay.Em_Occupation tcheo ON tcheo.occupation_id = tch.occupation_id
                   INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
                                                                  AND 0 = tcd.is_deleted
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                              AND proj.is_deleted = 0
@@ -1740,7 +1740,7 @@ AS
                   INNER JOIN      Capspay.Tc_Timecard_Header tch ON pb.batch_id = tch.batch_id
                                                                     AND 0 = tch.is_deleted
                                                                     AND 0 = pb.is_deleted
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                                 AND tcha.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Project proj ON proj.project_id = pb.project_id
                                                              AND proj.is_deleted = 0

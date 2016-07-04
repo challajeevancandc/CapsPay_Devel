@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_invoice_fee_summary] @pOffice            VARCHAR(50),
-												   @P_Client_Id       VARCHAR(max),
+										 @P_Client_Id       VARCHAR(max),
                                                    @P_Project_Id       VARCHAR(max),
                                                    @pInvoiceGroup_from VARCHAR(50),
                                                    @pInvoiceGroup_to   VARCHAR(50),
@@ -588,7 +588,7 @@ AS
                                                ON batch.Batch_Id = tcHed.Batch_Id
                                                   AND tcHed.Is_Deleted = 0
                                        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcAdj
-                                              ON tcHed.Timecard_Header_Id = tcAdj.Timecard_Header_Adjustment_Id
+                                              ON tcHed.Timecard_Header_Id = tcAdj.Timecard_Header_Id
                                                  AND tcAdj.Is_Deleted = 0
                                        INNER JOIN CapsPay.Tc_Timecard_Gross tcGross
                                                ON tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
@@ -631,7 +631,7 @@ AS
                                                ON batch.Batch_Id = tcHed.Batch_Id
                                                   AND tcHed.Is_Deleted = 0
                                        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcAdj
-                                              ON tcHed.Timecard_Header_Id = tcAdj.Timecard_Header_Adjustment_Id
+                                              ON tcHed.Timecard_Header_Id = tcAdj.Timecard_Header_Id
                                                  AND tcAdj.Is_Deleted = 0
                                        INNER JOIN CapsPay.Tc_Expense tce
                                                ON tcHed.Timecard_Header_Id = tce.Timecard_Header_Id
@@ -671,7 +671,7 @@ AS
                                                ON batch.Batch_Id = tcHed.Batch_Id
                                                   AND tcHed.Is_Deleted = 0
                                        LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcAdj
-                                              ON tcHed.Timecard_Header_Id = tcAdj.Timecard_Header_Adjustment_Id
+                                              ON tcHed.Timecard_Header_Id = tcAdj.Timecard_Header_Id
                                                  AND tcAdj.Is_Deleted = 0
                                        INNER JOIN CapsPay.Tc_Other_Pay tcOther
                                                ON tcHed.Timecard_Header_Id = tcOther.Timecard_Header_Id

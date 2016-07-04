@@ -173,7 +173,7 @@ BEGIN
       LEFT JOIN  Capspay.Su_tracking_key_set tk_set ON Tk_set.Tracking_key_set_id = Cl.Tracking_key_set_id
                                                        AND Tk_set.Is_deleted = 0
       LEFT JOIN  Capspay.Su_location loc ON Tcg.Location_id = Loc.Location_id
-      LEFT JOIN  Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_adjustment_id = Tcg.Timecard_header_id
+      LEFT JOIN  Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_Header_Id = Tcg.Timecard_header_id
       WHERE      (@P_Pay_Sheet_Id = Tcg.Pay_sheet_id)
                  AND (@P_Void_Status IS NULL
                        OR @P_Void_Status = isnull(Tcha.Is_void_check, 0))

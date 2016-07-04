@@ -641,7 +641,7 @@ AS
       LEFT JOIN  Capspay.Tc_Timecard_Gross_Alloc tcga ON tcga.timecard_gross_id = tcg.timecard_gross_id
                                                          AND tcga.is_deleted = 0
       LEFT JOIN  Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tcg.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tcg.timecard_header_id
       GROUP      BY
         #tmpcrkeys.pay_sheet_id,
         pt.description,
@@ -704,7 +704,7 @@ AS
       INNER JOIN Capspay.Ps_Eor_Tax emp_tax ON tch.timecard_header_id = emp_tax.timecard_header_id
                                                AND emp_tax.is_employee_tax = 1
                                                AND emp_tax.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.Timecard_Header_Id
                                                                AND tcha.is_deleted = 0
       INNER JOIN Capspay.Pr_Tax_Type taxType ON emp_tax.tax_type_id = taxType.tax_type_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address empAddr ON ps.eor_employee_address_res_id = empAddr.eor_employee_address_id
@@ -739,7 +739,7 @@ AS
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Deduction ded ON tch.timecard_header_id = ded.timecard_header_id
                                                       AND ded.is_not_taken = 0
@@ -876,7 +876,7 @@ AS
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Billing_Deduction billing ON tch.timecard_header_id = billing.timecard_header_id
                                                                   AND billing.is_deleted = 0
@@ -966,7 +966,7 @@ AS
                                             AND ps.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Billing_Tax billing ON tch.timecard_header_id = billing.timecard_header_id
                                                             AND billing.is_deleted = 0
@@ -1072,7 +1072,7 @@ AS
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.Timecard_Header_Id
                                                                AND tcha.is_deleted = 0
       INNER JOIN Capspay.Tc_Fringe billing ON tch.timecard_header_id = billing.timecard_header_id
                                               AND billing.is_deleted = 0
@@ -1168,7 +1168,7 @@ AS
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN Capspay.Vw_Timecard_Billing billing ON tch.timecard_header_id = billing.timecard_header_id
                                                         AND billing.is_deleted = 0
@@ -1265,7 +1265,7 @@ AS
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.Timecard_Header_Id
                                                                AND tcha.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp billing ON tch.timecard_header_id = billing.timecard_header_id
                                                                      AND billing.is_deleted = 0
@@ -1821,7 +1821,7 @@ AS
                                              AND office.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN #tmp_gross_lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON ps.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
