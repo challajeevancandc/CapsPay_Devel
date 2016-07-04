@@ -472,7 +472,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     
     onTrackingKeySetSelect : function(cmb, rec, eOpts) {
     	var localIdTrackingKeySet = "";
-    	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+    	if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
     		if (localIdTrackingKeySet != cmb.getValue()) {
     			this.setDefaultTrackingKeys();
     		}
@@ -598,7 +598,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			me.currentForm = me.lookupReference('projectsForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+			if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
 				me.setTrackingKeysBasedOnProjectSelect();
 			}
 			me.enableButtonsOnRecordSelection(me.currentForm);
@@ -681,7 +681,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     
     setDefaultValue : function() {
     	var me = this;
-    	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'COMMERCIAL') {
+    	if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'COMMERCIAL') {
 			me.lookupReference('isAllowWalkingMealsCb').setValue(true);
 		}
     	
@@ -696,7 +696,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     		me.lookupReference('isSickTimeAccrualCb').hide();
     	}
     	
-    	if (Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+    	if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
     		me.lookupReference('defaultMealOutIn').show();
     		me.lookupReference('defaultOutInTimes').show();
     		me.setTrackingKeys();

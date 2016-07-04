@@ -396,12 +396,12 @@ Ext.define('CapsPay.view.header.HeaderController', {
 				me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue(),null, null);*/
 				
             	var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-        		var projectTab = Ext.ComponentQuery.query('client-projects');
+        		/*var projectTab = Ext.ComponentQuery.query('client-projects');*/
         		var batchTab = Ext.ComponentQuery.query('project-batches');
             	
-            	if (projectTab) {
+            	/*if (projectTab) {
             		tabPanel.remove(projectTab[0]);
-            	}
+            	}*/
             	if (batchTab) {
             		tabPanel.remove(batchTab[0]);
             	}
