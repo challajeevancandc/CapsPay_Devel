@@ -28,6 +28,7 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer calcFringes;
 	private Integer calcTaxes;
 	private Integer allowClientUse;
+	private Integer projectSpecialRuleId;
 	private String projectSpecialRule;
 	private String amCustomerNum;
 	private String clientCoordinatorEmail;
@@ -557,6 +558,14 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setIsHasOutstandingBalance(Integer isHasOutstandingBalance) {
 		this.isHasOutstandingBalance = isHasOutstandingBalance;
+	}
+
+	public Integer getProjectSpecialRuleId() {
+		return projectSpecialRuleId;
+	}
+
+	public void setProjectSpecialRuleId(Integer projectSpecialRuleId) {
+		this.projectSpecialRuleId = projectSpecialRuleId;
 	}
 
 	
