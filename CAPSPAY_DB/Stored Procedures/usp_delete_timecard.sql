@@ -123,7 +123,7 @@ AS
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Timecard_Header_Adjustment tcha
-                 JOIN #v_tch_id_list tchid ON tcha.timecard_header_adjustment_id = tchid.timecard_header_id
+                 JOIN #v_tch_id_list tchid ON tcha.Timecard_Header_Id = tchid.timecard_header_id
                                               AND tcha.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Header_Tk

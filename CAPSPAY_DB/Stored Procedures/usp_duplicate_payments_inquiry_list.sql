@@ -294,7 +294,7 @@ AS
                           isnull(Tcg.pay_rate, Tcd.pay_rate) AS Payrate,
                           Tcg.g_gross AS Payamount,
                           Tcg.timecard_header_id AS Timecardheaderid,
-                          iif(Tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS Isadjustment,
+                          iif(Tcha.Timecard_Header_Id IS NOT NULL, 1, 0) AS Isadjustment,
                           Pb.batch_status AS Batchstatus,
                           Tcg.timecard_gross_id,
                           NULL AS Totalcount,
@@ -322,7 +322,7 @@ AS
                                                        AND Occ.is_deleted = 0
           INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                       AND Sched_occ.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                         AND Tcha.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User usr ON Usr.security_user_id = Tcg.updated_by
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON Cpjn.client_prod_job_num_id = COALESCE(Tcg.client_prod_job_num_id, Tcd.client_prod_job_num_id, Tch.client_prod_job_num_id)
@@ -382,7 +382,7 @@ AS
                           Tcg.pay_rate AS Payrate,
                           Tcg.g_gross AS Payamount,
                           Tcg.timecard_header_id AS Timecardheaderid,
-                          iif(Tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS Isadjustment,
+                          iif(Tcha.Timecard_Header_Id IS NOT NULL, 1, 0) AS Isadjustment,
                           Pb.batch_status AS Batchstatus,
                           Tcg.timecard_gross_id,
                           NULL AS Totalcount,
@@ -407,7 +407,7 @@ AS
                                                        AND Occ.is_deleted = 0
           INNER JOIN      Capspay.Hg_Schedule_Occupation Sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                       AND Sched_occ.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                         AND Tcha.is_deleted = 0
           LEFT OUTER JOIN Capspay.Sys_Security_User Usr ON Usr.security_user_id = Tcg.updated_by
           LEFT OUTER JOIN Capspay.Cl_Client_Prod_Job_Num Cpjn ON Cpjn.client_prod_job_num_id = isnull(Tcg.client_prod_job_num_id, Tch.client_prod_job_num_id)
@@ -468,7 +468,7 @@ AS
                           Tce.expense_rate AS Payrate,
                           Tce.expense_amount AS Payamount,
                           Tce.timecard_header_id AS Timecardheaderid,
-                          iif(Tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS Isadjustment,
+                          iif(Tcha.Timecard_Header_Id IS NOT NULL, 1, 0) AS Isadjustment,
                           Pb.batch_status AS Batchstatus,
                           Tce.timecard_expense_id,
                           NULL AS Totalcount,
@@ -489,7 +489,7 @@ AS
                                                        AND Occ.is_deleted = 0
           INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                       AND Sched_occ.is_deleted = 0
-          LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                         AND Tcha.is_deleted = 0
           LEFT JOIN       Capspay.Sys_Security_User usr ON Usr.security_user_id = Tce.updated_by
           INNER JOIN      Capspay.As_Expense_Definition exp_def ON Exp_def.expense_definition_id = Tce.expense_definition_id
@@ -554,7 +554,7 @@ AS
                           Tco.other_pay_rate AS Payrate,
                           Tco.other_pay_total_gross AS Payamount,
                           Tch.timecard_header_id AS Timecardheaderid,
-                          iif(Tcha.timecard_header_adjustment_id IS NOT NULL, 1, 0) AS Isadjustment,
+                          iif(Tcha.Timecard_Header_Id IS NOT NULL, 1, 0) AS Isadjustment,
                           Pb.batch_status AS Batchstatus,
                           Tco.timecard_other_pay_id,
                           NULL AS Totalcount,
@@ -577,7 +577,7 @@ AS
                                                        AND Occ.is_deleted = 0
           INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = Occ.schedule_occupation_id
                                                                       AND Sched_occ.is_deleted = 0
-          LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                         AND Tcha.is_deleted = 0
           LEFT JOIN       Capspay.Sys_Security_User usr ON Usr.security_user_id = Tco.updated_by
           INNER JOIN      Capspay.As_Other_Pay_Definition exp_def ON Exp_def.other_pay_definition_id = Tco.other_pay_definition_id

@@ -632,7 +632,7 @@ AS
                           @P_User_Id AS Updated_by,
                           @P_New_Batch_Id AS Batch_id,
                           Zz.project_employee_id_new,
-                          NULL AS Timecard_header_adjustment_id,
+                          NULL AS Timecard_Header_Id,
                           0 AS Is_reduce_fwt_to_avoid_recoup,
                           0 AS Is_reduce_swt_to_avoid_recoup,
                           Tch.resident_geocode AS Resident_geocode,

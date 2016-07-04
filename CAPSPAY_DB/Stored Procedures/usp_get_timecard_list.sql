@@ -174,7 +174,7 @@ AS
                                              AND pb.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjusted_from_id
                                                                  AND tch_adj_from.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.timecard_header_adjustment_id = tch.timecard_header_id
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.Timecard_Header_Id = tch.timecard_header_id
                                                                        AND tch_adj.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
                                                      AND emp.is_deleted = 0

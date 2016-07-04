@@ -58,7 +58,7 @@ AS
           INNER JOIN      #tmp_gross_lines tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
                                                   AND SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
                                                   AND Tcg.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                         AND Tcha.is_deleted = 0
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
           WHERE           (@P_Batch_Id IS NULL
@@ -87,7 +87,7 @@ AS
                                                            AND Tcd.timecard_day_id = Tcg.timecard_day_id
                                                            AND SUBSTRING(Tcg.pay_type_code, 1, 3) = 'FR-'
                                                            AND Tcg.is_deleted = 0
-                   LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+                   LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                                  AND isnull(Tcha.is_negative_adjustment, 0) = 0
                    WHERE           Tch.is_deleted = 0
                                    AND (@P_Batch_Id IS NULL
@@ -484,7 +484,7 @@ AS
                                                        OR Tch.batch_id = @P_Batch_Id)
                                                  AND (@P_Timecard_Header_Id IS NULL
                                                        OR Tch.timecard_header_id = @P_Timecard_Header_Id)
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_adjustment_id = Tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND (@P_Timecard_Header_Id IS NOT NULL
                                                                               OR isnull(Tch.timecard_type_id, 0) != 5)

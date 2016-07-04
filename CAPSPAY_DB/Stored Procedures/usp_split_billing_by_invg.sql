@@ -97,7 +97,7 @@ AS
           INNER JOIN      Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
@@ -291,7 +291,7 @@ AS
                 INNER JOIN      #tmp_work_billing1 zz ON tch.timecard_header_id = zz.timecard_header_id
                 INNER JOIN      #tmp_work_multi_tc_emp dup ON dup.eor_employee_id = zz.eor_employee_id
                                                               AND dup.work_period_w = tch.work_period_w
-                LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                 WHERE           isnull(tcha.is_negative_adjustment, 0) = 0
                                 AND tch.is_deleted = 0
 
@@ -819,7 +819,7 @@ AS
                                                                      AND bill.is_deleted = 0
                             INNER JOIN      Capspay.Tc_Timecard_Header tch ON bill.timecard_header_id = tch.timecard_header_id
                                                                               AND tch.is_deleted = 0
-                            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                                           AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                           AND tcha.is_deleted = 0
                             WHERE           bill.is_deleted = 0
@@ -1005,7 +1005,7 @@ AS
                                                        AND pb.is_deleted = 0
                 INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                   AND tch.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                               AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                               AND tcha.is_deleted = 0
                 INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
@@ -2460,7 +2460,7 @@ AS
                                                                AND bill.is_deleted = 0
                       INNER JOIN      Capspay.Tc_Timecard_Header tch ON bill.timecard_header_id = tch.timecard_header_id
                                                                         AND tch.is_deleted = 0
-                      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+                      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                                     AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                     AND tcha.is_deleted = 0
                       WHERE           bill.is_deleted = 0
@@ -3051,7 +3051,7 @@ AS
           FROM            Capspay.Tc_Fringe bill
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON bill.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
