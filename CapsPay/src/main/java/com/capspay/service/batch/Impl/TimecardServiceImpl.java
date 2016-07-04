@@ -314,7 +314,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			Integer oldClientEmployeeId = null;
 			Integer projectId = null;
 			Integer clientId = null;
-			Integer newProjectEmployeeId = null;
+			//Integer newProjectEmployeeId = null;
 			Integer newClientEmployeeId = null;
 			ClientEmployeeDto newClientEmployeeDto = null;
 			EorEmployeeDataDto newEorEmployeeDto = null;
@@ -432,6 +432,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				// Create EmProjectEmployee
 				projectEmployee.setIsActive(1);
 				crewTimecardDto.setProjectEmployeeId(0);
+				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 				BeanUtils.copyProperties(projectEmployee, crewTimecardDto);
 				projectEmployee.setDeleted(0);
 				projectEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
