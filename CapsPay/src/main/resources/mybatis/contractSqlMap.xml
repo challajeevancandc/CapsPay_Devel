@@ -100,7 +100,7 @@
 		        AND ( ct.contract_type = #{contractType}
 		              OR '' = #{contractType}
 		            )
-		ORDER BY contractName ,
+		ORDER BY contractName,
 		        contractType;
 	</select>
 	

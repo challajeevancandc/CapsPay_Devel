@@ -163,7 +163,7 @@
 		        tch.project_employee_id AS projectEmployeeId,
 		        tch.occupation_id AS occupationId,
 		        tch.timecard_header_id AS timecardHeaderId,
-		        tcha.timecard_header_adjustment_id AS timecardHeaderAdjustmentId,
+		        tcha.timecard_header_id AS timecardHeaderAdjustmentId,
 		        tcha.is_negative_adjustment AS isNegativeAdjustment,
 		        tcha.is_adjust_billing AS isAdjustBilling,
 		        tcha.is_adjust_eor AS isAdjustEOR,
@@ -199,7 +199,7 @@
 		        INNER JOIN CapsPay.pa_batch pb ON tch.batch_id = pb.batch_id
 		                                          AND pb.is_deleted = 0
 		        LEFT JOIN CapsPay.sys_security_user ssu ON ssu.security_user_id = tch.updated_by
-		        LEFT JOIN CapsPay.tc_timecard_header_adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_adjustment_id
+		        LEFT JOIN CapsPay.tc_timecard_header_adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
 		        LEFT JOIN CapsPay.Aa_Employee_Type emp_type ON emp_type.Employee_Type_Id = eor.Employee_Type_Id
 		WHERE   tch.batch_id = #{batchId}
 <!-- 		        AND ( eme.last_name ${sign} #{lastName}
@@ -319,7 +319,7 @@
 		        tch.project_employee_id AS projectEmployeeId,
 		        tch.occupation_id AS occupationId,
 		        tch.timecard_header_adjusted_from_id AS timecardHeaderAdjustedFromId, 
-		        tcha.timecard_header_adjustment_id AS timecardHeaderAdjustmentId,
+		        tcha.timecard_header_id AS timecardHeaderAdjustmentId,
 		        tcha.is_negative_adjustment AS isNegativeAdjustment,	     
 		        tcha.is_adjust_billing AS isAdjustBilling,			
 		        tcha.is_adjust_eor AS isAdjustEOR,				  
@@ -451,7 +451,7 @@
 		        LEFT OUTER JOIN CapsPay.aa_employee_type emp_type WITH ( NOLOCK ) ON emp_type.employee_type_id = emp.employee_type_id
 		        LEFT OUTER JOIN CapsPay.sys_security_user sys WITH ( NOLOCK ) ON sys.security_user_id = tch.updated_by
 		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH ( NOLOCK ) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
-		        LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_adjustment_id = tch.timecard_header_id
+		        LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
 		                                                              AND tcha.is_deleted = 0
 		WHERE   tch.is_deleted = 0
 		        AND proj_emp.is_deleted = 0
@@ -462,11 +462,11 @@
      </select>
      
      <select id="getHourTimecardHeaderDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.HourTimecardGrossDto">
-			EXEC CapsPay.usp_get_hour_card_data #{timecardHeaderId}
+			EXEC CapsPay.usp_get_hour_card_data #{timecardHeaderId};
      </select>
      
      <select id="getHourTimecardHeaderOverrideDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.HourTimecardGrossDto">
-			EXEC CapsPay.usp_get_override_to_hour_card_data #{timecardHeaderId}
+			EXEC CapsPay.usp_get_override_to_hour_card_data #{timecardHeaderId};
      </select>     
      
      <select id="getExistingTimecardDetails" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.TimecardDayDto">
