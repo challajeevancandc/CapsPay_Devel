@@ -133,6 +133,7 @@ public class ProjectDto implements Serializable {
 	private Integer isExternalUser;
 	
 	private String message;
+	private Integer offsetRecordCount;
 	
 	public Integer getProjectId() {
 		return projectId;
@@ -1020,6 +1021,14 @@ public class ProjectDto implements Serializable {
 
 	public void setDuplicateJobNumber(boolean isDuplicateJobNumber) {
 		this.isDuplicateJobNumber = isDuplicateJobNumber;
+	}
+
+	public Integer getOffsetRecordCount() {
+		return offsetRecordCount;
+	}
+
+	public void setOffsetRecordCount(Integer offsetRecordCount) {
+		this.offsetRecordCount = offsetRecordCount;
 	}
 
 }

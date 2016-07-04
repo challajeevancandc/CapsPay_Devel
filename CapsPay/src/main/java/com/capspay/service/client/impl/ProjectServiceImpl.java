@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -23,6 +24,8 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.Filter;
+import com.capspay.utils.JsonUtil;
 
 @Service(value = "projectService")
 @Transactional
@@ -78,10 +81,29 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public List<ProjectDto> getProjectList(Integer clientId, Integer projectId) throws Exception {
+	public List<ProjectDto> getProjectList(Integer clientId, Integer projectId, Integer page, Integer startIndex, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("ProjectServiceImpl -> getProjectList");
 		try {
-			return this.projectDao.getProjectList(clientId, projectId);
+			
+			if (StringUtils.isNotBlank(filter)) {
+				projectId = null;
+			}
+			
+			StringBuilder sortParams = new StringBuilder();
+			
+			if ("projectName".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("projectName " + sortOrder);
+			} else {
+				if ("description".equalsIgnoreCase(sortColumn)) {
+					sortParams.append("description " + sortOrder + ", t1.proj_name");
+				} else {
+					sortParams.append("projectName " + sortOrder);
+				}
+			}
+			
+			StringBuilder filterParams = getFilterParams(filter);
+			
+			return projectDao.getProjectList(clientId, projectId, page, startIndex, sortParams.toString(), filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -227,7 +249,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						BeanUtils.copyProperties(project, projectDto);
 					}
 				}
-
 			}
 
 			if (project.getDeleted() != 1) {
@@ -366,6 +387,29 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	private StringBuilder getFilterParams(String filterParam) {
+		
+		StringBuilder filterParams = new StringBuilder();
+		
+		if (filterParam != null && !filterParam.isEmpty()) {
+			
+			List<Filter> filterList  = JsonUtil.getJsonFilterObject(filterParam);
+			
+			for (Filter filter : filterList) {
+				if ("projectName".equals(filter.getProperty())) {
+					filterParams.append(" projectName LIKE '%" + filter.getValue() + "%'");	
+				} else if ("description".equals(filter.getProperty())) {
+					filterParams.append(" description LIKE '%" + filter.getValue() + "%'");	
+				} else if ("contractType".equals(filter.getProperty())) {
+					filterParams.append(" contractType LIKE '%" + filter.getValue() + "%'");	
+				}
+			}
+		} else {
+			filterParams.append(" 1 = 1 ");	
+		}
+		return filterParams;
 	}
 
 	public void setProjectDao(final ProjectDao projectDao) {
