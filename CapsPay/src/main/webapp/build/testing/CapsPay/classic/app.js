@@ -286096,6 +286096,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
             model: 'CapsPay.model.client.Projects',
             autoLoad: false,
             autoDestroy: true,
+            remoteSort: true,
+            pageSize: 100,
+            startIndex: 0,
+            remoteFilter: true,
+            sorters: [
+                {
+                    property: 'projectName',
+                    direction: 'ASC'
+                }
+            ],
             proxy: {
                 type: 'ajax',
                 url: 'projectController/getProjectList',
@@ -288279,6 +288289,9 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
             xtype: 'customgrid',
             enableGridFilter: true,
             modelName: 'CapsPay.model.client.Projects',
+            enablePaging: {
+                storeName: '{projectsList}'
+            },
             region: 'center',
             reference: 'projectsGrid',
             columns: [
@@ -361114,7 +361127,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     errorList.push("Invalid Set Dismissal on day " + dayOfWeek + " " + gridDate);
                     isTimecardDayValid = false;
                 }
-                var trackingKeydData = Helper.getCurrentTrackingKeyData();
+                var trackingKeydData = Helper.getCurrentProjectData();
                 if (isTimecardDayValid) {
                     if (Helper.getClientType() == "COMMERCIAL") {
                         if (me.getFloatValue(record.get('timeOut')) == 0 && workStatus != "HOL" && workStatus != "HOLNOPAY" && workStatus != "HOLPAY" && trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == "" || record.get('tk1Value') == null)) {
