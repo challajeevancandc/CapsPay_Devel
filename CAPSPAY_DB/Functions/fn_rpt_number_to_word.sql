@@ -1,7 +1,10 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
 
 CREATE FUNCTION [CapsPay].[fn_rpt_number_to_word] (@Input DECIMAL (18, 2) -- Input number with as many as 18 digits
 )
@@ -209,4 +212,4 @@ AS
       RETURN @Outputstring;
   END
 
-GO
+Go 
