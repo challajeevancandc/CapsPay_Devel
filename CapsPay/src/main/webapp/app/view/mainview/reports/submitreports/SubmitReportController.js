@@ -4,6 +4,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	requires : [ 'CapsPay.model.reports.ReportParams' ],
 	isSucess: false,
 	myMask : null,
+	tempParamList : null,
 	
 	onReportComboSelect : function(cmb, record, eOpts) {
 		// write code here after report combo select
@@ -22,6 +23,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		rptParamsStore.load(function(records, operation, success) {
 			if (success) {
 				var paramsList = records;
+				me.tempParamList = records;
 				me.buildReportParamsUI(paramsList);
 			}
 		});
@@ -137,6 +139,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 								pack : 'start'
 							},
 							margin : '5 0 0 0',
+							reference : record.get('parameterName'),
 							items : [
 									{
 										columnWidth : 0.20,
@@ -176,7 +179,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											valueField : 'sourceReportValue',
 											displayField : 'sourceDisplayValue',
 											name : name + '_from',
-											/*queryMode : 'remote',*/
+											queryMode : 'local',
 											//multiSelect : true,
 											disabled : true,
 											//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -207,7 +210,26 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				// this.lookupReference(toRange).enable();
 			} else {
 				if(this.lookupReference(fromRange).getValue()) {
-					this.lookupReference(fromRange).setValue('');
+					this.lookupReference(fromRange).reset();
+					var paramNum = null;
+					for (var i = 0; i < this.tempParamList.length; i++) {
+						var parameterName = this.tempParamList[i].get('parameterName');
+						
+						if (parameterName == 'pClient') {
+							paramNum = i;
+						}
+						if (paramNum == num) {
+						if (parameterName == 'pProject') {
+							if (this.lookupReference('cbRange' + i).getValue() == 1) {
+								this.lookupReference('cbRange' + i).setValue(0);
+							}
+						} else if (parameterName == 'pCPJob') {
+							if (this.lookupReference('cbRange' + i).getValue() == 1) {
+								this.lookupReference('cbRange' + i).setValue(0);
+							}
+						}
+						}
+					}
 				}
 				/*if(this.lookupReference(toRange).getValue()) {
 					this.lookupReference(toRange).setValue('');
@@ -336,7 +358,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											disabled : true,
 											//value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
 											//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
-											reference : 'fromDate'+ i
+											reference : 'fromDate'+ i,
+											listeners : {
+												blur : 'updateFromToValue'
+											}
 										} ]
 									},
 									{
@@ -383,6 +408,20 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					this.lookupReference(toDateRef).setValue('');
 				}
 				this.lookupReference(toDateRef).disable();
+			}
+		}
+	},
+	
+	updateFromToValue : function(field, newValue, oldValue, eOpts) {
+		var currentDateRef = field.getReference();
+		if (field.getRawValue().length == 10) {
+			if (currentDateRef != undefined && currentDateRef != null) {
+				var num = currentDateRef.replace('fromDate','');
+				var fromDateRef = 'fromDate' + num;
+				var toDateRef = 'toDate' + num;
+				if (field.getRawValue() != '') {
+					this.lookupReference(toDateRef).setValue(field.getRawValue());
+				}
 			}
 		}
 	},
