@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailCon
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.project-reportgroupdetail-viewctrl',
+
 	onReportGroupDetailRender : function() {
 		var me = this;
 		var reportGroupName = Helper.getCurrentProjectData().reportGroupName;
@@ -27,7 +28,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailCon
 		var me = this;
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-			me.currentForm = me.lookupReference('reportGroupDetailForm');
+			me.currentForm = me.lookupReference('projectReportGroupDetailForm');
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			me.enbaleDisableButtons(false);
@@ -36,7 +37,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailCon
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
-		me.reloadGrid(me.lookupReference('reportGroupDetailGrid'),me.lookupReference('reportGroupDetailForm'));
+		me.reloadGrid(me.lookupReference('projectReportGroupDetailGrid'),me.lookupReference('projectReportGroupDetailForm'));
 		me.enbaleDisableButtons(true);
 	},
 	
@@ -62,8 +63,8 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailCon
 	onSaveBtnClick : function(btn) {
 		
 		var me = this;
-		var form = me.lookupReference('reportGroupDetailForm');
-		var grid = me.lookupReference('reportGroupDetailGrid');
+		var form = me.lookupReference('projectReportGroupDetailForm');
+		var grid = me.lookupReference('projectReportGroupDetailGrid');
 		var formFieldValues = form.getValues();
 		formFieldValues.reportGroupId = Helper.getCurrentProjectData().reportGroupId;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -89,7 +90,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailCon
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
-		me.resetFormFields(me.lookupReference('reportGroupDetailForm'));
+		me.resetFormFields(me.lookupReference('projectReportGroupDetailForm'));
 		me.enbaleDisableButtons(true);
 	},
 	
@@ -116,8 +117,8 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailCon
 	
 	resetToDefaults :function(){
 		var me = this;
-		me.currentForm =  me.lookupReference('reportGroupDetailForm');
-		me.currentGrid = me.lookupReference('reportGroupDetailGrid');
+		me.currentForm =  me.lookupReference('projectReportGroupDetailForm');
+		me.currentGrid = me.lookupReference('projectReportGroupDetailGrid');
 		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		delete selectedRecord["id"];
 		selectedRecord.deleted = 1;
