@@ -697,6 +697,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tch.setTimecardType(originalTch.getTimecardType());
 			tch.setScaleRate(originalTch.getScaleRate());
 			tch.setScaleOtRate(originalTch.getScaleOtRate());
+			tch.setHourlyScaleRate(originalTch.getHourlyScaleRate());
+			tch.setScaleRate(originalTch.getScaleRate());
 			tch.setIsPayPremiumOt(originalTch.getIsPayPremiumOt());
 			tch.setProjectEmployeeId(originalTch.getProjectEmployeeId());
 			tch.setHourlyOTRate(originalTch.getHourlyOTRate());
@@ -722,6 +724,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			for (int i = 0; i < 7; i++) {
 				
 				HtgTimecardDayDto tcd = timecardDayList.get(i);
+				
 				String gridDate = tcd.getGridDate();
 				HtgCdRule cdRule = htgDetails.getCdRules().get(gridDate);
 
