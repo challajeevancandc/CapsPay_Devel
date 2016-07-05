@@ -463,12 +463,13 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// Check against guarantee days
-		if (timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals("WORK1")) {
+		if ((timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals("WORK1") && !cdRule.getPayCode().startsWith("GUAR")) || (cdRule.getPayCode().startsWith("GUAR") && cdRule.getCdRuleId() <= 0)) {
 			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList);
 		}
 		
 		// check for OREG
-		if ((timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) && timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals("WORK1")) {
+		if ((timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) 
+				&& ((timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals("WORK1") && !cdRule.getPayCode().startsWith("GUAR")) || (cdRule.getPayCode().startsWith("GUAR") && cdRule.getCdRuleId() <= 0))) {
 			modifiedPunchList = checkOreg(tch, timecardDay, htgDetails, modifiedPunchList);
 		}
 		
@@ -746,6 +747,10 @@ public class HtgServiceImpl implements HtgService
 		int i = 0;
 		boolean isOreg = false;
 		HtgDayPunchData oregPunchData = new HtgDayPunchData();
+		
+		BigDecimal guarHours = hoursPerDay;
+		
+		
 		
 		for (HtgDayPunchData punchData : punchList) {
 			if (PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType())) {
@@ -1321,7 +1326,7 @@ public class HtgServiceImpl implements HtgService
 				daysHours = htgDetails.getDailyMinCall();
 			}
 			
-			if (daysHours.compareTo(punchData.getPunchTime()) > 0) {
+			if (daysHours.compareTo(BigDecimal.ZERO) > 0) {
 				if (PUNCH_TYPE_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
 					punchData.setPunchTime(daysHours);
 					htgDetails.setCdPayHours(daysHours);
