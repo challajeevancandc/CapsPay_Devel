@@ -202,3 +202,71 @@ DROP TABLE CapsPay.Tc_Timecard_Billing_Fringe
 UPDATE CapsPay.rp_report_param SET Is_Deleted=1 WHERE Report_Id =994 AND Param_Id=52
 
 UPDATE CapsPay.rp_report_param SET Is_Deleted=1 WHERE Report_Id =997 AND Param_Id=16
+
+
+UPDATE CapsPay.Rp_Param Set Filter= 'aa_bank.Bank_Id' Where Filter='aa_bank.bank_no'
+UPDATE CapsPay.Rp_Param Set Filter= 'aa_employee_type.employee_type_id' Where Filter='aa_employee_type.employee_type'
+UPDATE CapsPay.Rp_Param Set Filter= 'aa_eor.Eor_Id' Where Filter='aa_eor.corp_name'
+UPDATE CapsPay.Rp_Param Set Filter= 'ax_office.office_id' Where Filter='ax_office.Process_Center_Name'
+UPDATE CapsPay.Rp_Param Set Filter= 'ax_product_line.Product_Line_Id' Where Filter='ax_product_line.product_line'
+UPDATE CapsPay.Rp_Param Set Filter= 'ax_sales_person.Sales_Person_Id' Where Filter='ax_salesperson.salesperson_code'
+UPDATE CapsPay.Rp_Param Set Filter= 'ax_union_local.union_local_id' Where Filter='ax_union_local.union_id'
+UPDATE CapsPay.Rp_Param Set Filter= 'ax_work_comp_def.Ax_Work_Comp_Def_Id' Where Filter='ax_work_comp_def.work_comp_type'
+UPDATE CapsPay.Rp_Param Set Filter= 'cf_fee_type.Fee_Type_Id' Where Filter='cf_fee_type.fee_type'
+UPDATE CapsPay.Rp_Param Set Filter= 'cf_wc_code.Wc_Code_Id' Where Filter='cf_wc_code.wc_code'
+UPDATE CapsPay.Rp_Param Set Filter= 'cf_wc_group.Wc_Code_Id' Where Filter='cf_wc_group.wc_code'
+UPDATE CapsPay.Rp_Param Set Filter= 'cl_client.client_id' Where Filter='cl_client.am_customer_num'
+UPDATE CapsPay.Rp_Param Set Filter= 'cl_client.client_id' Where Filter='cl_client.Client_Name'
+UPDATE CapsPay.Rp_Param Set Filter= 'cl_client_prod_job_num.Client_Prod_Job_Num_Id' Where Filter='cl_client_prod_job_num.prod_job_num'
+
+UPDATE CapsPay.Rp_Param Set Filter= 'eo_eor_employee_master.Eor_Employee_Master_Id' Where Filter='eo_eor_employee.employee_number'
+
+UPDATE CapsPay.Rp_Param Set Filter= 'eo_eor_employee_master.Eor_Employee_Master_Id' Where Filter='eo_eor_employee.SSN'
+UPDATE CapsPay.Rp_Param Set Filter= 'hg_contract.Contract_Id' Where Filter='hg_contract.contract_name'
+
+UPDATE CapsPay.Rp_Param Set Filter= 'pa_batch.batch_id' Where Filter='pa_batch.idBatch'
+UPDATE CapsPay.Rp_Param Set Filter= 'pr_deduction_type.Deduction_Type_Id' Where Filter='pr_deduction_type.Deduction_type'
+UPDATE CapsPay.Rp_Param Set Filter= 'pr_invoice.invoice_id' Where Filter='pr_invoice.invoice_num'
+UPDATE CapsPay.Rp_Param Set Filter= 'pr_invoice_group.Invoice_group_id' Where Filter='pr_invoice_group.idInvoice_group'
+UPDATE CapsPay.Rp_Param Set Filter= 'pr_pay_type.pay_type_id' Where Filter='pr_pay_type.pay_type'
+UPDATE CapsPay.Rp_Param Set Filter= 'pr_tax_type.Tax_Type_Id' Where Filter='pr_tax_type.description'
+
+UPDATE CapsPay.Rp_Param Set Filter= 'pr_vendor.Pr_Vendor_Id' Where Filter='pr_vendor.am_vendor_no'
+UPDATE CapsPay.Rp_Param Set Filter= 'ps_deduction.Deduction_type_id' Where Filter='ps_deduction.idDeduction_type'
+UPDATE CapsPay.Rp_Param Set Filter= 'ps_payment.check_number' Where Filter='ps_payment.check_number'
+UPDATE CapsPay.Rp_Param Set Filter= 'su_location.Location_Id' Where Filter='su_location.loc_state'
+UPDATE CapsPay.Rp_Param Set Filter= 'vw_project.idproject' Where Filter='vw_project.Proj_Name'
+
+
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'client_id' Where Source_Report_Value='am_customer_num'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Pr_Vendor_Id' Where Source_Report_Value='am_vendor_no'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Bank_Id' Where Source_Report_Value='bank_no'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'check_number' Where Source_Report_Value='check_number'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'client_id' Where Source_Report_Value='Client_Name'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'contract_id' Where Source_Report_Value='contract_name'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Eor_Id' Where Source_Report_Value='corp_name'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Deduction_type_id' Where Source_Report_Value='Deduction_type'
+
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Eor_Employee_Master_Id' Where Source_Report_Value='employee_number'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'employee_type_id' Where Source_Report_Value='employee_type'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'fee_type_id' Where Source_Report_Value='fee_type'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Deduction_type_id' Where Source_Report_Value='idDeduction_type'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'eor_id' Where Source_Report_Value='ideor'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Invoice_group_id' Where Source_Report_Value='idInvoice_group'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Invoice_id' Where Source_Report_Value='invoice_num'
+
+
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Location_Id' Where Source_Report_Value='loc_state'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'pay_type_id' Where Source_Report_Value='pay_type'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'office_id' Where Source_Report_Value='Process_Center_Name'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Client_Prod_Job_Num_Id' Where Source_Report_Value='prod_job_num'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'product_line_id' Where Source_Report_Value='product_line'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'project_id' Where Source_Report_Value='Proj_Name'
+
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Sales_Person_Id' Where Source_Report_Value='salesperson_code'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Eor_Employee_Master_Id' Where Source_Report_Value='SSN'
+
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'union_local_id' Where Source_Report_Value='union_id'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Wc_Code_Id' Where Source_Report_Value='wc_code'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'wc_group_id' Where Source_Report_Value='wc_group'
+UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Ax_Work_Comp_Def_Id' Where Source_Report_Value='work_comp_type'
