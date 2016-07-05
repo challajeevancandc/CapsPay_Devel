@@ -21,8 +21,8 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 	},
 	// added property to get the grid object and form
 	// dynamically
-	gridReference : 'reportGroupDetailGrid',
-	formReference : 'reportGroupDetailForm',
+	gridReference : 'projectReportGroupDetailGrid',
+	formReference : 'projectReportGroupDetailForm',
 	// End
 
 	layout : {
@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 		xtype : 'customgrid',
 		modelName : 'CapsPay.model.project.ReportGroupDetail',
 		region : 'center',
-		reference : 'reportGroupDetailGrid',
+		reference : 'projectReportGroupDetailGrid',
 		tbar : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Report Group',
@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'reportGroupDetailForm'
+		reference : 'projectReportGroupDetailForm'
 	}
 
 	],
