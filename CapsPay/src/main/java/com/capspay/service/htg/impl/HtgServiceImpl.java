@@ -1392,6 +1392,14 @@ public class HtgServiceImpl implements HtgService
 					htgDetails.setCdPayHours(otRule.getTravelMaxMultiplier());
 				}
 			}
+			
+			
+			if (punchData.getPunchTime().compareTo(htgDetails.getTravelMaxHours()) > 0) {
+				punchData.setPunchTime(htgDetails.getTravelMaxHours());
+			} else if (punchData.getPunchTime().compareTo(htgDetails.getTravelMinHours()) < 0) {
+				punchData.setPunchTime(htgDetails.getTravelMinHours());
+			}
+			
 		}
 		
 		if (punchData.getPunchTime().compareTo(ZERO) > 0) {
