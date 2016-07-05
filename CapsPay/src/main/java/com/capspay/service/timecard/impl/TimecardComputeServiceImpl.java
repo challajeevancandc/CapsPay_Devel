@@ -403,7 +403,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						// If Down/Idle and contract has set up to break work week for
 						// any Idle days or CD rule has set up to break week for 2 idle
 						// days
-						if (("DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) 
+						if ((StringUtils.isBlank(tcd.getWorkStatus()) || "DOWN".equalsIgnoreCase(tcd.getWorkStatus()) || "Idle".equalsIgnoreCase(tcd.getWorkStatus())) 
 								&& (htgDetails.getIsOneIdleDayBreakWeek() == 1 || (htgDetails.getConsecutiveIdleDays() >= 2 && htgDetails.getIsPreviousDayIdle() == 1 && cdRule.getIsAnyIdleDayBreakWeek() == 1))) {
 							consecutiveDayNumber = 0;
 							dayNumber = 0;
