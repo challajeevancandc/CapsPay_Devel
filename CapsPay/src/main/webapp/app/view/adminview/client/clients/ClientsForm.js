@@ -109,6 +109,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										fieldLabel : 'Client Type',
 										valueField : 'lookupId',
 										displayField : 'value',
+										allowBlank : false,
 										queryMode : 'local',
 										bind : {
 											store : '{clientTypeComboList}'
