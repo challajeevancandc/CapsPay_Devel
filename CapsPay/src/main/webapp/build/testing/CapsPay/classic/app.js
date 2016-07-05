@@ -195685,7 +195685,7 @@ Ext.define('CapsPay.util.Helper', {
     isCommercialProject: function() {
         var isCommercialProject = true;
         //		var loginData = Helper.getLoginData();
-        if ((Helper.getCurrentProjectData().projectId != null)) {
+        if ((Helper.getCurrentProjectData() != null)) {
             if ((Helper.getCurrentProjectData().contractType != null) && (Helper.getCurrentProjectData().contractType.length > 0)) {
                 if ("COMMERCIAL" == Helper.getCurrentProjectData().contractType.toUpperCase()) {
                     isCommercialProject = true;
@@ -204731,6 +204731,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
                             fieldLabel: 'Client Type',
                             valueField: 'lookupId',
                             displayField: 'value',
+                            allowBlank: false,
                             queryMode: 'local',
                             bind: {
                                 store: '{clientTypeComboList}'
@@ -286929,19 +286930,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
             me.lookupReference('tk10').hide();
         }
     },
-    onGridRecordSelect: function(view, selectedRecord, item, index, event) {
-        var me = this;
-        if (selectedRecord != undefined) {
-            //Getting the current form object
-            me.currentForm = me.lookupReference('projectsForm');
-            // load record in form
-            me.currentForm.loadRecord(selectedRecord);
-            if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
-                me.setTrackingKeysBasedOnProjectSelect();
-            }
-            me.enableButtonsOnRecordSelection(me.currentForm);
-        }
-    },
     setTrackingKeysBasedOnProjectSelect: function() {
         var me = this;
         var trackingKeyRecord = me.lookupReference('trackingKeySetIdCmb').getSelectedRecord().data;
@@ -287112,6 +287100,25 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
             }
         }
         me.setDefaultValue();
+    },
+    onGridRecordSelect: function(view, selectedRecord, item, index, event) {
+        if (selectedRecord != undefined) {
+            //Getting the current form object
+            me = this;
+            me.currentForm = me.lookupReference('projectsForm');
+            // load record in form
+            me.currentForm.loadRecord(selectedRecord);
+            var workZoneRecord = me.getStore('defaultWorkZoneComboList').findExact('workZone', selectedRecord.get('defaultWorkZone'));
+            if (workZoneRecord < 0) {
+                me.lookupReference('defaultWorkZoneCmb').setValue("");
+            }
+            if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+                me.setTrackingKeysBasedOnProjectSelect();
+            }
+            // calling this mixin function to enable the toolbar
+            // buttons like save/delete/duplicate
+            me.enableButtonsOnRecordSelection(this.currentForm);
+        }
     },
     onProjectGridSelect: function() {
         var me = this;
@@ -293356,7 +293363,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         if (batchInformation != null) {
             var batchType = batchInformation.get('batchType');
             var batchStatus = batchInformation.get('batchStatus');
-            if (Helper.isCommercialClient() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
+            if ((Helper.isCommercialClient() && Helper.isCommercialProject()) || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
                 me.lookupReference('newTimecardBtn').show();
                 //me.lookupReference('newTimecardBtnSep').show();
                 //				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
@@ -351647,8 +351654,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 hourcardGrossRecord.set('workEndDate', Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
                 hourcardGrossRecord.commit();
                 /*if (hourcardGrossRecord.getData().payTypeCode == null) {
-				me.lookupReference('payTypeDescription').setValue(hourcardGrossRecord.getData().payTypeCode);
-			}*/
+					me.lookupReference('payTypeDescription').setValue(hourcardGrossRecord.getData().payTypeCode);
+				}*/
                 if (hourcardGrossRecord.get('contractType') == null) {
                     hourcardGrossRecord.set('contractType', Helper.getCurrentProjectData().contractType);
                 }
@@ -351675,8 +351682,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 //							me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
                 //me.lookupReference('hourcardForm').loadRecord(hourcardGrossRecord);
                 /*me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
-					hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('locationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
-					hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);*/
+						hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('locationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
+						hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);*/
                 me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'), hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('projectLocationId'), hourcardGrossRecord.get('clientProductionJobNumberId'), hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'), hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
                 if (batchStatus == 'Open' || batchStatus == 'Submitted') {
                     me.lookupReference('updateButton').enable();
@@ -351685,6 +351692,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                     me.lookupReference('viewFringeButton').enable();
                     me.lookupReference('recalculateFringeButton').enable();
                 }
+            } else {
+                me.lookupReference('updateButton').disable();
+                me.lookupReference('deleteButton').disable();
             }
         }
     },
