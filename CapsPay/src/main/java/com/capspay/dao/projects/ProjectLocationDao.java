@@ -24,4 +24,6 @@ public interface ProjectLocationDao {
 	List<ProjectLocationDto> getProjectWorkLocationComboList(Integer projectId, Integer isExternalUser);
 
 	String getGeoCodeByProjectLocationId(int projectLocationId);
+
+	String getSymmetryGeoCode(String zipCode);
 }
