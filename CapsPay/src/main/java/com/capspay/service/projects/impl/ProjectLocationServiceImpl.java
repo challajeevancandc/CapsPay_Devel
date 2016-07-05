@@ -17,6 +17,7 @@ import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
@@ -49,6 +50,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 	}
 
+	
 	public ProjectLocationDto saveOrUpdateProjectLocation(ProjectLocationDto projectLocationDto) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> saveOrUpdateProjectLocation");
 		Integer duplicate = 0;
@@ -68,44 +70,68 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 
 				if (projectLocationDto.getCountry().equalsIgnoreCase("US") && projectLocationDto.getDeleted() == 0) {
-					AddressVerificationData avd = new AddressVerificationData();
-					avd.setOriginalAddress1(projectLocationDto.getAddress1());
-					avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
-					avd.setOriginalCity(projectLocationDto.getCity());
-					avd.setOriginalState(projectLocationDto.getState());
-					avd.setOriginalZip(projectLocationDto.getZip());
-		
-					avd.setOriginalAddress(projectLocationDto.getAddress1()
-							+ ApplicationConstants.STR_COMMA_SPACE
-							+ ApplicationConstants.EMPTY_STRING
-							+ ApplicationConstants.STR_COMMA_SPACE
-							+ projectLocationDto.getCity()
-							+ ApplicationConstants.STR_COMMA_SPACE
-							+ projectLocationDto.getState()
-							+ ApplicationConstants.STR_COMMA_SPACE
-							+ projectLocationDto.getZip());
-		
-					avd = addressVerificationService.geoCodeAddress(avd);
-		           // getting data from SymmetryAddressVerificationService
-					if (avd.isGeoCoded()) {
+					
+					boolean isGecoded = false;
+					
+					if (StringUtils.isBlank(projectLocationDto.getCity())) {
+						String zipCode = projectLocationDto.getZip();
 						
-						if (!projectLocationDto.getState().equalsIgnoreCase(avd.getNormalizedState())) {
-							throw new Exception("Address Validation error: the Location is for the state of " + projectLocationDto.getState() + " , but the address or zip is in " + avd.getNormalizedState());
+						if (zipCode.length() > 5) {
+							zipCode = zipCode.substring(0, 5);
 						}
-						projectLocationDto.setAddress1(avd.getNormalizedAddress1());
+						String geocode = projectLocationDao.getSymmetryGeoCode(zipCode);
 						
-						if (StringUtils.isBlank(projectLocationDto.getCity())) {
-							projectLocationDto.setCity(avd.getNormalizedCity());
+						if (StringUtils.isNotBlank(geocode)) {
+							projectLocationDto.setGeocode(geocode);
+							
+							String state = GtnServiceHelper.getStateByCode(geocode.substring(0,  2));
+							
+							if (StringUtils.isNotBlank(projectLocationDto.getState()) && !projectLocationDto.getState().equalsIgnoreCase(state)) {
+								throw new Exception("Address Validation error: the Location is for the state of " + projectLocationDto.getState() + " , but the address or zip is in " + state);
+							}
+							
+							projectLocationDto.setState(state);
+							
+							isGecoded = true;
 						}
-						projectLocationDto.setState(avd.getNormalizedState());
-						projectLocationDto.setZip(avd.getNormalizedZip());
-						projectLocationDto.setGeocode(avd.getLocationCode());
-						projectLocationDto.setMunicipalityCode(avd.getMunicipalityCode());
-						projectLocationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
-						projectLocationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
-					} else {
-						if (projectLocationDto.getIsProjectForm() != 0) {
-							throw new Exception("Project is created without location "+projectLocationDto.getIsProjectForm()+" . Please contact system support.");
+					}
+					
+					if (!isGecoded) {
+						AddressVerificationData avd = new AddressVerificationData();
+						avd.setOriginalAddress1(projectLocationDto.getAddress1());
+						avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+						avd.setOriginalCity(projectLocationDto.getCity());
+						avd.setOriginalState(projectLocationDto.getState());
+						avd.setOriginalZip(projectLocationDto.getZip());
+			
+						avd.setOriginalAddress(projectLocationDto.getAddress1()
+								+ ApplicationConstants.STR_COMMA_SPACE
+								+ ApplicationConstants.EMPTY_STRING
+								+ ApplicationConstants.STR_COMMA_SPACE
+								+ projectLocationDto.getCity()
+								+ ApplicationConstants.STR_COMMA_SPACE
+								+ projectLocationDto.getState()
+								+ ApplicationConstants.STR_COMMA_SPACE
+								+ projectLocationDto.getZip());
+			
+						avd = addressVerificationService.geoCodeAddress(avd);
+			           // getting data from SymmetryAddressVerificationService
+						if (avd.isGeoCoded()) {
+							
+							if (!projectLocationDto.getState().equalsIgnoreCase(avd.getNormalizedState())) {
+								throw new Exception("Address Validation error: the Location is for the state of " + projectLocationDto.getState() + " , but the address or zip is in " + avd.getNormalizedState());
+							}
+							projectLocationDto.setAddress1(avd.getNormalizedAddress1());
+							
+							if (StringUtils.isBlank(projectLocationDto.getCity())) {
+								projectLocationDto.setCity(avd.getNormalizedCity());
+							}
+							projectLocationDto.setState(avd.getNormalizedState());
+							projectLocationDto.setZip(avd.getNormalizedZip());
+							projectLocationDto.setGeocode(avd.getLocationCode());
+							projectLocationDto.setMunicipalityCode(avd.getMunicipalityCode());
+							projectLocationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
+							projectLocationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
 						} else {
 							throw new Exception("Not able to geocode address. Please verify");
 						}

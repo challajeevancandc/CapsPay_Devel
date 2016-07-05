@@ -161,4 +161,8 @@
 			   AND projectLocation.is_deleted = 0		
 	</select>
 	
+	<select id="getSymmetryGeoCode" parameterType="java.lang.String" resultType="java.lang.String">
+		SELECT CapsPay.fn_zip_to_geocode(#{zipCode}) as geocode
+	</select>
+	
 </mapper>

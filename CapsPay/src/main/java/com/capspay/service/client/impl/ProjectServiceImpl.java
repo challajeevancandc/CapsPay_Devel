@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ProjectDao;
@@ -111,6 +112,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRED, rollbackFor=Exception.class)
 	public ProjectDto saveOrUpdateProject(ProjectDto projectDto) throws Exception {
 		logger.info("ProjectServiceImpl -> saveOrUpdateProject");
 		try {
@@ -276,8 +278,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setIsProjectForm(1);
 					projectLocationDto = projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
-					if (projectLocationDto.getGeocode() == null
-							|| projectLocationDto.getGeocode().isEmpty()) {
+					if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
 						projectDto.setMessage("Project Location 1 ERROR");
 						return projectDto;
 					} else {
@@ -308,7 +309,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setIsProjectForm(2);
 					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
-					if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
+					if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
 						projectDto.setMessage("Project Location 2 ERROR");
 						return projectDto;
 					} else {
@@ -339,7 +340,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setIsProjectForm(3);
 					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
-					if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
+					if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
 						projectDto.setMessage("Project Location 3 ERROR");
 						return projectDto;
 					} else {
@@ -370,7 +371,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					projectLocationDto.setIsProjectForm(4);
 					projectLocationService.saveOrUpdateProjectLocation(projectLocationDto);
 
-					if (projectLocationDto.getGeocode() == null || projectLocationDto.getGeocode().isEmpty()) {
+					if (StringUtils.isBlank(projectLocationDto.getGeocode())) {
 						projectDto.setMessage("Project Location 4 ERROR");
 						return projectDto;
 					} else {

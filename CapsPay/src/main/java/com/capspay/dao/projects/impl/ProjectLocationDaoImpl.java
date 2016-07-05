@@ -94,6 +94,12 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		return sessionTemplate.selectOne("projectLocationSqlMap.getGeoCodeByProjectLocationId", projectLocationId);
 	}
 	
+	
+	@Override
+	public String getSymmetryGeoCode(final String zipCode) {
+		return sessionTemplate.selectOne("projectLocationSqlMap.getSymmetryGeoCode", zipCode);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -101,5 +107,4 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
 }
