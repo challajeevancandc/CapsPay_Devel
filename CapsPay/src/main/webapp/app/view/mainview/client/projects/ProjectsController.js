@@ -591,19 +591,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
     },
     
-    onGridRecordSelect : function(view, selectedRecord, item, index, event) {
-    	var me = this;
-		if (selectedRecord != undefined) {
-			//Getting the current form object
-			me.currentForm = me.lookupReference('projectsForm');
-			// load record in form
-			me.currentForm.loadRecord(selectedRecord);
-			if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
-				me.setTrackingKeysBasedOnProjectSelect();
-			}
-			me.enableButtonsOnRecordSelection(me.currentForm);
-		}
-	},	
+	
+    
 	
     setTrackingKeysBasedOnProjectSelect : function() {
     	var me = this;
@@ -801,6 +790,26 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     	me.setDefaultValue();
     },
     
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			me = this;
+			me.currentForm = me.lookupReference('projectsForm');
+			// load record in form
+			me.currentForm.loadRecord(selectedRecord);
+			var workZoneRecord = me.getStore('defaultWorkZoneComboList').findExact('workZone', selectedRecord.get('defaultWorkZone'));
+			if(workZoneRecord < 0) {
+				me.lookupReference('defaultWorkZoneCmb').setValue("");
+			}
+			if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
+				me.setTrackingKeysBasedOnProjectSelect();
+			}
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			me.enableButtonsOnRecordSelection(this.currentForm);
+		}
+	},
+	
     onProjectGridSelect : function() {
     	var me = this;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
