@@ -2136,55 +2136,58 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			var me = this;
 			var selected = me.onEnableFringeHourcardSelect(selectedRecord);
 			if (selected) {
-		    Helper.showProgressWin('Loading...','Please wait...');
-			var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
-			var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
-			Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
-			hourcardGrossRecord.set('workStartDate',Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
-			hourcardGrossRecord.set('workEndDate',Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
-			hourcardGrossRecord.commit();
-			/*if (hourcardGrossRecord.getData().payTypeCode == null) {
-				me.lookupReference('payTypeDescription').setValue(hourcardGrossRecord.getData().payTypeCode);
-			}*/
-			if(hourcardGrossRecord.get('contractType') == null) {
-				hourcardGrossRecord.set('contractType', Helper.getCurrentProjectData().contractType);
-			}
-			if (hourcardGrossRecord.get('isFringeable') != null && hourcardGrossRecord.get('isFringeable') == 1) {
-				me.lookupReference('pensionHoursField').enable();
-			} else {
-				me.lookupReference('pensionHoursField').disable();
-			}
-			if (hourcardGrossRecord.get('isOverrideSickTimeHours') != null && hourcardGrossRecord.get('isOverrideSickTimeHours') == 1) {
-				me.lookupReference('sickTimeHoursField').enable();
-			} else {
-				me.lookupReference('sickTimeHoursField').disable();
-			}
-			if(selectedRecord.getData().isShowLocation == 1) {
-				me.lookupReference('expenseLocationField').show();
-				if (selectedRecord.getData().expenseLocation != null) {
-					me.lookupReference('expenseLocationField').setValue(selectedRecord.getData().expenseLocation);
+			    Helper.showProgressWin('Loading...','Please wait...');
+				var batchStatus = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
+				var hourcardGrossRecord = Ext.create('CapsPay.model.timecard.HourTimecardGross');
+				Ext.apply(hourcardGrossRecord.data, selectedRecord.getData());
+				hourcardGrossRecord.set('workStartDate',Ext.util.Format.date(hourcardGrossRecord.get('workStartDate') + ' ', 'm/d/Y'));
+				hourcardGrossRecord.set('workEndDate',Ext.util.Format.date(hourcardGrossRecord.get('workEndDate') + ' ', 'm/d/Y'));
+				hourcardGrossRecord.commit();
+				/*if (hourcardGrossRecord.getData().payTypeCode == null) {
+					me.lookupReference('payTypeDescription').setValue(hourcardGrossRecord.getData().payTypeCode);
+				}*/
+				if(hourcardGrossRecord.get('contractType') == null) {
+					hourcardGrossRecord.set('contractType', Helper.getCurrentProjectData().contractType);
+				}
+				if (hourcardGrossRecord.get('isFringeable') != null && hourcardGrossRecord.get('isFringeable') == 1) {
+					me.lookupReference('pensionHoursField').enable();
+				} else {
+					me.lookupReference('pensionHoursField').disable();
+				}
+				if (hourcardGrossRecord.get('isOverrideSickTimeHours') != null && hourcardGrossRecord.get('isOverrideSickTimeHours') == 1) {
+					me.lookupReference('sickTimeHoursField').enable();
+				} else {
+					me.lookupReference('sickTimeHoursField').disable();
+				}
+				if(selectedRecord.getData().isShowLocation == 1) {
+					me.lookupReference('expenseLocationField').show();
+					if (selectedRecord.getData().expenseLocation != null) {
+						me.lookupReference('expenseLocationField').setValue(selectedRecord.getData().expenseLocation);
+					}
+				} else {
+					me.lookupReference('expenseLocationField').hide();
+					me.lookupReference('expenseLocationField').setValue('');
+				}
+				
+				// enable disable hourcard buttons
+	//							me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
+				//me.lookupReference('hourcardForm').loadRecord(hourcardGrossRecord);
+				/*me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
+						hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('locationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
+						hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);*/
+				me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
+						hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('projectLocationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
+						hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
+				if (batchStatus == 'Open' || batchStatus == 'Submitted') {
+					me.lookupReference('updateButton').enable();
+					me.lookupReference('deleteButton').enable();
+					me.lookupReference('viewDeductionButton').enable();
+					me.lookupReference('viewFringeButton').enable();
+					me.lookupReference('recalculateFringeButton').enable();
 				}
 			} else {
-				me.lookupReference('expenseLocationField').hide();
-				me.lookupReference('expenseLocationField').setValue('');
-			}
-			
-			// enable disable hourcard buttons
-//							me.enableDisableButtons(selectedRecord.get('timecardGrossId'));
-			//me.lookupReference('hourcardForm').loadRecord(hourcardGrossRecord);
-			/*me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
-					hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('locationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
-					hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);*/
-			me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'),
-					hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('projectLocationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
-					hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
-			if (batchStatus == 'Open' || batchStatus == 'Submitted') {
-				me.lookupReference('updateButton').enable();
-				me.lookupReference('deleteButton').enable();
-				me.lookupReference('viewDeductionButton').enable();
-				me.lookupReference('viewFringeButton').enable();
-				me.lookupReference('recalculateFringeButton').enable();
-			}
+				me.lookupReference('updateButton').disable();
+				me.lookupReference('deleteButton').disable();
 			}
 		}
 	},
