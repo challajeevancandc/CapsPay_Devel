@@ -45,8 +45,9 @@
 					   AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
 					]]>     
 		        AND union_cont.Is_Deleted = 0
-		ORDER BY hol_date.Holiday_Date
+		
 		UNION
+		
 		SELECT  DISTINCT hol_date.Holiday_Date AS holidayDate ,
 		        hol_def.Holiday_Name AS holidayName
 		FROM    CapsPay.Hg_Union_Contract union_cont WITH (NOLOCK)
