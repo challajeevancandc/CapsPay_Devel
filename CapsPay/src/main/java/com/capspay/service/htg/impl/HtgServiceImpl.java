@@ -521,7 +521,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setPayTypeCode("TRVT");
 			tcg.setMp1Units(0);
 			tcg.setMp2Units(0);
-			tcg.setHours(BigDecimal.ONE);
+			tcg.setHours(timecardDay.getTravelHours());
 			tcg.setActualWorkHours(BigDecimal.ZERO);
 			tcg.setMultiplier(100);
 			tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
