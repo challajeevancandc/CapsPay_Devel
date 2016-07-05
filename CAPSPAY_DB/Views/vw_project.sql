@@ -9,8 +9,8 @@ Go
 CREATE VIEW [CapsPay].[vw_project]
 AS
   SELECT proj.proj_name AS Proj_Name,
-         proj.project_id AS idProject,
-         proj.client_id AS idClient,
+         proj.project_id AS Project_id,
+         proj.client_id AS Client_od,
          proj.is_deleted AS Is_Deleted
   FROM   Capspay.Cl_Project proj
   WHERE  proj.is_deleted = 0
