@@ -1031,8 +1031,9 @@
 			hso.schedule_occupation_id AS scheduleOccupationId,     	
    		    hs.max_basic_hourly_rate AS maxBasicHourlyRate,
    		    hsr.scale_rate AS scaleRate,
-   		    hsr.distant_hourly_scale_rate AS hourlyScaleRate,
+   		    hsr.hourly_scale_rate AS hourlyScaleRate,
 			hsr.hourly_scale_ot_rate AS hourlyScaleOtRate,
+			
 			hsr.distant_scale_rate AS distantScaleRate,
 			hsr.distant_scale_rate AS distantScheduleScaleRate,			
 			hsr.distant_hourly_scale_ot_rate AS distantScheduleScaleOtRate,
