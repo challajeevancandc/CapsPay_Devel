@@ -226,7 +226,7 @@ Ext.define('CapsPay.util.Helper', {
 	isCommercialProject : function() {
 		var isCommercialProject = true;
 //		var loginData = Helper.getLoginData();
-		if ((Helper.getCurrentProjectData().projectId != null)) {
+		if ((Helper.getCurrentProjectData() != null)) {
 			if ((Helper.getCurrentProjectData().contractType != null)
 					&& (Helper.getCurrentProjectData().contractType.length > 0)) {
 						if ("COMMERCIAL"== Helper.getCurrentProjectData().contractType.toUpperCase()) {
