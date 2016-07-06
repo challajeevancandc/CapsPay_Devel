@@ -752,17 +752,17 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	 */
 	public void clearFringes(FringeRuleDetailDto fringeRuleDetails) {  
 		fringeRuleDetails.setFringeEpisodeLine(-1);
-		fringeRuleDetails.setFringeEpisodeAmount(ApplicationConstants.ZERO);
+		fringeRuleDetails.setFringeEpisodeAmount(BigDecimal.ZERO);
 		fringeRuleDetails.setCurrentEpisodeFringe(-1);
 		fringeRuleDetails.setFringeProjectLine(-1);
-		fringeRuleDetails.setFringeProjectAmount(ApplicationConstants.ZERO);
+		fringeRuleDetails.setFringeProjectAmount(BigDecimal.ZERO);
 		fringeRuleDetails.setCurrentProjectFringe(-1);
 		fringeRuleDetails.setFringeAnnualLine(-1);
-		fringeRuleDetails.setFringeAnnualAmount(ApplicationConstants.ZERO);
+		fringeRuleDetails.setFringeAnnualAmount(BigDecimal.ZERO);
 		fringeRuleDetails.setCurrentAnnualFringe(-1);
-		fringeRuleDetails.setTotalEmployerFringes(ApplicationConstants.ZERO);
-		fringeRuleDetails.setTotalEmployeeFringes(ApplicationConstants.ZERO);
-		fringeRuleDetails.setTotalAccrueFringes(ApplicationConstants.ZERO);	
+		fringeRuleDetails.setTotalEmployerFringes(BigDecimal.ZERO);
+		fringeRuleDetails.setTotalEmployeeFringes(BigDecimal.ZERO);
+		fringeRuleDetails.setTotalAccrueFringes(BigDecimal.ZERO);	
 	}
 	
 	/**
@@ -1564,7 +1564,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				int episodeKey = -1;
 				String episodeValue = "";
 				
-				if (fringeDetails.getCapEpisode().compareTo(ApplicationConstants.ZERO) > 0) {
+				if (fringeDetails.getCapEpisode().compareTo(BigDecimal.ZERO) > 0) {
 					
 					//Episode Cap
 					if (fringeDetails.getTk1Name().equalsIgnoreCase("EPISODE")) {
@@ -1705,14 +1705,14 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public void checkCaps(FringeRuleDetailDto fringeDetails, int episodeKey, String episodeValue) {
 		  
 				
-				if (fringeDetails.getCapDaily().compareTo(ApplicationConstants.ZERO) > 0) {
+				if (fringeDetails.getCapDaily().compareTo(BigDecimal.ZERO) > 0) {
 					
 					//Daily Cap
 					//processDailyCap(fringeDetails);
 					
 				}
 					
-				if (fringeDetails.getCapEpisode().compareTo(ApplicationConstants.ZERO) > 0 
+				if (fringeDetails.getCapEpisode().compareTo(BigDecimal.ZERO) > 0 
 				  && (episodeKey >= 1)
 				  && (episodeValue.compareTo(" ") > 0)) {
 						
@@ -1720,21 +1720,21 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					
 				}
 		
-				if (fringeDetails.getCapProject().compareTo(ApplicationConstants.ZERO) > 0) {
+				if (fringeDetails.getCapProject().compareTo(BigDecimal.ZERO) > 0) {
 					
 					//Project Cap
 					//processProjectCap(fringeDetails);
 					
 				}
 				
-				if (fringeDetails.getCapAnnual().compareTo(ApplicationConstants.ZERO) > 0) {
+				if (fringeDetails.getCapAnnual().compareTo(BigDecimal.ZERO) > 0) {
 					
 					//Annual Cap
 					//processAnnualCap(fringeDetails);
 					
 				}
 				
-				if (fringeDetails.getCapAnnualPerClient().compareTo(ApplicationConstants.ZERO) > 0) {
+				if (fringeDetails.getCapAnnualPerClient().compareTo(BigDecimal.ZERO) > 0) {
 					
 					//Annual Cap Per Client
 					//processAnnualPerClientCap(fringeDetails);

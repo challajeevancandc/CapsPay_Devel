@@ -50,7 +50,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		//Get Latest Total
 		BigDecimal toalExpenses = sessionTemplate.selectOne("expenseSqlMap.getTotalExpenses", expenseDto.getTimecardHeaderId());
 		if(toalExpenses == null) {
-			expenseDto.setTotalExpenses(ApplicationConstants.ZERO);
+			expenseDto.setTotalExpenses(BigDecimal.ZERO);
 		} else {
 			expenseDto.setTotalExpenses(toalExpenses);
 		}

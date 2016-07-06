@@ -3,7 +3,6 @@ package com.capspay.service.timecard.impl;
 import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_NONE;
-import static com.capspay.utils.ApplicationConstants.ZERO;
 import static com.capspay.utils.HtgConstants.ALL;
 import static com.capspay.utils.HtgConstants.ALL_WORKING_DAY;
 import static com.capspay.utils.HtgConstants.CLIENT_TYPE_COMMERCIAL;
@@ -84,14 +83,14 @@ import com.capspay.utils.HtgConstants;
 @Service
 public class TimecardComputeServiceImpl implements TimecardComputeService {
 
-	private BigDecimal multiplier = ZERO;
-	private BigDecimal additionalMultiplier = ZERO;
-	private BigDecimal rate = ZERO;
-	private BigDecimal subtractMultiplier = ZERO;
-	private BigDecimal increment = ZERO;
+	private BigDecimal multiplier = BigDecimal.ZERO;
+	private BigDecimal additionalMultiplier = BigDecimal.ZERO;
+	private BigDecimal rate = BigDecimal.ZERO;
+	private BigDecimal subtractMultiplier = BigDecimal.ZERO;
+	private BigDecimal increment = BigDecimal.ZERO;
 	private CrewTimecardHeaderDto originalTch;
 
-	BigDecimal additionalGross = ZERO;
+	BigDecimal additionalGross = BigDecimal.ZERO;
 
 	// For RV
 	String ruleDurationDaily = EMPTY_STRING;
@@ -175,10 +174,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 			}*/
 
-			BigDecimal hourlyRate = ZERO;
-			BigDecimal workedHours = ZERO;
-			BigDecimal dailyRate = ZERO;
-			BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null && timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
+			BigDecimal hourlyRate = BigDecimal.ZERO;
+			BigDecimal workedHours = BigDecimal.ZERO;
+			BigDecimal dailyRate = BigDecimal.ZERO;
+			BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null && timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
 
 			TimecardGrossDto timecardGross = new TimecardGrossDto();
 			timecardGross.setTimecardDayId(timecardDay.getTimecardDayId());
@@ -199,26 +198,26 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setMultiplier(100);
 			// Find hourly rate & worked hours
 			if (RATE_UNIT_DAY.equals(tch.getRateUnit())) {
-				guaranteeHours = guaranteeHours.compareTo(ZERO) > 0 ? guaranteeHours : new BigDecimal(8);
+				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(8);
 				workedHours = guaranteeHours;
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(workedHours, 6, RoundingMode.HALF_UP) : tch.getNegotiationRate().divide(workedHours, 6, RoundingMode.HALF_UP);
-				dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
+				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(workedHours, 6, RoundingMode.HALF_UP) : tch.getNegotiationRate().divide(workedHours, 6, RoundingMode.HALF_UP);
+				dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
 				timecardGross.setCalcPayRate(dailyRate);
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
 			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
-				guaranteeHours = guaranteeHours.compareTo(ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
+				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
 				workedHours = guaranteeHours.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
 
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP) : tch.getNegotiationRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP);
-				dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP) : tch.getNegotiationRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
+				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP) : tch.getNegotiationRate().divide(guaranteeHours, 6, RoundingMode.HALF_UP);
+				dailyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP) : tch.getNegotiationRate().divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
 				timecardGross.setCalcPayRate(dailyRate);
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
 
 			} else {
 				// Assuming hourly rate
-				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
+				hourlyRate = timecardDay.getPayRate() != null && timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getPayRate() : tch.getNegotiationRate();
 				workedHours = guaranteeHours;
 				timecardGross.setCalcPayRate(hourlyRate);
 				timecardGross.setHours(workedHours);
@@ -227,15 +226,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 			timecardGross.setHourlyPayRate(hourlyRate);
 			timecardGross.setIsFromCalculation(1);
-			timecardGross.setPensionHours(ZERO);
+			timecardGross.setPensionHours(BigDecimal.ZERO);
 			timecardGross.setContractUnionScheduleOccupationId(timecardDay.getContractUnionScheduleOccupationId());
 			timecardGross.setTcFringePayoutId(null);
 			timecardGross.setTimecardDayHnwPayoutId(null);
 			timecardGross.setDeleted(0);
 			timecardGross.setUpdateCount(0);
-			timecardGross.setHourlyScaleRate(ZERO);
-			timecardGross.setBenefitHourlyScaleRate(ZERO);
-			timecardGross.setSickTimeHours(ZERO);
+			timecardGross.setHourlyScaleRate(BigDecimal.ZERO);
+			timecardGross.setBenefitHourlyScaleRate(BigDecimal.ZERO);
+			timecardGross.setSickTimeHours(BigDecimal.ZERO);
 			timecardGross.setIsOverrideSickTimeHours(0);
 			timecardGross.setIsHideRate(0);
 			timecardGross.setDayNumber(1);
@@ -259,7 +258,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		originalTch = new CrewTimecardHeaderDto();
 		BeanUtils.copyProperties(originalTch, tch);
 
-		BigDecimal weeklyBumpGross = ZERO;
+		BigDecimal weeklyBumpGross = BigDecimal.ZERO;
 
 		List<CrewTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 
@@ -471,17 +470,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Iterate each day and get rule associated
 		for (int i = 0; i < 7; i++) {
 			tcd = timecardDayList.get(i);
-			tcd.setRvHours(ZERO);
+			tcd.setRvHours(BigDecimal.ZERO);
 			HtgCdRule cdRule = htgDetails.getCdRules().get(tcd.getGridDate());
 			// TODO: Please revisit # 6734 - 6861
 			// Non-Blank Work Status or Hours entered
-			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0) {
+			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) {
 				// Get previous time card gross id;
 			}
 
 			// Only process if some form of time to calculate, e.g. Work,
 			// Holiday, Travel, Idle, or entered hours (work)
-			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0 || (tcd.getIsHoliday() == 1 && cdRule != null && STR_NONE.equalsIgnoreCase(cdRule.getPayCode()))) {
+			if (StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0 || (tcd.getIsHoliday() == 1 && cdRule != null && STR_NONE.equalsIgnoreCase(cdRule.getPayCode()))) {
 
 				// Load minimum Call set up
 				getMinCallHours(tch, htgDetails, tcd);
@@ -490,7 +489,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				htgDetails.getMpRules().put(tcd.getGridDate(), loadMpRuleDetails(tch, htgDetails, tcd));
 
 				// Load NP rule
-				if ((TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())) && (tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0)) {
+				if ((TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())) && (tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0)) {
 					htgDetails.getNpRules().put(tcd.getGridDate(), loadNpRuleDetails(tch, htgDetails, tcd));
 				}
 
@@ -509,7 +508,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 
 				// Load COD Rule - only when there is time entered
-				if (tcd.getTimeOut().compareTo(ZERO) > 0 ) {
+				if (tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0 ) {
 					
 					htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i));
 					
@@ -554,15 +553,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		BigDecimal hours = tch.getGuaranteeHours();
 
-		if (hours.compareTo(ZERO) == 0) {
+		if (hours.compareTo(BigDecimal.ZERO) == 0) {
 			// Assume 40 hours per week
 			hours = HOURS_40;
 		}
 
-		if (weeklyBumpGross.compareTo(ZERO) != 0) {
+		if (weeklyBumpGross.compareTo(BigDecimal.ZERO) != 0) {
 			htgDetails.setHourlyBumpRate(weeklyBumpGross.divide(hours, 6, RoundingMode.HALF_UP));
 		} else {
-			htgDetails.setHourlyBumpRate(ZERO);
+			htgDetails.setHourlyBumpRate(BigDecimal.ZERO);
 		}
 
 		// Need to Pro-rate Weekly Guarantee and "1.5X After" hours
@@ -578,19 +577,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setTotalGross(tcd.getTotalGross().setScale(2, RoundingMode.HALF_UP));
 
 				
-				if (tcd.getTimeOut().compareTo(ZERO) != 0 && (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) && tcd.getForceAlreadyProcessed() == 0) {
+				if (tcd.getTimeOut().compareTo(BigDecimal.ZERO) != 0 && (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) && tcd.getForceAlreadyProcessed() == 0) {
 					checkForRestViolations(htgDetails, tch, tcd, i);
 				}
 
 				// Insert RV gross to TCG
-				if (tcd.getRvCalculatedGross().compareTo(ZERO) != 0) {
+				if (tcd.getRvCalculatedGross().compareTo(BigDecimal.ZERO) != 0) {
 					TimecardGrossDto tcg = new TimecardGrossDto();
 					tcg.setPayTypeCode("RESTV");
-					tcg.setPensionHours(ZERO);
+					tcg.setPensionHours(BigDecimal.ZERO);
 
 					tcg.setGross(tcd.getRvCalculatedGross());
 
-					if (tcd.getRvCalculatedHours().compareTo(ZERO) != 0) {
+					if (tcd.getRvCalculatedHours().compareTo(BigDecimal.ZERO) != 0) {
 						tcg.setHours(tcd.getRvCalculatedHours());
 						tcg.setCalcPayRate(tcd.getRvCalculatedGross().divide(tcd.getRvCalculatedHours(), 6, RoundingMode.HALF_UP));
 					} else {
@@ -603,7 +602,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tcg.setMp1Units(0);
 					tcg.setMp2Units(0);
 					tcg.setIsActualWork(0);
-					tcg.setActualWorkHours(ZERO);
+					tcg.setActualWorkHours(BigDecimal.ZERO);
 
 					tcd.getTimecardGrossList().add(tcg);
 				}
@@ -741,7 +740,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tch.getTimecardDayList().add(htgTcd);
 			}
 			
-			tch.setHourlyPayRate(ZERO);
+			tch.setHourlyPayRate(BigDecimal.ZERO);
 			
 			tch.setIsSucces(1);
 			
@@ -755,7 +754,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				String gridDate = tcd.getGridDate();
 				HtgCdRule cdRule = htgDetails.getCdRules().get(gridDate);
 
-				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0) 
+				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) 
 						&& cdRule != null && StringUtils.isNotBlank(cdRule.getPayCode())) {
 					
 					if (!STR_NONE.equalsIgnoreCase(cdRule.getPayCode())) {
@@ -764,12 +763,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						// check for partial work week
 						if (htgDetails.getIsAllowPartialWeek() == 1 && "CREW2".equalsIgnoreCase(tch.getTimecardType()) && RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
 							// Temporarily alter Weekly Rate
-							if (otRule.getShortWeekProrationPercent().compareTo(ZERO) > 0) {
+							if (otRule.getShortWeekProrationPercent().compareTo(BigDecimal.ZERO) > 0) {
 								// Not entered as a percentage
 								otRule.setShortWeekProrationPercent(otRule.getShortWeekProrationPercent().divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
 							}
 
-							if (tcd.getPayRate().compareTo(ZERO) != 0) {
+							if (tcd.getPayRate().compareTo(BigDecimal.ZERO) != 0) {
 								tcd.setPayRate(tcd.getPayRate().add(tcd.getPayRate().multiply(otRule.getShortWeekProrationPercent())));
 								tcd.setHourlyPayRate(tcd.getHourlyPayRate().add(tcd.getHourlyPayRate().multiply(otRule.getShortWeekProrationPercent())));
 								tch.setHourlyPayRate(tch.getHourlyPayRate().add(tch.getHourlyPayRate().multiply(otRule.getShortWeekProrationPercent())));
@@ -779,12 +778,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 						}
 
-						if (!TC_TYPE_VENUE.equalsIgnoreCase(tch.getTimecardType()) && (!TC_TYPE_7DAY_SAG.equalsIgnoreCase(tch.getTimecardType()) || (otRule.getWeekOtAfter().compareTo(ZERO) != 0 && otRule.getWeekOtAfter().compareTo(new BigDecimal("99")) != 0 && otRule.getWeekOtAfter().compareTo(new BigDecimal("999")) != 0))) {
+						if (!TC_TYPE_VENUE.equalsIgnoreCase(tch.getTimecardType()) && (!TC_TYPE_7DAY_SAG.equalsIgnoreCase(tch.getTimecardType()) || (otRule.getWeekOtAfter().compareTo(BigDecimal.ZERO) != 0 && otRule.getWeekOtAfter().compareTo(new BigDecimal("99")) != 0 && otRule.getWeekOtAfter().compareTo(new BigDecimal("999")) != 0))) {
 							// Reset hourly accumulators when week re-starts i.e.
 							// Day 1
 							if (tcd.getGridConsecutiveDay() == 1 && i > 0 && (timecardDayList.get(i - 1).getGridConsecutiveDay() != 1 || tcd.getGridConsecutiveDay() < timecardDayList.get(i - 1).getGridConsecutiveDay())) {
-								htgDetails.setTotalOneXHours(ZERO);
-								htgDetails.setTotalActualHours(ZERO);
+								htgDetails.setTotalOneXHours(BigDecimal.ZERO);
+								htgDetails.setTotalActualHours(BigDecimal.ZERO);
 							}
 						}
 
@@ -824,15 +823,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 						}
 
-						if (i > 0 && tcd.getHourlyPayRate().compareTo(ZERO) != 0 
+						if (i > 0 && tcd.getHourlyPayRate().compareTo(BigDecimal.ZERO) != 0 
 							&& (htgDetails.getIsNonUnion() == 1 || originalTch.getUnionId().startsWith("NON")) || originalTch.getUnionId().startsWith("Non") 
 							&& !htgDetails.getOtRules().get(gridDate).getRuleName().equals(htgDetails.getOtRules().get(gridDate).getRuleName())) {
 							// Always reset Rate for Non Unions when OT Rule has
 							// changed - 7/19/13
-							tch.setHourlyPayRate(ZERO);
+							tch.setHourlyPayRate(BigDecimal.ZERO);
 						}
 
-						if (tch.getHourlyPayRate().compareTo(ZERO) == 0) {
+						if (tch.getHourlyPayRate().compareTo(BigDecimal.ZERO) == 0) {
 							// Set Hourly Pay Rate for Week based on Days 1 - 5 Grid
 							
 							HtgOtRule tempOtRule = otRule;
@@ -850,7 +849,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
 
 						if ((i < 6 && tcd.getGridConsecutiveDay() > tch.getTimecardDayList().get(i + 1).getGridConsecutiveDay()) || (!TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) && !TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()))) {
-							tch.setHourlyPayRate(ZERO);
+							tch.setHourlyPayRate(BigDecimal.ZERO);
 						}
 					} else {
 						tcd.setTimecardGrossList(new ArrayList<TimecardGrossDto>());
@@ -899,7 +898,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				String gridDate = tcd.getGridDate();
 				HtgCdRule cdRule = htgDetails.getCdRules().get(gridDate);
 
-				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0 || tcd.getIsHoliday() == 0) 
+				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0 || tcd.getIsHoliday() == 0) 
 						&& cdRule != null && StringUtils.isNotBlank(cdRule.getPayCode())) {
 					tcd.setTimecardGrossList(htgTcd.getTimecardGrossList());	
 				}
@@ -931,7 +930,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setCodRuleName(htgTcd.getCodRuleName());
 				tcd.setCodRuleId(htgTcd.getCodRuleId());
 				
-				if (tcd.getHourlyScaleRate().compareTo(ZERO) == 0) {
+				if (tcd.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
 					tcd.setHourlyScaleRate(originalTch.getHourlyScaleRate());
 				}
 				
@@ -944,12 +943,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 
 	private void calculateHourlyPayRateForWeek(CrewTimecardHeaderDto originalTch, HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, int i) {
-		BigDecimal savedRegHours = ZERO;
-		BigDecimal regHours = ZERO;
+		BigDecimal savedRegHours = BigDecimal.ZERO;
+		BigDecimal regHours = BigDecimal.ZERO;
 		SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 
 		if ("SCALE".equalsIgnoreCase(cdRule.getPayRateSource())) {
-			if (tcd.getHourlyScaleRate().compareTo(ZERO) != 0) {
+			if (tcd.getHourlyScaleRate().compareTo(BigDecimal.ZERO) != 0) {
 				tch.setHourlyPayRate(tcd.getHourlyScaleRate());
 				tcd.setHourlyPayRate(tcd.getHourlyScaleRate());
 			} else {
@@ -957,7 +956,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setHourlyPayRate(tch.getHourlyScaleRate());
 			}
 		} else {
-			if (tch.getGuaranteeHours().compareTo(ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
+			if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
 				// must be hourly paid with no guaranteed hours
 				tch.setHourlyPayRate(originalTch.getNegotiationRate());
 			} else {
@@ -991,19 +990,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			//
 
 			if (tch.getIsPayPremiumOt() == 1 && htgDetails.getPayPremiumOtType() == 0) {
-				if (tch.getRateUnit().equals(RATE_UNIT_DAY) && tch.getPayPremiumOTBasedOn().compareTo(ZERO) > 0) {
+				if (tch.getRateUnit().equals(RATE_UNIT_DAY) && tch.getPayPremiumOTBasedOn().compareTo(BigDecimal.ZERO) > 0) {
 					tch.setHourlyOTRate(tch.getNegotiationRate().divide(tch.getPayPremiumOTBasedOn(), 6, RoundingMode.HALF_UP));
 				} else {
 					tch.setHourlyOTRate(tch.getHourlyPayRate());
 				}
 			} else {
-				if (htgDetails.getIsScaleOtIndicator() == 0 || (tcd.getHourlyOtRate().compareTo(ZERO) == 0 && tch.getHourlyOTRate().compareTo(ZERO) == 0)) {
+				if (htgDetails.getIsScaleOtIndicator() == 0 || (tcd.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0 && tch.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0)) {
 					tch.setHourlyOTRate(tch.getHourlyPayRate());
 				}
 			}
 		}
 
-		if (htgDetails.getIsScaleOtIndicator() == 1 && tch.getHourlyPayRate().compareTo(ZERO) > 0 && tch.getHourlyPayRate().subtract(tch.getHourlyPayRate()).abs().compareTo(new BigDecimal("0.10")) > 0) {
+		if (htgDetails.getIsScaleOtIndicator() == 1 && tch.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0 && tch.getHourlyPayRate().subtract(tch.getHourlyPayRate()).abs().compareTo(new BigDecimal("0.10")) > 0) {
 			// Only use the entered project employee hourly rate for
 			// overtime
 			htgDetails.setHourlyOtCap(tch.getHourlyPayRate());
@@ -1022,12 +1021,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 			BigDecimal scaleRate =tch.getHourlyScaleRate();
 			boolean isHourlyRateCalculated = false;
-			if (timecardDay.getHourlyScaleRate().compareTo(ZERO) > 0) {
+			if (timecardDay.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0) {
 				scaleRate = timecardDay.getHourlyScaleRate();
 			}
 			
 			if ("SCALE".equalsIgnoreCase(dayCdRule.getPayRateSource())) {
-				if (timecardDay.getHourlyScaleRate().compareTo(ZERO) > 0) {
+				if (timecardDay.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0) {
 					timecardDay.setHourlyPayRate(timecardDay.getHourlyScaleRate());
 				} else {
 					timecardDay.setHourlyPayRate(tch.getHourlyScaleRate());
@@ -1093,13 +1092,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				
 				if (!isHourlyRateCalculated) {
-					if ((timecardDay.getPayRate().compareTo(ZERO) == 0 || tch.getNegotiationRate().compareTo(timecardDay.getPayRate()) == 0)
-							&& (tch.getGuaranteeHours().compareTo(timecardDay.getGuaranteeHours()) == 0 || timecardDay.getGuaranteeHours().compareTo(ZERO) == 0)) {
+					if ((timecardDay.getPayRate().compareTo(BigDecimal.ZERO) == 0 || tch.getNegotiationRate().compareTo(timecardDay.getPayRate()) == 0)
+							&& (tch.getGuaranteeHours().compareTo(timecardDay.getGuaranteeHours()) == 0 || timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0)) {
 						// Same rate and hours
 						timecardDay.setHourlyPayRate(tch.getHourlyPayRate());
 						
 						if (originalTch.getIsPayPremiumOt() == 1 && htgDetails.getPayPremiumOtType() == 0) {
-							if (tch.getPayPremiumOTBasedOn().compareTo(timecardDay.getOtPremiumBasedOn()) == 0 || timecardDay.getOtPremiumBasedOn().compareTo(ZERO) == 0) {
+							if (tch.getPayPremiumOTBasedOn().compareTo(timecardDay.getOtPremiumBasedOn()) == 0 || timecardDay.getOtPremiumBasedOn().compareTo(BigDecimal.ZERO) == 0) {
 								timecardDay.setHourlyOtRate(tch.getHourlyOTRate());
 							} else {
 								timecardDay.setHourlyOtRate(tch.getNegotiationRate().divide(timecardDay.getOtPremiumBasedOn(), 6, RoundingMode.HALF_UP));
@@ -1174,7 +1173,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 			}
 			
-			if (timecardDay.getGuaranteeHours().compareTo(ZERO) == 0) {
+			if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
 				// Set Guar hours from header
 				
 				if (tch.getRateUnit().equals(RATE_UNIT_HOUR) || tch.getRateUnit().equals(RATE_UNIT_DAY)) {
@@ -1211,20 +1210,20 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Set Hourly Rate for Week based on Days 1 - 5 Grid
 		// If the Rate and/or Hours are overridden on a day recalculate for that
 		// day
-		BigDecimal savedRegHours = ZERO;
-		BigDecimal regHours = ZERO;
+		BigDecimal savedRegHours = BigDecimal.ZERO;
+		BigDecimal regHours = BigDecimal.ZERO;
 		SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 
 		if ("SCALE".equalsIgnoreCase(cdRule.getPayRateSource())) {
-			if (timecardDay.getHourlyScaleRate().compareTo(ZERO) != 0) {
+			if (timecardDay.getHourlyScaleRate().compareTo(BigDecimal.ZERO) != 0) {
 				timecardDay.setHourlyPayRate(timecardDay.getHourlyScaleRate());
 			} else {
 				timecardDay.setHourlyPayRate(tch.getHourlyScaleRate());
 			}
 		} else {
-			if (tch.getGuaranteeHours().compareTo(ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
+			if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
 				// must be hourly paid with no guaranteed hours
-				if (timecardDay.getPayRate().compareTo(ZERO) != 0) {
+				if (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) != 0) {
 					// Day level rate
 					timecardDay.setHourlyPayRate(timecardDay.getPayRate());
 				} else {
@@ -1238,14 +1237,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					// Calculated hourly rate for weekly and daily
 					BigDecimal guarHours = tch.getGuaranteeHours();
 					
-					if (timecardDay.getGuaranteeHours().compareTo(ZERO) > 0) {
+					if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
 						// Day guarantee hours
 						guarHours = timecardDay.getGuaranteeHours();
 					}
 					regHours = calculateHours(otRule, tch.getRateUnit(), guarHours);
 					savedRegHours = regHours;
 
-					if (timecardDay.getPayRate().compareTo(ZERO) != 0) {
+					if (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) != 0) {
 						// Day level rate
 						timecardDay.setHourlyPayRate(timecardDay.getPayRate().divide(regHours, 6, RoundingMode.HALF_UP));
 					} else {
@@ -1262,19 +1261,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			//
 
 			if (tch.getIsPayPremiumOt() == 1 && htgDetails.getPayPremiumOtType() == 0) {
-				if (tch.getRateUnit().equals(RATE_UNIT_DAY) && tch.getPayPremiumOTBasedOn().compareTo(ZERO) > 0) {
+				if (tch.getRateUnit().equals(RATE_UNIT_DAY) && tch.getPayPremiumOTBasedOn().compareTo(BigDecimal.ZERO) > 0) {
 					tch.setHourlyOTRate(tch.getNegotiationRate().divide(tch.getPayPremiumOTBasedOn(), 6, RoundingMode.HALF_UP));
 				} else {
 					tch.setHourlyOTRate(tch.getHourlyPayRate());
 				}
 			} else {
-				if (htgDetails.getIsScaleOtIndicator() == 0 || (timecardDay.getHourlyOtRate().compareTo(ZERO) == 0 && tch.getHourlyOTRate().compareTo(ZERO) == 0)) {
+				if (htgDetails.getIsScaleOtIndicator() == 0 || (timecardDay.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0 && tch.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0)) {
 					tch.setHourlyOTRate(tch.getHourlyPayRate());
 				}
 			}
 		}
 
-		if (htgDetails.getIsScaleOtIndicator() == 1 && originalTch.getHourlyPayRate().compareTo(ZERO) > 0 && originalTch.getHourlyPayRate().subtract(tch.getHourlyPayRate()).abs().compareTo(new BigDecimal("0.10")) > 0) {
+		if (htgDetails.getIsScaleOtIndicator() == 1 && originalTch.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0 && originalTch.getHourlyPayRate().subtract(tch.getHourlyPayRate()).abs().compareTo(new BigDecimal("0.10")) > 0) {
 			// Only use the entered project employee hourly rate for
 			// overtime
 			htgDetails.setHourlyOtCap(originalTch.getHourlyPayRate());
@@ -1309,7 +1308,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	// Calculates hours worked for the week / day after applying OT rule
 	private BigDecimal calculateHours(HtgOtRule otRule, String rateUnit, BigDecimal hours) {
-		BigDecimal regHours = ZERO;
+		BigDecimal regHours = BigDecimal.ZERO;
 		List<OtRuleMultiplierDetailDto> otMultiplierList = otRule.getOtRuleMultiplierDetailList();
 		
 		if (otRule.getOtRuleMultiplierDetailListFor1to5() != null && !otRule.getOtRuleMultiplierDetailListFor1to5().isEmpty()) {
@@ -1328,12 +1327,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				regHours = regHours.add(otRule.getWeekOtAfter());
 			}
 		} else {
-			BigDecimal newHours = ZERO;
+			BigDecimal newHours = BigDecimal.ZERO;
 			int j = 0;
 			OtRuleMultiplierDetailDto otMultiplier = otMultiplierList.get(j);
-			BigDecimal usedHours = ZERO;
+			BigDecimal usedHours = BigDecimal.ZERO;
 
-			while (hours.compareTo(ZERO) > 0) {
+			while (hours.compareTo(BigDecimal.ZERO) > 0) {
 				BigDecimal mult = otMultiplier.getRuleMultiplier().divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP);
 				if (hours.compareTo(otMultiplier.getRuleHours()) <= 0) {
 					newHours = usedHours.add((hours.subtract(usedHours)).multiply(mult));
@@ -1367,7 +1366,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				dayType = TC_STATUS_HOL;
 			}
 
-			if (tcd.getTimeIn().compareTo(ZERO) == 0 && tcd.getTimeOut().compareTo(ZERO) == 0) {
+			if (tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0) {
 				if (tcd.getIsHoliday() == 1) {
 					dayType = TC_STATUS_HOL;
 				} else {
@@ -1614,7 +1613,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	private HtgRvRule loadRvRuleDetails(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, BigDecimal elapsedHours) {
 		HtgRvRule rvRule = null;
 
-		if (((StringUtils.isBlank(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())) && (tcd.getTimeIn().compareTo(ZERO) > 0 || tcd.getTimeOut().compareTo(ZERO) > 0))) {
+		if (((StringUtils.isBlank(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())) && (tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0))) {
 
 			String dayType = EMPTY_STRING;
 			dayType = tcd.getWorkStatus().toUpperCase();
@@ -1623,7 +1622,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					dayType = TC_STATUS_HOL;
 				}
 
-				if (tcd.getTimeIn().compareTo(ZERO) == 0 && tcd.getTimeOut().compareTo(ZERO) == 0) {
+				if (tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0) {
 					if (tcd.getIsHoliday() == 1) {
 						dayType = TC_STATUS_HOL;
 					} else {
@@ -1702,13 +1701,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		HtgRvRule rvRule = new HtgRvRule();
 		rvRule.setRuleName(STR_NONE);
 		rvRule.setInterval(0);
-		rvRule.setRvMultipleCap(ZERO);
-		rvRule.setRvTotalCap(ZERO);
+		rvRule.setRvMultipleCap(BigDecimal.ZERO);
+		rvRule.setRvTotalCap(BigDecimal.ZERO);
 		rvRule.setIsAllowOverrides(0);
 		rvRule.setIsPortalToPortal(0);
 		rvRule.setIsMultiBand(0);
-		rvRule.setAmAdjustmentHours(ZERO);
-		rvRule.setPmAdjustmentHours(ZERO);
+		rvRule.setAmAdjustmentHours(BigDecimal.ZERO);
+		rvRule.setPmAdjustmentHours(BigDecimal.ZERO);
 		rvRule.setIsIncludeTravelAm(0);
 		rvRule.setIsIncludeTravelPm(0);
 		rvRule.setIsIncludeMakeupAm(0);
@@ -1719,11 +1718,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		rvRule.setPaymentDaily1(STR_NONE);
 		rvRule.setDurationDaily1(ApplicationConstants.EMPTY_STRING);
 
-		rvRule.setDailyBand2(ZERO);
+		rvRule.setDailyBand2(BigDecimal.ZERO);
 		rvRule.setPaymentDaily2(STR_NONE);
 		rvRule.setDurationDaily2(ApplicationConstants.EMPTY_STRING);
 
-		rvRule.setDailyBand3(ZERO);
+		rvRule.setDailyBand3(BigDecimal.ZERO);
 		rvRule.setPaymentDaily3(STR_NONE);
 		rvRule.setDurationDaily3(ApplicationConstants.EMPTY_STRING);
 
@@ -1888,7 +1887,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				dayType = TC_STATUS_HOL;
 			}
 
-			if (tcd.getTimeIn().compareTo(ZERO) == 0 && tcd.getTimeOut().compareTo(ZERO) == 0) {
+			if (tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0) {
 				if (tcd.getIsHoliday() == 1) {
 					dayType = TC_STATUS_HOL;
 				} else {
@@ -1974,7 +1973,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 
 			if ((StringUtils.isBlank(workStatus) || TC_STATUS_HOL.equalsIgnoreCase(workStatus) || TC_STATUS_HOL_NO_PAY.equalsIgnoreCase(workStatus) || TC_STATUS_HOL_PAY.equalsIgnoreCase(workStatus) || tcd.getIsHoliday() == 1) 
-					&& tcd.getTimeIn().compareTo(ZERO) == 0 && tcd.getTimeOut().compareTo(ZERO) == 0) {
+					&& tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0) {
 				if (tcd.getIsHoliday() == 1) {
 					if (StringUtils.isBlank(workStatus)) {
 						workStatus = TC_STATUS_HOL;	
@@ -2067,11 +2066,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			cdRule = new HtgCdRule();
 			cdRule.setIsAnyIdleDayBreakWeek(0);
 			cdRule.setIsDay1To5(0);
-			cdRule.setRoundingMinutes(ZERO);
+			cdRule.setRoundingMinutes(BigDecimal.ZERO);
 			cdRule.setMustWorkAfter(0);
 			cdRule.setMustWorkBefore(0);
-			cdRule.setPayHours(ZERO);
-			cdRule.setOtPremium(ZERO);
+			cdRule.setPayHours(BigDecimal.ZERO);
+			cdRule.setOtPremium(BigDecimal.ZERO);
 			cdRule.setConsecutiveDayPayBandId(null);
 
 			if (TC_STATUS_WORK.equalsIgnoreCase(workStatus)) {
@@ -2084,7 +2083,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				cdRule.setIsCountsToWorkWeek(1);
 				cdRule.setPayRateSource("NEG");
 
-				cdRule.setRoundingMinutes(ZERO);
+				cdRule.setRoundingMinutes(BigDecimal.ZERO);
 				cdRule.setIsIncludeInWeeklyOt(1);
 				cdRule.setIsIncludeDayInWeeklyGuar(1);
 			} else {
@@ -2173,7 +2172,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		BigDecimal previousTimecardGross = htgCalculationDao.getPreviousTimecardGross(params);
 		htgDetails.setPreviousGross(previousTimecardGross);
 
-		if (htgDetails.getPreviousGross().compareTo(ZERO) > 0) {
+		if (htgDetails.getPreviousGross().compareTo(BigDecimal.ZERO) > 0) {
 			htgDetails.setIsFirstWeek(0);
 			htgDetails.setIsPreviousDayIdle(0);
 		} else {
@@ -2267,15 +2266,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	private void checkForRestViolations(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch, CrewTimecardDayDto tcd, int i) {
 
-		BigDecimal elapsedHours = ZERO;
-		BigDecimal prevDayTimeout = ZERO;
+		BigDecimal elapsedHours = BigDecimal.ZERO;
+		BigDecimal prevDayTimeout = BigDecimal.ZERO;
 		CrewTimecardDayDto prevTcd = null;
-		BigDecimal prevDayMultiplier = ZERO;
-		BigDecimal prevDayRate = ZERO;
-		BigDecimal rvOverrideBand1 = ZERO;
+		BigDecimal prevDayMultiplier = BigDecimal.ZERO;
+		BigDecimal prevDayRate = BigDecimal.ZERO;
+		BigDecimal rvOverrideBand1 = BigDecimal.ZERO;
 		
-		additionalMultiplier = ZERO;
-		subtractMultiplier = ZERO;
+		additionalMultiplier = BigDecimal.ZERO;
+		subtractMultiplier = BigDecimal.ZERO;
 
 		if (i == 0) {
 			prevDayTimeout = crewTimeCardHtgDetails.getPreviousDayTimeOut();
@@ -2301,7 +2300,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			return;
 		}
 
-		BigDecimal prevTimeOut = ZERO;
+		BigDecimal prevTimeOut = BigDecimal.ZERO;
 		BigDecimal inTime = tcd.getTimeIn();
 		BigDecimal restTime = HOURS_24.subtract(prevDayTimeout); // 24 - prev
 																	// time out
@@ -2310,24 +2309,24 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 																	// => rest
 																	// time
 
-		additionalGross = ZERO;
-		BigDecimal invadedGross = ZERO;
+		additionalGross = BigDecimal.ZERO;
+		BigDecimal invadedGross = BigDecimal.ZERO;
 
 		if ((rvRule.getIsPortalToPortal() == 1 || rvRule.getIsIncludeTravelAm() == 1)) {
-			if (tcd.getTravelToLeave().compareTo(ZERO) > 0) {
+			if (tcd.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
 				inTime = tcd.getTravelToLeave();
-			} else if (tcd.getSagMakeUpWardToIn().compareTo(ZERO) > 0) {
+			} else if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
 				inTime = tcd.getSagMakeUpWardToIn();
 			}
 		}
 
 		// Make any AM/PM adjustments. This is used on some of the DGA contracts
-		if (rvRule.getPmAdjustmentHours().compareTo(ZERO) > 0) {
+		if (rvRule.getPmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
 			restTime = restTime.add(rvRule.getPmAdjustmentHours());
 			prevTimeOut = restTime;
 		}
 
-		if (rvRule.getAmAdjustmentHours().compareTo(ZERO) > 0) {
+		if (rvRule.getAmAdjustmentHours().compareTo(BigDecimal.ZERO) > 0) {
 			inTime = inTime.subtract(rvRule.getAmAdjustmentHours());
 		}
 
@@ -2358,7 +2357,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// calculate RV
 		BigDecimal invadedHours = rvRule.getDailyBand1().subtract(restTime);
-		if (tcd.getRvHoursOverride().compareTo(ZERO) > 0 && tcd.getRvHoursOverride().compareTo(rvRule.getDailyBand1()) != 0) {
+		if (tcd.getRvHoursOverride().compareTo(BigDecimal.ZERO) > 0 && tcd.getRvHoursOverride().compareTo(rvRule.getDailyBand1()) != 0) {
 			// RV Band override
 			rvOverrideBand1 = tcd.getRvHoursOverride();
 		} else {
@@ -2367,11 +2366,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			if (rvRule.getIsAllowOverrides() == 1) {
 				tcd.setRvHoursOverride(rvRule.getDailyBand1());
 			} else {
-				tcd.setRvHoursOverride(ZERO);
+				tcd.setRvHoursOverride(BigDecimal.ZERO);
 			}
 		}
 
-		if (tcd.getRvHoursOverride().compareTo(ZERO) > 0) {
+		if (tcd.getRvHoursOverride().compareTo(BigDecimal.ZERO) > 0) {
 			invadedHours = invadedHours.add(tcd.getRvHoursOverride().subtract(rvRule.getDailyBand1()));
 		}
 
@@ -2398,7 +2397,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Calculate Additional Gross using Grid
 			if (additionalMultiplier.compareTo(new BigDecimal("-1")) == 0) {
 				BigDecimal tempHours = invadedHours;
-				BigDecimal tempGross = ZERO;
+				BigDecimal tempGross = BigDecimal.ZERO;
 
 				// Look-up Multiplier for Day
 				List<OtRuleMultiplierDetailDto> otRuleMultiplierList = otRule.getOtRuleMultiplierDetailList();
@@ -2407,10 +2406,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					int j = 0;
 					OtRuleMultiplierDetailDto otRuleMultiplier = otRuleMultiplierList.get(j);
 
-					while (tempHours.compareTo(ZERO) > 0) {
+					while (tempHours.compareTo(BigDecimal.ZERO) > 0) {
 						BigDecimal tempMult = otRuleMultiplier.getRuleMultiplier();
 
-						if (rvRule.getRvMultipleCap().compareTo(ZERO) > 0 && tempMult.compareTo(rvRule.getRvMultipleCap()) > 0) {
+						if (rvRule.getRvMultipleCap().compareTo(BigDecimal.ZERO) > 0 && tempMult.compareTo(rvRule.getRvMultipleCap()) > 0) {
 							// Cap Multiplier
 							tempMult = rvRule.getRvMultipleCap();
 							tch.getMessageList().add(new MessageDto(0, "Rest Violation occurred, but penalty multiplier capped on" + tcd.getGridDate()));
@@ -2437,7 +2436,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				if (additionalMultiplier.compareTo(new BigDecimal("0")) > 0) {
 					additionalGross = invadedHours.multiply(rate).multiply(additionalMultiplier);
 				} else {
-					additionalGross = ZERO;
+					additionalGross = BigDecimal.ZERO;
 				}
 			}
 
@@ -2461,10 +2460,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 			if (ruleDurationDaily.equalsIgnoreCase("INVADEDDIF")) {
 				// Only difference
-				BigDecimal hourCount = ZERO;
-				BigDecimal grossDiff = ZERO;
-				BigDecimal multCap = ZERO;
-				BigDecimal temp = ZERO;
+				BigDecimal hourCount = BigDecimal.ZERO;
+				BigDecimal grossDiff = BigDecimal.ZERO;
+				BigDecimal multCap = BigDecimal.ZERO;
+				BigDecimal temp = BigDecimal.ZERO;
 
 				List<TimecardGrossDto> timecardGrossList = tcd.getTimecardGrossList();
 
@@ -2474,7 +2473,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							if (hourCount.add(timecardGrossDto.getHours()).compareTo(invadedHours) >= 0) {
 								temp = invadedHours.subtract(hourCount);
 
-								if (rvRule.getRvMultipleCap().compareTo(ZERO) > 0 && new BigDecimal(timecardGrossDto.getMultiplier()).compareTo(rvRule.getRvMultipleCap()) >= 0) {
+								if (rvRule.getRvMultipleCap().compareTo(BigDecimal.ZERO) > 0 && new BigDecimal(timecardGrossDto.getMultiplier()).compareTo(rvRule.getRvMultipleCap()) >= 0) {
 									multCap = rvRule.getRvMultipleCap();
 								} else {
 									multCap = new BigDecimal(timecardGrossDto.getMultiplier());
@@ -2496,8 +2495,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				invadedGross = invadedGross.subtract(grossDiff);
 				invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
 
-				if (invadedGross.compareTo(ZERO) < 0) {
-					invadedGross = ZERO;
+				if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
+					invadedGross = BigDecimal.ZERO;
 				}
 
 			} else {
@@ -2538,8 +2537,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					// Only difference
 					invadedGross = invadedGross.subtract(tcd.getNpAmount().subtract(tcd.getMpAmount()).subtract(tcd.getLongDayAmount()));
 
-					if (invadedGross.compareTo(ZERO) < 0) {
-						invadedGross = ZERO;
+					if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
+						invadedGross = BigDecimal.ZERO;
 					}
 				}
 
@@ -2547,7 +2546,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// work is found
 				for (int j = i + 1; j < 7; j++) {
 					CrewTimecardDayDto nextDay = tch.getTimecardDayList().get(j);
-					if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || nextDay.getWorkStatus().contentEquals(TC_STATUS_HOA)) && nextDay.getTimeOut().compareTo(ZERO) != 0)) {
+					if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || nextDay.getWorkStatus().contentEquals(TC_STATUS_HOA)) && nextDay.getTimeOut().compareTo(BigDecimal.ZERO) != 0)) {
 						// If next day is not actual day.
 						break;
 					}
@@ -2572,7 +2571,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						invadedGross = invadedGross.subtract(temp);
 					}
 
-					if (invadedGross.compareTo(ZERO) > 0) {
+					if (invadedGross.compareTo(BigDecimal.ZERO) > 0) {
 						nextDay.setForceAlreadyProcessed(1);
 
 						invadedHours = invadedHours.setScale(4, RoundingMode.HALF_UP);
@@ -2588,7 +2587,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				invadedHours = tcd.getActaulHours();
 				invadedGross = tcd.getActaulHours().multiply(rate);
 
-				if (additionalMultiplier.compareTo(ZERO) <= 0) {
+				if (additionalMultiplier.compareTo(BigDecimal.ZERO) <= 0) {
 					invadedGross = invadedGross.multiply(multiplier);
 				} else {
 					multiplier = multiplier.add(additionalMultiplier);
@@ -2602,8 +2601,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					temp  = temp.subtract(tcd.getLongDayAmount());
 					invadedGross = invadedGross.subtract(temp);
 
-					if (invadedGross.compareTo(ZERO) < 0) {
-						invadedGross = ZERO;
+					if (invadedGross.compareTo(BigDecimal.ZERO) < 0) {
+						invadedGross = BigDecimal.ZERO;
 					}
 				}
 
@@ -2612,7 +2611,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				for (int j = i + 1; j < 7; j++) {
 					CrewTimecardDayDto nextDay = tch.getTimecardDayList().get(j);
 					
-					if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || nextDay.getWorkStatus().contentEquals(TC_STATUS_HOA)) && nextDay.getTimeOut().compareTo(ZERO) != 0)) {
+					if (!((StringUtils.isBlank(nextDay.getWorkStatus()) || nextDay.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || nextDay.getWorkStatus().contentEquals(TC_STATUS_HOA)) && nextDay.getTimeOut().compareTo(BigDecimal.ZERO) != 0)) {
 						// If next day is not actual day.
 						break;
 					}
@@ -2640,7 +2639,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						invadedGross2 = invadedGross2.subtract(temp);
 					}
 
-					if (invadedGross2.compareTo(ZERO) > 0) {
+					if (invadedGross2.compareTo(BigDecimal.ZERO) > 0) {
 						nextDay.setForceAlreadyProcessed(1);
 
 						invadedHours2 = invadedHours2.setScale(4, RoundingMode.HALF_UP);
@@ -2650,7 +2649,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 						invadedGross2 = invadedGross2.setScale(2, RoundingMode.HALF_UP);
 
-						if (rvRule.getRvTotalCap().compareTo(ZERO) == 0 || rvRule.getRvTotalCap().compareTo(invadedGross2) >= 0) {
+						if (rvRule.getRvTotalCap().compareTo(BigDecimal.ZERO) == 0 || rvRule.getRvTotalCap().compareTo(invadedGross2) >= 0) {
 							nextDay.setRvCalculatedGross(invadedGross2);
 						} else {
 							nextDay.setRvCalculatedGross(rvRule.getRvTotalCap());
@@ -2661,12 +2660,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		}
 
-		if (invadedGross.compareTo(ZERO) > 0) {
+		if (invadedGross.compareTo(BigDecimal.ZERO) > 0) {
 			invadedHours = invadedHours.setScale(4, RoundingMode.HALF_UP);
 			invadedGross = invadedGross.setScale(2, RoundingMode.HALF_UP);
 
 			tcd.setRvCalculatedHours(invadedHours);
-			if (rvRule.getRvTotalCap().compareTo(ZERO) == 0 || rvRule.getRvTotalCap().compareTo(invadedGross) >= 0) {
+			if (rvRule.getRvTotalCap().compareTo(BigDecimal.ZERO) == 0 || rvRule.getRvTotalCap().compareTo(invadedGross) >= 0) {
 				tcd.setRvCalculatedGross(invadedGross);
 			} else {
 				tcd.setRvCalculatedGross(rvRule.getRvTotalCap());
@@ -2674,7 +2673,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 			
 			if (rvRule.getIsAllowOverrides() == 1) {
-				if (tcd.getRvHoursOverride().compareTo(ZERO) == 0) {
+				if (tcd.getRvHoursOverride().compareTo(BigDecimal.ZERO) == 0) {
 					tcd.setRvHoursOverride(rvRule.getDailyBand1());
 				}
 			}
@@ -2690,28 +2689,28 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	private BigDecimal calcRvGross(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd, HtgOtRule otRule, HtgRvRule rvRule, BigDecimal previousDayMultiplier, BigDecimal previousDayRate, int i, BigDecimal invadedHours) {
 
 		BigDecimal tempHours = invadedHours;
-		BigDecimal runningTotal = ZERO;
-		BigDecimal bandHours = ZERO;
-		BigDecimal invadedGross = ZERO;
+		BigDecimal runningTotal = BigDecimal.ZERO;
+		BigDecimal bandHours = BigDecimal.ZERO;
+		BigDecimal invadedGross = BigDecimal.ZERO;
 
-		if (rvRule.getDailyBand1().compareTo(ZERO) != 0
+		if (rvRule.getDailyBand1().compareTo(BigDecimal.ZERO) != 0
 				&& rvRule.getDailyBand2().compareTo(new BigDecimal("99.00")) != 0
 				&& rvRule.getDailyBand2().compareTo(rvRule.getDailyBand1()) < 0 && rvRule.getIsMultiBand() == 1) {
 			bandHours = rvRule.getDailyBand1().subtract(rvRule.getDailyBand2());
 		}
 
-		if (tempHours.compareTo(ZERO) > 0) {
+		if (tempHours.compareTo(BigDecimal.ZERO) > 0) {
 			// Loop through invaded time in penalty increments, i.e. 30 minutes
 
-			while (tempHours.compareTo(ZERO) > 0) {
-				if (rvRule.getIsMultiBand() == 1 && bandHours.compareTo(ZERO) > 0) {
+			while (tempHours.compareTo(BigDecimal.ZERO) > 0) {
+				if (rvRule.getIsMultiBand() == 1 && bandHours.compareTo(BigDecimal.ZERO) > 0) {
 					runningTotal = runningTotal.add(increment);
 
 					if (runningTotal.compareTo(bandHours) > 0) {
-						if (rvRule.getDailyBand3().compareTo(ZERO) != 0 && rvRule.getDailyBand3().compareTo(new BigDecimal("99")) != 0 && rvRule.getDailyBand3().compareTo(rvRule.getDailyBand1()) < 0 && rvRule.getDailyBand1().subtract(rvRule.getDailyBand3()).compareTo(bandHours) > 0) {
+						if (rvRule.getDailyBand3().compareTo(BigDecimal.ZERO) != 0 && rvRule.getDailyBand3().compareTo(new BigDecimal("99")) != 0 && rvRule.getDailyBand3().compareTo(rvRule.getDailyBand1()) < 0 && rvRule.getDailyBand1().subtract(rvRule.getDailyBand3()).compareTo(bandHours) > 0) {
 							bandHours = rvRule.getDailyBand1().subtract(rvRule.getDailyBand3());
 
-							if (rvRule.getDailyBand2().compareTo(ZERO) != 0 && rvRule.getDailyBand2().compareTo(new BigDecimal("99")) != 0) {
+							if (rvRule.getDailyBand2().compareTo(BigDecimal.ZERO) != 0 && rvRule.getDailyBand2().compareTo(new BigDecimal("99")) != 0) {
 								rulePaymentDaily = rvRule.getPaymentDaily2();
 								ruleDurationDaily = rvRule.getDurationDaily2();
 							} else {
@@ -2721,10 +2720,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						} else {
 							bandHours = new BigDecimal("999");
 
-							if (rvRule.getDailyBand3().compareTo(ZERO) != 0 && rvRule.getDailyBand3().compareTo(new BigDecimal("99")) != 0) {
+							if (rvRule.getDailyBand3().compareTo(BigDecimal.ZERO) != 0 && rvRule.getDailyBand3().compareTo(new BigDecimal("99")) != 0) {
 								rulePaymentDaily = rvRule.getPaymentDaily3();
 								ruleDurationDaily = rvRule.getDurationDaily3();
-							} else if (rvRule.getDailyBand2().compareTo(ZERO) != 0 && rvRule.getDailyBand2().compareTo(new BigDecimal("99")) != 0) {
+							} else if (rvRule.getDailyBand2().compareTo(BigDecimal.ZERO) != 0 && rvRule.getDailyBand2().compareTo(new BigDecimal("99")) != 0) {
 								rulePaymentDaily = rvRule.getPaymentDaily2();
 								ruleDurationDaily = rvRule.getDurationDaily2();
 							} else {
@@ -2741,7 +2740,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tempHours = tempHours.subtract(increment);
 				BigDecimal temp = increment.multiply(rate);
 
-				if (additionalMultiplier.compareTo(ZERO) > 0) {
+				if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
 					temp = temp.multiply((multiplier.add(additionalMultiplier)));
 				} else {
 					temp = temp.multiply(multiplier);
@@ -2794,8 +2793,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 				rate = tcd.getHourlyScaleRate();
 				
-				if (tcd.getHourlyScaleRate().compareTo(ZERO) > 0 || tch.getHourlyScaleRate().compareTo(ZERO) > 0) {
-					if (tcd.getHourlyScaleRate().compareTo(ZERO) > 0) {
+				if (tcd.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0 || tch.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0) {
+					if (tcd.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0) {
 						rate = tcd.getHourlyScaleRate();	
 					} else {
 						rate = tch.getHourlyScaleRate();
@@ -2845,7 +2844,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Get Previous Rate and Multiplier
 
 			if (i == htgDetails.getFirstDayToCount()) {
-				if (htgDetails.getPreviousGross().compareTo(ZERO) > 0) {
+				if (htgDetails.getPreviousGross().compareTo(BigDecimal.ZERO) > 0) {
 					multiplier = htgDetails.getPreviousDayMultiplier();
 					rate = htgDetails.getPreviousDayRate();
 				}
@@ -2857,7 +2856,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			// Get extended Multiplier
 			multiplier = getPremiumOTMultiplierExtended(htgDetails, tcd, multiplier.divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP), i);
 
-			if (subtractMultiplier.compareTo(ZERO) != 0 && multiplier.compareTo(BigDecimal.ONE) > 0) {
+			if (subtractMultiplier.compareTo(BigDecimal.ZERO) != 0 && multiplier.compareTo(BigDecimal.ONE) > 0) {
 				multiplier = multiplier.subtract(subtractMultiplier);
 			}
 
@@ -2865,7 +2864,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// Use first multiplier of current day.
 				multiplier = multiplier.multiply(new BigDecimal(tcd.getTimecardGrossList().get(0).getMultiplier()).divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP));
 				multiplier = multiplier.add(additionalMultiplier);
-				additionalMultiplier = ZERO;
+				additionalMultiplier = BigDecimal.ZERO;
 
 			}
 		} else {
@@ -2874,7 +2873,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 
 		// Get interval information
-		if (new BigDecimal(rvRule.getInterval()).compareTo(ZERO) > 0) {
+		if (new BigDecimal(rvRule.getInterval()).compareTo(BigDecimal.ZERO) > 0) {
 			increment = new BigDecimal(rvRule.getInterval()).divide(new BigDecimal("60.00"), 4, RoundingMode.HALF_UP);
 
 			if (increment.compareTo(BigDecimal.ONE) != 0 && !(rulePaymentDaily.endsWith("X") && !rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV) && rulePaymentDaily.length() > 3 && rulePaymentDaily.substring(0, 2).equalsIgnoreCase("OT"))) {
@@ -2894,12 +2893,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// Check RV rule multiplier Cap
 
-		if (rvRule.getRvMultipleCap().compareTo(ZERO) > 0) {
+		if (rvRule.getRvMultipleCap().compareTo(BigDecimal.ZERO) > 0) {
 			BigDecimal multCap = rvRule.getRvMultipleCap().divide(new BigDecimal("100.00"), 6, RoundingMode.HALF_UP);
 
 			if (multiplier.compareTo(multCap) >= 0) {
 				multiplier = multCap;
-				additionalMultiplier = ZERO;
+				additionalMultiplier = BigDecimal.ZERO;
 				// TODO - Error message Rest Violation occurred, but penalty
 				// multiplier capped on
 			} else if (multiplier.add(additionalMultiplier).compareTo(multCap) > 0) {
@@ -2930,14 +2929,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 		if (useMc) {
 			//When using MC, always use Scale Rate
-			if (tcd.getHourlyScaleRate().compareTo(ZERO) != 0) {
+			if (tcd.getHourlyScaleRate().compareTo(BigDecimal.ZERO) != 0) {
 				rate = tcd.getHourlyScaleRate();
 			} else {
 				rate = htgDetails.getHourlyScaleRate();
 			}
 			
 		} else {
-			if (tcd.getPayRate().compareTo(ZERO) != 0) {
+			if (tcd.getPayRate().compareTo(BigDecimal.ZERO) != 0) {
 				rate = tcd.getPayRate();
 			} else {
 				rate = tch.getNegotiationRate();
@@ -2956,13 +2955,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		} else if (tch.getRateUnit().equals(RATE_UNIT_HOUR) || useMc) {
 			BigDecimal hours = BigDecimal.ZERO;
 			if (useMc) {
-				if (tcd.getMinimumCallHours().compareTo(ZERO) > 0) {
+				if (tcd.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
 					hours = tcd.getMinimumCallHours();
 				} else {
 					hours = tch.getMinCallHours();
 				}
 			} else {
-				if (tcd.getGuaranteeHours().compareTo(ZERO) > 0) {
+				if (tcd.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
 					hours = tcd.getGuaranteeHours();
 				} else {
 					hours = tch.getGuaranteeHours();
@@ -2973,7 +2972,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			BigDecimal priorHours = BigDecimal.ZERO;
 			BigDecimal tempRate = rate;
 			
-			if (tch.getRateUnit().equals(RATE_UNIT_HOUR) || (useMc && hours.compareTo(ZERO) > 0)) {
+			if (tch.getRateUnit().equals(RATE_UNIT_HOUR) || (useMc && hours.compareTo(BigDecimal.ZERO) > 0)) {
 				// Calculate Daily Rate using OT Grid
 				
 				HtgOtRule otRule = htgDetails.getOtRules().get(tcd.getGridDate());
@@ -3007,15 +3006,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				rate = dayRate;
 			} else {
 				if (useMc) {
-					if (hours.compareTo(ZERO) == 0) {
+					if (hours.compareTo(BigDecimal.ZERO) == 0) {
 						tch.getMessageList().add(new MessageDto(0, "Rest Violation Rule uses MC, but MC has not been set on " + tcd.getGridDate()));
 					} 
 					
-					if (rate.compareTo(ZERO) == 0) {
+					if (rate.compareTo(BigDecimal.ZERO) == 0) {
 						tch.getMessageList().add(new MessageDto(0, "Rest Violation Rule uses Scale Rate, but Scale Rate has not been set on " + tcd.getGridDate()));
 					}
 				} else {
-					if (tcd.getPayRate().compareTo(ZERO) == 0) {
+					if (tcd.getPayRate().compareTo(BigDecimal.ZERO) == 0) {
 						rate = tcd.getPayRate();
 					} else {
 						rate = tch.getNegotiationRate();
