@@ -54,14 +54,15 @@ public class HtgConstants {
 	public static String STR_DAY1_TO_6 = "DY1-6";
 	
 	public static String PAY_CODE_GUAR = "GUAR";
-	public static String PAY_CODE_GUAR1 = "GUAR1";
+	public static String PAY_CODE_GUAR_1X = "GUAR1";
 	public static String PAY_CODE_GUARP = "GUARP";
 	public static String PAY_CODE_MCALL = "MCALL";
 	public static String PAY_CODE_MCALD = "MCALD";
 	public static String PAY_CODE_FLATG = "FLATG";
+	public static String PAY_CODE_FLAT_1X = "FLAT1";
 	public static String PAY_CODE_FLATD = "FLATD";
 	public static String PAY_CODE_WORKD = "WORKD";
-	public static String PAY_CODE_WORK1 = "WORK1";
+	public static String PAY_CODE_WORK_1X = "WORK1";
 	public static String PAY_CODE_WORKG = "STR_WORKG";
 	public static String PAY_CODE_HALF = "HALF";
 	
@@ -80,6 +81,14 @@ public class HtgConstants {
 	public static String CLIENT_TYPE_COMMERCIAL = "COMMERCIAL";
 	
 	public static String CLIENT_TYPE_FEATURE = "FEATURE";
+	
+	public static String PENSION_CODE_PAID = "PAID";
+	public static String PENSION_CODE_FLAT = "FLAT";
+	
+	public static String STR_X = "X";
+	
+	public static String DAY6 = "DAY6";
+	public static String DAY7 = "DAY7";
 	
 }
 
