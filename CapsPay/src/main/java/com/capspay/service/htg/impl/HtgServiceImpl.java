@@ -20,15 +20,16 @@ import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
 import static com.capspay.utils.HtgConstants.STR_DAY1_TO_6;
 import static com.capspay.utils.HtgConstants.PAY_CODE_FLATD;
 import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
+import static com.capspay.utils.HtgConstants.PAY_CODE_FLAT_1X;
 import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR;
-import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR1;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR_1X;
 import static com.capspay.utils.HtgConstants.PAY_CODE_GUARP;
 import static com.capspay.utils.HtgConstants.PAY_CODE_HALF;
 import static com.capspay.utils.HtgConstants.PAY_CODE_MCALD;
 import static com.capspay.utils.HtgConstants.PAY_CODE_MCALL;
 import static com.capspay.utils.HtgConstants.PAY_CODE_WORKD;
 import static com.capspay.utils.HtgConstants.PAY_CODE_WORKG;
-import static com.capspay.utils.HtgConstants.PAY_CODE_WORK1;
+import static com.capspay.utils.HtgConstants.PAY_CODE_WORK_1X;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOA;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_NO_PAY;
@@ -36,6 +37,13 @@ import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_PAY;
 import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
 import static com.capspay.utils.HtgConstants.TC_TYPE_VENUE;
+
+import static com.capspay.utils.HtgConstants.PENSION_CODE_PAID;
+import static com.capspay.utils.HtgConstants.PENSION_CODE_FLAT;
+
+import static com.capspay.utils.HtgConstants.STR_X;
+import static com.capspay.utils.HtgConstants.DAY7;
+import static com.capspay.utils.HtgConstants.DAY6;
 
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
@@ -466,7 +474,7 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// Check against guarantee days
-		if ((timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals(PAY_CODE_WORK1) && cdRule.getPayCode().startsWith("WG")) 
+		if ((timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals(PAY_CODE_WORK_1X) && cdRule.getPayCode().startsWith("WG")) 
 				|| (cdRule.getPayCode().startsWith(PAY_CODE_GUAR) && cdRule.getCdRuleId() <= 0)) {
 			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList);
 		}
@@ -477,7 +485,7 @@ public class HtgServiceImpl implements HtgService
 			modifiedPunchList = checkOreg(tch, timecardDay, htgDetails, modifiedPunchList);
 		}
 		
-		if (StringUtils.isNotBlank(cdRule.getPensionCode()) && "PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
+		if (StringUtils.isNotBlank(cdRule.getPensionCode()) && PENSION_CODE_PAID.equalsIgnoreCase(cdRule.getPensionCode())) {
 			timecardDay.setPensionHours(BigDecimal.ZERO);
 		} else if (PUNCH_TYPE_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()) && StringUtils.isNotBlank(cdRule.getPensionCode()) && !STR_NONE.equalsIgnoreCase(cdRule.getPensionCode())) { 
 			if (PAY_CODE_GUAR.equalsIgnoreCase(cdRule.getPensionCode())) {
@@ -486,7 +494,7 @@ public class HtgServiceImpl implements HtgService
 				timecardDay.setPensionHours(htgDetails.getMinimumCallHours());
 			} else if (PAY_CODE_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
 				timecardDay.setPensionHours(hoursPerDay.divide(NUMBER_2, 4, RoundingMode.HALF_UP));
-			} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode()) && cdRule.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
+			} else if (PENSION_CODE_FLAT.equalsIgnoreCase(cdRule.getPensionCode()) && cdRule.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setPensionHours(cdRule.getPensionHours());
 			}
 		}
@@ -604,8 +612,8 @@ public class HtgServiceImpl implements HtgService
 				increment = BigDecimal.ONE;
 				if (htgLongDayRule.getPenaltyType().equalsIgnoreCase(STR_NONE)) {
 					multiplier = BigDecimal.ZERO;
-				} else if (htgLongDayRule.getPenaltyType().endsWith("X")) {
-					temp = new BigDecimal(htgLongDayRule.getPenaltyType().substring(1, htgLongDayRule.getPenaltyType().indexOf("X")));
+				} else if (htgLongDayRule.getPenaltyType().endsWith(STR_X)) {
+					temp = new BigDecimal(htgLongDayRule.getPenaltyType().substring(1, htgLongDayRule.getPenaltyType().indexOf(STR_X)));
 					multiplier = temp.multiply(MULTIPLIER_100X);
 				} else {
 					// Assume Prevailing Multiplier
@@ -645,7 +653,7 @@ public class HtgServiceImpl implements HtgService
 						increment = tch.getGuaranteeHours();
 					}
 					
-					if (increment.compareTo(new BigDecimal("0")) == 0) {
+					if (increment.compareTo(BigDecimal.ZERO) == 0) {
 						
 						//No Guaranteed Hours, can't process Day Rule
 						tch.getMessageList().add(new MessageDto(1, "Long Day Rule with Day option cannot be applied without Guaranteed Hours on " + timecardDay.getGridDate()));
@@ -987,12 +995,12 @@ public class HtgServiceImpl implements HtgService
 					tcg.setActualWorkHours(tcg.getHours());
 				}
 				
-				if ("PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
+				if (PENSION_CODE_PAID.equalsIgnoreCase(cdRule.getPensionCode())) {
 					tcg.setPensionHours(tcg.getHours());
 				} else if (PAY_CODE_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
 					tcg.setHours(tcg.getHours().divide(NUMBER_2, 2, RoundingMode.HALF_UP));
 					tcg.setPensionHours(tcg.getHours());
-				} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode())) {
+				} else if (PENSION_CODE_FLAT.equalsIgnoreCase(cdRule.getPensionCode())) {
 					if (modifiedPunchList.size() > 1 && punchData.getPunchTime().compareTo(pensionHours) <= 0) {
 						tcg.setPensionHours(tcg.getPensionHours().add(punchData.getPunchTime()));
 						pensionHours = pensionHours.subtract(punchData.getPunchTime());
@@ -1243,7 +1251,7 @@ public class HtgServiceImpl implements HtgService
 		
 		BigDecimal pensionTime = BigDecimal.ZERO;
 		
-		if (cdRule.getPensionCode().equalsIgnoreCase("PAID")) {
+		if (cdRule.getPensionCode().equalsIgnoreCase(PENSION_CODE_PAID)) {
 			if (pensionHours.compareTo(ZERO) > 0) {
 				
 			} else {
@@ -1306,7 +1314,7 @@ public class HtgServiceImpl implements HtgService
 		}
 		punchData.setPunchType(PUNCH_TYPE_WORK);
 		
-		if (payCode.startsWith("FLAT")) {
+		if (payCode.startsWith(PENSION_CODE_FLAT)) {
 			if (cdRule.getPayHours().compareTo(ZERO) > 0) {
 				punchData.setPunchTime(cdRule.getPayHours());
 			}
@@ -1319,7 +1327,7 @@ public class HtgServiceImpl implements HtgService
 			// Already set the hourly rate.
 			
 		} else if (payCode.startsWith(PAY_CODE_GUAR) 
-				|| payCode.startsWith(PAY_CODE_GUAR1) 
+				|| payCode.startsWith(PAY_CODE_GUAR_1X) 
 				|| payCode.startsWith(PAY_CODE_GUARP) 
 				|| payCode.startsWith(PAY_CODE_HALF)) {
 			BigDecimal daysHours = BigDecimal.ZERO;
@@ -1361,7 +1369,7 @@ public class HtgServiceImpl implements HtgService
 					}
 				}
 				
-				if (payCode.equalsIgnoreCase(PAY_CODE_WORK1)) {
+				if (payCode.equalsIgnoreCase(PAY_CODE_WORK_1X)) {
 					// WORK1 - Actual Hours all at 1X
 					htgDetails.setCdPayHours(punchData.getPunchTime());
 					punchData.setMultiplier(MULTIPLIER_100X);
@@ -1407,13 +1415,13 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		if (punchData.getPunchTime().compareTo(ZERO) > 0) {
-			if (payCode.equals("FLAT1")
-					|| payCode.equals("GUAR1")
-					|| payCode.equals("GUA1P")
+			if (payCode.equals(PAY_CODE_FLAT_1X)
+					|| payCode.equals(PAY_CODE_GUAR_1X)
+					|| payCode.equals(PAY_CODE_GUARP)
 					|| payCode.equals("MC1X")) {
 				// Don't use Grid and always 1X
 				overrideMultiplier = 100;
-				if (payCode.equals("GUA1P")) {
+				if (payCode.equals(PAY_CODE_GUARP)) {
 					// TODO: Use check premium guarantee
 				}
 			} else if (payCode.equals(PAY_CODE_FLATD)) {
@@ -1843,8 +1851,8 @@ public class HtgServiceImpl implements HtgService
 				if (intervalCode.startsWith("PAY")) {
 					// Pay1X, Pay2X, Pay3X, PAY15
 
-					if (intervalCode.endsWith("X")) {
-						temp = rate.multiply(new BigDecimal(intervalCode.substring(3, intervalCode.indexOf("X"))));
+					if (intervalCode.endsWith(STR_X)) {
+						temp = rate.multiply(new BigDecimal(intervalCode.substring(3, intervalCode.indexOf(STR_X))));
 					} else {
 						// PAY 15
 						BigDecimal multiplier = new BigDecimal(intervalCode.substring(3));
@@ -1860,9 +1868,9 @@ public class HtgServiceImpl implements HtgService
 					// Get multiplier at this time
 					BigDecimal currentMultiplier = getCurrentMultiplier(currentTime, otRule);
 					if (intervalCode.startsWith("PR")) {
-						if (intervalCode.endsWith("X")) {
+						if (intervalCode.endsWith(STR_X)) {
 							currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
-							temp = rate.multiply(new BigDecimal(intervalCode.substring(2, intervalCode.indexOf("X"))));
+							temp = rate.multiply(new BigDecimal(intervalCode.substring(2, intervalCode.indexOf(STR_X))));
 							temp = temp.multiply(currentMultiplier);
 						} else if (intervalCode.endsWith("XP")) {
 							if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
@@ -2832,7 +2840,9 @@ public class HtgServiceImpl implements HtgService
 								punchData.setMultiplier(mult);
 							}
 						
-						} else if ("DAY6".equalsIgnoreCase(codRule.getProcessOption()) || "DAY7".equalsIgnoreCase(codRule.getProcessOption()) || "Holiday".equalsIgnoreCase(codRule.getProcessOption())) {
+						} else if (DAY6.equalsIgnoreCase(codRule.getProcessOption()) 
+									|| DAY7.equalsIgnoreCase(codRule.getProcessOption()) 
+									|| "Holiday".equalsIgnoreCase(codRule.getProcessOption())) {
 
 							// iterate with new COD- OT multiplier
 							if (!isCodBandAssigned) {
@@ -2942,7 +2952,7 @@ public class HtgServiceImpl implements HtgService
 								punchData.setMultiplier(mult);
 							}
 						
-						} else if ("DAY6".equalsIgnoreCase(codNextDayRule.getProcessOption()) || "DAY7".equalsIgnoreCase(codNextDayRule.getProcessOption()) || "Holiday".equalsIgnoreCase(codNextDayRule.getProcessOption())) {
+						} else if (DAY6.equalsIgnoreCase(codNextDayRule.getProcessOption()) || DAY7.equalsIgnoreCase(codNextDayRule.getProcessOption()) || "Holiday".equalsIgnoreCase(codNextDayRule.getProcessOption())) {
 							// iterate with new COD- OT multiplier
 							if (!isCodBandAssigned) {
 								isCodBandAssigned = true;
@@ -3024,10 +3034,10 @@ public class HtgServiceImpl implements HtgService
 						}
 					} else {
 						if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
-							System.out.println("Allocated Meal " + htgDayPunchData.getPunchTime() + " in " + otRuleMultiplier.getRuleMultiplier() + "X");
+							System.out.println("Allocated Meal " + htgDayPunchData.getPunchTime() + " in " + otRuleMultiplier.getRuleMultiplier() + STR_X);
 							break;
 						} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
-							System.out.println("Allocated partial Meal hours " + otRuleMultiplier.getRuleHours().subtract(hoursWorked) + " in " + otRuleMultiplier.getRuleMultiplier() + "X");
+							System.out.println("Allocated partial Meal hours " + otRuleMultiplier.getRuleHours().subtract(hoursWorked) + " in " + otRuleMultiplier.getRuleMultiplier() + STR_X);
 						}
 						htgDayPunchData.setPunchTime(ZERO);
 						htgDayPunchData.setIsCalculated(1);
@@ -3281,7 +3291,7 @@ public class HtgServiceImpl implements HtgService
 
 		if (roundingPunchTime == 120) {
 			// Round to next 2 hours
-			if (decimal.compareTo(new BigDecimal("0")) != 0) {
+			if (decimal.compareTo(BigDecimal.ZERO) != 0) {
 				hours = new BigDecimal(intHours + 2);
 			} else {
 				if (intHours % 2 != 0) {
@@ -3290,22 +3300,22 @@ public class HtgServiceImpl implements HtgService
 			}
 		} else if (roundingPunchTime == 60) {
 			// Round to next 1 hours
-			if (decimal.compareTo(new BigDecimal("0")) != 0) {
+			if (decimal.compareTo(BigDecimal.ZERO) != 0) {
 				hours = new BigDecimal(intHours + 1);
 			}
 		} else if (roundingPunchTime == 30) {
 			// Round to nearest 30 Minute Interval
-			if ((decimal.compareTo(new BigDecimal("0")) != 0)
+			if ((decimal.compareTo(BigDecimal.ZERO) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.50")) != 0)) {
 
-				if ((decimal.compareTo(new BigDecimal("0")) > 0)
+				if ((decimal.compareTo(BigDecimal.ZERO) > 0)
 						&& (decimal.compareTo(new BigDecimal("0.50")) < 0)) {
 
 					decimal = new BigDecimal("0.50");
 
 				} else {
 
-					decimal = new BigDecimal("1.00");
+					decimal = BigDecimal.ONE;
 
 				}
 
@@ -3314,12 +3324,12 @@ public class HtgServiceImpl implements HtgService
 			}
 		} else if (roundingPunchTime == 15) {
 			// Round to nearest 15 Minute Interval
-			if ((decimal.compareTo(new BigDecimal("0")) != 0)
+			if ((decimal.compareTo(BigDecimal.ZERO) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.25")) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.50")) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.75")) != 0)) {
 
-				if ((decimal.compareTo(new BigDecimal("0")) > 0)
+				if ((decimal.compareTo(BigDecimal.ZERO) > 0)
 						&& (decimal.compareTo(new BigDecimal("0.25")) < 0)) {
 
 					decimal = new BigDecimal("0.25");
@@ -3340,7 +3350,7 @@ public class HtgServiceImpl implements HtgService
 
 						} else {
 
-							decimal = new BigDecimal("1.00");
+							decimal = BigDecimal.ONE;
 
 						}
 
@@ -3353,13 +3363,13 @@ public class HtgServiceImpl implements HtgService
 			}
 		} else if (roundingPunchTime == 12) {
 			// Round to nearest 12 Minute Interval
-			if ((decimal.compareTo(new BigDecimal("0")) != 0)
+			if ((decimal.compareTo(BigDecimal.ZERO) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.20")) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.40")) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.60")) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.80")) != 0)) {
 
-				if ((decimal.compareTo(new BigDecimal("0")) > 0)
+				if ((decimal.compareTo(BigDecimal.ZERO) > 0)
 						&& (decimal.compareTo(new BigDecimal("0.20")) < 0)) {
 
 					decimal = new BigDecimal("0.20");
@@ -3388,7 +3398,7 @@ public class HtgServiceImpl implements HtgService
 
 							} else {
 
-								decimal = new BigDecimal("1.00");
+								decimal = BigDecimal.ONE;
 
 							}
 
@@ -3403,14 +3413,14 @@ public class HtgServiceImpl implements HtgService
 		
 		if (roundingPunchTime == 10) {
 			// Round to nearest 10 Minute Interval
-			if ((decimal.compareTo(new BigDecimal("0")) != 0)
+			if ((decimal.compareTo(BigDecimal.ZERO) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.1667")) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.3344")) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.50")) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.6667")) != 0)
 					&& (decimal.compareTo(new BigDecimal("0.8334")) != 0)) {
 
-				if ((decimal.compareTo(new BigDecimal("0")) > 0)
+				if ((decimal.compareTo(BigDecimal.ZERO) > 0)
 						&& (decimal.compareTo(new BigDecimal("0.1667")) < 0)) {
 					decimal = new BigDecimal("0.1667");
 				} else if ((decimal.compareTo(new BigDecimal("0.1667")) > 0)
@@ -3429,7 +3439,7 @@ public class HtgServiceImpl implements HtgService
 								"0.8334")) < 0)) {
 					decimal = new BigDecimal("0.8334");
 				} else {
-					decimal = new BigDecimal("1.00");
+					decimal = BigDecimal.ONE;
 				}
 				hours = new BigDecimal(intHours).add(decimal);
 			}
