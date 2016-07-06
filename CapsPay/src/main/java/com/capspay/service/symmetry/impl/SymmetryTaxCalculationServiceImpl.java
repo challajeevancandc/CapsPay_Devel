@@ -1360,7 +1360,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							}
 						} else if (stateCode.equals("42")) {
 							if (!isPittsBurghPayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false);
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false);
 								isPittsBurghPayrollExpenseTax = true;
 							}
 						} 
