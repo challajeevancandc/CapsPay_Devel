@@ -231,7 +231,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 			
 			// Check for EOR SUTA state logic - if eor employee has set up for  - specify SUTA state / SUI resident state  
-			if (StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00")  
+			if ((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  
 					|| gtnData.getIsSuiResState() == 1 || gtnData.getIsForceSuiOnRes() == 1) {
 				// Calculate SUTA/SUI/SDI/FLI taxes based on EOR employee SUTA state
 				calculatedTaxes.addAll(loadSutaBasedTaxes(ste, gtnData));
@@ -1354,7 +1354,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							}
 						} else if (stateCode.equals("32")) {
 							// Nevada
-							if (!isNvMbtGeneralBusinessTax) {
+							if (!isNvMbtGeneralBusinessTax && tax.getUniqueTaxID().equals("34-000-878762-ER_POP-007")) {
+								if ((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  
+											|| gtnData.getIsSuiResState() == 1 || gtnData.getIsForceSuiOnRes() == 1) {
+									popWages = gtnData.getFedWages();
+								}
+								popWages = gtnData.getFedWages();
 								ste.setPercentTotalPayrollTax("32-000-0000", PercentOfPayrollTax.NEVADA_MBT_GENERAL_BUSINESS_TAX, new Money(popWages), false);
 								isNvMbtGeneralBusinessTax = true;
 							}
