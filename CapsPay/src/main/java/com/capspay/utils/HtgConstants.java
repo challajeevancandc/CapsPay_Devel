@@ -21,6 +21,8 @@ public class HtgConstants {
 	public static final BigDecimal HOURS_40 = new BigDecimal(40);
 	
 	public static final BigDecimal NUMBER_2 = new BigDecimal(2);
+	public static final BigDecimal NUMBER_5 = new BigDecimal(5);
+	public static final BigDecimal NUMBER_8 = new BigDecimal(8);
 
 	public static final String TC_STATUS_WORK = "Work";
 	public static final String TC_STATUS_PREP = "PREP";
