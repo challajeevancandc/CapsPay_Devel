@@ -53,7 +53,6 @@ public class ApplicationConstants {
 	public static final String ERROR = "E";
 	public static final String WARNING = "W";
 
-	public static final BigDecimal ZERO = new BigDecimal("0");
 	public static final BigDecimal NINTY_NINE = new BigDecimal("99");
 	
 	public static final String STR_NONE = "NONE";

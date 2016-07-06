@@ -4,13 +4,28 @@ package com.capspay.service.htg.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.NINTY_NINE;
 import static com.capspay.utils.ApplicationConstants.STR_NONE;
-import static com.capspay.utils.ApplicationConstants.ZERO;
+import static com.capspay.utils.HtgConstants.DAY6;
+import static com.capspay.utils.HtgConstants.DAY7;
 import static com.capspay.utils.HtgConstants.HOURS_24;
 import static com.capspay.utils.HtgConstants.MINUTES_IN_HOUR;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_100X;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_150X;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_200X;
 import static com.capspay.utils.HtgConstants.NUMBER_2;
+import static com.capspay.utils.HtgConstants.PAY_CODE_FLATD;
+import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
+import static com.capspay.utils.HtgConstants.PAY_CODE_FLAT_1X;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUARP;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR_1X;
+import static com.capspay.utils.HtgConstants.PAY_CODE_HALF;
+import static com.capspay.utils.HtgConstants.PAY_CODE_MCALD;
+import static com.capspay.utils.HtgConstants.PAY_CODE_MCALL;
+import static com.capspay.utils.HtgConstants.PAY_CODE_WORKD;
+import static com.capspay.utils.HtgConstants.PAY_CODE_WORKG;
+import static com.capspay.utils.HtgConstants.PAY_CODE_WORK_1X;
+import static com.capspay.utils.HtgConstants.PENSION_CODE_FLAT;
+import static com.capspay.utils.HtgConstants.PENSION_CODE_PAID;
 import static com.capspay.utils.HtgConstants.PUNCH_TYPE_MEAL;
 import static com.capspay.utils.HtgConstants.PUNCH_TYPE_WORK;
 import static com.capspay.utils.HtgConstants.PUNCH_TYPE_WORK_MEAL;
@@ -18,18 +33,7 @@ import static com.capspay.utils.HtgConstants.RATE_UNIT_DAY;
 import static com.capspay.utils.HtgConstants.RATE_UNIT_HOUR;
 import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
 import static com.capspay.utils.HtgConstants.STR_DAY1_TO_6;
-import static com.capspay.utils.HtgConstants.PAY_CODE_FLATD;
-import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
-import static com.capspay.utils.HtgConstants.PAY_CODE_FLAT_1X;
-import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR;
-import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR_1X;
-import static com.capspay.utils.HtgConstants.PAY_CODE_GUARP;
-import static com.capspay.utils.HtgConstants.PAY_CODE_HALF;
-import static com.capspay.utils.HtgConstants.PAY_CODE_MCALD;
-import static com.capspay.utils.HtgConstants.PAY_CODE_MCALL;
-import static com.capspay.utils.HtgConstants.PAY_CODE_WORKD;
-import static com.capspay.utils.HtgConstants.PAY_CODE_WORKG;
-import static com.capspay.utils.HtgConstants.PAY_CODE_WORK_1X;
+import static com.capspay.utils.HtgConstants.STR_X;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOA;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_NO_PAY;
@@ -37,13 +41,6 @@ import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_PAY;
 import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
 import static com.capspay.utils.HtgConstants.TC_TYPE_VENUE;
-
-import static com.capspay.utils.HtgConstants.PENSION_CODE_PAID;
-import static com.capspay.utils.HtgConstants.PENSION_CODE_FLAT;
-
-import static com.capspay.utils.HtgConstants.STR_X;
-import static com.capspay.utils.HtgConstants.DAY7;
-import static com.capspay.utils.HtgConstants.DAY6;
 
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
@@ -100,11 +97,11 @@ public class HtgServiceImpl implements HtgService
 	@Override
 	public void applyHtgRules(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws Exception {
 		
-		BigDecimal totalHours = ZERO;
-		BigDecimal meal1Hours = ZERO;
-		BigDecimal meal2Hours = ZERO;
-		htgDetails.setTotalHours(ZERO);
-		htgDetails.setTotalElapsedHours(ZERO);
+		BigDecimal totalHours = BigDecimal.ZERO;
+		BigDecimal meal1Hours = BigDecimal.ZERO;
+		BigDecimal meal2Hours = BigDecimal.ZERO;
+		htgDetails.setTotalHours(BigDecimal.ZERO);
+		htgDetails.setTotalElapsedHours(BigDecimal.ZERO);
 		htgDetails.setIsCodChange(0);
 		
 		System.out.println(timecardDay.getGridDate());
@@ -128,7 +125,7 @@ public class HtgServiceImpl implements HtgService
 			// Use guarantee hours or minimum call hours
 			
 			BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null 
-					&& timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
+					&& timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
 			
 			// Check guarantee hours against minimum call setup
 			if (htgDetails.getIsOnCallPayMp() == 0
@@ -136,7 +133,7 @@ public class HtgServiceImpl implements HtgService
 					&& htgDetails.getIsOnCallPayRv() == 0
 					&& htgDetails.getIsOnCallPayGoldOtOnly() == 0) {
 				
-				if (timecardDay.getMinimumCallHours().compareTo(ZERO) > 0) {
+				if (timecardDay.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
 					if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
 						guaranteeHours = timecardDay.getMinimumCallHours();
 					}
@@ -150,15 +147,15 @@ public class HtgServiceImpl implements HtgService
 			
 			HtgDayPunchData punchData = new HtgDayPunchData();
 			punchData.setPunchType(PUNCH_TYPE_WORK);
-			punchData.setStartTime(ZERO);
-			punchData.setEndTime(ZERO);
+			punchData.setStartTime(BigDecimal.ZERO);
+			punchData.setEndTime(BigDecimal.ZERO);
 			punchData.setPunchTime(guaranteeHours);
 			punchData.setIsActualWork(1);
 			punchData.setIsGuaranteedWork(1);
 			punchData.setIsTravel(TC_STATUS_TRAVEL.equalsIgnoreCase(timecardDay.getWorkStatus()) ? 1 : 0);
 			punchData.setIsOnGoldTime(0);
 			punchData.setIsCalculated(0);
-			punchData.setMultiplier(ZERO);
+			punchData.setMultiplier(BigDecimal.ZERO);
 			punchData.setIsWorkOnGoldTime(0);
 			punchData.setMultiplier(MULTIPLIER_100X); // Default multiplier
 			actualPunchList.add(punchData);
@@ -172,40 +169,40 @@ public class HtgServiceImpl implements HtgService
 			// create hour grid and adjust in and out time properly for calculation.
 			
 			// Adjust In time
-			if (timecardDay.getSagMakeUpWardToIn().compareTo(ZERO) > 0) {
+			if (timecardDay.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
 				// Make up In time is less than In time
 				if (timecardDay.getSagMakeUpWardToIn().compareTo(timecardDay.getTimeIn()) < 0) {
 					timecardDay.setTimeIn(timecardDay.getSagMakeUpWardToIn());
 				}
 				
-				if (timecardDay.getTravelToArrive().compareTo(ZERO) > 0) {
+				if (timecardDay.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0) {
 					// travel arrived time is less than Make up out time 
 					if (timecardDay.getTravelToArrive().compareTo(timecardDay.getSagMakeUpWardToOut()) < 0) {
 						timecardDay.setSagMakeUpWardToOut(timecardDay.getTravelToArrive());
 					}
 				}
-			} else if (timecardDay.getTravelToArrive().compareTo(ZERO) > 0 && timecardDay.getTravelToArrive().compareTo(timecardDay.getTimeIn()) < 0) {
+			} else if (timecardDay.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTravelToArrive().compareTo(timecardDay.getTimeIn()) < 0) {
 				timecardDay.setTimeIn(timecardDay.getTravelToArrive());
 			}
 			
 			// Adjust Out Time
-			if (timecardDay.getSagMakeUpWardFromOut().compareTo(ZERO) > 0) {
+			if (timecardDay.getSagMakeUpWardFromOut().compareTo(BigDecimal.ZERO) > 0) {
 				// Make up out time is greater than out time
 				if (timecardDay.getSagMakeUpWardFromOut().compareTo(timecardDay.getTimeOut()) > 0) {
 					timecardDay.setTimeOut(timecardDay.getSagMakeUpWardFromOut());
 				}
 
 				// travel from leave is less than Make up in time 
-				if (timecardDay.getTravelFromLeave().compareTo(ZERO) > 0 
+				if (timecardDay.getTravelFromLeave().compareTo(BigDecimal.ZERO) > 0 
 						&& timecardDay.getTravelFromLeave().compareTo(timecardDay.getSagMakeUpWardFromIn()) > 0) {
 					timecardDay.setSagMakeUpWardFromIn(timecardDay.getTravelFromLeave());
 				}
-			} else if (timecardDay.getTravelFromLeave().compareTo(ZERO) > 0 && timecardDay.getTravelFromLeave().compareTo(timecardDay.getTimeOut()) > 0) {
+			} else if (timecardDay.getTravelFromLeave().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTravelFromLeave().compareTo(timecardDay.getTimeOut()) > 0) {
 				timecardDay.setTimeOut(timecardDay.getTravelFromLeave());
 			}
 			
 			// Calculate punch time, type of punch and total worked hours & apply Rest Violation rule
-			if (timecardDay.getTimeIn().compareTo(ZERO) == 0 && timecardDay.getTimeOut().compareTo(ZERO) == 0) {
+			if (timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) == 0) {
 				HtgDayPunchData punchData = new HtgDayPunchData();
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
@@ -214,9 +211,9 @@ public class HtgServiceImpl implements HtgService
 				punchData.setEndTime(timecardDay.getTimeOut());
 				punchData.setPunchType(PUNCH_TYPE_WORK);
 				BigDecimal guaranteeHours = timecardDay.getGuaranteeHours() != null 
-						&& timecardDay.getGuaranteeHours().compareTo(ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
+						&& timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 ? timecardDay.getGuaranteeHours() : tch.getGuaranteeHours();
 
-				if (timecardDay.getMinimumCallHours().compareTo(ZERO) > 0) {
+				if (timecardDay.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
 					if (guaranteeHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
 						guaranteeHours = timecardDay.getMinimumCallHours();
 					}
@@ -235,13 +232,13 @@ public class HtgServiceImpl implements HtgService
 				actualPunchList = calculatePunchTime(tch, timecardDay, htgDetails, otRule, mpRule, codRule);
 			}
 			
-			BigDecimal extraMealHours = ZERO;
+			BigDecimal extraMealHours = BigDecimal.ZERO;
 			
 			// Check for meal length. Drop extra meals if possible.
 			if (!STR_NONE.equalsIgnoreCase(mpRule.getRuleName())) {
 				int numMeals = 0;
-				BigDecimal runningTime = ZERO;
-				BigDecimal hoursSincePriorMeal = ZERO;
+				BigDecimal runningTime = BigDecimal.ZERO;
+				BigDecimal hoursSincePriorMeal = BigDecimal.ZERO;
 				int mIndex = 0;
 				for (int i = 0; i < actualPunchList.size(); i++) {
 					HtgDayPunchData htgDayPunchData = actualPunchList.get(i);
@@ -283,7 +280,7 @@ public class HtgServiceImpl implements HtgService
 
 							actualPunchList.add(++i, longMeal);
 							
-							hoursSincePriorMeal = ZERO;
+							hoursSincePriorMeal = BigDecimal.ZERO;
 							if (htgDayPunchData.getIsSecondMeal() == 1) 
 							{
 								tch.getMessageList().add(new MessageDto(1, "Meal 2 is more than the Maximum allowed and has been reduced on " + timecardDay.getGridDate()));
@@ -311,7 +308,7 @@ public class HtgServiceImpl implements HtgService
 								tch.getMessageList().add(new MessageDto(1, "Meal 1 occurs in Gold Time and has been ignored on " + timecardDay.getGridDate()));
 							}
 						}
-						else if (!mealCancelled && numMeals > 1 && mpRule.getLastMealTotalWorkMinimum().compareTo(ZERO) > 0 && runningTime.compareTo(mpRule.getLastMealTotalWorkMinimum()) < 0) {
+						else if (!mealCancelled && numMeals > 1 && mpRule.getLastMealTotalWorkMinimum().compareTo(BigDecimal.ZERO) > 0 && runningTime.compareTo(mpRule.getLastMealTotalWorkMinimum()) < 0) {
 							htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
 							htgDayPunchData.setIsActualWork(1);
 							runningTime = runningTime.add(htgDayPunchData.getPunchTime());
@@ -326,7 +323,7 @@ public class HtgServiceImpl implements HtgService
 									mealCancelled = true;
 								}
 							} else {
-								if (mpRule.getOnly1MealWithinAmount().compareTo(ZERO) > 0 && runningTime.compareTo(mpRule.getOnly1MealWithinAmount()) < 0) {
+								if (mpRule.getOnly1MealWithinAmount().compareTo(BigDecimal.ZERO) > 0 && runningTime.compareTo(mpRule.getOnly1MealWithinAmount()) < 0) {
 									tch.getMessageList().add(new MessageDto(1, "Only one Meal allowed within " + mpRule.getOnly1MealWithinAmount() + " hours and has been ignored on " + timecardDay.getGridDate()));
 									htgDayPunchData.setPunchType(PUNCH_TYPE_WORK);
 									htgDayPunchData.setIsActualWork(1);
@@ -335,7 +332,7 @@ public class HtgServiceImpl implements HtgService
 							}
 							
 						}
-						hoursSincePriorMeal = ZERO;
+						hoursSincePriorMeal = BigDecimal.ZERO;
 						// More than 1 Meal restrictions
 						
 					} else {
@@ -398,11 +395,11 @@ public class HtgServiceImpl implements HtgService
 		
 		timecardDay.setElapsedHours(totalHours);
 		
-		if (timecardDay.getMeal1TimeIn().compareTo(ZERO) > 0) {
+		if (timecardDay.getMeal1TimeIn().compareTo(BigDecimal.ZERO) > 0) {
 			meal1Hours = timecardDay.getMeal1TimeIn().subtract(timecardDay.getMeal1TimeOut());
 		}
 		
-		if (timecardDay.getMeal2TimeIn().compareTo(ZERO) > 0) {
+		if (timecardDay.getMeal2TimeIn().compareTo(BigDecimal.ZERO) > 0) {
 			meal2Hours = timecardDay.getMeal2TimeIn().subtract(timecardDay.getMeal2TimeOut());
 		}
 		
@@ -421,7 +418,7 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal  totalWorkedHours = totalHours.subtract(meal1Hours).subtract(meal2Hours);
 		
 		// Check total worked hours against minimum call set up and guarantee hours.
-		if (timecardDay.getMinimumCallHours().compareTo(ZERO) > 0) {
+		if (timecardDay.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
 			if (totalHours.compareTo(timecardDay.getMinimumCallHours()) < 0) {
 				totalHours = timecardDay.getMinimumCallHours();
 			}
@@ -469,7 +466,7 @@ public class HtgServiceImpl implements HtgService
 		
 		// TODO: 14718 - Verify functionality
 		
-		if (npRule != null  && timecardDay.getTimeIn().compareTo(ZERO) > 0 && (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayNp() == 1)) {
+		if (npRule != null  && timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayNp() == 1)) {
 			applyNightPremiumRule(npRule, htgDetails, timecardDay, modifiedPunchList);
 		}
 		
@@ -524,7 +521,7 @@ public class HtgServiceImpl implements HtgService
 		if (otRule.getOtRuleLongDayId() != null && otRule.getOtRuleLongDayId() > 0 
 				&& otRule.getLongDayRuleDeatils() != null 
 				&& !otRule.getLongDayRuleDeatils().isEmpty() 
-				&& otRule.getLongDayRuleDeatils().get(0).getNumHours().compareTo(ZERO) > 0) {
+				&& otRule.getLongDayRuleDeatils().get(0).getNumHours().compareTo(BigDecimal.ZERO) > 0) {
 			HtgLongDayRule longDayRule = otRule.getLongDayRuleDeatils().get(0);
 			if ((longDayRule.getIsElapsed() == 1 && timecardDay.getElapsedHours().compareTo(longDayRule.getNumHours()) > 0)
 					|| (longDayRule.getIsElapsed() == 0 && htgDetails.getTotalHours().compareTo(longDayRule.getNumHours()) > 0)) {
@@ -545,7 +542,7 @@ public class HtgServiceImpl implements HtgService
 		
 		
 		// Check for drive time
-		if (timecardDay.getTravelHours().compareTo(ZERO) > 0) {
+		if (timecardDay.getTravelHours().compareTo(BigDecimal.ZERO) > 0) {
 			// Add drive time/ travel hours for 1X
 			
 			TimecardGrossDto tcg = new TimecardGrossDto();
@@ -577,7 +574,7 @@ public class HtgServiceImpl implements HtgService
 		
 		BigDecimal penaltyStartHours = longDayRule.getNumHours();
 		
-		if (longDayRule.getPenaltyHours().compareTo(ZERO) > 0) {
+		if (longDayRule.getPenaltyHours().compareTo(BigDecimal.ZERO) > 0) {
 			penaltyStartHours = longDayRule.getPenaltyHours();
 		}
 		
@@ -650,7 +647,7 @@ public class HtgServiceImpl implements HtgService
 				if (multiplier.compareTo(MULTIPLIER_100X) == 0 || (multiplier.compareTo(MULTIPLIER_200X) < 0 && timecardDay.getHourlyPayRate().compareTo(timecardDay.getHourlyOtRate()) <= 0) ) {
 					rate = timecardDay.getHourlyPayRate();
 				} else {
-					if (timecardDay.getHourlyOtRate().compareTo(ZERO) != 0) {
+					if (timecardDay.getHourlyOtRate().compareTo(BigDecimal.ZERO) != 0) {
 						rate = timecardDay.getHourlyOtRate();
 					} else {
 						rate = timecardDay.getHourlyPayRate();
@@ -669,7 +666,7 @@ public class HtgServiceImpl implements HtgService
 				if (htgLongDayRule.getPenaltyType().equalsIgnoreCase(PAY_CODE_GUAR)) {
 					increment = timecardDay.getGuaranteeHours();
 					
-					if (increment.compareTo(ZERO) == 0) {
+					if (increment.compareTo(BigDecimal.ZERO) == 0) {
 						increment = tch.getGuaranteeHours();
 					}
 					
@@ -688,13 +685,13 @@ public class HtgServiceImpl implements HtgService
 					}
 						
 					if (StringUtils.isNotBlank(cdRule.getPayRateSource()) && cdRule.getPayRateSource().equalsIgnoreCase("SCALE")) {
-						if (timecardDay.getHourlyScaleRate().compareTo(ZERO) > 0) {
+						if (timecardDay.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0) {
 							rate = timecardDay.getHourlyScaleRate().divide(increment, 6, RoundingMode.HALF_UP);    
 						} else {
 							rate = tch.getHourlyScaleRate().divide(increment, 6, RoundingMode.HALF_UP);    
 						}
 					} else {
-						if (timecardDay.getPayRate().compareTo(ZERO) > 0) {
+						if (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) {
 							rate = timecardDay.getPayRate().divide(increment, 6, RoundingMode.HALF_UP);    
 						} else {
 							rate = tch.getNegotiationRate().divide(increment, 6, RoundingMode.HALF_UP);    
@@ -714,7 +711,7 @@ public class HtgServiceImpl implements HtgService
 					multiplier = BigDecimal.ZERO;
 				} else {
 					// Assume Min. Call
-					if (timecardDay.getMinimumCallHours().compareTo(ZERO) > 0) {
+					if (timecardDay.getMinimumCallHours().compareTo(BigDecimal.ZERO) > 0) {
 						increment = timecardDay.getMinimumCallHours();
 					} else {
 						increment = htgDetails.getMinimumCallHours();
@@ -723,7 +720,7 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 			for (int k = 0; k < htgLongDayRule.getIntervals(); k++) {
-				if (overage.compareTo(ZERO) <= 0) {
+				if (overage.compareTo(BigDecimal.ZERO) <= 0) {
 					break;
 				}
 				
@@ -731,7 +728,7 @@ public class HtgServiceImpl implements HtgService
 				overage = overage.subtract(interval);
 			}
 			
-			if (time.compareTo(ZERO) > 0 && rate.compareTo(ZERO) > 0 && multiplier.compareTo(ZERO) > 0) {
+			if (time.compareTo(BigDecimal.ZERO) > 0 && rate.compareTo(BigDecimal.ZERO) > 0 && multiplier.compareTo(BigDecimal.ZERO) > 0) {
 				rate = rate.multiply(multiplier.multiply(time).divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP));
 				timecardDay.setLongDayAmount(timecardDay.getLongDayAmount().add(rate.setScale(2, RoundingMode.HALF_UP)));
 			}
@@ -921,7 +918,7 @@ public class HtgServiceImpl implements HtgService
 					punchData.setPunchTime(htgDayPunchData.getPunchTime());
 
 					// Mark punch data as completed
-					htgDayPunchData.setPunchTime(ZERO);
+					htgDayPunchData.setPunchTime(BigDecimal.ZERO);
 					htgDayPunchData.setIsCalculated(1);
 					break;
 				} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
@@ -949,14 +946,14 @@ public class HtgServiceImpl implements HtgService
 	private void writeToTcg(CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto timecardDay, List<HtgDayPunchData> modifiedPunchList, HtgCdRule cdRule) {
 		List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
 		
-		BigDecimal prevMultiplier = ZERO;
-		BigDecimal punchPayAmount = ZERO;
+		BigDecimal prevMultiplier = BigDecimal.ZERO;
+		BigDecimal punchPayAmount = BigDecimal.ZERO;
 		String prevPayType = "";
 		TimecardGrossDto tcg = null;
 		
 		BigDecimal pensionHours = cdRule.getPensionHours();
 		
-		if (timecardDay.getPensionHours().compareTo(ZERO) > 0) {
+		if (timecardDay.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
 			pensionHours = timecardDay.getPensionHours();
 		}
 		
@@ -1026,7 +1023,7 @@ public class HtgServiceImpl implements HtgService
 						pensionHours = pensionHours.subtract(punchData.getPunchTime());
 					} else {
 						tcg.setPensionHours(tcg.getPensionHours().add(pensionHours));
-						pensionHours = ZERO;
+						pensionHours = BigDecimal.ZERO;
 					}
 					
 				}
@@ -1041,7 +1038,7 @@ public class HtgServiceImpl implements HtgService
 			}
 		}
 		
-		if (pensionHours.compareTo(ZERO) != 0) {
+		if (pensionHours.compareTo(BigDecimal.ZERO) != 0) {
 			tcg.setPensionHours(tcg.getPensionHours().add(pensionHours));
 		}
 		
@@ -1054,7 +1051,7 @@ public class HtgServiceImpl implements HtgService
 			checkForOtRoundings(timecardDay, timecardGrossList, htgDetails.getOtRoundingMinutes());
 		}
 		// Meal penalties if any
-		if (timecardDay.getMpAmount().compareTo(ZERO) > 0) {
+		if (timecardDay.getMpAmount().compareTo(BigDecimal.ZERO) > 0) {
 			tcg = new TimecardGrossDto();
 			
 			tcg.setPayTypeCode("MP");
@@ -1073,7 +1070,7 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// Night Premiums if any
-		if (timecardDay.getNpAmount().compareTo(ZERO) > 0) {
+		if (timecardDay.getNpAmount().compareTo(BigDecimal.ZERO) > 0) {
 			tcg = new TimecardGrossDto();
 			
 			tcg.setPayTypeCode("NP");
@@ -1091,7 +1088,7 @@ public class HtgServiceImpl implements HtgService
 	
 		// Long Day amount
 		
-		if (timecardDay.getLongDayAmount().compareTo(ZERO) > 0) {
+		if (timecardDay.getLongDayAmount().compareTo(BigDecimal.ZERO) > 0) {
 			tcg = new TimecardGrossDto();
 			
 			tcg.setPayTypeCode("LD");
@@ -1272,7 +1269,7 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal pensionTime = BigDecimal.ZERO;
 		
 		if (cdRule.getPensionCode().equalsIgnoreCase(PENSION_CODE_PAID)) {
-			if (pensionHours.compareTo(ZERO) > 0) {
+			if (pensionHours.compareTo(BigDecimal.ZERO) > 0) {
 				
 			} else {
 			}
@@ -1280,11 +1277,11 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	private List<HtgDayPunchData> calculatedCd(HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
-		BigDecimal overrideRate = ZERO;
+		BigDecimal overrideRate = BigDecimal.ZERO;
 		String payCode = cdRule.getPayCode().toUpperCase();
 		HtgDayPunchData punchData = punchList.get(0);
 		
-		htgDetails.setCdPayHours(ZERO);
+		htgDetails.setCdPayHours(BigDecimal.ZERO);
 		
 		if (cdRule.getPayRateSource().equalsIgnoreCase("NEG")) {
 			overrideRate = tcd.getHourlyPayRate();
@@ -1297,7 +1294,7 @@ public class HtgServiceImpl implements HtgService
 				BigDecimal origPunchTime = punchData.getPunchTime();
 				htgDetails.setCdPayHours(origPunchTime);
 				
-				if (origPunchTime.compareTo(ZERO) == 0) {
+				if (origPunchTime.compareTo(BigDecimal.ZERO) == 0) {
 					payCode = PAY_CODE_GUAR;
 					punchData.setPunchTime(htgDetails.getDailyGuaranteeHours());
 					htgDetails.setCdPayHours(htgDetails.getDailyGuaranteeHours());
@@ -1311,7 +1308,7 @@ public class HtgServiceImpl implements HtgService
 					} else {
 						htgDetails.setCdPayHours(punchData.getPunchTime());
 					}
-				} else if (otRule.getTravelMaxMultiplier().compareTo(ZERO) != 0 && punchData.getPunchTime().compareTo(otRule.getTravelMaxMultiplier()) > 0) {
+				} else if (otRule.getTravelMaxMultiplier().compareTo(BigDecimal.ZERO) != 0 && punchData.getPunchTime().compareTo(otRule.getTravelMaxMultiplier()) > 0) {
 					//Travel exceeds contract maximum 
 					punchData.setPunchTime(otRule.getTravelMaxMultiplier());
 					htgDetails.setCdPayHours(otRule.getTravelMaxMultiplier());
@@ -1324,7 +1321,7 @@ public class HtgServiceImpl implements HtgService
 					punchData.setPunchTime(punchData.getPunchTime().divide(NUMBER_2, 4, RoundingMode.HALF_UP));
 				}
 				
-				if (origPunchTime.compareTo(ZERO) > 0) {
+				if (origPunchTime.compareTo(BigDecimal.ZERO) > 0) {
 					return punchList;
 				}
 			} else {
@@ -1335,7 +1332,7 @@ public class HtgServiceImpl implements HtgService
 		punchData.setPunchType(PUNCH_TYPE_WORK);
 		
 		if (payCode.startsWith(PENSION_CODE_FLAT)) {
-			if (cdRule.getPayHours().compareTo(ZERO) > 0) {
+			if (cdRule.getPayHours().compareTo(BigDecimal.ZERO) > 0) {
 				punchData.setPunchTime(cdRule.getPayHours());
 			}
 			punchData.setMultiplier(MULTIPLIER_100X);
@@ -1379,12 +1376,12 @@ public class HtgServiceImpl implements HtgService
 			punchData.setPunchTime(tcd.getMinimumCallHours());
 			htgDetails.setCdPayHours(punchData.getPunchTime());
 		} else {
-			if (payCode.startsWith(PUNCH_TYPE_WORK) && punchData.getPunchTime().compareTo(ZERO) > 0) {
+			if (payCode.startsWith(PUNCH_TYPE_WORK) && punchData.getPunchTime().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (tcd.getWorkStatus().equals(TC_STATUS_TRAVEL)) {
-					if (htgDetails.getTravelMinHours().compareTo(ZERO) > 0 && htgDetails.getTravelMinHours().compareTo(punchData.getPunchTime()) > 0) {
+					if (htgDetails.getTravelMinHours().compareTo(BigDecimal.ZERO) > 0 && htgDetails.getTravelMinHours().compareTo(punchData.getPunchTime()) > 0) {
 						punchData.setPunchTime(htgDetails.getTravelMinHours());	
-					} else if (htgDetails.getTravelMaxHours().compareTo(ZERO) > 0 && htgDetails.getTravelMaxHours().compareTo(punchData.getPunchTime()) < 0) {
+					} else if (htgDetails.getTravelMaxHours().compareTo(BigDecimal.ZERO) > 0 && htgDetails.getTravelMaxHours().compareTo(punchData.getPunchTime()) < 0) {
 						punchData.setPunchTime(htgDetails.getTravelMaxHours());	 
 					}
 				}
@@ -1418,7 +1415,7 @@ public class HtgServiceImpl implements HtgService
 					} else {
 						htgDetails.setCdPayHours(punchData.getPunchTime());
 					}
-				} else if (otRule.getTravelMaxMultiplier().compareTo(ZERO) != 0 && punchData.getPunchTime().compareTo(otRule.getTravelMaxMultiplier()) > 0) {
+				} else if (otRule.getTravelMaxMultiplier().compareTo(BigDecimal.ZERO) != 0 && punchData.getPunchTime().compareTo(otRule.getTravelMaxMultiplier()) > 0) {
 					//Travel exceeds contract maximum 
 					punchData.setPunchTime(otRule.getTravelMaxMultiplier());
 					htgDetails.setCdPayHours(otRule.getTravelMaxMultiplier());
@@ -1434,7 +1431,7 @@ public class HtgServiceImpl implements HtgService
 			
 		}
 		
-		if (punchData.getPunchTime().compareTo(ZERO) > 0) {
+		if (punchData.getPunchTime().compareTo(BigDecimal.ZERO) > 0) {
 			if (payCode.equals(PAY_CODE_FLAT_1X)
 					|| payCode.equals(PAY_CODE_GUAR_1X)
 					|| payCode.equals(PAY_CODE_GUARP)
@@ -1536,8 +1533,8 @@ public class HtgServiceImpl implements HtgService
 		// Iterate each each punch data and check for meal penalties.
 		
 		
-		BigDecimal runningTotal = ZERO;
-		BigDecimal hoursSincePriorMeal = ZERO, temp = ZERO;
+		BigDecimal runningTotal = BigDecimal.ZERO;
+		BigDecimal hoursSincePriorMeal = BigDecimal.ZERO, temp = BigDecimal.ZERO;
 		int totalMeals = 0, mealsWithPenalties = 0;
 		HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(0);
 		int mealDetailIndex = 0;
@@ -1558,17 +1555,17 @@ public class HtgServiceImpl implements HtgService
 				// IF NDB Adjust meal hours 
 				if (totalMeals == 1 && tcd.getIsNdb() == 1) {
 					// If employee starts work after NDB - ignore					
-					if (!(tcd.getNdbTimeIn().compareTo(ZERO) > 0 
+					if (!(tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 
 							&& tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 
-							&& (tcd.getSagMakeUpWardToIn().compareTo(ZERO) == 0 || tcd.getNdbTimeIn().compareTo(tcd.getSagMakeUpWardToIn()) < 0))) {
+							&& (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) == 0 || tcd.getNdbTimeIn().compareTo(tcd.getSagMakeUpWardToIn()) < 0))) {
 						
-						if (tcd.getNdbTimeOut().compareTo(ZERO) == 0
-								|| mpRule.getNdbCutoffInterval().compareTo(ZERO) == 0
+						if (tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0
+								|| mpRule.getNdbCutoffInterval().compareTo(BigDecimal.ZERO) == 0
 								|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0) {
 							
-							if (tcd.getNdbTimeIn().compareTo(ZERO) > 0) {
+							if (tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0) {
 								//When NDB "In Time" specified, then reduce time
-								if (tcd.getSagMakeUpWardToIn().compareTo(ZERO) != 0) {
+								if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) != 0) {
 									temp = tcd.getNdbTimeIn().subtract(tcd.getSagMakeUpWardToIn());
 								}
 								else {
@@ -1577,7 +1574,7 @@ public class HtgServiceImpl implements HtgService
 								
 								hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
 							} else {
-								hoursSincePriorMeal = ZERO;
+								hoursSincePriorMeal = BigDecimal.ZERO;
 							}
 						} else {
 							tch.setIsSucces(1);
@@ -1630,13 +1627,13 @@ public class HtgServiceImpl implements HtgService
 								&& ((totalMeals > 1 && tcd.getIsWalkingMeal1() == 1) 
 										|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
 										|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
-							if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
+							if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0 
 									&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(
 											mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
 								// Walking Meal in effect, meals must be paid
 								tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + tcd.getGridDate()));
-								hoursSincePriorMeal = ZERO;
-							} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0) {
+								hoursSincePriorMeal = BigDecimal.ZERO;
+							} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0) {
 								tch.getMessageList().add(new MessageDto(1, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
 							}
 						}
@@ -1647,17 +1644,17 @@ public class HtgServiceImpl implements HtgService
 						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
 					}
 				}
-				hoursSincePriorMeal = ZERO;
+				hoursSincePriorMeal = BigDecimal.ZERO;
 				mealNumber++;
 			} else {
 				// Calculate hours before meal
 				// TODO: Check the functionality of meal cancelled;
 				if (punchData.getIsMealCancelled() == 1) {
-					hoursSincePriorMeal = ZERO;
+					hoursSincePriorMeal = BigDecimal.ZERO;
 				} else if ((punchData.getIsActualWork() == 1 || (punchData.getIsTravel() == 1 && mpRule.getIsPortalToPortal() == 1))
 						&& (punchData.getIsTravel() == 0 || mpRule.getIsPortalToPortal() == 1) && punchData.getIsLongMeal() == 0) {
 					//Use Set Dismissal time for calculating MPs
-					if (punchData.getEndTime().compareTo(tcd.getTimeOut()) == 0 && tcd.getTimeSetDismissal().compareTo(ZERO) > 0 
+					if (punchData.getEndTime().compareTo(tcd.getTimeOut()) == 0 && tcd.getTimeSetDismissal().compareTo(BigDecimal.ZERO) > 0 
 							&& tcd.getTimeSetDismissal().compareTo(tcd.getTimeOut()) > 0)  {
 						hoursSincePriorMeal = hoursSincePriorMeal.add(punchData.getPunchTime().add(tcd.getTimeSetDismissal()).subtract(tcd.getTimeOut()));
 					} else {
@@ -1671,21 +1668,21 @@ public class HtgServiceImpl implements HtgService
 		if (totalMeals == 0
 				&& tcd.getIsWaiveMp1() == 0
 				&& hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
-				&& mealDetail.getElapsedMaxHours().compareTo(ZERO) > 0) {
+				&& mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) > 0) {
 			
 			//If employee starts work after NDB - ignore 
-			if (!(tcd.getNdbTimeIn().compareTo(ZERO) > 0 
+			if (!(tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 
 						&& (tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) < 0 
-						&& (tcd.getSagMakeUpWardToIn().compareTo(ZERO) == 0 || tcd.getNdbTimeIn().compareTo(tcd.getSagMakeUpWardToIn()) < 0)))) {
+						&& (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) == 0 || tcd.getNdbTimeIn().compareTo(tcd.getSagMakeUpWardToIn()) < 0)))) {
 				//If Non-Deductible Breakfast entered, adjust hours 
-				if (tcd.getNdbTimeOut().compareTo(ZERO) == 0
-						|| mpRule.getNdbCutoffInterval().compareTo(ZERO) == 0
+				if (tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0
+						|| mpRule.getNdbCutoffInterval().compareTo(BigDecimal.ZERO) == 0
 						|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0) {
 					
 					if (tcd.getIsNdb() == 1) {
 						//When NDB "In Time" specified, then reduce time
-						if (tcd.getNdbTimeIn().compareTo(ZERO)  > 0) {
-							if (tcd.getSagMakeUpWardToIn().compareTo(ZERO) != 0) {
+						if (tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO)  > 0) {
+							if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) != 0) {
 								temp = tcd.getNdbTimeIn().subtract(tcd.getSagMakeUpWardToIn());
 							}
 							else {
@@ -1693,7 +1690,7 @@ public class HtgServiceImpl implements HtgService
 							}
 							hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
 						} else {
-							hoursSincePriorMeal = ZERO;
+							hoursSincePriorMeal = BigDecimal.ZERO;
 						}
 					} 
 				} else  {
@@ -1711,7 +1708,7 @@ public class HtgServiceImpl implements HtgService
 					temp = mealDetail.getElapsedMaxHours();
 				}
 				
-				if (temp.compareTo(ZERO) == 0) {
+				if (temp.compareTo(BigDecimal.ZERO) == 0) {
 					temp = mealDetail.getElapsedMaxHours();
 				}
 				
@@ -1721,13 +1718,13 @@ public class HtgServiceImpl implements HtgService
 							&& ((totalMeals > 1 && tcd.getIsWalkingMeal1() == 1) 
 									|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
 									|| (totalMeals > 1 && tcd.getIsWalkingMeal2() == 1))) { 
-						if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
+						if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0 
 								&& hoursSincePriorMeal.subtract(temp).compareTo(
 										mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
 							// Walking Meal in effect, meals must be paid
 							tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + tcd.getGridDate()));
-							hoursSincePriorMeal = ZERO;
-						} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0) {
+							hoursSincePriorMeal = BigDecimal.ZERO;
+						} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0) {
 							tch.getMessageList().add(new MessageDto(1, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
 						}
 					}
@@ -1743,7 +1740,7 @@ public class HtgServiceImpl implements HtgService
 		} else if (totalMeals > 0
 				&& tcd.getIsWaiveMp2() == 0
 				&& hoursSincePriorMeal.compareTo(mealDetail.getElapsedMaxHours()) > 0
-				&& mealDetail.getElapsedMaxHours().compareTo(ZERO) > 0) {
+				&& mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) > 0) {
 			
 			temp = BigDecimal.ZERO;
 			if ((tcd.getIsApplyWrapPeriod() == 1 || TC_TYPE_VENUE.equalsIgnoreCase(crewTimeCardHtgDetails.getTimecardType())) && mpRule.getWrapGracePeriod() > 0) {
@@ -1753,7 +1750,7 @@ public class HtgServiceImpl implements HtgService
 				temp = temp.add(mealDetail.getElapsedMaxHours());
 			}
 			
-			if (temp.compareTo(ZERO) == 0) {
+			if (temp.compareTo(BigDecimal.ZERO) == 0) {
 				temp = mealDetail.getElapsedMaxHours();
 			}
 			
@@ -1764,13 +1761,13 @@ public class HtgServiceImpl implements HtgService
 						&& ((totalMeals == 1 && tcd.getIsWalkingMeal1() == 1) 
 								|| (totalMeals >= 1 && tcd.getIsWalkingMeal2() == 1 && crewTimeCardHtgDetails.getIsCommercialCard() == 1) 
 								|| (totalMeals >= 1 && tcd.getIsWalkingMeal2() == 1))) { 
-					if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0 
+					if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0 
 							&& hoursSincePriorMeal.subtract(temp).compareTo(
 									mpRule.getLastMealWalkingGracePeriod().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
 						// Walking Meal in effect, meals must be paid
 						tch.getMessageList().add(new MessageDto(1, "Walking Meal in effect on " + tcd.getGridDate()));
-						hoursSincePriorMeal = ZERO;
-					} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(ZERO) > 0) {
+						hoursSincePriorMeal = BigDecimal.ZERO;
+					} else if (mpRule.getLastMealWalkingGracePeriod().compareTo(BigDecimal.ZERO) > 0) {
 						tch.getMessageList().add(new MessageDto(1, "Walking Meal " + totalMeals + " is ignored - outside of Walking grace period on " + tcd.getGridDate()));
 					}
 				}
@@ -1802,15 +1799,15 @@ public class HtgServiceImpl implements HtgService
 	
 	// Calculates Meal penalties based on rule setup 
 	public int calcMealPenalties(HtgTimecardHeaderDto tch,  HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, HtgTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties, int mealNumber, BigDecimal runningTime, int isPayPremiumOt) {
-		BigDecimal temp = ZERO;
+		BigDecimal temp = BigDecimal.ZERO;
 		HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(mealDetailIndex);
 		// Calculate meal penalties based on MP rule.
-		BigDecimal mpAmount = ZERO;
+		BigDecimal mpAmount = BigDecimal.ZERO;
 		int meal1UsedInterals = 0, meal2UsedInterals = 0;
 		int meal1Numbers = 0, meal2Numbers = 0;
 
 		// No MAX Hours
-		if (mealDetail.getElapsedMaxHours().compareTo(ZERO) <= 0) {
+		if (mealDetail.getElapsedMaxHours().compareTo(BigDecimal.ZERO) <= 0) {
 			 return mealsWithPenalties;
 		}
 		
@@ -1823,7 +1820,7 @@ public class HtgServiceImpl implements HtgService
 		int k = 0;
 		boolean isFirstInterval = true;
 		
-		while (excess.compareTo(ZERO) > 0) {
+		while (excess.compareTo(BigDecimal.ZERO) > 0) {
 			
 			System.out.println(currentTime);
 			
@@ -1855,7 +1852,7 @@ public class HtgServiceImpl implements HtgService
 			if (isFirstInterval) {
 				isFirstInterval = false;
 				
-				if (interval2.compareTo(ZERO) > 0) {
+				if (interval2.compareTo(BigDecimal.ZERO) > 0) {
 					interval = interval2;
 				}
 			}
@@ -1877,7 +1874,7 @@ public class HtgServiceImpl implements HtgService
 						// PAY 15
 						BigDecimal multiplier = new BigDecimal(intervalCode.substring(3));
 
-						if (multiplier.compareTo(ZERO) > 0) {
+						if (multiplier.compareTo(BigDecimal.ZERO) > 0) {
 							multiplier = multiplier.divide(BigDecimal.TEN, 1, RoundingMode.HALF_UP);
 						}
 						temp = rate.multiply(multiplier);
@@ -1945,7 +1942,7 @@ public class HtgServiceImpl implements HtgService
 			
 		}
 		
-		if (mpAmount.compareTo(ZERO) > 0) {
+		if (mpAmount.compareTo(BigDecimal.ZERO) > 0) {
 			mealsWithPenalties++;
 		}
 		
@@ -1970,12 +1967,12 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	private void applyNightPremiumRule(HtgNpRule npRule, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgTimecardDayDto tcd, List<HtgDayPunchData> punchList) {
-		BigDecimal npGross = ZERO;
+		BigDecimal npGross = BigDecimal.ZERO;
 		boolean nightRates = false;
 		
 		for (HtgNpRuleDetail npDetail : npRule.getNpRuleDetailList()) {
-			if (npDetail.getCalledToWorkBegin().compareTo(ZERO) == 0
-					&& (npDetail.getCalledToWorkEnd().compareTo(ZERO) == 0 || npDetail.getCalledToWorkEnd().compareTo(NINTY_NINE) == 0)) {
+			if (npDetail.getCalledToWorkBegin().compareTo(BigDecimal.ZERO) == 0
+					&& (npDetail.getCalledToWorkEnd().compareTo(BigDecimal.ZERO) == 0 || npDetail.getCalledToWorkEnd().compareTo(NINTY_NINE) == 0)) {
 				// No Meal penalties for this configuration
 				break;
 			}
@@ -1991,7 +1988,7 @@ public class HtgServiceImpl implements HtgService
 		
 		if (!nightRates) {
 			for (HtgNpRuleDetail npDetail : npRule.getNpRuleDetailList()) {
-				if (npDetail.getWorkDayStartBegin().compareTo(ZERO) == 0 && npDetail.getWorkDayStartEnd().compareTo(ZERO) == 0) {
+				if (npDetail.getWorkDayStartBegin().compareTo(BigDecimal.ZERO) == 0 && npDetail.getWorkDayStartEnd().compareTo(BigDecimal.ZERO) == 0) {
 					// No Meal penalties for this configuration
 					break;
 				}
@@ -2007,10 +2004,10 @@ public class HtgServiceImpl implements HtgService
 		// Check hours worked
 		for (HtgDayPunchData punchData : punchList) {
 			if ((PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equals(punchData.getPunchType()))
-					&& punchData.getPunchTime().compareTo(ZERO) != 0) {
+					&& punchData.getPunchTime().compareTo(BigDecimal.ZERO) != 0) {
 				//Check Rate and OT Indicators
 				
-				if (!((npDetail.getMaximumHourlyRate().compareTo(ZERO) > 0 && npDetail.getMaximumHourlyRate().compareTo(tcd.getHourlyPayRate()) < 0)
+				if (!((npDetail.getMaximumHourlyRate().compareTo(BigDecimal.ZERO) > 0 && npDetail.getMaximumHourlyRate().compareTo(tcd.getHourlyPayRate()) < 0)
 						|| (npDetail.getIsPayOn1xOnly() == 1 && punchData.getMultiplier().compareTo(MULTIPLIER_100X) > 0)
 						|| (npDetail.getIsPayWorkedOnly() == 1 && punchData.getIsActualWork() == 0)
 						|| (npDetail.getIsPayOnGoldTime() == 1 && punchData.getIsOnGoldTime() == 1))) {
@@ -2018,11 +2015,11 @@ public class HtgServiceImpl implements HtgService
 					
 					if ((punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) <= 0 && punchData.getEndTime().compareTo(npDetail.getWorkDayStartBegin()) > 0)
 							|| (punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) >= 0 && punchData.getStartTime().compareTo(npDetail.getWorkDayStartEnd()) < 0)) {
-						BigDecimal start = ZERO;
-						BigDecimal end = ZERO;
+						BigDecimal start = BigDecimal.ZERO;
+						BigDecimal end = BigDecimal.ZERO;
 						BigDecimal percentage = npDetail.getPremiumPercentage().add(MULTIPLIER_100X);
-						BigDecimal temp = ZERO;
-						BigDecimal diff = ZERO;
+						BigDecimal temp = BigDecimal.ZERO;
+						BigDecimal diff = BigDecimal.ZERO;
 						
 						if (punchData.getStartTime().compareTo(npDetail.getWorkDayStartBegin()) >= 0) {
 							start = punchData.getStartTime();
@@ -2038,7 +2035,7 @@ public class HtgServiceImpl implements HtgService
 						
 						temp = end.subtract(start);
 						
-						if (temp.compareTo(ZERO) > 0) {
+						if (temp.compareTo(BigDecimal.ZERO) > 0) {
 							if (npDetail.getIsPayAt1xOnly() == 0) {
 								temp = temp.multiply(punchData.getMultiplier());
 								temp = temp.divide(MULTIPLIER_100X, 4, RoundingMode.HALF_UP);
@@ -2074,21 +2071,21 @@ public class HtgServiceImpl implements HtgService
 		if (TC_STATUS_WORK.equals(timecardDay.getWorkStatus())) {
 			BigDecimal unpaidTravel = otRule.getDailyUnPaidTravel();
 			
-			if (timecardDay.getUnPaidTravelHoursTo().compareTo(ZERO) > 0) {
-				if (otRule.getDailyUnPaidTravel().compareTo(ZERO) == 0) {
+			if (timecardDay.getUnPaidTravelHoursTo().compareTo(BigDecimal.ZERO) > 0) {
+				if (otRule.getDailyUnPaidTravel().compareTo(BigDecimal.ZERO) == 0) {
 					// TODO: Error message - Hotel to Set Time not allowed (OT Rule set to zero) on # 13089 
 				} else if (timecardDay.getUnPaidTravelHoursTo().compareTo(unpaidTravel) > 0) {
 					// TODO: Warning message-  Hotel to Set Time has been reduced on 
 					tempIn = tempIn.add(unpaidTravel);
-					unpaidTravel = ZERO;
+					unpaidTravel = BigDecimal.ZERO;
 				} else {
 					tempIn = tempIn.add(timecardDay.getUnPaidTravelHoursTo());
 					unpaidTravel = unpaidTravel.subtract(timecardDay.getUnPaidTravelHoursTo());
 				}
 			}
 			
-			if (timecardDay.getUnPaidTravelHoursFrom().compareTo(ZERO) > 0) {
-				if (otRule.getDailyUnPaidTravel().compareTo(ZERO) == 0) {
+			if (timecardDay.getUnPaidTravelHoursFrom().compareTo(BigDecimal.ZERO) > 0) {
+				if (otRule.getDailyUnPaidTravel().compareTo(BigDecimal.ZERO) == 0) {
 					// TODO: Error message - Hotel to Set Time not allowed (OT Rule set to zero) on # 13118 
 				} else if (timecardDay.getUnPaidTravelHoursFrom().compareTo(unpaidTravel) > 0) {
 					// TODO: Warning message-  Hotel to Set Time has been reduced on 
@@ -2115,67 +2112,67 @@ public class HtgServiceImpl implements HtgService
 				&& (TC_STATUS_HOA.equalsIgnoreCase(timecardDay.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()))) {
 			// Round hours entered
 			
-			if (timecardDay.getTimeIn().compareTo(ZERO) > 0) {
+			if (timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setTimeIn(roundHoursByPunchTime(timecardDay.getTimeIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getTimeOut().compareTo(ZERO) > 0) {
+			if (timecardDay.getTimeOut().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setTimeOut(roundHoursByPunchTime(timecardDay.getTimeOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getTravelFromArrive().compareTo(ZERO) > 0) {
+			if (timecardDay.getTravelFromArrive().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setTravelFromArrive(roundHoursByPunchTime(timecardDay.getTravelFromArrive(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getTravelFromLeave().compareTo(ZERO) > 0) {
+			if (timecardDay.getTravelFromLeave().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setTravelFromLeave(roundHoursByPunchTime(timecardDay.getTravelFromLeave(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getTravelToArrive().compareTo(ZERO) > 0) {
+			if (timecardDay.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setTravelToArrive(roundHoursByPunchTime(timecardDay.getTravelToArrive(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getTravelToLeave().compareTo(ZERO) > 0) {
+			if (timecardDay.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setTravelToLeave(roundHoursByPunchTime(timecardDay.getTravelToLeave(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getSagMakeUpWardFromIn().compareTo(ZERO) > 0) {
+			if (timecardDay.getSagMakeUpWardFromIn().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setSagMakeUpWardFromIn(roundHoursByPunchTime(timecardDay.getSagMakeUpWardFromIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getSagMakeUpWardFromOut().compareTo(ZERO) > 0) {
+			if (timecardDay.getSagMakeUpWardFromOut().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setSagMakeUpWardFromOut(roundHoursByPunchTime(timecardDay.getSagMakeUpWardFromOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getSagMakeUpWardToIn().compareTo(ZERO) > 0) {
+			if (timecardDay.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setSagMakeUpWardToIn(roundHoursByPunchTime(timecardDay.getSagMakeUpWardToIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getSagMakeUpWardToOut().compareTo(ZERO) > 0) {
+			if (timecardDay.getSagMakeUpWardToOut().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setSagMakeUpWardToOut(roundHoursByPunchTime(timecardDay.getSagMakeUpWardToOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getNdbTimeIn().compareTo(ZERO) > 0) {
+			if (timecardDay.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setNdbTimeIn(roundHoursByPunchTime(timecardDay.getNdbTimeIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getNdbTimeOut().compareTo(ZERO) > 0) {
+			if (timecardDay.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setNdbTimeOut(roundHoursByPunchTime(timecardDay.getNdbTimeOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getMeal1TimeIn().compareTo(ZERO) > 0) {
+			if (timecardDay.getMeal1TimeIn().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setMeal1TimeIn(roundHoursByPunchTime(timecardDay.getMeal1TimeIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getMeal1TimeOut().compareTo(ZERO) > 0) {
+			if (timecardDay.getMeal1TimeOut().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setMeal1TimeOut(roundHoursByPunchTime(timecardDay.getMeal1TimeOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getMeal2TimeIn().compareTo(ZERO) > 0) {
+			if (timecardDay.getMeal2TimeIn().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setMeal2TimeIn(roundHoursByPunchTime(timecardDay.getMeal2TimeIn(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 			
-			if (timecardDay.getMeal2TimeOut().compareTo(ZERO) > 0) {
+			if (timecardDay.getMeal2TimeOut().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setMeal2TimeOut(roundHoursByPunchTime(timecardDay.getMeal2TimeOut(), crewTimeCardHtgDetails.getTimeRoundingPunchMinutes()));
 			}
 		} else {
@@ -2185,8 +2182,8 @@ public class HtgServiceImpl implements HtgService
 		boolean isTimeGaps = false;
 		
 		// TODO: Verify SAG time cards
-		if (timecardDay.getTravelToArrive().compareTo(ZERO) > 0 
-				&& timecardDay.getSagMakeUpWardToIn().compareTo(ZERO) > 0) {
+		if (timecardDay.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0 
+				&& timecardDay.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
 			
 		}
 		// TODO: If travel gaps, warning message #13389
@@ -2196,9 +2193,9 @@ public class HtgServiceImpl implements HtgService
 	// Calculate punch time, type of punch and total worked hours 
 	private List<HtgDayPunchData> calculatePunchTime(HtgTimecardHeaderDto tch, HtgTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule) throws IllegalAccessException, InvocationTargetException {
 		List<HtgDayPunchData> dayPunchDataList = new ArrayList<HtgDayPunchData>();
-		BigDecimal temp = ZERO;
-		BigDecimal runningWorkTime = ZERO;
-		BigDecimal runningTotalTime = ZERO;
+		BigDecimal temp = BigDecimal.ZERO;
+		BigDecimal runningWorkTime = BigDecimal.ZERO;
+		BigDecimal runningTotalTime = BigDecimal.ZERO;
 		BigDecimal unpaidTravel = otRule.getDailyUnPaidTravel();
 		String punchType = PUNCH_TYPE_WORK;
 		
@@ -2227,17 +2224,17 @@ public class HtgServiceImpl implements HtgService
 			
 			tcd.setElapsedHours(tcd.getTimeOut().subtract(tcd.getTimeIn()));
 			// Check for unpaid travel
-			if (tempIn.compareTo(ZERO) > 0 || tempOut.compareTo(ZERO) > 0 || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
+			if (tempIn.compareTo(BigDecimal.ZERO) > 0 || tempOut.compareTo(BigDecimal.ZERO) > 0 || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())) {
 				
 				// Un paid travel hours 
-				if (tcd.getUnPaidTravelHoursTo().compareTo(ZERO) > 0) {
-					if (unpaidTravel.compareTo(ZERO) == 0) {
+				if (tcd.getUnPaidTravelHoursTo().compareTo(BigDecimal.ZERO) > 0) {
+					if (unpaidTravel.compareTo(BigDecimal.ZERO) == 0) {
 						MessageDto errorMessage = new MessageDto(1, "Hotel to Set Time not allowed (OT Rule set to zero) on " + tcd.getGridDate());
 						tch.getMessageList().add(errorMessage);
 					} else {
 						if (tcd.getUnPaidTravelHoursTo().compareTo(unpaidTravel) > 0) {
 							tempIn = tempIn.add(unpaidTravel);
-							unpaidTravel = ZERO;
+							unpaidTravel = BigDecimal.ZERO;
 							MessageDto errorMessage = new MessageDto(0, "Hotel to Set Time has been reduced on " + tcd.getGridDate());
 							tch.getMessageList().add(errorMessage);
 						} else {
@@ -2247,8 +2244,8 @@ public class HtgServiceImpl implements HtgService
 					}
 				}
 				
-				if (tcd.getUnPaidTravelHoursFrom().compareTo(ZERO) > 0) {
-					if (unpaidTravel.compareTo(ZERO) == 0) {
+				if (tcd.getUnPaidTravelHoursFrom().compareTo(BigDecimal.ZERO) > 0) {
+					if (unpaidTravel.compareTo(BigDecimal.ZERO) == 0) {
 						MessageDto errorMessage = new MessageDto(1, "Set to Hotel Time not allowed (OT Rule set to zero) on " + tcd.getGridDate());
 						tch.getMessageList().add(errorMessage);
 					} else {
@@ -2267,7 +2264,7 @@ public class HtgServiceImpl implements HtgService
 			crewTimeCardHtgDetails.setWorkStartTime(tempIn);
 			
 			// If no meals, consider punch time as out time - in time
-			if (tcd.getMeal1TimeIn().compareTo(ZERO) == 0 && tcd.getMeal2TimeIn().compareTo(ZERO) == 0) {
+			if (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0) {
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
 				punchData.setStartTime(tempIn);
@@ -2287,7 +2284,7 @@ public class HtgServiceImpl implements HtgService
 			
 			// If Meal 1 is available
 			
-			if (tcd.getMeal1TimeIn().compareTo(ZERO) > 0) {
+			if (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) > 0) {
 
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
@@ -2342,7 +2339,7 @@ public class HtgServiceImpl implements HtgService
 				
 				BigDecimal mealInTime = tcd.getMeal1TimeIn(); 
 				// If there is a meal 2
-				if (tcd.getMeal2TimeOut().compareTo(ZERO) > 0) {
+				if (tcd.getMeal2TimeOut().compareTo(BigDecimal.ZERO) > 0) {
 					punchData.setPunchTime(tcd.getMeal2TimeOut().subtract(tcd.getMeal1TimeIn()));
 					punchData.setPunchType(punchType);
 					punchData.setStartTime(tcd.getMeal1TimeIn());
@@ -2408,12 +2405,12 @@ public class HtgServiceImpl implements HtgService
 			
 			// TODO - Implement SAG time cards
 			// If SAG, Check for travel in, make up in, makeup out and travel out
-			if (tcd.getMeal1TimeIn().compareTo(ZERO) == 0 
-					&& tcd.getMeal2TimeIn().compareTo(ZERO) == 0
-					&& tcd.getTravelToArrive().compareTo(ZERO) == 0
-					&& tcd.getTravelFromArrive().compareTo(ZERO) == 0
-					&& tcd.getSagMakeUpWardFromIn().compareTo(ZERO) == 0
-					&& tcd.getSagMakeUpWardToIn().compareTo(ZERO) ==0) {
+			if (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 
+					&& tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0
+					&& tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) == 0
+					&& tcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) == 0
+					&& tcd.getSagMakeUpWardFromIn().compareTo(BigDecimal.ZERO) == 0
+					&& tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) ==0) {
 				punchData.setIsActualWork(1);	
 				punchData.setIsGuaranteedWork(1);
 				punchData.setStartTime(tcd.getTimeIn());
@@ -2433,10 +2430,10 @@ public class HtgServiceImpl implements HtgService
 					}
 					punchData.setPunchType(PUNCH_TYPE_WORK);
 					// Check for Travel time. 
-					if (tcd.getTravelToLeave().compareTo(ZERO) > 0 || tcd.getTravelToArrive().compareTo(ZERO) > 0) {
+					if (tcd.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0 || tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0) {
 						punchData.setStartTime(tcd.getTravelFromLeave());
 						
-						if (tcd.getSagMakeUpWardToIn().compareTo(ZERO) > 0) {
+						if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
 							temp = tcd.getSagMakeUpWardToIn();
 						} else {
 							temp = tcd.getTimeIn();
@@ -2457,14 +2454,14 @@ public class HtgServiceImpl implements HtgService
 							punchData.setIsGuaranteedWork(0);
 						}
 						
-						if (unpaidTravel.compareTo(ZERO) > 0) {
+						if (unpaidTravel.compareTo(BigDecimal.ZERO) > 0) {
 							//Reduce Travel, by any Daily Unpaid Travel allowance
 							if (unpaidTravel.compareTo(punchData.getPunchTime()) > 0) {
 								temp = punchData.getPunchTime();
 								unpaidTravel = unpaidTravel.subtract(punchData.getPunchTime());	
 							} else {
 								temp = unpaidTravel;
-								unpaidTravel = ZERO;
+								unpaidTravel = BigDecimal.ZERO;
 							}
 							punchData.setPunchTime(punchData.getPunchTime().subtract(temp));
 							runningTotalTime = runningTotalTime.subtract(temp);
@@ -2482,7 +2479,7 @@ public class HtgServiceImpl implements HtgService
 					}
 					
 					// Check for make up time- Only for SAG
-					if (tcd.getSagMakeUpWardToIn().compareTo(ZERO) > 0 || tcd.getSagMakeUpWardToOut().compareTo(ZERO) > 0) {
+					if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getSagMakeUpWardToOut().compareTo(BigDecimal.ZERO) > 0) {
 						punchData.setStartTime(tcd.getSagMakeUpWardToIn());
 						punchData.setEndTime(tcd.getTimeIn());
 						punchData.setPunchTime(tcd.getTimeIn().subtract(punchData.getStartTime()));
@@ -2686,7 +2683,7 @@ public class HtgServiceImpl implements HtgService
 		List<HtgDayPunchData> correctPunchList = new ArrayList<HtgDayPunchData>();
 		List<HtgDayPunchData> goldTimePunches = new ArrayList<HtgDayPunchData>();
 		OtRuleMultiplierDetailDto otRuleMultiplier = null;
-		BigDecimal hoursWorked = ZERO;
+		BigDecimal hoursWorked = BigDecimal.ZERO;
 		
 		List<OtRuleMultiplierDetailDto> otRuleDetailMultipliers = otRule.getOtRuleMultiplierDetailList();
 		// Check for Gold time
@@ -2766,7 +2763,7 @@ public class HtgServiceImpl implements HtgService
 		int i = 0;
 		boolean isCodBandAssigned = false;
 		otRuleMultiplier = otRuleDetailMultipliers.get(i);
-		hoursWorked = ZERO;
+		hoursWorked = BigDecimal.ZERO;
 		// Iterate each time card punch and apply OT rule. 
 		for (int j = 0; j < punchList.size(); j++) {
 			HtgDayPunchData htgDayPunchData = punchList.get(j);
@@ -3059,7 +3056,7 @@ public class HtgServiceImpl implements HtgService
 						} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
 							System.out.println("Allocated partial Meal hours " + otRuleMultiplier.getRuleHours().subtract(hoursWorked) + " in " + otRuleMultiplier.getRuleMultiplier() + STR_X);
 						}
-						htgDayPunchData.setPunchTime(ZERO);
+						htgDayPunchData.setPunchTime(BigDecimal.ZERO);
 						htgDayPunchData.setIsCalculated(1);
 					}
 				}
@@ -3505,7 +3502,7 @@ public class HtgServiceImpl implements HtgService
 			e.printStackTrace();
 		}
         
-		if (timecardDay.getGuaranteeHours().compareTo(ZERO) != 0) {
+		if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
 			hours = timecardDay.getGuaranteeHours();
 		} else {
 			hours = tch.getGuaranteeHours();
@@ -3522,7 +3519,7 @@ public class HtgServiceImpl implements HtgService
 					//Assume 5 day week
 					hours = hours.divide(new BigDecimal("5"), 4, RoundingMode.HALF_UP);
 				}
-			} else if (hours.compareTo(ZERO) == 0) {
+			} else if (hours.compareTo(BigDecimal.ZERO) == 0) {
 				//Assume 8 hours per day
 				hours = new BigDecimal("8");
 			}

@@ -1,7 +1,5 @@
 package com.capspay.service.timecard.impl;
 
-import static com.capspay.utils.ApplicationConstants.ZERO;
-
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -10,8 +8,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
-import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.beanutils.BeanUtilsBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +18,6 @@ import com.capspay.dao.timecard.OneDaySagTimecardDao;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
-import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 
@@ -102,14 +97,14 @@ public class OneDaySagTimecardServiceImpl implements OneDaySagTimecardService {
 				oneDaySagHeaderDto.setIsAllowPartialWorkWeek(oneDaySagHeaderDto1.getIsAllowPartialWorkWeek());
 			} else {
 				oneDaySagHeaderDto.setProjectEmployeeId(0);
-				oneDaySagHeaderDto.setNegotiationRate(ZERO); 
-				oneDaySagHeaderDto.setHourlyPayRate(ZERO);
+				oneDaySagHeaderDto.setNegotiationRate(BigDecimal.ZERO); 
+				oneDaySagHeaderDto.setHourlyPayRate(BigDecimal.ZERO);
 				oneDaySagHeaderDto.setRateUnit("");
 				//oneDaySagHeaderDto.setIsPayPremiumOt(oneDaySagHeaderDto.getIsAllowPremiumOT());  //Use Batch Default 
-				oneDaySagHeaderDto.setPayPremiumOTBasedOn(ZERO);
-				//oneDaySagHeaderDto.setHourlyOTRate(ZERO);
-				//oneDaySagHeaderDto.setMinCallHours(ZERO);
-				oneDaySagHeaderDto.setGuaranteeHours(ZERO);
+				oneDaySagHeaderDto.setPayPremiumOTBasedOn(BigDecimal.ZERO);
+				//oneDaySagHeaderDto.setHourlyOTRate(BigDecimal.ZERO);
+				//oneDaySagHeaderDto.setMinCallHours(BigDecimal.ZERO);
+				oneDaySagHeaderDto.setGuaranteeHours(BigDecimal.ZERO);
 				//oneDaySagHeaderDto.setGuaranteeDays(0);
 				oneDaySagHeaderDto.setIsAllowPartialWorkWeek(0);
 			}
@@ -121,14 +116,14 @@ public class OneDaySagTimecardServiceImpl implements OneDaySagTimecardService {
 			oneDaySagHeaderDto.setContractUnionId(0);
 			oneDaySagHeaderDto.setProjectEmployeeId(0);
 			oneDaySagHeaderDto.setOccupationId(0);
-			oneDaySagHeaderDto.setNegotiationRate(ZERO); 
-			oneDaySagHeaderDto.setHourlyPayRate(ZERO);
+			oneDaySagHeaderDto.setNegotiationRate(BigDecimal.ZERO); 
+			oneDaySagHeaderDto.setHourlyPayRate(BigDecimal.ZERO);
 			oneDaySagHeaderDto.setRateUnit("");
 			//oneDaySagHeaderDto.setIsPayPremiumOt(oneDaySagHeaderDto.getIsAllowPremiumOT());  //Use Batch Default 
-			oneDaySagHeaderDto.setPayPremiumOTBasedOn(ZERO);
-			//oneDaySagHeaderDto.setHourlyOTRate(ZERO);
-			//oneDaySagHeaderDto.setMinCallHours(ZERO);
-			oneDaySagHeaderDto.setGuaranteeHours(ZERO);
+			oneDaySagHeaderDto.setPayPremiumOTBasedOn(BigDecimal.ZERO);
+			//oneDaySagHeaderDto.setHourlyOTRate(BigDecimal.ZERO);
+			//oneDaySagHeaderDto.setMinCallHours(BigDecimal.ZERO);
+			oneDaySagHeaderDto.setGuaranteeHours(BigDecimal.ZERO);
 			//oneDaySagHeaderDto.setGuaranteeDays(0);
 			oneDaySagHeaderDto.setIsAllowPartialWorkWeek(0);
 		}
@@ -160,14 +155,14 @@ public class OneDaySagTimecardServiceImpl implements OneDaySagTimecardService {
 			
 			// for total gross
 			BigDecimal total;
-			total = oneDaySagDto.getTotalGross() != null ? oneDaySagDto.getTotalGross() : ZERO;
+			total = oneDaySagDto.getTotalGross() != null ? oneDaySagDto.getTotalGross() : BigDecimal.ZERO;
 			if(oneDaySagDto.getTotalExpenses() == null) {
-				oneDaySagDto.setTotalExpenses(ZERO);
+				oneDaySagDto.setTotalExpenses(BigDecimal.ZERO);
 			}
 			total = total.add(oneDaySagDto.getTotalExpenses());
 			if(oneDaySagDto.getClientType().equals("COMMERCIAL")) {
 				if(oneDaySagDto.getTotalOtherPay() == null) {
-					oneDaySagDto.setTotalOtherPay(ZERO);
+					oneDaySagDto.setTotalOtherPay(BigDecimal.ZERO);
 				}
 				total = total.add(oneDaySagDto.getTotalOtherPay());
 			}
@@ -190,13 +185,13 @@ public class OneDaySagTimecardServiceImpl implements OneDaySagTimecardService {
 				}
 				oneDaySagDto.setHourlyPayRate(oneDaySagDto.getHourlyPayRate());
 			}
-			if(oneDaySagDto.getHourlyScaleRate().compareTo(ZERO) == 0 && oneDaySagDto.getScaleRateUnit().equalsIgnoreCase("H")) {
+			if(oneDaySagDto.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0 && oneDaySagDto.getScaleRateUnit().equalsIgnoreCase("H")) {
 				oneDaySagDto.setHourlyScaleRate(oneDaySagDto.getScaleRate());
 			}
 			
 			if(oneDaySagDto.getIsForceToZeroScale() == 1) {
-				oneDaySagDto.setScaleRate(ZERO);
-				oneDaySagDto.setHourlyScaleRate(ZERO);
+				oneDaySagDto.setScaleRate(BigDecimal.ZERO);
+				oneDaySagDto.setHourlyScaleRate(BigDecimal.ZERO);
 			}
 			
 			if(oneDaySagDto.getClientType().equals("COMMERCIAL")) {

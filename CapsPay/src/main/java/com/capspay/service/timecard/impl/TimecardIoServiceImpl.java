@@ -1,7 +1,5 @@
 package com.capspay.service.timecard.impl;
 
-import static com.capspay.utils.ApplicationConstants.ZERO;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Calendar;
@@ -135,7 +133,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 		BeanUtils.copyProperties(crewTimecardDto, timecardHeader);
 
-		BigDecimal totalEmployeeGross = ZERO;
+		BigDecimal totalEmployeeGross = BigDecimal.ZERO;
 		
 		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
 
@@ -225,7 +223,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				
 				if (!crewTimecardDto.getRateUnit().equals("W")) {
 					if (crewTimecardDto.getNegotiationRate().compareTo(timecardDay.getPayRate()) == 0) {
-						timecardDay.setPayRate(ZERO);
+						timecardDay.setPayRate(BigDecimal.ZERO);
 					}
 				}
 				
@@ -237,7 +235,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (timecardDayDto.getTimecardGrossList() != null) {
 					for (TimecardGrossDto tcgDto : timecardDayDto.getTimecardGrossList()) {
 
-						if (tcgDto.getGross().compareTo(ZERO) == 0 && tcgDto.getPensionHours().compareTo(ZERO) == 0) {
+						if (tcgDto.getGross().compareTo(BigDecimal.ZERO) == 0 && tcgDto.getPensionHours().compareTo(BigDecimal.ZERO) == 0) {
 							continue;
 						}
 						TimecardGross tcg = new TimecardGross();
@@ -386,14 +384,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 						// Negotiate rate.
 						if (!isExempt) {
-							if (timecardDayDto.getPayRate().compareTo(ZERO) > 0) {
+							if (timecardDayDto.getPayRate().compareTo(BigDecimal.ZERO) > 0) {
 								tcg.setPayRate(timecardDayDto.getPayRate());
 							} else {
 								tcg.setPayRate(crewTimecardDto.getNegotiationRate());
 							}
 
 							if (!"RESTV".equals(tcg.getPayTypeCode()) && !tcg.getPayTypeCode().equals("MP")) {
-								if (timecardDayDto.getHourlyPayRate().compareTo(ZERO) > 0) {
+								if (timecardDayDto.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) {
 									if (crewTimecardDto.getIsScaleOT() == 0) {
 										tcg.setCalcPayRate(timecardDayDto.getHourlyPayRate());
 									}
@@ -407,13 +405,13 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 								}
 							}
 
-							if (timecardDayDto.getHourlyScaleRate().compareTo(ZERO) > 0) {
+							if (timecardDayDto.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0) {
 								tcg.setHourlyScaleRate(timecardDayDto.getHourlyScaleRate());
 							} else {
 								tcg.setHourlyScaleRate(crewTimecardDto.getHourlyScaleRate());
 							}
 						}
-						if (timecardDayDto.getHourlyOtRate().compareTo(ZERO) > 0) {
+						if (timecardDayDto.getHourlyOtRate().compareTo(BigDecimal.ZERO) > 0) {
 							tcg.setHourlyOtRate(timecardDayDto.getHourlyOtRate());
 						} else {
 							tcg.setHourlyOtRate(crewTimecardDto.getHourlyOTRate());
@@ -425,7 +423,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 							tcg.setWorkState(crewTimecardDto.getWorkState());
 						}
 						tcg.setPayTypeId(tcg.getPayTypeId() < 1 ? null : tcg.getPayTypeId());
-						tcg.setBenefitHourlyScaleRate(ZERO);
+						tcg.setBenefitHourlyScaleRate(BigDecimal.ZERO);
 						
 						tcg.setGross(tcg.getGross().setScale(2, RoundingMode.HALF_UP));
 						tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
@@ -487,7 +485,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		timecardHeader.setTotalGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 		
-		if (crewTimecardDto.getEstimatedGross().compareTo(ZERO) > 0 && crewTimecardDto.getEstimatedGross().compareTo(totalEmployeeGross) != 0) {
+		if (crewTimecardDto.getEstimatedGross().compareTo(BigDecimal.ZERO) > 0 && crewTimecardDto.getEstimatedGross().compareTo(totalEmployeeGross) != 0) {
 			timecardHeader.setIsFlagged(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(0, "Estimated Gross does not match Calculated Gross, Time Card Flag has been set"));
 		} else {
