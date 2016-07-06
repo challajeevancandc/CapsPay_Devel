@@ -774,6 +774,14 @@ public class HtgServiceImpl implements HtgService
 		boolean isOreg = false;
 		HtgDayPunchData oregPunchData = new HtgDayPunchData();
 		
+		HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
+		
+		boolean isWorkedHours = false;
+		
+		if (cdRule != null && cdRule.getPayCode().startsWith("WORK")) {
+			isWorkedHours = true;
+		}
+		
 		for (HtgDayPunchData punchData : punchList) {
 			if (PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType())) {
 				workedHours = workedHours.add(punchData.getPunchTime());
@@ -796,13 +804,13 @@ public class HtgServiceImpl implements HtgService
 						punchData.setEndTime(oregPunchData.getStartTime());
 						
 						if (timecardDay.getGridConsecutiveDay() > 5  && tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
-							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
+							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier(), isWorkedHours));
 						}
 						modifiedPunchList.add(punchData);
 					}
 					
 					if (tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
-						oregPunchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), oregPunchData.getMultiplier()));
+						oregPunchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), oregPunchData.getMultiplier(), isWorkedHours));
 					}
 					
 					modifiedPunchList.add(oregPunchData);
@@ -811,13 +819,13 @@ public class HtgServiceImpl implements HtgService
 					if (isOreg) {
 						punchData.setPayType("OREG");
 						if (tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
-							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
+							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier(), isWorkedHours));
 						}
 					} else {
 						punchData.setPayType("REG");
 						
 						if (timecardDay.getGridConsecutiveDay() > 5  && tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
-							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
+							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier(), isWorkedHours));
 						}
 					}
 				
@@ -833,9 +841,9 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	
-	BigDecimal getOtMultiplier(HtgTimecardHeaderDto tch, HtgTimecardDayDto tcd, List<HtgOtPremiumMultiplierDto> otMultipliers, BigDecimal multiplier) {
+	BigDecimal getOtMultiplier(HtgTimecardHeaderDto tch, HtgTimecardDayDto tcd, List<HtgOtPremiumMultiplierDto> otMultipliers, BigDecimal multiplier, boolean isWorkedHours) {
 		
-		if (tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA)) {
+		if (tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK) || tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA) || isWorkedHours) {
 			for (HtgOtPremiumMultiplierDto htgOtPremiumMultiplierDto : otMultipliers) {
 				if (multiplier.compareTo(htgOtPremiumMultiplierDto.getMultiplier()) == 0) {
 					return htgOtPremiumMultiplierDto.getOtPremiumMultiplier();
