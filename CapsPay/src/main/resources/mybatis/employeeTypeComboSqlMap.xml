@@ -12,7 +12,7 @@
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser
-		FROM    capspay.aa_employee_type t1
+		FROM    capspay.aa_employee_type t1 WITH (NOLOCK) 
 		WHERE   is_deleted = 0
 		ORDER BY t1.employee_type_id;
     </select>

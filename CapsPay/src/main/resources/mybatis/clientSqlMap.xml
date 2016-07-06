@@ -73,19 +73,19 @@
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
           			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0
                     LEFT JOIN capspay.sys_security_user t2 WITH ( NOLOCK ) ON t1.updated_by = t2.security_user_id
-                    LEFT OUTER JOIN capspay.cl_department dpt ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
-                    LEFT OUTER JOIN CapsPay.Su_Tracking_Key_Set tk ON tk.Tracking_Key_Set_Id = t1.Tracking_Key_Set_Id AND tk.Is_Deleted = 0
-					LEFT OUTER JOIN CapsPay.Rp_Report_Group rp ON rp.Report_Group_Id = t1.Report_Group_Id AND rp.Is_Deleted = 0
-					LEFT OUTER JOIN CapsPay.Ax_Disk_Format df ON df.Disk_Format_Id = t1.Disk_Format_Id AND df.Is_Deleted = 0
-					LEFT OUTER JOIN CapsPay.Cc_Cost_Group cg ON cg.Cost_Group_Id = t1.Cost_Group_Id AND cg.Is_Deleted = 0
-					LEFT OUTER JOIN CapsPay.Cl_Client_Billing_Pool bp ON bp.Client_Billing_Pool_Id = t1.Client_Billing_Pool_Id AND bp.Is_Deleted = 0
-					LEFT OUTER JOIN CapsPay.Ax_Product_Line pl ON pl.Product_Line_Id = t1.Product_Line_Id AND pl.Is_Deleted = 0
-					LEFT OUTER JOIN CapsPay.Cf_Wc_Group wc ON wc.Wc_Group_Id = t1.Wc_Group_Id AND wc.Is_Deleted = 0
-					LEFT JOIN CapsPay.Cl_Client pcl ON pcl.Client_Id = t1.Client_Parent_Id AND pcl.Is_Deleted = 0
+                    LEFT OUTER JOIN capspay.cl_department dpt  WITH (NOLOCK) ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
+                    LEFT OUTER JOIN CapsPay.Su_Tracking_Key_Set tk  WITH (NOLOCK) ON tk.Tracking_Key_Set_Id = t1.Tracking_Key_Set_Id AND tk.Is_Deleted = 0
+					LEFT OUTER JOIN CapsPay.Rp_Report_Group rp  WITH (NOLOCK) ON rp.Report_Group_Id = t1.Report_Group_Id AND rp.Is_Deleted = 0
+					LEFT OUTER JOIN CapsPay.Ax_Disk_Format df  WITH (NOLOCK) ON df.Disk_Format_Id = t1.Disk_Format_Id AND df.Is_Deleted = 0
+					LEFT OUTER JOIN CapsPay.Cc_Cost_Group cg WITH (NOLOCK)  ON cg.Cost_Group_Id = t1.Cost_Group_Id AND cg.Is_Deleted = 0
+					LEFT OUTER JOIN CapsPay.Cl_Client_Billing_Pool bp  WITH (NOLOCK) ON bp.Client_Billing_Pool_Id = t1.Client_Billing_Pool_Id AND bp.Is_Deleted = 0
+					LEFT OUTER JOIN CapsPay.Ax_Product_Line pl  WITH (NOLOCK) ON pl.Product_Line_Id = t1.Product_Line_Id AND pl.Is_Deleted = 0
+					LEFT OUTER JOIN CapsPay.Cf_Wc_Group wc  WITH (NOLOCK) ON wc.Wc_Group_Id = t1.Wc_Group_Id AND wc.Is_Deleted = 0
+					LEFT JOIN CapsPay.Cl_Client pcl  WITH (NOLOCK) ON pcl.Client_Id = t1.Client_Parent_Id AND pcl.Is_Deleted = 0
                     LEFT JOIN ( SELECT  cl.client_id,
                                         COUNT(1) AS projectCount
-                                FROM    capspay.cl_project cp
-                                        INNER JOIN capspay.cl_client cl ON cl.client_id = cp.client_id
+                                FROM    capspay.cl_project cp WITH (NOLOCK) 
+                                        INNER JOIN capspay.cl_client cl  WITH (NOLOCK) ON cl.client_id = cp.client_id
                                 WHERE   cp.is_deleted = 0
                                         AND cl.is_deleted = 0
                                         AND cl.eor_id = #{eorId}
@@ -111,7 +111,7 @@
 		FROM    Capspay.Cl_Client t1 WITH ( NOLOCK )
 		        LEFT JOIN Capspay.Cl_Client_Type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id
 		                                                              AND clt.is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Cl_Department dpt ON dpt.department_id = t1.department_id
+		        LEFT OUTER JOIN Capspay.Cl_Department dpt  WITH (NOLOCK) ON dpt.department_id = t1.department_id
 		                                                     AND dpt.is_deleted = 0
 		WHERE   t1.is_deleted = 0
 		        AND t1.eor_id = #{eorId}
@@ -124,7 +124,7 @@
 		SELECT  t1.client_id AS clientId ,
 		        CONCAT(COALESCE(t1.client_name, ''), ' - ', COALESCE(t1.am_customer_num, '')) AS clientName ,
 		        t1.tracking_key_set_id AS trackingKeySetId
-		FROM    capspay.cl_client t1
+		FROM    capspay.cl_client t1 WITH (NOLOCK) 
 		WHERE   is_deleted = 0
 		        AND t1.is_active = 1
 		        AND t1.eor_id = #{eorId}
@@ -186,8 +186,8 @@
 		          t4.tk10_name AS tk10Name,
 		          t4.is_tk10_allow AS tk10Allow,
 		          t4.is_tk10_req AS tk10Req
-		FROM      Capspay.Cl_Client t2
-		LEFT JOIN Capspay.Su_Tracking_Key_Set t4 ON t2.tracking_key_set_id = t4.tracking_key_set_id
+		FROM      Capspay.Cl_Client t2 WITH (NOLOCK) 
+		LEFT JOIN Capspay.Su_Tracking_Key_Set t4  WITH (NOLOCK) ON t2.tracking_key_set_id = t4.tracking_key_set_id
 		                                            AND t4.is_deleted = 0
 		WHERE     t2.is_deleted = 0
 		          AND t2.eor_id = #{eorId}

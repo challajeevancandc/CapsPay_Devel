@@ -14,15 +14,15 @@
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser
-		FROM    capspay.cl_project t1
-				LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		FROM    capspay.cl_project t1 WITH (NOLOCK) 
+				LEFT JOIN capspay.hg_contract_type ct  WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		        INNER JOIN ( SELECT pr.project_id,
 		                            MAX(CASE WHEN pr.updated_on > COALESCE(ba.updated_on, GETDATE())
 		                                     THEN pr.updated_on
 		                                     ELSE COALESCE(ba.updated_on, GETDATE())
 		                                END) batch_work_date
-		                     FROM   capspay.cl_project pr
-		                            LEFT OUTER JOIN capspay.pa_batch ba ON pr.project_id = ba.project_id
+		                     FROM   capspay.cl_project pr WITH (NOLOCK) 
+		                            LEFT OUTER JOIN capspay.pa_batch ba  WITH (NOLOCK) ON pr.project_id = ba.project_id
 		                                                           AND ba.is_deleted = 0
 		                     WHERE  pr.client_id = #{clientId}
 		                            AND pr.is_deleted = 0
@@ -134,18 +134,18 @@
 		        COALESCE(sys.user_id, '') AS userId,
 		        COALESCE(t1.report_group_id, '0') AS reportGroupId,
 				rg.Description AS reportGroupName
-		FROM    capspay.cl_project t1
-				LEFT JOIN capspay.cl_project_special_rule psr ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
-				LEFT JOIN capspay.cl_project_category pc ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
-				LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
-				LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
-				LEFT JOIN capspay.Rp_Report_Group rg ON rg.Report_Group_Id = t1.Report_Group_Id AND rg.Is_Deleted = 0
-		        LEFT OUTER JOIN capspay.cl_project_location pl ON t1.project_id = pl.project_id
+		FROM    capspay.cl_project t1 WITH (NOLOCK) 
+				LEFT JOIN capspay.cl_project_special_rule psr  WITH (NOLOCK) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
+				LEFT JOIN capspay.cl_project_category pc  WITH (NOLOCK) ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0
+				LEFT JOIN capspay.hg_contract_type ct  WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+				LEFT JOIN capspay.cl_budget_type bt  WITH (NOLOCK) ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
+				LEFT JOIN capspay.Rp_Report_Group rg  WITH (NOLOCK) ON rg.Report_Group_Id = t1.Report_Group_Id AND rg.Is_Deleted = 0
+		        LEFT OUTER JOIN capspay.cl_project_location pl  WITH (NOLOCK) ON t1.project_id = pl.project_id
 		                                                  AND pl.is_deleted = 0
-		        LEFT OUTER JOIN capspay.sys_security_user sys ON sys.security_user_id = t1.updated_by
-		        LEFT OUTER JOIN capspay.su_tracking_key_set tks ON t1.Tracking_Key_Set_Id = tks.Tracking_Key_Set_Id
+		        LEFT OUTER JOIN capspay.sys_security_user sys  WITH (NOLOCK) ON sys.security_user_id = t1.updated_by
+		        LEFT OUTER JOIN capspay.su_tracking_key_set tks  WITH (NOLOCK) ON t1.Tracking_Key_Set_Id = tks.Tracking_Key_Set_Id
 		                                                   AND tks.is_deleted = 0
-		        LEFT OUTER JOIN capspay.cl_department dpt ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
+		        LEFT OUTER JOIN capspay.cl_department dpt  WITH (NOLOCK) ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
 		WHERE   t1.is_deleted = 0
 		        AND t1.project_id = #{projectId}
 		ORDER BY pl.project_location_id

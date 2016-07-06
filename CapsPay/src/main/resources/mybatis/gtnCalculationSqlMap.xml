@@ -19,11 +19,11 @@
 		        cl.client_id AS clientId,
 		        cl.wc_group_id AS wcGroupId,
 		        cp.project_id AS projectId
-		FROM    Capspay.pa_batch pb
-		        INNER JOIN Capspay.cl_project cp ON cp.project_id = pb.project_id
-		        INNER JOIN Capspay.cl_client cl ON cl.client_id = cp.client_id
-		        LEFT JOIN Capspay.pr_invoice inv ON inv.invoice_id = pb.invoice_id		                                            
-		        LEFT JOIN CapsPay.pr_invoice_group ig ON ig.invoice_group_id = inv.invoice_group_id		                                            
+		FROM    Capspay.pa_batch pb WITH (NOLOCK) 
+		        INNER JOIN Capspay.cl_project cp  WITH (NOLOCK) ON cp.project_id = pb.project_id
+		        INNER JOIN Capspay.cl_client cl  WITH (NOLOCK) ON cl.client_id = cp.client_id
+		        LEFT JOIN Capspay.pr_invoice inv  WITH (NOLOCK) ON inv.invoice_id = pb.invoice_id		                                            
+		        LEFT JOIN CapsPay.pr_invoice_group ig  WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id		                                            
 		WHERE   pb.is_deleted = 0
 		        AND cp.is_deleted = 0
 		        AND cl.is_deleted = 0
@@ -63,8 +63,8 @@
 		<![CDATA[
 		SELECT  state_num AS state,
 		        rate AS rateFCR
-		FROM    Capspay.pr_futa_credit_reduction_billing pfcrb
-		        INNER JOIN Capspay.pr_tax_states st ON pfcrb.state = st.state_code
+		FROM    Capspay.pr_futa_credit_reduction_billing pfcrb WITH (NOLOCK) 
+		        INNER JOIN Capspay.pr_tax_states st  WITH (NOLOCK) ON pfcrb.state = st.state_code
 		WHERE   year = YEAR(#{payDate})
 		        AND rate > 0.00
 		        AND effective_date <= #{payDate}
@@ -115,7 +115,7 @@
 	
 	<select id="getInvoicesInInvoiceGroup" resultType="java.lang.Integer" parameterType="java.lang.Long">
 		SELECT  COUNT(*) AS invoicesInInvoiceGroup
-		FROM    Capspay.Pr_Invoice
+		FROM    Capspay.Pr_Invoice WITH (NOLOCK) 
 		WHERE   invoice_group_id = #{invoiceGroupId}
 		        AND is_deleted = 0;
 	</select>
@@ -159,7 +159,7 @@
 	<select id="getEorTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
 		SELECT tax_type AS taxType,
 		       description AS description
-		FROM   Capspay.Pr_tax_type
+		FROM   Capspay.Pr_tax_type WITH (NOLOCK) 
 		WHERE  is_deleted = 0
 		       AND is_exclude_eor = 0; 
 	</select>
@@ -167,7 +167,7 @@
 	<select id="getBillingTaxList" resultType="com.capspay.dto.gtn.GtnTaxTypeDto">
 		SELECT tax_type AS taxType,
 		       description AS description
-		FROM   Capspay.Pr_tax_type
+		FROM   Capspay.Pr_tax_type WITH (NOLOCK) 
 		WHERE  is_deleted = 0
 		       AND is_exclude_billing = 0
 		       AND is_employer = 1;
@@ -263,10 +263,10 @@
 	                FROM   Capspay.Cl_Project project
 	                WHERE  project.project_id = #{projectId}
 	                       AND project.is_deleted = 0) AS projectName
-	    FROM       Capspay.Rp_Report_Group_Detail groupDetail
-	    INNER JOIN Capspay.Rp_Report_Group reportGroup ON groupDetail.report_group_id = reportGroup.report_group_id
-	    INNER JOIN Capspay.Rp_Report report ON report.report_id = groupDetail.report_id
-	    LEFT JOIN  Capspay.Rp_Report_Group_Detail_Project groupDetailProject ON report.report_id = groupDetailProject.report_id
+	    FROM       Capspay.Rp_Report_Group_Detail groupDetail WITH (NOLOCK) 
+	    INNER JOIN Capspay.Rp_Report_Group reportGroup  WITH (NOLOCK) ON groupDetail.report_group_id = reportGroup.report_group_id
+	    INNER JOIN Capspay.Rp_Report report  WITH (NOLOCK) ON report.report_id = groupDetail.report_id
+	    LEFT JOIN  Capspay.Rp_Report_Group_Detail_Project groupDetailProject  WITH (NOLOCK) ON report.report_id = groupDetailProject.report_id
 	                                                                            AND groupDetailProject.project_id = #{projectId}
 	                                                                            AND groupDetailProject.is_deleted = 0
 	    WHERE      groupDetail.report_group_id = #{reportGroupId}
@@ -279,15 +279,15 @@
 	 <select id="fetchCpjnRowsForInvoiceGroup" parameterType="java.lang.Long" resultType="java.lang.String">
         SELECT     DISTINCT
                    cpjn.prod_job_num AS prodJobNum
-        FROM       Capspay.Ps_Pay_Sheet ps
-        INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+        FROM       Capspay.Ps_Pay_Sheet ps WITH (NOLOCK) 
+        INNER JOIN Capspay.Tc_Timecard_Header tch  WITH (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                                      AND tch.is_deleted = 0
-        INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
+        INNER JOIN Capspay.Tc_Timecard_Day tcd  WITH (NOLOCK) ON tcd.timecard_header_id = tch.timecard_header_id
                                                   AND tcd.is_deleted = 0
-        INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+        INNER JOIN Capspay.Tc_Timecard_Gross tcg  WITH (NOLOCK) ON tcg.timecard_header_id = tch.timecard_header_id
                                                     AND tcg.is_deleted = 0
                                                     AND COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) IS NOT NULL
-        INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) = cpjn.client_prod_job_num_id
+        INNER JOIN Capspay.Cl_Client_Prod_Job_Num cpjn  WITH (NOLOCK) ON COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) = cpjn.client_prod_job_num_id
         WHERE      Ps.invoice_group_id = #{invoiceGroupId}
         ORDER      BY
           cpjn.prod_job_num; 
