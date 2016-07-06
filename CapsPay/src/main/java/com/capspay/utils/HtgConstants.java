@@ -63,7 +63,7 @@ public class HtgConstants {
 	public static String PAY_CODE_FLATD = "FLATD";
 	public static String PAY_CODE_WORKD = "WORKD";
 	public static String PAY_CODE_WORK_1X = "WORK1";
-	public static String PAY_CODE_WORKG = "STR_WORKG";
+	public static String PAY_CODE_WORKG = "WORKG";
 	public static String PAY_CODE_HALF = "HALF";
 	
 	public static String RULE_CALCULATIOCN_SAG7D = "SAG7D";
