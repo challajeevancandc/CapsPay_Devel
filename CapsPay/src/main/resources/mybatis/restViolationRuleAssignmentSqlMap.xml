@@ -41,6 +41,7 @@
 			LEFT OUTER JOIN capspay.sys_security_user su ON t1.updated_by = su.security_user_id AND su.is_deleted = 0
 		WHERE t1.is_deleted = 0
 			AND t1.contract_id = #{contractId}
+			AND t3.is_deleted = 0
 		ORDER BY COALESCE(t5.union_id, ''),
 			COALESCE(t6.schedule_name, ''),
 			COALESCE(t7.occ_code, ''),
