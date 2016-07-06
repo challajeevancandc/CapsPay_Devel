@@ -506,7 +506,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						&& !cdRule.getRuleName().equals("Work Default - GUAR / Neg / Pension - PAID")
 						&& (cdRule.getPayCode().equals("GUAR")
 							|| cdRule.getPayCode().equals("MCALL")
-							|| cdRule.getPayCode().equals("MCALD")
 							|| cdRule.getPayCode().equals("FLATG")
 							|| cdRule.getPayCode().equals("HALF")
 							|| cdRule.getPayCode().equals("WORKG"))) {
