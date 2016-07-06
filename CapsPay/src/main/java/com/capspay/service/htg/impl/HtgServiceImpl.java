@@ -1,10 +1,10 @@
 package com.capspay.service.htg.impl;
 
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.NINTY_NINE;
 import static com.capspay.utils.ApplicationConstants.STR_NONE;
 import static com.capspay.utils.ApplicationConstants.ZERO;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.HtgConstants.HOURS_24;
 import static com.capspay.utils.HtgConstants.MINUTES_IN_HOUR;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_100X;
@@ -18,14 +18,17 @@ import static com.capspay.utils.HtgConstants.RATE_UNIT_DAY;
 import static com.capspay.utils.HtgConstants.RATE_UNIT_HOUR;
 import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
 import static com.capspay.utils.HtgConstants.STR_DAY1_TO_6;
-import static com.capspay.utils.HtgConstants.STR_FLATD;
-import static com.capspay.utils.HtgConstants.STR_FLATG;
-import static com.capspay.utils.HtgConstants.STR_GUAR;
-import static com.capspay.utils.HtgConstants.STR_HALF;
-import static com.capspay.utils.HtgConstants.STR_MCALD;
-import static com.capspay.utils.HtgConstants.STR_MCALL;
-import static com.capspay.utils.HtgConstants.STR_WORKD;
-import static com.capspay.utils.HtgConstants.STR_WORKG;
+import static com.capspay.utils.HtgConstants.PAY_CODE_FLATD;
+import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR1;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUARP;
+import static com.capspay.utils.HtgConstants.PAY_CODE_HALF;
+import static com.capspay.utils.HtgConstants.PAY_CODE_MCALD;
+import static com.capspay.utils.HtgConstants.PAY_CODE_MCALL;
+import static com.capspay.utils.HtgConstants.PAY_CODE_WORKD;
+import static com.capspay.utils.HtgConstants.PAY_CODE_WORKG;
+import static com.capspay.utils.HtgConstants.PAY_CODE_WORK1;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOA;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_NO_PAY;
@@ -463,25 +466,25 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// Check against guarantee days
-		if ((timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals("WORK1") && cdRule.getPayCode().startsWith("WG")) 
-				|| (cdRule.getPayCode().startsWith("GUAR") && cdRule.getCdRuleId() <= 0)) {
+		if ((timecardDay.getIsHalfDay() == 0 && !cdRule.getPayCode().equals(PAY_CODE_WORK1) && cdRule.getPayCode().startsWith("WG")) 
+				|| (cdRule.getPayCode().startsWith(PAY_CODE_GUAR) && cdRule.getCdRuleId() <= 0)) {
 			checkForGuaranteeHours(htgDetails, timecardDay, modifiedPunchList);
 		}
 		
 		// check for OREG
 		if ((timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) 
-				&& ((timecardDay.getIsHalfDay() == 0 && cdRule.getPayCode().startsWith("WG")) || (cdRule.getPayCode().startsWith("GUAR") && cdRule.getCdRuleId() <= 0))) {
+				&& ((timecardDay.getIsHalfDay() == 0 && cdRule.getPayCode().startsWith("WG")) || (cdRule.getPayCode().startsWith(PAY_CODE_GUAR) && cdRule.getCdRuleId() <= 0))) {
 			modifiedPunchList = checkOreg(tch, timecardDay, htgDetails, modifiedPunchList);
 		}
 		
 		if (StringUtils.isNotBlank(cdRule.getPensionCode()) && "PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
 			timecardDay.setPensionHours(BigDecimal.ZERO);
 		} else if (PUNCH_TYPE_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()) && StringUtils.isNotBlank(cdRule.getPensionCode()) && !STR_NONE.equalsIgnoreCase(cdRule.getPensionCode())) { 
-			if (STR_GUAR.equalsIgnoreCase(cdRule.getPensionCode())) {
+			if (PAY_CODE_GUAR.equalsIgnoreCase(cdRule.getPensionCode())) {
 				timecardDay.setPensionHours(hoursPerDay);
-			} else if (STR_MCALL.equalsIgnoreCase(cdRule.getPensionCode())) {
+			} else if (PAY_CODE_MCALL.equalsIgnoreCase(cdRule.getPensionCode())) {
 				timecardDay.setPensionHours(htgDetails.getMinimumCallHours());
-			} else if (STR_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
+			} else if (PAY_CODE_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
 				timecardDay.setPensionHours(hoursPerDay.divide(NUMBER_2, 4, RoundingMode.HALF_UP));
 			} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode()) && cdRule.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
 				timecardDay.setPensionHours(cdRule.getPensionHours());
@@ -635,7 +638,7 @@ public class HtgServiceImpl implements HtgService
 					}
 				}
 				
-				if (htgLongDayRule.getPenaltyType().equals(STR_GUAR)) {
+				if (htgLongDayRule.getPenaltyType().equalsIgnoreCase(PAY_CODE_GUAR)) {
 					increment = timecardDay.getGuaranteeHours();
 					
 					if (increment.compareTo(ZERO) == 0) {
@@ -986,7 +989,7 @@ public class HtgServiceImpl implements HtgService
 				
 				if ("PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
 					tcg.setPensionHours(tcg.getHours());
-				} else if (STR_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
+				} else if (PAY_CODE_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
 					tcg.setHours(tcg.getHours().divide(NUMBER_2, 2, RoundingMode.HALF_UP));
 					tcg.setPensionHours(tcg.getHours());
 				} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode())) {
@@ -1267,7 +1270,7 @@ public class HtgServiceImpl implements HtgService
 				htgDetails.setCdPayHours(origPunchTime);
 				
 				if (origPunchTime.compareTo(ZERO) == 0) {
-					payCode = STR_GUAR;
+					payCode = PAY_CODE_GUAR;
 					punchData.setPunchTime(htgDetails.getDailyGuaranteeHours());
 					htgDetails.setCdPayHours(htgDetails.getDailyGuaranteeHours());
 				}
@@ -1289,8 +1292,8 @@ public class HtgServiceImpl implements HtgService
 				//Special processing for Travel Days even when a CD Payment is not specified
 				
 				if (tcd.getIsHalfDay() == 1) {
-					payCode = STR_HALF;
-					punchData.setPunchTime(punchData.getPunchTime().divide(new BigDecimal("2"), 4, RoundingMode.HALF_UP));
+					payCode = PAY_CODE_HALF;
+					punchData.setPunchTime(punchData.getPunchTime().divide(NUMBER_2, 4, RoundingMode.HALF_UP));
 				}
 				
 				if (origPunchTime.compareTo(ZERO) > 0) {
@@ -1307,7 +1310,7 @@ public class HtgServiceImpl implements HtgService
 			if (cdRule.getPayHours().compareTo(ZERO) > 0) {
 				punchData.setPunchTime(cdRule.getPayHours());
 			}
-			punchData.setPunchTime(MULTIPLIER_100X);
+			punchData.setMultiplier(MULTIPLIER_100X);
 		} else if (payCode.startsWith("WG/3") 
 				|| payCode.startsWith("WG/5") 
 				|| payCode.startsWith("WG/6") 
@@ -1315,10 +1318,10 @@ public class HtgServiceImpl implements HtgService
 				|| payCode.startsWith("WG/12")) {
 			// Already set the hourly rate.
 			
-		} else if (payCode.startsWith(STR_GUAR) 
-				|| payCode.startsWith("GUAR1") 
-				|| payCode.startsWith("GUA1P") 
-				|| payCode.startsWith(STR_HALF)) {
+		} else if (payCode.startsWith(PAY_CODE_GUAR) 
+				|| payCode.startsWith(PAY_CODE_GUAR1) 
+				|| payCode.startsWith(PAY_CODE_GUARP) 
+				|| payCode.startsWith(PAY_CODE_HALF)) {
 			BigDecimal daysHours = BigDecimal.ZERO;
 			
 			if (htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
@@ -1358,11 +1361,11 @@ public class HtgServiceImpl implements HtgService
 					}
 				}
 				
-				if (payCode.equalsIgnoreCase("WORK1")) {
+				if (payCode.equalsIgnoreCase(PAY_CODE_WORK1)) {
 					// WORK1 - Actual Hours all at 1X
 					htgDetails.setCdPayHours(punchData.getPunchTime());
 					punchData.setMultiplier(MULTIPLIER_100X);
-				} else if (payCode.equalsIgnoreCase(STR_WORKD) || payCode.equalsIgnoreCase(STR_WORKG)) {
+				} else if (payCode.equalsIgnoreCase(PAY_CODE_WORKD) || payCode.equalsIgnoreCase(PAY_CODE_WORKG)) {
 					// WORKD - Actual Hours using OT Grid of day
 					// WORKG - Actual Hours using OT Grid (Day 1 - 5)
 				} 
@@ -1413,21 +1416,21 @@ public class HtgServiceImpl implements HtgService
 				if (payCode.equals("GUA1P")) {
 					// TODO: Use check premium guarantee
 				}
-			} else if (payCode.equals(STR_FLATD)) {
+			} else if (payCode.equals(PAY_CODE_FLATD)) {
 				// Don't use Grid, but first rate of day, e.g. 1X Days 1 - 5, 1.5X Day 6 and 2X Day 7
 				// TODO: 
 			}
 		}
 		
 		//If using Grid Multipliers, distribute hours
-		if (payCode.equals(STR_GUAR)
-				|| payCode.equals(STR_MCALL)
-				|| payCode.equals(STR_MCALD)
-				|| payCode.equals(STR_FLATG)
-				|| payCode.equals(STR_FLATD)
-				|| payCode.equalsIgnoreCase(STR_WORKD) 
-				|| payCode.equalsIgnoreCase(STR_WORKG)
-				|| payCode.equals(STR_HALF)) {
+		if (payCode.equalsIgnoreCase(PAY_CODE_GUAR)
+				|| payCode.equalsIgnoreCase(PAY_CODE_MCALL)
+				|| payCode.equalsIgnoreCase(PAY_CODE_MCALD)
+				|| payCode.equalsIgnoreCase(PAY_CODE_FLATG)
+				|| payCode.equalsIgnoreCase(PAY_CODE_FLATD)
+				|| payCode.equalsIgnoreCase(PAY_CODE_WORKD) 
+				|| payCode.equalsIgnoreCase(PAY_CODE_WORKG)
+				|| payCode.equalsIgnoreCase(PAY_CODE_HALF)) {
 			
 			for (HtgDayPunchData htgDayPunchData : punchList) {
 				htgDayPunchData.setIsCalculated(0);
@@ -1436,12 +1439,12 @@ public class HtgServiceImpl implements HtgService
 			
 			punchList = applyOtRule(htgDetails, tcd, otRule, htgDetails.getMpRules().get(tcd.getGridDate()), htgDetails.getCodRules().get(tcd.getGridDate()), punchList);
 			
-			if (payCode.equals(STR_HALF) || tcd.getIsHalfDay() == 1) {
+			if (payCode.equalsIgnoreCase(PAY_CODE_HALF) || tcd.getIsHalfDay() == 1) {
 				for (HtgDayPunchData htgDayPunchData : punchList) {
-					htgDayPunchData.setPunchTime(htgDayPunchData.getPunchTime().divide(new BigDecimal("2"), 4, RoundingMode.HALF_UP));
+					htgDayPunchData.setPunchTime(htgDayPunchData.getPunchTime().divide(NUMBER_2, 4, RoundingMode.HALF_UP));
 				}
 				
-				htgDetails.setCdPayHours(htgDetails.getCdPayHours().divide(new BigDecimal("2"), 4, RoundingMode.HALF_UP));
+				htgDetails.setCdPayHours(htgDetails.getCdPayHours().divide(NUMBER_2, 4, RoundingMode.HALF_UP));
 			}
 		}
 		

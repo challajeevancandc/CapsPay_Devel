@@ -58,4 +58,6 @@ public class ApplicationConstants {
 	
 	public static final String STR_NONE = "NONE";
 	
+	public static final String DATE_FORMAT = "yyyy-MM-dd";
+	
 }
