@@ -7,7 +7,7 @@
     <select id="getTimeCardTypeList" resultType="com.capspay.dto.system.TimeCardTypeDto">
 		SELECT  t1.timecard_type_id AS timeCardTypeId,
 		        t1.timecard_type AS timeCardType
-		FROM    capspay.tc_timecard_type t1
+		FROM    capspay.tc_timecard_type t1 WITH (NOLOCK) 
 		WHERE   t1.is_deleted = 0; 
     </select>
 </mapper>

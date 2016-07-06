@@ -13,14 +13,14 @@
      <select id="getTimecardsListTotal" parameterType="java.util.Map" resultType="java.lang.Integer">
      
 		SELECT  COUNT(*) AS totalRecords
-		FROM    CapsPay.tc_timecard_header t1 WITH ( NOLOCK )
-		        INNER JOIN CapsPay.em_project_employee t2 WITH ( NOLOCK ) ON t2.project_employee_id = t1.project_employee_id
+		FROM    CapsPay.tc_timecard_header t1 WITH (NOLOCK) 
+		        INNER JOIN CapsPay.em_project_employee t2 WITH (NOLOCK) ON t2.project_employee_id = t1.project_employee_id
 		                                                              AND t2.is_deleted = 0
 		                                                              AND t1.is_deleted = 0
 		                                                              AND t1.batch_id = #{batchId}
-		        LEFT OUTER JOIN CapsPay.tc_timecard_header t4 ON t1.timecard_header_id = t4.timecard_header_id
+		        LEFT OUTER JOIN CapsPay.tc_timecard_header t4 WITH (NOLOCK) ON t1.timecard_header_id = t4.timecard_header_id
 		                                                         AND t4.is_deleted = 0
-		        INNER JOIN CapsPay.em_employee t3 ON t2.employee_id = t3.employee_id
+		        INNER JOIN CapsPay.em_employee t3  WITH (NOLOCK) ON t2.employee_id = t3.employee_id
 		                                             AND t3.is_deleted = 0; 		        
 
     </select>
@@ -29,7 +29,7 @@
      
 		SELECT  SUM(IIF(t1.is_flagged = 1, 1, 0)) AS batchFlaggedCount,
 		        SUM(IIF(t1.is_calc_error = 1, 1, 0)) AS batchErrorCount
-		FROM    CapsPay.tc_timecard_header t1 WITH ( NOLOCK )
+		FROM    CapsPay.tc_timecard_header t1 WITH (NOLOCK) 
 		WHERE   t1.batch_id = #{batchId}
 		        AND t1.is_deleted = 0;
 		        
@@ -47,8 +47,8 @@
 		        t1.occupation_id AS occupationId,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount
-		FROM    CapsPay.em_occupation t1
-		        INNER JOIN CapsPay.hg_schedule_occupation t2 ON t1.schedule_occupation_id = t2.schedule_occupation_id
+		FROM    CapsPay.em_occupation t1 WITH (NOLOCK) 
+		        INNER JOIN CapsPay.hg_schedule_occupation t2  WITH (NOLOCK) ON t1.schedule_occupation_id = t2.schedule_occupation_id
 		WHERE   t1.is_deleted = 0
 		        AND t1.project_employee_id = #{projectEmployeeId}
 		ORDER BY occupationCode;      
@@ -60,14 +60,14 @@
 		SELECT  COUNT(*) AS timecardCount,
 		        SUM(COALESCE(t4.total_gross, 0) + COALESCE(t4.total_expenses, 0) + COALESCE(t4.total_otherpay, 0)) AS batchTotalGross,
 		        SUM(COALESCE(t4.estimated_gross, 0)) AS batchTotalEstimatedGross
-		FROM    CapsPay.tc_timecard_header t1 WITH ( NOLOCK )
-		        INNER JOIN CapsPay.em_project_employee t2 WITH ( NOLOCK ) ON t2.project_employee_id = t1.project_employee_id
+		FROM    CapsPay.tc_timecard_header t1 WITH (NOLOCK) 
+		        INNER JOIN CapsPay.em_project_employee t2 WITH (NOLOCK)  ON t2.project_employee_id = t1.project_employee_id
 		                                                              AND t2.is_deleted = 0
 		                                                              AND t1.is_deleted = 0
 		                                                              AND t1.batch_id = #{batchId}
-		        LEFT OUTER JOIN CapsPay.tc_timecard_header t4 ON t1.timecard_header_id = t4.timecard_header_id
+		        LEFT OUTER JOIN CapsPay.tc_timecard_header t4  WITH (NOLOCK) ON t1.timecard_header_id = t4.timecard_header_id
 		                                                         AND t4.is_deleted = 0
-		        INNER JOIN CapsPay.em_employee t3 ON t2.employee_id = t3.employee_id
+		        INNER JOIN CapsPay.em_employee t3  WITH (NOLOCK) ON t2.employee_id = t3.employee_id
 		                                             AND t3.is_deleted = 0
       
       </select>
@@ -99,9 +99,10 @@
 			        COALESCE(t1.created_on, '') AS createdDate,
 			        t1.batch_type AS batchType,
 			        COALESCE(ig.is_check_numbers_assigned, '0') AS isChecksPrinted,
-			        ( SELECT    COALESCE(ra.report_audit_id, '')
-			          FROM      CapsPay.rp_report_audit ra WITH ( NOLOCK )
-			          WHERE     ra.batch_id = t1.batch_id
+			        ( 
+			        	SELECT    COALESCE(ra.report_audit_id, '')
+			          	FROM      CapsPay.rp_report_audit ra WITH (NOLOCK) 
+			          	WHERE     ra.batch_id = t1.batch_id
 			                    AND ra.file_name = ra.report_name_id
 			                    AND ra.is_error = 0
 			          ORDER BY  ra.report_complete_datetime DESC
@@ -112,10 +113,10 @@
 			        t1.is_etc_batch isEtcBatch,
 			        t1.is_reviewed isReviewed,
 			        COALESCE(ig.invoice_group_id, '') AS invoiceGroupId
-			FROM    CapsPay.pa_batch t1 WITH ( NOLOCK )
-			        LEFT OUTER JOIN CapsPay.pr_invoice inv WITH ( NOLOCK ) ON t1.invoice_id = inv.invoice_id
+			FROM    CapsPay.pa_batch t1 WITH (NOLOCK) 
+			        LEFT OUTER JOIN CapsPay.pr_invoice inv WITH (NOLOCK)  ON t1.invoice_id = inv.invoice_id
 			                                                              AND inv.is_deleted = 0
-			        LEFT OUTER JOIN CapsPay.pr_invoice_group ig WITH ( NOLOCK ) ON ig.invoice_group_id = inv.invoice_group_id
+			        LEFT OUTER JOIN CapsPay.pr_invoice_group ig WITH (NOLOCK)  ON ig.invoice_group_id = inv.invoice_group_id
 			                                                              AND ig.is_deleted = 0
 			WHERE   t1.batch_id = #{batchId}
 			        AND t1.is_deleted = 0; 
@@ -144,32 +145,6 @@
 			            ); 
 
       </update>
-      <!-- <insert id = "saveOrUpdateProjectEmployeeDetails" parameterType = "java.util.Map">
-      
-      		INSERT  INTO CapsPay.tc_timecard_header
-			        ( batch_id,
-			          project_employee_id,
-			          occupation_id,
-			          timecard_header_id,
-			          is_flagged,
-			          check_memo,
-			          is_deleted,
-			          update_count,
-			          updated_on,
-			          updated_by
-			        )
-			VALUES  ( #{batchId},
-			          #{projectEmployeeId},
-			          #{occupationId},
-			          #{timecardHeaderId},
-			          0,
-			          #{checkMemo},
-			          0,
-			          0,
-			          GETDATE(),
-			          #{updateUser}
-			        )     
-      </insert> -->
       
       <update id="rejectBatch" parameterType = "java.util.Map">
       
@@ -227,8 +202,8 @@
 		        t1.severity AS severity,
 		        t1.is_deleted AS deleted,
 		        t1.updated_by AS updateUser
-		FROM    CapsPay.tc_timecard_msgs t1
-		        INNER JOIN CapsPay.tc_timecard_header pc ON pc.timecard_header_id = t1.timecard_header_id
+		FROM    CapsPay.tc_timecard_msgs t1 WITH (NOLOCK) 
+		        INNER JOIN CapsPay.tc_timecard_header pc  WITH (NOLOCK) ON pc.timecard_header_id = t1.timecard_header_id
 		                                                    AND pc.is_deleted = 0
 		                                                    AND t1.is_deleted = 0
 		WHERE   pc.batch_id = #{batchId}
@@ -243,8 +218,8 @@
 		        t1.severity AS severity,
 		        t1.is_deleted AS deleted,
 		        t1.updated_by AS updateUser
-		FROM    CapsPay.tc_timecard_msgs t1
-		        INNER JOIN CapsPay.pa_batch pb ON pb.batch_id = t1.batch_id
+		FROM    CapsPay.tc_timecard_msgs t1 WITH (NOLOCK) 
+		        INNER JOIN CapsPay.pa_batch pb  WITH (NOLOCK) ON pb.batch_id = t1.batch_id
 		                                          AND pb.batch_id = #{batchId}
 		                                          AND pb.is_deleted = 0
 		WHERE   t1.process_type != 'HTG'
@@ -266,7 +241,7 @@
      
      <select id="getTotalGross" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		SELECT SUM(total_gross + total_expenses) AS toalGross
-		FROM   Capspay.Tc_Timecard_Header
+		FROM   Capspay.Tc_Timecard_Header WITH (NOLOCK) 
 		WHERE  timecard_header_id = #{timecardHeaderId}
 	</select>
 	
@@ -283,18 +258,18 @@
 	<select id="checkHavingSagTimecards" parameterType="java.util.Map" resultType = "com.capspay.dto.combo.SagTypeDto">
 		SELECT  IIF(Sched.timecard_type_id = 2, 1, 0) AS isSourceSag,
 		        ISNULL(Trgt.issag, 0) isTargetSag
-		FROM    Capspay.Tc_Timecard_Header tch WITH ( NOLOCK )
-		        INNER JOIN Capspay.Em_Project_Employee proj_emp WITH ( NOLOCK ) ON tch.project_employee_id = Proj_emp.project_employee_id
+		FROM    Capspay.Tc_Timecard_Header tch WITH (NOLOCK) 
+		        INNER JOIN Capspay.Em_Project_Employee proj_emp WITH (NOLOCK)  ON tch.project_employee_id = Proj_emp.project_employee_id
 		                                                              AND Proj_emp.is_deleted = 0
-		        INNER JOIN Capspay.Hg_Schedule sched WITH ( NOLOCK ) ON Sched.schedule_id = Proj_emp.schedule_id
+		        INNER JOIN Capspay.Hg_Schedule sched WITH (NOLOCK)  ON Sched.schedule_id = Proj_emp.schedule_id
 		                                                              AND Sched.is_deleted = 0
 		        LEFT OUTER JOIN ( SELECT    tch.batch_id,
 		                                    IIF(Sched.timecard_type_id = 2, 1, 0) AS Issag
-		                          FROM      Capspay.Tc_Timecard_Header Tch WITH ( NOLOCK )
+		                          FROM      Capspay.Tc_Timecard_Header Tch WITH (NOLOCK) 
 		                                    INNER JOIN Capspay.Em_Project_Employee Proj_emp
-		                                    WITH ( NOLOCK ) ON tch.project_employee_id = Proj_emp.project_employee_id
+		                                    WITH (NOLOCK)  ON tch.project_employee_id = Proj_emp.project_employee_id
 		                                                       AND Proj_emp.is_deleted = 0
-		                                    INNER JOIN Capspay.Hg_Schedule Sched WITH ( NOLOCK ) ON Sched.schedule_id = Proj_emp.schedule_id
+		                                    INNER JOIN Capspay.Hg_Schedule Sched WITH (NOLOCK)  ON Sched.schedule_id = Proj_emp.schedule_id
 		                                                              AND Sched.is_deleted = 0
 		                          WHERE     tch.batch_id = #{targetBatchId}
 		                                    AND tch.is_deleted = 0
@@ -323,8 +298,8 @@
      
 		SELECT  pb.batch_id AS batchId,
 		        CONCAT(pb.batch_id, ' - ', FORMAT(pb.work_start_date, 'MM/dd'), ' - ', LEFT(pb.batch_description, 10)) AS batchDescription
-		FROM    Capspay.Pa_Batch pb
-		        INNER JOIN Capspay.Cl_Project cp ON cp.project_id = pb.project_id
+		FROM    Capspay.Pa_Batch pb WITH (NOLOCK) 
+		        INNER JOIN Capspay.Cl_Project cp  WITH (NOLOCK) ON cp.project_id = pb.project_id
 		WHERE   pb.is_deleted = 0
 		        AND pb.project_id = #{projectId}
 		        AND pb.batch_status IN ( 'Open', 'submitted' )
@@ -421,20 +396,20 @@
 			    			emem.Eor_Employee_Id AS eorEmployeeId,
 							projem.Update_Count AS updateCount,
 							sch.Timecard_Type_Id AS timecardTypeId
-		          FROM      CapsPay.Em_Project_Employee projem
-		                    INNER JOIN CapsPay.Em_Employee emEm ON projem.employee_id = emEm.employee_id
+		          FROM      CapsPay.Em_Project_Employee projem WITH (NOLOCK) 
+		                    INNER JOIN CapsPay.Em_Employee emEm  WITH (NOLOCK) ON projem.employee_id = emEm.employee_id
 		                                                           AND emEm.is_deleted = 0
-		                    INNER JOIN CapsPay.Hg_Union_Contract uncon ON projem.union_contract_id = uncon.union_contract_id
+		                    INNER JOIN CapsPay.Hg_Union_Contract uncon  WITH (NOLOCK) ON projem.union_contract_id = uncon.union_contract_id
 		                                                              AND uncon.is_deleted = 0
-		                    INNER JOIN CapsPay.Hg_Contract con ON uncon.contract_id = con.contract_id
+		                    INNER JOIN CapsPay.Hg_Contract con WITH (NOLOCK)  ON uncon.contract_id = con.contract_id
 		                                                          AND con.is_deleted = 0
-		                    INNER JOIN CapsPay.Ax_Union_Local unloc ON unloc.union_local_id = uncon.union_local_id
+		                    INNER JOIN CapsPay.Ax_Union_Local unloc  WITH (NOLOCK) ON unloc.union_local_id = uncon.union_local_id
 		                                                              AND unloc.is_deleted = 0
-		                    INNER JOIN CapsPay.Em_Occupation eo ON eo.project_employee_id = projem.project_employee_id
+		                    INNER JOIN CapsPay.Em_Occupation eo WITH (NOLOCK)  ON eo.project_employee_id = projem.project_employee_id
 		                                                           AND eo.is_deleted = 0
-		                    INNER JOIN CapsPay.Hg_Schedule_Occupation hso ON eo.schedule_occupation_id = hso.schedule_occupation_id
+		                    INNER JOIN CapsPay.Hg_Schedule_Occupation hso  WITH (NOLOCK) ON eo.schedule_occupation_id = hso.schedule_occupation_id
 		                                                              AND hso.is_deleted = 0
-		                    LEFT OUTER JOIN CapsPay.Hg_Schedule sch ON sch.schedule_id = projem.schedule_id
+		                    LEFT OUTER JOIN CapsPay.Hg_Schedule sch  WITH (NOLOCK) ON sch.schedule_id = projem.schedule_id
 		                                                              AND sch.is_deleted = 0
 		          WHERE     projem.is_deleted = 0
 		                    AND emEm.last_name LIKE #{lastName}
@@ -471,20 +446,20 @@
 			    unloc.union_local_id AS unionLocalId,
 			    emem.Eor_Employee_Id AS eorEmployeeId,
 			    sch.Timecard_Type_Id AS timecardTypeId
-		FROM    Capspay.Em_Project_Employee projem
-		        INNER JOIN Capspay.Em_Employee emem ON projem.employee_id = emem.employee_id
+		FROM    Capspay.Em_Project_Employee projem WITH (NOLOCK) 
+		        INNER JOIN Capspay.Em_Employee emem  WITH (NOLOCK) ON projem.employee_id = emem.employee_id
 		                                               AND emem.is_deleted = 0
-		        INNER JOIN Capspay.Hg_Union_Contract uncon ON projem.union_contract_id = uncon.union_contract_id
+		        INNER JOIN Capspay.Hg_Union_Contract uncon  WITH (NOLOCK) ON projem.union_contract_id = uncon.union_contract_id
 		                                                      AND uncon.is_deleted = 0
-		        INNER JOIN Capspay.Hg_Contract con ON uncon.contract_id = con.contract_id
+		        INNER JOIN Capspay.Hg_Contract con  WITH (NOLOCK) ON uncon.contract_id = con.contract_id
 		                                             AND con.is_deleted = 0
-		        INNER JOIN Capspay.Ax_Union_Local unloc ON unloc.union_local_id = uncon.union_local_id
+		        INNER JOIN Capspay.Ax_Union_Local unloc  WITH (NOLOCK) ON unloc.union_local_id = uncon.union_local_id
 		                                                   AND unloc.is_deleted = 0
-		        INNER JOIN Capspay.Em_Occupation eo ON eo.project_employee_id = projem.project_employee_id
+		        INNER JOIN Capspay.Em_Occupation eo  WITH (NOLOCK) ON eo.project_employee_id = projem.project_employee_id
 		                                               AND eo.is_deleted = 0
-		        INNER JOIN Capspay.Hg_Schedule_Occupation hso ON eo.schedule_occupation_id = hso.schedule_occupation_id
+		        INNER JOIN Capspay.Hg_Schedule_Occupation hso  WITH (NOLOCK) ON eo.schedule_occupation_id = hso.schedule_occupation_id
 		                                                         AND hso.is_deleted = 0
-		        LEFT OUTER JOIN Capspay.Hg_Schedule sch ON sch.schedule_id = projem.schedule_id
+		        LEFT OUTER JOIN Capspay.Hg_Schedule sch WITH (NOLOCK)  ON sch.schedule_id = projem.schedule_id
 		                                                   AND sch.is_deleted = 0
 		WHERE   projem.is_deleted = 0
 		        AND projem.project_id = #{projectId}
@@ -510,10 +485,10 @@
                      ELSE FORMAT(GETDATE(), 'yyyy-MM-dd')
                 END AS dueDate ,
                 is_etc_batch AS isEtcBatch
-      FROM      CapsPay.pa_batch pb WITH ( NOLOCK )
-                INNER JOIN CapsPay.cl_project pr WITH ( NOLOCK ) ON pb.Project_Id = pr.Project_Id
+      FROM      CapsPay.pa_batch pb WITH (NOLOCK) 
+                INNER JOIN CapsPay.cl_project pr WITH (NOLOCK)  ON pb.Project_Id = pr.Project_Id
                                                               AND pr.Is_Deleted = 0
-                INNER JOIN CapsPay.cl_client cl WITH ( NOLOCK ) ON pr.Client_Id = cl.Client_Id
+                INNER JOIN CapsPay.cl_client cl WITH (NOLOCK)  ON pr.Client_Id = cl.Client_Id
                                                               AND cl.Is_Deleted = 0
       WHERE     pb.Batch_Id = #{batchId}
                 AND pb.Is_Deleted = 0    
@@ -523,7 +498,7 @@
      <select id="isZeroGross" parameterType="java.lang.Long" resultType="java.lang.Long">
      
 		SELECT MAX(timecard_header_id) AS zeroGrossCard
-		FROM   Capspay.Tc_Timecard_Header WITH ( Nolock )
+		FROM   Capspay.Tc_Timecard_Header WITH (NOLOCK) 
 		WHERE  batch_id = #{batchId}
 		       AND is_deleted = 0
 		       AND COALESCE(timecard_type_id, '') != 5
@@ -534,31 +509,10 @@
      <select id="getTimecardsWithNullEorEmployee" parameterType="java.lang.Long" resultType="java.lang.Integer">
      
 		SELECT  COUNT(Timecard_Header_Id)
-		FROM    Capspay.Tc_Timecard_Header WITH ( Nolock )
+		FROM    Capspay.Tc_Timecard_Header WITH (NOLOCK) 
 		WHERE   batch_id = #{batchId}
 		        AND ( eor_employee_id IS NULL OR eor_employee_id = 0 )
 		        AND is_deleted = 0;      
      
      </select>
-
-     <!-- <select id="isFlagged" parameterType="java.lang.Long" resultType="java.lang.Long">
-     
-		SELECT MAX(timecard_header_id) AS isFlagged
-		FROM   Capspay.Tc_Timecard_Header WITH ( Nolock )
-		WHERE  batch_id = #{batchId}
-		       AND is_deleted = 0
-		       AND is_flagged = 1; 
-     
-     </select>
-     
-	<select id="isErrored" parameterType="java.lang.Long" resultType="java.lang.Long">
-	
-		SELECT MAX(t1.timecard_header_id) AS isErrored
-		FROM   Capspay.Tc_Timecard_Header t1 WITH ( Nolock )
-		WHERE  t1.batch_id = #{batchId}
-		       AND t1.is_deleted = 0
-		       AND t1.is_calc_error = 1;	
-	
-	</select>   -->  
-    
-    </mapper>
+</mapper>

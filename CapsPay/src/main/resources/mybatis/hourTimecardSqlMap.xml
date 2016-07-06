@@ -68,9 +68,9 @@
 		        NULL AS workStatusId,
 			   	un.Union_Local_Id AS unionLocalId 
 		FROM    CapsPay.em_employee cl_emp WITH ( NOLOCK )
-		        INNER JOIN CapsPay.cl_client cl WITH ( NOLOCK ) ON cl.client_id = cl_emp.client_id
+		        INNER JOIN CapsPay.cl_client cl WITH (NOLOCK) ON cl.client_id = cl_emp.client_id
 		                                                           AND cl.is_deleted = 0
-		        LEFT JOIN CapsPay.em_project_employee proj_emp WITH ( NOLOCK ) ON proj_emp.employee_id = cl_emp.employee_id
+		        LEFT JOIN CapsPay.em_project_employee proj_emp WITH (NOLOCK) ON proj_emp.employee_id = cl_emp.employee_id
 		                                                              AND proj_emp.is_deleted = 0
 		                                                              AND proj_emp.contract_id IN (
 		                                                              SELECT
@@ -80,37 +80,37 @@
 		                                                              WHERE
 		                                                              cl_cont.client_id = cl.client_id
 		                                                              AND cl_cont.is_deleted = 0 )
-		        LEFT JOIN CapsPay.cl_project proj WITH ( NOLOCK ) ON proj.project_id = proj_emp.project_id
+		        LEFT JOIN CapsPay.cl_project proj WITH (NOLOCK) ON proj.project_id = proj_emp.project_id
 		                                                             AND proj.is_deleted = 0
 		        LEFT JOIN CapsPay.cl_client_type cl_type ON cl_type.client_type_id = cl.client_type_id
 		                                                    AND cl_type.is_deleted = 0
 		        LEFT JOIN CapsPay.hg_contract_type cont_type ON cont_type.contract_type_id = proj.contract_type_id
 		                                                        AND cont_type.is_deleted = 0
-		        LEFT JOIN CapsPay.hg_union_contract un_cont WITH ( NOLOCK ) ON un_cont.union_contract_id = proj_emp.union_contract_id
+		        LEFT JOIN CapsPay.hg_union_contract un_cont WITH (NOLOCK) ON un_cont.union_contract_id = proj_emp.union_contract_id
 		                                                              AND un_cont.is_deleted = 0
-		        LEFT JOIN CapsPay.hg_contract cont WITH ( NOLOCK ) ON cont.contract_id = un_cont.contract_id
+		        LEFT JOIN CapsPay.hg_contract cont WITH (NOLOCK) ON cont.contract_id = un_cont.contract_id
 		                                                              AND cont.is_deleted = 0
 		                                                              AND cont.contract_type_id = COALESCE(proj.contract_type_id,
 		                                                              cl.client_type_id)
-		        LEFT JOIN CapsPay.ax_union_local un WITH ( NOLOCK ) ON un.union_local_id = un_cont.union_local_id
+		        LEFT JOIN CapsPay.ax_union_local un WITH (NOLOCK) ON un.union_local_id = un_cont.union_local_id
 		                                                              AND un.is_deleted = 0
-		        LEFT JOIN CapsPay.hg_schedule sched WITH ( NOLOCK ) ON sched.schedule_id = proj_emp.schedule_id
+		        LEFT JOIN CapsPay.hg_schedule sched WITH (NOLOCK) ON sched.schedule_id = proj_emp.schedule_id
 		                                                              AND sched.is_deleted = 0
-		        LEFT JOIN CapsPay.pa_batch pb WITH ( NOLOCK ) ON pb.project_id = proj.project_id
+		        LEFT JOIN CapsPay.pa_batch pb WITH (NOLOCK) ON pb.project_id = proj.project_id
 		                                                         AND pb.is_deleted = 0
-		        LEFT JOIN CapsPay.em_occupation occ WITH ( NOLOCK ) ON occ.project_employee_id = proj_emp.project_employee_id
+		        LEFT JOIN CapsPay.em_occupation occ WITH (NOLOCK) ON occ.project_employee_id = proj_emp.project_employee_id
 		                                                              AND occ.is_deleted = 0
-		        LEFT JOIN CapsPay.tc_timecard_header tch WITH ( NOLOCK ) ON tch.batch_id = pb.batch_id
+		        LEFT JOIN CapsPay.tc_timecard_header tch WITH (NOLOCK) ON tch.batch_id = pb.batch_id
 		                                                              AND tch.is_deleted = 0
 		                                                              AND tch.occupation_id = occ.occupation_id
 		                                                              AND tch.project_employee_id = proj_emp.project_employee_id
-		        LEFT JOIN CapsPay.hg_schedule_occupation sched_occ WITH ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+		        LEFT JOIN CapsPay.hg_schedule_occupation sched_occ WITH (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
 		                                                              AND sched_occ.is_deleted = 0
-		        LEFT JOIN CapsPay.eo_eor_employee emp WITH ( NOLOCK ) ON emp.eor_employee_id = cl_emp.eor_employee_id
+		        LEFT JOIN CapsPay.eo_eor_employee emp WITH (NOLOCK) ON emp.eor_employee_id = cl_emp.eor_employee_id
 		                                                              AND emp.is_deleted = 0
-		        LEFT JOIN CapsPay.eo_eor_employee_master emp_m WITH ( NOLOCK ) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		        LEFT JOIN CapsPay.eo_eor_employee_master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		                                                              AND emp_m.is_deleted = 0
-		        LEFT JOIN CapsPay.eo_eor_employee_address emp_addr WITH ( NOLOCK ) ON emp_addr.eor_employee_id = emp.eor_employee_id
+		        LEFT JOIN CapsPay.eo_eor_employee_address emp_addr WITH (NOLOCK) ON emp_addr.eor_employee_id = emp.eor_employee_id
 		                                                              AND emp_addr.addr_type = 'P'
 		                                                              AND emp_addr.effective_date = ( SELECT
 		                                                              MAX(effective_date)
@@ -120,8 +120,8 @@
 		                                                              addr2.eor_employee_id = emp.eor_employee_id
 		                                                              AND addr2.addr_type = 'P'
 		                                                              )
-		        LEFT JOIN CapsPay.aa_employee_type emp_type WITH ( NOLOCK ) ON emp_type.employee_type_id = emp.employee_type_id
-		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH ( NOLOCK ) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
+		        LEFT JOIN CapsPay.aa_employee_type emp_type WITH (NOLOCK) ON emp_type.employee_type_id = emp.employee_type_id
+		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH (NOLOCK) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
 		                                                              AND eor_loc.is_deleted = 0
 		WHERE   cl_emp.is_deleted = 0 AND Sched_occ.is_active = 1
 		        AND cl_emp.ssn = #{ssn}
@@ -149,9 +149,9 @@
 		        ct.Contract_Type AS contractType,
 		        NULL AS workZoneId,
 		        NULL AS workStatusId
-		FROM    CapsPay.pa_batch pb
-		        INNER JOIN CapsPay.cl_project cp ON pb.project_id = cp.project_id
-		        LEFT JOIN CapsPay.Hg_Contract_Type ct ON ct.Contract_Type_Id = cp.Contract_Type_Id
+		FROM    CapsPay.pa_batch pb WITH (NOLOCK) 
+		        INNER JOIN CapsPay.cl_project cp  WITH (NOLOCK) ON pb.project_id = cp.project_id
+		        LEFT JOIN CapsPay.Hg_Contract_Type ct  WITH (NOLOCK) ON ct.Contract_Type_Id = cp.Contract_Type_Id
 		WHERE   pb.is_deleted = 0
 		        AND pb.batch_id = #{batchId};    	
     
@@ -190,26 +190,19 @@
 		        ssu.user_id AS userId,
 		        tch.is_cfwt_exempt AS isCfwtExempt,
 		        tch.is_sick_time_accrual AS isSickTimeAccrual
-		FROM    CapsPay.tc_timecard_header tch
-		        INNER JOIN CapsPay.em_project_employee epe ON tch.project_employee_id = epe.project_employee_id
+		FROM    CapsPay.tc_timecard_header tch WITH (NOLOCK) 
+		        INNER JOIN CapsPay.em_project_employee epe  WITH (NOLOCK) ON tch.project_employee_id = epe.project_employee_id
 		                                                      AND epe.is_deleted = 0
-		        INNER JOIN CapsPay.em_employee eme ON epe.employee_id = eme.employee_id
+		        INNER JOIN CapsPay.em_employee eme  WITH (NOLOCK) ON epe.employee_id = eme.employee_id
 		                                              AND eme.is_deleted = 0
-		        INNER JOIN CapsPay.eo_eor_employee eor ON eor.eor_employee_id = eme.eor_employee_id
-		        INNER JOIN CapsPay.pa_batch pb ON tch.batch_id = pb.batch_id
+		        INNER JOIN CapsPay.eo_eor_employee eor WITH (NOLOCK)  ON eor.eor_employee_id = eme.eor_employee_id
+		        INNER JOIN CapsPay.pa_batch pb  WITH (NOLOCK) ON tch.batch_id = pb.batch_id
 		                                          AND pb.is_deleted = 0
-		        LEFT JOIN CapsPay.sys_security_user ssu ON ssu.security_user_id = tch.updated_by
-		        LEFT JOIN CapsPay.tc_timecard_header_adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
-		        LEFT JOIN CapsPay.Aa_Employee_Type emp_type ON emp_type.Employee_Type_Id = eor.Employee_Type_Id
+		        LEFT JOIN CapsPay.sys_security_user ssu  WITH (NOLOCK) ON ssu.security_user_id = tch.updated_by
+		        LEFT JOIN CapsPay.tc_timecard_header_adjustment tcha  WITH (NOLOCK) ON tch.timecard_header_id = tcha.timecard_header_id
+		        LEFT JOIN CapsPay.Aa_Employee_Type emp_type  WITH (NOLOCK) ON emp_type.Employee_Type_Id = eor.Employee_Type_Id
 		WHERE   tch.batch_id = #{batchId}
-<!-- 		        AND ( eme.last_name ${sign} #{lastName}
-		              OR ( eme.last_name = #{lastName} AND eme.first_name ${sign} #{firstName})
-		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn ${sign} #{ssn} )   
-		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
-				    AND ISNULL(tch.Start_Of_Week, pb.work_start_date) ${sign} #{startOfWeek})
-		              OR ( eme.last_name = #{lastName} AND eme.first_name = #{firstName} AND eme.ssn = #{ssn}
-				    AND COALESCE(tch.start_of_week, pb.work_start_date) = #{startOfWeek} AND tch.timecard_header_id ${sign} #{timecardHeaderId})) -->
-				    AND tch.timecard_header_id ${sign} #{timecardHeaderId}
+				AND tch.timecard_header_id ${sign} #{timecardHeaderId}
 		        AND tch.is_deleted = 0
 		        AND tch.timecard_type_id = 5
 		        AND tcha.is_negative_adjustment = 0
@@ -223,7 +216,6 @@
      </select>
      
      <select id="getProjectEmployeeDetail" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
-		
 		SELECT TOP 1
 		        proj_emp.project_employee_id AS projectEmployeeId,
 		        proj_emp.project_id AS projectId,
@@ -246,8 +238,8 @@
 		        proj_emp.update_count AS updateCount,
 		        proj_emp.updated_on AS updateDatetime,
 		        proj_emp.updated_by AS updateUser
-		FROM    CapsPay.em_project_employee proj_emp
-		        LEFT OUTER JOIN CapsPay.cl_department dept ON dept.department_id = proj_emp.department_id
+		FROM    CapsPay.em_project_employee proj_emp WITH (NOLOCK) 
+		        LEFT OUTER JOIN CapsPay.cl_department dept  WITH (NOLOCK) ON dept.department_id = proj_emp.department_id
 		WHERE   proj_emp.is_deleted = 0
 		        AND proj_emp.Project_Employee_Id = #{projectEmployeeId}
 		ORDER BY proj_emp.project_employee_id;
@@ -304,7 +296,7 @@
 		        occ.update_count AS updateCount,
 		        occ.updated_on AS updateDatetime,
 		        occ.updated_by AS updateUser
-		FROM    CapsPay.em_occupation occ
+		FROM    CapsPay.em_occupation occ WITH (NOLOCK) 
 		WHERE   occ.is_deleted = 0
 		        AND occ.project_employee_id = #{projectEmployeeId}
 		        AND occ.schedule_occupation_id = #{contractUnionScheduleOccupationId}
@@ -421,22 +413,22 @@
 			   	tch.union_local_id AS unionLocalId,
 				tch.total_gross AS totalGross
 		FROM    CapsPay.tc_timecard_header tch WITH ( NOLOCK )
-		        INNER JOIN CapsPay.em_project_employee proj_emp WITH ( NOLOCK ) ON proj_emp.project_employee_id = tch.project_employee_id
-		        INNER JOIN CapsPay.em_employee cl_emp WITH ( NOLOCK ) ON proj_emp.employee_id = cl_emp.employee_id
-		        INNER JOIN CapsPay.em_occupation occ WITH ( NOLOCK ) ON tch.occupation_id = occ.occupation_id
-		        INNER JOIN CapsPay.hg_schedule_occupation sched_occ WITH ( NOLOCK ) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
-		        INNER JOIN CapsPay.hg_schedule sched WITH ( NOLOCK ) ON sched.schedule_id = sched_occ.schedule_id
-			    INNER JOIN CapsPay.hg_contract cont WITH ( NOLOCK ) ON cont.contract_id = tch.contract_id
-			    INNER JOIN CapsPay.ax_union_local un WITH ( NOLOCK ) ON tch.union_local_id = un.union_local_id
-			    INNER JOIN CapsPay.hg_union_contract un_cont WITH ( NOLOCK ) ON un_cont.union_contract_id = sched.union_contract_id
-		        INNER JOIN CapsPay.pa_batch pb WITH ( NOLOCK ) ON pb.batch_id = tch.batch_id
-		        INNER JOIN CapsPay.cl_client cl WITH ( NOLOCK ) ON cl.client_id = cl_emp.client_id
-		        LEFT OUTER JOIN CapsPay.su_tracking_key_set tk_set WITH ( NOLOCK ) ON tk_set.tracking_key_set_id = cl.tracking_key_set_id
-		        INNER JOIN CapsPay.cl_project proj WITH ( NOLOCK ) ON proj_emp.project_id = proj.project_id
-		        LEFT OUTER JOIN CapsPay.su_tracking_key_set tk_set_proj WITH ( NOLOCK ) ON proj.tracking_key_set_id = tk_set_proj.tracking_key_set_id
-		        LEFT OUTER JOIN CapsPay.eo_eor_employee emp WITH ( NOLOCK ) ON cl_emp.eor_employee_id = emp.eor_employee_id
-		        LEFT OUTER JOIN CapsPay.eo_eor_employee_master emp_m WITH ( NOLOCK ) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-		        LEFT OUTER JOIN CapsPay.eo_eor_employee_address addr WITH ( NOLOCK ) ON emp.eor_employee_id = addr.eor_employee_id
+		        INNER JOIN CapsPay.em_project_employee proj_emp WITH (NOLOCK) ON proj_emp.project_employee_id = tch.project_employee_id
+		        INNER JOIN CapsPay.em_employee cl_emp WITH (NOLOCK) ON proj_emp.employee_id = cl_emp.employee_id
+		        INNER JOIN CapsPay.em_occupation occ WITH (NOLOCK) ON tch.occupation_id = occ.occupation_id
+		        INNER JOIN CapsPay.hg_schedule_occupation sched_occ WITH (NOLOCK) ON sched_occ.schedule_occupation_id = occ.schedule_occupation_id
+		        INNER JOIN CapsPay.hg_schedule sched WITH (NOLOCK) ON sched.schedule_id = sched_occ.schedule_id
+			    INNER JOIN CapsPay.hg_contract cont WITH (NOLOCK) ON cont.contract_id = tch.contract_id
+			    INNER JOIN CapsPay.ax_union_local un WITH (NOLOCK) ON tch.union_local_id = un.union_local_id
+			    INNER JOIN CapsPay.hg_union_contract un_cont WITH (NOLOCK) ON un_cont.union_contract_id = sched.union_contract_id
+		        INNER JOIN CapsPay.pa_batch pb WITH (NOLOCK) ON pb.batch_id = tch.batch_id
+		        INNER JOIN CapsPay.cl_client cl WITH (NOLOCK) ON cl.client_id = cl_emp.client_id
+		        LEFT OUTER JOIN CapsPay.su_tracking_key_set tk_set WITH (NOLOCK) ON tk_set.tracking_key_set_id = cl.tracking_key_set_id
+		        INNER JOIN CapsPay.cl_project proj WITH (NOLOCK) ON proj_emp.project_id = proj.project_id
+		        LEFT OUTER JOIN CapsPay.su_tracking_key_set tk_set_proj WITH (NOLOCK) ON proj.tracking_key_set_id = tk_set_proj.tracking_key_set_id
+		        LEFT OUTER JOIN CapsPay.eo_eor_employee emp WITH (NOLOCK) ON cl_emp.eor_employee_id = emp.eor_employee_id
+		        LEFT OUTER JOIN CapsPay.eo_eor_employee_master emp_m WITH (NOLOCK) ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		        LEFT OUTER JOIN CapsPay.eo_eor_employee_address addr WITH (NOLOCK) ON emp.eor_employee_id = addr.eor_employee_id
 		                                                              AND addr.addr_type = 'P'
 		                                                              AND addr.effective_date = ( SELECT
 		                                                              MAX(effective_date)
@@ -448,9 +440,9 @@
 		                                                              AND addr2.addr_type = 'P'
 		                                                             <![CDATA[ AND addr2.EFFECTIVE_DATE <= GETDATE() ]]>
 		                                                              )
-		        LEFT OUTER JOIN CapsPay.aa_employee_type emp_type WITH ( NOLOCK ) ON emp_type.employee_type_id = emp.employee_type_id
-		        LEFT OUTER JOIN CapsPay.sys_security_user sys WITH ( NOLOCK ) ON sys.security_user_id = tch.updated_by
-		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH ( NOLOCK ) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
+		        LEFT OUTER JOIN CapsPay.aa_employee_type emp_type WITH (NOLOCK) ON emp_type.employee_type_id = emp.employee_type_id
+		        LEFT OUTER JOIN CapsPay.sys_security_user sys WITH (NOLOCK) ON sys.security_user_id = tch.updated_by
+		        LEFT OUTER JOIN CapsPay.eo_eor_loan_out_corp eor_loc WITH (NOLOCK) ON eor_loc.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
 		        LEFT OUTER JOIN CapsPay.tc_timecard_header_adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
 		                                                              AND tcha.is_deleted = 0
 		WHERE   tch.is_deleted = 0
@@ -531,8 +523,8 @@
 			        tcd.night_premium_id AS npRuleId,
 			        tcg.work_start_date AS workStartDate,
 			        tcg.work_end_date AS workEndDate
-			FROM    CapsPay.tc_timecard_day tcd
-			INNER JOIN CapsPay.tc_timecard_gross tcg on tcd.timecard_day_id = tcg.timecard_day_id and tcg.is_deleted=0
+			FROM    CapsPay.tc_timecard_day tcd WITH (NOLOCK) 
+			INNER JOIN CapsPay.tc_timecard_gross tcg  WITH (NOLOCK) ON tcd.timecard_day_id = tcg.timecard_day_id and tcg.is_deleted=0
 			WHERE   tcd.timecard_header_id = #{timecardHeaderId}
 			        AND tcd.is_deleted = 0
 			        AND ( tcd.g_date = #{workStartDate}
@@ -549,7 +541,7 @@
 					epe.project_employee_id AS projectEmployeeId,
                     epe.contract_id AS contractId,
                     epe.union_contract_id AS contractUnionId 
-			FROM    CapsPay.em_project_employee epe
+			FROM    CapsPay.em_project_employee epe WITH (NOLOCK) 
 			WHERE   epe.employee_id = #{clientEmployeeId}
 			        AND epe.contract_id = #{contractId}
 			        AND epe.union_contract_id = #{contractUnionId} 
