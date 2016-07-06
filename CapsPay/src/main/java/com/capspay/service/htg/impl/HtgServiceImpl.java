@@ -483,6 +483,26 @@ public class HtgServiceImpl implements HtgService
 		if ((timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) 
 				&& ((timecardDay.getIsHalfDay() == 0 && cdRule.getPayCode().startsWith("WG")) || (cdRule.getPayCode().startsWith(PAY_CODE_GUAR) && cdRule.getCdRuleId() <= 0))) {
 			modifiedPunchList = checkOreg(tch, timecardDay, htgDetails, modifiedPunchList);
+		} else {
+			
+			if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0 || tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
+				BigDecimal guarHours = timecardDay.getGuaranteeHours();
+				
+				if (guarHours.compareTo(BigDecimal.ZERO) > 0) {
+					guarHours = tch.getGuaranteeHours();
+				}
+				
+				BigDecimal workedHours = BigDecimal.ZERO;
+				
+				for (HtgDayPunchData htgDayPunchData : modifiedPunchList) {
+					workedHours = workedHours.add(htgDayPunchData.getPunchTime());
+				}
+				
+				if (workedHours.compareTo(guarHours) > 0) {
+					modifiedPunchList = checkOreg(tch, timecardDay, htgDetails, modifiedPunchList);
+				}
+			}
+			
 		}
 		
 		if (StringUtils.isNotBlank(cdRule.getPensionCode()) && PENSION_CODE_PAID.equalsIgnoreCase(cdRule.getPensionCode())) {
