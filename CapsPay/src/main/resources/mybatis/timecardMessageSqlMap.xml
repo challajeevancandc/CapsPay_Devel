@@ -22,7 +22,7 @@
 		        tc_msgs.severity AS severity ,
 		        tc_msgs.is_deleted AS isDeleted ,
 		        tc_msgs.updated_by AS updateUser
-		FROM    Capspay.Tc_Timecard_Msgs tc_msgs
+		FROM    Capspay.Tc_Timecard_Msgs tc_msgs WITH (NOLOCK) 
 		WHERE   tc_msgs.Timecard_Header_Id = #{timecardHeaderId}
 		        AND tc_msgs.is_deleted = 0
 		ORDER BY computeMessage;		   
