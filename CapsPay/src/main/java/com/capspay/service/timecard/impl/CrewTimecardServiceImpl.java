@@ -1,6 +1,9 @@
 package com.capspay.service.timecard.impl;
 
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
+
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -39,10 +42,9 @@ import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
-import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
-import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.service.timecard.TimecardIoService;;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -50,15 +52,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 
 	private static final Logger logger = LoggerFactory.getLogger(CrewTimecardServiceImpl.class);
 	
-	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT);
 	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 
 	@Autowired
 	private CrewTimecardDao crewTimecardDao;
-	
-	@Autowired
-	private BatchService batchService;
-	
+
 	@Autowired
 	private HtgCalculationDao htgCalculationDao;
 	
@@ -98,7 +97,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			
 			for (int i = 0; i < noOfDays; i++) {
 				cal.setTime(tempDate);
-				int day = cal.get(Calendar.DAY_OF_WEEK);
 				// String dow = getDOW(day);
 				CrewTimecardDayDto timecardDayDto = new CrewTimecardDayDto();
 				timecardDayDto.setGridIndex(i);
@@ -137,7 +135,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 							timecardDayDto.setIsApplyGracePeriod2(batchDefault.getIsGraceMeal2());
 							timecardDayDto.setIsApplyWrapPeriod(batchDefault.getIsGraceWrap());
 							timecardDayDto.setTimeIn(BigDecimal.ZERO);
-							timecardDayDto.setSickOrVacation("");
+							timecardDayDto.setSickOrVacation(EMPTY_STRING);
 							timecardDayDto.setSickOrVacationHours(BigDecimal.ZERO);
 							
 							if("VENUE".equalsIgnoreCase(crewTimecardDto.getTimecardType())) {
@@ -164,8 +162,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 										timecardDayDto.setWorkStatus("HOL");
 										timecardDayDto.setWorkStatusDescription("Holiday");
 									} else {
-										timecardDayDto.setWorkStatus("");
-										timecardDayDto.setWorkStatusDescription("");
+										timecardDayDto.setWorkStatus(EMPTY_STRING);
+										timecardDayDto.setWorkStatusDescription(EMPTY_STRING);
 									}
 								}
 								
@@ -179,9 +177,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					if (!defaultsApplied) {
 						//No Default for this Day
 						timecardDayDto.setIsProduction(0);
-						timecardDayDto.setWorkStatus("");
-						timecardDayDto.setWorkStatusDescription("");
-						timecardDayDto.setWorkZone("");
+						timecardDayDto.setWorkStatus(EMPTY_STRING);
+						timecardDayDto.setWorkStatusDescription(EMPTY_STRING);
+						timecardDayDto.setWorkZone(EMPTY_STRING);
 						timecardDayDto.setIsNdb(0);
 						timecardDayDto.setNdbTimeIn(BigDecimal.ZERO);
 						timecardDayDto.setNdbTimeOut(BigDecimal.ZERO);
@@ -214,7 +212,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 					timecardDayDto.setIsHoliday(0);
 				}
 				cal.setTime(tempDate);
-				int day = cal.get(Calendar.DAY_OF_WEEK) - 1;
 				// String dow = getDOW(day);
 				//timecardDayDto.setGridDayOfWeek(day);
 				Date newDate2 = new Date(tempDate.getTime() + (24 * 3600000));
@@ -263,7 +260,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				crewTimecardDto.setProjectEmployeeId(0);
 				crewTimecardDto.setNegotiationRate(BigDecimal.ZERO); 
 				crewTimecardDto.setHourlyPayRate(BigDecimal.ZERO);
-				crewTimecardDto.setRateUnit("");
+				crewTimecardDto.setRateUnit(EMPTY_STRING);
 				crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
 				crewTimecardDto.setPayPremiumOTBasedOn(BigDecimal.ZERO);
 				crewTimecardDto.setHourlyOTRate(BigDecimal.ZERO);
@@ -271,14 +268,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				crewTimecardDto.setGuaranteeHours(BigDecimal.ZERO);
 				crewTimecardDto.setGuaranteeDays(0);
 				crewTimecardDto.setIsAllowPartialWorkWeek(0);
-				crewTimecardDto.setUnionId("");
+				crewTimecardDto.setUnionId(EMPTY_STRING);
 				crewTimecardDto.setEmployeeId(0);
 				crewTimecardDto.setContractUnionId(0);
 				crewTimecardDto.setProjectEmployeeId(0);
 				crewTimecardDto.setOccupationId(0);
 				crewTimecardDto.setNegotiationRate(BigDecimal.ZERO); 
 				crewTimecardDto.setHourlyPayRate(BigDecimal.ZERO);
-				crewTimecardDto.setRateUnit("");
+				crewTimecardDto.setRateUnit(EMPTY_STRING);
 				crewTimecardDto.setIsPayPremiumOt(crewTimecardDto.getIsAllowPremiumOT());  //Use Batch Default 
 				crewTimecardDto.setPayPremiumOTBasedOn(BigDecimal.ZERO);
 				crewTimecardDto.setHourlyOTRate(BigDecimal.ZERO);
@@ -635,7 +632,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			if (timecardDayDto.getTimeOut() == null)
 				timecardDayDto.setTimeOut(BigDecimal.ZERO);
 			if (timecardDayDto.getTk1Value() == null)
-				timecardDayDto.setTk1Value("");
+				timecardDayDto.setTk1Value(EMPTY_STRING);
 			if (timecardDayDto.getTravelToLeave() == null)
 				timecardDayDto.setTravelToLeave(BigDecimal.ZERO);
 			if (timecardDayDto.getTravelToArrive() == null)
@@ -673,7 +670,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			if (timecardDayDto.getPayRate() == null)
 				timecardDayDto.setPayRate(BigDecimal.ZERO);
 			if (timecardDayDto.getWorkZone() == null)
-				timecardDayDto.setWorkZone("");
+				timecardDayDto.setWorkZone(EMPTY_STRING);
 			if (timecardDayDto.getHourlyOtRate() == null)
 				timecardDayDto.setHourlyOtRate(BigDecimal.ZERO);
 			if (timecardDayDto.getVenueHighMaintenance() == null)
@@ -1030,8 +1027,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 				
 				
 			} else {
-				timecardDayDto.setWorkStatus("");
-				timecardDayDto.setWorkZone("");
+				timecardDayDto.setWorkStatus(EMPTY_STRING);
+				timecardDayDto.setWorkZone(EMPTY_STRING);
 				timecardDayDto.setTravelToLeave(BigDecimal.ZERO);
 				timecardDayDto.setTravelToArrive(BigDecimal.ZERO);
 				timecardDayDto.setSagMakeUpWardToIn(BigDecimal.ZERO);
@@ -1178,7 +1175,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			timecardDayDto.setBump(BigDecimal.ZERO);
 			timecardDayDto.setProdFee(BigDecimal.ZERO);
 			timecardDayDto.setProdFeeCap(BigDecimal.ZERO);
-			timecardDayDto.setProdFeeUnits("");
+			timecardDayDto.setProdFeeUnits(EMPTY_STRING);
 			timecardDayDto.setDistantProdFee(BigDecimal.ZERO);
 			timecardDayDto.setDistantProdFeeCap(BigDecimal.ZERO);
 			timecardDayDto.setAllowance(BigDecimal.ZERO);
@@ -1338,7 +1335,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			// TODO: Check logic @ line #10009
 			
 		} else {
-			crewTimeCardHtgDetails.setWeekType("");
+			crewTimeCardHtgDetails.setWeekType(EMPTY_STRING);
 		}
 
 		
@@ -1943,12 +1940,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			
 			// Reset rule names
 			
-			tcd.setOtRuleName("");
-			tcd.setMpRuleName("");
-			tcd.setRvRuleName("");
-			tcd.setNpRuleName("");
-			tcd.setCodRuleName("");
-			tcd.setCdRuleName("");
+			tcd.setOtRuleName(EMPTY_STRING);
+			tcd.setMpRuleName(EMPTY_STRING);
+			tcd.setRvRuleName(EMPTY_STRING);
+			tcd.setNpRuleName(EMPTY_STRING);
+			tcd.setCodRuleName(EMPTY_STRING);
+			tcd.setCdRuleName(EMPTY_STRING);
 			
 		}
 	}

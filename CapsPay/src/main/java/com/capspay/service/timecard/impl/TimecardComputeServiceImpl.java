@@ -324,7 +324,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		// Iterate all day data
 		// Determine day numbering
-		int numIdleDays = 0;
 		htgDetails.setIsPreviousDayIdle(0);
 		
 		for (int i = firstDataEntryDay; i < 7; i++) {
@@ -358,7 +357,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setGridDayNumber(dayNumber);
 				tcd.setGridConsecutiveDay(consecutiveDayNumber);
 				htgDetails.setIsPreviousDayIdle(0);
-				numIdleDays = 0;
 				htgDetails.setConsecutiveIdleDays(0);
 			} else {
 				// If there is no work status, check for CD rule whether to
@@ -437,12 +435,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						}
 					}
 	
-					if (StringUtils.isBlank(tcd.getWorkStatus()) || TC_STATUS_IDLE.equalsIgnoreCase(tcd.getWorkStatus())) {
-						numIdleDays++;
-					}
-	
 					if (htgDetails.getConsecutiveIdleDays() >= 2 || htgDetails.getIsPreviousDayIdle() == 1) {
-						numIdleDays = 0;
 						consecutiveDayNumber = 0;
 						dayNumber = 0;
 						htgDetails.setConsecutiveIdleDays(1);
@@ -617,95 +610,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// check rounding
 		
 		// Check for overlapping time cards.
-	}
-	
-	// Check for scale rate validation
-	private void validateScaleRate(CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgTimecardHeaderDto tch, CrewTimecardHeaderDto originalTch) {
-		SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
-		
-		// Check for Day level occupations and validation
-		for (HtgTimecardDayDto tcd : tch.getTimecardDayList()) {
-			
-			BigDecimal scaleRate = tch.getHourlyScaleRate();
-			BigDecimal hourlyPayRate = tch.getHourlyPayRate();
-			
-			if (tcd.getHourlyScaleRate().compareTo(BigDecimal.ZERO) > 0) {
-				scaleRate = tch.getHourlyScaleRate();
-			}
-			
-			if (tcd.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) {
-				hourlyPayRate = tch.getHourlyPayRate();
-			}
-			Date gDate = null;
-			try {
-				gDate = DateUtil.parseDate(tcd.getGridDate());
-			} catch(Exception e) {
-				e.printStackTrace();
-			}
-			
-			HtgCdRule cdRule = crewTimeCardHtgDetails.getCdRules().get(tcd.getGridDate());
-			
-			if ((hourlyPayRate.compareTo(scaleRate) < 0) 
-					  && (originalTch.getIsAllowPayBelowScale() == 0)
-					  && (((tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK)) 
-						  || (tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA)))		//Work or HOA
-						  || (((originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_COMMERCIAL)) || (originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_FEATURE)))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
-							&& ((tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_TRAVEL))
-		  				      || ((tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_IDLE)) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE))) 														
-							  || ((tcd.getWorkStatus().startsWith(TC_STATUS_HOL)) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE))))))) {
-				originalTch.setIsSucces(0);
-				tch.getMessageList().add(new MessageDto(0, "Hourly Negotiated Rate (" + hourlyPayRate.toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + sdfShort.format(gDate)));
-//				return crewTimeCardHtgDetails;
-			}
-			
-			if (!tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_HOUR)) {
-				String scaleRateUnit = EMPTY_STRING;
-				if (tch.getScaleRateUnit() == null) {
-					scaleRateUnit = tch.getRateUnit();
-				} else {
-					scaleRateUnit = tch.getScaleRateUnit(); 
-				}
-				//If Daily or Week Rate Unit, also check this scale rate
-				if (tch.getRateUnit().equals(scaleRateUnit)) {
-					BigDecimal negRate = tch.getNegotiationRate();
-					if (tch.getNegotiationRate().compareTo(BigDecimal.ZERO) > 0) {
-						negRate = tch.getNegotiationRate();
-					}
-					BigDecimal scaleRate2 = tch.getHourlyScaleRate();
-					
-					if ((originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_COMMERCIAL))
-							&& (tcd.getIsHalfDay() == 0)) {
-						if (tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_DAY)) {
-							negRate = negRate.divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
-							scaleRate2 = scaleRate2.divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
-						} else {
-							negRate = negRate.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
-							negRate = negRate.divide(NUMBER_2, 6, RoundingMode.HALF_UP);
-							scaleRate2 = scaleRate2.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
-							scaleRate2 = scaleRate2.divide(NUMBER_2, 6, RoundingMode.HALF_UP);
-						}
-					}
-					
-					if ((negRate.compareTo(scaleRate2) < 0)
-							&& (originalTch.getIsAllowPayBelowScale() == 0)
-							&& (((tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_WORK)) 
-									  || (tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_HOA)))		//Work or HOA
-									  || (((originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_COMMERCIAL)) || (originalTch.getClientType().equalsIgnoreCase(CLIENT_TYPE_FEATURE)))	//Commercial/Feature and Travel or Idle/Paid Idle, Holiday/Paid Holiday
-										&& ((tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_TRAVEL))
-					  				      || ((tcd.getWorkStatus().equalsIgnoreCase(TC_STATUS_IDLE)) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE))) 														
-										  || (tcd.getWorkStatus().startsWith(TC_STATUS_HOL) && (!cdRule.getPayCode().equalsIgnoreCase(STR_NONE))))))) {
-						String rateUnit = "Daily";
-						
-						if (tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_WEEK)) {
-							rateUnit = "Weekly";
-						}
-						originalTch.setIsSucces(0);
-						tch.getMessageList().add( new MessageDto(0, rateUnit + " Negotiated Rate (" + negRate.toString() + ") cannot be less than Scale Rate (" + scaleRate2 + ") on " + sdfShort.format(gDate)));
-//						return crewTimeCardHtgDetails;
-					}
-				}
-			}
-		}
 	}
 	
 	private HtgTimecardHeaderDto startHtgService(CrewTimecardHeaderDto originalTch, CrewTimeCardHtgDetails htgDetails) {
@@ -945,8 +849,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	private void calculateHourlyPayRateForWeek(CrewTimecardHeaderDto originalTch, HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, int i) {
 		BigDecimal savedRegHours = BigDecimal.ZERO;
 		BigDecimal regHours = BigDecimal.ZERO;
-		SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
-
+		
 		if ("SCALE".equalsIgnoreCase(cdRule.getPayRateSource())) {
 			if (tcd.getHourlyScaleRate().compareTo(BigDecimal.ZERO) != 0) {
 				tch.setHourlyPayRate(tcd.getHourlyScaleRate());
@@ -1202,110 +1105,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				//return;
 			}
 		}
-		
-		//validateScaleRate(htgDetails, tch, originalTch);
 	}
 	
-	private void calculateHourlyPayRateForDay(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto timecardDay, HtgOtRule otRule, HtgCdRule cdRule, int i) {
-		// Set Hourly Rate for Week based on Days 1 - 5 Grid
-		// If the Rate and/or Hours are overridden on a day recalculate for that
-		// day
-		BigDecimal savedRegHours = BigDecimal.ZERO;
-		BigDecimal regHours = BigDecimal.ZERO;
-		SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
-
-		if ("SCALE".equalsIgnoreCase(cdRule.getPayRateSource())) {
-			if (timecardDay.getHourlyScaleRate().compareTo(BigDecimal.ZERO) != 0) {
-				timecardDay.setHourlyPayRate(timecardDay.getHourlyScaleRate());
-			} else {
-				timecardDay.setHourlyPayRate(tch.getHourlyScaleRate());
-			}
-		} else {
-			if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
-				// must be hourly paid with no guaranteed hours
-				if (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) != 0) {
-					// Day level rate
-					timecardDay.setHourlyPayRate(timecardDay.getPayRate());
-				} else {
-					// Header level rate
-					timecardDay.setHourlyPayRate(tch.getNegotiationRate());
-				}
-			} else {
-				
-				if (tch.getRateUnit().equals(RATE_UNIT_DAY)) {
-					
-					// Calculated hourly rate for weekly and daily
-					BigDecimal guarHours = tch.getGuaranteeHours();
-					
-					if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
-						// Day guarantee hours
-						guarHours = timecardDay.getGuaranteeHours();
-					}
-					regHours = calculateHours(otRule, tch.getRateUnit(), guarHours);
-					savedRegHours = regHours;
-
-					if (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) != 0) {
-						// Day level rate
-						timecardDay.setHourlyPayRate(timecardDay.getPayRate().divide(regHours, 6, RoundingMode.HALF_UP));
-					} else {
-						// Header rate
-						timecardDay.setHourlyPayRate(tch.getNegotiationRate().divide(regHours, 6, RoundingMode.HALF_UP));
-					}
-				} else {
-					// Weekly
-					
-					timecardDay.setHourlyPayRate(tch.getHourlyPayRate());
-					timecardDay.setGuaranteeHours(tch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
-				}
-			}
-			//
-
-			if (tch.getIsPayPremiumOt() == 1 && htgDetails.getPayPremiumOtType() == 0) {
-				if (tch.getRateUnit().equals(RATE_UNIT_DAY) && tch.getPayPremiumOTBasedOn().compareTo(BigDecimal.ZERO) > 0) {
-					tch.setHourlyOTRate(tch.getNegotiationRate().divide(tch.getPayPremiumOTBasedOn(), 6, RoundingMode.HALF_UP));
-				} else {
-					tch.setHourlyOTRate(tch.getHourlyPayRate());
-				}
-			} else {
-				if (htgDetails.getIsScaleOtIndicator() == 0 || (timecardDay.getHourlyOtRate().compareTo(BigDecimal.ZERO) == 0 && tch.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0)) {
-					tch.setHourlyOTRate(tch.getHourlyPayRate());
-				}
-			}
-		}
-
-		if (htgDetails.getIsScaleOtIndicator() == 1 && originalTch.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0 && originalTch.getHourlyPayRate().subtract(tch.getHourlyPayRate()).abs().compareTo(new BigDecimal("0.10")) > 0) {
-			// Only use the entered project employee hourly rate for
-			// overtime
-			htgDetails.setHourlyOtCap(originalTch.getHourlyPayRate());
-			htgDetails.setHourlyOtRate(originalTch.getHourlyPayRate());
-		}
-		
-		if (!TC_STATUS_WORK.equalsIgnoreCase(timecardDay.getWorkStatus()) && !TC_STATUS_HOA.equalsIgnoreCase(timecardDay.getWorkStatus()) && StringUtils.isNotBlank(cdRule.getPayCode()) 
-				&& ("WG/3".equalsIgnoreCase(cdRule.getPayCode()) 
-						|| "WG/5".equalsIgnoreCase(cdRule.getPayCode()) 
-						|| "WG/6".equalsIgnoreCase(cdRule.getPayCode()) 
-						|| "WG/56".equalsIgnoreCase(cdRule.getPayCode()) 
-						|| "WG/12".equalsIgnoreCase(cdRule.getPayCode()))) {
-
-			timecardDay.setGuaranteeHours(tch.getGuaranteeHours());
-			timecardDay.setHourlyPayRate(tch.getNegotiationRate().divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP));
-
-			if ("WG/3".equalsIgnoreCase(cdRule.getPayCode())) {
-				timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("3"), 6, RoundingMode.HALF_UP));
-			} else if ("WG/5".equalsIgnoreCase(cdRule.getPayCode())) {
-				timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP));
-			} else if ("WG/5".equalsIgnoreCase(cdRule.getPayCode())) {
-				timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP));
-			} else if ("WG/56".equalsIgnoreCase(cdRule.getPayCode())) {
-				// Fifth plus a Sixth
-				timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP));
-				timecardDay.setPayRate(timecardDay.getPayRate().add(tch.getNegotiationRate().divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP)));
-			} else {
-				timecardDay.setPayRate(tch.getNegotiationRate().divide(new BigDecimal("12"), 6, RoundingMode.HALF_UP));
-			}
-		}
-	}
-
 	// Calculates hours worked for the week / day after applying OT rule
 	private BigDecimal calculateHours(HtgOtRule otRule, String rateUnit, BigDecimal hours) {
 		BigDecimal regHours = BigDecimal.ZERO;
@@ -2529,7 +2330,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 
 				int incrs = 1;
-				BigDecimal tempHours = invadedHours;
 
 				invadedGross = calcRvGross(tch, crewTimeCardHtgDetails, tcd, otRule, rvRule, prevDayMultiplier, prevDayRate, incrs, invadedHours);
 

@@ -12,6 +12,8 @@ import static com.capspay.utils.HtgConstants.MULTIPLIER_100X;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_150X;
 import static com.capspay.utils.HtgConstants.MULTIPLIER_200X;
 import static com.capspay.utils.HtgConstants.NUMBER_2;
+import static com.capspay.utils.HtgConstants.NUMBER_5;
+import static com.capspay.utils.HtgConstants.NUMBER_8;
 import static com.capspay.utils.HtgConstants.PAY_CODE_FLATD;
 import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
 import static com.capspay.utils.HtgConstants.PAY_CODE_FLAT_1X;
@@ -239,13 +241,11 @@ public class HtgServiceImpl implements HtgService
 				int numMeals = 0;
 				BigDecimal runningTime = BigDecimal.ZERO;
 				BigDecimal hoursSincePriorMeal = BigDecimal.ZERO;
-				int mIndex = 0;
 				for (int i = 0; i < actualPunchList.size(); i++) {
 					HtgDayPunchData htgDayPunchData = actualPunchList.get(i);
 					
 					if (PUNCH_TYPE_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType())) {
 						boolean mealCancelled = false;
-						mIndex = i;
 						numMeals++;
 						if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMinimum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) < 0) {
 							// If meal taken is less than allowed minimum length of meal. then ignore this meal
@@ -451,8 +451,6 @@ public class HtgServiceImpl implements HtgService
 		// Create OT Band 
 
 		// Check for meal penalties
-		
-		int maximumMealPenalties = 0;
 		
 		// Calculate Meal penalties only if they satisfy set up @ schedule
 		if (mpRule != null && !STR_NONE.equalsIgnoreCase(mpRule.getRuleName())  && mpRule.getMealDetailList() != null && !mpRule.getMealDetailList().isEmpty() 
@@ -773,13 +771,8 @@ public class HtgServiceImpl implements HtgService
 	List<HtgDayPunchData> checkOreg(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, List<HtgDayPunchData> punchList) throws Exception {
 		List<HtgDayPunchData> modifiedPunchList = new ArrayList<HtgDayPunchData>();
 		BigDecimal workedHours = BigDecimal.ZERO;
-		int i = 0;
 		boolean isOreg = false;
 		HtgDayPunchData oregPunchData = new HtgDayPunchData();
-		
-		BigDecimal guarHours = hoursPerDay;
-		
-		
 		
 		for (HtgDayPunchData punchData : punchList) {
 			if (PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(punchData.getPunchType())) {
@@ -821,7 +814,6 @@ public class HtgServiceImpl implements HtgService
 							punchData.setMultiplier(getOtMultiplier(tch, timecardDay, htgDetails.getOtPremiumMultiplierList(), punchData.getMultiplier()));
 						}
 					} else {
-						i++;
 						punchData.setPayType("REG");
 						
 						if (timecardDay.getGridConsecutiveDay() > 5  && tch.getIsPayPremiumOt() == 1 && htgDetails.getOtPremiumMultiplierList() != null && !htgDetails.getOtPremiumMultiplierList().isEmpty()) {
@@ -948,7 +940,7 @@ public class HtgServiceImpl implements HtgService
 		
 		BigDecimal prevMultiplier = BigDecimal.ZERO;
 		BigDecimal punchPayAmount = BigDecimal.ZERO;
-		String prevPayType = "";
+		String prevPayType = EMPTY_STRING;
 		TimecardGrossDto tcg = null;
 		
 		BigDecimal pensionHours = cdRule.getPensionHours();
@@ -1147,8 +1139,6 @@ public class HtgServiceImpl implements HtgService
 		} catch(Exception e) {
 			e.printStackTrace();
 		}
-		boolean isActualWork = "HOA".equalsIgnoreCase(tcd.getWorkStatus());
-		BigDecimal payHours = BigDecimal.ZERO;
 		boolean processDay = true;
 		String prevDayWorkStatus = null;
 		if (dayIndex > 0) {
@@ -1255,7 +1245,6 @@ public class HtgServiceImpl implements HtgService
 			if (cdRule.getConsecutiveDayPayBandId() == null || cdRule.getConsecutiveDayPayBandId() < 0) {
 				// No Pay Bands specified
 				punchList = calculatedCd(tch, htgDetails, tcd, otRule, cdRule, punchList, dayIndex);
-				payHours = htgDetails.getCdPayHours();
 			} else {
 				//Pay Bands specified
 			}
@@ -1264,30 +1253,11 @@ public class HtgServiceImpl implements HtgService
 		return punchList;
 	}
 	
-	private void checkPensionHours(HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex, BigDecimal pensionHours) {
-		
-		BigDecimal pensionTime = BigDecimal.ZERO;
-		
-		if (cdRule.getPensionCode().equalsIgnoreCase(PENSION_CODE_PAID)) {
-			if (pensionHours.compareTo(BigDecimal.ZERO) > 0) {
-				
-			} else {
-			}
-		}
-	}
-	
 	private List<HtgDayPunchData> calculatedCd(HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
-		BigDecimal overrideRate = BigDecimal.ZERO;
 		String payCode = cdRule.getPayCode().toUpperCase();
 		HtgDayPunchData punchData = punchList.get(0);
 		
 		htgDetails.setCdPayHours(BigDecimal.ZERO);
-		
-		if (cdRule.getPayRateSource().equalsIgnoreCase("NEG")) {
-			overrideRate = tcd.getHourlyPayRate();
-		} else {
-			overrideRate = tcd.getHourlyScaleRate();
-		}
 		
 		if (StringUtils.isBlank(payCode) || STR_NONE.equalsIgnoreCase(payCode)) {
 			if (TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())) {
@@ -1967,7 +1937,6 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	private void applyNightPremiumRule(HtgNpRule npRule, CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgTimecardDayDto tcd, List<HtgDayPunchData> punchList) {
-		BigDecimal npGross = BigDecimal.ZERO;
 		boolean nightRates = false;
 		
 		for (HtgNpRuleDetail npDetail : npRule.getNpRuleDetailList()) {
@@ -2178,8 +2147,6 @@ public class HtgServiceImpl implements HtgService
 		} else {
 			// use actual hours entered;
 		}
-		
-		boolean isTimeGaps = false;
 		
 		// TODO: Verify SAG time cards
 		if (timecardDay.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0 
@@ -2790,10 +2757,6 @@ public class HtgServiceImpl implements HtgService
 				
 				correctPunchList.add(punchData);
 
-				boolean resetBands = false;
-				
-				System.out.println(htgDayPunchData.getIsCodGridChange());
-				
 				if (htgDayPunchData.getIsCodGridChange() == 1 && crewTimeCardHtgDetails.getIsCodChange() == 1) {
 					
 					HtgCodRule codNextDayRule = crewTimeCardHtgDetails.getCodNextDayRules().get(tcd.getGridDate());
@@ -3511,17 +3474,17 @@ public class HtgServiceImpl implements HtgService
 		// Need to get Guaranteed hours per day
 		if (tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_WEEK)) {
 			
-			if (hours.compareTo(new BigDecimal("24.00")) > 0) {
+			if (hours.compareTo(HOURS_24) > 0) {
 				
 				if (tch.getGuaranteeDays() != 0) {
 					hours = hours.divide(new BigDecimal(tch.getGuaranteeDays()), 4, RoundingMode.HALF_UP);
 				} else {
 					//Assume 5 day week
-					hours = hours.divide(new BigDecimal("5"), 4, RoundingMode.HALF_UP);
+					hours = hours.divide(NUMBER_5, 4, RoundingMode.HALF_UP);
 				}
 			} else if (hours.compareTo(BigDecimal.ZERO) == 0) {
 				//Assume 8 hours per day
-				hours = new BigDecimal("8");
+				hours = NUMBER_8;
 			}
 		}
 		
@@ -3559,7 +3522,7 @@ public class HtgServiceImpl implements HtgService
 			htgDetails.setDailyMinCall(tch.getMinCallHours());
 		} else if (htgDetails.getIsCommercialCard() == 0) {
 			if (!tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_HOUR) && htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
-				htgDetails.setDailyMinCall(new BigDecimal("8"));
+				htgDetails.setDailyMinCall(NUMBER_8);
 				tch.setIsSucces(1);
 				tch.getMessageList().add(new MessageDto(1, "Minimum Call not designated for this Schedule. Program applied 8 hour Minimum Call on " + sdfShort.format(gDate)));
 			} else {
@@ -3567,16 +3530,7 @@ public class HtgServiceImpl implements HtgService
 			}
 		}
 		
-		
-		if (htgDetails.getIsCommercialCard() == 0) {
-			if (htgDetails.getDailyMinCall().compareTo(BigDecimal.ZERO) > 0) {
-				timecardDay.setCdRuleName(cdRule.getRuleName() + " / Min.Call - " + htgDetails.getDailyMinCall());
-			} else {
-				timecardDay.setCdRuleName(cdRule.getRuleName() + " / No Min. Call set");
-			}
-		} else {
-			timecardDay.setCdRuleName(cdRule.getRuleName());
-		}
+		timecardDay.setCdRuleName(cdRule.getRuleName());
 		
 		if (hoursPerDay.compareTo(BigDecimal.ZERO) == 0) {
 			hoursPerDay = htgDetails.getDailyMinCall();
