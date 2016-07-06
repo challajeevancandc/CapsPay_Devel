@@ -1045,8 +1045,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						dailyPayRate = negotionRate.divide(new BigDecimal("3"), 6, RoundingMode.HALF_UP);
 					} else if ("WG/5".equalsIgnoreCase(dayCdRule.getPayCode())) {
 						dailyPayRate = negotionRate.divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP);
-					} else if ("WG/5".equalsIgnoreCase(dayCdRule.getPayCode())) {
-						dailyPayRate = negotionRate.divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP);
+					} else if ("WG/6".equalsIgnoreCase(dayCdRule.getPayCode())) {
+						dailyPayRate = negotionRate.divide(new BigDecimal("6"), 6, RoundingMode.HALF_UP);
 					} else if ("WG/56".equalsIgnoreCase(dayCdRule.getPayCode())) {
 						// Fifth plus a Sixth
 						dailyPayRate = negotionRate.divide(new BigDecimal("5"), 6, RoundingMode.HALF_UP);
