@@ -23,6 +23,10 @@ public class HtgConstants {
 	public static final BigDecimal NUMBER_2 = new BigDecimal(2);
 	public static final BigDecimal NUMBER_5 = new BigDecimal(5);
 	public static final BigDecimal NUMBER_8 = new BigDecimal(8);
+	public static final BigDecimal NUMBER_100 = new BigDecimal(100);
+	public static final BigDecimal NUMBER_99 = new BigDecimal(99);
+	public static final BigDecimal NUMBER_999 = new BigDecimal(999);
+
 
 	public static final String TC_STATUS_WORK = "Work";
 	public static final String TC_STATUS_PREP = "PREP";
