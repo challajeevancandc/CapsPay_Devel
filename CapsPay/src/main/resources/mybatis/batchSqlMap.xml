@@ -37,7 +37,7 @@
 		        t1.Is_Deleted AS deleted,
 		        t1.Update_Count AS updateCount,
 		        t1.Updated_By AS updateUser
-		FROM    CapsPay.Pa_Batch_Defaults t1
+		FROM    CapsPay.Pa_Batch_Defaults t1 WITH (NOLOCK) 
 		WHERE   t1.Batch_Id = #{batchId}
 		        AND t1.Is_Deleted = 0
 		ORDER BY t1.Shoot_Date;

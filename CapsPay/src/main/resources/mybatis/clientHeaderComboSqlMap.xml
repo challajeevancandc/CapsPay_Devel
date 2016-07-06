@@ -16,8 +16,8 @@
 		        t1.ignore_premium_ot AS ignorePremiumOt,
 		        t1.report_group_id AS reportGroupId,
 		        t1.disk_format_id AS diskFormatId
-		 FROM   capspay.cl_client t1
-		 LEFT OUTER JOIN capspay.cl_client_type t2 ON t2.client_type_id = t1.client_type_id
+		 FROM   capspay.cl_client t1 WITH (NOLOCK) 
+		 LEFT OUTER JOIN capspay.cl_client_type t2  WITH (NOLOCK) ON t2.client_type_id = t1.client_type_id
 		 WHERE t1.is_deleted = 0
 		        AND t1.is_active = 1
 		        AND t1.eor_id = #{eorId}
