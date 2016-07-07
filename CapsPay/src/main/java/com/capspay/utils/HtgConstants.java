@@ -61,7 +61,7 @@ public class HtgConstants {
 	
 	public static String PAY_CODE_GUAR = "GUAR";
 	public static String PAY_CODE_GUAR_1X = "GUAR1";
-	public static String PAY_CODE_GUARP = "GUARP";
+	public static String PAY_CODE_GUAR_1X_P = "GUA1P";
 	public static String PAY_CODE_MCALL = "MCALL";
 	public static String PAY_CODE_MCALD = "MCALD";
 	public static String PAY_CODE_FLATG = "FLATG";
