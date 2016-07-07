@@ -52,7 +52,7 @@
 		                       AND pb.is_deleted = 0
 		                       AND proj_loc.project_id = #{projectId}
 		            GROUP      BY
-		             proj_loc.project_location_id) AS max_batch_in_use WITH (NOLOCK) ON max_batch_in_use.project_location_id = proj_loc.project_location_id
+		             proj_loc.project_location_id) AS max_batch_in_use ON max_batch_in_use.project_location_id = proj_loc.project_location_id
 		LEFT JOIN  (SELECT     MAX(tch.Batch_id) AS batch_id,
 		                       proj_loc.project_location_id
 		            FROM       Capspay.Cl_Project_Location proj_loc WITH (NOLOCK) 
