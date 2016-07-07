@@ -141,6 +141,22 @@ Ext.define('CapsPay.util.Helper', {
 	},
 	
 	/**
+	 * Code to check project type
+	 *
+	 */
+	getProjectType : function() {
+		var projectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		var projectType = "";
+		if(projectCombo) {
+			var projectRecord = projectCombo.getSelectedRecord();
+			if(projectRecord) {
+				projectType = projectRecord.get('contractType');
+			}
+		}
+		return projectType;//Helper.getCurrentClientData().clientType;
+	},
+	
+	/**
 	 * Checks if is a venue/project user.
 	 *
 	 * @return true, if is venue/project user
