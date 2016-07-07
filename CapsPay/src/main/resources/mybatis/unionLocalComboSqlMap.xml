@@ -9,7 +9,7 @@
     		   t1.union_id as unionId,
     		   t1.parent_union as parentUnion,
     		   t1.description as description
-      	FROM   capspay.ax_union_local t1
+      	FROM   capspay.ax_union_local t1 WITH (NOLOCK) 
       	WHERE  is_deleted = 0
       	ORDER BY t1.union_id;
     </select>
@@ -20,10 +20,10 @@
 	           t1.union_id AS unionId,
 	           t1.parent_union AS parentUnion,
 	           t1.description AS description
-	    FROM   capspay.ax_union_local t1
-		INNER JOIN capspay.hg_union_contract uc ON t1.union_local_id = uc.union_local_id AND uc.is_deleted = 0
-		INNER JOIN capspay.hg_contract co ON uc.contract_id = co.contract_id AND co.is_deleted = 0
-		LEFT JOIN capspay.hg_contract_type ct ON co.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+	    FROM   capspay.ax_union_local t1 WITH (NOLOCK) 
+		INNER JOIN capspay.hg_union_contract uc  WITH (NOLOCK) ON t1.union_local_id = uc.union_local_id AND uc.is_deleted = 0
+		INNER JOIN capspay.hg_contract co  WITH (NOLOCK) ON uc.contract_id = co.contract_id AND co.is_deleted = 0
+		LEFT JOIN capspay.hg_contract_type ct  WITH (NOLOCK) ON co.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 	    WHERE  t1.is_deleted = 0
 	           AND ct.contract_type = #{contractType} 
 	    ORDER BY t1.union_id;
@@ -37,15 +37,15 @@
 		        t2.Is_Non_Union AS isNonUnion ,
 		        t2.Is_Allow_Ot_Premium AS isAllowOtPremium ,
 		        co.Is_Hide_Drive_Time AS isHideDriveTime
-		 FROM   CapsPay.Hg_Union_Contract t1
-		        INNER JOIN CapsPay.Ax_Union_Local t2 ON t1.Union_Local_Id = t2.Union_Local_Id AND t2.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Contract_Work_Location t4 ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Contract co ON co.Contract_Id = t1.Contract_Id AND co.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Schedule s ON s.Union_Contract_Id = t1.Union_Contract_Id AND s.Is_Deleted = 0
-		        LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc ON cc.Contract_Id = t1.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = #{clientId}
-		        LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc ON prc.Contract_Id = t1.Contract_Id AND prc.Is_Deleted = 0 AND prc.Project_Id = #{projectId}
-		        INNER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = co.Contract_Type_Id
-		        INNER JOIN CapsPay.Tc_Timecard_Type tc_type ON tc_type.Timecard_Type_Id = s.Timecard_Type_Id
+		 FROM   CapsPay.Hg_Union_Contract t1 WITH (NOLOCK) 
+		        INNER JOIN CapsPay.Ax_Union_Local t2  WITH (NOLOCK) ON t1.Union_Local_Id = t2.Union_Local_Id AND t2.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Contract_Work_Location t4  WITH (NOLOCK) ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Contract co  WITH (NOLOCK) ON co.Contract_Id = t1.Contract_Id AND co.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Schedule s  WITH (NOLOCK) ON s.Union_Contract_Id = t1.Union_Contract_Id AND s.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc  WITH (NOLOCK) ON cc.Contract_Id = t1.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = #{clientId}
+		        LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc  WITH (NOLOCK) ON prc.Contract_Id = t1.Contract_Id AND prc.Is_Deleted = 0 AND prc.Project_Id = #{projectId}
+		        INNER JOIN CapsPay.Hg_Contract_Type cont_type  WITH (NOLOCK) ON cont_type.Contract_Type_Id = co.Contract_Type_Id
+		        INNER JOIN CapsPay.Tc_Timecard_Type tc_type  WITH (NOLOCK) ON tc_type.Timecard_Type_Id = s.Timecard_Type_Id
 		 WHERE  t1.Is_Deleted = 0
 		        AND t4.Location_Id = #{locationId}
 		        AND cont_type.Contract_Type = #{contractType}
@@ -62,21 +62,6 @@
 	          t1.parent_union AS parentUnion,
 	          t1.is_non_union AS nonUnion,
 	          t1.is_allow_ot_premium AS allowOtPremium
-	<!--           t1.addr_line_1 AS address1,
-	          t1.addr_line_2 AS address2,
-	          t1.city AS city,
-	          t1.state AS state,
-	          t1.zip AS zip,
-	          t1.country AS country,
-	          t1.phone1 AS phone1,
-	          t1.phone2 AS phone2,
-	          t1.fax AS fax,
-	          t1.email AS email,
-	          t1.is_deleted AS deleted,
-	          t1.update_count AS updateCount,
-	          t1.updated_on AS updateDatetime,
-	          t1.updated_by AS updateUser,
-	          t2.user_id AS updateUserid -->
 	FROM      CapsPay.ax_union_local t1
 	LEFT JOIN CapsPay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 	WHERE     t1.is_deleted = 0 

@@ -41,22 +41,22 @@
 		           usr.user_id AS userId,
 		           proj_loc.updated_on AS updateDatetime,
 		           isnull(max_tc_in_use.batch_id, max_batch_in_use.batch_id) AS batchUse
-		FROM       Capspay.Cl_Project_Location proj_loc
-		INNER JOIN Capspay.Su_Location loc ON proj_loc.location_id = loc.location_id
-		LEFT JOIN  Capspay.Sys_Security_User usr ON usr.security_user_id = proj_loc.updated_by
+		FROM       Capspay.Cl_Project_Location proj_loc WITH (NOLOCK) 
+		INNER JOIN Capspay.Su_Location loc WITH (NOLOCK) ON proj_loc.location_id = loc.location_id
+		LEFT JOIN  Capspay.Sys_Security_User usr WITH (NOLOCK) ON usr.security_user_id = proj_loc.updated_by
 		LEFT JOIN  (SELECT     MAX(pb.batch_id) AS batch_id,
 		                       proj_loc.project_location_id
-		            FROM       Capspay.Pa_Batch pb
-		            INNER JOIN Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = pb.project_location_id
+		            FROM       Capspay.Pa_Batch pb WITH (NOLOCK) 
+		            INNER JOIN Capspay.Cl_Project_Location proj_loc WITH (NOLOCK) ON proj_loc.project_location_id = pb.project_location_id
 		            WHERE      proj_loc.is_deleted = 0
 		                       AND pb.is_deleted = 0
 		                       AND proj_loc.project_id = #{projectId}
 		            GROUP      BY
-		             proj_loc.project_location_id) AS max_batch_in_use ON max_batch_in_use.project_location_id = proj_loc.project_location_id
+		             proj_loc.project_location_id) AS max_batch_in_use WITH (NOLOCK) ON max_batch_in_use.project_location_id = proj_loc.project_location_id
 		LEFT JOIN  (SELECT     MAX(tch.Batch_id) AS batch_id,
 		                       proj_loc.project_location_id
-		            FROM       Capspay.Cl_Project_Location proj_loc
-		            INNER JOIN Capspay.Tc_Timecard_Header tch ON proj_loc.project_location_id = tch.Project_Location_Id AND tch.Is_Deleted=0
+		            FROM       Capspay.Cl_Project_Location proj_loc WITH (NOLOCK) 
+		            INNER JOIN Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON proj_loc.project_location_id = tch.Project_Location_Id AND tch.Is_Deleted=0
 		            WHERE      proj_loc.is_deleted = 0
 		                       AND proj_loc.project_id = #{projectId}
 		            GROUP      BY
@@ -86,8 +86,8 @@
             t1.country AS country ,
             COALESCE(t1.zip, t2.zip) AS zip ,
             COALESCE(t1.geocode, t2.geocode) AS geocode 
-     FROM   capspay.cl_project_location t1
-            INNER JOIN capspay.su_location t2 ON t1.location_id = t2.location_id
+     FROM   capspay.cl_project_location t1 WITH (NOLOCK) 
+            INNER JOIN capspay.su_location t2  WITH (NOLOCK) ON t1.location_id = t2.location_id
      WHERE  t1.is_deleted = 0
             AND t1.project_id = #{projectId}
             AND ( #{isExternalUser} = 0
@@ -111,10 +111,10 @@
 		        loc.geocode AS geocode,
 		        loc.loc_state AS state,
 		        loc.country AS country
-		FROM    capspay.cl_client_contract cc
-		        INNER JOIN capspay.hg_contract_work_location cwl ON cc.contract_id = cwl.contract_id
+		FROM    capspay.cl_client_contract cc WITH (NOLOCK) 
+		        INNER JOIN capspay.hg_contract_work_location cwl  WITH (NOLOCK) ON cc.contract_id = cwl.contract_id
 		                                                    AND cwl.is_deleted = 0
-		        INNER JOIN capspay.su_location loc ON cwl.location_id = loc.location_id
+		        INNER JOIN capspay.su_location loc  WITH (NOLOCK) ON cwl.location_id = loc.location_id
 		                                      AND loc.is_deleted = 0
 		WHERE   cc.client_id = #{clientId}
 		        AND cc.is_deleted = 0
@@ -125,7 +125,7 @@
      <select id="checkIsExistingZip" parameterType="java.util.Map" resultType="java.lang.Integer">
      
         SELECT  COUNT(cpl.zip) AS zip
-        FROM    capspay.cl_project_location cpl
+        FROM    capspay.cl_project_location cpl WITH (NOLOCK) 
         WHERE   cpl.project_id = #{projectId}
                 AND cpl.zip = #{zip}
                 AND project_location_id ! = #{projectLocationId}
@@ -146,8 +146,8 @@
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser
-		FROM    capspay.cl_project_location t1 WITH ( NOLOCK )
-		        INNER JOIN capspay.su_location t2 WITH ( NOLOCK ) ON t1.location_id = t2.location_id
+		FROM    capspay.cl_project_location t1 WITH (NOLOCK) 
+		        INNER JOIN capspay.su_location t2 WITH (NOLOCK) ON t1.location_id = t2.location_id
 		WHERE   t1.is_deleted = 0
 		        AND t1.project_id = #{projectId}
 		ORDER BY t2.loc_code,
@@ -156,7 +156,7 @@
 	
 	<select id="getGeoCodeByProjectLocationId" parameterType="java.lang.Integer" resultType="java.lang.String">
 		SELECT projectLocation.geocode
-		FROM   Capspay.Cl_Project_Location projectLocation
+		FROM   Capspay.Cl_Project_Location projectLocation WITH (NOLOCK) 
 		WHERE  project_location_id = #{projectLocationId}
 			   AND projectLocation.is_deleted = 0		
 	</select>
