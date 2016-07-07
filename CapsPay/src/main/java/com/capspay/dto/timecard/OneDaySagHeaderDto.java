@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
 
@@ -19,15 +20,15 @@ public class OneDaySagHeaderDto implements Serializable {
 	
 	private String startOfWeek;
 
-	private int locationId;
+	private Integer locationId;
 	
-	private int projectLocationId;
+	private Integer projectLocationId;
 	
 	private String workLocation; 
 
-	private int unionLocalId;
+	private Integer unionLocalId;
 		
-	private int occupationId; // NEED TO CHECK
+	private Integer contractUnionScheduleOccupationId; // NEED TO CHECK
 	
 	private String occupationCode; 
 	
@@ -35,7 +36,7 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	private String taxFrequency;
 
-	private int clientProductionJobNumberId;
+	private Integer clientProductionJobNumberId;
 	
 	private int isForcePremOtBased10;
 	
@@ -81,13 +82,13 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private String timecardType;
     
-    private int timecardTypeId;
+    private Integer timecardTypeId;
     
     private String clientType;
     
     private String prevTimecardType;
     
-    private int prevTimecardTypeId;
+    private Integer prevTimecardTypeId;
       
     //Default batch Information
     private Long batchId;
@@ -178,11 +179,11 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private int isCorp;*/
     
-    private int contractId;
+    private Integer contractId;
     
     private String contractName;
     
-    private int scheduleId;
+    private Integer contractUnionScheduleId;
     
     private String scheduleCode;
     
@@ -247,13 +248,13 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private String unionId;
     
-    private int contractUnionId;
+    private Integer contractUnionId;
     
-    private int clientId;
+    private Integer clientId;
     
-    private int projectId;
+    private Integer projectId;
     
-    private int projectEmployeeId;
+    private Integer projectEmployeeId;
     
     private String voucherNumber;
     
@@ -333,6 +334,10 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private int isSuccess;
     
+    private Integer clientEmployeeId;
+    
+    private Integer occupationId;
+    
     private List<CrewTimecardDayDto> timecardDayList;
     
     private List<UnionComboDto> unionLocalList;
@@ -342,6 +347,11 @@ public class OneDaySagHeaderDto implements Serializable {
     private List<WorkStatusComboDto> workStatusList;
     
     private List<PayDetailDto> payDetailList;
+    
+    private List<ExpenseDto> expenseList;
+	
+    private List<TimecardDeductionDto> deductions;
+    
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -393,19 +403,19 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.startOfWeek = startOfWeek;
 	}
 
-	public int getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(int locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
-	public int getProjectLocationId() {
+	public Integer getProjectLocationId() {
 		return projectLocationId;
 	}
 
-	public void setProjectLocationId(int projectLocationId) {
+	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
 	}
 
@@ -417,20 +427,21 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.workLocation = workLocation;
 	}
 
-	public int getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(int unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
-	public int getOccupationId() {
-		return occupationId;
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setOccupationId(int occupationId) {
-		this.occupationId = occupationId;
+	public void setContractUnionScheduleOccupationId(
+			Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
 	public String getOccupationCode() {
@@ -457,11 +468,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.taxFrequency = taxFrequency;
 	}
 
-	public int getClientProductionJobNumberId() {
+	public Integer getClientProductionJobNumberId() {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(int clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 	
@@ -628,11 +639,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.timecardType = timecardType;
 	}
 
-	public int getTimecardTypeId() {
+	public Integer getTimecardTypeId() {
 		return timecardTypeId;
 	}
 
-	public void setTimecardTypeId(int timecardTypeId) {
+	public void setTimecardTypeId(Integer timecardTypeId) {
 		this.timecardTypeId = timecardTypeId;
 	}
 
@@ -652,11 +663,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.prevTimecardType = prevTimecardType;
 	}
 
-	public int getPrevTimecardTypeId() {
+	public Integer getPrevTimecardTypeId() {
 		return prevTimecardTypeId;
 	}
 
-	public void setPrevTimecardTypeId(int prevTimecardTypeId) {
+	public void setPrevTimecardTypeId(Integer prevTimecardTypeId) {
 		this.prevTimecardTypeId = prevTimecardTypeId;
 	}
 
@@ -870,11 +881,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.isPayAtScaleRate = isPayAtScaleRate;
 	}
 
-	public int getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(int contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -886,12 +897,12 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.contractName = contractName;
 	}
 
-	public int getScheduleId() {
-		return scheduleId;
+	public Integer getContractUnionScheduleId() {
+		return contractUnionScheduleId;
 	}
 
-	public void setScheduleId(int scheduleId) {
-		this.scheduleId = scheduleId;
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
 	public String getScheduleCode() {
@@ -1126,35 +1137,35 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.unionId = unionId;
 	}
 
-	public int getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(int contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public int getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(int clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public int getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(int projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public int getProjectEmployeeId() {
+	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
 
-	public void setProjectEmployeeId(int projectEmployeeId) {
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
 	}
 
@@ -1456,6 +1467,22 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.isSuccess = isSuccess;
 	}
 
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
+	}
+
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
+	}
+
+	public Integer getOccupationId() {
+		return occupationId;
+	}
+
+	public void setOccupationId(Integer occupationId) {
+		this.occupationId = occupationId;
+	}
+
 	public List<CrewTimecardDayDto> getTimecardDayList() {
 		return timecardDayList;
 	}
@@ -1496,6 +1523,20 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.payDetailList = payDetailList;
 	}
 
-	
+	public List<ExpenseDto> getExpenseList() {
+		return expenseList;
+	}
+
+	public void setExpenseList(List<ExpenseDto> expenseList) {
+		this.expenseList = expenseList;
+	}
+
+	public List<TimecardDeductionDto> getDeductions() {
+		return deductions;
+	}
+
+	public void setDeductions(List<TimecardDeductionDto> deductions) {
+		this.deductions = deductions;
+	}
 
 }

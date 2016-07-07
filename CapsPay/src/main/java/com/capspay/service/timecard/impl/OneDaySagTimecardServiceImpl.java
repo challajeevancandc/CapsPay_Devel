@@ -10,20 +10,41 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.OneDaySagTimecardDao;
 import com.capspay.dto.projects.BatchDefaultDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.BatchDetailsData;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
+import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
+import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
+import com.capspay.dto.timecard.TimecardDayDto;
+import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.dto.timecard.TimecardOtherPayDto;
+import com.capspay.model.client.ClientEmployee;
+import com.capspay.model.projects.ProjectEmployee;
+import com.capspay.model.projects.ProjectEmployeeOccupation;
+import com.capspay.model.timecard.TimecardDay;
+import com.capspay.model.timecard.TimecardGross;
+import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.model.timecard.TimecardOtherPay;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
+import com.capspay.utils.DateUtil;
 
 @Service(value = "oneDaySagTimecardService")
 @Transactional
-public class OneDaySagTimecardServiceImpl implements OneDaySagTimecardService {
+public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtility implements OneDaySagTimecardService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardServiceImpl.class);
 	
@@ -31,6 +52,12 @@ public class OneDaySagTimecardServiceImpl implements OneDaySagTimecardService {
 	
 	@Autowired
 	private OneDaySagTimecardDao oneDaySagTimecardDao;
+	
+	@Autowired
+	private HourTimecardDao timecardDao;
+	
+	@Autowired
+	CrewTimecardService crewTimecardService;
 
 	@Override
 	public OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
@@ -57,7 +84,6 @@ public class OneDaySagTimecardServiceImpl implements OneDaySagTimecardService {
 		
 		//batch defaults list
 		batchDefaults = oneDaySagTimecardDao.getBatchDefaultList(batchId);
-		
 		
 		//update holiday
 		oneDaySagHeaderDto = updateHolidays(oneDaySagHeaderDto);
@@ -115,7 +141,7 @@ public class OneDaySagTimecardServiceImpl implements OneDaySagTimecardService {
 			oneDaySagHeaderDto.setEmployeeId(0L);
 			oneDaySagHeaderDto.setContractUnionId(0);
 			oneDaySagHeaderDto.setProjectEmployeeId(0);
-			oneDaySagHeaderDto.setOccupationId(0);
+			oneDaySagHeaderDto.setContractUnionScheduleOccupationId(0);
 			oneDaySagHeaderDto.setNegotiationRate(BigDecimal.ZERO); 
 			oneDaySagHeaderDto.setHourlyPayRate(BigDecimal.ZERO);
 			oneDaySagHeaderDto.setRateUnit("");
@@ -133,7 +159,187 @@ public class OneDaySagTimecardServiceImpl implements OneDaySagTimecardService {
 
 	@Override
 	public OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(OneDaySagHeaderDto oneDaySagHeaderDto) throws Exception {
+		logger.info("OneDaySagTimecardServiceImpl -> saveOrUpdateOneDaySagTimecard");
+		// -------- Steps ----------
+		// check clientEmployee
+		// check projectEmployee
+		// check Projectemployee occupation
+		// create/update TCH
+		// Compute TC
+		// create/update TCD - 7 day sag
+		// create/update TCG - only if it is Compute and save
+		// delete/save TCO 
+		
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
+		CrewTimecardHeaderDto crewTimecardHeader = new CrewTimecardHeaderDto();
+		
+		//ClientEmployeeDto clientEmployeeDto = new ClientEmployeeDto();
+		ClientEmployee clientEmployee = new ClientEmployee();
+		
+		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
+		
+		//ProjectEmployeeDto projectEmployeeDto = new ProjectEmployeeDto();
+		ProjectEmployee projectEmployee = new ProjectEmployee();
+		
+		ProjectEmployeeOccupationDto projectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
+		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
+		
+		TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
+		TimecardHeader timecardHeader = new TimecardHeader();
+		
+		TimecardDayDto timecardDayDto = new TimecardDayDto();
+		TimecardDay timecardDay = new TimecardDay();
+		
+//		TimecardOtherPayDto timecardOtherPayDto = new TimecardOtherPayDto();
+		TimecardOtherPay timecardOtherPay = new TimecardOtherPay();
+		TimecardOtherPay timecardOtherPayNew = new TimecardOtherPay();
+		
+		TimecardGrossDto timecardGrossDto = new TimecardGrossDto();
+		TimecardGross timecardGross = new TimecardGross();
+		
+		
+		oneDaySagHeaderDto.setUpdateDatetime(DateUtil.getCurrentDate());
+		// TODO: Move this code to common area
+		if (oneDaySagHeaderDto.getClientEmployeeId() == null || oneDaySagHeaderDto.getClientEmployeeId() < 1) {
+			// create new Client Employee 
+			BeanUtils.copyProperties(oneDaySagHeaderDto, clientEmployee);
+			clientEmployee.setClientEmployeeId(null);
+			clientEmployee.setDeleted(0);
+			clientEmployee.setUpdateCount(0);
+			clientEmployee.setUpdateDatetime(new Date());
+			clientEmployee.setAmEmployeeNumber(oneDaySagHeaderDto.getSsn());
+			clientEmployee.setIsCorpInd(0);
+			
+			clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
+			oneDaySagHeaderDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
+		}
+		
+		projectEmployeeForTimecardDto = timecardDao.getExistingProjectEmployee(oneDaySagHeaderDto.getClientEmployeeId(), oneDaySagHeaderDto.getContractId(), oneDaySagHeaderDto.getContractUnionId(), oneDaySagHeaderDto.getContractUnionScheduleId(), oneDaySagHeaderDto.getProjectId());
+		
+		if (projectEmployeeForTimecardDto == null) {
+			// Create Em Project Employee 
+			projectEmployee.setIsActive(1);
+			oneDaySagHeaderDto.setProjectEmployeeId(null);
+			BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployee);
+			projectEmployee.setDeleted(0);
+			projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
+			oneDaySagHeaderDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
+			
+			// Create EmOccupation
+			BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployeeOccupation);
+			projectEmployeeOccupation.setOccupationId(null);
+			projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
+			projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getPayRate());
+			projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getHourlyPayRate());
+			projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
+			projectEmployeeOccupation.setDeleted(0);
+			projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+			oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+			
+		} else if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
+			
+			oneDaySagHeaderDto.setProjectEmployeeId(projectEmployeeForTimecardDto.getProjectEmployeeId());
+			projectEmployeeOccupationDto = timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), oneDaySagHeaderDto.getContractUnionScheduleOccupationId());
+			
+			if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+				oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+				oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
+				oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
+			} else {
+				// Create EmOccupation
+				oneDaySagHeaderDto.setOccupationId(null);
+				BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployeeOccupation);
+				if (projectEmployeeOccupation.getOccupationId() == null || projectEmployeeOccupation.getOccupationId() < 1) {
+					projectEmployeeOccupation.setOccupationId(null);
+					projectEmployeeOccupation.setUpdateCount(0);
+				} else {
+					projectEmployeeOccupation.setUpdateCount(oneDaySagHeaderDto.getUpdateCount() + 1);
+				}
+				projectEmployeeOccupation.setUpdateDatetime(new Date());
+				projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
+				projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getPayRate());
+				projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getHourlyPayRate());
+				projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
+				projectEmployeeOccupation.setDeleted(0);
+				
+				projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+				oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
+				oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+				oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+			}
+		}
+		
+		// create or Update TimecardHeader
+		BeanUtils.copyProperties(oneDaySagHeaderDto, timecardHeaderDto);
+		
+		//Concurrency Check
+		if (timecardHeaderDto.getTimecardHeaderId() != null && timecardHeaderDto.getTimecardHeaderId() > 0) {
+			
+			timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+			checkConcurrencyControl(timecardHeader.getUpdateCount(), timecardHeaderDto.getUpdateCount());
+		}
+		
+		timecardHeaderDto.setGuaranteeDays(0);
+//		timecardHeaderDto.setPayFrequency("Weekly");
+		timecardHeaderDto.setUpdateDatetime(new Date());
+		BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
+		
+		//crewTimecardService.assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
+		
+		//creating new/update TCH
+		
+		if (timecardHeaderDto.getTimecardHeaderId() == null || timecardHeaderDto.getTimecardHeaderId() < 1) {
+			timecardHeader.setTimecardHeaderId(null);
+			timecardHeader.setUpdateCount(0);
+			timecardHeader.setCreatedBy(timecardHeaderDto.getUpdateUser());
+		} else {
+			timecardHeader.setUpdateCount(oneDaySagHeaderDto.getUpdateCount() + 1);
+		}
+		
+		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+		
+		if (timecardHeader != null) {
+			oneDaySagHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+			BeanUtils.copyProperties(oneDaySagHeaderDto, timecardDayDto);
+			timecardDayDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+			timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
+		}
+		
+		//readBatchStatus(oneDaySagHeaderDto.getBatchId());
+		/*BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimeCardHtgDetails);
+		BeanUtils.copyProperties(timecardHeaderDto, crewTimecardHeader);*/
+		
+		//TODO: create or Update Timecardgross only for compute and save
+		
+		//create TimecardOtherPay
+		if (timecardOtherPay.getTimecardOtherPayId() != null && timecardOtherPay.getTimecardOtherPayId() > 0) {
+			BeanUtils.copyProperties(oneDaySagHeaderDto, timecardOtherPay);
+			//delete Existing and create new 
+			timecardOtherPay.setDeleted(1);
+			oneDaySagTimecardDao.saveOrUpdateTimecardOtherPay(timecardOtherPay);
+		}
+		
+		BeanUtils.copyProperties(oneDaySagHeaderDto, timecardOtherPayNew);
+		
+		timecardOtherPayNew.setTimecardOtherPayId(null);
+		timecardOtherPayNew.setUpdateCount(0);
+		timecardOtherPayNew.setDeleted(0);
+		
+		if (oneDaySagHeaderDto.getTimecardTypeId() == 1) {
+			timecardOtherPayNew.setTimecardDayId(null);
+		}
+		oneDaySagTimecardDao.saveOrUpdateTimecardOtherPay(timecardOtherPayNew);
+		
 		return null;
+	}
+
+	private void readBatchStatus(Long batchId) {
+		
+		BatchDetailsData batchDetails = oneDaySagTimecardDao.getBatchStatus(batchId);
+		if (batchDetails != null) {
+			// copy to TcData
+		}
+		
 	}
 
 	@Override

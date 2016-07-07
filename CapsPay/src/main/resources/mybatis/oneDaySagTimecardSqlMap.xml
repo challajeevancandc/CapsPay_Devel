@@ -143,4 +143,25 @@
 		        AND pb.Batch_Id = #{batchId};
     </select>
     
+    <select id="getBatchStatus" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.BatchDetailsData">
+ 
+		 SELECT  pb.batch_status AS batchStatus,
+		        pb.batch_type AS batchType,
+		        COALESCE(cl.is_auto_timecard_refresh, 0) AS isAutoTimecardRefresh,
+		        COALESCE(cl.Is_Unlock_Comm_Occ_Pay_Rates, 0) AS isUnlockCommOccPayRates,
+		        CASE WHEN COALESCE(pb.due_date, FORMAT(GETDATE(), 'yyyy-MM-dd')) >= FORMAT(GETDATE(), 'yyyy-MM-dd')
+		             THEN COALESCE(pb.due_date, FORMAT(GETDATE(), 'yyyy-MM-dd'))
+		             ELSE FORMAT(GETDATE(), 'yyyy-MM-dd')
+		        END AS dueDate,
+		        is_etc_batch AS isEtcBatch
+		FROM    CapsPay.Pa_Batch pb WITH ( NOLOCK )
+		        INNER JOIN CapsPay.Cl_Project pr WITH ( NOLOCK ) ON pb.project_Id = pr.project_Id
+		                                                            AND pr.is_deleted = 0
+		        INNER JOIN CapsPay.Cl_Client cl WITH ( NOLOCK ) ON pr.client_Id = cl.client_Id
+		                                                           AND cl.is_deleted = 0
+		WHERE   pb.Batch_Id = #{batchId}
+		        AND pb.is_deleted = 0;   
+    
+    </select>
+    
 </mapper>
