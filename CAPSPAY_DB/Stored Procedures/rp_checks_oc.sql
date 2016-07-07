@@ -5,128 +5,128 @@ GO
 
 
 
-CREATE PROCEDURE CapsPay.[rp_checks_oc] @pCombo          VARCHAR(50),-- Report Status: cancelled, outstanding
-										@pSSN_from       VARCHAR(50),-- Employee Number from
-										@pSSN_to         VARCHAR(50),-- Employee Number to
-										@pBank_from      VARCHAR(50),-- Bank number from
-										@pBank_to        VARCHAR(50),-- Bank number from
-										@pWComp_from     VARCHAR(50),-- Worker Comp from
-										@pWComp_to       VARCHAR(50),-- Worker Comp to
-										@pCheck_from     VARCHAR(50),-- Check number from
-										@pCheck_to       VARCHAR(50),-- Check number to
-										@pCheckDate_from VARCHAR(50),-- Date check issued from
-	                                    @pCheckDate_to   VARCHAR(50),-- Date check issued from
-										@pCheckType      VARCHAR(50),-- Check Type: Computer, All, or Direct Deposit
-										@pSortBy         VARCHAR(50),-- Sort by
-										@peor            BIGINT,-- peor
-										@pUserId         BIGINT,-- User running report
-										@pPrintParams    SMALLINT -- Report parameters
+CREATE PROCEDURE CapsPay.[rp_checks_oc] @P_Combo          VARCHAR(50),-- Report Status: cancelled, outstanding
+										@P_SSN_From       VARCHAR(50),-- Employee Number from
+										@P_SSN_To         VARCHAR(50),-- Employee Number to
+										@P_Bank_From      VARCHAR(50),-- Bank number from
+										@P_Bank_To        VARCHAR(50),-- Bank number from
+										@P_WComp_From     VARCHAR(50),-- Worker Comp from
+										@P_WComp_To       VARCHAR(50),-- Worker Comp to
+										@P_Check_From     VARCHAR(50),-- Check number from
+										@P_Check_To       VARCHAR(50),-- Check number to
+										@P_CheckDate_From VARCHAR(50),-- Date check issued from
+	                                    @P_CheckDate_To   VARCHAR(50),-- Date check issued from
+										@P_Check_Type      VARCHAR(50),-- Check Type: Computer, All, or Direct Deposit
+										@P_Sort_By         VARCHAR(50),-- Sort by
+										@P_Eor            BIGINT,-- peor
+										@P_User_Id         BIGINT,-- User running report
+										@P_Print_Params    SMALLINT -- Report parameters
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      DECLARE @SWGV_paramStr VARCHAR(8000)
+      DECLARE @ParamStr VARCHAR(8000)
 
-      IF isnull(CONVERT(VARCHAR, @peor), '') = '' -- running from CR, not Application
+      IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from CR, not Application
         BEGIN
-            SET @pCombo = 'Cancelled'
-            SET @pSSN_from = NULL
-            SET @pSSN_to = NULL
-            SET @pWComp_from = 'CREW'
-            SET @pWComp_to = 'CREW'
-            SET @pBank_from = NULL
-            SET @pBank_to = NULL
-            SET @pCheck_from = NULL
-            SET @pCheck_to = NULL
-            SET @pCheckDate_from = '2015-10-01'
-            SET @pCheckDate_to = '2015-12-31'
-            SET @pCheckType = 'C'
-            SET @pSortBy = 'Last Name'
-            SET @peor = 1
-            SET @pUserId = 8
+            SET @P_Combo = 'Cancelled'
+            SET @P_SSN_From = NULL
+            SET @P_SSN_To = NULL
+            SET @P_WComp_From = 'CREW'
+            SET @P_WComp_To = 'CREW'
+            SET @P_Bank_From = NULL
+            SET @P_Bank_To = NULL
+            SET @P_Check_From = NULL
+            SET @P_Check_To = NULL
+            SET @P_CheckDate_From = '2015-10-01'
+            SET @P_CheckDate_To = '2015-12-31'
+            SET @P_Check_Type = 'C'
+            SET @P_Sort_By = 'Last Name'
+            SET @P_Eor = 1
+            SET @P_User_Id = 8
         END
 
       --  -----------------------------------
       --  Parameter/criteria string
       --  -----------------------------------
-      SET @SWGV_paramStr = ''
+      SET @ParamStr = ''
 
-      IF @peor IS NOT NULL
-        SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Corp: ', (SELECT corp_name
+      IF @P_Eor IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Corp: ', (SELECT corp_name
                                                                FROM   CapsPay.Aa_eor
-                                                               WHERE  Eor_Id = @peor), ';    ')
+                                                               WHERE  Eor_Id = @P_Eor), ';    ')
 
-      IF @pCombo IS NOT NULL
-        SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Check Status: ', @pCombo)
+      IF @P_Combo IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Check Status: ', @P_Combo)
       ELSE
-        SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ')
+        SET @ParamStr = concat(@ParamStr, ';    ')
 
-      IF @pSSN_from IS NOT NULL
+      IF @P_SSN_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'SSN #: ', @pSSN_from)
+            SET @ParamStr = concat(@ParamStr, 'SSN #: ', @P_SSN_From)
 
-            IF @pSSN_to IS NOT NULL
-               AND @pSSN_to != @pSSN_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pSSN_to, ';    ')
+            IF @P_SSN_To IS NOT NULL
+               AND @P_SSN_To != @P_SSN_From
+              SET @ParamStr = concat(@ParamStr, ' to ', @P_SSN_To, ';    ')
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ')
+              SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @pBank_from IS NOT NULL
+      IF @P_Bank_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Bank #: ', @pBank_from)
+            SET @ParamStr = concat(@ParamStr, 'Bank #: ', @P_Bank_From)
 
-            IF @pBank_to IS NOT NULL
-               AND @pBank_to != @pBank_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pBank_to, ';    ')
+            IF @P_Bank_To IS NOT NULL
+               AND @P_Bank_To != @P_Bank_From
+              SET @ParamStr = concat(@ParamStr, ' to ', @P_Bank_To, ';    ')
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ')
+              SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @pWComp_from IS NOT NULL
+      IF @P_WComp_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'WComp #: ', @pWComp_from)
+            SET @ParamStr = concat(@ParamStr, 'WComp #: ', @P_WComp_From)
 
-            IF @pWComp_to IS NOT NULL
-               AND @pWComp_to != @pWComp_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pWComp_to, ';    ')
+            IF @P_WComp_To IS NOT NULL
+               AND @P_WComp_To != @P_WComp_From
+              SET @ParamStr = concat(@ParamStr, ' to ', @P_WComp_To, ';    ')
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ')
+              SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @pCheck_from IS NOT NULL
+      IF @P_Check_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Check #: ', @pCheck_from)
+            SET @ParamStr = concat(@ParamStr, 'Check #: ', @P_Check_From)
 
-            IF @pCheck_to IS NOT NULL
-               AND @pCheck_to != @pCheck_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', @pCheck_to, ';    ')
+            IF @P_Check_To IS NOT NULL
+               AND @P_Check_To != @P_Check_From
+              SET @ParamStr = concat(@ParamStr, ' to ', @P_Check_To, ';    ')
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ')
+              SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @pCheckDate_from IS NOT NULL
+      IF @P_CheckDate_From IS NOT NULL
         BEGIN
-            SET @SWGV_paramStr = concat(@SWGV_paramStr + 'Check Date: ', format(CAST(@pCheckDate_from AS DATE), 'MM/dd/yyyy'))
+            SET @ParamStr = concat(@ParamStr + 'Check Date: ', format(CAST(@P_CheckDate_From AS DATE), 'MM/dd/yyyy'))
 
-            IF @pCheckDate_to IS NOT NULL
-               AND @pCheckDate_to != @pCheckDate_from
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ' to ', format(CAST(@pCheckDate_to AS DATE), 'MM/dd/yyyy')
+            IF @P_CheckDate_To IS NOT NULL
+               AND @P_CheckDate_To != @P_CheckDate_From
+              SET @ParamStr = concat(@ParamStr, ' to ', format(CAST(@P_CheckDate_To AS DATE), 'MM/dd/yyyy')
                                                                   + ';    ')
             ELSE
-              SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ')
+              SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @pCheckType IS NOT NULL
-        SET @SWGV_paramStr = concat(@SWGV_paramStr, 'CheckType: ', @pCheckType)
+      IF @P_Check_Type IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'CheckType: ', @P_Check_Type)
       ELSE
-        SET @SWGV_paramStr =concat(@SWGV_paramStr, ';    ')
+        SET @ParamStr =concat(@ParamStr, ';    ')
 
-      IF @pSortBy IS NOT NULL
-        SET @SWGV_paramStr = concat(@SWGV_paramStr, 'Sort By: ', @pSortBy)
+      IF @P_Sort_By IS NOT NULL
+        SET @ParamStr = concat(@ParamStr, 'Sort By: ', @P_Sort_By)
       ELSE
-        SET @SWGV_paramStr = concat(@SWGV_paramStr, ';    ')
+        SET @ParamStr = concat(@ParamStr, ';    ')
 
       --  -----------------------------------
       --  Build Report Table
@@ -185,7 +185,7 @@ AS
                    am_ndetail,
                    am_sortno)
       SELECT DISTINCT
-             @pSortBy,
+             @P_Sort_By,
              bank.bank_no,
              pspa.check_number,
              em.am_employee_num,
@@ -205,7 +205,7 @@ AS
              + ' '
              + isnull(CONVERT(VARCHAR, [user].last_name), '') AS AM_cReportUser,
              eor.corp_name AS AM_cCompany,
-             CASE @pCombo
+             CASE @P_Combo
                WHEN 'Cancelled' THEN
                  'Cancelled Checks Report'
                WHEN 'Outstanding' THEN
@@ -214,8 +214,8 @@ AS
                  'Cancelled Checks Reports'
              END AS AM_cTitle,
              CASE
-               WHEN isnull(@pPrintParams, 1) = 1 THEN
-                 @SWGV_paramStr
+               WHEN isnull(@P_Print_Params, 1) = 1 THEN
+                 @ParamStr
                ELSE
                  ''
              END AS paramStr,
@@ -237,10 +237,10 @@ AS
                                          AND clc.Is_Deleted = 0
              LEFT JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = prig.Eor_Id
              LEFT JOIN CapsPay.Aa_Bank bank	ON prig.Bank_Id = bank.Bank_Id
-             LEFT JOIN CapsPay.Sys_Security_User [user] ON [user].Security_User_Id = @pUserId
+             LEFT JOIN CapsPay.Sys_Security_User [user] ON [user].Security_User_Id = @P_User_Id
                                                    AND [user].Is_Deleted = 0
-      WHERE  prig.Eor_Id = @peor
-             AND pspa.payment_status = CASE isnull(@pCombo, 'Cancelled')
+      WHERE  prig.Eor_Id = @P_Eor
+             AND pspa.payment_status = CASE isnull(@P_Combo, 'Cancelled')
                                          WHEN 'Cancelled' THEN
                                            'C'
                                          WHEN 'Outstanding' THEN
@@ -248,10 +248,10 @@ AS
                                          ELSE
                                            NULL
                                        END
-             AND psps.pay_date BETWEEN isnull(@pCheckDate_from, psps.pay_date) AND isnull(@pCheckDate_to, psps.pay_date)
-             AND bank.bank_no BETWEEN isnull(@pBank_from, bank.bank_no) AND isnull(@pBank_to, bank.bank_no)
-             AND mast.SSN BETWEEN isnull(@pSSN_from, mast.SSN) AND isnull(@pSSN_to, mast.SSN)
-             AND pspa.payment_type = CASE isnull(@pCheckType, 'C')
+             AND psps.pay_date BETWEEN isnull(@P_CheckDate_From, psps.pay_date) AND isnull(@P_CheckDate_To, psps.pay_date)
+             AND bank.bank_no BETWEEN isnull(@P_Bank_From, bank.bank_no) AND isnull(@P_Bank_To, bank.bank_no)
+             AND mast.SSN BETWEEN isnull(@P_SSN_From, mast.SSN) AND isnull(@P_SSN_To, mast.SSN)
+             AND pspa.payment_type = CASE isnull(@P_Check_Type, 'C')
                                        WHEN 'C' THEN
                                          'C'
                                        WHEN 'D' THEN
@@ -263,7 +263,7 @@ AS
       SELECT *
       FROM   #treport
       ORDER  BY
-        CASE @pSortBy
+        CASE @P_Sort_By
           WHEN 'Last Name' THEN
             clname
           WHEN 'Employee #' THEN
@@ -281,7 +281,7 @@ AS
           ELSE
             cbankno
         END ASC,
-        CASE @pSortBy
+        CASE @P_Sort_By
           WHEN 'Last Name' THEN
             clname
           WHEN 'Employee #' THEN
