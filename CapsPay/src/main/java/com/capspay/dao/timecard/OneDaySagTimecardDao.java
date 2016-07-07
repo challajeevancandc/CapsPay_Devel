@@ -4,8 +4,10 @@ import java.util.List;
 
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.BatchDetailsData;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
+import com.capspay.model.timecard.TimecardOtherPay;
 
 public interface OneDaySagTimecardDao {
 	
@@ -22,5 +24,9 @@ public interface OneDaySagTimecardDao {
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId);
 
 	OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(OneDaySagHeaderDto oneDaySagHeaderDto);
+	
+	BatchDetailsData getBatchStatus(Long batchId);
+	
+	TimecardOtherPay saveOrUpdateTimecardOtherPay(TimecardOtherPay timecardOtherPay);
 
 }

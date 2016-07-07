@@ -17,8 +17,10 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.timecard.OneDaySagTimecardDao;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.BatchDetailsData;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
+import com.capspay.model.timecard.TimecardOtherPay;
 
 @Repository
 public class OneDaySagTimecardDaoImpl implements OneDaySagTimecardDao {
@@ -87,7 +89,18 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		logger.info("OneDaySagTimecardDaoImpl -> getBatchDefaultList");
 		return sessionTemplate.selectList("oneDaySagTimecardSqlMap.getBatchDefaultList", batchId);
 	}
-
+	
+	@Override
+	public BatchDetailsData getBatchStatus(Long batchId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getBatchStatus");
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getBatchStatus", batchId);
+	}
+	
+	@Override
+	public TimecardOtherPay saveOrUpdateTimecardOtherPay(TimecardOtherPay timecardOtherPay) {
+		logger.info("OneDaySagTimecardDaoImpl -> saveOrUpdateTimecardOtherPay");
+		return entityManager.merge(timecardOtherPay);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -96,7 +109,5 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
-	
 
 }
