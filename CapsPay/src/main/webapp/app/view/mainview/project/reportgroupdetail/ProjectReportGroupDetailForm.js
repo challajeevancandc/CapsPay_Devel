@@ -4,7 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailForm', {
+Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'project-reportgroupdetailform',

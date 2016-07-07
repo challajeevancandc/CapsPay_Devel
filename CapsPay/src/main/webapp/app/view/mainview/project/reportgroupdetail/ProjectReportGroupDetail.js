@@ -4,17 +4,17 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
+Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetail',
 {
 	extend : 'Ext.container.Container',
 	xtype : 'project-reportgroupdetail',
 	title : 'Report Group Detail',
 	requires : [
 			'Ext.container.Container',
-			'CapsPay.model.project.ReportGroupDetail',
-			'CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailModel',
-			'CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailController',
-			'CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailForm' ],
+			'CapsPay.model.project.ProjectReportGroupDetail',
+			'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailModel',
+			'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailController',
+			'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailForm' ],
 	controller : 'project-reportgroupdetail-viewctrl',
 	viewModel : {
 		type : 'project-reportgroupdetail-viewmodel'
@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 	},
 	items : [ {
 		xtype : 'customgrid',
-		modelName : 'CapsPay.model.project.ReportGroupDetail',
+		modelName : 'CapsPay.model.project.ProjectReportGroupDetail',
 		region : 'center',
 		reference : 'projectReportGroupDetailGrid',
 		tbar : [ {

@@ -229,7 +229,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.project.projectlocations.ProjectLocations',
               'CapsPay.view.mainview.project.batches.Batches',
               'CapsPay.view.mainview.project.projectaccrued.ProjectAccrued',
-              'CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
+              'CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetail',
               'CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroup',
               'CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFee',
               'CapsPay.view.mainview.project.projectcontract.ProjectContract',
