@@ -89,7 +89,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		List<ReportGroupAutomationDetailDto> checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
 		boolean isReprintChecks = false;
 		BankCheckNumberDto checkNumberDto = null;
-		BigDecimal totalNetAmount = new BigDecimal("0.00");
+		BigDecimal totalNetAmount = BigDecimal.ZERO;
 		totalNetAmount.setScale(2, RoundingMode.HALF_UP);
 		
 		for (PrintJobDto job : jobs) {

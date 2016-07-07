@@ -517,17 +517,17 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			adjustmentTax.setTaxable(adjustment.getTaxable());
 			adjustmentTax.setCalculatedOn(adjustment.getCalculatedOn());
 			adjustmentTax.setAmount(adjustment.getAmount());
-			BigDecimal rate = new BigDecimal("0.00");
+			BigDecimal rate = BigDecimal.ZERO;
 
-			if (adjustment.getTaxRate().compareTo(new BigDecimal("0.00")) != 0) {
+			if (adjustment.getTaxRate().compareTo(BigDecimal.ZERO) != 0) {
 				
 				rate = adjustment.getTaxRate().abs().divide(new BigDecimal("100.00"),  6, RoundingMode.HALF_UP);
 				
 			}
 			else {
 				
-				if ((adjustment.getAmount().compareTo(new BigDecimal("0.00")) != 0) 
-				  && (adjustment.getCalculatedOn().compareTo(new BigDecimal("0.00")) != 0)) {
+				if ((adjustment.getAmount().compareTo(BigDecimal.ZERO) != 0) 
+				  && (adjustment.getCalculatedOn().compareTo(BigDecimal.ZERO) != 0)) {
 					
 					rate = adjustment.getAmount().abs().divide(adjustment.getCalculatedOn().abs(),  6, RoundingMode.HALF_UP);
 				
@@ -535,7 +535,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				
 			}
 
-			if (diff.compareTo(new BigDecimal("0.00")) == 0) {
+			if (diff.compareTo(BigDecimal.ZERO) == 0) {
 				
 				if (adjustment.getTaxable().compareTo(adjustment.getCalculatedOn()) == 0) {
 
@@ -556,7 +556,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				//if (diff.compareTo(input.getBDCalculatedOn().abs()) >= 0) {
 				if (diff.compareTo(adjustment.getTaxable().abs()) >= 0) {
 
-					if (taxes.getOverWageBase().compareTo(new BigDecimal("0.00")) > 0) {
+					if (taxes.getOverWageBase().compareTo(BigDecimal.ZERO) > 0) {
 						
 						if (adjustment.getTaxable().abs().compareTo(taxes.getOverWageBase()) < 0) {
 							
@@ -678,7 +678,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			//Adjust YTD - Ticket #2723
 			gtnCalculationService.addYtdGrossForEmployee(taxes, adjustedYtdTaxes);
 			
-			if (((diff.compareTo(new BigDecimal("0.00")) == 0) 
+			if (((diff.compareTo(BigDecimal.ZERO) == 0) 
 			  && (adjustment.getTaxable().compareTo(adjustment.getCalculatedOn()) == 0) 
 			  && (adjustment.getCalculatedOn().compareTo(adjustmentTax.getCalculatedOn()) == 0)) 
 	        || (diff.compareTo(adjustment.getTaxable().abs().subtract(adjustment.getCalculatedOn().abs())) == 0)) {
@@ -709,7 +709,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 
 	private BigDecimal getDiff(GtnGrossData taxes, String taxType, BigDecimal ytdLimit) {
-		BigDecimal overWageBase = new BigDecimal("0.00");
+		BigDecimal overWageBase = BigDecimal.ZERO;
 		
 		if (taxType.substring(0, 2).equals("00")) {
 			
@@ -718,7 +718,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 				//No Cut-Off
 				taxes.setOverWageBase(overWageBase);
-				return new BigDecimal("0.00");
+				return BigDecimal.ZERO;
 
 			}
 			else {
@@ -805,7 +805,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 								//No Cut-Off
 								taxes.setOverWageBase(overWageBase);
-								return new BigDecimal("0.00");
+								return BigDecimal.ZERO;
 
 							}
 							else {
@@ -842,7 +842,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			}
 			
 		taxes.setOverWageBase(overWageBase);
-		return new BigDecimal("0.00");
+		return BigDecimal.ZERO;
 	}
 
 
