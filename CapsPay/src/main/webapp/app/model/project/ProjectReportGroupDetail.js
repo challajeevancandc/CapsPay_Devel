@@ -4,7 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.model.project.ReportGroupDetail', {
+Ext.define('CapsPay.model.project.ProjectReportGroupDetail', {
 	extend : 'Ext.data.Model',
 	//idProperty : 'reportGroupDetailProjectId',
 	fields : [

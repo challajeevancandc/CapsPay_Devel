@@ -4,13 +4,13 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailModel', {
+Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.project-reportgroupdetail-viewmodel',
-	requires : [ 'CapsPay.model.project.ReportGroupDetail'],
+	requires : [ 'CapsPay.model.project.ProjectReportGroupDetail'],
 	stores : {
 		reportGroupDetailProjectList : {
-			model : 'CapsPay.model.project.ReportGroupDetail',
+			model : 'CapsPay.model.project.ProjectReportGroupDetail',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
