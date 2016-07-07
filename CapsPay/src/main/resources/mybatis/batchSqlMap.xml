@@ -45,7 +45,7 @@
     
     <select id="getBatchStatus" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT  batch_status
-		FROM    capspay.pa_batch
+		FROM    capspay.pa_batch WITH (NOLOCK) 
 		WHERE   batch_id = #{batchId}
 		        AND is_deleted = 0;
     </select>
@@ -56,7 +56,7 @@
     
     <select id="checkRowInUse" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT  MAX(t1.Timecard_Header_Id) AS inUse
-		FROM    CapsPay.Tc_Timecard_Header t1
+		FROM    CapsPay.Tc_Timecard_Header t1 WITH (NOLOCK) 
 		WHERE   t1.Batch_Id = #{batchId}
 		        AND t1.Is_Deleted = 0;
     </select>
@@ -81,14 +81,5 @@
                update_count = update_count + 1
         WHERE  batch_id = #{batchId} 
     </update>
-    
-    <!-- <select id="getOpenBatchForProjectId" parameterType="java.lang.Integer" resultType="java.lang.Long">
-		SELECT  MAX(batch.batch_id) AS batchId
-		FROM    Capspay.Pa_Batch batch
-		WHERE   batch.is_deleted = 0
-		        AND batch.batch_status = 'Open'
-		        AND batch.pre_consol_status IS NULL
-		        AND batch.project_id = #{projectId};
-    </select> -->
 </mapper>
 
