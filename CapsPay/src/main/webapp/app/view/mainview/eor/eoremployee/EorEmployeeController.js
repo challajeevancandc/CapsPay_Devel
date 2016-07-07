@@ -1196,10 +1196,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			me.lookupReference('deleteEorEmployeeDataNote').setDisabled(true);
 		}
 	},
+	
 	onClearEorEmployeeDataNoteBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('eorEmployeeDataNoteForm').reset();
 	},
+	
 	onDeleteEorEmployeeDataNoteBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('eorEmployeeDataNoteForm');
@@ -1208,6 +1210,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		selectedRecord.updateDatetime = null;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
+	
 	onEorEmployeeDataNoteSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
@@ -3386,7 +3389,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
 		formFieldValues.garnishmentTypeId = garnishment;
-		formFieldValues.garnishmentType = me.lookupReference('garnishmentTypeCombo').getRawValue();;
+		formFieldValues.garnishmentType = me.lookupReference('garnishmentTypeCombo').getRawValue();
 		if (me.currentForm.isValid() & me.validateGarnishmentTypeForm()) {
 			// update the record
 			if (formFieldValues.eorEmployeeGarnishmentId != null && formFieldValues.eorEmployeeGarnishmentId != '') {
