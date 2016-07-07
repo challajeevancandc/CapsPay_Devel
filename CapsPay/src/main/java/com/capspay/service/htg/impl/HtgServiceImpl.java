@@ -18,7 +18,7 @@ import static com.capspay.utils.HtgConstants.PAY_CODE_FLATD;
 import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
 import static com.capspay.utils.HtgConstants.PAY_CODE_FLAT_1X;
 import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR;
-import static com.capspay.utils.HtgConstants.PAY_CODE_GUARP;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR_1X_P;
 import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR_1X;
 import static com.capspay.utils.HtgConstants.PAY_CODE_HALF;
 import static com.capspay.utils.HtgConstants.PAY_CODE_MCALD;
@@ -1323,7 +1323,7 @@ public class HtgServiceImpl implements HtgService
 			
 		} else if (payCode.equalsIgnoreCase(PAY_CODE_GUAR) 
 				|| payCode.equalsIgnoreCase(PAY_CODE_GUAR_1X) 
-				|| payCode.equalsIgnoreCase(PAY_CODE_GUARP) 
+				|| payCode.equalsIgnoreCase(PAY_CODE_GUAR_1X_P) 
 				|| payCode.equalsIgnoreCase(PAY_CODE_HALF)) {
 			BigDecimal daysHours = BigDecimal.ZERO;
 			
@@ -1346,7 +1346,7 @@ public class HtgServiceImpl implements HtgService
 				}
 			}
 			
-			if (payCode.equalsIgnoreCase(PAY_CODE_GUAR_1X)) {
+			if (payCode.equalsIgnoreCase(PAY_CODE_GUAR_1X)|| payCode.equalsIgnoreCase(PAY_CODE_GUAR_1X_P)) {
 				punchData.setMultiplier(MULTIPLIER_100X);
 			}
 			
@@ -1416,11 +1416,11 @@ public class HtgServiceImpl implements HtgService
 		if (punchData.getPunchTime().compareTo(BigDecimal.ZERO) > 0) {
 			if (payCode.equals(PAY_CODE_FLAT_1X)
 					|| payCode.equals(PAY_CODE_GUAR_1X)
-					|| payCode.equals(PAY_CODE_GUARP)
+					|| payCode.equals(PAY_CODE_GUAR_1X_P)
 					|| payCode.equals("MC1X")) {
 				// Don't use Grid and always 1X
 				overrideMultiplier = 100;
-				if (payCode.equals(PAY_CODE_GUARP)) {
+				if (payCode.equals(PAY_CODE_GUAR_1X_P)) {
 					// TODO: Use check premium guarantee
 				}
 			} else if (payCode.equals(PAY_CODE_FLATD)) {
