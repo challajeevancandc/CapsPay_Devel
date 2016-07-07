@@ -310,6 +310,8 @@ public class GtnGrossData implements Serializable {
 	
 	private BigDecimal overWageBase = BigDecimal.ZERO;
 	
+	private int isSupplementalPay = 0;
+	
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -2032,6 +2034,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setOverWageBase(BigDecimal overWageBase) {
 		this.overWageBase = overWageBase;
+	}
+
+	public int getIsSupplementalPay() {
+		return isSupplementalPay;
+	}
+
+	public void setIsSupplementalPay(int isSupplementalPay) {
+		this.isSupplementalPay = isSupplementalPay;
 	}
 	
 }
