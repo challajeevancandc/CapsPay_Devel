@@ -195613,6 +195613,22 @@ Ext.define('CapsPay.util.Helper', {
     },
     //Helper.getCurrentClientData().clientType;
     /**
+	 * Code to check project type
+	 *
+	 */
+    getProjectType: function() {
+        var projectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+        var projectType = "";
+        if (projectCombo) {
+            var projectRecord = projectCombo.getSelectedRecord();
+            if (projectRecord) {
+                projectType = projectRecord.get('contractType');
+            }
+        }
+        return projectType;
+    },
+    //Helper.getCurrentClientData().clientType;
+    /**
 	 * Checks if is a venue/project user.
 	 *
 	 * @return true, if is venue/project user
@@ -293363,7 +293379,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         if (batchInformation != null) {
             var batchType = batchInformation.get('batchType');
             var batchStatus = batchInformation.get('batchStatus');
-            if ((Helper.isCommercialClient() && Helper.isCommercialProject()) || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
+            /*if((Helper.isCommercialClient() && Helper.isCommercialProject()) || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {*/
+            if (Helper.isCommercialClient() && Helper.isCommercialProject() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
                 me.lookupReference('newTimecardBtn').show();
                 //me.lookupReference('newTimecardBtnSep').show();
                 //				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
@@ -313098,7 +313115,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
                     }
                 }
                 me.parentViewController.loadEorEmployeeData(selectedRecord);
-                
+                me.parentViewController.loadEorEmployeeDataNoteTabList(selectedRecord);
             } else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') {
                 // Eor Employee
                 if (me.lookupReference('targetSSN').getValue() != undefined && me.lookupReference('targetSSN').getValue() == true) {
@@ -330492,7 +330509,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.garnishmentTypeId = garnishment;
         formFieldValues.garnishmentType = me.lookupReference('garnishmentTypeCombo').getRawValue();
-        
         if (me.currentForm.isValid() & me.validateGarnishmentTypeForm()) {
             // update the record
             if (formFieldValues.eorEmployeeGarnishmentId != null && formFieldValues.eorEmployeeGarnishmentId != '') {
@@ -355978,7 +355994,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         } else {
             me.lookupReference('trackingKeysFieldSet').show();
         }
-        if (Helper.getClientType() == "COMMERCIAL") {
+        if (Helper.getCurrentProjectData().contractType.toUpperCase() == "COMMERCIAL") {
             //me.lookupReference('walkingMeal1Column').hide();
             me.lookupReference('hireLocationCombo').hide();
             me.lookupReference('jobTitleCombo').show();
@@ -357472,7 +357488,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             if (timecardHeaderRecord.get('clientProductionJobNumberId') > 0) {
                 me.lookupReference('clientProdJobNumberCombo').setValue(timecardHeaderRecord.get('clientProductionJobNumberId'));
             }
-            if (timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
+            if (timecardHeaderRecord.get('contractType') == "COMMERCIAL") {
                 me.lookupReference('unionLocalCombo').show();
                 me.lookupReference('unionLocalCombo').setReadOnly(false);
                 //show();
@@ -361387,7 +361403,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     // Only need to validate for Commercials as other
                     // Industries use/show time card defaults
                     var regExp = /^[0-9]*$/;
-                    if ((workStatus != "" && workStatus.toUpperCase() != "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) {
+                    /*if((workStatus != "" && workStatus.toUpperCase() == "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) {*/
+                    if ((workStatus != "") || me.getFloatValue(record.get('timeOut')) != 0) {
                         if (trackingKeydData.tk1Name.startsWith('AICP')) {
                             if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || parseInt(record.get('tk1Value')) <= 0 || !regExp.test(record.get('tk1Value')))) {
                                 isValid = false;
@@ -369491,5 +369508,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
