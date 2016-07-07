@@ -242,13 +242,35 @@ AS
       ALTER TABLE #tmp_results
         ADD id INT IDENTITY;
 
-      SET @Sql = 'INSERT INTO #tmp_results Select * From #tmp_pre_results'
-                 + ' ORDER BY ' + @P_Order_By + ' OFFSET '
+      CREATE TABLE #tmp_projects
+        (
+           orderbycolumn VARCHAR(4000),
+           projectid     INT
+        )
+
+      SET @Sql = 'INSERT Into #tmp_projects Select distinct '
+                 + isnull(SUBSTRING(@P_Order_By, 1, LEN(@P_Order_By)-3), 'projectId')
+                 + ',projectId  From #tmp_pre_results'
+                 + ' ORDER BY '
+                 + isnull(@P_Order_By, 'projectId')
+                 + ',projectId OFFSET '
                  + CONVERT(VARCHAR, @P_Page_Offset)
                  + ' ROWS FETCH NEXT '
                  + CONVERT(VARCHAR, @P_Page_Limit)
                  + ' ROWS ONLY';
 
+      PRINT @Sql
+
+      EXEC sp_executesql
+        @Sql;
+
+      SET @Sql = 'INSERT INTO #tmp_results Select t.* From #tmp_pre_results t join #tmp_projects p on t.projectId=p.projectId'
+
+      /*+ ' ORDER BY ' + ISNULL(@P_Order_By,'projectId') + ' OFFSET '
+      + CONVERT(VARCHAR, @P_Page_Offset)
+      + ' ROWS FETCH NEXT '
+      + CONVERT(VARCHAR, @P_Page_Limit)
+      + ' ROWS ONLY';*/
       EXEC sp_executesql
         @Sql;
 
@@ -372,7 +394,7 @@ AS
              0 AS isSickTimeAccrualForClient,
              0 AS diskFormatId,
              '' AS creditTerms,
-             COUNT(*) AS offsetRecordCount,
+             COUNT(DISTINCT projectid) AS offsetRecordCount,
              '02-Totals' AS detail_type
       FROM   #tmp_pre_results;
 
