@@ -2,23 +2,23 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_get_adjustment_list] @P_Invoice_Group_Id    
                                                          @P_Adjust_Eor_Taxes     BIT,
                                                          @P_Adjust_Billing_Taxes BIT
 AS
-  BEGIN
+BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      BEGIN Try
+      BEGIN TRY
           IF @P_Invoice_Group_Id IS NULL
             RETURN;
 
           SELECT          'EORTAX' AS rowType,
                           COALESCE(pb.due_date, GETDATE()) AS payDate,
-                          eor_emp.eor_id AS idEor,
-                          eor_emp.eor_employee_id AS idEorEmployee,
+                          eor_emp.eor_id AS eorId,
+                          eor_emp.eor_employee_id AS eorEmployeeId,
                           emp_master.ssn AS ssn,
                           tch.start_of_week AS startOfWeek,
-                          tch.timecard_header_id AS idTimecardHeader,
+                          tch.timecard_header_id AS timecardHeaderId,
                           MONTH(tch.start_of_week) AS workMonth,
-                          DATEPART(Quarter, tch.start_of_week) AS workQuarter,
+                          DATEPART(QUARTER, tch.start_of_week) AS workQuarter,
                           CASE
                             WHEN eor_emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -39,9 +39,9 @@ AS
                             ELSE
                               work_period_w
                           END AS workPeriod,
-                          eor_tax.ps_eor_tax_id AS idRow,
+                          eor_tax.ps_eor_tax_id AS rowId,
                           eor_tax.update_count AS updateCount,
-                          eor_tax.tax_type_id AS idTaxType,
+                          eor_tax.tax_type_id AS taxTypeId,
                           tax_type.is_employer AS isEmployer,
                           tax_type.tax_type AS rowTableType,
                           eor_tax.taxable_amount AS taxable,
@@ -100,13 +100,13 @@ AS
           UNION ALL
           SELECT          'BILLTAX' AS rowType,
                           COALESCE(pb.due_date, GETDATE()) AS payDate,
-                          eor_emp.eor_id AS idEor,
-                          eor_emp.eor_employee_id AS idEorEmployee,
+                          eor_emp.eor_id AS eorId,
+                          eor_emp.eor_employee_id AS eorEmployeeId,
                           emp_master.ssn AS ssn,
                           tch.start_of_week AS startOfWeek,
-                          tch.timecard_header_id AS idTimecardHeader,
+                          tch.timecard_header_id AS timecardHeaderId,
                           MONTH(tch.start_of_week) AS workMonth,
-                          DATEPART(Quarter, tch.start_of_week) AS workQuarter,
+                          DATEPART(QUARTER, tch.start_of_week) AS workQuarter,
                           CASE
                             WHEN eor_emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -127,9 +127,9 @@ AS
                             ELSE
                               work_period_w
                           END AS workPeriod,
-                          tcb_tax.timecard_billing_tax_id AS idRow,
+                          tcb_tax.timecard_billing_tax_id AS rowId,
                           tcb_tax.update_count AS updateCount,
-                          tcb_tax.tax_type_id AS idTaxType,
+                          tcb_tax.tax_type_id AS taxTypeId,
                           1 AS isEmployer,
                           tax_type.tax_type AS rowTableType,
                           COALESCE(tcb_tax.taxable_amount, tcb_tax.amount_billed_on) AS taxable,
@@ -189,20 +189,20 @@ AS
                                         wb2.taxeffectivedate DESC)
           ORDER           BY
             rowtype,
-            ideoremployee,
+            eoremployeeid,
             isemployer,
             rowtabletype,
             workperiod DESC,--payDate desc, 					----Ticket --2723 - Sort in reverse Work Period order for correct YTD / Cut-off processing   
             startofweek DESC,
             calculatedon,
             taxable,
-            idtimecardheader,
-            idrow
-      END Try
+            timecardheaderid,
+            rowid
+      END TRY
 
-      BEGIN Catch
+      BEGIN CATCH
           THROW;
-      END Catch
+      END CATCH
   END
-
+  
 Go 

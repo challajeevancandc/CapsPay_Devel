@@ -468,7 +468,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 
 	@Override
-	public void processInvoiceGroupAdjustments(Long invoiceGroupId) {
+	public void processInvoiceGroupAdjustments(Long invoiceGroupId) throws Exception {
 		logger.info("GtnServiceImpl -> processInvoiceGroupAdjustments");
 		List<AdjustmentDto> adjustments;
 		try {
@@ -505,6 +505,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		} catch (Exception e) {
 			logger.error(e.getLocalizedMessage());
 			e.printStackTrace();
+			throw e;
 		}
 	}
 

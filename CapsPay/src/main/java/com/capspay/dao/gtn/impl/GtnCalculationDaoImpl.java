@@ -452,7 +452,9 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		try {
 			params.put("invoiceGroupId", invoiceGroupId);
 			params.put("updateUser", updateUser);
-			result = sessionTemplate.selectOne("gtnCalculationSqlMap.createNegativesForAdjustments", params);
+			params.put("message", null);
+			sessionTemplate.selectOne("gtnCalculationSqlMap.createNegativesForAdjustments", params);
+			result = params.get("message").toString();
 		} catch (Exception e) {
 			result = "Errored";
 		}
