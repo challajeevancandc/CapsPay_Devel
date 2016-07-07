@@ -309708,7 +309708,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
  * 
  * @author svangara
  */
-Ext.define('CapsPay.model.project.ReportGroupDetail', {
+Ext.define('CapsPay.model.project.ProjectReportGroupDetail', {
     extend: Ext.data.Model,
     //idProperty : 'reportGroupDetailProjectId',
     fields: [
@@ -309771,12 +309771,12 @@ Ext.define('CapsPay.model.project.ReportGroupDetail', {
  * 
  * @author svangara
  */
-Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailModel', {
+Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailModel', {
     extend: Ext.app.ViewModel,
     alias: 'viewmodel.project-reportgroupdetail-viewmodel',
     stores: {
         reportGroupDetailProjectList: {
-            model: 'CapsPay.model.project.ReportGroupDetail',
+            model: 'CapsPay.model.project.ProjectReportGroupDetail',
             autoLoad: false,
             autoDestroy: true,
             proxy: {
@@ -309796,7 +309796,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailMod
  * 
  * @author svangara
  */
-Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailController', {
+Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailController', {
     extend: Ext.app.ViewController,
     /*
 	 * this mixin provides the save/delete/update/clear/refresh
@@ -309930,7 +309930,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailCon
  * 
  * @author svangara
  */
-Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailForm', {
+Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetailForm', {
     extend: CapsPay.view.common.CustomForm,
     xtype: 'project-reportgroupdetailform',
     bodyPadding: '5 10 5 10',
@@ -310064,7 +310064,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetailFor
  * 
  * @author svangara
  */
-Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail', {
+Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDetail', {
     extend: Ext.container.Container,
     xtype: 'project-reportgroupdetail',
     title: 'Report Group Detail',
@@ -310085,7 +310085,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail', 
     items: [
         {
             xtype: 'customgrid',
-            modelName: 'CapsPay.model.project.ReportGroupDetail',
+            modelName: 'CapsPay.model.project.ProjectReportGroupDetail',
             region: 'center',
             reference: 'projectReportGroupDetailGrid',
             tbar: [
