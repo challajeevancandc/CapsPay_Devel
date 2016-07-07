@@ -1691,7 +1691,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	private void incrementFeeTypeInvoiceFee(Integer feeTypeId, BigDecimal amount) {
 
 		BigDecimal fee = BigDecimal.ZERO;
-		if (!feeTypeInvoiceFee.isEmpty()) {
+		if (!feeTypeInvoiceFee.isEmpty() && feeTypeInvoiceFee.containsKey(feeTypeId)) {
 			fee = feeTypeInvoiceFee.get(feeTypeId); 
 		}
 		feeTypeInvoiceFee.put(feeTypeId, fee.add(amount));
