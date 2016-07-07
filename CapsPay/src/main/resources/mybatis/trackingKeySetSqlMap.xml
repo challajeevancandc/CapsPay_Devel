@@ -88,7 +88,7 @@
 		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
 		        t1.updated_by AS updateUser
-		 FROM   capspay.su_tracking_key_set t1
+		 FROM   capspay.su_tracking_key_set t1 WITH (NOLOCK) 
 		 WHERE  tracking_key_set_id = #{trackingKeySetId}
 		        AND is_deleted = 0;
     </select>
