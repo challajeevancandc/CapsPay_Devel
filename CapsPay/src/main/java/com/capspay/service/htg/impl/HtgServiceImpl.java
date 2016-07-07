@@ -1321,10 +1321,10 @@ public class HtgServiceImpl implements HtgService
 				|| payCode.startsWith("WG/12")) {
 			// Already set the hourly rate.
 			
-		} else if (payCode.startsWith(PAY_CODE_GUAR) 
-				|| payCode.startsWith(PAY_CODE_GUAR_1X) 
-				|| payCode.startsWith(PAY_CODE_GUARP) 
-				|| payCode.startsWith(PAY_CODE_HALF)) {
+		} else if (payCode.equalsIgnoreCase(PAY_CODE_GUAR) 
+				|| payCode.equalsIgnoreCase(PAY_CODE_GUAR_1X) 
+				|| payCode.equalsIgnoreCase(PAY_CODE_GUARP) 
+				|| payCode.equalsIgnoreCase(PAY_CODE_HALF)) {
 			BigDecimal daysHours = BigDecimal.ZERO;
 			
 			if (htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) > 0) {
@@ -1344,6 +1344,10 @@ public class HtgServiceImpl implements HtgService
 					punchData.setPunchTime(daysHours);
 					htgDetails.setCdPayHours(daysHours);
 				}
+			}
+			
+			if (payCode.equalsIgnoreCase(PAY_CODE_GUAR_1X)) {
+				punchData.setMultiplier(MULTIPLIER_100X);
 			}
 			
 		} else if (payCode.startsWith("MC")) {
