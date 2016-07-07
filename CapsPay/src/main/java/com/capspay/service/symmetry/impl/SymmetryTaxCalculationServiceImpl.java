@@ -38,7 +38,6 @@ import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.Hours;
 import com.symmetry.ste.Money;
-import com.symmetry.ste.OptionType;
 import com.symmetry.ste.PercentOfPayrollTax;
 import com.symmetry.ste.Rate;
 import com.symmetry.ste.SDITaxType;
@@ -128,13 +127,25 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 				
-				ste.setWages(locationGrossDetail.getLocationCode(), 
-						WageType.REGULAR, 
-						getHours(locationGrossDetail.getHours()),  // hours 
-						getMoney(locationGrossDetail.getWages()),  // wages
-						Money.zero(), 					  // MTD
-						Money.zero(), 					  // QTD
-						Money.zero()); // YTD
+				
+				if (locationGrossDetail.getIsSupplementalPay() == 0) {
+					ste.setWages(locationGrossDetail.getLocationCode(), 
+							WageType.REGULAR, 
+							getHours(locationGrossDetail.getHours()),  // hours 
+							getMoney(locationGrossDetail.getWages()),  // wages
+							Money.zero(), 					  // MTD
+							Money.zero(), 					  // QTD
+							Money.zero()); // YTD
+				} else {
+					gtnData.setIsSupplementalPay(1);
+					ste.setWages(locationGrossDetail.getLocationCode(), 
+							WageType.SUPPLEMENTAL, 
+							getHours(locationGrossDetail.getHours()),  // hours 
+							getMoney(locationGrossDetail.getWages()),  // wages
+							Money.zero(), 					  // MTD
+							Money.zero(), 					  // QTD
+							Money.zero()); // YTD
+				}
 				
 				
 				if (locationStateCode.equals("26")) {
@@ -208,13 +219,21 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			if (gtnData.getIsExemptMedi() == 0 & gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0 && gtnData.getIsBilling() == 0) {
 				// Calculated MEDICARE and MEDICARE 2 taxes separately
 				ste.clearPayrollCalculations();
-				ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
-						new Hours(gtnData.getFedHours()),			                                    //Hours
-						getMoney(gtnData.getFedWages()), 												//Wages
-						Money.zero(), 																		//MTD
-						Money.zero(), 																		//QTD
-						getMoney(gtnData.getYtdMediWages()));											//YTD
-				
+				if (gtnData.getIsSupplementalPay() == 0) {
+					ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
+							new Hours(gtnData.getFedHours()),			                                    //Hours
+							getMoney(gtnData.getFedWages()), 												//Wages
+							Money.zero(), 																		//MTD
+							Money.zero(), 																		//QTD
+							getMoney(gtnData.getYtdMediWages()));											//YTD
+				} else {
+					ste.setWages(TAX_CODE_FEDERAL, WageType.SUPPLEMENTAL, 
+							new Hours(gtnData.getFedHours()),			                                    //Hours
+							getMoney(gtnData.getFedWages()), 												//Wages
+							Money.zero(), 																		//MTD
+							Money.zero(), 																		//QTD
+							getMoney(gtnData.getYtdMediWages()));											//YTD
+				}
 				
 				ste.setMedicareParameters(false, getMoney(gtnData.getYtdMediWages()));
 				ste.calculateTaxes();
@@ -282,13 +301,22 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				Money.zero(),  // Most Recent Withholding
 				nonResCertificate); //Has Non Res Certificate
 		
-		ste.setCalculationMethod(stateCode + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+		if (gtnData.getIsSupplementalPay() == 0) {
+			ste.setCalculationMethod(stateCode + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+		} else {
+			ste.setCalculationMethod(stateCode + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
+		}
 		
 		// Load state miscellaneous parameter
 		loadStateMiscellaneousParams(ste, gtnData, stateCode);
 		
 		// SET regular wages for SDI
-		ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), Money.zero());
+		
+		if (gtnData.getIsSupplementalPay() == 0) {
+			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), Money.zero());
+		} else {
+			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUPPLEMENTAL, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages()), Money.zero(), Money.zero(), Money.zero());
+		}
 		
 		GtnGrossYtdData ytdSutaGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-ER_SUTA-000");
 		
@@ -954,7 +982,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				boolean nonResCertificate = false;
 				
-				if (gtnData.getResStateCode().equals(stateGrossDto.getStateCode())  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
+				if (!gtnData.getResStateCode().equals(stateGrossDto.getStateCode())  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
 					nonResCertificate = true;
 				}
 				
@@ -1473,14 +1501,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	
 	private boolean hasExemptW4Swt(GtnGrossData gtnData, final String stateCode) {
 		return gtnData.getExemptW4Swt().containsKey(stateCode) && gtnData.getExemptW4Swt().get(stateCode);
-	}
-	
-	private boolean hasExemptW4Local(GtnGrossData gtnData, final String stateCode) {
-		return gtnData.getExemptW4Local().containsKey(stateCode) && gtnData.getExemptW4Local().get(stateCode);
-	}
-	
-	private boolean hasExemptW4LocalEr(GtnGrossData gtnData, final String stateCode) {
-		return gtnData.getExemptW4LocalEr().containsKey(stateCode) && gtnData.getExemptW4LocalEr().get(stateCode);
 	}
 	
 	private boolean hasStateNonResCertificate(GtnGrossData gtnData, final String stateCode) {
