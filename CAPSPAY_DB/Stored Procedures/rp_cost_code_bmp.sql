@@ -7,26 +7,26 @@ SET Quoted_identifier ON
 Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_bmp] @P_Office_Id              TINYINT,
-                                             @P_Client_Id              VARCHAR(Max),
-                                             @P_Project_Id             VARCHAR(Max),
-                                             @P_Invoice_Group_Id_From  BIGINT,
-                                             @P_Invoice_Group_Id_To    BIGINT,
-                                             @P_Invoice_Id_From        BIGINT,
-                                             @P_Invoice_Id_To          BIGINT,
-                                             @P_Client_Prod_Job_Num_Id VARCHAR(Max),
-                                             @P_Batch_Id_From          BIGINT,
-                                             @P_Batch_Id_To            BIGINT,
-                                             @P_Work_State             VARCHAR(20),
-                                             @P_Resident_State         VARCHAR(20),
-                                             @P_Invoice_Date_From      DATE,
-                                             @P_Invoice_Date_To        DATE,
-                                             @P_Work_Date_From         DATE,
-                                             @P_Work_Date_To           DATE,
-                                             @P_Aggregate_By           VARCHAR(50),
-                                             @P_Print_Params           BIT,
-                                             @P_Eor_Id                 TINYINT,
-                                             @P_User_Id                INT,
-                                             @P_Report_Id              TINYINT
+                                              @P_Client_Id              VARCHAR(Max),
+                                              @P_Project_Id             VARCHAR(Max),
+                                              @P_Invoice_Group_Id_From  BIGINT,
+                                              @P_Invoice_Group_Id_To    BIGINT,
+                                              @P_Invoice_Id_From        BIGINT,
+                                              @P_Invoice_Id_To          BIGINT,
+                                              @P_Client_Prod_Job_Num_Id VARCHAR(Max),
+                                              @P_Batch_Id_From          BIGINT,
+                                              @P_Batch_Id_To            BIGINT,
+                                              @P_Work_State             VARCHAR(20),
+                                              @P_Resident_State         VARCHAR(20),
+                                              @P_Invoice_Date_From      DATE,
+                                              @P_Invoice_Date_To        DATE,
+                                              @P_Work_Date_From         DATE,
+                                              @P_Work_Date_To           DATE,
+                                              @P_Aggregate_By           VARCHAR(50),
+                                              @P_Print_Params           BIT,
+                                              @P_Eor_Id                 TINYINT,
+                                              @P_User_Id                INT,
+                                              @P_Report_Id              TINYINT
 AS
     SET Nocount ON;
     SET TRANSACTION Isolation Level READ Uncommitted;
@@ -1746,6 +1746,7 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = b.idtimecard_header
                                                AND Tc_Timecard_Header.is_deleted = 0
       JOIN       Capspay.Vw_Timecard_Billing tcb ON b.idtimecard_billing = tcb.timecard_billing_id
+                                                    AND b.line_type = tcb.line_type
                                                     AND tcb.is_deleted = 0
       LEFT JOIN  Capspay.Ps_Pay_Sheet ON Ps_Pay_Sheet.pay_sheet_id = b.idpay_sheet
                                          AND Ps_Pay_Sheet.is_deleted = 0
@@ -2633,12 +2634,14 @@ AS
       CREATE CLUSTERED INDEX Idx_tworkingclone_idkeys
         ON #tworkingclone (pay_sheet_id, pay_card_id, pay_card_gross_id, timecard_header_id, tk1_val, client_id, project_id, schedule_occupation_id);
 
-      SELECT DISTINCT invoice_number,
-             STUFF((SELECT DISTINCT CONCAT(i.batch_id, ',')
+      SELECT DISTINCT
+             invoice_number,
+             STUFF((SELECT DISTINCT
+                           concat(i.batch_id, ',')
                     FROM   #tworking i
                     WHERE  i.invoice_number = o.invoice_number
                     ORDER  BY
-                     CONCAT(i.batch_id, ',')
+                     concat(i.batch_id, ',')
                     FOR Xml Path('')), 1, 1, '') AS inv_batches
       INTO   #tmp_inv_batches
       FROM   #tworking o
