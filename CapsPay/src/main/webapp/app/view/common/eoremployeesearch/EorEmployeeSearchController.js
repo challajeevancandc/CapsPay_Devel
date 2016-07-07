@@ -89,7 +89,8 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 						me.parentViewController.lookupReference('dspCurrentCorporation').setValue('');
 					}
 				}
-				me.parentViewController.loadEorEmployeeData(selectedRecord);;
+				me.parentViewController.loadEorEmployeeData(selectedRecord);
+				me.parentViewController.loadEorEmployeeDataNoteTabList(selectedRecord);
 			} else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') { // Eor Employee
 				if (me.lookupReference('targetSSN').getValue() != undefined && me.lookupReference('targetSSN').getValue() == true) {
 					//var eorEmployeeId = selectedRecord.get('eorEmployeeId');
