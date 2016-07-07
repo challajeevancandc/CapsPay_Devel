@@ -256,7 +256,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('trackingKeysFieldSet').show();
 		}
 		
-		if(Helper.getClientType() == "COMMERCIAL" ) {
+		if(Helper.getCurrentProjectData().contractType.toUpperCase() == "COMMERCIAL" ) {
 			//me.lookupReference('walkingMeal1Column').hide();
 			me.lookupReference('hireLocationCombo').hide();
 			me.lookupReference('jobTitleCombo').show();
@@ -1812,7 +1812,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('clientProdJobNumberCombo').setValue(timecardHeaderRecord.get('clientProductionJobNumberId'));
 			}
 			
-			if(timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
+			if(timecardHeaderRecord.get('contractType') == "COMMERCIAL") {
 				me.lookupReference('unionLocalCombo').show();
 				me.lookupReference('unionLocalCombo').setReadOnly(false);//show();
 				if(timecardHeaderRecord.get('unionId') == "DGA") {
