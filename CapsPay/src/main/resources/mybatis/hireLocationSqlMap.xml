@@ -5,62 +5,41 @@
 <mapper namespace="hireLocationSqlMap">
     
     <select id="getHireLocationList" resultType="com.capspay.dto.system.HireLocationDto">
-      SELECT    t1.hire_location_id AS hireLocationId,
-                t1.hire_location_code AS hireLocationCode,
-                t1.hire_location_name AS hireLocationName,
-                t1.is_deleted AS deleted,
-                t1.update_count AS updateCount,
-                t2.user_id AS userId,
-				t1.updated_on AS updateDatetime
-      FROM      capspay.su_hire_location t1
-      LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
-      WHERE  t1.is_deleted = 0
-  
-      ORDER BY  t1.hire_location_code,
-                t1.hire_location_name;
+	      SELECT    t1.hire_location_id AS hireLocationId,
+	                t1.hire_location_code AS hireLocationCode,
+	                t1.hire_location_name AS hireLocationName,
+	                t1.is_deleted AS deleted,
+	                t1.update_count AS updateCount,
+	                t2.user_id AS userId,
+					t1.updated_on AS updateDatetime
+	      FROM      capspay.su_hire_location t1 WITH (NOLOCK) 
+	      LEFT JOIN capspay.sys_security_user t2  WITH (NOLOCK) ON t2.security_user_id = t1.updated_by
+	      WHERE  t1.is_deleted = 0
+	  
+	      ORDER BY  t1.hire_location_code,
+	                t1.hire_location_name;
     </select>
      <select id="getHireLocationComboListForTimecard" parameterType="java.util.Map" resultType="com.capspay.dto.combo.HireLocationComboDto">
-<!--        SELECT DISTINCT
-               t1.IDUNION_JURISDICTION AS idunionJurisdiction ,
-               t1.UJ_NAME AS ujName ,
-               t1.UJ_CODE AS ujCode ,
-               t1.Is_Deleted AS deleted ,
-               t1.Update_Count AS updateCount ,
-               t1.UPDATE_USER AS updateUser
-       FROM    CapsPay.Ax_Union_Local ul WITH ( NOLOCK )
-               INNER JOIN CapsPay.Hg_Union_Contract uc WITH ( NOLOCK ) ON uc.Union_Local_Id = ul.Union_Local_Id AND uc.Is_Deleted = 0 AND ul.Is_Deleted = 0
-               INNER JOIN CapsPay.Hg_Contract c WITH ( NOLOCK ) ON c.Contract_Id = uc.Contract_Id AND c.Is_Deleted = 0
-               INNER JOIN CapsPay.Hg_Contract_Work_Location cl WITH ( NOLOCK ) ON cl.Contract_Id = c.Contract_Id AND cl.Is_Deleted = 0
-               INNER JOIN CapsPay.Hg_Contract_Hire_Location ch WITH ( NOLOCK ) ON ch.Contract_Id = c.Contract_Id AND ch.Is_Deleted = 0
-               INNER JOIN CapsPay.su_union_jurisdiction t1 WITH ( NOLOCK ) ON ch.idUnion_jurisdiction = t1.idUnion_jurisdiction AND t1.Is_Deleted = 0
-               LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH ( NOLOCK ) ON cc.Contract_Id = c.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = 10816
-               LEFT OUTER JOIN CapsPay.Cl_Project_Contract pc WITH ( NOLOCK ) ON pc.Contract_Id = c.Contract_Id AND pc.Is_Deleted = 0 AND pc.Project_Id = 39978
-       WHERE   ul.Union_Id = ''
-               AND cl.Location_Id = 69
-               AND ( cc.Contract_Id IS NOT NULL OR pc.Contract_Id IS NOT NULL )
-       ORDER BY t1.UJ_NAME ,
-               t1.UJ_CODE; -->
-               
-               SELECT DISTINCT
-                        t1.Hire_Location_Id AS hireLocationId ,
-                        t1.Hire_Location_Name AS hireLocationName ,
-                        t1.Hire_Location_Code AS hireLocationCode ,
-                        ul.Union_Id AS unionId,
-                        t1.Is_Deleted AS deleted ,
-                        t1.Update_Count AS updateCount ,
-                        t1.Updated_By AS updateUser
-                FROM    CapsPay.Ax_Union_Local ul WITH ( NOLOCK )
-                        INNER JOIN CapsPay.Hg_Union_Contract uc WITH ( NOLOCK ) ON uc.Union_Local_Id = ul.Union_Local_Id AND uc.Is_Deleted = 0 AND ul.Is_Deleted = 0
-                        INNER JOIN CapsPay.Hg_Contract c WITH ( NOLOCK ) ON c.Contract_Id = uc.Contract_Id AND c.Is_Deleted = 0
-                        INNER JOIN CapsPay.Hg_Contract_Work_Location cl WITH ( NOLOCK ) ON cl.Contract_Id = c.Contract_Id AND cl.Is_Deleted = 0
-                        INNER JOIN CapsPay.Hg_Contract_Hire_Location ch WITH ( NOLOCK ) ON ch.Contract_Id = c.Contract_Id AND ch.Is_Deleted = 0
-                        INNER JOIN CapsPay.Su_Hire_Location t1 WITH ( NOLOCK ) ON ch.Hire_Location_Id = t1.Hire_Location_Id AND t1.Is_Deleted = 0
-                        LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH ( NOLOCK ) ON cc.Contract_Id = c.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = #{clientId}
-                        LEFT OUTER JOIN CapsPay.Cl_Project_Contract pc WITH ( NOLOCK ) ON pc.Contract_Id = c.Contract_Id AND pc.Is_Deleted = 0 AND pc.Project_Id = #{projectId}
-                WHERE   ul.Union_Id = #{unionId}
-                        AND cl.Location_Id = #{locationId}
-                        AND ( cc.Contract_Id IS NOT NULL OR pc.Contract_Id IS NOT NULL )
-                ORDER BY t1.Hire_Location_Name ,
-                        t1.Hire_Location_Code;
+          SELECT DISTINCT
+                   t1.Hire_Location_Id AS hireLocationId ,
+                   t1.Hire_Location_Name AS hireLocationName ,
+                   t1.Hire_Location_Code AS hireLocationCode ,
+                   ul.Union_Id AS unionId,
+                   t1.Is_Deleted AS deleted ,
+                   t1.Update_Count AS updateCount ,
+                   t1.Updated_By AS updateUser
+           FROM    CapsPay.Ax_Union_Local ul WITH (NOLOCK) 
+                   INNER JOIN CapsPay.Hg_Union_Contract uc WITH (NOLOCK) ON uc.Union_Local_Id = ul.Union_Local_Id AND uc.Is_Deleted = 0 AND ul.Is_Deleted = 0
+                   INNER JOIN CapsPay.Hg_Contract c WITH (NOLOCK)  ON c.Contract_Id = uc.Contract_Id AND c.Is_Deleted = 0
+                   INNER JOIN CapsPay.Hg_Contract_Work_Location cl WITH (NOLOCK) ON cl.Contract_Id = c.Contract_Id AND cl.Is_Deleted = 0
+                   INNER JOIN CapsPay.Hg_Contract_Hire_Location ch WITH (NOLOCK) ON ch.Contract_Id = c.Contract_Id AND ch.Is_Deleted = 0
+                   INNER JOIN CapsPay.Su_Hire_Location t1 WITH (NOLOCK)  ON ch.Hire_Location_Id = t1.Hire_Location_Id AND t1.Is_Deleted = 0
+                   LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc WITH (NOLOCK) ON cc.Contract_Id = c.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = #{clientId}
+                   LEFT OUTER JOIN CapsPay.Cl_Project_Contract pc WITH (NOLOCK) ON pc.Contract_Id = c.Contract_Id AND pc.Is_Deleted = 0 AND pc.Project_Id = #{projectId}
+           WHERE   ul.Union_Id = #{unionId}
+                   AND cl.Location_Id = #{locationId}
+                   AND ( cc.Contract_Id IS NOT NULL OR pc.Contract_Id IS NOT NULL )
+           ORDER BY t1.Hire_Location_Name ,
+                   t1.Hire_Location_Code;
     </select>
 </mapper>

@@ -49,17 +49,17 @@
 		        t1.is_deleted AS deleted ,
 		        t1.update_count AS updateCount ,
 		        t1.updated_by AS updateUser
-		 FROM   capspay.hg_schedule_occupation t1
-		        INNER JOIN capspay.hg_schedule s ON t1.schedule_id = s.schedule_id
+		 FROM   capspay.hg_schedule_occupation t1 WITH (NOLOCK) 
+		        INNER JOIN capspay.hg_schedule s  WITH (NOLOCK) ON t1.schedule_id = s.schedule_id
 		                                    AND s.is_deleted = 0
-		        LEFT OUTER JOIN capspay.hg_scale_rate t2 ON t1.schedule_occupation_id = t2.schedule_occupation_id
+		        LEFT OUTER JOIN capspay.hg_scale_rate t2 WITH (NOLOCK)  ON t1.schedule_occupation_id = t2.schedule_occupation_id
 		                                            AND t2.is_deleted = 0
 		                                            AND t1.is_deleted = 0
 		                                            AND t1.is_active = 1
 		        LEFT OUTER JOIN <![CDATA[( SELECT    dr.schedule_occupation_id ,
 		                                    MAX(effective_date) AS effective_date
-		                          FROM      capspay.hg_scale_rate dr
-		                                    INNER JOIN capspay.hg_schedule_occupation drso ON dr.schedule_occupation_id = drso.schedule_occupation_id
+		                          FROM      capspay.hg_scale_rate dr WITH (NOLOCK) 
+		                                    INNER JOIN capspay.hg_schedule_occupation drso  WITH (NOLOCK) ON dr.schedule_occupation_id = drso.schedule_occupation_id
 		                                                              AND drso.schedule_id = #{contractUnionScheduleId}
 		                                                              AND drso.is_deleted = 0
 		                                                              AND dr.is_deleted = 0
@@ -113,8 +113,8 @@
 		        t1.updated_by AS updateUser,
 		        t1.updated_on AS updateDatetime,
 		        t1.is_nymtf AS isNyMtf
-		FROM    capspay.hg_schedule_occupation t1
-		        INNER JOIN capspay.hg_schedule s ON t1.schedule_id = s.schedule_id
+		FROM    capspay.hg_schedule_occupation t1 WITH (NOLOCK) 
+		        INNER JOIN capspay.hg_schedule s  WITH (NOLOCK) ON t1.schedule_id = s.schedule_id
 		                                            AND s.is_deleted = 0
 		WHERE   t1.schedule_id = #{contractUnionScheduleId}
 		        AND t1.Is_Deleted = 0
@@ -129,16 +129,16 @@
 		        so.Description AS jobTitle,
 		        s.Is_Hide_Drive_Time AS isHideDriveTime,
 		        s.Is_Exempt_Ind AS isExemptIndicator
-		FROM    CapsPay.Hg_Schedule_Occupation so
-		        INNER JOIN CapsPay.Hg_Schedule s ON so.Schedule_Id = s.Schedule_Id AND s.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Union_Contract uc ON s.Union_Contract_Id = uc.Union_Contract_Id AND uc.Is_Deleted = 0
-		        INNER JOIN CapsPay.Ax_Union_Local ul ON uc.Union_Local_Id = ul.Union_Local_Id AND ul.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Contract c ON c.Contract_Id = uc.Contract_Id AND c.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Contract_Work_Location cwl ON cwl.Contract_Id = c.Contract_Id AND cwl.Is_Deleted = 0
-		        LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc ON cc.Contract_Id = c.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = #{clientId}
-		        LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc ON prc.Contract_Id = c.Contract_Id AND prc.Is_Deleted = 0 AND prc.Project_Id = #{projectId}
-		        INNER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = c.Contract_Type_Id
-		        INNER JOIN CapsPay.Tc_Timecard_Type tc_type ON tc_type.Timecard_Type_Id = s.Timecard_Type_Id
+		FROM    CapsPay.Hg_Schedule_Occupation so WITH (NOLOCK) 
+		        INNER JOIN CapsPay.Hg_Schedule s  WITH (NOLOCK) ON so.Schedule_Id = s.Schedule_Id AND s.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Union_Contract uc  WITH (NOLOCK) ON s.Union_Contract_Id = uc.Union_Contract_Id AND uc.Is_Deleted = 0
+		        INNER JOIN CapsPay.Ax_Union_Local ul  WITH (NOLOCK) ON uc.Union_Local_Id = ul.Union_Local_Id AND ul.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Contract c  WITH (NOLOCK) ON c.Contract_Id = uc.Contract_Id AND c.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Contract_Work_Location cwl  WITH (NOLOCK) ON cwl.Contract_Id = c.Contract_Id AND cwl.Is_Deleted = 0
+		        LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc  WITH (NOLOCK) ON cc.Contract_Id = c.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = #{clientId}
+		        LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc  WITH (NOLOCK) ON prc.Contract_Id = c.Contract_Id AND prc.Is_Deleted = 0 AND prc.Project_Id = #{projectId}
+		        INNER JOIN CapsPay.Hg_Contract_Type cont_type  WITH (NOLOCK) ON cont_type.Contract_Type_Id = c.Contract_Type_Id
+		        INNER JOIN CapsPay.Tc_Timecard_Type tc_type  WITH (NOLOCK) ON tc_type.Timecard_Type_Id = s.Timecard_Type_Id
 		WHERE   ul.Union_Id = #{unionId}
 		        AND cwl.Location_Id = #{locationId}
 		        AND cont_type.Contract_Type = #{contractType}
@@ -152,8 +152,8 @@
      
     <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Integer" resultType="java.lang.Long">
 		SELECT  MAX(t1.batch_id) AS inUse
-		FROM    capspay.tc_timecard_header t1
-		        INNER JOIN capspay.em_occupation t5 ON t5.occupation_id = t1.occupation_id
+		FROM    capspay.tc_timecard_header t1 WITH (NOLOCK) 
+		        INNER JOIN capspay.em_occupation t5  WITH (NOLOCK) ON t5.occupation_id = t1.occupation_id
 		                                               AND t5.is_deleted = 0
 		WHERE   t5.schedule_occupation_id = #{contractUnionScheduleOccupationId}
 		        AND t1.is_deleted = 0;
@@ -162,10 +162,10 @@
   
    	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Integer" resultType="java.lang.Long">
 		SELECT    MAX(t2.batch_id) AS inUse
-		FROM      capspay.tc_timecard_day t1
-		          INNER JOIN capspay.tc_timecard_header t2 ON t1.timecard_header_id = t2.timecard_header_id
+		FROM      capspay.tc_timecard_day t1 WITH (NOLOCK) 
+		          INNER JOIN capspay.tc_timecard_header t2  WITH (NOLOCK) ON t1.timecard_header_id = t2.timecard_header_id
 		                                                      AND t2.is_deleted = 0
-		          INNER JOIN capspay.hg_schedule_occupation t5 ON t5.schedule_occupation_id = t1.schedule_occupation_id
+		          INNER JOIN capspay.hg_schedule_occupation t5  WITH (NOLOCK) ON t5.schedule_occupation_id = t1.schedule_occupation_id
 		                                                        AND t5.is_deleted = 0
 		WHERE     t5.schedule_occupation_id = #{contractUnionScheduleOccupationId}
 		          AND t1.is_deleted = 0;
@@ -195,14 +195,14 @@
 		        t2.user_id AS userId,
 		        hgc.contract_name AS contractName,
 		        ul.union_id AS unionId
-		FROM    capspay.hg_schedule_occupation t1
-		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
-		        INNER JOIN capspay.hg_schedule hgs ON hgs.schedule_id = t1.schedule_id
+		FROM    capspay.hg_schedule_occupation t1 WITH (NOLOCK) 
+		        LEFT JOIN capspay.sys_security_user t2  WITH (NOLOCK) ON t2.security_user_id = t1.updated_by
+		        INNER JOIN capspay.hg_schedule hgs WITH (NOLOCK)  ON hgs.schedule_id = t1.schedule_id
 		                                      AND hgs.is_deleted = 0
-		        INNER JOIN capspay.hg_union_contract hguc ON hguc.union_contract_id = hgs.union_contract_id
+		        INNER JOIN capspay.hg_union_contract hguc WITH (NOLOCK)  ON hguc.union_contract_id = hgs.union_contract_id
 		                                             AND hguc.is_deleted = 0
-		        INNER JOIN capspay.hg_contract hgc ON hgc.contract_id = hguc.contract_id
-		        INNER JOIN capspay.ax_union_local ul ON ul.union_local_id = hguc.union_local_id
+		        INNER JOIN capspay.hg_contract hgc  WITH (NOLOCK) ON hgc.contract_id = hguc.contract_id
+		        INNER JOIN capspay.ax_union_local ul  WITH (NOLOCK) ON ul.union_local_id = hguc.union_local_id
 		WHERE   t1.is_deleted = 0
 		        AND t1.is_active = 1
 		        ${whereClause}

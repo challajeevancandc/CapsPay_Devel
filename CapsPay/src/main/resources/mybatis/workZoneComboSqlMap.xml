@@ -8,8 +8,8 @@
 		SELECT DISTINCT t1.work_zone_desc AS workZoneDescription,
 				t1.work_zone AS workZone,
 				t1.work_zone_order AS workZoneOrder
-		FROM capspay.su_work_zone t1
-			 LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		FROM capspay.su_work_zone t1 WITH (NOLOCK) 
+			 LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK)  ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		WHERE t1.is_deleted = 0
 		  	AND (ct.contract_type = #{contractType} OR #{contractType} = '')
 		  	AND t1.union_local_id = #{unionLocalId}
@@ -25,9 +25,9 @@
           t1.WORK_ZONE as workZone,
           t1.WORK_ZONE_ID as workZoneId,
           t1.WORK_ZONE_ORDER
-      FROM capspay.su_work_zone t1
-      LEFT OUTER JOIN capspay.ax_union_local ul on t1.union_local_id = ul.union_local_id AND ul.is_deleted = 0
-      LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+      FROM capspay.su_work_zone t1 WITH (NOLOCK) 
+      LEFT OUTER JOIN capspay.ax_union_local ul WITH (NOLOCK)  ON t1.union_local_id = ul.union_local_id AND ul.is_deleted = 0
+      LEFT JOIN capspay.hg_contract_type ct  WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
       WHERE
           t1.is_deleted = 0
           AND ct.CONTRACT_TYPE = #{contractType}
@@ -47,8 +47,8 @@
           t1.WORK_ZONE as workZone,
           t1.WORK_ZONE_ID as workZoneId,
           t1.WORK_ZONE_ORDER
-      FROM capspay.su_work_zone t1
-      LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+      FROM capspay.su_work_zone t1 WITH (NOLOCK) 
+      LEFT JOIN capspay.hg_contract_type ct WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
       WHERE
           t1.is_deleted = 0
           AND ct.CONTRACT_TYPE = #{contractType}
@@ -72,9 +72,9 @@
 		        t1.updated_by AS updateUser,
 		        su.user_id AS userId,
 		        t1.updated_on AS updateDatetime
-		FROM    CapsPay.su_work_zone t1
-		        LEFT JOIN CapsPay.hg_contract_type ct ON ct.contract_type_id = t1.contract_type_id
-		        LEFT JOIN CapsPay.sys_security_user su ON su.security_user_id = t1.updated_by
+		FROM    CapsPay.su_work_zone t1 WITH (NOLOCK) 
+		        LEFT JOIN CapsPay.hg_contract_type ct WITH (NOLOCK) ON ct.contract_type_id = t1.contract_type_id
+		        LEFT JOIN CapsPay.sys_security_user su WITH (NOLOCK) ON su.security_user_id = t1.updated_by
 		WHERE   t1.is_deleted = 0
 		        AND ct.contract_type = #{contractType}
 			   AND t1.union_local_id = #{unionLocalId}

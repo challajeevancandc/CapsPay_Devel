@@ -17,9 +17,9 @@
 		        t1.updated_by AS updateUser,
 		        t1.updated_on AS updateDatetime,
 		        su.user_id AS userId
-		FROM    CapsPay.su_work_status t1
-		        LEFT JOIN CapsPay.hg_contract_type ct ON ct.contract_type_id = t1.contract_type_id
-		        LEFT JOIN CapsPay.sys_security_user su ON su.security_user_id = t1.updated_by
+		FROM    CapsPay.su_work_status t1 WITH (NOLOCK) 
+		        LEFT JOIN CapsPay.hg_contract_type ct  WITH (NOLOCK) ON ct.contract_type_id = t1.contract_type_id
+		        LEFT JOIN CapsPay.sys_security_user su WITH (NOLOCK) ON su.security_user_id = t1.updated_by
 		WHERE   t1.is_deleted = 0
 		        AND ct.is_deleted = 0
 		        AND ct.contract_type = #{contractType}
@@ -39,9 +39,9 @@
 		UNION
 		SELECT  MAX(work_status_desc) AS workStatusDescription,
 		        t1.work_status AS workStatus
-		FROM    capspay.su_work_status t1
+		FROM    capspay.su_work_status t1 WITH (NOLOCK) 
 		        LEFT OUTER JOIN ( SELECT    work_status
-		                          FROM      capspay.su_work_status
+		                          FROM      capspay.su_work_status WITH (NOLOCK) 
 		                          WHERE     work_status = work_status_desc
 		                        ) z ON t1.work_status = z.work_status
 		WHERE   z.work_status IS NULL
@@ -55,7 +55,7 @@
           	   t1.work_status_desc AS workStatusDescription,
           	   t1.work_status AS workStatus
       	FROM 
-        	   capspay.su_work_status t1
+        	   capspay.su_work_status t1 WITH (NOLOCK) 
       	WHERE
         	   is_deleted = 0
       	ORDER BY
@@ -67,17 +67,17 @@
     	SELECT DISTINCT 
     		   CONCAT(work_status,' - ', work_status_desc) AS workStatusDescription,
     		   work_status AS workStatus
-		FROM   capspay.su_work_status
+		FROM   capspay.su_work_status WITH (NOLOCK) 
 		WHERE  work_status = work_status_desc
 		
 		UNION 
 		
 		SELECT CONCAT(t1.work_status,' - ', MAX(work_status_desc)) AS workStatusDescription,
 			   t1.work_status AS workStatus
-		FROM   capspay.su_work_status t1
+		FROM   capspay.su_work_status t1 WITH (NOLOCK) 
 		LEFT OUTER JOIN (
 			   SELECT work_status
-			   FROM capspay.su_work_status
+			   FROM capspay.su_work_status WITH (NOLOCK) 
 			   WHERE work_status = work_status_desc
 			   ) z ON t1.work_status = z.work_status
 		WHERE  z.work_status IS NULL
@@ -87,7 +87,7 @@
 		
 		SELECT DISTINCT 
 			   CONCAT(pay_type_code,' - Fringe ') AS workStatusDescription,
-			   pay_type_code AS workStatus
+			   pay_type_code AS workStatus WITH (NOLOCK) 
 		FROM   capspay.fr_fringe_line t1
 		WHERE  pay_type_code > ' '
 			   AND is_pay_to_employee = 1		
@@ -99,8 +99,8 @@
 		SELECT DISTINCT
 			t1.work_status_desc AS workStatusDescription,
 			t1.work_status AS workStatus
-		FROM capspay.su_work_status t1
-			 LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+		FROM capspay.su_work_status t1 WITH (NOLOCK) 
+			 LEFT JOIN capspay.hg_contract_type ct  WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
 		WHERE t1.is_deleted = 0
 			AND t1.work_status = #{workStatus}
 			AND (ct.contract_type = #{contractType} OR #{contractType} = '')
@@ -114,9 +114,9 @@
 				t1.work_status AS workStatus,
 				t1.work_status_id AS workStatusId,
 				t1.Work_Status_Order AS WorkStatusOrder
-		FROM capspay.su_work_status t1
-				 LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
-				 LEFT OUTER JOIN capspay.ax_union_local ul on t1.union_local_id = ul.union_local_id AND ul.is_deleted = 0
+		FROM capspay.su_work_status t1 WITH (NOLOCK) 
+				 LEFT JOIN capspay.hg_contract_type ct  WITH (NOLOCK) ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
+				 LEFT OUTER JOIN capspay.ax_union_local ul  WITH (NOLOCK) on t1.union_local_id = ul.union_local_id AND ul.is_deleted = 0
 		WHERE t1.is_deleted = 0
 				AND (ct.contract_type = #{contractType} OR #{contractType} = '')
 				AND (COALESCE(ul.UNION_ID, '0') = #{unionId}
@@ -132,8 +132,8 @@
 		        t1.Work_Status AS workStatus ,
 		        t1.Work_Status_Id AS workStatusId ,
 		        ct.Contract_Type
-		FROM    CapsPay.Su_Work_Status t1
-		        LEFT JOIN CapsPay.Hg_Contract_Type ct ON t1.Contract_Type_Id = ct.Contract_Type_Id AND ct.Is_Deleted = 0
+		FROM    CapsPay.Su_Work_Status t1 WITH (NOLOCK) 
+		        LEFT JOIN CapsPay.Hg_Contract_Type ct  WITH (NOLOCK) ON t1.Contract_Type_Id = ct.Contract_Type_Id AND ct.Is_Deleted = 0
 		WHERE   t1.Is_Deleted = 0
 		        AND ct.Is_Deleted = 0
 		        AND ct.Contract_Type = #{contractType}
