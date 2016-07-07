@@ -40,7 +40,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 		logger.info("WorkersCompensationBillingServiceImpl -> processEmployees - Started");
 		Boolean result = true;
 		List<CompableGrossDto> compableGrossList = null;
-		BigDecimal employeeCalculatedOn = new BigDecimal("0.00");
+		BigDecimal employeeCalculatedOn = BigDecimal.ZERO;
 		BillingDto billingDto = new BillingDto();
 		EorTaxDto eorTaxDto = new EorTaxDto();
 		compableGrossList = gtnCalculationService.getCompableGrossList(invoiceGroupId);
@@ -61,23 +61,23 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 				}
 				if (currentWorkWeek != compableGrossDto.getWorkWeek()) {
 					// New Work Week - reset total calculated on for employee
-					employeeCalculatedOn = new BigDecimal("0.00");
+					employeeCalculatedOn = BigDecimal.ZERO;
 					currentWorkWeek = compableGrossDto.getWorkWeek();
 				}
 
 				if (!currentWorkState.equals(compableGrossDto.getState())) {
 					// New State - reset total calculated on for employee
-					employeeCalculatedOn = new BigDecimal("0.00");
+					employeeCalculatedOn = BigDecimal.ZERO;
 					currentWorkState = compableGrossDto.getState();
 				}
 
 				if (isEmployeeWC != compableGrossDto.getIsEmployeeWorkersCompensation()) {
-					employeeCalculatedOn = new BigDecimal("0.00");
+					employeeCalculatedOn = BigDecimal.ZERO;
 					isEmployeeWC = compableGrossDto.getIsEmployeeWorkersCompensation();
 				}
 
-				BigDecimal compable = new BigDecimal("0");
-				BigDecimal calculatedOn = new BigDecimal("0");
+				BigDecimal compable = BigDecimal.ZERO;
+				BigDecimal calculatedOn = BigDecimal.ZERO;
 				String calcBy = ApplicationConstants.EMPTY_STRING;
 
 				BigDecimal wcRate = compableGrossDto.getWcRate();
@@ -89,7 +89,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 				} else {
 
 					BigDecimal wcLimit = compableGrossDto.getWcLimit();
-					if ((wcLimit.compareTo(new BigDecimal("0.00")) <= 0) || (employeeCalculatedOn.compareTo(wcLimit)) < 0) {
+					if ((wcLimit.compareTo(BigDecimal.ZERO) <= 0) || (employeeCalculatedOn.compareTo(wcLimit)) < 0) {
 						// Use Gross - SQL handles OT Premium option
 						calculatedOn = compableGrossDto.getSumCompableAmount();
 						compable = calculatedOn.multiply(wcRate);
@@ -97,7 +97,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 
 						calcBy = "%";
 						// Cap if necessary
-						if (wcLimit.compareTo(new BigDecimal("0.00")) > 0) {
+						if (wcLimit.compareTo(BigDecimal.ZERO) > 0) {
 
 							if ((employeeCalculatedOn.add(calculatedOn)).compareTo(wcLimit) > 0) {
 								calculatedOn = wcLimit.subtract(employeeCalculatedOn);
@@ -118,7 +118,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 					}
 				}
 
-				if (compable.compareTo(new BigDecimal("0.00")) > 0) {
+				if (compable.compareTo(BigDecimal.ZERO) > 0) {
 
 					if (isEmployeeWC == 0) {
 

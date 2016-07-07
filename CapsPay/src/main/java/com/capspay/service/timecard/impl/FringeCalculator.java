@@ -33,9 +33,9 @@ public class FringeCalculator {
 
 	private TimecardMessage timecardMessage = new TimecardMessage();
 
-	private BigDecimal employeeTotal = new BigDecimal("0.00");
-	private BigDecimal employerTotal = new BigDecimal("0.00");
-	private BigDecimal totalFringeHours = new BigDecimal("0.00");
+	private BigDecimal employeeTotal = BigDecimal.ZERO;
+	private BigDecimal employerTotal = BigDecimal.ZERO;
+	private BigDecimal totalFringeHours = BigDecimal.ZERO;
 	private String calculationError = "";
 	private boolean isFringeWritten = false;
 	private int batchId = 0;
@@ -44,7 +44,7 @@ public class FringeCalculator {
 
 	public boolean calculateTimeCardFringes(long timecardHeaderId, int userId, boolean calculateEmployeeFringes, boolean calculateAccruals) {
 		boolean result = true;
-		BigDecimal currentEmployeeTotal = new BigDecimal("0.00");
+		BigDecimal currentEmployeeTotal = BigDecimal.ZERO;
 		try {
 			/*			
 			timecardMessage.setProcessType("Fringe");

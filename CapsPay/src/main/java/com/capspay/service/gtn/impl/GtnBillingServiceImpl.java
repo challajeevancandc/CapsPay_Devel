@@ -141,8 +141,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 						}
 						
-						gtnTimecardBillingDto.setFeesable(new BigDecimal("0"));
-						gtnTimecardBillingDto.setCalculatedOn(new BigDecimal("0"));
+						gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
+						gtnTimecardBillingDto.setCalculatedOn(BigDecimal.ZERO);
 						
 						//if the fee needs the total client gross, fetch it.
 						if ((clientTotalGross.compareTo(BigDecimal.ZERO) == 0) && gtnTimecardBillingListDto.getNotBeforeClientTotalGross().compareTo(BigDecimal.ZERO) > 0) {
@@ -163,7 +163,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								
 								if (!previousFeeTypeId.equals(gtnTimecardBillingListDto.getFeeTypeId()) || isFirstRowForEmployee) {
 									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingListDto.getFeeRate().setScale(2, RoundingMode.HALF_UP));
-									gtnTimecardBillingDto.setCalculatedOn(new BigDecimal("0"));
+									gtnTimecardBillingDto.setCalculatedOn(BigDecimal.ZERO);
 								}
 							} else if (gtnTimecardBillingListDto.getRateType().equalsIgnoreCase("PER PAID DAY")) {
 								
@@ -617,8 +617,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				
 				while (gtnBillingFringeListDto != null && gtnBillingFringeDto.getEorEmployeeId() == previousEorEmployeeId) {
 					
-					gtnBillingFringeDto.setFeesable(new BigDecimal("0"));
-					gtnBillingFringeDto.setCalculatedOn(new BigDecimal("0"));
+					gtnBillingFringeDto.setFeesable(BigDecimal.ZERO);
+					gtnBillingFringeDto.setCalculatedOn(BigDecimal.ZERO);
 					
 					//if the fee needs the total client gross, fetch it.
 					if ((clientTotalGross.compareTo(BigDecimal.ZERO) == 0) && (gtnBillingFringeListDto.getNotBeforeClientTotalGross().compareTo(BigDecimal.ZERO) > 0)) {
