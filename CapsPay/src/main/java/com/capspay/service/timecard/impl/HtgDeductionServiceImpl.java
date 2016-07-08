@@ -44,6 +44,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		DeductionDto deductionDto = new DeductionDto();
 		deductionDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
 		deductionDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
+		DeductionDto deductionDataDto = new DeductionDto();
 		Batch batch = new Batch();
 		
 		try {
@@ -62,6 +63,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			if (deductionList != null && !deductionList.isEmpty()) {
 				
 				HtgDeductionDto htgDeductionDto = new HtgDeductionDto();
+				
 				Iterator<HtgDeductionDto> listIterator = deductionList.iterator();
 				
 				if (listIterator.hasNext()) {
@@ -72,25 +74,30 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 
 						Integer preTaxSequence = 1;
 						Integer postTaxSequence = 1;
-						Integer previousUnionContractId = -1;
-						Integer previousEmployeeId = htgDeductionDto.getEorEmployeeId();
+						Integer previousContractUnionId = -1;
+						Integer previousEorEmployeeId = htgDeductionDto.getEorEmployeeId();
+						
 						BeanUtils.copyProperties(htgDeductionDto, deductionDto);
 						
+						deductionDto.setDeductionTypes(htgDeductionDto.getDeductionType());
+						
+						deductionDto.setAmountCalculatedOn(htgDeductionDto.getCalculateOn());
 						if (htgDeductionDto.getCalcOn().equalsIgnoreCase("D") && htgDeductionDto.getIsDateRangeUsed() > 0) {
 							hourTimecardDto.setMessage("Error: You cannot use a date range on this hourcard because a deduction is set to calculate based on Days.");
 						}
 						
-						while (htgDeductionDto != null && (htgDeductionDto.getEorEmployeeId() != null && htgDeductionDto.getEorEmployeeId() > 0) && htgDeductionDto.getEorEmployeeId().equals(previousEmployeeId)) {
+						while (htgDeductionDto != null && htgDeductionDto.getEorEmployeeId() != null && htgDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId)) {
 							
 							//change Of contract
-							if (htgDeductionDto.getContractUnionId() != previousUnionContractId) {
+							if (htgDeductionDto.getContractUnionId() != null && !htgDeductionDto.getContractUnionId().equals(previousContractUnionId)) {
 								
 								getEmployeeTotalsForPeriod(deductionDto);
-								previousUnionContractId = htgDeductionDto.getContractUnionId();
+								previousContractUnionId = htgDeductionDto.getContractUnionId();
 							}
 							
-							//BeanUtils.copyProperties(htgDeductionDto, deductionDto);
-							
+							BeanUtils.copyProperties(htgDeductionDto, deductionDto);
+							deductionDto.setDeductionTypes(htgDeductionDto.getDeductionType());
+//							
 							switch (htgDeductionDto.getSymmetryTaxId()) { // preTaxType
 							case 1:
 								deductionDto.setDeductionType(BenefitType._125);
@@ -155,15 +162,18 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 									checkLTDLimit(deductionDto);
 								}
 							}
-							
+							deductionDataDto = new DeductionDto();
 							if (htgDeductionDto.getIsPreTax() == 1) {
 								//preTaxDeductions
-								deductionDto.preTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + preTaxSequence, deductionDto);
+								BeanUtils.copyProperties(deductionDto, deductionDataDto);
+								deductionDto.preTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + preTaxSequence, deductionDataDto);
 				    			preTaxSequence++;
 				    			
 							} else {
 								//postTaxDeductions
-								deductionDto.postTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + postTaxSequence, deductionDto);
+								
+								BeanUtils.copyProperties(deductionDto, deductionDataDto);
+								deductionDto.postTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + postTaxSequence, deductionDataDto);
 				    			postTaxSequence++;
 							}
 							
@@ -173,16 +183,21 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 								htgDeductionDto = null;
 							}
 						}
-						// Insert Deductions
-						deductionDto.setUpdateUser(hourTimecardDto.getUpdateUser());
-						deductionDto.setUpdateCount(hourTimecardDto.getUpdateCount());
-						deductionDto.setDeleted(0);
-						deductionDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
-						deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
-						deductionDto.setAmount(deductionDto.getCalculateRate());
-						deductionDto.setIsGTN(false);
-						saveOrUpdateTimecardDeductions(deductionDto);
+						if (htgDeductionDto == null) {
+							// Insert Deductions
+							deductionDto.setUpdateUser(hourTimecardDto.getUpdateUser());
+							deductionDto.setUpdateCount(hourTimecardDto.getUpdateCount());
+							deductionDto.setDeleted(0);
+							deductionDto.setAmountCalculatedOn(hourTimecardDto.getTotalGross());
+							deductionDto.setDeductionDate(hourTimecardDto.getDueDate());
+							deductionDto.setAmount(deductionDto.getCalculateRate());
+							deductionDto.setIsGTN(false);
+							saveOrUpdateTimecardDeductions(deductionDto);
+						}
+						
 					}
+				} else {
+					htgDeductionDto = null;
 				}
 			}
 		} catch (BeansException e) {
@@ -335,7 +350,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			deductionDto.setAmountCalculatedOn(decimalValue);
 			deductionDto.setCalculateRate(decimalValue);
 			
-			if (deductionDto.getDeductionType() != null && deductionDto.getDeductionType().toString().length() > 0) {
+			if (deductionDto.getDeductionTypes() != null && deductionDto.getDeductionTypes().toString().length() > 0) {
 				// set PreTax deductions
 				deductionDto.preTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
 			} else {
@@ -396,7 +411,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			deductionDto.setCalculatedDeduction(deductionDto.getAmountCalculatedOn().multiply(deductionDto.getCalculateRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP));
 		}
 		
-		if (deductionDto.getDeductionType() != null && deductionDto.getDeductionType().toString().length() > 0) {
+		if (deductionDto.getDeductionTypes() != null && deductionDto.getDeductionTypes().toString().length() > 0) {
 			// set PreTax deductions
 			deductionDto.preTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
 		} else {
