@@ -205872,8 +205872,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
                     text: 'TrackingKeySetId',
                     minWidth: 120,
                     hidden: true,
-                    dataIndex: 'trackingKeySetId',
-                    filterField: true
+                    dataIndex: 'trackingKeySetId'
                 },
                 {
                     text: 'AM Dept',
@@ -205890,36 +205889,21 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
                 {
                     text: 'SOW',
                     minWidth: 100,
-                    dataIndex: 'timeCardSow',
-                    filterField: true
+                    dataIndex: 'timeCardSow'
                 },
                 {
                     text: 'Waive Mp',
                     minWidth: 100,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'waiveMp',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'waiveMp'
                 },
                 {
                     text: 'IgnorePremiumOt',
                     minWidth: 100,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'ignorePremiumOt',
-                    filterField: true
+                    dataIndex: 'ignorePremiumOt'
                 },
                 /*{
 			text : 'Calc Fringes',
@@ -205932,28 +205916,14 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
                     minWidth: 100,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'calcTaxes',
-                    filterField: true
+                    dataIndex: 'calcTaxes'
                 },
                 {
                     text: 'Allow Client Use',
                     minWidth: 100,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'allowClientUse',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'allowClientUse'
                 },
                 {
                     text: 'Client Number',
@@ -205968,92 +205938,49 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
                     minWidth: 150,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'clientCoordinatorEmail',
-                    filterField: true
+                    dataIndex: 'clientCoordinatorEmail'
                 },
                 {
                     text: 'ProducersWeek Sow',
                     minWidth: 120,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'producersWeekSow',
-                    filterField: true
+                    dataIndex: 'producersWeekSow'
                 },
                 {
                     text: 'Costcode Mapping',
                     hidden: true,
                     minWidth: 120,
                     align: 'center',
-                    dataIndex: 'useCostcodeMapping',
-                    filterField: true
+                    dataIndex: 'useCostcodeMapping'
                 },
                 {
                     text: 'Active',
                     minWidth: 100,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'isActive',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'isActive'
                 },
                 {
                     text: 'Hide Gross From Project User',
                     minWidth: 150,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'hideGrossFromProjectUser',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'hideGrossFromProjectUser'
                 },
                 {
                     text: 'Start Of Producers Week',
                     minWidth: 120,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'startOfProducersWeek',
-                    filterField: true
+                    dataIndex: 'startOfProducersWeek'
                 },
                 {
                     text: 'Unlock Commercial Occ PayRates',
                     flex: 1,
                     minWidth: 150,
                     hidden: true,
-                    dataIndex: 'unlockCommercialOccPayRates',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'unlockCommercialOccPayRates'
                 },
                 {
                     text: 'Eor Id',
@@ -206115,74 +206042,33 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
                     text: 'Project Count',
                     minWidth: 120,
                     align: 'center',
-                    dataIndex: 'projectCount',
-                    filterField: true
+                    dataIndex: 'projectCount'
                 },
                 {
                     text: 'Auto Timecard Refresh',
                     flex: 1,
                     minWidth: 150,
                     hidden: true,
-                    dataIndex: 'isAutoTimecardRefresh',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'isAutoTimecardRefresh'
                 },
                 {
                     text: 'Send Check To Client',
                     minWidth: 150,
-                    dataIndex: 'isSendCheckToClient',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'isSendCheckToClient'
                 },
                 {
                     text: 'Check Sub Detail',
                     minWidth: 150,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'checkStubDetail',
-                    filterField: true
+                    dataIndex: 'checkStubDetail'
                 },
                 {
                     text: 'Is No Billing Cutoffs',
                     minWidth: 150,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'isNoBillingCutoffs',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'isNoBillingCutoffs'
                 },
                 {
                     text: 'ClientParentId',
@@ -206202,79 +206088,27 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
                     hidden: true,
                     minWidth: 100,
                     align: 'center',
-                    dataIndex: 'isForceSuiOnRes',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'isForceSuiOnRes'
                 },
                 {
                     text: 'Force WC Res',
                     hidden: true,
                     minWidth: 150,
-                    dataIndex: 'isForceWcOnRes',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'isForceWcOnRes'
                 },
                 {
                     text: 'Force No Fringe Calc',
                     minWidth: 150,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'isForceNoFringeCalc',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'isForceNoFringeCalc'
                 },
                 {
                     text: 'No Bill FUTA CR',
                     minWidth: 150,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'isNoBillFutaCr',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'isNoBillFutaCr'
                 },
                 {
                     text: 'External Client Id',
@@ -206294,72 +206128,52 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
                     minWidth: 100,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'creditTerms',
-                    filterField: true
+                    dataIndex: 'creditTerms'
                 },
                 {
                     text: 'Credit Limit',
                     hidden: true,
                     minWidth: 100,
                     renderer: Ext.util.Format.numberRenderer('0.00'),
-                    dataIndex: 'creditLimit',
-                    filterField: true
+                    dataIndex: 'creditLimit'
                 },
                 {
                     text: 'Created Date',
                     minWidth: 100,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'createDate',
-                    filterField: true
+                    dataIndex: 'createDate'
                 },
                 {
                     text: 'Start Work Period',
                     minWidth: 150,
                     hidden: true,
                     align: 'center',
-                    dataIndex: 'startOfWorkPeriod',
-                    filterField: true
+                    dataIndex: 'startOfWorkPeriod'
                 },
                 {
                     text: 'InvoiceGroupCount',
                     minWidth: 120,
                     hidden: true,
-                    dataIndex: 'invoiceCount',
-                    filterField: true
+                    dataIndex: 'invoiceCount'
                 },
                 {
                     text: 'WageBasePerClient',
                     minWidth: 120,
                     align: 'center',
                     hidden: true,
-                    dataIndex: 'wageBasePerClient',
-                    filterField: true
+                    dataIndex: 'wageBasePerClient'
                 },
                 {
                     text: 'FEIN Number',
                     minWidth: 120,
                     hidden: true,
-                    dataIndex: 'feinNumber',
-                    filterField: true
+                    dataIndex: 'feinNumber'
                 },
                 {
                     text: 'Sick Time Accrual',
                     hidden: true,
-                    dataIndex: 'isSickTimeAccrual',
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    dataIndex: 'isSickTimeAccrual'
                 },
                 {
                     text: 'Update Count',
@@ -288662,34 +288476,19 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
                     text: 'PM Logon',
                     // add verification active r inactive
                     dataIndex: 'isActive',
-                    minWidth: 100,
-                    filterField: {
-                        xtype: 'combobox',
-                        store: [
-                            [
-                                '=0',
-                                '0'
-                            ],
-                            [
-                                '=1',
-                                '1'
-                            ]
-                        ]
-                    }
+                    minWidth: 100
                 },
                 // flex : 1,
                 {
                     text: 'Contact Name',
                     dataIndex: 'contactName',
-                    minWidth: 250,
-                    filterField: true
+                    minWidth: 250
                 },
                 // flex : 1,
                 {
                     text: 'Batches',
                     dataIndex: 'numberOfBatches',
-                    minWidth: 100,
-                    filterField: true
+                    minWidth: 100
                 },
                 // flex : 1,
                 {
@@ -302704,13 +302503,28 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             me.lookupReference('txtSSN').setReadOnly(true);
             me.lookupReference('btnReimbursement').show();
             if (selectedRecord.get('occupationInUse') == 1) {
-                me.lookupReference('contractNameCmb').setDisabled(true);
-                me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
-                me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
+                /*me.lookupReference('contractNameCmb').setDisabled(true);
+				me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
+				me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);*/
+                me.lookupReference('contractNameCmb').hide();
+                me.lookupReference('contractUnoinLocalCmb').hide();
+                me.lookupReference('contractUnoinScheduleCmb').hide();
+                me.lookupReference('contractNameCmbDspField').show();
+                me.lookupReference('contractUnoinLocalCmbDspField').show();
+                me.lookupReference('contractUnoinScheduleCmbDspField').show();
+                me.lookupReference('contractNameCmbDspField').setValue(selectedRecord.get('contractName'));
+                me.lookupReference('contractUnoinLocalCmbDspField').setValue(selectedRecord.get('unionId'));
+                me.lookupReference('contractUnoinScheduleCmbDspField').setValue(selectedRecord.get('scheduleCode'));
             } else {
-                me.lookupReference('contractNameCmb').setDisabled(false);
-                me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-                me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+                me.lookupReference('contractNameCmb').show();
+                me.lookupReference('contractUnoinLocalCmb').show();
+                me.lookupReference('contractUnoinScheduleCmb').show();
+                me.lookupReference('contractNameCmbDspField').hide();
+                me.lookupReference('contractUnoinLocalCmbDspField').hide();
+                me.lookupReference('contractUnoinScheduleCmbDspField').hide();
+                me.lookupReference('contractNameCmbDspField').setValue('');
+                me.lookupReference('contractUnoinLocalCmbDspField').setValue('');
+                me.lookupReference('contractUnoinScheduleCmbDspField').setValue('');
             }
             var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
             if (clientEmpBtn != undefined) {
@@ -302971,14 +302785,38 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         me.lookupReference('txtFirstName').setReadOnly(true);
         me.lookupReference('txtSSN').setReadOnly(true);
         me.lookupReference('btnReimbursement').show();
+        /*if (selectedRecord.get('occupationInUse') == 1) {
+			me.lookupReference('contractNameCmb').setDisabled(true);
+			me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
+			me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
+		} else {
+			me.lookupReference('contractNameCmb').setDisabled(false);
+			me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
+			me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+		}*/
         if (selectedRecord.get('occupationInUse') == 1) {
-            me.lookupReference('contractNameCmb').setDisabled(true);
-            me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
-            me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
+            /*me.lookupReference('contractNameCmb').setDisabled(true);
+			me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
+			me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);*/
+            me.lookupReference('contractNameCmb').hide();
+            me.lookupReference('contractUnoinLocalCmb').hide();
+            me.lookupReference('contractUnoinScheduleCmb').hide();
+            me.lookupReference('contractNameCmbDspField').show();
+            me.lookupReference('contractUnoinLocalCmbDspField').show();
+            me.lookupReference('contractUnoinScheduleCmbDspField').show();
+            me.lookupReference('contractNameCmbDspField').setValue(selectedRecord.get('contractName'));
+            me.lookupReference('contractUnoinLocalCmbDspField').setValue(selectedRecord.get('unionId'));
+            me.lookupReference('contractUnoinScheduleCmbDspField').setValue(selectedRecord.get('scheduleCode'));
         } else {
-            me.lookupReference('contractNameCmb').setDisabled(false);
-            me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-            me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+            me.lookupReference('contractNameCmb').show();
+            me.lookupReference('contractUnoinLocalCmb').show();
+            me.lookupReference('contractUnoinScheduleCmb').show();
+            me.lookupReference('contractNameCmbDspField').hide();
+            me.lookupReference('contractUnoinLocalCmbDspField').hide();
+            me.lookupReference('contractUnoinScheduleCmbDspField').hide();
+            me.lookupReference('contractNameCmbDspField').setValue('');
+            me.lookupReference('contractUnoinLocalCmbDspField').setValue('');
+            me.lookupReference('contractUnoinScheduleCmbDspField').setValue('');
         }
         var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
         if (clientEmpBtn != undefined) {
@@ -303026,15 +302864,28 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             }
         });
     },
+    checkContractUnionScheduleInUse: function() {
+        var me = this;
+        me.lookupReference('contractNameCmb').show();
+        me.lookupReference('contractUnoinLocalCmb').show();
+        me.lookupReference('contractUnoinScheduleCmb').show();
+        me.lookupReference('contractNameCmbDspField').hide();
+        me.lookupReference('contractUnoinLocalCmbDspField').hide();
+        me.lookupReference('contractUnoinScheduleCmbDspField').hide();
+        me.lookupReference('contractNameCmbDspField').setValue('');
+        me.lookupReference('contractUnoinLocalCmbDspField').setValue('');
+        me.lookupReference('contractUnoinScheduleCmbDspField').setValue('');
+    },
     onClearBtnClick: function(btn) {
         var me = this;
         me.resetFormFields(this.lookupReference('projectEmployeeForm'));
         me.lookupReference('txtLastName').setReadOnly(false);
         me.lookupReference('txtFirstName').setReadOnly(false);
         me.lookupReference('txtSSN').setReadOnly(false);
-        me.lookupReference('contractNameCmb').setDisabled(false);
-        me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-        me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+        /*me.lookupReference('contractNameCmb').setDisabled(false);
+		me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
+		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);*/
+        me.checkContractUnionScheduleInUse();
         me.clearComboStore(true, true, true);
         me.enableOrDisableButtons(true, true);
         me.initViewModel();
@@ -303066,9 +302917,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         me.lookupReference('txtLastName').setReadOnly(false);
         me.lookupReference('txtFirstName').setReadOnly(false);
         me.lookupReference('txtSSN').setReadOnly(false);
-        me.lookupReference('contractNameCmb').setDisabled(false);
-        me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-        me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+        /*me.lookupReference('contractNameCmb').setDisabled(false);
+		me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
+		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);*/
+        me.checkContractUnionScheduleInUse();
         me.clearComboStore(true, true, true);
         me.enableOrDisableButtons(true, true);
         me.initViewModel();
@@ -303135,6 +302987,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             me.lookupReference('txtLastName').setReadOnly(false);
             me.lookupReference('txtFirstName').setReadOnly(false);
             me.lookupReference('txtSSN').setReadOnly(false);
+            me.checkContractUnionScheduleInUse();
         }
     },
     prepareRequestObject: function() {
@@ -303193,6 +303046,62 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         });
         formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
         return formValues;
+    },
+    submitFormDetails: function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+        // add login user id
+        formValues.updateUser = Helper.getLoginUserId();
+        var me = this;
+        //Validating form data
+        if (!currentForm.isValid()) {
+            return;
+        }
+        Ext.Ajax.setTimeout(360000);
+        Ext.Ajax.request({
+            url: currentForm.url,
+            timeout: 360000,
+            //120 seconds
+            method: 'POST',
+            jsonData: formValues,
+            success: function(response) {
+                try {
+                    var record = Ext.decode(response.responseText);
+                    if (record != undefined) {
+                        //me.showPageSpecificMessageBasedUponUpdateCount(record);
+                        if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+                            if (currentGrid.modelName != undefined) {
+                                if (isGridListRefresh == null || !isGridListRefresh) {
+                                    var modelObj = Ext.create(currentGrid.modelName);
+                                    // copy all record data to model object
+                                    Ext.apply(modelObj.data, record);
+                                    var uniqueFieldNameToSearch = modelObj.getIdProperty();
+                                    var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+                                    me.updateStoreRecord(operation, record, currentGrid, currentForm, uniqueFieldNameToSearch, uniqueValueToSearch);
+                                    me.reloadGrid(currentGrid, currentForm);
+                                } else {
+                                    // reload grid data if isGridListRefresh = true
+                                    me.reloadGrid(currentGrid, currentForm);
+                                }
+                            } else //me.lookupReference(me.getView().gridReference).reload();
+                            {
+                                //Hide the progress bar upon success of operation
+                                Ext.MessageBox.hide();
+                            }
+                        }
+                    }
+                } catch (ex) {
+                    //Hide the progress bar upon success of operation
+                    Ext.MessageBox.hide();
+                    Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+                }
+            },
+            failure: function(response) {
+                if (response.responseText) {
+                    Ext.Msg.alert('Error', response.responseText);
+                } else {
+                    Ext.Msg.alert('Whoops', 'Something wrong happened!');
+                }
+            }
+        });
     },
     setTrackingKeys: function() {
         var me = this;
@@ -304670,6 +304579,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             }
                         },
                         {
+                            xtype: 'displayfield',
+                            fieldLabel: 'Contract',
+                            fieldCls: 'displayfield-crew',
+                            labelWidth: 130,
+                            // margin : '0 0 0 10',
+                            width: '35%',
+                            maxWidth: 380,
+                            hidden: true,
+                            reference: 'contractNameCmbDspField'
+                        },
+                        {
                             xtype: 'combo',
                             selectOnFocus: true,
                             fieldLabel: 'Union Local',
@@ -304692,6 +304612,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             }
                         },
                         {
+                            xtype: 'displayfield',
+                            fieldLabel: 'Union Local',
+                            fieldCls: 'displayfield-crew',
+                            labelWidth: 130,
+                            margin: '0 0 0 10',
+                            width: '35%',
+                            maxWidth: 130,
+                            hidden: true,
+                            reference: 'contractUnoinLocalCmbDspField'
+                        },
+                        {
                             xtype: 'combo',
                             selectOnFocus: true,
                             fieldLabel: 'Schedule',
@@ -304712,6 +304643,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             listeners: {
                                 select: 'onContractUnionLocalScheduleSelect'
                             }
+                        },
+                        {
+                            xtype: 'displayfield',
+                            fieldLabel: 'Schedule',
+                            fieldCls: 'displayfield-crew',
+                            labelWidth: 130,
+                            margin: '0 0 0 10',
+                            width: '25%',
+                            maxWidth: 130,
+                            hidden: true,
+                            reference: 'contractUnoinScheduleCmbDspField'
                         }
                     ]
                 },
