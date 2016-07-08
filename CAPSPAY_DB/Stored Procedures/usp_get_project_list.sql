@@ -19,6 +19,21 @@ AS
 
       DECLARE @Sql NVARCHAR(4000);
 
+	 IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
+	 DROP TABLE #tmp_pre_results
+
+	 IF OBJECT_ID('tempdb..#tmp_proj_loc') IS NOT NULL
+	 DROP TABLE #tmp_proj_loc
+
+	 IF OBJECT_ID('tempdb..#project_list') IS NOT NULL
+	 DROP TABLE #project_list
+
+	 IF OBJECT_ID('tempdb..#tmp_projects') IS NOT NULL
+	 DROP TABLE #tmp_projects
+
+	 IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+	 DROP TABLE #tmp_results
+
       SELECT *
       INTO   #tmp_proj_loc
       FROM   (SELECT     projloc.project_id,
@@ -243,7 +258,7 @@ AS
         ADD id INT IDENTITY;
 
       CREATE TABLE #tmp_projects
-        (
+        (  id INT IDENTITY,
            orderbycolumn VARCHAR(4000),
            projectid     INT
         )
@@ -264,7 +279,7 @@ AS
       EXEC sp_executesql
         @Sql;
 
-      SET @Sql = 'INSERT INTO #tmp_results Select t.* From #tmp_pre_results t join #tmp_projects p on t.projectId=p.projectId'
+      SET @Sql = 'INSERT INTO #tmp_results Select t.* From #tmp_pre_results t join #tmp_projects p on t.projectId=p.projectId order by id'
 
       /*+ ' ORDER BY ' + ISNULL(@P_Order_By,'projectId') + ' OFFSET '
       + CONVERT(VARCHAR, @P_Page_Offset)
