@@ -11,7 +11,8 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
 			'CapsPay.view.mainview.client.projects.ProjectsModel',
 			'CapsPay.view.mainview.client.projects.ProjectsController',
-			'CapsPay.view.mainview.client.projects.ProjectsForm'],
+			'CapsPay.view.mainview.client.projects.ProjectsForm',
+			'CapsPay.view.common.CustomGrid'],
 	controller : 'client-projects-viewctrl',
 	viewModel : {
 		type : 'client-projects-viewmodel'

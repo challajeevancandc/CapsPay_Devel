@@ -135,17 +135,17 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
 	onOfficeSelect : function(combo, record, eOpts) {	
 		// write code here on office selection
 		var me = this;
-		me.fetchBatchInquiryList();;
+		me.fetchBatchInquiryList();
 	},	
 	onStatusSelect : function(combo, record, eOpts) {	
 		// write code here on office selection
 		var me = this;
-		me.fetchBatchInquiryList();;
+		me.fetchBatchInquiryList();
 	},
 	onProjectSelect : function(combo, record, eOpts) {	
 		// write code here on office selection
 		var me = this;
-		me.fetchBatchInquiryList();;
+		me.fetchBatchInquiryList();
 	},
 	onInvoiceChange : function(field, newVal, oldVal, eOpts) {
 		var me = this;
