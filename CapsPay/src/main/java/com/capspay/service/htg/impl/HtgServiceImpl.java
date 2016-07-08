@@ -629,7 +629,7 @@ public class HtgServiceImpl implements HtgService
 				if (htgLongDayRule.getPenaltyType().equalsIgnoreCase(STR_NONE)) {
 					multiplier = BigDecimal.ZERO;
 				} else if (htgLongDayRule.getPenaltyType().endsWith(STR_X)) {
-					temp = new BigDecimal(htgLongDayRule.getPenaltyType().substring(1, htgLongDayRule.getPenaltyType().indexOf(STR_X)));
+					temp = new BigDecimal(htgLongDayRule.getPenaltyType().substring(0, htgLongDayRule.getPenaltyType().indexOf(STR_X)));
 					multiplier = temp.multiply(MULTIPLIER_100X);
 				} else {
 					// Assume Prevailing Multiplier
