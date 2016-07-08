@@ -111,6 +111,7 @@ public class DeductionDto implements Serializable {
 	private Boolean isGTN;
 	private String deductionClass;
 	private String strdeductionType;
+	private String deductionTypes;
 	
 	List<EmployeeTotalsForPeriodDto> employeeTotalsForPeriodList;
 	
@@ -891,6 +892,14 @@ public class DeductionDto implements Serializable {
 
 	public void setStrdeductionType(String strdeductionType) {
 		this.strdeductionType = strdeductionType;
+	}
+
+	public String getDeductionTypes() {
+		return deductionTypes;
+	}
+
+	public void setDeductionTypes(String deductionTypes) {
+		this.deductionTypes = deductionTypes;
 	}
 
 	public List<EmployeeTotalsForPeriodDto> getEmployeeTotalsForPeriodList() {
