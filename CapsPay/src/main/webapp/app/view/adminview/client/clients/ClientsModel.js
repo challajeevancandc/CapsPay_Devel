@@ -8,7 +8,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 	'CapsPay.model.system.TrackingKeySet', 'CapsPay.model.reports.ReportGroup' ,
 	'CapsPay.model.setup.DiskFormat' , 'CapsPay.model.setup.CostGroup',
 	'CapsPay.model.setup.WcGroup', 'CapsPay.model.setup.ClientBillingPool',
-	'CapsPay.model.setup.ProductLine'
+	'CapsPay.model.setup.ProductLine',
+	'CapsPay.model.client.ParentClient',
 	],
 	alias : 'viewmodel.client-clients-viewmodel',
 	stores : {
@@ -128,7 +129,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			}
 		},
 		clientParentComboList : {
-			model : 'CapsPay.model.client.Clients',
+			model : 'CapsPay.model.client.ParentClient',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
