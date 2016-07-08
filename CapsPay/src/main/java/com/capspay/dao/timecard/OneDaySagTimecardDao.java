@@ -7,6 +7,7 @@ import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.BatchDetailsData;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
+import com.capspay.dto.timecard.OtherPayScaleRateData;
 import com.capspay.model.timecard.TimecardOtherPay;
 
 public interface OneDaySagTimecardDao {
@@ -28,5 +29,7 @@ public interface OneDaySagTimecardDao {
 	BatchDetailsData getBatchStatus(Long batchId);
 	
 	TimecardOtherPay saveOrUpdateTimecardOtherPay(TimecardOtherPay timecardOtherPay);
+	
+	OtherPayScaleRateData getOtherPayScaleRate(Integer otherPayDefinitionId, Integer contractId);
 
 }

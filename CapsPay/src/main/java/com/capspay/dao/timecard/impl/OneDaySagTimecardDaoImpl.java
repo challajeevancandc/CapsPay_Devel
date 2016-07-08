@@ -20,6 +20,7 @@ import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.BatchDetailsData;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
+import com.capspay.dto.timecard.OtherPayScaleRateData;
 import com.capspay.model.timecard.TimecardOtherPay;
 
 @Repository
@@ -100,6 +101,17 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	public TimecardOtherPay saveOrUpdateTimecardOtherPay(TimecardOtherPay timecardOtherPay) {
 		logger.info("OneDaySagTimecardDaoImpl -> saveOrUpdateTimecardOtherPay");
 		return entityManager.merge(timecardOtherPay);
+	}
+	
+	@Override
+	public OtherPayScaleRateData getOtherPayScaleRate(Integer otherPayDefinitionId, Integer contractId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getOtherPayScaleRate");
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("contractId", contractId);
+		params.put("otherPayDefinitionId", otherPayDefinitionId);
+		
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getBatchStatus", params);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

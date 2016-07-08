@@ -25,21 +25,20 @@ import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
+import com.capspay.dto.timecard.OtherPayScaleRateData;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardDayDto;
-import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
-import com.capspay.dto.timecard.TimecardOtherPayDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
-import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.model.timecard.TimecardOtherPay;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 
 @Service(value = "oneDaySagTimecardService")
@@ -169,9 +168,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		// create/update TCD - 7 day sag
 		// create/update TCG - only if it is Compute and save
 		// delete/save TCO 
-		
+		//crewTimecardService.assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = new CrewTimeCardHtgDetails();
-		CrewTimecardHeaderDto crewTimecardHeader = new CrewTimecardHeaderDto();
+		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
 		
 		//ClientEmployeeDto clientEmployeeDto = new ClientEmployeeDto();
 		ClientEmployee clientEmployee = new ClientEmployee();
@@ -194,9 +193,11 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		TimecardOtherPay timecardOtherPay = new TimecardOtherPay();
 		TimecardOtherPay timecardOtherPayNew = new TimecardOtherPay();
 		
-		TimecardGrossDto timecardGrossDto = new TimecardGrossDto();
-		TimecardGross timecardGross = new TimecardGross();
-		
+		OtherPayScaleRateData otherPayScaleRateData = new OtherPayScaleRateData();
+//		TimecardGrossDto timecardGrossDto = new TimecardGrossDto();
+//		TimecardGross timecardGross = new TimecardGross();
+		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
+	//	crewTimeCardHtgDetails = crewTimecardService.computeTimecard(crewTimecardDto);
 		
 		oneDaySagHeaderDto.setUpdateDatetime(DateUtil.getCurrentDate());
 		// TODO: Move this code to common area
@@ -282,12 +283,32 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		timecardHeaderDto.setGuaranteeDays(0);
 //		timecardHeaderDto.setPayFrequency("Weekly");
 		timecardHeaderDto.setUpdateDatetime(new Date());
+		timecardHeaderDto.setIsFlagged(0);
+		
+		if (timecardHeaderDto.getStartOfWeek() != null) {
+			Date startOfWeek = DateUtil.parseDate(timecardHeaderDto.getStartOfWeek());
+			
+			Calendar cal = Calendar.getInstance();
+			cal.setTime(startOfWeek);
+		    Integer dayOftheYear = cal.get(Calendar.DAY_OF_YEAR); // Dy
+		    Integer weekOfStartOfweek = cal.get(Calendar.WEEK_OF_YEAR); //Wk
+		    Integer yearOfStartOfweek = cal.get(Calendar.YEAR);
+			Integer monthOfStartOfweek = cal.get(Calendar.MONTH) + 1;
+			Integer dayOfStartOfweek = cal.get(Calendar.DAY_OF_MONTH);
+			Integer quarterOfStartOfweek = ((monthOfStartOfweek-1)/3) + 1;
+		    
+			timecardHeaderDto.setWorkPeriodD(yearOfStartOfweek * 1000 + dayOftheYear);
+			timecardHeaderDto.setWorkPeriodW(yearOfStartOfweek * 100 + weekOfStartOfweek);
+			timecardHeaderDto.setWorkPeriodBW((int) (yearOfStartOfweek * 100 + java.lang.Math.floor(weekOfStartOfweek / 2)));
+			timecardHeaderDto.setWorkPeriodSM(yearOfStartOfweek * 100 + (dayOfStartOfweek <= 15 ? (monthOfStartOfweek * 2) - 1 : monthOfStartOfweek * 2));
+			timecardHeaderDto.setWorkPeriodM(yearOfStartOfweek * 100 + monthOfStartOfweek);
+			timecardHeaderDto.setWorkPeriodQ(yearOfStartOfweek * 100 + quarterOfStartOfweek);
+			timecardHeaderDto.setWorkPeriodSA(yearOfStartOfweek * 100 + (monthOfStartOfweek < 7 ? 1 : 2));
+			timecardHeaderDto.setWorkPeriodA(yearOfStartOfweek);
+		}
 		BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
 		
-		//crewTimecardService.assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
-		
-		//creating new/update TCH
-		
+		//create new/update TCH
 		if (timecardHeaderDto.getTimecardHeaderId() == null || timecardHeaderDto.getTimecardHeaderId() < 1) {
 			timecardHeader.setTimecardHeaderId(null);
 			timecardHeader.setUpdateCount(0);
@@ -319,15 +340,35 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			oneDaySagTimecardDao.saveOrUpdateTimecardOtherPay(timecardOtherPay);
 		}
 		
+		if (oneDaySagHeaderDto.getOtherPayDefinitionId() != null && oneDaySagHeaderDto.getOtherPayDefinitionId() > 0) {
+			otherPayScaleRateData = oneDaySagTimecardDao.getOtherPayScaleRate(oneDaySagHeaderDto.getOtherPayDefinitionId(), oneDaySagHeaderDto.getContractId());
+			timecardOtherPayNew.setOtherPayRate(otherPayScaleRateData.getContractScaleRate());
+			timecardOtherPayNew.setOtherPayTotalGross(otherPayScaleRateData.getContractScaleRate());// change
+		} else {
+			timecardOtherPayNew.setOtherPayRate(BigDecimal.ZERO);
+			timecardOtherPayNew.setOtherPayTotalGross(BigDecimal.ZERO);
+		}
+		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, timecardOtherPayNew);
 		
 		timecardOtherPayNew.setTimecardOtherPayId(null);
 		timecardOtherPayNew.setUpdateCount(0);
 		timecardOtherPayNew.setDeleted(0);
 		
-		if (oneDaySagHeaderDto.getTimecardTypeId() == 1) {
+		timecardOtherPayNew.setTk1Value(timecardOtherPayNew.getTk1Value() == null || timecardOtherPayNew.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk1Value());
+		timecardOtherPayNew.setTk2Value(timecardOtherPayNew.getTk2Value() == null || timecardOtherPayNew.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk2Value());
+		timecardOtherPayNew.setTk3Value(timecardOtherPayNew.getTk3Value() == null || timecardOtherPayNew.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk3Value());
+		timecardOtherPayNew.setTk4Value(timecardOtherPayNew.getTk4Value() == null || timecardOtherPayNew.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk4Value());
+		timecardOtherPayNew.setTk5Value(timecardOtherPayNew.getTk5Value() == null || timecardOtherPayNew.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk5Value());
+		timecardOtherPayNew.setTk6Value(timecardOtherPayNew.getTk6Value() == null || timecardOtherPayNew.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk6Value());
+		timecardOtherPayNew.setTk7Value(timecardOtherPayNew.getTk7Value() == null || timecardOtherPayNew.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk7Value());
+		timecardOtherPayNew.setTk8Value(timecardOtherPayNew.getTk8Value() == null || timecardOtherPayNew.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk8Value());
+		timecardOtherPayNew.setTk9Value(timecardOtherPayNew.getTk9Value() == null || timecardOtherPayNew.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk9Value());
+		timecardOtherPayNew.setTk10Value(timecardOtherPayNew.getTk10Value() == null || timecardOtherPayNew.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPayNew.getTk10Value());
+		
+		/*if (oneDaySagHeaderDto.getTimecardTypeId() == 1) {
 			timecardOtherPayNew.setTimecardDayId(null);
-		}
+		}*/
 		oneDaySagTimecardDao.saveOrUpdateTimecardOtherPay(timecardOtherPayNew);
 		
 		return null;

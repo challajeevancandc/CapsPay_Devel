@@ -54,7 +54,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			List<HourTimecardDto> employeeDetails = new ArrayList<HourTimecardDto>();
 
 			// Reading Employee details that match with SSN
-			employeeDetails = this.hourTimecardDao.getEmployeeDetailsBySSN(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
+			employeeDetails = hourTimecardDao.getEmployeeDetailsBySSN(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
 			Collections.reverse(employeeDetails);
 			for (HourTimecardDto hourTimecardDtoObj : employeeDetails) {
 				hourTimecardDto.setFirstName(hourTimecardDtoObj.getFirstName());
@@ -98,7 +98,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			// reading Batch defaults
-			batchDefaultsDto = this.hourTimecardDao.getBatchDefaultsByBatchId(batchId);
+			batchDefaultsDto = hourTimecardDao.getBatchDefaultsByBatchId(batchId);
 			hourTimecardDto.setBatchStatus(batchDefaultsDto.getBatchStatus());
 			hourTimecardDto.setDueDate(batchDefaultsDto.getDueDate());
 			hourTimecardDto.setIsCwftExempt(batchDefaultsDto.getIsCfwtExempt());
