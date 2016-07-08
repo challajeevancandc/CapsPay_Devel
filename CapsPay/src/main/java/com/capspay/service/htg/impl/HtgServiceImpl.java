@@ -245,7 +245,7 @@ public class HtgServiceImpl implements HtgService
 				for (int i = 0; i < actualPunchList.size(); i++) {
 					HtgDayPunchData htgDayPunchData = actualPunchList.get(i);
 					
-					if (PUNCH_TYPE_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType())) {
+					if (PUNCH_TYPE_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType()) || PUNCH_TYPE_WORK_MEAL.equalsIgnoreCase(htgDayPunchData.getPunchType())) {
 						boolean mealCancelled = false;
 						numMeals++;
 						if (htgDayPunchData.getPunchTime().compareTo(mpRule.getMealLengthMinimum().divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) < 0) {
