@@ -95,6 +95,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				previousWorkPeriod = gtnDeductionDto.getWorkPeriod();
 
 				BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
+				deductionDto.setDeductionTypes(gtnDeductionDto.getDeductionType());
 				deductionDto.setInvoiceGroupId(invoiceGroupId);
 				
 				while (gtnDeductionDto != null && gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) 
@@ -104,6 +105,10 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 					
 					logger.info("SSN:" + gtnDeductionDto.getSsn() + ", Work period: " + gtnDeductionDto.getWorkPeriod() + ", Union : " + gtnDeductionDto.getUnionId() + ",  Deduction: " + gtnDeductionDto.getDescription());
 
+					BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
+					
+					deductionDto.setDeductionTypes(gtnDeductionDto.getDeductionType());
+					
 					if (!gtnDeductionDto.getContractUnionId().equals(previousContractUnionId)) {
 						
 						//Change of Contract - get updated totals
