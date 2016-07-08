@@ -21,7 +21,8 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
-import com.capspay.utils.ApplicationConstants;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 
 @Repository
 public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
@@ -46,18 +47,18 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("officeId", officeId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
-		parameters.put("batchType", (batchType == ApplicationConstants.EMPTY_STRING ? null : batchType));
-		parameters.put("status", (status == ApplicationConstants.EMPTY_STRING ? null : status));
+		parameters.put("batchType", (batchType == EMPTY_STRING ? null : batchType));
+		parameters.put("status", (status == EMPTY_STRING ? null : status));
 		parameters.put("loginUserId", loginUserId);
 
 
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == ApplicationConstants.EMPTY_STRING) {
+		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == EMPTY_STRING) {
 			parameters.put("searchStartDate", null);
 		} else {
 			parameters.put("searchStartDate", searchStartDate);
 		}
 		
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == ApplicationConstants.EMPTY_STRING) {
+		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == EMPTY_STRING) {
 			parameters.put("searchEndDate", null);
 		} else {
 			parameters.put("searchEndDate", searchEndDate);
@@ -129,17 +130,17 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("officeId", officeId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
-		parameters.put("batchType", (batchType == ApplicationConstants.EMPTY_STRING ? null : batchType));
-		parameters.put("status", (status == ApplicationConstants.EMPTY_STRING ? null : status));
+		parameters.put("batchType", (batchType == EMPTY_STRING ? null : batchType));
+		parameters.put("status", (status == EMPTY_STRING ? null : status));
 		parameters.put("loginUserId", loginUserId);
 		
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == ApplicationConstants.EMPTY_STRING) {
+		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == EMPTY_STRING) {
 			parameters.put("searchStartDate", null);
 		} else {
 			parameters.put("searchStartDate", searchStartDate);
 		}
 		
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == ApplicationConstants.EMPTY_STRING) {
+		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == EMPTY_STRING) {
 			parameters.put("searchEndDate", null);
 		} else {
 			parameters.put("searchEndDate", searchEndDate);
@@ -233,7 +234,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			params.put("updateUser", postGtnDto.getUpdateUser());
 			params.put("isFinalized", postGtnDto.getIsFinalized());
 			params.put("returnCode", null);
-			params.put("errorMessage", "");
+			params.put("errorMessage", EMPTY_STRING);
 
 			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runPostGtnByInvoiceGroupId", params);
 
@@ -241,7 +242,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			if (params.get("errorMessage") != null) {
 				postGtnDto.setErrorMessage(params.get("errorMessage").toString());	
 			} else {
-				postGtnDto.setErrorMessage("");
+				postGtnDto.setErrorMessage(EMPTY_STRING);
 			}
 			
 		} catch (Exception e) {
@@ -270,7 +271,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			params.put("updateUser", postGtnDto.getUpdateUser());
 			params.put("isRecalcBilling", 0);
 			params.put("returnCode", null);
-			params.put("errorMessage", "");
+			params.put("errorMessage", EMPTY_STRING);
 
 			sessionTemplate.selectOne("preInvoiceAuditSqlMap.runSplitBillingByInvGroup", params);
 
@@ -278,7 +279,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 			if (params.get("errorMessage") != null) {
 				postGtnDto.setErrorMessage(params.get("errorMessage").toString());	
 			} else {
-				postGtnDto.setErrorMessage("");
+				postGtnDto.setErrorMessage(EMPTY_STRING);
 			}
 			
 		} catch (Exception e) {

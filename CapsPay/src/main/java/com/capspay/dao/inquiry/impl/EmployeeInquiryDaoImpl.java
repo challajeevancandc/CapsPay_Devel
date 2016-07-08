@@ -1,5 +1,7 @@
 package com.capspay.dao.inquiry.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -19,6 +21,7 @@ import com.capspay.dto.inquiry.EmployeeBatchInquiryDto;
 import com.capspay.dto.inquiry.EmployeeInquiryDto;
 import com.capspay.dto.inquiry.PayTypeComboDto;
 import com.capspay.dto.inquiry.ProjectInquiryDto;
+
 
 @Repository
 public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
@@ -40,17 +43,17 @@ public class EmployeeInquiryDaoImpl implements EmployeeInquiryDao {
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
 		params.put("unionLocalId", unionLocalId);
-		params.put("occupationCode", occupationCode == "" ? null : occupationCode);
+		params.put("occupationCode", occupationCode == EMPTY_STRING ? null : occupationCode);
 		params.put("payType", payType);
 		params.put("batchId", batchId);
-		params.put("voucherNumber", voucherNumber == "" ? null : voucherNumber);
-		params.put("checkNumber", checkNumber == "" ? null : checkNumber);
+		params.put("voucherNumber", voucherNumber == EMPTY_STRING ? null : voucherNumber);
+		params.put("checkNumber", checkNumber == EMPTY_STRING ? null : checkNumber);
 		params.put("isAllWorkDates", isAllWorkDates);
-		params.put("workStartDateFrom", workStartDateFrom == "" ? null : workStartDateFrom);
-		params.put("workStartDateTo", workStartDateTo == "" ? null : workStartDateTo);
+		params.put("workStartDateFrom", workStartDateFrom == EMPTY_STRING ? null : workStartDateFrom);
+		params.put("workStartDateTo", workStartDateTo == EMPTY_STRING ? null : workStartDateTo);
 		params.put("isAllCheckDates", isAllCheckDates);
-		params.put("checkDateFrom", checkDateFrom  == "" ? null : checkDateFrom);
-		params.put("checkDateTo", checkDateTo  == "" ? null : checkDateTo);
+		params.put("checkDateFrom", checkDateFrom  == EMPTY_STRING ? null : checkDateFrom);
+		params.put("checkDateTo", checkDateTo  == EMPTY_STRING ? null : checkDateTo);
 		params.put("consolidatedBy", consolidatedBy);
 		params.put("paymentStatus", paymentStatus);
 		params.put("orderBy", sortColumn+" "+sortOrder);

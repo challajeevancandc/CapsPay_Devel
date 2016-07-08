@@ -29,6 +29,7 @@ import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 /**
  * Reports - Submit Reports Controller
@@ -131,17 +132,17 @@ public class SubmitReportController extends ErrorHandlingController {
 		Map<String, String> params = new HashMap<String, String>();
 		params.put("pCheckNumber_from", checkNumber.toString());
 		params.put("pCheckNumber_to", checkNumber.toString());
-		params.put("pUserId", userId+"");
-		params.put("peor",eorId+"");
-		params.put("pCheckStub",isCheckStub+"");
-		params.put("reportId",reportId+"");
-		params.put("exportDirectory","/var/export_dir");
-		params.put("isCrystal","0");
-		params.put("pdfOnly","1");
-		params.put("reportName",userName);
-		params.put("reportSubmitType","UserSubmitted");
-		params.put("userViewable","1");
-		params.put("exportDirectory","1");
+		params.put("pUserId", userId + EMPTY_STRING);
+		params.put("peor", eorId + EMPTY_STRING);
+		params.put("pCheckStub", isCheckStub + EMPTY_STRING);
+		params.put("reportId", reportId + EMPTY_STRING);
+		params.put("exportDirectory", "/var/export_dir");
+		params.put("isCrystal", "0");
+		params.put("pdfOnly", "1");
+		params.put("reportName", userName);
+		params.put("reportSubmitType", "UserSubmitted");
+		params.put("userViewable", "1");
+		params.put("exportDirectory", "1");
 
 		return this.submitReportService.buildReport(params);
 
@@ -196,7 +197,7 @@ public class SubmitReportController extends ErrorHandlingController {
 				invoiceData.setReportGroupId((int) job.getReportGroupId());
 				invoiceData.setProjectId(job.getProjectId());
 				invoiceData.setIsCheckReissue(job.getCheckReissue());
-				invoiceData.setUserId(job.getUserId() + "");
+				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
 				invoiceData.setEorId((int) job.getEorId());
 				try {
 					submitReportService.generateReports(invoiceData, false);

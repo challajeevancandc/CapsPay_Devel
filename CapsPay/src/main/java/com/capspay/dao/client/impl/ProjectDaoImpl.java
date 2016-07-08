@@ -1,5 +1,7 @@
 package com.capspay.dao.client.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -93,7 +95,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override
 	public String checkForDuplicateProjectName(Integer clientId, String projectName, Integer projectId) {
 		logger.info("ProjectDaoIpml -> checkForDuplicateProjectName");
-		String idCheck = "";
+		String idCheck = EMPTY_STRING;
 		if (projectId == null) {
 			projectId = 0;
 		}
@@ -110,7 +112,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override
 	public String checkForDuplicateJobNumber(Integer clientId, String jobNumber, Integer projectId) {
 		logger.info("ProjectDaoIpml -> checkForDuplicateJobNumber");
-		String idCheck = "";
+		String idCheck = EMPTY_STRING;
 		if (projectId == null) {
 			projectId = 0;
 		}
@@ -136,7 +138,7 @@ public class ProjectDaoImpl implements ProjectDao {
 	@Override
 	public String checkProjectInUse(Integer projectId) {
 		logger.info("ProjectDaoIpml -> checkProjectInUse");
-		String inUse = "";
+		String inUse = EMPTY_STRING;
 		inUse = sessionTemplate.selectOne("projectSqlMap.checkProjectInUse", projectId);
 		if (inUse != null)
 			inUse = inUse.toString();

@@ -1,5 +1,7 @@
 package com.capspay.dto.setup;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.io.Serializable;
 import java.util.Date;
 
@@ -39,7 +41,7 @@ public class ContractDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private Integer deleted;
-	private String message = "";
+	private String message = EMPTY_STRING;
 	private Integer isCopyContract;
 	private Integer fromContractId;
 	private String userId;
