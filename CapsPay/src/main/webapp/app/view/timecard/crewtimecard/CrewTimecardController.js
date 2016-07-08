@@ -1797,15 +1797,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			//show/hide holidaycolumns
 			me.showHideHolidayCols(timecardHeaderRecord);
 			if (timecardHeaderRecord.get('clientType') == "VENUE") {
-				me.lookupReference('startofWeekField').show();
+				me.lookupReference('startofWeekField').hide();
 				me.lookupReference('startofWeekField').setReadOnly(true);//.hide();
-				me.lookupReference('workLocationCombo').show();
+				me.lookupReference('startofWeekDspField').show();
+				me.lookupReference('startofWeekDspField').setValue(me.lookupReference('startofWeekField').getRawValue());
+				/*me.lookupReference('workLocationCombo').show();*/
+				me.lookupReference('workLocationCombo').hide();
 				me.lookupReference('workLocationCombo').setReadOnly(true);//.hide();
+				me.lookupReference('workLocationComboDspField').show();
+				me.lookupReference('workLocationComboDspField').setValue(me.lookupReference('workLocationCombo').getRawValue());
 			} else {
 				me.lookupReference('startofWeekField').show();
 				me.lookupReference('startofWeekField').setReadOnly(false);//.show();
+				me.lookupReference('startofWeekDspField').hide();
 				me.lookupReference('workLocationCombo').show();
 				me.lookupReference('workLocationCombo').setReadOnly(false);
+				me.lookupReference('workLocationComboDspField').hide();
 			}
 			
 			if (timecardHeaderRecord.get('clientProductionJobNumberId') > 0) {
@@ -1827,10 +1834,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('jobTitleCombo').show();
 				me.lookupReference('jobTitleCombo').setReadOnly(false);//.show();
 			} else {
-				me.lookupReference('jobTitleCombo').show();
+				/*me.lookupReference('jobTitleCombo').show();*/
+				me.lookupReference('jobTitleCombo').hide();
 				me.lookupReference('jobTitleCombo').setReadOnly(true);//.hide();
-				me.lookupReference('unionLocalCombo').show();
-				me.lookupReference('unionLocalCombo').setReadOnly(true);//.hide();
+				me.lookupReference('jobTitleComboDspField').show();
+				me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
+				/*me.lookupReference('unionLocalCombo').show();*/
+				me.lookupReference('unionLocalCombo').hide();
+				me.lookupReference('unionLocalCombo').setReadOnly(true);//show();
+				me.lookupReference('unionLocalComboDspField').show();
+				me.lookupReference('unionLocalComboDspField').setValue(me.lookupReference('unionLocalCombo').getRawValue());
 			}
 			/*if (timecardHeaderRecord.get('unionId') > 0) {
 				me.lookupReference('unionLocalCombo').setValue(timecardHeaderRecord.get('unionId'));
@@ -1907,6 +1920,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('negotiatedRateField').setReadOnly(true);
 				me.lookupReference('rateUnitCombo').setReadOnly(true);
 				me.lookupReference('guaranteedHoursField').setReadOnly(true);
+				
+				//showing Display field for neg rate  
+				/*me.lookupReference('negotiatedRateField').show();*/
+				me.lookupReference('negotiatedRateField').hide();
+				me.lookupReference('negotiatedRateDspField').show();
+				me.lookupReference('negotiatedRateDspField').setValue(me.lookupReference('negotiatedRateField').getValue());
+				//showing Display field for rate unit  
+				/*me.lookupReference('rateUnitCombo').show();*/
+				me.lookupReference('rateUnitCombo').hide();
+				me.lookupReference('rateUnitComboDspField').show();
+				me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
+				//showing Display field for gty hours
+				/*me.lookupReference('guaranteedHoursField').show();*/
+				me.lookupReference('guaranteedHoursField').hide();
+				me.lookupReference('guaranteedHoursDspField').show();
+				me.lookupReference('guaranteedHoursDspField').setValue(me.lookupReference('guaranteedHoursField').getValue());
 			}			
 			if (timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
 				//load pay line info for commercials
@@ -1931,22 +1960,38 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours'));
 				me.lookupReference('hourlyRateField').setValue(timecardHeaderRecord.get('hourlyPayRate'));
 				me.lookupReference('guaranteedDaysField').setValue(timecardHeaderRecord.get('guaranteeDays'));
-				me.lookupReference('negotiatedRateField').show();
+				//showing Display field for neg rate  
+				/*me.lookupReference('negotiatedRateField').show();*/
+				me.lookupReference('negotiatedRateField').hide();
 				me.lookupReference('negotiatedRateField').setReadOnly(true);//.hide();
-				me.lookupReference('rateUnitCombo').show();
+				me.lookupReference('negotiatedRateDspField').show();
+				me.lookupReference('negotiatedRateDspField').setValue(me.lookupReference('negotiatedRateField').getValue());
+				//showing Display field for rate unit  
+				/*me.lookupReference('rateUnitCombo').show();*/
+				me.lookupReference('rateUnitCombo').hide();
 				me.lookupReference('rateUnitCombo').setReadOnly(true);//.hide();
-				me.lookupReference('guaranteedHoursField').show();
+				me.lookupReference('rateUnitComboDspField').show();
+				me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
+				//showing Display field for gty hours
+				/*me.lookupReference('guaranteedHoursField').show();*/
+				me.lookupReference('guaranteedHoursField').hide();
 				me.lookupReference('guaranteedHoursField').setReadOnly(true);//.hide();
+				me.lookupReference('guaranteedHoursDspField').show();
+				me.lookupReference('guaranteedHoursDspField').setValue(me.lookupReference('guaranteedHoursField').getValue());
 				//me.lookupReference('hourlyRateField').disable();
 				//me.lookupReference('guaranteedDaysField').disable();
 				//me.lookupReference('scaleOTRateField').show();
-				me.lookupReference('scaleOTRateField').show();
+				me.lookupReference('scaleOTRateField').hide();
 				me.lookupReference('scaleOTRateField').setReadOnly(true);
-				if (timecardHeaderRecord.get('isHideGuaranteedHours') == 1) {
+				me.lookupReference('scaleOTRateDspField').hide();
+				me.lookupReference('scaleOTRateDspField').setValue(me.lookupReference('scaleOTRateField').getValue());
+				if(timecardHeaderRecord.get('isHideGuaranteedHours') == 1) {
 					me.lookupReference('guaranteedHoursField').hide();
+					me.lookupReference('guaranteedHoursDspField').hide();
 					me.lookupReference('hourlyRateField').hide();
 					me.lookupReference('guaranteedDaysField').hide();
 					me.lookupReference('scaleOTRateField').hide();
+					me.lookupReference('scaleOTRateDspField').hide();
 					//distant field
 					me.lookupReference('distantHourlyRateField').hide();
 					me.lookupReference('distantGuaranteeDaysField').hide();
@@ -1956,14 +2001,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 				} else {
 					if (timecardHeaderRecord.get('rateUnit') == "W") {
-						me.lookupReference('guaranteedHoursField').show();
-						me.lookupReference('guaranteedHoursField').setReadOnly(true);//.show();
-						me.lookupReference('guaranteedDaysField').show();
-						me.lookupReference('guaranteedDaysField').setReadOnly(true);//.show();
+						/*me.lookupReference('guaranteedHoursField').show();*/
+						me.lookupReference('guaranteedHoursField').hide();
+						me.lookupReference('guaranteedHoursField').setReadOnly(true);//.hide();
+						me.lookupReference('guaranteedHoursDspField').show();
+						me.lookupReference('guaranteedHoursDspField').setValue(me.lookupReference('guaranteedHoursField').getValue());
+						/*me.lookupReference('guaranteedDaysField').show();*/
+						me.lookupReference('guaranteedDaysField').hide();
+						me.lookupReference('guaranteedDaysField').setReadOnly(true);//.hide();
+						me.lookupReference('guaranteedDaysDspField').show();
+						me.lookupReference('guaranteedDaysDspField').setValue(me.lookupReference('guaranteedDaysField').getValue());
 						me.lookupReference('distantGuaranteeDaysField').show();
 						me.lookupReference('distantGuaranteeHoursField').show();
 					} else {
 						me.lookupReference('guaranteedHoursField').hide();
+						me.lookupReference('guaranteedHoursDspField').hide();
 						me.lookupReference('guaranteedDaysField').hide();
 						me.lookupReference('distantGuaranteeDaysField').hide();
 						me.lookupReference('distantGuaranteeHoursField').hide();
@@ -1971,8 +2023,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					
 					if (timecardHeaderRecord.get('rateUnit') != "H" && timecardHeaderRecord.get('distantHourlyPayRate') != null && timecardHeaderRecord.get('distantHourlyPayRate') > 0) {
 						me.lookupReference('distantHourlyRateField').show();
-						me.lookupReference('hourlyRateField').show();
-						me.lookupReference('hourlyRateField').setReadOnly(true);
+						/*me.lookupReference('hourlyRateField').show();*/
+						me.lookupReference('hourlyRateField').hide();
+						me.lookupReference('hourlyRateField').setReadOnly(true);//.hide();
+						me.lookupReference('hourlyRateDspField').show();
+						me.lookupReference('hourlyRateDspField').setValue(me.lookupReference('hourlyRateField').getValue());
 					} else {
 						me.lookupReference('distantHourlyRateField').hide();
 						me.lookupReference('hourlyRateField').hide();
@@ -2023,8 +2078,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.lookupReference('scaleOTRateField').show();
 					me.lookupReference('scaleOTRateField').setValue(timecardHeaderRecord.get('hourlyOTRate'));
 				} else {
-					me.lookupReference('scaleOTRateField').setReadOnly(true);//.hide();
 					me.lookupReference('scaleOTRateField').setValue(timecardHeaderRecord.get('hourlyOTRate'));
+					//me.lookupReference('scaleOTRateField').show();
+//					me.lookupReference('scaleOTRateField').hide();
+					me.lookupReference('scaleOTRateField').setReadOnly(true);
+//					me.lookupReference('scaleOTRateDspField').hide();
+					me.lookupReference('scaleOTRateDspField').setValue(timecardHeaderRecord.get('hourlyOTRate'));
 					me.lookupReference('distantScaleOtRateField').show();
 					me.lookupReference('distantScaleOtRateField').setValue(timecardHeaderRecord.get('distantHourlyOtRate'));
 				}
@@ -2912,28 +2971,47 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			
 			// Now set Visibility
 			if (timecardHeaderRecord.get('isUnlockCommOccPayRates') != 1 
-					&& unionRecord != undefined 
-					&& unionRecord.get('isNonUnion') != 1
+					&& unionRecord != undefined && unionRecord.get('isNonUnion') != 1
 					//&& 	unionRecord.
-					&& timecardHeaderRecord.get('negotiatedRate') > 0
-					) {
+					&& timecardHeaderRecord.get('negotiatedRate') > 0) {
 				me.lookupReference('negotiatedRateField').setReadOnly(true);
-				if (unionRecord.get('isNonUnion') == 1) {
+				//showing display field for neg rate 
+				me.lookupReference('negotiatedRateField').hide();
+				me.lookupReference('negotiatedRateDspField').show();
+				me.lookupReference('negotiatedRateDspField').setValue(me.lookupReference('negotiatedRateField').getValue());
+				if(unionRecord.get('isNonUnion') == 1) {
 					me.showHideNonUnionField();
 				} else {
 					me.lookupReference('guaranteedDaysField').hide();
 					if (timecardHeaderRecord.get('rateUnit') == "W") {
-						me.lookupReference('guaranteedDaysField').show();
-						me.lookupReference('guaranteedDaysField').setReadOnly(true);
-						me.lookupReference('hourlyRateField').show();
-						me.lookupReference('hourlyRateField').setReadOnly(true);
+						/*me.lookupReference('guaranteedDaysField').show();*/
+						me.lookupReference('guaranteedDaysField').hide();
+						me.lookupReference('guaranteedDaysField').setReadOnly(true);//.hide();
+						me.lookupReference('guaranteedDaysDspField').show();
+						me.lookupReference('guaranteedDaysDspField').setValue(me.lookupReference('guaranteedDaysField').getValue());
+						/*me.lookupReference('hourlyRateField').show();*/
+						me.lookupReference('hourlyRateField').hide();
+						me.lookupReference('hourlyRateField').setReadOnly(true);//.hide();
+						me.lookupReference('hourlyRateDspField').show();
+						me.lookupReference('hourlyRateDspField').setValue(me.lookupReference('hourlyRateField').getValue());
 					}
-					me.lookupReference('rateUnitCombo').show();
-					me.lookupReference('rateUnitCombo').setReadOnly(true);
-					me.lookupReference('guaranteedHoursField').show();
-					me.lookupReference('guaranteedHoursField').setReadOnly(true);
-					me.lookupReference('hourlyRateField').show();
-					me.lookupReference('hourlyRateField').setReadOnly(true);
+					//showing Display field for rate unit  
+					/*me.lookupReference('rateUnitCombo').show();*/
+					me.lookupReference('rateUnitCombo').hide();
+					me.lookupReference('rateUnitCombo').setReadOnly(true);//.hide();
+					me.lookupReference('rateUnitComboDspField').show();
+					me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
+					//showing Display field for gty hours
+					/*me.lookupReference('guaranteedHoursField').show();*/
+					me.lookupReference('guaranteedHoursField').hide();
+					me.lookupReference('guaranteedHoursField').setReadOnly(true);//.hide();
+					me.lookupReference('guaranteedHoursDspField').show();
+					me.lookupReference('guaranteedHoursDspField').setValue(me.lookupReference('guaranteedHoursField').getValue());
+					/*me.lookupReference('hourlyRateField').show();*/
+					me.lookupReference('hourlyRateField').hide();
+					me.lookupReference('hourlyRateField').setReadOnly(true);//.hide();
+					me.lookupReference('hourlyRateDspField').show();
+					me.lookupReference('hourlyRateDspField').setValue(me.lookupReference('hourlyRateField').getValue());
 					if (timecardHeaderRecord.get('isScaleOT') == 1) {
 						me.lookupReference('scaleOTRateField').show();
 						me.hideOtPrem();
@@ -2991,8 +3069,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('guaranteedDaysField').hide();
 		me.lookupReference('hourlyRateField').hide();
 		me.lookupReference('guaranteedHoursField').hide();
+		me.lookupReference('guaranteedHoursDspField').hide();
 		me.lookupReference('rateUnitCombo').setValue('H');
 		me.lookupReference('rateUnitCombo').setReadOnly(true);
+		//showing Display field for rate unit  
+		me.lookupReference('rateUnitCombo').hide();
+		me.lookupReference('rateUnitComboDspField').show();
+		me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
 		me.lookupReference('scaleOTRateField').hide();
 		me.hideOtPrem();
 	},
@@ -3309,8 +3392,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					me.lookupReference('rateUnitCombo').setValue('H');
 					me.lookupReference('rateUnitCombo').setReadOnly(true);//.hide();
+					me.lookupReference('rateUnitCombo').hide();
+					me.lookupReference('rateUnitComboDspField').show();
+					me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
 					me.lookupReference('guaranteedHoursField').setValue('0.00');
 					me.lookupReference('guaranteedHoursField').hide();
+					me.lookupReference('guaranteedHoursDspField').hide();
+					me.lookupReference('guaranteedHoursDspField').setValue('0.00');
 					me.hideOtPrem();
 					
 				} else {

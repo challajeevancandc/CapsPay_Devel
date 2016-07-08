@@ -256,6 +256,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	}
 																},
 																{
+																	xtype : 'displayfield',
+																	fieldLabel : 'Start of Week',
+																	margin : '0 0 0 5',
+																	width : 100,
+																	reference : 'startofWeekDspField',
+																	fieldCls : 'displayfield-crew',
+																	hidden : true
+																},
+																{
 																	xtype : 'combo',
 																	width : 200,
 																	selectOnFocus : true,
@@ -276,6 +285,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	listeners : {
 																		select : 'onWorkLocationSelect'
 																	}
+																},
+																{
+																	xtype : 'displayfield',
+																	fieldLabel : 'Work Location',
+																	width : 200,
+																	margin : '0 0 0 5',
+																	fieldCls : 'displayfield-crew',
+																	hidden : true,
+																	reference : 'workLocationComboDspField'
 																},
 																 {
 																	xtype : 'checkbox',
@@ -339,6 +357,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	}
 																},
 																{
+																	xtype : 'displayfield',
+																	margin : '0 0 0 5',
+																	width : 100,
+																	//labelWidth : 90,
+																	fieldLabel : 'Union Local',
+																	labelClsExtra : 'timecardCls',
+																	fieldCls : 'displayfield-crew',
+																	hidden : true,
+																	reference : 'unionLocalComboDspField'
+																},
+																{
 																	xtype : 'combo',
 																	margin : '0 0 0 5',
 																	fieldLabel :'Job Title',
@@ -370,6 +399,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	listeners : {
 																		select : 'onJobTitleSelect'
 																	}
+																},
+																{
+																	xtype : 'displayfield',
+																	margin : '0 0 0 5',
+																	fieldLabel :'Job Title',
+																	width : 340,
+																	labelClsExtra : 'timecardCls',
+																	fieldCls : 'displayfield-crew',
+																	hidden : true,
+																	reference : 'jobTitleComboDspField'
 																},
 																{
 																	xtype : 'combo',
@@ -446,141 +485,193 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 																	name : 'negotiationRate',
 																	reference : 'negotiatedRateField'/*,
 																	renderer : Ext.util.Format.numberRenderer('0.000000')*/
-															}, {
-																	xtype : 'combo',
-																	width : 70,
-																	fieldLabel : 'Rate Unit',
-																	selectOnFocus : true,
-																	//allowBlank : false,
-																	//forceSelection : true,
-																	bind : {
-																		store : '{rateUnitComboList}'
-																	},
-																	valueField : 'rateUnit',
-																	displayField : 'description',
-																	queryMode : 'local',
-																	name : 'rateUnit',
-																	reference : 'rateUnitCombo',
-																	listeners : {
-																		select : 'onRateUnitSelect'
-																	}
+															},
+															{
+																xtype : 'displayfield',
+																fieldLabel :'Neg. Rate',
+																fieldCls : 'displayfield-crew',
+																width : 100,
+																maxValue : 999999999,
+																maxLength : 14,
+																hidden : true,
+																reference : 'negotiatedRateDspField'
+															},
+															{
+																xtype : 'combo',
+																width : 70,
+																fieldLabel : 'Rate Unit',
+																selectOnFocus : true,
+																//allowBlank : false,
+																//forceSelection : true,
+																bind : {
+																	store : '{rateUnitComboList}'
 																},
-																{
-																	xtype : 'numberfield',
-																	fieldLabel :'Guar. Hours',
-																	maxLength : 7,
-																	maxValue : 99,
-																	width : 80,
-																	hideTrigger: true,
-															        keyNavEnabled: false,
-															        mouseWheelEnabled: false,
-															        allowNegative: false,
-															        allowDecimals : true,
-															        decimalSeparator : '.',
-																	decimalPrecision : 6,
-																	value : '',
-																	name : 'guaranteeHours',
-																	reference : 'guaranteedHoursField'
+																valueField : 'rateUnit',
+																displayField : 'description',
+																queryMode : 'local',
+																name : 'rateUnit',
+																reference : 'rateUnitCombo',
+																listeners : {
+																	select : 'onRateUnitSelect'
+																}
+															},
+															{
+																xtype : 'displayfield',
+																width : 70,
+																fieldLabel : 'Rate Unit',
+																fieldCls : 'displayfield-crew',
+																hidden : true,
+																reference : 'rateUnitComboDspField'
+															},
+															{
+																xtype : 'numberfield',
+																fieldLabel :'Guar. Hours',
+																maxLength : 7,
+																maxValue : 99,
+																width : 80,
+																hideTrigger: true,
+														        keyNavEnabled: false,
+														        mouseWheelEnabled: false,
+														        allowNegative: false,
+														        allowDecimals : true,
+														        decimalSeparator : '.',
+																decimalPrecision : 6,
+																value : '',
+																name : 'guaranteeHours',
+																reference : 'guaranteedHoursField'
+															},
+															{
+																xtype : 'displayfield',
+																fieldLabel :'Guar. Hours',
+																fieldCls : 'displayfield-crew',
+																width : 80,
+																hidden : true,
+																reference : 'guaranteedHoursDspField'
+															},
+															{
+																xtype : 'customnumberfield',
+																fieldLabel :'Hourly Rate',
+																maxLength : 11,
+																maxValue : 10000,
+																width : 80,
+																decimalPrecision : 4,
+																name : 'hourlyPayRate',
+																reference : 'hourlyRateField'
+															},
+															{
+																xtype : 'displayfield',
+																fieldLabel :'Hourly Rate',
+																fieldCls : 'displayfield-crew',
+																width : 80,
+																hidden : true,
+																reference : 'hourlyRateDspField'
+															},
+															{
+																xtype : 'checkbox',
+																width : 115,
+																fieldLabel :'Pay Premium OT',
+																name : 'isPayPremiumOt',
+																reference : 'payPremiumOTCheckBox',
+																checked : true,
+																inputValue : 1,
+																uncheckedValue : 0
+															},{
+																xtype : 'numberfield',
+																fieldLabel :'Scale OT Rate',
+																maxLength : 9,
+																maxValue : 100000,
+																width : 100,
+																hidden :true,
+																hideTrigger: true,
+														        keyNavEnabled: false,
+														        mouseWheelEnabled: false,
+														        allowNegative: false,
+														        allowDecimals : true,
+																decimalSeparator : '.',
+																decimalPrecision : 2,
+																value : '',
+																name : 'scaleOtRate',
+																reference : 'scaleOTRateField'
+															},
+															{
+																xtype : 'displayfield',
+																fieldLabel :'Scale OT Rate',
+																fieldCls : 'displayfield-crew',
+																width : 100,
+																hidden :true,
+																reference : 'scaleOTRateDspField'
+															},
+															{
+																xtype : 'customnumberfield',
+																minValue : 0, //prevents negative numbers
+															    // Remove spinner buttons, and arrow key and mouse wheel listeners
+															    hideTrigger : true,
+															    keyNavEnabled : false,
+															    mouseWheelEnabled : false,
+																fieldLabel :'Guar. Days',
+																maxLength : 5,
+																maxValue : 7,
+																width : 80,
+																hidden :true,
+																decimalPrecision : 0,
+																allowDecimals : false,
+																value : '',
+																name : 'guaranteeDays',
+																reference : 'guaranteedDaysField'
+															},
+															{
+																xtype : 'displayfield',
+																fieldLabel :'Guar. Days',
+																fieldCls : 'displayfield-crew',
+																width : 80,
+																hidden :true,
+																reference : 'guaranteedDaysDspField'
+															},
+															{
+																xtype : 'checkbox',
+																width : 150,
+																fieldLabel :'Allow Partial Work Week',
+																name : 'isAllowPartialWorkWeek',
+																reference : 'allowPartialWorkWeekCheckBox',
+																inputValue : 1,
+																uncheckedValue : 0
+															},
+															{
+																xtype : 'combo',
+																width : 100,
+																selectOnFocus : true,
+																valueField : 'hireLocationId',
+																displayField : 'hireLocationName',
+																queryMode : 'local',
+																//labelWidth : 90,
+																//forceSelection : true,
+																//allowBlank : false,
+																fieldLabel : 'Hire Location',
+																reference : 'hireLocationCombo',
+																name : 'hireLocationId',
+																listConfig : {
+																	minWidth : 300
 																},
-																{
-																	xtype : 'customnumberfield',
-																	fieldLabel :'Hourly Rate',
-																	maxLength : 11,
-																	maxValue : 10000,
-																	width : 80,
-																	decimalPrecision : 4,
-																	name : 'hourlyPayRate',
-																	reference : 'hourlyRateField'
-																},
-																{
-																	xtype : 'checkbox',
-																	width : 115,
-																	fieldLabel :'Pay Premium OT',
-																	name : 'isPayPremiumOt',
-																	reference : 'payPremiumOTCheckBox',
-																	checked : true,
-																	inputValue : 1,
-																	uncheckedValue : 0
-																},{
-																	xtype : 'numberfield',
-																	fieldLabel :'Scale OT Rate',
-																	maxLength : 9,
-																	maxValue : 100000,
-																	width : 100,
-																	hidden :true,
-																	hideTrigger: true,
-															        keyNavEnabled: false,
-															        mouseWheelEnabled: false,
-															        allowNegative: false,
-															        allowDecimals : true,
-																	decimalSeparator : '.',
-																	decimalPrecision : 2,
-																	value : '',
-																	name : 'scaleOtRate',
-																	reference : 'scaleOTRateField'
-																},{
-																	
-																	xtype : 'customnumberfield',
-																	minValue : 0, //prevents negative numbers
-																    // Remove spinner buttons, and arrow key and mouse wheel listeners
-																    hideTrigger : true,
-																    keyNavEnabled : false,
-																    mouseWheelEnabled : false,
-																	fieldLabel :'Guar. Days',
-																	maxLength : 5,
-																	maxValue : 7,
-																	width : 80,
-																	hidden :true,
-																	decimalPrecision : 0,
-																	allowDecimals : false,
-																	value : '',
-																	name : 'guaranteeDays',
-																	reference : 'guaranteedDaysField'
-																},{
-																	xtype : 'checkbox',
-																	width : 150,
-																	fieldLabel :'Allow Partial Work Week',
-																	name : 'isAllowPartialWorkWeek',
-																	reference : 'allowPartialWorkWeekCheckBox',
-																	inputValue : 1,
-																	uncheckedValue : 0
-																},
-																{
-																	xtype : 'combo',
-																	width : 100,
-																	selectOnFocus : true,
-																	valueField : 'hireLocationId',
-																	displayField : 'hireLocationName',
-																	queryMode : 'local',
-																	//labelWidth : 90,
-																	//forceSelection : true,
-																	//allowBlank : false,
-																	fieldLabel : 'Hire Location',
-																	reference : 'hireLocationCombo',
-																	name : 'hireLocationId',
-																	listConfig : {
-																		minWidth : 300
-																	},
-																	
-																	bind : {
-																		store : '{hireLocationComboList}'
-																	}
-																},
-																{
-																	xtype : 'numberfield',
-																    minValue : 0, //prevents negative numbers
-																    // Remove spinner buttons, and arrow key and mouse wheel listeners
-																    hideTrigger : true,
-																    keyNavEnabled : false,
-																    mouseWheelEnabled : false,
-																	fieldLabel :'Day Override',
-																	maxLength : 1,
-																	maxValue : 7,
-																	width : 85,
-																	decimalPrecision : 0 ,
-																	name : 'dayOverride',
-																	reference : 'dayOverrideField'
-																} ]
+																
+																bind : {
+																	store : '{hireLocationComboList}'
+																}
+															},
+															{
+																xtype : 'numberfield',
+															    minValue : 0, //prevents negative numbers
+															    // Remove spinner buttons, and arrow key and mouse wheel listeners
+															    hideTrigger : true,
+															    keyNavEnabled : false,
+															    mouseWheelEnabled : false,
+																fieldLabel :'Day Override',
+																maxLength : 1,
+																maxValue : 7,
+																width : 85,
+																decimalPrecision : 0 ,
+																name : 'dayOverride',
+																reference : 'dayOverrideField'
+															} ]
 												},
 												
 												{
