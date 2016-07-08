@@ -143,6 +143,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										}
 									},
 									{
+										xtype : 'displayfield',
+										fieldLabel : 'Contract',
+										fieldCls : 'displayfield-crew',
+										labelWidth : 130,
+										// margin : '0 0 0 10',
+										width : '35%',
+										maxWidth : 380,
+										hidden : true,
+										reference : 'contractNameCmbDspField'
+									},
+									{
 										xtype : 'combo',
 										selectOnFocus : true,
 										fieldLabel : 'Union Local',
@@ -165,6 +176,17 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										}
 									},
 									{
+										xtype : 'displayfield',
+										fieldLabel : 'Union Local',
+										fieldCls : 'displayfield-crew',
+										labelWidth : 130,
+										margin : '0 0 0 10',
+										width : '35%',
+										maxWidth : 130,
+										hidden : true,
+										reference : 'contractUnoinLocalCmbDspField'
+									},
+									{
 										xtype : 'combo',
 										selectOnFocus : true,
 										fieldLabel : 'Schedule',
@@ -185,7 +207,18 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 										listeners : {
 											select : 'onContractUnionLocalScheduleSelect'
 										}
-									} ]
+									},
+									{
+										xtype : 'displayfield',
+										fieldLabel : 'Schedule',
+										fieldCls : 'displayfield-crew',
+										labelWidth : 130,
+										margin : '0 0 0 10',
+										width : '25%',
+										maxWidth : 130,
+										hidden : true,
+										reference : 'contractUnoinScheduleCmbDspField'
+									}]
 						},
 						{
 							xtype : 'fieldcontainer',

@@ -1053,13 +1053,28 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.lookupReference('txtSSN').setReadOnly(true);
 			me.lookupReference('btnReimbursement').show();
 			if (selectedRecord.get('occupationInUse') == 1) {
-				me.lookupReference('contractNameCmb').setDisabled(true);
+				/*me.lookupReference('contractNameCmb').setDisabled(true);
 				me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
-				me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
+				me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);*/
+				me.lookupReference('contractNameCmb').hide();
+				me.lookupReference('contractUnoinLocalCmb').hide();
+				me.lookupReference('contractUnoinScheduleCmb').hide();
+				me.lookupReference('contractNameCmbDspField').show();
+				me.lookupReference('contractUnoinLocalCmbDspField').show();
+				me.lookupReference('contractUnoinScheduleCmbDspField').show();
+				me.lookupReference('contractNameCmbDspField').setValue(selectedRecord.get('contractName'));
+				me.lookupReference('contractUnoinLocalCmbDspField').setValue(selectedRecord.get('unionId'));
+				me.lookupReference('contractUnoinScheduleCmbDspField').setValue(selectedRecord.get('scheduleCode'));
 			} else {
-				me.lookupReference('contractNameCmb').setDisabled(false);
-				me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-				me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+				me.lookupReference('contractNameCmb').show();
+				me.lookupReference('contractUnoinLocalCmb').show();
+				me.lookupReference('contractUnoinScheduleCmb').show();
+				me.lookupReference('contractNameCmbDspField').hide();
+				me.lookupReference('contractUnoinLocalCmbDspField').hide();
+				me.lookupReference('contractUnoinScheduleCmbDspField').hide();
+				me.lookupReference('contractNameCmbDspField').setValue('');
+				me.lookupReference('contractUnoinLocalCmbDspField').setValue('');
+				me.lookupReference('contractUnoinScheduleCmbDspField').setValue('');
 			}
 			var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
 			
@@ -1324,7 +1339,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.lookupReference('txtFirstName').setReadOnly(true);
 		me.lookupReference('txtSSN').setReadOnly(true);
 		me.lookupReference('btnReimbursement').show();
-		if (selectedRecord.get('occupationInUse') == 1) {
+		/*if (selectedRecord.get('occupationInUse') == 1) {
 			me.lookupReference('contractNameCmb').setDisabled(true);
 			me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
 			me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);
@@ -1332,6 +1347,30 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.lookupReference('contractNameCmb').setDisabled(false);
 			me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
 			me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+		}*/
+		if (selectedRecord.get('occupationInUse') == 1) {
+			/*me.lookupReference('contractNameCmb').setDisabled(true);
+			me.lookupReference('contractUnoinLocalCmb').setDisabled(true);
+			me.lookupReference('contractUnoinScheduleCmb').setDisabled(true);*/
+			me.lookupReference('contractNameCmb').hide();
+			me.lookupReference('contractUnoinLocalCmb').hide();
+			me.lookupReference('contractUnoinScheduleCmb').hide();
+			me.lookupReference('contractNameCmbDspField').show();
+			me.lookupReference('contractUnoinLocalCmbDspField').show();
+			me.lookupReference('contractUnoinScheduleCmbDspField').show();
+			me.lookupReference('contractNameCmbDspField').setValue(selectedRecord.get('contractName'));
+			me.lookupReference('contractUnoinLocalCmbDspField').setValue(selectedRecord.get('unionId'));
+			me.lookupReference('contractUnoinScheduleCmbDspField').setValue(selectedRecord.get('scheduleCode'));
+		} else {
+			me.lookupReference('contractNameCmb').show();
+			me.lookupReference('contractUnoinLocalCmb').show();
+			me.lookupReference('contractUnoinScheduleCmb').show();
+			me.lookupReference('contractNameCmbDspField').hide();
+			me.lookupReference('contractUnoinLocalCmbDspField').hide();
+			me.lookupReference('contractUnoinScheduleCmbDspField').hide();
+			me.lookupReference('contractNameCmbDspField').setValue('');
+			me.lookupReference('contractUnoinLocalCmbDspField').setValue('');
+			me.lookupReference('contractUnoinScheduleCmbDspField').setValue('');
 		}
 		var clientEmpBtn = Ext.ComponentQuery.query('button[text="Client-Emp"]', me.getView())[0];
 		
@@ -1381,15 +1420,29 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		});
 	},
 	
+	checkContractUnionScheduleInUse : function() {
+		var me = this;
+		me.lookupReference('contractNameCmb').show();
+		me.lookupReference('contractUnoinLocalCmb').show();
+		me.lookupReference('contractUnoinScheduleCmb').show();
+		me.lookupReference('contractNameCmbDspField').hide();
+		me.lookupReference('contractUnoinLocalCmbDspField').hide();
+		me.lookupReference('contractUnoinScheduleCmbDspField').hide();
+		me.lookupReference('contractNameCmbDspField').setValue('');
+		me.lookupReference('contractUnoinLocalCmbDspField').setValue('');
+		me.lookupReference('contractUnoinScheduleCmbDspField').setValue('');
+	},
+	
 	onClearBtnClick : function(btn) {
 		var me = this ;
 		me.resetFormFields(this.lookupReference('projectEmployeeForm'));
 		me.lookupReference('txtLastName').setReadOnly(false);
 		me.lookupReference('txtFirstName').setReadOnly(false);
 		me.lookupReference('txtSSN').setReadOnly(false);
-		me.lookupReference('contractNameCmb').setDisabled(false);
+		/*me.lookupReference('contractNameCmb').setDisabled(false);
 		me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);*/
+		me.checkContractUnionScheduleInUse();
 		me.clearComboStore(true, true, true);
 		me.enableOrDisableButtons(true, true);
 		me.initViewModel();
@@ -1423,9 +1476,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		me.lookupReference('txtLastName').setReadOnly(false);
 		me.lookupReference('txtFirstName').setReadOnly(false);
 		me.lookupReference('txtSSN').setReadOnly(false);
-		me.lookupReference('contractNameCmb').setDisabled(false);
+		/*me.lookupReference('contractNameCmb').setDisabled(false);
 		me.lookupReference('contractUnoinLocalCmb').setDisabled(false);
-		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);
+		me.lookupReference('contractUnoinScheduleCmb').setDisabled(false);*/
+		me.checkContractUnionScheduleInUse();
 		me.clearComboStore(true, true, true);
 		me.enableOrDisableButtons(true, true);
 		me.initViewModel();
@@ -1492,6 +1546,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.lookupReference('txtLastName').setReadOnly(false);
 			me.lookupReference('txtFirstName').setReadOnly(false);
 			me.lookupReference('txtSSN').setReadOnly(false);
+			me.checkContractUnionScheduleInUse();
 		}
 	},
 	
@@ -1551,6 +1606,65 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 		});
 		formValues.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
 		return formValues;
+	},
+	
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		//Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout: 360000, //120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						//me.showPageSpecificMessageBasedUponUpdateCount(record);
+						if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
+							if(currentGrid.modelName != undefined ){
+								if(isGridListRefresh == null || !isGridListRefresh){
+									var modelObj = Ext.create(currentGrid.modelName);
+									// copy all record data to model object
+									Ext.apply(modelObj.data,record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									me.reloadGrid(currentGrid,	currentForm);
+								}
+								else {
+									// reload grid data if isGridListRefresh = true
+									me.reloadGrid(currentGrid,	currentForm);
+									//me.lookupReference(me.getView().gridReference).reload();
+								}
+							}
+							else{
+								//Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+					  }
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	
 	setTrackingKeys : function() {
