@@ -7,11 +7,11 @@ SET Ansi_nulls ON;
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_project_list] (@P_Client_Id    INT,
-                                                  @P_Project_Id   INT,
-                                                  @P_Order_By     VARCHAR(100),
-                                                  @P_Page_Offset  SMALLINT,
-                                                  @P_Page_Limit   SMALLINT,
-                                                  @P_Filter_Param VARCHAR(200))
+                                                   @P_Project_Id   INT,
+                                                   @P_Order_By     VARCHAR(100),
+                                                   @P_Page_Offset  SMALLINT,
+                                                   @P_Page_Limit   SMALLINT,
+                                                   @P_Filter_Param VARCHAR(200))
 AS
   BEGIN
       SET Nocount ON;
@@ -19,20 +19,20 @@ AS
 
       DECLARE @Sql NVARCHAR(4000);
 
-	 IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
-	 DROP TABLE #tmp_pre_results
+      IF OBJECT_ID('tempdb..#tmp_pre_results') IS NOT NULL
+        DROP TABLE #tmp_pre_results
 
-	 IF OBJECT_ID('tempdb..#tmp_proj_loc') IS NOT NULL
-	 DROP TABLE #tmp_proj_loc
+      IF OBJECT_ID('tempdb..#tmp_proj_loc') IS NOT NULL
+        DROP TABLE #tmp_proj_loc
 
-	 IF OBJECT_ID('tempdb..#project_list') IS NOT NULL
-	 DROP TABLE #project_list
+      IF OBJECT_ID('tempdb..#project_list') IS NOT NULL
+        DROP TABLE #project_list
 
-	 IF OBJECT_ID('tempdb..#tmp_projects') IS NOT NULL
-	 DROP TABLE #tmp_projects
+      IF OBJECT_ID('tempdb..#tmp_projects') IS NOT NULL
+        DROP TABLE #tmp_projects
 
-	 IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
-	 DROP TABLE #tmp_results
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results
 
       SELECT *
       INTO   #tmp_proj_loc
@@ -250,6 +250,25 @@ AS
       EXEC sp_executesql
         @Sql;
 
+      CREATE INDEX Ix_#tmp_pre_results_projectid
+        ON [dbo].[#tmp_pre_results] ([projectid])
+        Include ([projectLocationId1], [projectLocationId2], [projectLocationId3], [projectLocationId4], [locationId1], [locationId2], [locationId3], [locationId4], [locationState1], [locationState2],
+      [locationState3], [locationState4], [locationGeocode1], [locationGeocode2], [locationGeocode3], [locationGeocode4], [locationZip1], [locationZip2], [locationZip3], [locationZip4],
+      [projectLocationUpdateCount1], [projectLocationUpdateCount2], [projectLocationUpdateCount3], [projectLocationUpdateCount4], [projectName], [description], [contractTypeId], [contractType],
+      [budget]
+      , [budgetTypeId], [isAllowWalkingMeals], [isWaiveMP], [isNoBillingCutOffs], [isOptionToWaiveMP], [jobNumber], [isUseFrenchHours], [isIgnorePremiumOT], [isForceZeroScale], [isActive],
+      [contactName]
+      , [contactEmail], [contactPhone], [startOfProducersWeek], [amJobNumber], [trackingKeySetId], [clientId], [hireLocationId], [isAllowPayBelowScale], [departmentId], [amDepartment],
+      [defaultWorkZone]
+      , [isDefaultOnProd], [defaultTimeIn], [defaultTimeM1Out], [defaultTimeM1In], [defaultTimeOut], [projectCategoryId], [projectCategory], [projectSpecialRuleId], [projectSpecialRule],
+      [projectUserId]
+      , [isUseCostCodeMapping], [isTravelAtOTpremiumRate], [deleted], [updateCount], [updateDatetime], [updateUser], [userId], [idProjectLocation], [idLocation], [locationZip], [locationState],
+      [locationGeocode], [plUpdateCount], [reportGroupId], [principalPhotoStartDate], [isSession], [clientProductionJobNumberId], [signatoryNumber], [clientBillingContactId], [wcGroupId],
+      [costGroupId],
+      [defaultTK1Value], [defaultTK2Value], [defaultTK3Value], [defaultTK4Value], [defaultTK5Value], [defaultTK6Value], [defaultTK7Value], [defaultTK8Value], [defaultTK9Value], [defaultTK10Value],
+      [tk1Name], [tk1Allow], [tk2Name], [tk2Allow], [tk3Name], [tk3Allow], [tk4Name], [tk4Allow], [tk5Name], [tk5Allow], [tk6Name], [tk6Allow], [tk7Name], [tk7Allow], [tk8Name], [tk8Allow], [tk9Name],
+      [tk9Allow], [tk10Name], [tk10Allow], [numberOfBatches], [isCFWTExempt], [isSickTimeAccrual], [isSickTimeAccrualForClient], [diskFormatId], [creditTerms], [offsetRecordCount], [detail_type])
+
       SELECT TOP 0 *
       INTO   #tmp_results
       FROM   #tmp_pre_results;
@@ -258,7 +277,8 @@ AS
         ADD id INT IDENTITY;
 
       CREATE TABLE #tmp_projects
-        (  id INT IDENTITY,
+        (
+           id            INT IDENTITY,
            orderbycolumn VARCHAR(4000),
            projectid     INT
         )
@@ -281,11 +301,6 @@ AS
 
       SET @Sql = 'INSERT INTO #tmp_results Select t.* From #tmp_pre_results t join #tmp_projects p on t.projectId=p.projectId order by id'
 
-      /*+ ' ORDER BY ' + ISNULL(@P_Order_By,'projectId') + ' OFFSET '
-      + CONVERT(VARCHAR, @P_Page_Offset)
-      + ' ROWS FETCH NEXT '
-      + CONVERT(VARCHAR, @P_Page_Limit)
-      + ' ROWS ONLY';*/
       EXEC sp_executesql
         @Sql;
 
@@ -428,4 +443,4 @@ AS
         DROP TABLE #tmp_results;
   END;
 
-Go 
+Go
