@@ -497,17 +497,17 @@ AS
             tc_ded.batch_deduction_id,
             tc_ded.timecard_deduction_id
 
-          SELECT          t1.deductiontype,
-                          t1.eoremployeeid,
-                          emp_m.ssn,
+          SELECT          t1.deductiontype AS deductionType,
+                          t1.eoremployeeid AS eorEmployeeId,
+                          emp_m.ssn AS ssn,
                           emp_type.employee_type_id AS employeeTypeId,
-                          t1.timecardheaderid,
-                          t1.contractunionid,
-                          t1.eoremployeedeductionid,
-                          t1.contractuniondeductionid,
-                          t1.batchdeductionid,
-                          t1.timecarddeductionid,
-                          t1.isonetimededuction,
+                          t1.timecardheaderid AS timecardHeaderId,
+                          t1.contractunionid AS contractUnionId,
+                          t1.eoremployeedeductionid AS eorEmployeeDeductionId,
+                          t1.contractuniondeductionid AS contractUnionDeductionId,
+                          t1.batchdeductionid AS batchDeductionId,
+                          t1.timecarddeductionid AS timecardDeductionId,
+                          t1.isonetimededuction AS isOneTimeDeduction,
                           CASE
                             WHEN COALESCE(ded_class.symmetry_tax_id, 0) > 0 THEN
                               1
@@ -520,7 +520,7 @@ AS
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
                           emp_type.is_symmetry_nra AS isSymmetryNRA,
-                          t1.batchid,
+                          t1.batchid AS batchId,
                           tch.start_of_week AS startOfWeek,
                           CASE
                             WHEN emp.pay_frequency = 'W' THEN
@@ -679,7 +679,7 @@ AS
                           emp_ded.tk10_val AS tk10Value,
                           0 AS isExcludeVacation,
                           0 AS isExcludeHoliday,
-                          t1.isdaterangeused
+                          t1.isdaterangeused AS isDateRangeUsed
           FROM            #tmp_final_eor_deductions t1
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
                                                          AND emp.is_deleted = 0
