@@ -76,26 +76,17 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		}, {
 			text : 'PM Logon', // add verification active r inactive
 			dataIndex : 'isActive',
-			minWidth : 100,
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			minWidth : 100
 		// flex : 1,
 		},{
 			text : 'Contact Name',
 			dataIndex : 'contactName',
-			minWidth : 250,
-			filterField : true
+			minWidth : 250
 		// flex : 1,
 		}, {
 			text : 'Batches',
 			dataIndex : 'numberOfBatches',
-			minWidth : 100,
-			filterField : true
+			minWidth : 100
 		// flex : 1,
 		}, {
 			text : 'Budget',
