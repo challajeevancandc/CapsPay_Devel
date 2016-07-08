@@ -204335,6 +204335,290 @@ Ext.define('CapsPay.model.setup.ProductLine', {
 });
 
 /**
+ * Clients model
+ * 
+ * @author kshahu
+ */
+Ext.define('CapsPay.model.client.ParentClient', {
+    extend: Ext.data.Model,
+    //	idProperty : 'clientId',
+    fields: [
+        {
+            name: 'clientId',
+            type: 'int'
+        },
+        {
+            name: 'clientName',
+            type: 'string'
+        },
+        {
+            name: 'clientName',
+            type: 'string'
+        },
+        {
+            name: 'clientType',
+            type: 'string'
+        },
+        {
+            name: 'clientTypeId',
+            type: 'int'
+        },
+        {
+            name: 'trackingKeySetId',
+            type: 'int'
+        },
+        {
+            name: 'departmentId',
+            type: 'int'
+        },
+        {
+            name: 'amDepartment',
+            type: 'string'
+        },
+        {
+            name: 'userIdPrefix',
+            type: 'string'
+        },
+        {
+            name: 'timeCardSow',
+            type: 'string'
+        },
+        {
+            name: 'isActive',
+            type: 'int'
+        },
+        {
+            name: 'projectCount',
+            type: 'int'
+        },
+        {
+            name: 'projectSpecialRuleId',
+            type: 'int'
+        },
+        {
+            name: 'projectSpecialRule',
+            type: 'string'
+        },
+        {
+            name: 'isSendCheckToClient',
+            type: 'int'
+        },
+        {
+            name: 'waiveMp',
+            type: 'int'
+        },
+        {
+            name: 'ignorePremiumOt',
+            type: 'int'
+        },
+        {
+            name: 'calcFringes',
+            type: 'int'
+        },
+        {
+            name: 'calcTaxes',
+            type: 'int'
+        },
+        {
+            name: 'allowClientUse',
+            type: 'int'
+        },
+        {
+            name: 'amCustomerNum',
+            type: 'string'
+        },
+        {
+            name: 'clientCoordinatorEmail',
+            type: 'string'
+        },
+        {
+            name: 'producersWeekSow',
+            type: 'string'
+        },
+        {
+            name: 'inclGoldHrsInWeeklyGty',
+            type: 'int'
+        },
+        {
+            name: 'useCostcodeMapping',
+            type: 'int'
+        },
+        {
+            name: 'hideGrossFromProjectUser',
+            type: 'int'
+        },
+        {
+            name: 'isEgnyte',
+            type: 'int'
+        },
+        {
+            name: 'startOfProducersWeek',
+            type: 'string',
+            convert: function(v, record) {
+                if (v == '1900-01-01') {
+                    return '';
+                } else {
+                    return v;
+                }
+            }
+        },
+        {
+            name: 'unlockCommercialOccPayRates',
+            type: 'int'
+        },
+        {
+            name: 'eorId',
+            type: 'int'
+        },
+        {
+            name: 'clientBillingPoolId',
+            type: 'int'
+        },
+        {
+            name: 'reportGroupId',
+            type: 'int'
+        },
+        {
+            name: 'productLineId',
+            type: 'int'
+        },
+        {
+            name: 'diskFormatId',
+            type: 'int'
+        },
+        {
+            name: 'costGroupId',
+            type: 'int'
+        },
+        {
+            name: 'wcGroupId',
+            type: 'int'
+        },
+        {
+            name: 'homeVenue',
+            type: 'string'
+        },
+        {
+            name: 'isAutoTimecardRefresh',
+            type: 'int'
+        },
+        {
+            name: 'isUseShowMaint',
+            type: 'int'
+        },
+        {
+            name: 'checkStubDetail',
+            type: 'string'
+        },
+        {
+            name: 'isNoBillingCutoffs',
+            type: 'int'
+        },
+        {
+            name: 'clientParentId',
+            type: 'int'
+        },
+        {
+            name: 'isAllowEmployeePunch',
+            type: 'int'
+        },
+        {
+            name: 'isForceSuiOnRes',
+            type: 'int'
+        },
+        {
+            name: 'isForceWcOnRes',
+            type: 'int'
+        },
+        {
+            name: 'isForceNoFringeCalc',
+            type: 'int'
+        },
+        {
+            name: 'isNoBillFutaCr',
+            type: 'int'
+        },
+        {
+            name: 'externalClientIdLen',
+            type: 'int'
+        },
+        {
+            name: 'externalClientId',
+            type: 'string'
+        },
+        {
+            name: 'creditTerms',
+            type: 'string'
+        },
+        {
+            name: 'creditLimit',
+            type: 'float'
+        },
+        {
+            name: 'createDate',
+            type: 'date',
+            convert: function(v, record) {
+                return Ext.util.Format.date(new Date(record.data.createDate), Helper.getDefaultDateTimeFormat());
+            }
+        },
+        {
+            name: 'startOfWorkPeriod',
+            type: 'string',
+            convert: function(v, record) {
+                if (v == '1900-01-01') {
+                    return '';
+                } else {
+                    return v;
+                }
+            }
+        },
+        {
+            name: 'invoiceCount',
+            type: 'int'
+        },
+        {
+            name: 'wageBasePerClient',
+            type: 'int'
+        },
+        {
+            name: 'feinNumber',
+            type: 'string'
+        },
+        {
+            name: 'isSickTimeAccrual',
+            type: 'int'
+        },
+        {
+            name: 'deleted',
+            type: 'int'
+        },
+        {
+            name: 'updateDatetime',
+            type: 'date',
+            convert: function(v, record) {
+                return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+            }
+        },
+        {
+            name: 'updateCount',
+            type: 'int'
+        },
+        {
+            name: 'updateUser',
+            type: 'int'
+        },
+        {
+            name: 'updateUserId',
+            type: 'string'
+        },
+        {
+            name: 'hasOutstandingBalance',
+            type: 'int'
+        }
+    ]
+});
+
+/**
  * Client - clients viewmodel
  * @author kshahu
  */
@@ -204460,7 +204744,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
             }
         },
         clientParentComboList: {
-            model: 'CapsPay.model.client.Clients',
+            model: 'CapsPay.model.client.ParentClient',
             autoLoad: false,
             proxy: {
                 type: 'ajax',
@@ -315272,19 +315556,16 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.BatchController', {
         // write code here on office selection
         var me = this;
         me.fetchBatchInquiryList();
-        
     },
     onStatusSelect: function(combo, record, eOpts) {
         // write code here on office selection
         var me = this;
         me.fetchBatchInquiryList();
-        
     },
     onProjectSelect: function(combo, record, eOpts) {
         // write code here on office selection
         var me = this;
         me.fetchBatchInquiryList();
-        
     },
     onInvoiceChange: function(field, newVal, oldVal, eOpts) {
         var me = this;
@@ -350170,7 +350451,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     onJobTitleSelect: function(combo, record) {
         var me = this;
         var selectedHourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
-        if (selectedHourcardGross != undefined && selectedHourcardGross.get('payRate') != null && parseFloat(selectedHourcardGross.get('payRate')) > 0) {
+        if (selectedHourcardGross != undefined && selectedHourcardGross.get('payRate') != null && parseFloat(selectedHourcardGross.get('payRate')) > 0 && me.lookupReference('workStartDateField').getValue() != null) {
             me.lookupReference('calculateRateField').setValue(selectedHourcardGross.get('payRate'));
         } else {
             if (me.hourcardHeaderDetail != null) {
@@ -356721,7 +357002,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             if (success) {}
         });
     },
-    /*if(workLocationStore.getCount() == 1) {
+    /*if (workLocationStore.getCount() == 1) {
 					var selectedRecord = workLocationStore.getAt(0);
 					var workLocationCombo = me.lookupReference('workLocationCombo');
 					workLocationCombo.select(selectedRecord);
@@ -356747,7 +357028,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         if (me.lookupReference('jobTitleCombo')) {
             me.lookupReference('jobTitleCombo').reset();
         }
-        /*if(me.lookupReference('hireLocationCombo')) {
+        /*if (me.lookupReference('hireLocationCombo')) {
 			me.lookupReference('hireLocationCombo').reset();
 		}*/
         var unionLocalStore = me.getStore('unionLocalComboList');
@@ -356861,7 +357142,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             if (dateField.isValid()) {
                 if (me.lookupReference('startofWeekField').getRawValue() != '' && me.lookupReference('startofWeekField').getRawValue().length > 0) {
                     /*var startOfWeek = Ext.util.Format.date(me.lookupReference('startofWeekField').getRawValue(),'m/d/Y');
-					if(startOfWeek == Ext.util.Format.date(me.crewTimecardData.startOfWeek,'m/d/Y') && startOfWeek == Ext.util.Format.date(me.getStore('timecardDayList').getAt(0).get('gridDate'),'m/d/Y')) {
+					if (startOfWeek == Ext.util.Format.date(me.crewTimecardData.startOfWeek,'m/d/Y') && startOfWeek == Ext.util.Format.date(me.getStore('timecardDayList').getAt(0).get('gridDate'),'m/d/Y')) {
 						return false;
 					}*/
                     var startOfWeek = Ext.util.Format.date(me.lookupReference('startofWeekField').getRawValue(), 'Y-m-d');
@@ -357087,7 +357368,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
     copyTimes: function(record, dayToCopy) {
         if (record.get('gridDate') != dayToCopy.get('gridDate')) {}
     },
-    //if(record)
+    //if (record)
     /**
 	 * Clear grid.
 	 */
@@ -357319,7 +357600,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         } else {
                             record.set('jobTitle', '');
                         }
-                        /*if(record.get('scaleRate') != null && record.get('scaleRate') > 0 && record.get('scaleRate') == crewTimecardData.scaleRate) {
+                        /*if (record.get('scaleRate') != null && record.get('scaleRate') > 0 && record.get('scaleRate') == crewTimecardData.scaleRate) {
 							record.set('scaleRate', '');
 						}*/
                         if (record.get('payRate') != null && record.get('payRate') > 0 && record.get('payRate') == crewTimecardData.payRate) {
@@ -357381,7 +357662,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 var workLocationStore = me.getStore('workLocationComboList');
                 var workLocationRecord = workLocationStore.findRecord('projectLocationId', crewTimecardData.projectLocationId);
                 if (workLocationRecord == null) {
-                    //					if(workLocationStore.getCount() == 1) {
+                    //					if (workLocationStore.getCount() == 1) {
                     if (workLocationStore.getCount() > 0) {
                         var selectedRecord = workLocationStore.getAt(0);
                         var workLocationCombo = me.lookupReference('workLocationCombo');
@@ -357472,18 +357753,25 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             //show/hide holidaycolumns
             me.showHideHolidayCols(timecardHeaderRecord);
             if (timecardHeaderRecord.get('clientType') == "VENUE") {
-                me.lookupReference('startofWeekField').show();
+                me.lookupReference('startofWeekField').hide();
                 me.lookupReference('startofWeekField').setReadOnly(true);
                 //.hide();
-                me.lookupReference('workLocationCombo').show();
+                me.lookupReference('startofWeekDspField').show();
+                me.lookupReference('startofWeekDspField').setValue(me.lookupReference('startofWeekField').getRawValue());
+                /*me.lookupReference('workLocationCombo').show();*/
+                me.lookupReference('workLocationCombo').hide();
                 me.lookupReference('workLocationCombo').setReadOnly(true);
-            } else //.hide();
-            {
+                //.hide();
+                me.lookupReference('workLocationComboDspField').show();
+                me.lookupReference('workLocationComboDspField').setValue(me.lookupReference('workLocationCombo').getRawValue());
+            } else {
                 me.lookupReference('startofWeekField').show();
                 me.lookupReference('startofWeekField').setReadOnly(false);
                 //.show();
+                me.lookupReference('startofWeekDspField').hide();
                 me.lookupReference('workLocationCombo').show();
                 me.lookupReference('workLocationCombo').setReadOnly(false);
+                me.lookupReference('workLocationComboDspField').hide();
             }
             if (timecardHeaderRecord.get('clientProductionJobNumberId') > 0) {
                 me.lookupReference('clientProdJobNumberCombo').setValue(timecardHeaderRecord.get('clientProductionJobNumberId'));
@@ -357505,17 +357793,23 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 me.lookupReference('jobTitleCombo').setReadOnly(false);
             } else //.show();
             {
-                me.lookupReference('jobTitleCombo').show();
+                /*me.lookupReference('jobTitleCombo').show();*/
+                me.lookupReference('jobTitleCombo').hide();
                 me.lookupReference('jobTitleCombo').setReadOnly(true);
                 //.hide();
-                me.lookupReference('unionLocalCombo').show();
+                me.lookupReference('jobTitleComboDspField').show();
+                me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
+                /*me.lookupReference('unionLocalCombo').show();*/
+                me.lookupReference('unionLocalCombo').hide();
                 me.lookupReference('unionLocalCombo').setReadOnly(true);
+                //show();
+                me.lookupReference('unionLocalComboDspField').show();
+                me.lookupReference('unionLocalComboDspField').setValue(me.lookupReference('unionLocalCombo').getRawValue());
             }
-            //.hide();
-            /*if(timecardHeaderRecord.get('unionId') > 0) {
+            /*if (timecardHeaderRecord.get('unionId') > 0) {
 				me.lookupReference('unionLocalCombo').setValue(timecardHeaderRecord.get('unionId'));
 			}
-			if(timecardHeaderRecord.get('occupationId') > 0) {
+			if (timecardHeaderRecord.get('occupationId') > 0) {
 				me.lookupReference('jobTitleCombo').setValue(timecardHeaderRecord.get('occupationId'));
 			}*/
             if (timecardHeaderRecord.get('distantPayRate') != null && timecardHeaderRecord.get('distantPayRate') != 0) {
@@ -357572,10 +357866,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     me.lookupReference('sickTimeAccrualCheckBox').setValue(0);
                 }
             }
-            /*if(me.getFloatValue(timecardHeaderRecord.get('guaranteeHours')) > 0 && me.getFloatValue(timecardHeaderRecord.get('guaranteeHours')) <= 24) {
+            /*if (me.getFloatValue(timecardHeaderRecord.get('guaranteeHours')) > 0 && me.getFloatValue(timecardHeaderRecord.get('guaranteeHours')) <= 24) {
 				me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours'));
 			} else {
-				if(timecardHeaderRecord.get('guaranteeHours') > 0 && timecardHeaderRecord.get('guaranteeHours') > 24) {
+				if (timecardHeaderRecord.get('guaranteeHours') > 0 && timecardHeaderRecord.get('guaranteeHours') > 24) {
 					me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours'));
 				}
 			}*/
@@ -357584,6 +357878,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 me.lookupReference('negotiatedRateField').setReadOnly(true);
                 me.lookupReference('rateUnitCombo').setReadOnly(true);
                 me.lookupReference('guaranteedHoursField').setReadOnly(true);
+                //showing Display field for neg rate  
+                /*me.lookupReference('negotiatedRateField').show();*/
+                me.lookupReference('negotiatedRateField').hide();
+                me.lookupReference('negotiatedRateDspField').show();
+                me.lookupReference('negotiatedRateDspField').setValue(me.lookupReference('negotiatedRateField').getValue());
+                //showing Display field for rate unit  
+                /*me.lookupReference('rateUnitCombo').show();*/
+                me.lookupReference('rateUnitCombo').hide();
+                me.lookupReference('rateUnitComboDspField').show();
+                me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
+                //showing Display field for gty hours
+                /*me.lookupReference('guaranteedHoursField').show();*/
+                me.lookupReference('guaranteedHoursField').hide();
+                me.lookupReference('guaranteedHoursDspField').show();
+                me.lookupReference('guaranteedHoursDspField').setValue(me.lookupReference('guaranteedHoursField').getValue());
             }
             if (timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
                 //load pay line info for commercials
@@ -357608,25 +357917,41 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 me.lookupReference('guaranteedHoursField').setValue(timecardHeaderRecord.get('guaranteeHours'));
                 me.lookupReference('hourlyRateField').setValue(timecardHeaderRecord.get('hourlyPayRate'));
                 me.lookupReference('guaranteedDaysField').setValue(timecardHeaderRecord.get('guaranteeDays'));
-                me.lookupReference('negotiatedRateField').show();
+                //showing Display field for neg rate  
+                /*me.lookupReference('negotiatedRateField').show();*/
+                me.lookupReference('negotiatedRateField').hide();
                 me.lookupReference('negotiatedRateField').setReadOnly(true);
                 //.hide();
-                me.lookupReference('rateUnitCombo').show();
+                me.lookupReference('negotiatedRateDspField').show();
+                me.lookupReference('negotiatedRateDspField').setValue(me.lookupReference('negotiatedRateField').getValue());
+                //showing Display field for rate unit  
+                /*me.lookupReference('rateUnitCombo').show();*/
+                me.lookupReference('rateUnitCombo').hide();
                 me.lookupReference('rateUnitCombo').setReadOnly(true);
                 //.hide();
-                me.lookupReference('guaranteedHoursField').show();
+                me.lookupReference('rateUnitComboDspField').show();
+                me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
+                //showing Display field for gty hours
+                /*me.lookupReference('guaranteedHoursField').show();*/
+                me.lookupReference('guaranteedHoursField').hide();
                 me.lookupReference('guaranteedHoursField').setReadOnly(true);
                 //.hide();
+                me.lookupReference('guaranteedHoursDspField').show();
+                me.lookupReference('guaranteedHoursDspField').setValue(me.lookupReference('guaranteedHoursField').getValue());
                 //me.lookupReference('hourlyRateField').disable();
                 //me.lookupReference('guaranteedDaysField').disable();
                 //me.lookupReference('scaleOTRateField').show();
-                me.lookupReference('scaleOTRateField').show();
+                me.lookupReference('scaleOTRateField').hide();
                 me.lookupReference('scaleOTRateField').setReadOnly(true);
+                me.lookupReference('scaleOTRateDspField').hide();
+                me.lookupReference('scaleOTRateDspField').setValue(me.lookupReference('scaleOTRateField').getValue());
                 if (timecardHeaderRecord.get('isHideGuaranteedHours') == 1) {
                     me.lookupReference('guaranteedHoursField').hide();
+                    me.lookupReference('guaranteedHoursDspField').hide();
                     me.lookupReference('hourlyRateField').hide();
                     me.lookupReference('guaranteedDaysField').hide();
                     me.lookupReference('scaleOTRateField').hide();
+                    me.lookupReference('scaleOTRateDspField').hide();
                     //distant field
                     me.lookupReference('distantHourlyRateField').hide();
                     me.lookupReference('distantGuaranteeDaysField').hide();
@@ -357635,24 +357960,35 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 } else //me.lookupReference('distantHourlyRateField').hide();
                 {
                     if (timecardHeaderRecord.get('rateUnit') == "W") {
-                        me.lookupReference('guaranteedHoursField').show();
+                        /*me.lookupReference('guaranteedHoursField').show();*/
+                        me.lookupReference('guaranteedHoursField').hide();
                         me.lookupReference('guaranteedHoursField').setReadOnly(true);
-                        //.show();
-                        me.lookupReference('guaranteedDaysField').show();
+                        //.hide();
+                        me.lookupReference('guaranteedHoursDspField').show();
+                        me.lookupReference('guaranteedHoursDspField').setValue(me.lookupReference('guaranteedHoursField').getValue());
+                        /*me.lookupReference('guaranteedDaysField').show();*/
+                        me.lookupReference('guaranteedDaysField').hide();
                         me.lookupReference('guaranteedDaysField').setReadOnly(true);
-                        //.show();
+                        //.hide();
+                        me.lookupReference('guaranteedDaysDspField').show();
+                        me.lookupReference('guaranteedDaysDspField').setValue(me.lookupReference('guaranteedDaysField').getValue());
                         me.lookupReference('distantGuaranteeDaysField').show();
                         me.lookupReference('distantGuaranteeHoursField').show();
                     } else {
                         me.lookupReference('guaranteedHoursField').hide();
+                        me.lookupReference('guaranteedHoursDspField').hide();
                         me.lookupReference('guaranteedDaysField').hide();
                         me.lookupReference('distantGuaranteeDaysField').hide();
                         me.lookupReference('distantGuaranteeHoursField').hide();
                     }
                     if (timecardHeaderRecord.get('rateUnit') != "H" && timecardHeaderRecord.get('distantHourlyPayRate') != null && timecardHeaderRecord.get('distantHourlyPayRate') > 0) {
                         me.lookupReference('distantHourlyRateField').show();
-                        me.lookupReference('hourlyRateField').show();
+                        /*me.lookupReference('hourlyRateField').show();*/
+                        me.lookupReference('hourlyRateField').hide();
                         me.lookupReference('hourlyRateField').setReadOnly(true);
+                        //.hide();
+                        me.lookupReference('hourlyRateDspField').show();
+                        me.lookupReference('hourlyRateDspField').setValue(me.lookupReference('hourlyRateField').getValue());
                     } else {
                         me.lookupReference('distantHourlyRateField').hide();
                         me.lookupReference('hourlyRateField').hide();
@@ -357702,9 +358038,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     me.lookupReference('scaleOTRateField').show();
                     me.lookupReference('scaleOTRateField').setValue(timecardHeaderRecord.get('hourlyOTRate'));
                 } else {
-                    me.lookupReference('scaleOTRateField').setReadOnly(true);
-                    //.hide();
                     me.lookupReference('scaleOTRateField').setValue(timecardHeaderRecord.get('hourlyOTRate'));
+                    //me.lookupReference('scaleOTRateField').show();
+                    //					me.lookupReference('scaleOTRateField').hide();
+                    me.lookupReference('scaleOTRateField').setReadOnly(true);
+                    //					me.lookupReference('scaleOTRateDspField').hide();
+                    me.lookupReference('scaleOTRateDspField').setValue(timecardHeaderRecord.get('hourlyOTRate'));
                     me.lookupReference('distantScaleOtRateField').show();
                     me.lookupReference('distantScaleOtRateField').setValue(timecardHeaderRecord.get('distantHourlyOtRate'));
                 }
@@ -357743,7 +358082,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             }
             //setting tracking key fields for non commercial and venue card
             me.setTrackingKeysFields(timecardHeaderRecord);
-            /*						if(timecardHeaderRecord.get('clientType') != "COMMERCIAL" || timecardHeaderRecord.get('clientType') != "VENUE") {
+            /*						if (timecardHeaderRecord.get('clientType') != "COMMERCIAL" || timecardHeaderRecord.get('clientType') != "VENUE") {
 							if (timecardHeaderRecord.get('tk1Allow') == 1 ) {
 								me.lookupReference('tk1Name').setFieldLabel(timecardHeaderRecord.get('tk1Name'));
 								me.lookupReference('tk1Name').setValue(timecardHeaderRecord.get('tk1Value'));
@@ -357946,7 +358285,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                             }
                         }
                         /*else {
-							if(!me.lookupReference('driveTimeColumn').isHidden()) {
+							if (!me.lookupReference('driveTimeColumn').isHidden()) {
 								//me.showHideTravelColumns(null, true);
 								me.lookupReference('hideDriveTimeButton').toggle(false);
 								//me.lookupReference('hideDriveTimeButton').setPressed(true);
@@ -357987,20 +358326,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     }
                     
                 }
-                /*if(!Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
+                /*if (!Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
 
 						me.hideSagColumns();
-						if(timecardHeaderRecord.get('isTravelTimesFound') == 1) {
+						if (timecardHeaderRecord.get('isTravelTimesFound') == 1) {
 							me.showHideTravelTimeColumns(true);
 						}
-						if(Helper.getTimecardType() == null || Helper.getTimecardType() == "CREW" || Helper.getTimecardType() == "C") {
+						if (Helper.getTimecardType() == null || Helper.getTimecardType() == "CREW" || Helper.getTimecardType() == "C") {
 							//This is the Commercial single column Travel in hours (not a time) 
 					        //If any Travel found in Grid, then un-hide columns
-							if(timecardHeaderRecord.get('unionId') != null && timecardHeaderRecord.get('unionId').indexOf('DGA') >= 0) {
+							if (timecardHeaderRecord.get('unionId') != null && timecardHeaderRecord.get('unionId').indexOf('DGA') >= 0) {
 								me.lookupReference('hideDriveTimeButton').hide();
 								timecardHeaderRecord.set('isTravelHoursFound', 0);
 							} else {
-								if(timecardHeaderRecord.get('isHideDriveTime') == 1) {
+								if (timecardHeaderRecord.get('isHideDriveTime') == 1) {
 									me.lookupReference('hideDriveTimeButton').hide();
 									timecardHeaderRecord.set('isTravelHoursFound', 0);
 								} else {
@@ -358009,36 +358348,36 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								}
 							}
 							
-							if(timecardHeaderRecord.get('isTravelHoursFound') == 1) {
-								if(me.lookupReference('driveTimeColumn').isHidden()) {
+							if (timecardHeaderRecord.get('isTravelHoursFound') == 1) {
+								if (me.lookupReference('driveTimeColumn').isHidden()) {
 									//me.showHideTravelColumns(null, false);
 									me.showHideTravelColumns(true);
 								}
 							}
 							else {
-								if(!me.lookupReference('driveTimeColumn').isHidden()) {
+								if (!me.lookupReference('driveTimeColumn').isHidden()) {
 									//me.showHideTravelColumns(null, true);
 									me.lookupReference('hideDriveTimeButton').toggle(false);
 									//me.lookupReference('hideDriveTimeButton').setPressed(true);
 								}
 							}
-							if(timecardHeaderRecord.get('isUnpaidTravelHoursFound') == 1) {
-								if(me.lookupReference('unPaidTravelHoursFromColumn').isHidden() || me.lookupReference('unPaidTravelHoursToColumn').isHidden()) {
+							if (timecardHeaderRecord.get('isUnpaidTravelHoursFound') == 1) {
+								if (me.lookupReference('unPaidTravelHoursFromColumn').isHidden() || me.lookupReference('unPaidTravelHoursToColumn').isHidden()) {
 									me.showHideUnpaidTravelColumns(true);
 									//me.showHideUnpaidTravelColumns(null, false);
 								}
 							} else {
-								if(!me.lookupReference('unPaidTravelHoursFromColumn').isHidden() || !me.lookupReference('unPaidTravelHoursToColumn').isHidden()) {
+								if (!me.lookupReference('unPaidTravelHoursFromColumn').isHidden() || !me.lookupReference('unPaidTravelHoursToColumn').isHidden()) {
 									me.showHideUnpaidTravelColumns(false);
 									//me.showHideUnpaidTravelColumns(null, true);
 								}
 							}
-							if(timecardHeaderRecord.get('isSetDismissalFound') == 1) {
-								if(me.lookupReference('setDismissalColumn').isHidden()) {
+							if (timecardHeaderRecord.get('isSetDismissalFound') == 1) {
+								if (me.lookupReference('setDismissalColumn').isHidden()) {
 									me.lookupReference('setDismissalColumn').setHidden(false);
 								}
 							} else {
-								if(!me.lookupReference('setDismissalColumn').isHidden()) {
+								if (!me.lookupReference('setDismissalColumn').isHidden()) {
 									me.lookupReference('setDismissalColumn').setHidden(true);
 								}
 							}
@@ -358049,12 +358388,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 					me.lookupReference('trackingKeysButton').enable();*/
                 /* //If any Holidays found in Grid, then un-hide columns
-				if(timecardHeaderRecord.get('isHolidayFound') == 1) {
-					if(me.lookupReference('holidayColumn').isHidden()) {
+				if (timecardHeaderRecord.get('isHolidayFound') == 1) {
+					if (me.lookupReference('holidayColumn').isHidden()) {
 						me.lookupReference('holidayColumn').setHidden(false);
 					}
 				} else {
-					if(!me.lookupReference('holidayColumn').isHidden()) {
+					if (!me.lookupReference('holidayColumn').isHidden()) {
 						me.lookupReference('holidayColumn').setHidden(true);
 					}
 				}*/
@@ -358072,7 +358411,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     }
                 }
                 /*else {
-						if(!me.lookupReference('workStatusColumn').isHidden()) {
+						if (!me.lookupReference('workStatusColumn').isHidden()) {
 							me.lookupReference('workStatusButton').setPressed(true);
 						}
 					}*/
@@ -358082,7 +358421,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         me.showHideOnProdColumns(true);
                     }
                 } else {}
-                /*if(!me.lookupReference('onProductionColumn').isHidden()) {
+                /*if (!me.lookupReference('onProductionColumn').isHidden()) {
 						me.showHideOnProdColumns(null, true);
 						//me.lookupReference('onProdButton').setPressed(true);
 					}*/
@@ -358100,7 +358439,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     }
                 }
                 /*else {
-						if(!me.lookupReference('workZoneColumn').isHidden()) {
+						if (!me.lookupReference('workZoneColumn').isHidden()) {
 							me.lookupReference('workZoneButton').setPressed(true);
 						}
 					}*/
@@ -358207,23 +358546,23 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     }
                 }
                 /* //If any Waive NP details found in Grid, then un-hide columns
-				if(timecardHeaderRecord.get('isWaiveNPFound') == 1) {
-					if(me.lookupReference('waiveNPColumn').isHidden()) {
+				if (timecardHeaderRecord.get('isWaiveNPFound') == 1) {
+					if (me.lookupReference('waiveNPColumn').isHidden()) {
 						me.lookupReference('waiveNPColumn').setHidden(false);
 					}
 				} else {
-					if(!me.lookupReference('waiveNPColumn').isHidden()) {
+					if (!me.lookupReference('waiveNPColumn').isHidden()) {
 						me.lookupReference('waiveNPColumn').setHidden(true);
 					}
 				}
 				
 				 //If any 150 Waived found in Grid, then un-hide columns
-				if(timecardHeaderRecord.get('isWaive150Found') == 1) {
-					if(me.lookupReference('waive150Column').isHidden()) {
+				if (timecardHeaderRecord.get('isWaive150Found') == 1) {
+					if (me.lookupReference('waive150Column').isHidden()) {
 						me.lookupReference('waive150Column').setHidden(false);
 					}
 				} else {
-					if(!me.lookupReference('waive150Column').isHidden()) {
+					if (!me.lookupReference('waive150Column').isHidden()) {
 						me.lookupReference('waive150Column').setHidden(true);
 					}
 				}*/
@@ -358472,7 +358811,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         }
         
     },
-    /*if(!Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
+    /*if (!Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
 			me.lookupReference('makeUpButton').hide();
 			me.lookupReference('sagCheckBoxButton').hide();
 		}*/
@@ -358535,22 +358874,48 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             if (timecardHeaderRecord.get('isUnlockCommOccPayRates') != 1 && unionRecord != undefined && unionRecord.get('isNonUnion') != 1 && //&& 	unionRecord.
             timecardHeaderRecord.get('negotiatedRate') > 0) {
                 me.lookupReference('negotiatedRateField').setReadOnly(true);
+                //showing display field for neg rate 
+                me.lookupReference('negotiatedRateField').hide();
+                me.lookupReference('negotiatedRateDspField').show();
+                me.lookupReference('negotiatedRateDspField').setValue(me.lookupReference('negotiatedRateField').getValue());
                 if (unionRecord.get('isNonUnion') == 1) {
                     me.showHideNonUnionField();
                 } else {
                     me.lookupReference('guaranteedDaysField').hide();
                     if (timecardHeaderRecord.get('rateUnit') == "W") {
-                        me.lookupReference('guaranteedDaysField').show();
+                        /*me.lookupReference('guaranteedDaysField').show();*/
+                        me.lookupReference('guaranteedDaysField').hide();
                         me.lookupReference('guaranteedDaysField').setReadOnly(true);
-                        me.lookupReference('hourlyRateField').show();
+                        //.hide();
+                        me.lookupReference('guaranteedDaysDspField').show();
+                        me.lookupReference('guaranteedDaysDspField').setValue(me.lookupReference('guaranteedDaysField').getValue());
+                        /*me.lookupReference('hourlyRateField').show();*/
+                        me.lookupReference('hourlyRateField').hide();
                         me.lookupReference('hourlyRateField').setReadOnly(true);
+                        //.hide();
+                        me.lookupReference('hourlyRateDspField').show();
+                        me.lookupReference('hourlyRateDspField').setValue(me.lookupReference('hourlyRateField').getValue());
                     }
-                    me.lookupReference('rateUnitCombo').show();
+                    //showing Display field for rate unit  
+                    /*me.lookupReference('rateUnitCombo').show();*/
+                    me.lookupReference('rateUnitCombo').hide();
                     me.lookupReference('rateUnitCombo').setReadOnly(true);
-                    me.lookupReference('guaranteedHoursField').show();
+                    //.hide();
+                    me.lookupReference('rateUnitComboDspField').show();
+                    me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
+                    //showing Display field for gty hours
+                    /*me.lookupReference('guaranteedHoursField').show();*/
+                    me.lookupReference('guaranteedHoursField').hide();
                     me.lookupReference('guaranteedHoursField').setReadOnly(true);
-                    me.lookupReference('hourlyRateField').show();
+                    //.hide();
+                    me.lookupReference('guaranteedHoursDspField').show();
+                    me.lookupReference('guaranteedHoursDspField').setValue(me.lookupReference('guaranteedHoursField').getValue());
+                    /*me.lookupReference('hourlyRateField').show();*/
+                    me.lookupReference('hourlyRateField').hide();
                     me.lookupReference('hourlyRateField').setReadOnly(true);
+                    //.hide();
+                    me.lookupReference('hourlyRateDspField').show();
+                    me.lookupReference('hourlyRateDspField').setValue(me.lookupReference('hourlyRateField').getValue());
                     if (timecardHeaderRecord.get('isScaleOT') == 1) {
                         me.lookupReference('scaleOTRateField').show();
                         me.hideOtPrem();
@@ -358603,8 +358968,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         me.lookupReference('guaranteedDaysField').hide();
         me.lookupReference('hourlyRateField').hide();
         me.lookupReference('guaranteedHoursField').hide();
+        me.lookupReference('guaranteedHoursDspField').hide();
         me.lookupReference('rateUnitCombo').setValue('H');
         me.lookupReference('rateUnitCombo').setReadOnly(true);
+        //showing Display field for rate unit  
+        me.lookupReference('rateUnitCombo').hide();
+        me.lookupReference('rateUnitComboDspField').show();
+        me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
         me.lookupReference('scaleOTRateField').hide();
         me.hideOtPrem();
     },
@@ -358752,7 +359122,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                             });
                         } else /*										// this line is used to set the union id if union id is not there in unionlocalcombo
 										var unionExists = unionLocalStore.findRecord('unionId', crewTimecardData.unionId);
-										if(unionLocalStore.getCount() == 1 && unionExists == null) {
+										if (unionLocalStore.getCount() == 1 && unionExists == null) {
 											var selectedRecord = unionLocalStore.getAt(0);
 											crewTimecardData.unionId = selectedRecord.get('unionId');
 										} 
@@ -358767,21 +359137,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											'isHRCSchedules' : 0
 										});
 										jobTitleStore.load(function(records, operation, success) {
-											if(success) {
+											if (success) {
 												// this line is used to set the Job title if schedule occupation is does not match
 												var jobTitleExists = jobTitleStore.findRecord('contractUnionScheduleOccupationId', crewTimecardData.contractUnionScheduleOccupationId);
-												if(jobTitleExists == null) {
+												if (jobTitleExists == null) {
 													var jobTitleExists = jobTitleStore.findRecord('description', crewTimecardData.jobTitle);
-													if(jobTitleExists != null) {
+													if (jobTitleExists != null) {
 														crewTimecardData.contractUnionScheduleOccupationId = jobTitleExists.get('contractUnionScheduleOccupationId');
 													} else {
 														var jobTitleExists = jobTitleStore.findRecord('occupationCode', crewTimecardData.occupationCode);
-														if(jobTitleExists != null) {
+														if (jobTitleExists != null) {
 															crewTimecardData.contractUnionScheduleOccupationId = jobTitleExists.get('contractUnionScheduleOccupationId');
 														}
 													}
 												}
-												if(crewTimecardData.hireLocationId !=  null) {
+												if (crewTimecardData.hireLocationId !=  null) {
 													var hireLocationStore = me.getStore('hireLocationComboList');
 													hireLocationStore.getProxy().setExtraParams({
 														'clientId' : Helper.getClientId(),
@@ -358790,7 +359160,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 														'unionId' : crewTimecardData.unionId// get union id based upon
 													});
 													hireLocationStore.load(function(records, operation, success) {
-														if(success) {
+														if (success) {
 															me.loadHeaderDetail(crewTimecardData);
 														}
 														
@@ -358844,7 +359214,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     if (occupation) {
                         if (occupation.get('isHideDriveTime') == 1) {
                             me.lookupReference('hideDriveTimeButton').hide();
-                        } else /*if(!travelColsHidden) {
+                        } else /*if (!travelColsHidden) {
 								me.lookupReference('driveTimeColumn').show();
 							}*/
                         {
@@ -358854,10 +359224,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 }
             }
             me.checkAndSetRateUnits();
-            /*if(me.crewTimecardData.timecardHeaderId < 1) {
+            /*if (me.crewTimecardData.timecardHeaderId < 1) {
 				me.crewTimecardData.isRequiredHireLocation = 1;
 			} else {
-				if(me.crewTimecardData.isRequiredHireLocation != 1) {
+				if (me.crewTimecardData.isRequiredHireLocation != 1) {
 					me.loadHirelocations(me.crewTimecardData.locationId, me.crewTimecardData.unionId);
 				}
 			}*/
@@ -358903,8 +359273,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     me.lookupReference('rateUnitCombo').setValue('H');
                     me.lookupReference('rateUnitCombo').setReadOnly(true);
                     //.hide();
+                    me.lookupReference('rateUnitCombo').hide();
+                    me.lookupReference('rateUnitComboDspField').show();
+                    me.lookupReference('rateUnitComboDspField').setValue(me.lookupReference('rateUnitCombo').getRawValue());
                     me.lookupReference('guaranteedHoursField').setValue('0.00');
                     me.lookupReference('guaranteedHoursField').hide();
+                    me.lookupReference('guaranteedHoursDspField').hide();
+                    me.lookupReference('guaranteedHoursDspField').setValue('0.00');
                     me.hideOtPrem();
                 } else {
                     me.lookupReference('halfdayButton').show();
@@ -358982,7 +359357,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         if (Helper.isCommercialClient()) {
             if (record.get('isHideDriveTime') == 1) {
                 me.lookupReference('hideDriveTimeButton').hide();
-            } else /*if(!travelColsHidden) {
+            } else /*if (!travelColsHidden) {
 					me.lookupReference('driveTimeColumn').show();
 				}*/
             {
@@ -359006,13 +359381,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         /*var me = this;
 		me.lookupReference('meal2TimeOutColumn').setHidden(!pressed);
 		me.lookupReference('meal2TimeInColumn').setHidden(!pressed);
-		if(me.lookupReference('meal1GraceColumn').isHidden() && me.lookupReference('wrapGraceColumn').isHidden()) {
+		if (me.lookupReference('meal1GraceColumn').isHidden() && me.lookupReference('wrapGraceColumn').isHidden()) {
 			me.lookupReference('meal2GraceColumn').setHidden(true);
 		} else {
 			me.lookupReference('meal2GraceColumn').setHidden(!pressed);
 		}
-		if(me.crewTimecardData.clientType != "COMMERCIAL" ) {
-			if(me.crewTimecardData.isAllowWalkingMeals == 1) {
+		if (me.crewTimecardData.clientType != "COMMERCIAL" ) {
+			if (me.crewTimecardData.isAllowWalkingMeals == 1) {
 				me.lookupReference('meal2WalkingColumn').setHidden(false);
 			} else {
 				me.lookupReference('meal2WalkingColumn').setHidden(true);
@@ -359079,13 +359454,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('scaleRateColumn').hide();
 		me.lookupReference('jobTitleColumn').setHidden(!pressed);
 		me.lookupReference('negotiateRateColumn').setHidden(!pressed);
-		if(me.crewTimecardData.isScaleOT == 1) {
+		if (me.crewTimecardData.isScaleOT == 1) {
 			me.lookupReference('scaleOTRateColumn').show();
 		} else{
 			me.lookupReference('scaleOTRateColumn').hide();
 		}
 		me.lookupReference('guaranteeHoursColumn').setHidden(!pressed);
-		if(me.crewTimecardData.clientType == "VENUE" ) {
+		if (me.crewTimecardData.clientType == "VENUE" ) {
 			me.lookupReference('negotiateRateColumn').hide();
 			me.lookupReference('scaleOTRateColumn').hide();
 			me.lookupReference('guaranteeHoursColumn').hide();
@@ -359254,9 +359629,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             }
         }
     },
-    /*if(me.crewTimecardData.isAllowWalkingMeals == 1) {
-				if(me.crewTimecardData.isAllowWalkingMeals == 1) {
-					if(me.crewTimecardData.clientType == "COMMERCIAL") {
+    /*if (me.crewTimecardData.isAllowWalkingMeals == 1) {
+				if (me.crewTimecardData.isAllowWalkingMeals == 1) {
+					if (me.crewTimecardData.clientType == "COMMERCIAL") {
 						me.lookupReference('meal2WalkingColumn').setHidden(false);
 					} else {
 						me.lookupReference('walkingMeal1Column').setHidden(false);
@@ -359264,8 +359639,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 			} else {
-				if(me.crewTimecardData.isAllowWalkingMeals == 1) {
-					if(me.crewTimecardData.clientType == "COMMERCIAL") {
+				if (me.crewTimecardData.isAllowWalkingMeals == 1) {
+					if (me.crewTimecardData.clientType == "COMMERCIAL") {
 						me.lookupReference('meal2WalkingColumn').setHidden(true);
 					} else {
 						me.lookupReference('walkingMeal1Column').setHidden(true);
@@ -359512,7 +359887,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             }
         }
     },
-    /*if(!pressed) {
+    /*if (!pressed) {
 			me.setTrackingKeysColumn();
 		} else {
 			me.lookupReference('tk1Column').hide();
@@ -359996,7 +360371,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 crewTimecardData.timecardDayList = timecardDayList;
                 var change = false;
                 for (var i = 0; i < timecardDayList.length; i++) {
-                    //if(timecardDayList[i].gridDayNumber != timecardDayList[i].gridConsecutiveDay) {
+                    //if (timecardDayList[i].gridDayNumber != timecardDayList[i].gridConsecutiveDay) {
                     if (timecardDayList[i].gridConsecutiveDay != timecardDayList[i].gridConsecutiveDay) {
                         change = true;
                         break;
@@ -360018,7 +360393,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                                 crewTimecardData.dayOverride = 0;
                                 crewTimecardData.isOverrideConsecutiveDay = 0;
                             }
-                            //if(crewTimecardData.timecardHeaderId == null || crewTimecardData.timecardHeaderId == 0) {
+                            //if (crewTimecardData.timecardHeaderId == null || crewTimecardData.timecardHeaderId == 0) {
                             // Work start date validation
                             var maxDate = new Date();
                             var minDate = new Date();
@@ -360561,13 +360936,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         me.showEmployeeSearchWindow();
         me.requestType = "NewTimesNewEmployee";
         /***Time Card Grid default column setting Start***/
-        /*if(Helper.getClientType() == "COMMERCIAL") {
+        /*if (Helper.getClientType() == "COMMERCIAL") {
 			*/
         /***default setting for Commercials client ***/
         /*
 			me.initializeDefaultColumns(true, false, false);
 		} else {
-			if(Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
+			if (Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
 				*/
         /***default setting for Venue client and venue timecard type  ***/
         /*
@@ -360669,12 +361044,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             return false;
         }
         /*else {
-			if(Helper.getClientType() == "COMMERCIAL" && me.crewTimecardData != null && me.crewTimecardData.isUnlockCommOccPayRates == 0) {
+			if (Helper.getClientType() == "COMMERCIAL" && me.crewTimecardData != null && me.crewTimecardData.isUnlockCommOccPayRates == 0) {
 				var dataIndex = context.column.dataIndex;
-				if(dataIndex == 'payRate' || dataIndex == 'scaleOTRate' || dataIndex == 'guaranteeHours') {
+				if (dataIndex == 'payRate' || dataIndex == 'scaleOTRate' || dataIndex == 'guaranteeHours') {
 					var jobTitle = context.get('occupationCode');
 					var index = me.lookupReference('jobTitleCombo').getStore().findExact('occupationCode', jobTitle);
-					//if((jobTitle != null || me.crewTimecardData.contractUnionScheduleOccupationId == jobTitle) && (index < 0 || me.crewTimecardData.isOvertimeExempt != 0 || me.crewTimecardData.negotiationRate == 0) && )
+					//if ((jobTitle != null || me.crewTimecardData.contractUnionScheduleOccupationId == jobTitle) && (index < 0 || me.crewTimecardData.isOvertimeExempt != 0 || me.crewTimecardData.negotiationRate == 0) && )
 				}
 			}
 		}*/
@@ -360973,8 +361348,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     Helper.showMessage('Error', 'You cannot specify both Premium Pay and Scale OT Rate, either uncheck the Premium OT option or clear the Scale OT Rate', null, Ext.MessageBox.ERROR);
                     return false;
                 }
-                /*if(me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "D") {
-					if(me.lookupReference('guaranteedHoursField').getValue() == null) {
+                /*if (me.lookupReference('rateUnitCombo').getRawValue() != "" && me.lookupReference('rateUnitCombo').getValue() == "D") {
+					if (me.lookupReference('guaranteedHoursField').getValue() == null) {
 						Helper.showMessage('Error', 'Guaranteed Hours must be entered for a Day Rate Unit', null, Ext.MessageBox.ERROR);
 						return false;
 					}
@@ -361323,7 +361698,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         errorList.push("Invalid Makeup/Wardbrobe From In/Out times on day " + dayOfWeek + " " + gridDate);
                         isTimecardDayValid = false;
                     }
-                    if ((record.get('travelFromLeave').length > 0 && record.get('travelFromArrive').length == 0) || (me.getFloatValue(record.get('travelFromLeave')) > me.getFloatValue(record.get('travelFromArrive')) && me.getFloatValue(record.get('travelFromArrive')) != 0) || (me.getFloatValue(record.get('travelFromLeave')) > 0 && me.getFloatValue(record.get('travelFromArrive')) == me.getFloatValue(record.get('travelFromArrive'))) || (me.getFloatValue(record.get('travelFromLeave')) > 0 && me.getFloatValue(record.get('travelFromArrive')) < me.getFloatValue(record.get('timeOut'))) || (me.getFloatValue(record.get('travelFromArrive')) > 0 && me.getFloatValue(record.get('travelFromArrive')) <= me.getFloatValue(record.get('timeOut'))) || (me.getFloatValue(record.get('travelFromLeave')) > 0 && me.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(record.get('sagMakeUpWardFromOut'))) || (me.getFloatValue(record.get('travelFromArrive')) > 0 && me.getFloatValue(record.get('travelFromArrive')) <= me.getFloatValue(record.get('sagMakeUpWardFromOut')))) {
+                    if ((record.get('travelFromLeave').length > 0 && record.get('travelFromArrive').length == 0) || (me.getFloatValue(record.get('travelFromLeave')) > me.getFloatValue(record.get('travelFromArrive')) && me.getFloatValue(record.get('travelFromArrive')) != 0) || (me.getFloatValue(record.get('travelFromLeave')) > 0 && (me.getFloatValue(record.get('travelFromLeave')) == me.getFloatValue(record.get('travelFromArrive')) || me.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(record.get('timeOut')) || me.getFloatValue(record.get('travelFromLeave')) < me.getFloatValue(record.get('sagMakeUpWardFromOut')))) || (me.getFloatValue(record.get('travelFromArrive')) > 0 && (me.getFloatValue(record.get('travelFromArrive')) <= me.getFloatValue(record.get('timeOut')) || me.getFloatValue(record.get('travelFromLeave')) <= me.getFloatValue(record.get('sagMakeUpWardFromOut'))))) {
                         // Mismatched In and Out Times
                         errorList.push("Invalid Travel From Leave/Arrive times on day " + dayOfWeek + " " + gridDate);
                         isTimecardDayValid = false;
@@ -361403,7 +361778,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     // Only need to validate for Commercials as other
                     // Industries use/show time card defaults
                     var regExp = /^[0-9]*$/;
-                    /*if((workStatus != "" && workStatus.toUpperCase() == "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) {*/
+                    /*if ((workStatus != "" && workStatus.toUpperCase() == "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) {*/
                     if ((workStatus != "") || me.getFloatValue(record.get('timeOut')) != 0) {
                         if (trackingKeydData.tk1Name.startsWith('AICP')) {
                             if (trackingKeydData.tk1Allow == 1 && trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || parseInt(record.get('tk1Value')) <= 0 || !regExp.test(record.get('tk1Value')))) {
@@ -361595,7 +361970,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		var workStatusList = me.getStore('workStatusComboList');
 		var workStatusRecord = workStatusList.findRecord('workStatus', value);
-		if(workStatusRecord != null) {
+		if (workStatusRecord != null) {
 			return workStatusRecord.get('workStatusDescription');
 		} else {
 			return "";
@@ -361622,7 +361997,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         }
     },
     /*jobTitleRecord = jobTitleList.findRecord('jobTitle', record.get('jobTitle'));
-			if(jobTitleRecord != null) {
+			if (jobTitleRecord != null) {
 				return jobTitleRecord.get('jobTitle');
 			} else {
 				return "";
@@ -363106,6 +363481,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     }
                                 },
                                 {
+                                    xtype: 'displayfield',
+                                    fieldLabel: 'Start of Week',
+                                    margin: '0 0 0 5',
+                                    width: 100,
+                                    reference: 'startofWeekDspField',
+                                    fieldCls: 'displayfield-crew',
+                                    hidden: true
+                                },
+                                {
                                     xtype: 'combo',
                                     width: 200,
                                     selectOnFocus: true,
@@ -363126,6 +363510,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     listeners: {
                                         select: 'onWorkLocationSelect'
                                     }
+                                },
+                                {
+                                    xtype: 'displayfield',
+                                    fieldLabel: 'Work Location',
+                                    width: 200,
+                                    margin: '0 0 0 5',
+                                    fieldCls: 'displayfield-crew',
+                                    hidden: true,
+                                    reference: 'workLocationComboDspField'
                                 },
                                 {
                                     xtype: 'checkbox',
@@ -363193,6 +363586,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     }
                                 },
                                 {
+                                    xtype: 'displayfield',
+                                    margin: '0 0 0 5',
+                                    width: 100,
+                                    //labelWidth : 90,
+                                    fieldLabel: 'Union Local',
+                                    labelClsExtra: 'timecardCls',
+                                    fieldCls: 'displayfield-crew',
+                                    hidden: true,
+                                    reference: 'unionLocalComboDspField'
+                                },
+                                {
                                     xtype: 'combo',
                                     margin: '0 0 0 5',
                                     fieldLabel: 'Job Title',
@@ -363224,6 +363628,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     listeners: {
                                         select: 'onJobTitleSelect'
                                     }
+                                },
+                                {
+                                    xtype: 'displayfield',
+                                    margin: '0 0 0 5',
+                                    fieldLabel: 'Job Title',
+                                    width: 340,
+                                    labelClsExtra: 'timecardCls',
+                                    fieldCls: 'displayfield-crew',
+                                    hidden: true,
+                                    reference: 'jobTitleComboDspField'
                                 },
                                 {
                                     xtype: 'combo',
@@ -363307,6 +363721,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 /*,
 																	renderer : Ext.util.Format.numberRenderer('0.000000')*/
                                 {
+                                    xtype: 'displayfield',
+                                    fieldLabel: 'Neg. Rate',
+                                    fieldCls: 'displayfield-crew',
+                                    width: 100,
+                                    maxValue: 999999999,
+                                    maxLength: 14,
+                                    hidden: true,
+                                    reference: 'negotiatedRateDspField'
+                                },
+                                {
                                     xtype: 'combo',
                                     width: 70,
                                     fieldLabel: 'Rate Unit',
@@ -363326,6 +363750,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     }
                                 },
                                 {
+                                    xtype: 'displayfield',
+                                    width: 70,
+                                    fieldLabel: 'Rate Unit',
+                                    fieldCls: 'displayfield-crew',
+                                    hidden: true,
+                                    reference: 'rateUnitComboDspField'
+                                },
+                                {
                                     xtype: 'numberfield',
                                     fieldLabel: 'Guar. Hours',
                                     maxLength: 7,
@@ -363343,6 +363775,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     reference: 'guaranteedHoursField'
                                 },
                                 {
+                                    xtype: 'displayfield',
+                                    fieldLabel: 'Guar. Hours',
+                                    fieldCls: 'displayfield-crew',
+                                    width: 80,
+                                    hidden: true,
+                                    reference: 'guaranteedHoursDspField'
+                                },
+                                {
                                     xtype: 'customnumberfield',
                                     fieldLabel: 'Hourly Rate',
                                     maxLength: 11,
@@ -363351,6 +363791,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     decimalPrecision: 4,
                                     name: 'hourlyPayRate',
                                     reference: 'hourlyRateField'
+                                },
+                                {
+                                    xtype: 'displayfield',
+                                    fieldLabel: 'Hourly Rate',
+                                    fieldCls: 'displayfield-crew',
+                                    width: 80,
+                                    hidden: true,
+                                    reference: 'hourlyRateDspField'
                                 },
                                 {
                                     xtype: 'checkbox',
@@ -363381,6 +363829,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     reference: 'scaleOTRateField'
                                 },
                                 {
+                                    xtype: 'displayfield',
+                                    fieldLabel: 'Scale OT Rate',
+                                    fieldCls: 'displayfield-crew',
+                                    width: 100,
+                                    hidden: true,
+                                    reference: 'scaleOTRateDspField'
+                                },
+                                {
                                     xtype: 'customnumberfield',
                                     minValue: 0,
                                     //prevents negative numbers
@@ -363398,6 +363854,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     value: '',
                                     name: 'guaranteeDays',
                                     reference: 'guaranteedDaysField'
+                                },
+                                {
+                                    xtype: 'displayfield',
+                                    fieldLabel: 'Guar. Days',
+                                    fieldCls: 'displayfield-crew',
+                                    width: 80,
+                                    hidden: true,
+                                    reference: 'guaranteedDaysDspField'
                                 },
                                 {
                                     xtype: 'checkbox',
@@ -363639,7 +364103,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 text: '',
                                 dataIndex: 'gridDate',
                                 hideable: false,
-                                width: 60,
+                                width: 50,
                                 renderer: function(value, metaData) {
                                     return Ext.Date.format(new Date(value + ' '), 'D');
                                 }
@@ -363651,7 +364115,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 renderer: function(value) {
                                     return Ext.Date.format(new Date(value + ' '), 'm/d/y');
                                 },
-                                width: 100
+                                width: 75
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -363671,7 +364135,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                         return (record.get('isContractUnionHoliday') != 0);
                                     }
                                 },
-                                minWidth: 70
+                                minWidth: 60
                             },
                             {
                                 text: 'Day',
@@ -363689,7 +364153,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},*/
-                                width: 60
+                                width: 50
                             },
                             {
                                 text: 'Con',
@@ -363707,7 +364171,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},*/
-                                width: 80
+                                width: 70
                             },
                             {
                                 text: "Key 1",
@@ -363722,7 +364186,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Key 2",
@@ -363737,7 +364201,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Key 3",
@@ -363752,7 +364216,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Key 4",
@@ -363767,7 +364231,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Key 5",
@@ -363782,7 +364246,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Key 6",
@@ -363797,7 +364261,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Key 7",
@@ -363812,7 +364276,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Key 8",
@@ -363827,7 +364291,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Key 9",
@@ -363842,7 +364306,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Key 10",
@@ -363857,7 +364321,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     selectOnFocus: true
                                 },
-                                minWidth: 60
+                                minWidth: 55
                             },
                             {
                                 text: "Cl/Prod Job Number",
@@ -363881,7 +364345,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     displayField: 'productionJobNumberDescription',
                                     queryMode: 'local'
                                 },
-                                minWidth: 125
+                                minWidth: 115
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -363890,7 +364354,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 reference: 'halfDayColumn',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 100
+                                minWidth: 80
                             },
                             {
                                 text: 'Work Status',
@@ -363913,18 +364377,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     displayField: 'workStatusDescription',
                                     queryMode: 'local'
                                 },
-                                minWidth: 100
+                                minWidth: 90
                             },
                             {
                                 xtype: 'checkcolumn',
-                                text: 'On Production',
+                                text: 'On Prod',
                                 dataIndex: 'isProduction',
                                 reference: 'onProductionColumn',
                                 //												flex : 1,
                                 align: 'center',
                                 //hidden : true,
                                 hideable: false,
-                                minWidth: 125
+                                width: 70
                             },
                             {
                                 text: 'Work Zone',
@@ -363947,7 +364411,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     displayField: 'workZone',
                                     queryMode: 'local'
                                 },
-                                minWidth: 100
+                                minWidth: 90
                             },
                             {
                                 text: 'Trv. St.',
@@ -363969,7 +364433,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false
                                 },
-                                minWidth: 100
+                                width: 80
                             },
                             {
                                 text: 'Trv. End',
@@ -363991,7 +364455,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false
                                 },
-                                minWidth: 100
+                                width: 80
                             },
                             {
                                 text: 'Mkup In',
@@ -364013,7 +364477,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false
                                 },
-                                minWidth: 100
+                                width: 80
                             },
                             {
                                 text: 'Mkup Out',
@@ -364035,7 +364499,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false
                                 },
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 text: "Hotel to Set Time",
@@ -364051,7 +364515,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 125
+                                width: 100
                             },
                             {
                                 text: 'Time In',
@@ -364073,7 +364537,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false
                                 },
-                                minWidth: 80,
+                                width: 80,
                                 renderer: function(value) {
                                     return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
                                 }
@@ -364086,7 +364550,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 //												flex : 1,
                                 align: 'center',
                                 hideable: false,
-                                minWidth: 60
+                                width: 50
                             },
                             {
                                 text: 'NDB Out',
@@ -364101,7 +364565,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 36
                                 },
-                                minWidth: 80
+                                width: 90
                             },
                             {
                                 text: 'NDB In',
@@ -364116,7 +364580,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 36
                                 },
-                                minWidth: 80
+                                width: 90
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364127,7 +364591,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 align: 'center',
                                 //hidden : true,
                                 hideable: false,
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 text: 'Meal1 Out',
@@ -364142,7 +364606,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 100
+                                width: 95
                             },
                             {
                                 text: 'Meal1 In',
@@ -364157,7 +364621,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364166,7 +364630,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 //												flex : 1,
                                 align: 'center',
                                 reference: 'walkingMeal1Column',
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364175,7 +364639,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 reference: 'meal2GraceColumn',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 text: "Meal2 Out",
@@ -364189,7 +364653,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 80
+                                width: 80
                             },
                             {
                                 text: "Meal2 In",
@@ -364203,7 +364667,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 80
+                                width: 80
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364212,7 +364676,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 reference: 'meal2WalkingColumn',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 80
+                                width: 80
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364221,7 +364685,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 reference: 'wrapGraceColumn',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 100
+                                width: 80
                             },
                             {
                                 text: "Teamster Set Dismissal",
@@ -364249,7 +364713,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 60
+                                width: 60
                             },
                             {
                                 text: "High Hours",
@@ -364471,7 +364935,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 80
+                                width: 80
                             },
                             {
                                 text: "Mkup Out",
@@ -364485,7 +364949,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 80
+                                width: 90
                             },
                             {
                                 text: "Trv. St.",
@@ -364499,7 +364963,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 80
+                                width: 80
                             },
                             {
                                 text: "Trv. End",
@@ -364513,7 +364977,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 99
                                 },
-                                minWidth: 80
+                                width: 80
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364522,7 +364986,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 reference: 'wetColumn',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 70
+                                width: 50
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364531,7 +364995,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'isSmoke',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 90
+                                width: 50
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364540,7 +365004,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'isDust',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 60
+                                width: 50
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364549,7 +365013,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'isSnow',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 60
+                                width: 50
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364558,7 +365022,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'isWig',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 60
+                                width: 50
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -364567,7 +365031,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 dataIndex: 'isMakeup',
                                 //												flex : 1,
                                 align: 'center',
-                                minWidth: 80
+                                width: 60
                             },
                             {
                                 text: "Bump",
@@ -364581,7 +365045,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     maxValue: 9999999
                                 },
-                                minWidth: 80
+                                width: 70
                             },
                             {
                                 text: "Allowance",
@@ -364595,7 +365059,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     maxValue: 9999999
                                 },
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 text: "Stunt Adj.",
@@ -364610,7 +365074,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     maxValue: 9999999
                                 },
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 text: "Other Adj.",
@@ -364625,7 +365089,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     maxLength: 10,
                                     maxValue: 9999999
                                 },
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 text: "Drive Time",
@@ -364639,7 +365103,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     selectOnFocus: true,
                                     maxValue: 999
                                 },
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 text: 'Work Location',
@@ -364672,7 +365136,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     xtype: 'textfield',
                                     selectOnFocus: true
                                 },
-                                minWidth: 90
+                                width: 80
                             },
                             {
                                 text: 'Job Title',
@@ -364866,7 +365330,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                         return "<bold><span style='color:red;'> Y </span></bold>";
                                     }
                                 },
-                                minWidth: 100
+                                width: 90
                             },
                             {
                                 text: 'Sick/Vacation',
@@ -364903,7 +365367,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     minValue: 0,
                                     maxValue: 8
                                 },
-                                minWidth: 60
+                                width: 60
                             }
                         ]
                     },
@@ -365534,6 +365998,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             }
         });
     },
+    onSaveOnlyBtnClick: function() {},
     /*
 					 * returns true if the passed status is 'Open'
 					 */
