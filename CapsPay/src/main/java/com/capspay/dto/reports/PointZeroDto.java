@@ -1,5 +1,7 @@
 package com.capspay.dto.reports;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.io.Serializable;
 
 public class PointZeroDto implements Serializable {
@@ -9,18 +11,18 @@ public class PointZeroDto implements Serializable {
 	 */
 	private static final long serialVersionUID = 8752009639198588286L;
 
-	private String aicpCode = "";
-	private String employeeName = "";
-	private String po = "";
-	private String pAndW = "";
-	private String otBasedOnHrs = "";
-	private String numDays = "";
-	private String dailyRate = "";
-	private String ot150Hrs = "";
-	private String ot200Hrs = "";
-	private String ot300Hrs = "";
-	private String miscTax = "";
-	private String miscNonTax = "";
+	private String aicpCode = EMPTY_STRING;
+	private String employeeName = EMPTY_STRING;
+	private String po = EMPTY_STRING;
+	private String pAndW = EMPTY_STRING;
+	private String otBasedOnHrs = EMPTY_STRING;
+	private String numDays = EMPTY_STRING;
+	private String dailyRate = EMPTY_STRING;
+	private String ot150Hrs = EMPTY_STRING;
+	private String ot200Hrs = EMPTY_STRING;
+	private String ot300Hrs = EMPTY_STRING;
+	private String miscTax = EMPTY_STRING;
+	private String miscNonTax = EMPTY_STRING;
 
 	public String getAicpCode() {
 		return aicpCode;

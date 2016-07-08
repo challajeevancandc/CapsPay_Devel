@@ -1,10 +1,13 @@
 package com.capspay.service.gtn.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -22,7 +25,6 @@ import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.impl.HtgDeductionServiceImpl;
-import com.capspay.utils.ApplicationConstants;
 
 
 public class DeductionHelperService extends ConcurrencyControllServiceUtility {
@@ -111,7 +113,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 		DeductionDto deductionDetailDto = new DeductionDto();
 
 		// Pre Tax deductions
-		deductionDetailDto = deductionDto.preTaxDeductions.get("" + eorEmployeeId+ "-" + j);
+		deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId+ "-" + j);
 		
 		while (deductionDetailDto != null) {
 			
@@ -123,16 +125,16 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				deductionDetailDto.setIsNotTaken(0);
 			}
 			
-			deductionDetailDto.setTk1Value(deductionDetailDto.getTk1Value() == null || deductionDetailDto.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk1Value());
-			deductionDetailDto.setTk2Value(deductionDetailDto.getTk2Value() == null || deductionDetailDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk2Value());
-			deductionDetailDto.setTk3Value(deductionDetailDto.getTk3Value() == null || deductionDetailDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk3Value());
-			deductionDetailDto.setTk4Value(deductionDetailDto.getTk4Value() == null || deductionDetailDto.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk4Value());
-			deductionDetailDto.setTk5Value(deductionDetailDto.getTk5Value() == null || deductionDetailDto.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk5Value());
-			deductionDetailDto.setTk6Value(deductionDetailDto.getTk6Value() == null || deductionDetailDto.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk6Value());
-			deductionDetailDto.setTk7Value(deductionDetailDto.getTk7Value() == null || deductionDetailDto.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk7Value());
-			deductionDetailDto.setTk8Value(deductionDetailDto.getTk8Value() == null || deductionDetailDto.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk8Value());
-			deductionDetailDto.setTk9Value(deductionDetailDto.getTk9Value() == null || deductionDetailDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk9Value());
-			deductionDetailDto.setTk10Value(deductionDetailDto.getTk10Value() == null || deductionDetailDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk10Value());
+			deductionDetailDto.setTk1Value(StringUtils.isBlank(deductionDetailDto.getTk1Value()) ? null : deductionDetailDto.getTk1Value());
+			deductionDetailDto.setTk2Value(StringUtils.isBlank(deductionDetailDto.getTk2Value()) ? null : deductionDetailDto.getTk2Value());
+			deductionDetailDto.setTk3Value(StringUtils.isBlank(deductionDetailDto.getTk3Value()) ? null : deductionDetailDto.getTk3Value());
+			deductionDetailDto.setTk4Value(StringUtils.isBlank(deductionDetailDto.getTk4Value()) ? null : deductionDetailDto.getTk4Value());
+			deductionDetailDto.setTk5Value(StringUtils.isBlank(deductionDetailDto.getTk5Value()) ? null : deductionDetailDto.getTk5Value());
+			deductionDetailDto.setTk6Value(StringUtils.isBlank(deductionDetailDto.getTk6Value()) ? null : deductionDetailDto.getTk6Value());
+			deductionDetailDto.setTk7Value(StringUtils.isBlank(deductionDetailDto.getTk7Value()) ? null : deductionDetailDto.getTk7Value());
+			deductionDetailDto.setTk8Value(StringUtils.isBlank(deductionDetailDto.getTk8Value()) ? null : deductionDetailDto.getTk8Value());
+			deductionDetailDto.setTk9Value(StringUtils.isBlank(deductionDetailDto.getTk9Value()) ? null : deductionDetailDto.getTk9Value());
+			deductionDetailDto.setTk10Value(StringUtils.isBlank(deductionDetailDto.getTk10Value())? null : deductionDetailDto.getTk10Value());
 			
 			//deductionDetailDto.setAmount(deductionDetailDto.getCalculateRate());
 			BeanUtils.copyProperties(deductionDetailDto, timecardDeduction);
@@ -178,12 +180,12 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			}
 			
 			j++;
-			deductionDetailDto = deductionDto.preTaxDeductions.get("" + eorEmployeeId + "-" + j);
+			deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId + "-" + j);
 		}
 		
 		//Post Tax DEductions
 //		j = 1;
-		deductionDetailDto = deductionDto.postTaxDeductions.get("" + eorEmployeeId + "-" + j);
+		deductionDetailDto = deductionDto.postTaxDeductions.get(EMPTY_STRING + eorEmployeeId + "-" + j);
 		while (deductionDetailDto != null) {
 			
 			timecardDeduction = new TimecardDeduction();
@@ -192,16 +194,17 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			} else {
 				deductionDetailDto.setIsNotTaken(0);
 			}
-			deductionDetailDto.setTk1Value(deductionDetailDto.getTk1Value() == null || deductionDetailDto.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk1Value());
-			deductionDetailDto.setTk2Value(deductionDetailDto.getTk2Value() == null || deductionDetailDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk2Value());
-			deductionDetailDto.setTk3Value(deductionDetailDto.getTk3Value() == null || deductionDetailDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk3Value());
-			deductionDetailDto.setTk4Value(deductionDetailDto.getTk4Value() == null || deductionDetailDto.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk4Value());
-			deductionDetailDto.setTk5Value(deductionDetailDto.getTk5Value() == null || deductionDetailDto.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk5Value());
-			deductionDetailDto.setTk6Value(deductionDetailDto.getTk6Value() == null || deductionDetailDto.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk6Value());
-			deductionDetailDto.setTk7Value(deductionDetailDto.getTk7Value() == null || deductionDetailDto.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk7Value());
-			deductionDetailDto.setTk8Value(deductionDetailDto.getTk8Value() == null || deductionDetailDto.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk8Value());
-			deductionDetailDto.setTk9Value(deductionDetailDto.getTk9Value() == null || deductionDetailDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk9Value());
-			deductionDetailDto.setTk10Value(deductionDetailDto.getTk10Value() == null || deductionDetailDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : deductionDetailDto.getTk10Value());
+			
+			deductionDetailDto.setTk1Value(StringUtils.isBlank(deductionDetailDto.getTk1Value()) ? null : deductionDetailDto.getTk1Value());
+			deductionDetailDto.setTk2Value(StringUtils.isBlank(deductionDetailDto.getTk2Value()) ? null : deductionDetailDto.getTk2Value());
+			deductionDetailDto.setTk3Value(StringUtils.isBlank(deductionDetailDto.getTk3Value()) ? null : deductionDetailDto.getTk3Value());
+			deductionDetailDto.setTk4Value(StringUtils.isBlank(deductionDetailDto.getTk4Value()) ? null : deductionDetailDto.getTk4Value());
+			deductionDetailDto.setTk5Value(StringUtils.isBlank(deductionDetailDto.getTk5Value()) ? null : deductionDetailDto.getTk5Value());
+			deductionDetailDto.setTk6Value(StringUtils.isBlank(deductionDetailDto.getTk6Value()) ? null : deductionDetailDto.getTk6Value());
+			deductionDetailDto.setTk7Value(StringUtils.isBlank(deductionDetailDto.getTk7Value()) ? null : deductionDetailDto.getTk7Value());
+			deductionDetailDto.setTk8Value(StringUtils.isBlank(deductionDetailDto.getTk8Value()) ? null : deductionDetailDto.getTk8Value());
+			deductionDetailDto.setTk9Value(StringUtils.isBlank(deductionDetailDto.getTk9Value()) ? null : deductionDetailDto.getTk9Value());
+			deductionDetailDto.setTk10Value(StringUtils.isBlank(deductionDetailDto.getTk10Value())? null : deductionDetailDto.getTk10Value());
 			deductionDetailDto.setDeleted(0);
 			
 			BeanUtils.copyProperties(deductionDetailDto, timecardDeduction);
@@ -247,7 +250,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				resultDeductionDto.setIsPreTax(0);
 			}
 			j++;
-			deductionDetailDto = deductionDto.postTaxDeductions.get("" + eorEmployeeId + "-" + j);
+			deductionDetailDto = deductionDto.postTaxDeductions.get(EMPTY_STRING + eorEmployeeId + "-" + j);
 		}
 		return resultDeductionDto;
 	}
