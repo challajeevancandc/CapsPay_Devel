@@ -1190,6 +1190,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		boolean isNewarkPayrollTax = false; 
 		boolean isPittsBurghPayrollExpenseTax = false; 
 		boolean isNyMcmt = false; 
+		boolean isNjWaterFrontPayrollTax = false; 
 		
 		for (TaxItem tax : taxList) {
 			
@@ -1365,8 +1366,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false);
 									isNewarkPayrollTax = true;
 								}
-							} else {
-								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation), PercentOfPayrollTax.NJ_NY_WATERFRONT_TAX, new Money(popWages), false);	
+							} else if (tax.getUniqueTaxID().equals("34-000-0000-ER_POP-001")) {
+								if (!isNjWaterFrontPayrollTax) {
+									ste.setPercentTotalPayrollTax(gtnData.getResLocationCode(), PercentOfPayrollTax.NJ_NY_WATERFRONT_TAX, new Money(popWages), false);
+									isNjWaterFrontPayrollTax = true;
+								}
 							}
 						} else if (stateCode.equals("06")) {
 							// CA
