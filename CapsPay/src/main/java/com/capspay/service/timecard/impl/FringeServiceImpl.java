@@ -55,7 +55,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		private BigDecimal employeeTotal = BigDecimal.ZERO;
 		private BigDecimal employerTotal = BigDecimal.ZERO;
-		private BigDecimal timecardTotalFringeHours = BigDecimal.ZERO;
+		BigDecimal timecardTotalFringeHours = BigDecimal.ZERO;
 		private Integer calculationError = 0;
 
 		private boolean isFringeWritten = false;
@@ -1022,7 +1022,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			npAmount = BigDecimal.ZERO;
 		}
 		
-		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("DAY")) {
+		if (fringeDetails.getMultiplierCode().equalsIgnoreCase("DAY") && fringeDetails.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
 			
 			//Payment based on a Day 
 			fringeDetails.setFringeQuantity(new BigDecimal("1"));
@@ -1170,7 +1170,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 			}
 
-			if (fringeDetails.getMaximumUnits().compareTo(BigDecimal.ZERO) > 0) {
+			if (fringeDetails.getMaximumUnits().compareTo(new BigDecimal("0.00")) > 0) {
 				
 				if (timecardTotalFringeHours.compareTo(fringeDetails.getMaximumUnits()) >= 0) {
 
