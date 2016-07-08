@@ -184,7 +184,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 		}
 		
 		//Post Tax DEductions
-//		j = 1;
+		j = 1;
 		deductionDetailDto = deductionDto.postTaxDeductions.get(EMPTY_STRING + eorEmployeeId + "-" + j);
 		while (deductionDetailDto != null) {
 			
@@ -238,7 +238,6 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setCalcRate(timecardDeduction.getCalculateRate());
 				gtnDeductionDto.setCalculatedDeduction(timecardDeduction.getAmount());
 				gtnDeductionDto.setDeductionType(deductionDetailDto.getDeductionType());
-				gtnDeductionDto.setDeductionTypeId(timecardDeduction.getDeductionTypeId());
 				gtnDeductionDto.setDescription(deductionDetailDto.getDescription());
 				gtnDeductionDto.setIsNotTaken(timecardDeduction.getIsNotTaken());
 				gtnDeductionDto.setPayCycle(deductionDetailDto.getPayCycle());

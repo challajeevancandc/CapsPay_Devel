@@ -338,6 +338,8 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private Integer occupationId;
     
+    private Integer otherPayDefinitionId;
+    
     private List<CrewTimecardDayDto> timecardDayList;
     
     private List<UnionComboDto> unionLocalList;
@@ -377,8 +379,6 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.isNegativeAdjustment = isNegativeAdjustment;
 	}
 	
-	
-
 	public String getWorkStatus() {
 		return workStatus;
 	}
@@ -439,8 +439,7 @@ public class OneDaySagHeaderDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -475,8 +474,6 @@ public class OneDaySagHeaderDto implements Serializable {
 	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
-	
-	
 
 	public int getIsForcePremOtBased10() {
 		return isForcePremOtBased10;
@@ -871,8 +868,6 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.isUseCostcodeMapping = isUseCostcodeMapping;
 	}
 	
-	
-
 	public int getIsPayAtScaleRate() {
 		return isPayAtScaleRate;
 	}
@@ -1481,6 +1476,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setOccupationId(Integer occupationId) {
 		this.occupationId = occupationId;
+	}
+
+	public Integer getOtherPayDefinitionId() {
+		return otherPayDefinitionId;
+	}
+
+	public void setOtherPayDefinitionId(Integer otherPayDefinitionId) {
+		this.otherPayDefinitionId = otherPayDefinitionId;
 	}
 
 	public List<CrewTimecardDayDto> getTimecardDayList() {

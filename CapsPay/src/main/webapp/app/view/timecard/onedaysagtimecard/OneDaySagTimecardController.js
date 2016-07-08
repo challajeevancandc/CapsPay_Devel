@@ -33,6 +33,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	                            }
 			               });
 		            },
+		            onSaveOnlyBtnClick : function () {
+		            	
+		            },
 		            
 		            /*
 					 * returns true if the passed status is 'Open'

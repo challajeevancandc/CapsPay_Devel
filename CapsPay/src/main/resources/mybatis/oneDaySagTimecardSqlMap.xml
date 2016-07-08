@@ -163,5 +163,14 @@
 		        AND pb.is_deleted = 0;   
     
     </select>
+    <select id="getOtherPayScaleRate" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.OtherPayScaleRateData">
     
+		SELECT  COALESCE(Scale_Rate, 0) AS contractScaleRate,
+		        COALESCE(Is_Affects_Ot_Rate, 0) AS isAffectsOtRate
+		FROM    CapsPay.As_Other_Pay_Scale_Rate
+		WHERE   Other_Pay_Definition_Id = #{otherPayDefinitionId}
+		        AND Contract_Id = #{contractId}
+		        AND Is_Deleted = 0;    
+    
+    </select>
 </mapper>
