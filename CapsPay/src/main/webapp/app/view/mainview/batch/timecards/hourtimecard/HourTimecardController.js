@@ -554,7 +554,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	onJobTitleSelect : function(combo, record) {
 		var me= this;
 		var selectedHourcardGross = me.lookupReference('hourcardGrid').getSelection()[0];
-		if(selectedHourcardGross != undefined && selectedHourcardGross.get('payRate') != null && parseFloat(selectedHourcardGross.get('payRate')) > 0) {
+		if(selectedHourcardGross != undefined && selectedHourcardGross.get('payRate') != null && parseFloat(selectedHourcardGross.get('payRate')) > 0 && me.lookupReference('workStartDateField').getValue() != null) {
 			me.lookupReference('calculateRateField').setValue(selectedHourcardGross.get('payRate'));
 		} else {
 			if(me.hourcardHeaderDetail != null) {
