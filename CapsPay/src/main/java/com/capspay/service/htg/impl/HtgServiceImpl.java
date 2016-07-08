@@ -43,6 +43,7 @@ import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_PAY;
 import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
 import static com.capspay.utils.HtgConstants.TC_TYPE_VENUE;
+import static com.capspay.utils.HtgConstants.TC_TYPE_7DAY_SAG;
 
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
@@ -2195,11 +2196,108 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal tempIn  = tcd.getTimeIn();
 		BigDecimal tempOut = tcd.getTimeOut();
 		
-		boolean isSag = false;
 		
-		if (!isSag) {
-			
-			
+		if (TC_TYPE_7DAY_SAG.equals(tch.getTimecardType())) {
+			// TODO - Implement SAG time cards
+			// If SAG, Check for travel in, make up in, makeup out and travel out
+			if (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 
+					&& tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0
+					&& tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) == 0
+					&& tcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) == 0
+					&& tcd.getSagMakeUpWardFromIn().compareTo(BigDecimal.ZERO) == 0
+					&& tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) ==0) {
+				punchData.setIsActualWork(1);	
+				punchData.setIsGuaranteedWork(1);
+				punchData.setStartTime(tcd.getTimeIn());
+				punchData.setEndTime(tcd.getTimeOut());
+				punchData.setPunchType(punchType);
+				punchData.setPunchTime(tcd.getTimeOut().subtract(tcd.getTimeIn()));
+				dayPunchDataList.add(punchData);
+				
+				crewTimeCardHtgDetails.setTotalHours(punchData.getPunchTime());
+				crewTimeCardHtgDetails.setWorkedHours(punchData.getPunchTime());
+				crewTimeCardHtgDetails.setTotalWeeklyHours(crewTimeCardHtgDetails.getTotalWeeklyHours().add(punchData.getPunchTime()));
+				
+				if (PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType())) {
+					if (!TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())) { 
+						punchData.setIsActualWork(1);	
+						punchData.setIsGuaranteedWork(1);
+					}
+					punchData.setPunchType(PUNCH_TYPE_WORK);
+					// Check for Travel time. 
+					if (tcd.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0 || tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0) {
+						punchData.setStartTime(tcd.getTravelFromLeave());
+						
+						if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
+							temp = tcd.getSagMakeUpWardToIn();
+						} else {
+							temp = tcd.getTimeIn();
+						}
+						punchData.setEndTime(temp);
+						punchData.setPunchTime(temp.subtract(tcd.getTravelToLeave()));
+						
+						runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+						
+						// TODO: Check functionality for travel day for IATSE & Other contracts
+						
+						if (otRule.getIsIncludeTravelInWorkTotal() == 1 && !RATE_UNIT_WEEK.equalsIgnoreCase(crewTimeCardHtgDetails.getRateUnit())) {
+							punchData.setIsActualWork(1);
+							punchData.setIsGuaranteedWork(1);
+							runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+						} else {
+							punchData.setIsActualWork(0);
+							punchData.setIsGuaranteedWork(0);
+						}
+						
+						if (unpaidTravel.compareTo(BigDecimal.ZERO) > 0) {
+							//Reduce Travel, by any Daily Unpaid Travel allowance
+							if (unpaidTravel.compareTo(punchData.getPunchTime()) > 0) {
+								temp = punchData.getPunchTime();
+								unpaidTravel = unpaidTravel.subtract(punchData.getPunchTime());	
+							} else {
+								temp = unpaidTravel;
+								unpaidTravel = BigDecimal.ZERO;
+							}
+							punchData.setPunchTime(punchData.getPunchTime().subtract(temp));
+							runningTotalTime = runningTotalTime.subtract(temp);
+							
+							if (otRule.getIsIncludeTravelInWorkTotal() == 1) {
+								runningWorkTime = runningWorkTime.subtract(temp);
+							}
+						}
+						
+						dayPunchDataList.add(punchData);
+						
+						punchData = new HtgDayPunchData();
+						punchData.setIsActualWork(1);
+						punchData.setIsGuaranteedWork(1);
+					}
+					
+					// Check for make up time- Only for SAG
+					if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getSagMakeUpWardToOut().compareTo(BigDecimal.ZERO) > 0) {
+						punchData.setStartTime(tcd.getSagMakeUpWardToIn());
+						punchData.setEndTime(tcd.getTimeIn());
+						punchData.setPunchTime(tcd.getTimeIn().subtract(punchData.getStartTime()));
+						runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
+						runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
+						
+						dayPunchDataList.add(punchData);
+						
+						punchData = new HtgDayPunchData();
+						punchData.setIsActualWork(1);
+						punchData.setIsGuaranteedWork(1);
+					}
+					
+				} else {
+					punchData.setIsActualWork(0);	
+					punchData.setIsGuaranteedWork(0);
+				}
+				
+				punchData.setPunchType(punchType);
+				// return dayPunchDataList;
+			}
+		
+		} else {
 			
 			tcd.setElapsedHours(tcd.getTimeOut().subtract(tcd.getTimeIn()));
 			// Check for unpaid travel
@@ -2239,7 +2337,6 @@ public class HtgServiceImpl implements HtgService
 				}
 			}
 			
-			// If not SaG		
 			crewTimeCardHtgDetails.setWorkStartTime(tempIn);
 			
 			// If no meals, consider punch time as out time - in time
@@ -2380,107 +2477,7 @@ public class HtgServiceImpl implements HtgService
 				tcd.setTimeOut(tempOut);
 			}
 			
-		} else {
-			
-			// TODO - Implement SAG time cards
-			// If SAG, Check for travel in, make up in, makeup out and travel out
-			if (tcd.getMeal1TimeIn().compareTo(BigDecimal.ZERO) == 0 
-					&& tcd.getMeal2TimeIn().compareTo(BigDecimal.ZERO) == 0
-					&& tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) == 0
-					&& tcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) == 0
-					&& tcd.getSagMakeUpWardFromIn().compareTo(BigDecimal.ZERO) == 0
-					&& tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) ==0) {
-				punchData.setIsActualWork(1);	
-				punchData.setIsGuaranteedWork(1);
-				punchData.setStartTime(tcd.getTimeIn());
-				punchData.setEndTime(tcd.getTimeOut());
-				punchData.setPunchType(punchType);
-				punchData.setPunchTime(tcd.getTimeOut().subtract(tcd.getTimeIn()));
-				dayPunchDataList.add(punchData);
-				
-				crewTimeCardHtgDetails.setTotalHours(punchData.getPunchTime());
-				crewTimeCardHtgDetails.setWorkedHours(punchData.getPunchTime());
-				crewTimeCardHtgDetails.setTotalWeeklyHours(crewTimeCardHtgDetails.getTotalWeeklyHours().add(punchData.getPunchTime()));
-				
-				if (PUNCH_TYPE_WORK.equalsIgnoreCase(punchData.getPunchType())) {
-					if (!TC_STATUS_TRAVEL.equalsIgnoreCase(tcd.getWorkStatus())) { 
-						punchData.setIsActualWork(1);	
-						punchData.setIsGuaranteedWork(1);
-					}
-					punchData.setPunchType(PUNCH_TYPE_WORK);
-					// Check for Travel time. 
-					if (tcd.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0 || tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0) {
-						punchData.setStartTime(tcd.getTravelFromLeave());
-						
-						if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
-							temp = tcd.getSagMakeUpWardToIn();
-						} else {
-							temp = tcd.getTimeIn();
-						}
-						punchData.setEndTime(temp);
-						punchData.setPunchTime(temp.subtract(tcd.getTravelToLeave()));
-						
-						runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-						
-						// TODO: Check functionality for travel day for IATSE & Other contracts
-						
-						if (otRule.getIsIncludeTravelInWorkTotal() == 1 && !RATE_UNIT_WEEK.equalsIgnoreCase(crewTimeCardHtgDetails.getRateUnit())) {
-							punchData.setIsActualWork(1);
-							punchData.setIsGuaranteedWork(1);
-							runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
-						} else {
-							punchData.setIsActualWork(0);
-							punchData.setIsGuaranteedWork(0);
-						}
-						
-						if (unpaidTravel.compareTo(BigDecimal.ZERO) > 0) {
-							//Reduce Travel, by any Daily Unpaid Travel allowance
-							if (unpaidTravel.compareTo(punchData.getPunchTime()) > 0) {
-								temp = punchData.getPunchTime();
-								unpaidTravel = unpaidTravel.subtract(punchData.getPunchTime());	
-							} else {
-								temp = unpaidTravel;
-								unpaidTravel = BigDecimal.ZERO;
-							}
-							punchData.setPunchTime(punchData.getPunchTime().subtract(temp));
-							runningTotalTime = runningTotalTime.subtract(temp);
-							
-							if (otRule.getIsIncludeTravelInWorkTotal() == 1) {
-								runningWorkTime = runningWorkTime.subtract(temp);
-							}
-						}
-						
-						dayPunchDataList.add(punchData);
-						
-						punchData = new HtgDayPunchData();
-						punchData.setIsActualWork(1);
-						punchData.setIsGuaranteedWork(1);
-					}
-					
-					// Check for make up time- Only for SAG
-					if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getSagMakeUpWardToOut().compareTo(BigDecimal.ZERO) > 0) {
-						punchData.setStartTime(tcd.getSagMakeUpWardToIn());
-						punchData.setEndTime(tcd.getTimeIn());
-						punchData.setPunchTime(tcd.getTimeIn().subtract(punchData.getStartTime()));
-						runningWorkTime = runningWorkTime.add(punchData.getPunchTime());
-						runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
-						
-						dayPunchDataList.add(punchData);
-						
-						punchData = new HtgDayPunchData();
-						punchData.setIsActualWork(1);
-						punchData.setIsGuaranteedWork(1);
-					}
-					
-				} else {
-					punchData.setIsActualWork(0);	
-					punchData.setIsGuaranteedWork(0);
-				}
-				
-				punchData.setPunchType(punchType);
-				// return dayPunchDataList;
-			}
-		}
+		} 
 		
 		
 		// check for COD Rule, adjust punch time accordingly
