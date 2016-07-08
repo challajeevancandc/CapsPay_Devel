@@ -57,8 +57,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'TrackingKeySetId',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'trackingKeySetId',
-			filterField:true
+			dataIndex : 'trackingKeySetId'
 		}, {
 			text : 'AM Dept',
 			minWidth:150,
@@ -72,28 +71,19 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 		}, {
 			text : 'SOW',
 			minWidth:100,
-			dataIndex : 'timeCardSow',
-			filterField:true
+			dataIndex : 'timeCardSow'
 		}, {
 			text : 'Waive Mp',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'waiveMp',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'waiveMp'
 		}, {
 			text : 'IgnorePremiumOt',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'ignorePremiumOt',
-			filterField:true
+			dataIndex : 'ignorePremiumOt'
 		}, /*{
 			text : 'Calc Fringes',
 			minWidth : 100,
@@ -104,21 +94,13 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'calcTaxes',
-			filterField:true
+			dataIndex : 'calcTaxes'
 		}, {
 			text : 'Allow Client Use',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'allowClientUse',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'allowClientUse'
 		}, {
 			text : 'Client Number',
 			minWidth : 100,
@@ -131,69 +113,44 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'clientCoordinatorEmail',
-			filterField:true
+			dataIndex : 'clientCoordinatorEmail'
 		}, {
 			text : 'ProducersWeek Sow',
 			minWidth : 120,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'producersWeekSow',
-			filterField:true
+			dataIndex : 'producersWeekSow'
 		},
 		{
 			text : 'Costcode Mapping',
 			hidden : true,
 			minWidth : 120,
 			align : 'center',
-			dataIndex : 'useCostcodeMapping',
-			filterField:true
+			dataIndex : 'useCostcodeMapping'
 		}, {
 			text : 'Active',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'isActive',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'isActive'
 		}, {
 			text : 'Hide Gross From Project User',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'hideGrossFromProjectUser',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'hideGrossFromProjectUser'
 		}, {
 			text : 'Start Of Producers Week',
 			minWidth : 120,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'startOfProducersWeek',
-			filterField:true
+			dataIndex : 'startOfProducersWeek'
 		}, {
 			text : 'Unlock Commercial Occ PayRates',
 			flex : 1,
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'unlockCommercialOccPayRates',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'unlockCommercialOccPayRates'
 		}, {
 			text : 'Eor Id',
 			minWidth : 100,
@@ -246,52 +203,29 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'Project Count',
 			minWidth : 120,
 			align : 'center',
-			dataIndex : 'projectCount',
-			filterField:true
+			dataIndex : 'projectCount'
 		}, {
 			text : 'Auto Timecard Refresh',
 			flex : 1,
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'isAutoTimecardRefresh',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'isAutoTimecardRefresh'
 		}, {
 			text : 'Send Check To Client',
 			minWidth : 150,
-			dataIndex : 'isSendCheckToClient',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'isSendCheckToClient'
 		}, {
 			text : 'Check Sub Detail',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'checkStubDetail',
-			filterField:true
+			dataIndex : 'checkStubDetail'
 		}, {
 			text : 'Is No Billing Cutoffs',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'isNoBillingCutoffs',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'isNoBillingCutoffs'
 		}, {
 			text : 'ClientParentId',
 			hidden : true,
@@ -308,52 +242,24 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			minWidth : 100,
 			align : 'center',
-			dataIndex : 'isForceSuiOnRes',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'isForceSuiOnRes'
 		}, {
 			text : 'Force WC Res',
 			hidden : true,
 			minWidth : 150,
-			dataIndex : 'isForceWcOnRes',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'isForceWcOnRes'
 		}, {
 			text : 'Force No Fringe Calc',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'isForceNoFringeCalc',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'isForceNoFringeCalc'
 		}, {
 			text : 'No Bill FUTA CR',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'isNoBillFutaCr',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'isNoBillFutaCr'
 		}, {
 			text : 'External Client Id',
 			minWidth : 120,
@@ -370,59 +276,45 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'creditTerms',
-			filterField:true
+			dataIndex : 'creditTerms'
 		}, {
 			text : 'Credit Limit',
 			hidden : true,
 			minWidth : 100,
 			renderer : Ext.util.Format.numberRenderer('0.00'),
-			dataIndex : 'creditLimit',
-			filterField:true
+			dataIndex : 'creditLimit'
 		}, {
 			text : 'Created Date',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'createDate',
-			filterField:true
+			dataIndex : 'createDate'
 		}, {
 			text : 'Start Work Period',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'startOfWorkPeriod',
-			filterField:true
+			dataIndex : 'startOfWorkPeriod'
 		}, {
 			text : 'InvoiceGroupCount',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'invoiceCount',
-			filterField:true
+			dataIndex : 'invoiceCount'
 		}, {
 			text : 'WageBasePerClient',
 			minWidth : 120,
 			align : 'center',
 			hidden : true,
-			dataIndex : 'wageBasePerClient',
-			filterField:true
+			dataIndex : 'wageBasePerClient'
 		}, {
 			text : 'FEIN Number',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'feinNumber',
-			filterField:true
+			dataIndex : 'feinNumber'
 		}, {
 			text : 'Sick Time Accrual',
 			hidden : true,
-			dataIndex : 'isSickTimeAccrual',
-			filterField:{
-				xtype:'combobox',
-				store : [
-					['=0', '0'],
-					['=1', '1']
-				]
-			}
+			dataIndex : 'isSickTimeAccrual'
 		}, {
 			text : 'Update Count',
 			minWidth : 120,
