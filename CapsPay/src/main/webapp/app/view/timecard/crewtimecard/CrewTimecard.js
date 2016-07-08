@@ -845,7 +845,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												text : '',
 												dataIndex : 'gridDate',
 												hideable : false,
-												width : 60,
+												width : 50,
 												renderer : function (value, metaData) {
 													return Ext.Date.format(new Date(value + ' '), 'D');
 												}
@@ -857,7 +857,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												renderer : function (value) {
 													return Ext.Date.format(new Date(value + ' '), 'm/d/y');
 												},
-												width : 100
+												width : 75
 											},
 											{
 												xtype : 'checkcolumn',
@@ -877,7 +877,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												        return (record.get('isContractUnionHoliday') != 0);
 													}
 									            },
-												minWidth : 70
+												minWidth : 60
 											},
 											{
 												text : 'Day',
@@ -895,7 +895,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},*/
-												width : 60
+												width : 50
 											},
 											{
 												text : 'Con',
@@ -913,7 +913,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},*/
-												width : 80
+												width : 70
 											},
 											{
 												text : "Key 1",
@@ -928,7 +928,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Key 2",
@@ -943,7 +943,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Key 3",
@@ -958,7 +958,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Key 4",
@@ -973,7 +973,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Key 5",
@@ -988,7 +988,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Key 6",
@@ -1003,7 +1003,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Key 7",
@@ -1018,7 +1018,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Key 8",
@@ -1033,7 +1033,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Key 9",
@@ -1048,7 +1048,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Key 10",
@@ -1063,7 +1063,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													selectOnFocus : true
 												},
-												minWidth : 60
+												minWidth : 55
 											},
 											{
 												text : "Cl/Prod Job Number",
@@ -1087,7 +1087,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													displayField : 'productionJobNumberDescription',
 													queryMode : 'local'
 												},
-												minWidth : 125
+												minWidth : 115
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1096,7 +1096,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												reference : 'halfDayColumn',
 //												flex : 1,
 												align : 'center',
-												minWidth : 100
+												minWidth : 80
 											},
 											{
 												text : 'Work Status',
@@ -1119,18 +1119,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													displayField : 'workStatusDescription',
 													queryMode : 'local'
 												},
-												minWidth : 100
+												minWidth : 90
 											},
 											{
 												xtype : 'checkcolumn',
-												text : 'On Production',
+												text : 'On Prod',
 												dataIndex : 'isProduction',
 												reference : 'onProductionColumn',
 //												flex : 1,
 												align : 'center',
 												//hidden : true,
 												hideable : false,
-												minWidth : 125
+												width : 70
 											},
 											{
 												text : 'Work Zone',
@@ -1153,7 +1153,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													displayField : 'workZone',
 													queryMode : 'local'
 												},
-												minWidth : 100
+												minWidth : 90
 											},
 											{
 												text : 'Trv. St.',
@@ -1174,7 +1174,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},
-												minWidth : 100
+												width : 80
 											},
 											{
 												text : 'Trv. End',
@@ -1195,7 +1195,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},
-												minWidth : 100
+												width : 80
 											},
 											{
 												text : 'Mkup In',
@@ -1216,7 +1216,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},
-												minWidth : 100
+												width : 80
 											},
 											{
 												text : 'Mkup Out',
@@ -1237,7 +1237,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},
-												minWidth : 100
+												width : 90
 											},
 											{
 												text : "Hotel to Set Time",
@@ -1253,7 +1253,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 125
+												width : 100
 											},
 											{
 												text : 'Time In',
@@ -1274,7 +1274,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},
-												minWidth : 80,
+												width : 80,
 												renderer : function(value) {
 													return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
 												}
@@ -1287,7 +1287,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 //												flex : 1,
 												align : 'center',
 												hideable : false,
-												minWidth : 60
+												width : 50
 											},
 											{
 												text : 'NDB Out',
@@ -1302,7 +1302,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  36
 												},
-												minWidth : 80
+												width : 90
 											},
 											{
 												text : 'NDB In',
@@ -1317,7 +1317,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  36
 												},
-												minWidth : 80
+												width : 90
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1328,7 +1328,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												align : 'center',
 												//hidden : true,
 												hideable : false,
-												minWidth : 100
+												width : 90
 											},
 											{
 												text : 'Meal1 Out',
@@ -1343,7 +1343,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 100
+												width : 95
 											},
 											{
 												text : 'Meal1 In',
@@ -1358,7 +1358,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 100
+												width : 90
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1367,7 +1367,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 //												flex : 1,
 												align : 'center',
 												reference : 'walkingMeal1Column',
-												minWidth : 100
+												width : 90
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1376,7 +1376,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												reference : 'meal2GraceColumn',
 //												flex : 1,
 												align : 'center',
-												minWidth : 100
+												width : 90
 											},
 											{
 												text : "Meal2 Out",
@@ -1390,7 +1390,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 80
+												width : 80
 											},
 											{
 												text : "Meal2 In",
@@ -1404,7 +1404,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 80
+												width : 80
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1413,7 +1413,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												reference : 'meal2WalkingColumn',
 //												flex : 1,
 												align : 'center',
-												minWidth : 80
+												width : 80
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1422,7 +1422,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												reference : 'wrapGraceColumn',
 //												flex : 1,
 												align : 'center',
-												minWidth : 100
+												width : 80
 											},
 											
 											{
@@ -1452,7 +1452,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 60
+												width : 60
 											},
 											{
 												text : "High Hours",
@@ -1674,7 +1674,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 80
+												width : 80
 											},
 											{
 												text : "Mkup Out",
@@ -1688,7 +1688,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 80
+												width : 90
 											},
 											
 											{
@@ -1703,7 +1703,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 80
+												width : 80
 											},
 											{
 												text : "Trv. End",
@@ -1717,7 +1717,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  99
 												},
-												minWidth : 80
+												width : 80
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1726,7 +1726,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												reference : 'wetColumn',
 //												flex : 1,
 												align : 'center',
-												minWidth : 70
+												width : 50
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1735,7 +1735,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												dataIndex : 'isSmoke',
 //												flex : 1,
 												align : 'center',
-												minWidth : 90
+												width : 50
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1744,7 +1744,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												dataIndex : 'isDust',
 //												flex : 1,
 												align : 'center',
-												minWidth : 60
+												width : 50
 											},
 											{	xtype : 'checkcolumn',
 												text : 'Snow',
@@ -1752,7 +1752,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												dataIndex : 'isSnow',
 //												flex : 1,
 												align : 'center',
-												minWidth : 60
+												width : 50
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1761,7 +1761,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												dataIndex : 'isWig',
 //												flex : 1,
 												align : 'center',
-												minWidth : 60
+												width : 50
 											},
 											{
 												xtype : 'checkcolumn',
@@ -1770,7 +1770,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												dataIndex : 'isMakeup',
 //												flex : 1,
 												align : 'center',
-												minWidth : 80
+												width : 60
 											},
 											{
 												text : "Bump",
@@ -1784,7 +1784,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													maxValue :  9999999
 												},
-												minWidth : 80
+												width : 70
 											},
 											{
 												text : "Allowance",
@@ -1798,7 +1798,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													maxValue :  9999999
 												},
-												minWidth : 100
+												width : 90
 											},
 											{
 												text : "Stunt Adj.",
@@ -1813,7 +1813,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													maxValue :  9999999
 												},
-												minWidth : 100
+												width : 90
 											},
 											{
 												text : "Other Adj.",
@@ -1828,7 +1828,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													maxLength : 10,
 													maxValue :  9999999
 												},
-												minWidth : 100
+												width : 90
 											},
 											{
 												text : "Drive Time",
@@ -1842,7 +1842,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													selectOnFocus : true,
 													maxValue :  999
 												},
-												minWidth : 100
+												width : 90
 											},
 											{   text : 'Work Location',
 												dataIndex : 'projectLocationId',
@@ -1873,7 +1873,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													xtype : 'textfield',
 													selectOnFocus : true
 												},
-												minWidth : 90
+												width : 80
 											},
 											{   text : 'Job Title',
 												//dataIndex : 'contractUnionScheduleOccupationId',
@@ -2064,7 +2064,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 														return "<bold><span style='color:red;'> Y </span></bold>";
 													}
 												},
-												minWidth : 100
+												width : 90
 											},
 											{
 												text : 'Sick/Vacation',
@@ -2101,7 +2101,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 													minValue : 0,
 													maxValue :  8
 												},
-												minWidth : 60
+												width : 60
 											}
 											]
 									    },
