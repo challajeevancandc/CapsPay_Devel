@@ -359,7 +359,8 @@ AS
                 INNER JOIN Capspay.Tc_Fringe tcf ON Tcf.timecard_header_id = Tch.timecard_header_id
                                                     AND Tcf.is_deleted = 0
                 INNER JOIN Capspay.Fr_Fringe_Line frl ON Frl.fr_fringe_line_id = Tcf.fr_fringe_line_id
-                                                         AND Frl.is_deleted = 0
+                                                         --AND Frl.is_deleted = 0
+											  /*removed is_deleted=0, because used fringe lines deleted */
                                                          AND Frl.is_bill_to_client = 1
                 GROUP      BY
                   Tig.invoice_group_id

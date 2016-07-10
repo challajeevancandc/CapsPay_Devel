@@ -227,7 +227,8 @@ AS
                                               AND Tcf.Is_deleted = 0
           INNER JOIN Capspay.Fr_fringe_line frl ON Frl.Fr_fringe_line_id = Tcf.Fr_fringe_line_id
                                                    AND Frl.Is_bill_to_client = 1
-                                                   AND Frl.Is_deleted = 0
+                                                   --AND Frl.Is_deleted = 0
+										 /*removed is_deleted=0, because used fringe lines deleted */
           GROUP      BY
             Ttc.Batch_id
 
