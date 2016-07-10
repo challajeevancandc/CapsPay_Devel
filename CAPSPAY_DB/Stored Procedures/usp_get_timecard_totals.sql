@@ -168,7 +168,8 @@ AS
                              COALESCE(SUM(fringe_amount), 0) AS valueField
                   FROM       Capspay.Tc_Fringe AS tcf
                   INNER JOIN Capspay.Fr_Fringe_Line fl ON fl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                          AND fl.is_deleted = 0
+                                                          --AND fl.is_deleted = 0
+											   /*removed is_deleted=0, because used fringe lines deleted */
                   WHERE      tcf.is_deleted = 0
                              AND fl.is_bill_to_client = 1
                              AND timecard_header_id = @P_Timecard_Header_Id) AS a

@@ -876,7 +876,8 @@ AS
           INNER JOIN Capspay.Tc_Fringe tcf ON tcf.tc_fringe_id = tcg.tc_fringe_payout_id
                                               AND tcf.is_deleted = 0
           INNER JOIN Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                   AND frl.is_deleted = 0
+                                                   --AND frl.is_deleted = 0
+										 /*removed is_deleted=0, because used fringe lines deleted */
           INNER JOIN Capspay.Fr_Fringe_Mapping frm ON frm.fr_fringe_type_id = frl.fr_fringe_type_id
                                                       AND frm.fr_fringe_rule_id = frl.fr_fringe_rule_id
                                                       AND frm.client_id = proj.client_id

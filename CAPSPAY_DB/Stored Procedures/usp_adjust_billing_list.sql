@@ -84,7 +84,8 @@ AS
                                                  AND tax_type.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = tcb.client_prod_job_num_id
       LEFT JOIN  Capspay.Fr_Fringe_Line frl ON frl.fr_fringe_line_id = tcb.fr_fringe_line_id
-                                               AND frl.is_deleted = 0
+                                               --AND frl.is_deleted = 0
+									  /*removed is_deleted=0, because used fringe lines deleted */
       LEFT JOIN  Capspay.Fr_Fringe_Type frt ON frt.fr_fringe_type_id = frl.fr_fringe_type_id
                                                AND frt.is_deleted = 0
       LEFT JOIN CapsPay.Cf_Wc_State wc_st ON wc_st.Wc_State_Id = tcb.Wc_State_Id AND wc_st.Is_Deleted = 0

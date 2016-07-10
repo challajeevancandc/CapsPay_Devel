@@ -481,7 +481,8 @@ AS
       INNER JOIN Capspay.Tc_Fringe billing ON tch.timecard_header_id = billing.timecard_header_id
                                               AND billing.is_deleted = 0
       INNER JOIN Capspay.Fr_Fringe_Line frLine ON billing.fr_fringe_line_id = frLine.fr_fringe_line_id
-                                                  AND frline.is_deleted = 0
+                                                  --AND frline.is_deleted = 0
+										/*removed is_deleted=0, because used fringe lines deleted */
       INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
                                                   AND frType.is_deleted = 0
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tch.pay_sheet_id = sheet.pay_sheet_id
