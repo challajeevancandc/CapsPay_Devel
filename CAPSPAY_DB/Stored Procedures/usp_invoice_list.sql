@@ -414,7 +414,7 @@ AS
                                                                    AND Inv.is_deleted = 0
                               WHERE      Inv.invoice_group_id = Tig.invoice_group_id
                                          AND Inv.is_deleted = 0
-                              FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Clientname,
+                              FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Clientname,
                        STUFF((SELECT     DISTINCT
                                          concat(Proj.proj_name, ',')
                               FROM       Capspay.Cl_Project proj
@@ -424,7 +424,7 @@ AS
                                                                    AND Inv.is_deleted = 0
                               WHERE      Inv.invoice_group_id = Tig.invoice_group_id
                                          AND Inv.is_deleted = 0
-                              FOR Xml Path(''), Type).Value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname
+                              FOR Xml Path(''), Type).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname
                 INTO   #tmp_ig_batch_invoice
                 FROM   #tmp_ig_list tig
                 GROUP  BY
