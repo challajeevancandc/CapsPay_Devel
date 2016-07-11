@@ -17,15 +17,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 					},
 					scrollable : true,
 					
-					items : [{
-						xtype : 'form',
-						reference : 'oneDaySagVoucherForm',
-						frame : true,
-						width : 892,
-						layout: {
-					        type: 'vbox'
-					},
-					
 					tbar : [{
 						xtype : 'textfield',
 						fieldLabel : 'Enter SSN',
@@ -46,7 +37,14 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							click : 'onLookUpBtnClick'
 						}
 					}],
-					
+					items : [{
+						xtype : 'form',
+						reference : 'oneDaySagVoucherForm',
+//						frame : true,
+						width : 892,
+						layout: {
+					        type: 'vbox'
+					},
 					items : [
 					         {
 					        	 xtype : 'fieldset',
@@ -68,23 +66,62 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 													},
 													layout : 'hbox',
 													items : [{
+											        	 xtype : 'hiddenfield',
+											        	 reference : 'projectEmployeeField',
+											        	 name : 'projectEmployeeId'
+											         },
+											         {
+											        	 xtype : 'hiddenfield',
+											        	 name : 'contractType'
+											         },
+											         {
+											        	 xtype : 'hiddenfield',
+											        	 name : 'employeeId'
+											         },
+											          {
+											        	 xtype : 'hiddenfield',
+											        	 name : 'timecardTypeId'
+											         },
+											         {
+											        	 xtype : 'hiddenfield',
+											        	 reference : 'timecardHeaderId',
+											        	 name : 'timecardHeaderId'
+											         },
+											         {
+											        	 xtype : 'hiddenfield',
+											        	 reference : 'unionLocalId',
+											        	 name : 'unionLocalId'
+											         },
+											          {
+											        	 xtype : 'hiddenfield',
+											        	 name : 'timecardType'
+											         },		
+											         {
+														xtype : 'hiddenfield',
+														name : 'eorEmployeeId',
+														reference : 'eorEmployeeIdField'
+													},{
 														xtype : 'displayfield',
 														name : 'lastName',
+														reference : 'lastNameField',
 														width : 100,
 														fieldLabel : 'Last Name'
 													},{
 														xtype : 'displayfield',
 														name : 'firstName',
+														reference : 'firstNameField',
 														width : 100,
 														fieldLabel : 'First Name'
 													},{
 														xtype : 'displayfield',
 														name : 'projectName',
+														reference : 'projectNameField',
 														width : 310,
 														fieldLabel : 'Production Title'
 													},{
 														xtype : 'displayfield',
 														name : 'basicWageRate',
+														reference : 'basicWageRateField',
 														width : 150,
 														fieldLabel : 'Basic Wage Rate'
 													}]
@@ -96,9 +133,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 													    margin : '0 0 0 10'
 													},
 													layout : 'hbox',
-													items : [{
+													items : [ {
 														xtype : 'displayfield',
 														name : 'ssn',
+														reference : 'ssnField',
 														width : 100,
 														fieldLabel : 'SSN'
 													},{
@@ -197,6 +235,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 												xtype : 'checkbox',
 												name : 'meal1Grace',
 												width : 50,
+												inputValue : 1,
+												uncheckedValue : 0,
 												fieldLabel : 'Grace'
 											}]
 										} ,{
@@ -224,6 +264,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 												xtype : 'checkbox',
 												name : 'meal2Wrap',
 												width : 50,
+												inputValue : 1,
+												uncheckedValue : 0,
 												fieldLabel : 'Wrap'
 											}]
 										},  {
@@ -292,7 +334,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											fieldLabel : 'Hol',
 											width : 20,
 											margin : '0 0 0 5',
+											inputValue : 1,
+											uncheckedValue : 0,
 											reference : 'holidayField',
+											
 											name : 'isHoliday'
 										},{
 											xtype : 'displayfield',
@@ -305,6 +350,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											xtype : 'checkbox',
 											name : 'isNdb',
 											width : 30,
+											inputValue : 1,
+											uncheckedValue : 0,
 											fieldLabel : 'NDB'
 										},{
 											xtype : 'customnumberfield',
@@ -395,6 +442,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 												name : 'isAuto',
 												width : 40,
 												margin : '0 0 0 5',
+												inputValue : 1,
+												uncheckedValue : 0,
 												fieldLabel : 'Scale'
 											},{
 												xtype : 'customnumberfield',
@@ -412,7 +461,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											//bodyStyle : 'background : #F6F6F6',
 											defaults : {
 											    labelSeparator : '',
-											    labelAlign : 'top'//,
+											    labelAlign : 'top',
+											    inputValue : 1,
+												uncheckedValue : 0
 											   // margin : '0 0 0 5'
 											},
 											items : [{
@@ -490,6 +541,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											width : 100,
 											reference : 'photoDoubleField',
 											margin : '0 0 0 5',
+											inputValue : 1,
+											uncheckedValue : 0,
 											name : 'isPhotoDouble'
 										}, {
 											xtype : 'customnumberfield',
@@ -537,6 +590,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											fieldLabel : 'Flagged',
 											width : 60,
 											margin : '0 0 0 5',
+											inputValue : 1,
+											uncheckedValue : 0,
 											name : 'isFlagged'
 										},{
 											xtype : 'customnumberfield',
@@ -545,7 +600,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											margin : '0 0 0 5',
 											name : 'estimatedGross'
 										}]
-									},{
+									},									
+									
+									{
 										xtype : 'grid',
 										scrollable : true,
 										margin : '10 0 10 0',

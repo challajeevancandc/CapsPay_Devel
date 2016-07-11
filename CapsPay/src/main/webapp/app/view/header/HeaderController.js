@@ -234,6 +234,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
         					 var record = Ext.decode(operation._response.responseText)[0];
         	                 if (record) { 
         	                	 // setting current client data
+        	                	 Helper.setClientId(record.clientId);
         	                	 Helper.setCurrentClientData(record);
         	                 }
         				}
@@ -248,6 +249,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
         				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
         					 var record = Ext.decode(operation._response.responseText)[0];
         	                 if (record) { 
+        	                	 Helper.setBatchId(record.batchId);
         	                	 // setting current client data
         	                	 Helper.setCurrentBatchData(record);
         	                 }
