@@ -2495,14 +2495,15 @@ public class HtgServiceImpl implements HtgService
 					&& !"PayAddlDay".equals(codRule.getProcessOption())   //Handled separately
 					&& !"Day7_Curr".equals(codRule.getProcessOption())    //Handled separately
 					&& codRule.getIsChangeOut() == 1
-					&& codRule.getOutTimeOfDay().compareTo(tcd.getTimeOut()) < 0
-					&& codRule.getOutTimeOfDay().add(new BigDecimal("24.0")).compareTo(tempOut) < 0
+					&& codRule.getOutTimeOfDay().compareTo(tempOut) < 0
 					&& (StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
-							|| ("MX".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && codRule.getElapsedHours().compareTo(codRule.getOutTimeOfDay().subtract(tempIn)) > 0)
-							|| ("MN".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && codRule.getElapsedHours().compareTo(codRule.getOutTimeOfDay().subtract(tempIn)) <= 0))) {
+							|| ("MX".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && (codRule.getElapsedHours().compareTo(BigDecimal.ZERO) == 0 
+																|| codRule.getElapsedHours().compareTo(codRule.getOutTimeOfDay().subtract(tempIn)) > 0))
+							|| ("MN".equalsIgnoreCase(codRule.getElapsedHoursCondition()) && (codRule.getElapsedHours().compareTo(BigDecimal.ZERO) == 0 
+													|| codRule.getElapsedHours().compareTo(codRule.getOutTimeOfDay().subtract(tempIn)) <= 0)))) {
 				
 				codRule.setCodCurrent(0);
-				codRule.setProcessOption(STR_NONE);
+				codRule.setProcessOption2(STR_NONE);
 				
 				for (int i = 0; i < dayPunchDataList.size(); i++) {
 					HtgDayPunchData pd = dayPunchDataList.get(i);
@@ -2517,7 +2518,9 @@ public class HtgServiceImpl implements HtgService
 							HtgDayPunchData punchData2 = new HtgDayPunchData();
 							BeanUtils.copyProperties(punchData2, pd);
 							pd.setEndTime(pd.getEndTime().subtract(diff));
+							pd.setPunchTime(pd.getPunchTime().subtract(diff));
 							punchData2.setStartTime(punchData2.getStartTime().add(diff));
+							punchData2.setPunchTime(diff);
 							punchData2.setIsCodGridChange(firstInGridChange);
 							dayPunchDataList.add(i++, punchData2);
 							firstInGridChange = 0;
@@ -2541,8 +2544,10 @@ public class HtgServiceImpl implements HtgService
 						&& !"PayAddlDay".equals(codNextDayRule.getProcessOption())  	//Handled separately
 						&& !"Day7_Curr".equals(codNextDayRule.getProcessOption())   	//Handled separately
 						&& codNextDayRule.getOutTimeOfDay().add(new BigDecimal("24.0")).compareTo(tempOut) < 0
-						&& (("MX".equalsIgnoreCase(codNextDayRule.getElapsedHoursCondition()) && codNextDayRule.getElapsedHours().compareTo(codNextDayRule.getOutTimeOfDay().subtract(tempIn)) > 0)
-							|| ("MN".equalsIgnoreCase(codNextDayRule.getElapsedHoursCondition()) && codNextDayRule.getElapsedHours().compareTo(codNextDayRule.getOutTimeOfDay().subtract(tempIn)) <= 0))) {
+						&& (("MX".equalsIgnoreCase(codNextDayRule.getElapsedHoursCondition()) && (codNextDayRule.getElapsedHours().compareTo(BigDecimal.ZERO) == 0 
+																|| codNextDayRule.getElapsedHours().compareTo(codNextDayRule.getOutTimeOfDay().subtract(tempIn)) > 0))
+							|| ("MN".equalsIgnoreCase(codNextDayRule.getElapsedHoursCondition()) && (codNextDayRule.getElapsedHours().compareTo(BigDecimal.ZERO) == 0 
+															|| codNextDayRule.getElapsedHours().compareTo(codNextDayRule.getOutTimeOfDay().subtract(tempIn)) <= 0)))) {
 					
 					
 					//This should be very rare, employee would have to start work on say a Monday, 
@@ -2564,8 +2569,10 @@ public class HtgServiceImpl implements HtgService
 								
 								HtgDayPunchData punchData2 = new HtgDayPunchData();
 								BeanUtils.copyProperties(punchData2, pd);
+								pd.setPunchTime(pd.getPunchTime().subtract(diff));
 								pd.setEndTime(pd.getEndTime().subtract(diff));
 								punchData2.setStartTime(punchData2.getStartTime().add(diff));
+								punchData2.setPunchTime(diff);
 								punchData2.setIsCodGridChange(firstOutGridChange);
 								dayPunchDataList.add(i++, punchData2);
 								firstOutGridChange = 0;
@@ -2617,11 +2624,14 @@ public class HtgServiceImpl implements HtgService
 							
 							BigDecimal diff = pd.getEndTime().subtract(codNextDayRule.getInTimeOfDay());
 							
+							
 							HtgDayPunchData punchData2 = new HtgDayPunchData();
 							BeanUtils.copyProperties(punchData2, pd);
+							pd.setPunchTime(pd.getPunchTime().subtract(diff));
 							pd.setEndTime(pd.getEndTime().subtract(diff));
 							punchData2.setStartTime(punchData2.getStartTime().add(diff));
 							punchData2.setIsCodGridChange(firstInGridChange);
+							punchData2.setPunchTime(diff);
 							dayPunchDataList.add(i++, punchData2);
 							firstInGridChange = 0;
 						} else {
@@ -2781,7 +2791,7 @@ public class HtgServiceImpl implements HtgService
 							BigDecimal mult = BigDecimal.ZERO;
 							
 							if (codRule.getProcessOption().startsWith("PayMin")) {
-								mult = new BigDecimal(codNextDayRule.getProcessOption().substring(6)).multiply(MULTIPLIER_100X);
+								mult = new BigDecimal(codRule.getProcessOption().substring(6)).multiply(MULTIPLIER_100X);
 							} else if (codRule.getProcessOption().startsWith("DoubleMults")) {
 								mult = punchData.getMultiplier().multiply(new BigDecimal(2));
 							}
