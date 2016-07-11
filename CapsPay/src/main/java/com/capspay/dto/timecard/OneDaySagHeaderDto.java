@@ -213,7 +213,7 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private int isCalcError;
     
-    private int updateCount;
+    private Integer updateCount;
     
     private Integer deleted;
     
@@ -324,6 +324,10 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private BigDecimal adjustment = BigDecimal.ZERO;
     
+    private BigDecimal additionalSpot = BigDecimal.ZERO;
+    
+    private BigDecimal integrationFee = BigDecimal.ZERO;
+    
     private String workStatus;
     
     private String workStatusDescription;
@@ -341,6 +345,12 @@ public class OneDaySagHeaderDto implements Serializable {
     private Integer occupationId;
     
     private Integer otherPayDefinitionId;
+    
+    private Integer textId;
+    
+    private String residentGeoCode;
+    
+    private BigDecimal dailyPay = BigDecimal.ZERO;
     
     private List<CrewTimecardDayDto> timecardDayList;
     
@@ -998,11 +1008,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.isCalcError = isCalcError;
 	}
 
-	public int getUpdateCount() {
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(int updateCount) {
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
 
@@ -1402,8 +1412,6 @@ public class OneDaySagHeaderDto implements Serializable {
 		return bump;
 	}
 	
-	
-
 	public BigDecimal getTotalBump() {
 		return totalBump;
 	}
@@ -1496,6 +1504,30 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.otherPayDefinitionId = otherPayDefinitionId;
 	}
 
+	public Integer getTextId() {
+		return textId;
+	}
+
+	public void setTextId(Integer textId) {
+		this.textId = textId;
+	}
+
+	public String getResidentGeoCode() {
+		return residentGeoCode;
+	}
+
+	public void setResidentGeoCode(String residentGeoCode) {
+		this.residentGeoCode = residentGeoCode;
+	}
+
+	public BigDecimal getDailyPay() {
+		return dailyPay;
+	}
+
+	public void setDailyPay(BigDecimal dailyPay) {
+		this.dailyPay = dailyPay;
+	}
+
 	public List<CrewTimecardDayDto> getTimecardDayList() {
 		return timecardDayList;
 	}
@@ -1550,6 +1582,22 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setDeductions(List<TimecardDeductionDto> deductions) {
 		this.deductions = deductions;
+	}
+
+	public BigDecimal getAdditionalSpot() {
+		return additionalSpot;
+	}
+
+	public void setAdditionalSpot(BigDecimal additionalSpot) {
+		this.additionalSpot = additionalSpot;
+	}
+
+	public BigDecimal getIntegrationFee() {
+		return integrationFee;
+	}
+
+	public void setIntegrationFee(BigDecimal integrationFee) {
+		this.integrationFee = integrationFee;
 	}
 
 }

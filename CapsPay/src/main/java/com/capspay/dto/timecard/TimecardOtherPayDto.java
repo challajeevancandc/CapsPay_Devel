@@ -13,9 +13,9 @@ public class TimecardOtherPayDto implements Serializable {
 	private Long timecardHeaderId;
 	private Long timecardDayId;
 	private String otherPayDate;
-	private BigDecimal otherPayRate;
-	private BigDecimal otherPayQuantity;
-	private BigDecimal otherPayTotalGross;
+	private BigDecimal otherPayRate = BigDecimal.ZERO;
+	private BigDecimal otherPayQuantity = BigDecimal.ZERO;
+	private BigDecimal otherPayTotalGross = BigDecimal.ZERO;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -35,7 +35,7 @@ public class TimecardOtherPayDto implements Serializable {
 	private Integer isMultiple;
 	private Integer isUsage;
 	private Integer isSession;
-	private BigDecimal scale;
+	private BigDecimal scale = BigDecimal.ZERO;
 	private Integer isVacation;
 	private Integer isHoliday;
 	private Integer isMisc;

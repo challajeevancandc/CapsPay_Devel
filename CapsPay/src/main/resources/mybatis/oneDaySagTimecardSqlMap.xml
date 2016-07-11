@@ -3,15 +3,15 @@
 <mapper namespace="oneDaySagTimecardSqlMap">
 
 <select id="getTimecardHeaderDetail" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.OneDaySagHeaderDto">
-		CapsPay.usp_htg_get_timecard_details_list #{timecardHeaderId}, null
+		CapsPay.usp_htg_get_timecard_details_list #{timecardHeaderId}, null;
 </select>
 
   <select id="getTimecardDayList" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.CrewTimecardDayDto">
-		CapsPay.usp_htg_get_time_card_day_list #{timecardHeaderId}
+		CapsPay.usp_htg_get_time_card_day_list #{timecardHeaderId};
   </select>
 
  <select id="getTimecardDefaultsSettingBySsn" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.OneDaySagHeaderDto">
-		CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId},  #{batchId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn} 
+		CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId},  #{batchId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn};
   </select>
     
  <select id="getBatchDefaultList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.BatchDefaultDto">
@@ -171,6 +171,130 @@
 		WHERE   Other_Pay_Definition_Id = #{otherPayDefinitionId}
 		        AND Contract_Id = #{contractId}
 		        AND Is_Deleted = 0;    
+    
+    </select>
+    <update id="deletePreviousOtherPay" parameterType="java.util.Map">
+    
+		UPDATE  CapsPay.Tc_Other_Pay
+		SET     Is_Deleted = 1,
+				Updated_By = #{updateUser}
+		WHERE   Timecard_Day_Id = #{timecardDayId}
+		        AND Timecard_Header_Id = #{timecardHeaderId};    
+    
+    </update>
+    
+    <select id="getBatchOtherPayDefAndAssignment" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.OtherPayScaleRateData">
+    
+		SELECT  Other_pay_def.other_pay_definition_id AS otherPayDefinitionId,
+		        Other_pay_def.am_pay_code AS amPayCode,
+		        COALESCE(Other_pay_scale.scale_rate, Other_pay_def.scale_rate) AS contractScaleRate,
+		        COALESCE(Other_pay_scale.Is_Affects_Ot_Rate, Other_pay_def.Is_Affects_Ot_Rate) AS isAffectsOtRate,
+		        Other_pay_def.Is_Pay_Using_Occ_Scale_Rate AS isPayUsingOccScaleRate,
+		        COALESCE(Other_pay_cc_mapping.batch_other_pay_costcode_mapping_id, 0) AS otherPayAssignmentId,
+		        COALESCE(Other_pay_cc_mapping.batch_id, 0) AS batchId,
+		        COALESCE(Other_pay_cc_mapping.tk1_val, '') AS tk1Value,
+		        COALESCE(Other_pay_cc_mapping.tk2_val, '') AS tk2Value,
+		        COALESCE(Other_pay_cc_mapping.tk3_val, '') AS tk3Value,
+		        COALESCE(Other_pay_cc_mapping.tk4_val, '') AS tk4Value,
+		        COALESCE(Other_pay_cc_mapping.tk5_val, '') AS tk5Value,
+		        COALESCE(Other_pay_cc_mapping.tk6_val, '') AS tk6Value,
+		        COALESCE(Other_pay_cc_mapping.tk7_val, '') AS tk7Value,
+		        COALESCE(Other_pay_cc_mapping.tk8_val, '') AS tk8Value,
+		        COALESCE(Other_pay_cc_mapping.tk9_val, '') AS tk9Value,
+		        COALESCE(Other_pay_cc_mapping.tk10_val, '') AS tk10Value
+		FROM    Capspay.As_Other_Pay_Definition other_pay_def
+		        LEFT OUTER JOIN Capspay.As_Other_Pay_Scale_Rate other_pay_scale ON Other_pay_scale.other_pay_definition_id = Other_pay_def.other_pay_definition_id
+		                                                              AND Other_pay_scale.is_deleted = 0
+		                                                              AND other_pay_scale.Contract_Id = #{contractId}
+		        INNER JOIN Capspay.Pa_Batch_Other_Pay_Costcode_Mapping other_pay_cc_mapping ON Other_pay_cc_mapping.other_pay_definition_id = Other_pay_def.other_pay_definition_id
+		                                                              AND Other_pay_cc_mapping.is_deleted = 0
+		                                                              AND other_pay_cc_mapping.contract_id = #{contractId}
+		                                                              AND other_pay_cc_mapping.batch_id = #{batchId}
+		                                                              AND ( other_pay_cc_mapping.union_contract_id = #{contractUnionId} OR other_pay_cc_mapping.union_contract_id IS NULL )
+		                                                              AND ( other_pay_cc_mapping.schedule_id = #{contractUnionScheduleId} OR other_pay_cc_mapping.schedule_id IS NULL )
+		                                                              AND ( other_pay_cc_mapping.schedule_occupation_id = #{contractUnionScheduleOccupationId} OR other_pay_cc_mapping.schedule_occupation_id IS NULL )
+		        LEFT JOIN capspay.hg_contract_type cont_type ON cont_type.Contract_Type_Id = other_pay_cc_mapping.Contract_Type_Id
+		                                                        AND cont_type.is_deleted = 0
+		                                                        AND ( cont_type.Contract_type = #{contractType} OR ISNULL(cont_type.Contract_type, '') = '' )
+		        LEFT JOIN CapsPay.Cl_Budget_Type budget_type ON budget_type.Budget_Type_Id = other_pay_cc_mapping.Budget_Type_Id
+		                                                        AND budget_type.is_deleted = 0
+		                                                        AND ( budget_type.budget_type = #{budget} OR ISNULL(budget_type.budget_type, '') = '')
+		        LEFT JOIN CapsPay.su_hire_location hire_location ON hire_location.hire_location_id = other_pay_cc_mapping.hire_location_id
+		                                                            AND hire_location.is_deleted = 0
+		                                                            AND ( hire_location.hire_location_id = #{hireLocationId} OR ISNULL(hire_location.hire_location_id, '') IS NULL )
+		                                                            AND ( other_pay_cc_mapping.Work_zone = '' OR other_pay_cc_mapping.Work_zone = '' )
+		                                                            AND ( other_pay_cc_mapping.Is_Prod = #{isProd} OR other_pay_cc_mapping.Is_Prod = 'on')
+		WHERE   other_pay_def.Other_pay_code = #{otherPayCode}
+		        AND Other_pay_def.is_deleted = 0
+		ORDER BY Other_pay_cc_mapping.schedule_occupation_id DESC,
+		        Other_pay_cc_mapping.schedule_id DESC,
+		        Other_pay_cc_mapping.union_contract_id DESC,
+		        cont_type.Contract_type DESC,
+		        budget_type.Budget_type DESC,
+		        hire_location.Hire_location_id DESC,
+		        Other_pay_cc_mapping.work_zone DESC,
+		        Other_pay_cc_mapping.is_prod DESC,
+		        Other_pay_def.other_pay_code
+		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;    
+    
+    </select>
+    
+    <select id="getOtherPayDefAndAssignment" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.OtherPayScaleRateData">
+    
+		SELECT  aex.Other_pay_definition_id AS otherPayDefinitionId,
+		        aex.Am_pay_code AS amPayCode,
+		        COALESCE(Scale.Scale_rate, aex.Scale_rate) AS contractScaleRate,
+		        COALESCE(Scale.Is_affects_ot_rate, aex.Is_affects_ot_rate) AS isAffectsOtRate,
+		        aex.Is_pay_using_occ_scale_rate AS isPayUsingOccScaleRate,
+		        COALESCE(aexa.Other_pay_assignment_id, 0) AS otherPayAssignmentId,
+		        COALESCE(aexa.Client_id, 0) AS clientId,
+		        COALESCE(aexa.tk1_val, '') AS tk1Value,
+		        COALESCE(aexa.tk2_val, '') AS tk2Value,
+		        COALESCE(aexa.tk3_val, '') AS tk3Value,
+		        COALESCE(aexa.tk4_val, '') AS tk4Value,
+		        COALESCE(aexa.tk5_val, '') AS tk5Value,
+		        COALESCE(aexa.tk6_val, '') AS tk6Value,
+		        COALESCE(aexa.tk7_val, '') AS tk7Value,
+		        COALESCE(aexa.tk8_val, '') AS tk8Value,
+		        COALESCE(aexa.tk9_val, '') AS tk9Value,
+		        COALESCE(aexa.tk10_val, '') AS tk10Value
+		FROM    Capspay.As_other_pay_definition aex
+		        LEFT OUTER JOIN Capspay.As_other_pay_scale_rate scale ON Scale.Other_pay_definition_id = aex.Other_pay_definition_id
+		                                                              AND Scale.Is_deleted = 0
+		                                                              AND Scale.Contract_id = #{contractId}
+		        LEFT OUTER JOIN Capspay.As_other_pay_assignment aexa ON aexa.Other_pay_definition_id = aex.Other_pay_definition_id AND aexa.Is_deleted = 0
+		                                                              AND aexa.Contract_id = #{contractId} 
+		                                                              AND aexa.Client_id = #{clientId}
+		                                                              AND ( aexa.Union_contract_id = #{contractUnionId} OR aexa.Union_contract_id IS NULL )
+		                                                              AND ( aexa.Schedule_id = #{contractUnionScheduleId} OR aexa.Schedule_id IS NULL )
+		                                                              AND ( aexa.Schedule_occupation_id = #{contractUnionScheduleOccupationId} OR aexa.Schedule_occupation_id IS NULL )
+		                                                              AND ( aexa.Hire_location_id = #{hireLocationId} OR aexa.Hire_location_id IS NULL )
+		                                                              AND ( aexa.Work_zone = '' OR aexa.Work_zone = '' )
+		                                                              AND ( aexa.Is_prod = #{isProd} OR aexa.Is_prod = '' )
+		                                                              AND aexa.Effective_date = <![CDATA[ ( SELECT MAX(Aexa2.Effective_date)
+																							                 FROM   Capspay.As_other_pay_assignment aexa2
+																							                 WHERE  aexa.Other_pay_assignment_id = Aexa2.Other_pay_assignment_id
+																							                        AND Aexa2.Is_deleted = 0
+																							                        AND Aexa2.Effective_date <= GETDATE()
+																							               ) ]]> 
+		        INNER JOIN capspay.hg_contract cont ON cont.Contract_Id = aexa.Contract_Id
+		                                               AND cont.Is_Deleted = 0
+		        INNER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = cont.Contract_Type_Id
+		                                                         AND cont_type.Contract_Type = #{contractType}
+		        LEFT JOIN CapsPay.Cl_Budget_Type budget ON budget.Budget_Type_Id = aexa.Budget_Type_Id
+		                                                   AND budget.Budget_Type = ''
+		WHERE   aex.other_pay_code = #{otherPayCode}
+		        AND aex.Is_deleted = 0
+		ORDER BY aexa.schedule_occupation_id DESC,
+		        aexa.schedule_id DESC,
+		        aexa.union_contract_id DESC,
+		        cont.contract_type_id DESC,
+		        aexa.budget_type_id DESC,
+		        aexa.hire_location_id DESC,
+		        aexa.work_zone DESC,
+		        aexa.is_prod DESC,
+		        aex.other_pay_code
+		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
     
     </select>
 </mapper>
