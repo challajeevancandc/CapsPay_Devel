@@ -22,6 +22,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.OtherPayScaleRateData;
 import com.capspay.model.timecard.TimecardOtherPay;
+import com.capspay.utils.ApplicationConstants;
 
 @Repository
 public class OneDaySagTimecardDaoImpl implements OneDaySagTimecardDao {
@@ -104,6 +105,16 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	}
 	
 	@Override
+	public Integer deletePreviousOtherPay(Long timecardHeaderId, Integer updateUser, Long timecardDayId) {
+		logger.info("OneDaySagTimecardDaoImpl -> deletePreviousOtherPay");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updateUser", updateUser);
+		params.put("timecardDayId", timecardDayId);
+		return sessionTemplate.update("oneDaySagTimecardSqlMap.deletePreviousOtherPay", params);
+	}
+	
+	@Override
 	public OtherPayScaleRateData getOtherPayScaleRate(Integer otherPayDefinitionId, Integer contractId) {
 		logger.info("OneDaySagTimecardDaoImpl -> getOtherPayScaleRate");
 		
@@ -113,6 +124,32 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		
 		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getBatchStatus", params);
 	}
+	
+	@Override
+	public OtherPayScaleRateData getBatchOtherPayDefAndAssignment(String otherPayCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer clientId, Integer contractId, Integer contractUnionScheduleId, String contractType, Long batchId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getBatchOtherPayDefAndAssignment");
+		
+		OtherPayScaleRateData otherPayData = new OtherPayScaleRateData();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("otherPayCode", otherPayCode);
+		params.put("hireLocationId", hireLocationId);
+		params.put("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);
+		params.put("contractUnionId", contractUnionId);
+		params.put("clientId", clientId);
+		params.put("contractId", contractId);
+		params.put("contractUnionScheduleId", contractUnionScheduleId);
+		params.put("contractType", contractType);
+		params.put("batchId", batchId);
+		params.put("workZone", ApplicationConstants.EMPTY_STRING);
+		params.put("isProd", "on");
+		
+		otherPayData = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getBatchOtherPayDefAndAssignment", params);
+		
+		if (otherPayData == null) {
+			otherPayData = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getOtherPayDefAndAssignment", params);
+		}
+		return otherPayData;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -121,5 +158,4 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
 }

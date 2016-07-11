@@ -258,10 +258,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	@Override
 	public void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) throws ParseException, IllegalAccessException, InvocationTargetException {
 
-		int firstDayOfTimecard = 1;
+//		int firstDayOfTimecard = 1;
 		int dayNumber = 1;
 		int consecutiveDayNumber = 1;
-		boolean prevWeekExist = false;
+//		boolean prevWeekExist = false;
 		int firstDataEntryDay = -1;
 
 		originalTch = new CrewTimecardHeaderDto();

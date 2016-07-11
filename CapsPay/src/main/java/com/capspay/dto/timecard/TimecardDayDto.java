@@ -94,7 +94,7 @@ public class TimecardDayDto implements Serializable {
 	private Integer isPhotoDouble;
 	private Integer isIntegration;
 	private Integer isForeignUse;
-	private BigDecimal bump;
+	private BigDecimal bump = BigDecimal.ZERO;
 	private BigDecimal prodFee;
 	private BigDecimal prodFeeCap;
 	private BigDecimal distantProdFee;
