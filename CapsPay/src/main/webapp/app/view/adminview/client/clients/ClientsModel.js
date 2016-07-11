@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 	'CapsPay.model.setup.DiskFormat' , 'CapsPay.model.setup.CostGroup',
 	'CapsPay.model.setup.WcGroup', 'CapsPay.model.setup.ClientBillingPool',
 	'CapsPay.model.setup.ProductLine',
-	'CapsPay.model.client.ParentClient',
+	'CapsPay.model.client.ParentClient'
 	],
 	alias : 'viewmodel.client-clients-viewmodel',
 	stores : {
