@@ -143,6 +143,8 @@ public class OneDaySagHeaderDto implements Serializable {
 	
 	private int isPayAtScaleRate;
 	
+	private String batchType;
+	
 	//private int isRetainColumns;
 	    
    //Tracking keys information
@@ -213,9 +215,9 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private int updateCount;
     
-    private int deleted;
+    private Integer deleted;
     
-    private int updateUser;
+    private Integer updateUser;
     
     private int projectEmployeeUpdateCount;
     
@@ -876,6 +878,14 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.isPayAtScaleRate = isPayAtScaleRate;
 	}
 
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
+	}
+
 	public Integer getContractId() {
 		return contractId;
 	}
@@ -996,19 +1006,19 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public int getDeleted() {
+	public Integer getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(int deleted) {
+	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
 
-	public int getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(int updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
