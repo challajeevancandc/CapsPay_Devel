@@ -1552,6 +1552,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					noOfDaysForCopyTimes.filterBy(function(record){
 						if (record.get('timecardDayId') != null && record.get('timecardDayId') != 0) return true;
 					});
+					var temp = noOfDaysForCopyTimes.data;
+					var temp1 = me.lookupReference('crewTimecardGrid').getStore().data;
+					if (temp1.length != 7) {
+						me.lookupReference('crewTimecardGrid').getStore().data = temp;
+						noOfDaysForCopyTimes.data = temp1;
+					}
 					for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
 						var record = crewTimecardData.timecardDayList[i];
 						
@@ -1596,7 +1602,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							
 						}
 					}
-					
+					noOfDaysForCopyTimes = null;
 					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 														
 				}  else {
