@@ -367090,6 +367090,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                 },
                                 {
                                     xtype: 'hiddenfield',
+                                    reference: 'timecardDayId',
+                                    name: 'timecardDayId'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
                                     reference: 'unionLocalId',
                                     name: 'unionLocalId'
                                 },
@@ -368491,8 +368496,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesForm', {
                     // margin : '5 0 0 0',
                     width: '60%',
                     height: '20',
-                    name: 'note',
-                    allowBlank: false
+                    name: 'note'
                 },
                 {
                     xtype: 'container',
@@ -369592,8 +369596,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
                     width: '60%',
                     height: '20',
                     name: 'note',
-                    reference: 'adjustBillingNote',
-                    allowBlank: false
+                    reference: 'adjustBillingNote'
                 },
                 {
                     xtype: 'container',
@@ -370038,7 +370041,7 @@ Ext.define('CapsPay.Application', {
             } else if (response.status == 401) {
                 message = 'Un-authorized access.';
             } else if (response.status == 400) {
-                message = "Invalid opearation. Please contact capspay system support.";
+                message = "Invalid operation. Please contact capspay system support.";
             }
             // show message if any thing happend wrong
             if (response.status != -1) {
@@ -370105,5 +370108,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
