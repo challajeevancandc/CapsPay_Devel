@@ -1027,7 +1027,7 @@ public class GtnServiceHelper {
 	private static BigDecimal findLocationHours(Integer locationId, List<GtnGrossDataDetail> locationGrossDetails) {
 		BigDecimal hours = BigDecimal.ZERO;
 		for (GtnGrossDataDetail grossDataDetail : locationGrossDetails) {
-			if (grossDataDetail.getLocationId() == locationId) {
+			if (grossDataDetail.getLocationId() != null && grossDataDetail.getLocationId() == locationId) {
 				hours = hours.add(grossDataDetail.getHours());
 			}
 		}
@@ -1037,7 +1037,7 @@ public class GtnServiceHelper {
 	private static BigDecimal findLocationWages(Integer locationId, List<GtnGrossDataDetail> locationGrossDetails) {
 		BigDecimal wages = BigDecimal.ZERO;
 		for (GtnGrossDataDetail grossDataDetail : locationGrossDetails) {
-			if (grossDataDetail.getLocationId() == locationId) {
+			if (grossDataDetail.getLocationId() != null && grossDataDetail.getLocationId() == locationId) {
 				wages = wages.add(grossDataDetail.getWages());
 			}
 		}

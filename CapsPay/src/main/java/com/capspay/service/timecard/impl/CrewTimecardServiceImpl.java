@@ -884,7 +884,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				
 				////check for work location button
 				if(timecardDayDto.getLocationId() > 0 && crewTimecardDto.getLocationId() > 0 
-						&& (timecardDayDto.getLocationId() != crewTimecardDto.getLocationId() || timecardDayDto.getProjectLocationId() != crewTimecardDto.getProjectLocationId())) {
+						&& (timecardDayDto.getLocationId() != crewTimecardDto.getLocationId() || (crewTimecardDto.getProjectLocationId() != null && timecardDayDto.getProjectLocationId() != crewTimecardDto.getProjectLocationId()))) {
 					crewTimecardDto.setIsLocationFound(1);
 				}
 				
@@ -893,7 +893,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}*/
 				
 			////check for occupation button
-				if(timecardDayDto.getOccupationId() > 0  
+				if(crewTimecardDto.getOccupationId() != null && timecardDayDto.getOccupationId() > 0  
 						&& timecardDayDto.getOccupationId() != crewTimecardDto.getOccupationId()) {
 					crewTimecardDto.setIsOccFound(1);
 				} else {
