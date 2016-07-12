@@ -11,7 +11,8 @@
   </select>
 
  <select id="getTimecardDefaultsSettingBySsn" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.OneDaySagHeaderDto">
-		CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId},  #{batchId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn};
+ 		CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn}
+		<!-- CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId},  #{batchId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn}; -->
   </select>
     
  <select id="getBatchDefaultList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.BatchDefaultDto">
