@@ -468,6 +468,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 
 	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void processInvoiceGroupAdjustments(Long invoiceGroupId) throws Exception {
 		logger.info("GtnServiceImpl -> processInvoiceGroupAdjustments");
 		List<AdjustmentDto> adjustments;
