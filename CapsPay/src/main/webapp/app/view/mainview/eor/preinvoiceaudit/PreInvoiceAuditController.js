@@ -574,7 +574,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var me = this;
 		var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 		if (selectedRecord.invoiceGroupId != null) {
-			if (selectedRecord.invoiceGroupStatus == 'Errored') {
+			if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED') {
 				Helper.showMessage('', 'Invoice Group status is Errored, Finalize request rejected');
 			} else if (selectedRecord.warnings > 0) {
 //								Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
