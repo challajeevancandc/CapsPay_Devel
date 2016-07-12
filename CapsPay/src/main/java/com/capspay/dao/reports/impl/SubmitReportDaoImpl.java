@@ -101,7 +101,15 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 			params.put("searchValue", searchValueParam);
 			params.put("orderBy", sourceDisplayValueParam);
 			params.put("sourceTable", "CapsPay." + sourceTable);
-			paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlData", params);
+			if (searchValue == null || searchValue.trim().isEmpty()) {
+				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlData", params);
+			} else {
+//				AND cl.Am_Customer_Num IN ('SMUG01')
+				searchValueParam = new StringBuffer("AND cl.am_customer_num").append(" IN (").append(searchValue).append(") ");
+				params.put("searchValue", searchValueParam);
+				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getProjectDataBasedOnClient", params);
+			}
+			
 		} else {
 			ReportParamsDto params = new ReportParamsDto();
 			params.setSourceSql(sourceSql);
