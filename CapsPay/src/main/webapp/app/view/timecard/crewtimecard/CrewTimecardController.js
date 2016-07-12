@@ -1549,7 +1549,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if (me.requestType == 'CopyTimesNewEmployee') {
 					var noOfDaysForCopyTimes = Ext.create('Ext.data.Store');
 					Ext.apply(noOfDaysForCopyTimes.data, me.lookupReference('crewTimecardGrid').getStore().data);
-					noOfDaysForCopyTimes.filterBy(function(record){
+					
+					/*noOfDaysForCopyTimes.filterBy(function(record){
 						if (record.get('timecardDayId') != null && record.get('timecardDayId') != 0) return true;
 					});
 					var temp = noOfDaysForCopyTimes.data;
@@ -1557,7 +1558,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					if (temp1.length != 7) {
 						me.lookupReference('crewTimecardGrid').getStore().data = temp;
 						noOfDaysForCopyTimes.data = temp1;
-					}
+					}*/
+					
 					for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
 						var record = crewTimecardData.timecardDayList[i];
 						
