@@ -177,7 +177,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				timecardDayDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 				BeanUtils.copyProperties(timecardDay, timecardDayDto);
 
-				if (timecardDayDto.getLocationId() == 0) {
+				if (timecardDayDto.getLocationId() == null || timecardDayDto.getLocationId() == 0) {
 					timecardDay.setLocationId(null);
 					timecardDay.setProjectLocationId(null);
 				}
@@ -272,7 +272,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcg.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
 
 						tcg.setTimecardDayId(timecardDayDto.getTimecardDayId());
-						if (timecardDayDto.getLocationId() == 0) {
+						
+						if (timecardDayDto.getLocationId() == null || timecardDayDto.getLocationId() == 0) {
 							tcg.setLocationId(crewTimecardDto.getLocationId());
 						} else {
 							tcg.setLocationId(timecardDayDto.getLocationId());
