@@ -7,16 +7,16 @@ public class HtgOtPremiumMultiplierDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long clientId;
+	private Integer clientId;
 	private BigDecimal multiplier;
 	private BigDecimal otPremiumMultiplier;
 	private BigDecimal otPremiumMultiplierDec;
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 

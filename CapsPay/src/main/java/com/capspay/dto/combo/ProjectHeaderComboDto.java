@@ -33,7 +33,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private String contactPhone;
 	private String startOfProducersWeek;
 	private String amJobNumber;
-	private Long clientId;
+	private Integer clientId;
 	private Long hireLocationId;
 	private String workersCompensationTypeCode;
 	private Integer isAllowPayBelowScale;
@@ -267,11 +267,11 @@ public class ProjectHeaderComboDto implements Serializable {
 		this.amJobNumber = amJobNumber;
 	}
 
-	public Long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(Long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 

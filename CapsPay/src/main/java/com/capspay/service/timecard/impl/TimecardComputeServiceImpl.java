@@ -273,14 +273,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// Fetch week time card data
 		// find first day with data
-		for (CrewTimecardDayDto tcd : timecardDayList) {
-			firstDataEntryDay++;
-			if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
-				htgDetails.setFirstDayToCount(firstDataEntryDay);
-				break;
+		if (timecardDayList != null && !timecardDayList.isEmpty()) {
+			for (CrewTimecardDayDto tcd : timecardDayList) {
+				firstDataEntryDay++;
+				if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
+					htgDetails.setFirstDayToCount(firstDataEntryDay);
+					break;
+				}
 			}
 		}
-
 		// Every week is fresh week. no need to verify previous data. Reset day
 		// number and consecutive day number
 		if (htgDetails.getIsConsecutiveDayFromPreviousWeek() == 0) {
@@ -335,7 +336,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Determine day numbering
 		htgDetails.setIsPreviousDayIdle(0);
 		
-		for (int i = firstDataEntryDay; i < 7; i++) {
+		for (int i = firstDataEntryDay; i < timecardDayList.size(); i++) {
 
 			tcd = timecardDayList.get(i);
 			tcd.setGridIndex(i);
@@ -470,7 +471,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		
 		// Iterate each day and get rule associated
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < timecardDayList.size(); i++) {
 			tcd = timecardDayList.get(i);
 			tcd.setRvHours(BigDecimal.ZERO);
 			HtgCdRule cdRule = htgDetails.getCdRules().get(tcd.getGridDate());
@@ -579,7 +580,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		if (htgDetails.getIsOnCallIndicator() == 0 || htgDetails.getIsOnCallPaySameAsNonExempt() == 1 || htgDetails.getIsOnCallPayRv() == 1) {
 			// Check for Rest violation rule
-			for (int i = 0; i < 7; i++) {
+			for (int i = 0; i < tch.getTimecardDayList().size(); i++) {
 				tcd = tch.getTimecardDayList().get(i);
 				
 				tcd.setTotalGross(tcd.getTotalGross().setScale(2, RoundingMode.HALF_UP));
@@ -648,7 +649,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tch.setHourlyScaleRate(originalTch.getHourlyScaleRate());
 			tch.setScaleRate(originalTch.getScaleRate());
 			tch.setIsPayPremiumOt(originalTch.getIsPayPremiumOt());
-			tch.setProjectEmployeeId(originalTch.getProjectEmployeeId());
+			if (originalTch.getProjectEmployeeId() != null) {
+				tch.setProjectEmployeeId(originalTch.getProjectEmployeeId());
+			}
 			tch.setHourlyOTRate(originalTch.getHourlyOTRate());
 			tch.setPayRate(originalTch.getPayRate());
 			tch.setNegotiationRate(originalTch.getNegotiationRate());
@@ -669,7 +672,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			List<HtgTimecardDayDto> timecardDayList = tch.getTimecardDayList();
 					
 			// Start of Weekly Calculation - "For" Loop
-			for (int i = 0; i < 7; i++) {
+			for (int i = 0; i < timecardDayList.size(); i++) {
 				
 				HtgTimecardDayDto tcd = timecardDayList.get(i);
 				
@@ -941,7 +944,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		
 		// Now check for any days with overridden rates and/or hours
-		for (int j = i; j < 7; j++) {
+		for (int j = i; j < tch.getTimecardDayList().size(); j++) {
 			HtgTimecardDayDto timecardDay = tch.getTimecardDayList().get(j);
 			String dayGridDate = timecardDay.getGridDate();
 			HtgCdRule dayCdRule = htgDetails.getCdRules().get(dayGridDate);
@@ -2021,9 +2024,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if (previousTimecardDetails == null || previousTimecardDetails.isEmpty() || (htgDetails.getIsOneIdleDayBreakWeek() == 1 && previousTimecardDetails.get(0).getDayGap() < -1)) {
 			htgDetails.setPrevDistantDays(0);
 			htgDetails.setIsPreviousDayIdle(1);
-
+			
 			// Clear day number and consecutive day counter
-			for (int i = 0; i < 7; i++) {
+			for (int i = 0; i < crewTimecardDto.getTimecardDayList().size(); i++) {
 				CrewTimecardDayDto t = crewTimecardDto.getTimecardDayList().get(i);
 				t.setGridDayNumber(0);
 				t.setGridConsecutiveDay(0);

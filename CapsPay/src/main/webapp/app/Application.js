@@ -416,7 +416,7 @@ Ext.define('CapsPay.Application', {
    			} else if (response.status == 401) {
    				message = 'Un-authorized access.';
    			} else if (response.status == 400) {
-   				message = "Invalid opearation. Please contact capspay system support.";
+   				message = "Invalid operation. Please contact capspay system support.";
    			}
         	
         	// show message if any thing happend wrong

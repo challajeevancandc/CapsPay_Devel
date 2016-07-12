@@ -86,12 +86,14 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		List<TimecardOccupationComboDto> occupationList = new ArrayList<TimecardOccupationComboDto>();
 		try {
 			oneDaySagHeaderDto = oneDaySagTimecardService.getTimecardHeaderDetail(timecardHeaderId, timecardType);
-			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), "");
-			oneDaySagHeaderDto.setWorkStatusList(workStatusComboDtoList);
-			unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getProjectId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
-			oneDaySagHeaderDto.setUnionLocalList(unionComboDtoList);
-			occupationList = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getProjectId(), oneDaySagHeaderDto.getUnionId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
-			oneDaySagHeaderDto.setOccupationList(occupationList);
+			if (oneDaySagHeaderDto != null) {
+				workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), "");
+				oneDaySagHeaderDto.setWorkStatusList(workStatusComboDtoList);
+				unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getProjectId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
+				oneDaySagHeaderDto.setUnionLocalList(unionComboDtoList);
+				occupationList = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getProjectId(), oneDaySagHeaderDto.getUnionId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
+				oneDaySagHeaderDto.setOccupationList(occupationList);
+			}
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {
 			throw e;

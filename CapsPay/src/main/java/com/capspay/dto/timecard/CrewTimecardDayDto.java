@@ -16,7 +16,7 @@ public class CrewTimecardDayDto implements Serializable {
 	private int contractId;
 
 	private int gridIndex;
-	private int locationId;
+	private Integer locationId;
 	private String locationCode; // not in use
 	private int projectLocationId;
 	private int clientProductionJobNumberId;
@@ -249,11 +249,11 @@ public class CrewTimecardDayDto implements Serializable {
 		this.gridIndex = gridIndex;
 	}
 
-	public int getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(int locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 

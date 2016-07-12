@@ -176,7 +176,7 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 
 	@Override
-	public List<HtgOtPremiumMultiplierDto> getOtPremiumMultipliers(final Long clientId, int otPremiumBasedOn) {
+	public List<HtgOtPremiumMultiplierDto> getOtPremiumMultipliers(final Integer clientId, int otPremiumBasedOn) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("otPremiumBasedOn", otPremiumBasedOn);
 		params.put("clientId", clientId);

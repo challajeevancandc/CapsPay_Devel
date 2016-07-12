@@ -89,6 +89,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											         },
 											         {
 											        	 xtype : 'hiddenfield',
+											        	 reference : 'timecardDayId',
+											        	 name : 'timecardDayId'
+											         },
+											         {
+											        	 xtype : 'hiddenfield',
 											        	 reference : 'unionLocalId',
 											        	 name : 'unionLocalId'
 											         },
