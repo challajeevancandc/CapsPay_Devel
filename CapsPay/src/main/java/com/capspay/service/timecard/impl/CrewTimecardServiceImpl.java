@@ -48,7 +48,7 @@ import com.capspay.service.timecard.TimecardIoService;;
 
 @Service(value = "crewTimecardService")
 @Transactional
-public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  implements CrewTimecardService {
+public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility implements CrewTimecardService {
 
 	private static final Logger logger = LoggerFactory.getLogger(CrewTimecardServiceImpl.class);
 	
@@ -1245,8 +1245,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		 return crewTimecardHeader;
 	}
 	
-	
-	private CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws ParseException, IllegalAccessException, InvocationTargetException {
+	@Override
+	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws ParseException, IllegalAccessException, InvocationTargetException {
 		
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
@@ -1387,7 +1387,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		
 	}
 	
-	private CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) {
+	@Override
+	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", tch.getProjectId());
 		params.put("clientId", tch.getClientId());
@@ -1409,7 +1410,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 		}
 		
-		
 		//
 		if (contractIds == null || contractIds.isEmpty()) {
 			// No Contract Found
@@ -1420,7 +1420,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		} else if (contractIds.size() > 1) {
 			//	More than one contract found; check for hire location
 			tch.setIsRequiredHireLocation(1);
-			if (tch.getHireLocationId() == 0) {
+			if (tch.getHireLocationId() == null || tch.getHireLocationId() == 0) {
 				// Throw error message as hire location is required.
 				tch.setIsSucces(0);
 				tch.getMessageList().add(new MessageDto(0, "Error - Please verify the Work Location, Union and Job Title, then enter a Hire Location in the field provided and press the 'Compute and Save' button."));
@@ -1508,60 +1508,63 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		}
 		
 		// Check for Day level occupations and validation
-		for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
-			if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
-				tcd.setContractId(contractIds.get(0));
-				
-				if (StringUtils.isNotBlank(tcd.getOccupationCode()) || tcd.getLocationId() > 0) {
-					// check for the occupation - contract information and validate against the header contract. get the occupation level scale rates.
+		if (tch.getTimecardDayList() != null && !tch.getTimecardDayList().isEmpty()) {
+			for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
+				if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
+					tcd.setContractId(contractIds.get(0));
 					
-					if (tcd.getLocationId() > 0) {
-						params.put("locationId", tcd.getLocationId());	
-					} else {
-						params.put("locationId", tch.getLocationId());	
-					}
-					
-					if (StringUtils.isNotBlank(tcd.getOccupationCode())) {
-						params.put("scheduleOccCode", tcd.getOccupationCode());
-					} else {
-						params.put("scheduleOccCode", tch.getOccupationCode());
-					}
-					
-					HtgDayScheduleRate dayScheduleRate =  htgCalculationDao.getScaleRateInformation(params);
-					
-					if (dayScheduleRate == null) {
-						tch.setIsSucces(0);
-						tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));
-						return crewTimeCardHtgDetails;
-					}
-					
-					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
-						tcd.setHourlyScaleRate(dayScheduleRate.getDistantScheduleScaleRate());
-						tcd.setScaleOtRate(dayScheduleRate.getDistantScheduleScaleOtRate());
-						tcd.setScaleRate(dayScheduleRate.getDistantScaleRate());
-					} else {
-						tcd.setHourlyScaleRate(dayScheduleRate.getHourlyScaleRate());
-						tcd.setScaleOtRate(dayScheduleRate.getHourlyScaleOtRate());
-						tcd.setScaleRate(dayScheduleRate.getScaleRate());
+					if (StringUtils.isNotBlank(tcd.getOccupationCode()) || tcd.getLocationId() > 0) {
+						// check for the occupation - contract information and validate against the header contract. get the occupation level scale rates.
 						
-					}
-					tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
-					tcd.setProdFee(tcd.getProdFee());
-					tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
-				} else {
-					if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
-						tcd.setHourlyScaleRate(crewTimeCardHtgDetails.getDistantScheduleScaleRate());
-						tcd.setScaleOtRate(crewTimeCardHtgDetails.getDistantScheduleScaleOtRate());
-						tcd.setScaleRate(crewTimeCardHtgDetails.getDistantScaleRate());
+						if (tcd.getLocationId() > 0) {
+							params.put("locationId", tcd.getLocationId());	
+						} else {
+							params.put("locationId", tch.getLocationId());	
+						}
+						
+						if (StringUtils.isNotBlank(tcd.getOccupationCode())) {
+							params.put("scheduleOccCode", tcd.getOccupationCode());
+						} else {
+							params.put("scheduleOccCode", tch.getOccupationCode());
+						}
+						
+						HtgDayScheduleRate dayScheduleRate =  htgCalculationDao.getScaleRateInformation(params);
+						
+						if (dayScheduleRate == null) {
+							tch.setIsSucces(0);
+							tch.getMessageList().add(new MessageDto(0, "occ code " + tcd.getOccupationCode() + " and location is not belongs to " + crewTimeCardHtgDetails.getContractName()));
+							return crewTimeCardHtgDetails;
+						}
+						
+						if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
+							tcd.setHourlyScaleRate(dayScheduleRate.getDistantScheduleScaleRate());
+							tcd.setScaleOtRate(dayScheduleRate.getDistantScheduleScaleOtRate());
+							tcd.setScaleRate(dayScheduleRate.getDistantScaleRate());
+						} else {
+							tcd.setHourlyScaleRate(dayScheduleRate.getHourlyScaleRate());
+							tcd.setScaleOtRate(dayScheduleRate.getHourlyScaleOtRate());
+							tcd.setScaleRate(dayScheduleRate.getScaleRate());
+							
+						}
+						tcd.setDistantProdFee(dayScheduleRate.getDistantProdFee());
+						tcd.setProdFee(tcd.getProdFee());
+						tcd.setContractUnionScheduleOccupationId(dayScheduleRate.getScheduleOccupationId());
 					} else {
-						tcd.setHourlyScaleRate(crewTimeCardHtgDetails.getHourlyScaleRate());
-						tcd.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
-						tcd.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
+						if ("DISTANT".equalsIgnoreCase(tcd.getWorkZone())) {
+							tcd.setHourlyScaleRate(crewTimeCardHtgDetails.getDistantScheduleScaleRate());
+							tcd.setScaleOtRate(crewTimeCardHtgDetails.getDistantScheduleScaleOtRate());
+							tcd.setScaleRate(crewTimeCardHtgDetails.getDistantScaleRate());
+						} else {
+							tcd.setHourlyScaleRate(crewTimeCardHtgDetails.getHourlyScaleRate());
+							tcd.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+							tcd.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
+						}
 					}
+					tcd.setHourlyOtRate(tcd.getScaleOtRate());
 				}
-				tcd.setHourlyOtRate(tcd.getScaleOtRate());
 			}
 		}
+		
 		return crewTimeCardHtgDetails;
 	}
 	
@@ -1590,6 +1593,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 		}
 	}
 	private void resetNullsForTcHeader(CrewTimecardHeaderDto crewTimecardDto) {
+		
 		if (crewTimecardDto.getGuaranteeHours() == null) {
 			crewTimecardDto.setGuaranteeHours(BigDecimal.ZERO);
 		}
@@ -1682,271 +1686,273 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility  
 			crewTimecardDto.setDistantProdFeeCap(BigDecimal.ZERO);
 		}
 		
-		for (CrewTimecardDayDto tcd : crewTimecardDto.getTimecardDayList()) {
-			if (tcd.getPayRate() == null) {
-				tcd.setPayRate(BigDecimal.ZERO);	
+		if (crewTimecardDto.getTimecardDayList() != null && !crewTimecardDto.getTimecardDayList().isEmpty()) {
+			for (CrewTimecardDayDto tcd : crewTimecardDto.getTimecardDayList()) {
+				if (tcd.getPayRate() == null) {
+					tcd.setPayRate(BigDecimal.ZERO);	
+				}
+				
+				if (tcd.getScaleOtRate() == null) {
+					tcd.setScaleOtRate(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getHourlyPayRate() == null) {
+					tcd.setHourlyPayRate(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getHourlyScaleRate() == null) {
+					tcd.setHourlyScaleRate(BigDecimal.ZERO);
+				}
+				if (tcd.getHourlyOtRate() == null) {
+					tcd.setHourlyOtRate(BigDecimal.ZERO);	
+				}
+				
+				if (tcd.getOtPremiumBasedOn() == null) {
+					tcd.setOtPremiumBasedOn(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getGuaranteeHours() == null) {
+					tcd.setGuaranteeHours(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getSagMakeUpWardFromIn() == null) {
+					tcd.setSagMakeUpWardFromIn(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getSagMakeUpWardFromOut() == null) {
+					tcd.setSagMakeUpWardFromOut(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getSagMakeUpWardToIn() == null) {
+					tcd.setSagMakeUpWardToIn(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getSagMakeUpWardToOut() == null) {
+					tcd.setSagMakeUpWardToOut(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getSagNudePay() == null) {
+					tcd.setSagNudePay(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getSagSmokePay() == null) {
+					tcd.setSagSmokePay(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getSagStuntAdjustment() == null) {
+					tcd.setSagStuntAdjustment(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getSagWardrobe() == null) {
+					tcd.setSagWardrobe(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getSagWetPay() == null) {
+					tcd.setSagWetPay(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getNdbTimeIn() == null) {
+					tcd.setNdbTimeIn(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getNdbTimeOut() == null) {
+					tcd.setNdbTimeOut(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getMeal1TimeIn() == null) {
+					tcd.setMeal1TimeIn(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getMeal1TimeOut() == null) {
+					tcd.setMeal1TimeOut(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getMeal2TimeIn() == null) {
+					tcd.setMeal2TimeIn(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getMeal2TimeOut() == null) {
+					tcd.setMeal2TimeOut(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getTimeSetDismissal() == null) {
+					tcd.setTimeSetDismissal(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getTimeIn() == null) {
+					tcd.setTimeIn(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getTimeOut() == null) {
+					tcd.setTimeOut(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getTravelFromArrive() == null) {
+					tcd.setTravelFromArrive(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getTravelFromLeave() == null) {
+					tcd.setTravelFromLeave(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getTravelHours() == null) {
+					tcd.setTravelHours(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getTravelToArrive() == null) {
+					tcd.setTravelToArrive(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getTravelToLeave() == null) {
+					tcd.setTravelToLeave(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getActualUnPaidTravelHours() == null) {
+					tcd.setActualUnPaidTravelHours(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getUnPaidTravelHoursFrom() == null) {
+					tcd.setUnPaidTravelHoursFrom(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getUnPaidTravelHoursTo() == null) {
+					tcd.setUnPaidTravelHoursTo(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getRvHours() == null) {
+					tcd.setRvHours(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getRvHoursOverride() == null) {
+					tcd.setRvHoursOverride(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getBump() == null) {
+					tcd.setBump(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getProdFee() == null) {
+					tcd.setProdFee(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getProdFeeCap() == null) {
+					tcd.setProdFeeCap(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getDistantProdFee() == null) {
+					tcd.setDistantProdFee(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getDistantProdFeeCap() == null) {
+					tcd.setDistantProdFeeCap(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getAllowance() == null) {
+					tcd.setAllowance(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getOtherAdjustment() == null) {
+					tcd.setOtherAdjustment(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getJob100() == null) {
+					tcd.setJob100(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getJob150() == null) {
+					tcd.setJob150(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getJob200() == null) {
+					tcd.setJob200(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueBaseMaintenance100() == null) {
+					tcd.setVenueBaseMaintenance100(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueBaseMaintenance150() == null) {
+					tcd.setVenueBaseMaintenance150(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueBaseMaintenance200() == null) {
+					tcd.setVenueBaseMaintenance200(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueConstructHours() == null) {
+					tcd.setVenueConstructHours(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueConstructMaintenance() == null) {
+					tcd.setVenueConstructMaintenance(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueHighHours() == null) {
+					tcd.setVenueHighHours(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueHighMaintenance() == null) {
+					tcd.setVenueHighMaintenance(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueLoading100() == null) {
+					tcd.setVenueLoading100(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueLoading150() == null) {
+					tcd.setVenueLoading150(BigDecimal.ZERO);
+				}
+				
+				if (tcd.getVenueLoading200() == null) {
+					tcd.setVenueLoading200(BigDecimal.ZERO);
+				}
+				
+				//if (tcd.getWorked1xHours() == null) {
+					tcd.setWorked1xHours(BigDecimal.ZERO);
+				//}
+				
+				//if (tcd.getWorkedAllHours() == null) {
+					tcd.setWorkedAllHours(BigDecimal.ZERO);
+				//}
+				
+				//if (tcd.getPaid1xHours() == null) {
+					tcd.setPaid1xHours(BigDecimal.ZERO);
+				//}
+				
+				//if (tcd.getPaidAllHours() == null) {
+					tcd.setPaidAllHours(BigDecimal.ZERO);
+				//}
+				
+				//if (tcd.getSickOrVacationHours() == null) {
+					tcd.setSickOrVacationHours(BigDecimal.ZERO);
+				//}
+				
+				if (tcd.getScaleOtRate() == null) {
+					tcd.setScaleOtRate(BigDecimal.ZERO);
+				}
+				
+				// if (tcd.getMpAmount() == null) {
+					tcd.setMpAmount(BigDecimal.ZERO);
+				// }
+				
+				//if (tcd.getNpAmount() == null) {
+					tcd.setNpAmount(BigDecimal.ZERO);
+				//}
+				
+				//if (tcd.getNp1xAmount() == null) {
+					tcd.setNp1xAmount(BigDecimal.ZERO);
+				//}
+				
+				// Reset rule names
+				
+				tcd.setOtRuleName(EMPTY_STRING);
+				tcd.setMpRuleName(EMPTY_STRING);
+				tcd.setRvRuleName(EMPTY_STRING);
+				tcd.setNpRuleName(EMPTY_STRING);
+				tcd.setCodRuleName(EMPTY_STRING);
+				tcd.setCdRuleName(EMPTY_STRING);
+				
 			}
-			
-			if (tcd.getScaleOtRate() == null) {
-				tcd.setScaleOtRate(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getHourlyPayRate() == null) {
-				tcd.setHourlyPayRate(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getHourlyScaleRate() == null) {
-				tcd.setHourlyScaleRate(BigDecimal.ZERO);
-			}
-			if (tcd.getHourlyOtRate() == null) {
-				tcd.setHourlyOtRate(BigDecimal.ZERO);	
-			}
-			
-			if (tcd.getOtPremiumBasedOn() == null) {
-				tcd.setOtPremiumBasedOn(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getGuaranteeHours() == null) {
-				tcd.setGuaranteeHours(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getSagMakeUpWardFromIn() == null) {
-				tcd.setSagMakeUpWardFromIn(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getSagMakeUpWardFromOut() == null) {
-				tcd.setSagMakeUpWardFromOut(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getSagMakeUpWardToIn() == null) {
-				tcd.setSagMakeUpWardToIn(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getSagMakeUpWardToOut() == null) {
-				tcd.setSagMakeUpWardToOut(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getSagNudePay() == null) {
-				tcd.setSagNudePay(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getSagSmokePay() == null) {
-				tcd.setSagSmokePay(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getSagStuntAdjustment() == null) {
-				tcd.setSagStuntAdjustment(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getSagWardrobe() == null) {
-				tcd.setSagWardrobe(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getSagWetPay() == null) {
-				tcd.setSagWetPay(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getNdbTimeIn() == null) {
-				tcd.setNdbTimeIn(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getNdbTimeOut() == null) {
-				tcd.setNdbTimeOut(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getMeal1TimeIn() == null) {
-				tcd.setMeal1TimeIn(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getMeal1TimeOut() == null) {
-				tcd.setMeal1TimeOut(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getMeal2TimeIn() == null) {
-				tcd.setMeal2TimeIn(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getMeal2TimeOut() == null) {
-				tcd.setMeal2TimeOut(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getTimeSetDismissal() == null) {
-				tcd.setTimeSetDismissal(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getTimeIn() == null) {
-				tcd.setTimeIn(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getTimeOut() == null) {
-				tcd.setTimeOut(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getTravelFromArrive() == null) {
-				tcd.setTravelFromArrive(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getTravelFromLeave() == null) {
-				tcd.setTravelFromLeave(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getTravelHours() == null) {
-				tcd.setTravelHours(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getTravelToArrive() == null) {
-				tcd.setTravelToArrive(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getTravelToLeave() == null) {
-				tcd.setTravelToLeave(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getActualUnPaidTravelHours() == null) {
-				tcd.setActualUnPaidTravelHours(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getUnPaidTravelHoursFrom() == null) {
-				tcd.setUnPaidTravelHoursFrom(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getUnPaidTravelHoursTo() == null) {
-				tcd.setUnPaidTravelHoursTo(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getRvHours() == null) {
-				tcd.setRvHours(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getRvHoursOverride() == null) {
-				tcd.setRvHoursOverride(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getBump() == null) {
-				tcd.setBump(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getProdFee() == null) {
-				tcd.setProdFee(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getProdFeeCap() == null) {
-				tcd.setProdFeeCap(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getDistantProdFee() == null) {
-				tcd.setDistantProdFee(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getDistantProdFeeCap() == null) {
-				tcd.setDistantProdFeeCap(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getAllowance() == null) {
-				tcd.setAllowance(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getOtherAdjustment() == null) {
-				tcd.setOtherAdjustment(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getJob100() == null) {
-				tcd.setJob100(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getJob150() == null) {
-				tcd.setJob150(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getJob200() == null) {
-				tcd.setJob200(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueBaseMaintenance100() == null) {
-				tcd.setVenueBaseMaintenance100(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueBaseMaintenance150() == null) {
-				tcd.setVenueBaseMaintenance150(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueBaseMaintenance200() == null) {
-				tcd.setVenueBaseMaintenance200(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueConstructHours() == null) {
-				tcd.setVenueConstructHours(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueConstructMaintenance() == null) {
-				tcd.setVenueConstructMaintenance(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueHighHours() == null) {
-				tcd.setVenueHighHours(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueHighMaintenance() == null) {
-				tcd.setVenueHighMaintenance(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueLoading100() == null) {
-				tcd.setVenueLoading100(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueLoading150() == null) {
-				tcd.setVenueLoading150(BigDecimal.ZERO);
-			}
-			
-			if (tcd.getVenueLoading200() == null) {
-				tcd.setVenueLoading200(BigDecimal.ZERO);
-			}
-			
-			//if (tcd.getWorked1xHours() == null) {
-				tcd.setWorked1xHours(BigDecimal.ZERO);
-			//}
-			
-			//if (tcd.getWorkedAllHours() == null) {
-				tcd.setWorkedAllHours(BigDecimal.ZERO);
-			//}
-			
-			//if (tcd.getPaid1xHours() == null) {
-				tcd.setPaid1xHours(BigDecimal.ZERO);
-			//}
-			
-			//if (tcd.getPaidAllHours() == null) {
-				tcd.setPaidAllHours(BigDecimal.ZERO);
-			//}
-			
-			//if (tcd.getSickOrVacationHours() == null) {
-				tcd.setSickOrVacationHours(BigDecimal.ZERO);
-			//}
-			
-			if (tcd.getScaleOtRate() == null) {
-				tcd.setScaleOtRate(BigDecimal.ZERO);
-			}
-			
-			// if (tcd.getMpAmount() == null) {
-				tcd.setMpAmount(BigDecimal.ZERO);
-			// }
-			
-			//if (tcd.getNpAmount() == null) {
-				tcd.setNpAmount(BigDecimal.ZERO);
-			//}
-			
-			//if (tcd.getNp1xAmount() == null) {
-				tcd.setNp1xAmount(BigDecimal.ZERO);
-			//}
-			
-			// Reset rule names
-			
-			tcd.setOtRuleName(EMPTY_STRING);
-			tcd.setMpRuleName(EMPTY_STRING);
-			tcd.setRvRuleName(EMPTY_STRING);
-			tcd.setNpRuleName(EMPTY_STRING);
-			tcd.setCodRuleName(EMPTY_STRING);
-			tcd.setCdRuleName(EMPTY_STRING);
-			
 		}
 	}
 	
