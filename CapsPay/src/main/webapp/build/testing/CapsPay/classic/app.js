@@ -197518,6 +197518,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                     var record = Ext.decode(operation._response.responseText)[0];
                     if (record) {
                         // setting current client data
+                        Helper.setClientId(record.clientId);
                         Helper.setCurrentClientData(record);
                     }
                 }
@@ -197533,6 +197534,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 if (operation._response.responseText != "" && operation._response.responseText != undefined) {
                     var record = Ext.decode(operation._response.responseText)[0];
                     if (record) {
+                        Helper.setBatchId(record.batchId);
                         // setting current client data
                         Helper.setCurrentBatchData(record);
                     }
@@ -338847,7 +338849,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         var me = this;
         var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
         if (selectedRecord.invoiceGroupId != null) {
-            if (selectedRecord.invoiceGroupStatus == 'Errored') {
+            if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED') {
                 Helper.showMessage('', 'Invoice Group status is Errored, Finalize request rejected');
             } else if (selectedRecord.warnings > 0) {
                 //								Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
@@ -357461,12 +357463,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 if (me.requestType == 'CopyTimesNewEmployee') {
                     var noOfDaysForCopyTimes = Ext.create('Ext.data.Store');
                     Ext.apply(noOfDaysForCopyTimes.data, me.lookupReference('crewTimecardGrid').getStore().data);
-                    noOfDaysForCopyTimes.filterBy(function(record) {
-                        if (record.get('timecardDayId') != null && record.get('timecardDayId') != 0)  {
-                            return true;
-                        }
-                        
-                    });
+                    /*noOfDaysForCopyTimes.filterBy(function(record){
+						if (record.get('timecardDayId') != null && record.get('timecardDayId') != 0) return true;
+					});
+					var temp = noOfDaysForCopyTimes.data;
+					var temp1 = me.lookupReference('crewTimecardGrid').getStore().data;
+					if (temp1.length != 7) {
+						me.lookupReference('crewTimecardGrid').getStore().data = temp;
+						noOfDaysForCopyTimes.data = temp1;
+					}*/
                     for (var i = 0; i < crewTimecardData.timecardDayList.length; i++) {
                         var record = crewTimecardData.timecardDayList[i];
                         var dayCopyTimes = noOfDaysForCopyTimes.findRecord('gridIndex', record.gridIndex);
@@ -357509,6 +357514,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                             crewTimecardData.timecardDayList[i].otRuleName = null;
                         }
                     }
+                    noOfDaysForCopyTimes = null;
                     me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
                 } else {
                     //set default work status as 'HOL' if holidayColumn is checked
@@ -365921,6 +365927,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     sagTimecardData: null,
     isNonUnion: 0,
     timecardHeaderId: null,
+    timecardType: null,
+    prevTimecardType: null,
     loadSagOrExtraExistingTimecard: function(timecardHeaderId, timecardType, request) {
         var me = this;
         me.timecardHeaderId = timecardHeaderId;
@@ -365930,7 +365938,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             }, false);
         storeObject.load(function(records, operation, success) {
             if (success) {
-                Ext.MessageBox.hide();
+                //                	Ext.MessageBox.hide();
                 var sagTimecardDetail = Ext.decode(operation._response.responseText);
                 if (sagTimecardDetail != undefined) {
                     me.sagTimecardData = sagTimecardDetail;
@@ -365941,9 +365949,112 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         });
     },
     onSaveOnlyBtnClick: function() {},
+    onComputeAndSaveClick: function(btn) {
+        //write code here to save the crew timecard 
+        var me = this;
+        try {
+            var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+            if (me.isValidContent()) {
+                var oneDaySagInformationForm = me.lookupReference('oneDaySagVoucherForm');
+                var oneDaySagHeaderDto = oneDaySagInformationForm.getValues();
+                oneDaySagHeaderDto.ssn = me.lookupReference('ssnField').getValue();
+                oneDaySagHeaderDto.lastName = me.lookupReference('lastNameField').getValue();
+                oneDaySagHeaderDto.firstName = me.lookupReference('firstNameField').getValue();
+                //Client info
+                oneDaySagHeaderDto.clientId = Helper.getClientId();
+                oneDaySagHeaderDto.clientType = Helper.getClientType();
+                // Project Info
+                oneDaySagHeaderDto.projectId = Helper.getProjectId();
+                //Batch information
+                if (headerBatchCombo.getRawValue().trim() != '') {
+                    var batchRecord = headerBatchCombo.getSelectedRecord();
+                    oneDaySagHeaderDto.batchId = batchRecord.get('batchId');
+                    oneDaySagHeaderDto.batchStatus = batchRecord.get('batchStatus');
+                    oneDaySagHeaderDto.batchType = Helper.getBatchType();
+                }
+                //projectLocation Info
+                if (me.lookupReference('workLocationField').getValue().trim() != "") {
+                    oneDaySagHeaderDto.projectLocationId = me.sagTimecardData.projectLocationId;
+                    oneDaySagHeaderDto.locationId = me.sagTimecardData.locationId;
+                    oneDaySagHeaderDto.workLocation = me.sagTimecardData.workLocation;
+                    oneDaySagHeaderDto.workState = me.sagTimecardData.workState;
+                }
+                //					oneDaySagHeaderDto.geocode = locationRecord.get('geocode');
+                //Union Local info
+                if (me.lookupReference('unionLocalCombo').getRawValue().trim() != "") {
+                    var unionRecord = me.lookupReference('unionLocalCombo').getSelectedRecord();
+                    if (unionRecord != null) {
+                        oneDaySagHeaderDto.unionLocalId = unionRecord.get('unionLocalId');
+                        oneDaySagHeaderDto.unionId = unionRecord.get('unionId');
+                    }
+                }
+                //timecard type
+                if (me.timecardType != null) {
+                    oneDaySagHeaderDto.timecardType = me.timecardType;
+                    oneDaySagHeaderDto.timecardTypeId = me.getTimecardTypeId(me.timecardType);
+                    oneDaySagHeaderDto.prevTimecardType = me.prevTimecardType;
+                    oneDaySagHeaderDto.prevTimecardTypeId = me.getTimecardTypeId(me.prevTimecardType);
+                } else {
+                    oneDaySagHeaderDto.timecardTypeId = 1;
+                    oneDaySagHeaderDto.timecardType = '1DSAG';
+                }
+                if (me.lookupReference('workStatusCombo').getSelectedRecord() != null) {
+                    oneDaySagHeaderDto.workStatus = me.lookupReference('workStatusCombo').getSelectedRecord().get('workStatus');
+                } else {
+                    oneDaySagHeaderDto.workStatus = '';
+                }
+                oneDaySagHeaderDto.updateUser = Helper.getLoginUserId();
+                oneDaySagHeaderDto.startOfWeek = Ext.Date.format(new Date(oneDaySagHeaderDto.startOfWeek), 'Y-m-d');
+                oneDaySagHeaderDto.rateUnit = 'D';
+                me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
+            }
+        } catch (e) {
+            Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+            throw e;
+        }
+    },
+    saveOneDaySagTimecard: function(oneDaySagHeaderDto, url) {
+        // write code here to save crewtimecard 
+        var me = this;
+        Helper.showProgressWin('Computing...', 'Please wait...');
+        Ext.Ajax.request({
+            url: url,
+            timeout: 460000,
+            //120 seconds
+            method: 'POST',
+            jsonData: oneDaySagHeaderDto,
+            success: function(response) {
+                try {
+                    var responseObj = Ext.decode(response.responseText);
+                    if (responseObj) {
+                        //set compute flag to auto refresh timecard screen
+                        Helper.setComputeFlag(true);
+                        me.sagTimecardData = responseObj;
+                        //load crew timecard
+                        me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+                    }
+                } catch (ex) {
+                    //set compute flag to auto refresh timecard screen
+                    Helper.setComputeFlag(false);
+                    //Hide the progress bar upon success of operation
+                    Ext.MessageBox.hide();
+                    Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+                }
+            },
+            failure: function(response) {
+                //set compute flag to auto refresh timecard screen
+                Helper.setComputeFlag(false);
+                if (response.responseText) {
+                    Ext.Msg.alert('Error', response.responseText);
+                } else {
+                    Ext.Msg.alert('Whoops', 'Something wrong happened!');
+                }
+            }
+        });
+    },
     /*
-					 * returns true if the passed status is 'Open'
-					 */
+	 * returns true if the passed status is 'Open'
+	 */
     isOpen: function() {
         var me = this;
         var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
@@ -366040,7 +366151,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             var storeObject = Helper.getStoreObject("oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
             storeObject.load(function(records, operation, success) {
                 if (success) {
-                    Ext.MessageBox.hide();
+                    //					Ext.MessageBox.hide();
                     if (operation._response.responseText != "") {
                         var sagTimecardData = Ext.decode(operation._response.responseText);
                         me.sagTimecardData = sagTimecardData;
@@ -366058,14 +366169,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     loadTimecard: function(sagTimecardData, request) {
         var me = this;
         /*
-						//enable fields and button
-						me.enableDisableFields(false);*/
+		//enable fields and button
+		me.enableDisableFields(false);*/
         //load header detail
-        //me.loadDependentCombo(sagTimecardData, request);
-        me.loadDetail(sagTimecardData, request);
+        me.loadDependentCombo(sagTimecardData, request);
     },
+    //		me.loadDetail(sagTimecardData, request);
     loadDetail: function(sagTimecardData, request) {
         var me = this;
+        Ext.MessageBox.hide();
         if (me.isOpen()) {
             me.lookupReference('saveOnlyButton').enable();
             me.lookupReference('computeAndSaveButton').enable();
@@ -366094,8 +366206,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         if (Helper.getCurrentClientData().isForceNoFringeCalc == 1) {
             me.lookupReference('fringesButton').disable();
         }
+        //setting timecard type
+        me.timecardType = sagTimecardData.timecardType;
+        me.prevTimecardType = sagTimecardData.prevTimecardType;
+        // end of timecard type
         //load combos
-        me.loadCombos(sagTimecardData);
+        /*me.loadCombos(sagTimecardData);*/
         // load form
         var oneDaySagRecord = Ext.create('Ext.data.Model');
         Ext.apply(oneDaySagRecord.data, sagTimecardData);
@@ -366129,6 +366245,23 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             me.lookupReference('integrationFeeField').hide();
         }
     },
+    getTimecardTypeId: function(timecardType) {
+        var timecardTypeId = null;
+        if (timecardType == "CREW" || timecardType == "C") {
+            timecardTypeId = 3;
+        } else if (timecardType == "VENUE") {
+            timecardTypeId = 6;
+        } else if (timecardType == "CREW2" || timecardType == "C2") {
+            timecardTypeId = 4;
+        } else if (timecardType == "7DSAG" || timecardType == "7S") {
+            timecardTypeId = 2;
+        } else if (timecardType == "1DSAG" || timecardType == "1S") {
+            timecardTypeId = 1;
+        } else if (timecardType == "HRC") {
+            timecardTypeId = 5;
+        }
+        return timecardTypeId;
+    },
     loadCombos: function(sagTimecardData) {
         var me = this;
         //load union local Combos
@@ -366158,72 +366291,72 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         //load job Titles
         me.loadJobTitles(me.sagTimecardData.locationId, record.get('unionId'));
     },
-    /*					
-					loadDependentCombo : function(sagTimecardData, request) {
-						var me = this;
-						try {
-							if(sagTimecardData.locationId != null) {
-								var unionLocalStore = me.getStore('unionLocalComboList');
-								unionLocalStore.getProxy().setExtraParams({
-									'clientId' : Helper.getClientId(),
-									'projectId' : Helper.getProjectId(),
-									'locationId' : sagTimecardData.locationId != null ? sagTimecardData.locationId : 0, // batch location id,
-									'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
-									'isHRCSchedules' : 0
-								});
-								unionLocalStore.load(function(records, operation, success) {
-									if(success) {
-										if(sagTimecardData.unionId !=  null) {
-											var jobTitleStore = me.getStore('jobTitleComboList');
-											jobTitleStore.getProxy().setExtraParams({
-												'clientId' : Helper.getClientId(),
-												'projectId' : Helper.getProjectId(),
-												'locationId' : sagTimecardData.locationId, // batch location id,
-												'contractType' : Helper.getCurrentProjectData().contractType, // based upon batch,
-												'unionId' : sagTimecardData.unionId,// get union id based upon
-												'isHRCSchedules' : 0
-											});
-											jobTitleStore.load(function(records, operation, success) {
-												if(success) {
-													// this line is used to set the Job title if schedule occupation is does not match
-													var jobTitleExists = jobTitleStore.findRecord('occupationCode', sagTimecardData.occupationCode);
-													if(jobTitleExists == null) {
-														var jobTitleExists = jobTitleStore.findRecord('description', sagTimecardData.jobTitle);
-														if(jobTitleExists != null) {
-															sagTimecardData.occupationCode = jobTitleExists.get('occupationCode');
-														} else {
-															var jobTitleExists = jobTitleStore.findRecord('occupationCode', sagTimecardData.occupationCode);
-															if(jobTitleExists != null) {
-																sagTimecardData.occupationCode = jobTitleExists.get('occupationCode');
-															}
-														}
-													}
-													
-													//me.loadHeaderDetail(sagTimecardData, request);
-													
-												}
-											});
-											
-											//load work status
-											me.loadWorkStatus(sagTimecardData.unionId);
-											
-											
-											
-										} else {
-											//me.loadHeaderDetail(sagTimecardData, request);
-										}
-									}
-								});
-							} else {
-								//me.loadHeaderDetail(sagTimecardData, request);
-							}
-						} catch (e) {
-						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
-						 throw e;
-						}
-						
-						
-					},*/
+    loadDependentCombo: function(sagTimecardData, request) {
+        var me = this;
+        try {
+            if (sagTimecardData.locationId != null) {
+                var unionLocalStore = me.getStore('unionLocalComboList');
+                unionLocalStore.getProxy().setExtraParams({
+                    'clientId': Helper.getClientId(),
+                    'projectId': Helper.getProjectId(),
+                    'locationId': sagTimecardData.locationId != null ? sagTimecardData.locationId : 0,
+                    // batch location id,
+                    'contractType': Helper.getCurrentProjectData().contractType,
+                    // based upon batch,
+                    'isHRCSchedules': 0
+                });
+                unionLocalStore.load(function(records, operation, success) {
+                    if (success) {
+                        if (sagTimecardData.unionId != null) {
+                            //load work status
+                            me.loadWorkStatus(sagTimecardData.unionId);
+                            var jobTitleStore = me.getStore('jobTitleComboList');
+                            jobTitleStore.getProxy().setExtraParams({
+                                'clientId': Helper.getClientId(),
+                                'projectId': Helper.getProjectId(),
+                                'locationId': sagTimecardData.locationId,
+                                // batch location id,
+                                'contractType': Helper.getCurrentProjectData().contractType,
+                                // based upon batch,
+                                'unionId': sagTimecardData.unionId,
+                                // get union id based upon
+                                'isHRCSchedules': 0
+                            });
+                            jobTitleStore.load(function(records, operation, success) {
+                                if (success) {
+                                    // this line is used to set the Job title if schedule occupation is does not match
+                                    var jobTitleExists = jobTitleStore.findRecord('occupationCode', sagTimecardData.occupationCode);
+                                    if (jobTitleExists == null) {
+                                        var jobTitleExists = jobTitleStore.findRecord('description', sagTimecardData.jobTitle);
+                                        if (jobTitleExists != null) {
+                                            sagTimecardData.occupationCode = jobTitleExists.get('occupationCode');
+                                        } else {
+                                            var jobTitleExists = jobTitleStore.findRecord('occupationCode', sagTimecardData.occupationCode);
+                                            if (jobTitleExists != null) {
+                                                sagTimecardData.occupationCode = jobTitleExists.get('occupationCode');
+                                            }
+                                        }
+                                    }
+                                    me.loadDetail(sagTimecardData, request);
+                                }
+                            });
+                        } else {
+                            //load work status
+                            me.loadWorkStatus(sagTimecardData.unionId);
+                            me.loadDetail(sagTimecardData, request);
+                        }
+                    }
+                });
+            } else {
+                //load work status
+                me.loadWorkStatus(sagTimecardData.unionId);
+                me.loadDetail(sagTimecardData, request);
+            }
+        } catch (e) {
+            Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+            throw e;
+        }
+    },
     loadUnionLocals: function(locationId) {
         var me = this;
         if (me.lookupReference('unionLocalCombo')) {
@@ -366504,23 +366637,23 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         }
     },
     /*getLastWorkedDate : function() {
-						var me = this;
-						try {
-							var gridDate = '';
-							var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
-							for(var i = 0 ; i < timecardDayList.getCount(); i++) {
-								var timecardDayRecord = timecardDayList.getAt(i);
-								if((timecardDayRecord.get('workStatusDescription') != null && timecardDayRecord.get('workStatusDescription').length > 0) ||( timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
-									gridDate = timecardDayRecord.get('gridDate');
-								}
-							}
-							return gridDate;
-						} catch (e) {
-						 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
-						 throw e;
-						}
-						
-					},*/
+		var me = this;
+		try {
+			var gridDate = '';
+			var timecardDayList = me.lookupReference('crewTimecardGrid').getStore();
+			for(var i = 0 ; i < timecardDayList.getCount(); i++) {
+				var timecardDayRecord = timecardDayList.getAt(i);
+				if((timecardDayRecord.get('workStatusDescription') != null && timecardDayRecord.get('workStatusDescription').length > 0) ||( timecardDayRecord.get('timeOut') != null && timecardDayRecord.get('timeOut') != "" && me.getFloatValue(timecardDayRecord.get('timeOut')) != 0)) {
+					gridDate = timecardDayRecord.get('gridDate');
+				}
+			}
+			return gridDate;
+		} catch (e) {
+		 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+		 throw e;
+		}
+		
+	},*/
     onRulesBtnClick: function(btn) {
         var me = this;
         me.showRules();
@@ -366588,6 +366721,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         }
     },
     isValidContent: function() {
+        var me = this;
         if (me.lookupReference('startOfWeekField').getRawValue().length < 1) {
             Helper.showMessage('Error', "You must enter a work date", null, Ext.MessageBox.ERROR);
             me.lookupReference('startOfWeekField').focus();
@@ -366879,38 +367013,38 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
         type: 'onedaysagtimecard-viewmodel'
     },
     scrollable: true,
+    tbar: [
+        {
+            xtype: 'textfield',
+            fieldLabel: 'Enter SSN',
+            margin: '0 0 0 10',
+            reference: 'txtSSN',
+            width: 180,
+            labelWidth: 70,
+            maskType: 'ssn',
+            maskRe: /[+0-9]/,
+            listeners: {
+                specialkey: 'onEnterKeyPressed'
+            }
+        },
+        {
+            xtype: 'button',
+            text: 'lookup',
+            margin: '0 0 0 10',
+            listeners: {
+                click: 'onLookUpBtnClick'
+            }
+        }
+    ],
     items: [
         {
             xtype: 'form',
             reference: 'oneDaySagVoucherForm',
-            frame: true,
+            //						frame : true,
             width: 892,
             layout: {
                 type: 'vbox'
             },
-            tbar: [
-                {
-                    xtype: 'textfield',
-                    fieldLabel: 'Enter SSN',
-                    margin: '0 0 0 10',
-                    reference: 'txtSSN',
-                    width: 180,
-                    labelWidth: 70,
-                    maskType: 'ssn',
-                    maskRe: /[+0-9]/,
-                    listeners: {
-                        specialkey: 'onEnterKeyPressed'
-                    }
-                },
-                {
-                    xtype: 'button',
-                    text: 'lookup',
-                    margin: '0 0 0 10',
-                    listeners: {
-                        click: 'onLookUpBtnClick'
-                    }
-                }
-            ],
             items: [
                 {
                     xtype: 'fieldset',
@@ -366933,26 +367067,66 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                             layout: 'hbox',
                             items: [
                                 {
+                                    xtype: 'hiddenfield',
+                                    reference: 'projectEmployeeField',
+                                    name: 'projectEmployeeId'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
+                                    name: 'contractType'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
+                                    name: 'employeeId'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
+                                    name: 'timecardTypeId'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
+                                    reference: 'timecardHeaderId',
+                                    name: 'timecardHeaderId'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
+                                    reference: 'unionLocalId',
+                                    name: 'unionLocalId'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
+                                    name: 'timecardType'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
+                                    name: 'eorEmployeeId',
+                                    reference: 'eorEmployeeIdField'
+                                },
+                                {
                                     xtype: 'displayfield',
                                     name: 'lastName',
+                                    reference: 'lastNameField',
                                     width: 100,
                                     fieldLabel: 'Last Name'
                                 },
                                 {
                                     xtype: 'displayfield',
                                     name: 'firstName',
+                                    reference: 'firstNameField',
                                     width: 100,
                                     fieldLabel: 'First Name'
                                 },
                                 {
                                     xtype: 'displayfield',
                                     name: 'projectName',
+                                    reference: 'projectNameField',
                                     width: 310,
                                     fieldLabel: 'Production Title'
                                 },
                                 {
                                     xtype: 'displayfield',
                                     name: 'basicWageRate',
+                                    reference: 'basicWageRateField',
                                     width: 150,
                                     fieldLabel: 'Basic Wage Rate'
                                 }
@@ -366970,6 +367144,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                 {
                                     xtype: 'displayfield',
                                     name: 'ssn',
+                                    reference: 'ssnField',
                                     width: 100,
                                     fieldLabel: 'SSN'
                                 },
@@ -367081,6 +367256,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                             xtype: 'checkbox',
                                             name: 'meal1Grace',
                                             width: 50,
+                                            inputValue: 1,
+                                            uncheckedValue: 0,
                                             fieldLabel: 'Grace'
                                         }
                                     ]
@@ -367113,6 +367290,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                             xtype: 'checkbox',
                                             name: 'meal2Wrap',
                                             width: 50,
+                                            inputValue: 1,
+                                            uncheckedValue: 0,
                                             fieldLabel: 'Wrap'
                                         }
                                     ]
@@ -367194,6 +367373,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     fieldLabel: 'Hol',
                                     width: 20,
                                     margin: '0 0 0 5',
+                                    inputValue: 1,
+                                    uncheckedValue: 0,
                                     reference: 'holidayField',
                                     name: 'isHoliday'
                                 },
@@ -367209,6 +367390,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     xtype: 'checkbox',
                                     name: 'isNdb',
                                     width: 30,
+                                    inputValue: 1,
+                                    uncheckedValue: 0,
                                     fieldLabel: 'NDB'
                                 },
                                 {
@@ -367313,6 +367496,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                             name: 'isAuto',
                                             width: 40,
                                             margin: '0 0 0 5',
+                                            inputValue: 1,
+                                            uncheckedValue: 0,
                                             fieldLabel: 'Scale'
                                         },
                                         {
@@ -367333,9 +367518,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     //bodyStyle : 'background : #F6F6F6',
                                     defaults: {
                                         labelSeparator: '',
-                                        labelAlign: 'top'
+                                        labelAlign: 'top',
+                                        inputValue: 1,
+                                        uncheckedValue: 0
                                     },
-                                    //,
                                     // margin : '0 0 0 5'
                                     items: [
                                         {
@@ -367425,6 +367611,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     width: 100,
                                     reference: 'photoDoubleField',
                                     margin: '0 0 0 5',
+                                    inputValue: 1,
+                                    uncheckedValue: 0,
                                     name: 'isPhotoDouble'
                                 },
                                 {
@@ -367479,6 +367667,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     fieldLabel: 'Flagged',
                                     width: 60,
                                     margin: '0 0 0 5',
+                                    inputValue: 1,
+                                    uncheckedValue: 0,
                                     name: 'isFlagged'
                                 },
                                 {
@@ -369915,5 +370105,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
