@@ -87,8 +87,8 @@
 		
 		SELECT DISTINCT 
 			   CONCAT(pay_type_code,' - Fringe ') AS workStatusDescription,
-			   pay_type_code AS workStatus WITH (NOLOCK) 
-		FROM   capspay.fr_fringe_line t1
+			   pay_type_code AS workStatus
+		FROM   capspay.fr_fringe_line t1  WITH (NOLOCK) 
 		WHERE  pay_type_code > ' '
 			   AND is_pay_to_employee = 1		
 		ORDER BY workStatusDescription
