@@ -90,6 +90,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					oneDaySagHeaderDto.timecardTypeId = me.getTimecardTypeId(me.timecardType);
 					oneDaySagHeaderDto.prevTimecardType = me.prevTimecardType;
 					oneDaySagHeaderDto.prevTimecardTypeId = me.getTimecardTypeId(me.prevTimecardType);
+				} else {
+					oneDaySagHeaderDto.timecardTypeId = 1;
+					oneDaySagHeaderDto.timecardType = '1DSAG';
 				}
 				if (me.lookupReference('workStatusCombo').getSelectedRecord() != null) {
 					oneDaySagHeaderDto.workStatus = me.lookupReference('workStatusCombo').getSelectedRecord().get('workStatus');
@@ -98,6 +101,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				}
 				oneDaySagHeaderDto.updateUser = Helper.getLoginUserId();
 				oneDaySagHeaderDto.startOfWeek = Ext.Date.format(new Date(oneDaySagHeaderDto.startOfWeek), 'Y-m-d');
+				oneDaySagHeaderDto.rateUnit = 'D';
 				
 				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
 			}
