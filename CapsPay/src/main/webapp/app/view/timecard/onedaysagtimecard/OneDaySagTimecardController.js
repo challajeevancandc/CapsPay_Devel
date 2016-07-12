@@ -452,11 +452,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 							});
 
 						} else {
+							//load work status
+							me.loadWorkStatus(sagTimecardData.unionId);
 							me.loadDetail(sagTimecardData, request);
 						}
 					}
 				});
 			} else {
+				//load work status
+				me.loadWorkStatus(sagTimecardData.unionId);
 				me.loadDetail(sagTimecardData, request);
 			}
 		} catch (e) {
