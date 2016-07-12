@@ -35,7 +35,5 @@ public interface OneDaySagTimecardDao {
 	Integer deletePreviousOtherPay(Long timecardHeaderId, Integer updateUser, Long timecardDayId);
 	
 	OtherPayScaleRateData getBatchOtherPayDefAndAssignment(String otherPayCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer clientId, Integer contractId, Integer contractUnionScheduleId, String contractType, Long batchId);
-	
-	void deleteTimecardGrossDetails(Long timecardHeaderId, Long timecardDayId);
 		
 }

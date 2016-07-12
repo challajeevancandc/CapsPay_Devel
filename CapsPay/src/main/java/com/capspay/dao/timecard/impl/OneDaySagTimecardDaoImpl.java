@@ -151,17 +151,6 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		return otherPayData;
 	}
 	
-	@Override
-	public void deleteTimecardGrossDetails(Long timecardHeaderId, Long timecardDayId) {
-		logger.info("OneDaySagTimecardDaoImpl -> deleteTimecardGrossDetails");
-		
-		Map<String, Object> params  = new HashMap<String, Object>();
-		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("timecardDayId", timecardDayId);
-		
-		sessionTemplate.update("oneDaySagTimecardSqlMap.deleteTimecardGrossDetails", params);
-	}
-
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

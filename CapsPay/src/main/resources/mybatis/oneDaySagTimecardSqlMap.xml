@@ -299,16 +299,6 @@
     
     </select>
     
-    <update id="deleteTimecardGrossDetails" parameterType="java.util.Map">
-    
-		UPDATE  CapsPay.Tc_Timecard_Gross
-		SET     Is_Deleted = 1
-		WHERE   Timecard_Day_Id = #{timecardDayId}
-		        AND Timecard_Header_Id = #{timecardHeaderId}
-		        AND Is_Deleted = 0;    
-    
-    </update>
-    
     <select id="getTimecardOtherPayBump" parameterType="java.util.Map" resultType="java.math.BigDecimal">
     
 		SELECT  SUM(other_pay_total_gross) 
