@@ -537,7 +537,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		projectEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
 		projectEmployee.setContractUnionScheduleId(crewTimecardDto.getScheduleId());
 
-		if (crewTimecardDto.getHireLocationId() == 0) {
+		if (crewTimecardDto.getHireLocationId() == null || crewTimecardDto.getHireLocationId() == 0) {
 			projectEmployee.setHireLocationId(null);
 		}
 
@@ -600,7 +600,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			projectEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
 			projectEmployee.setContractUnionScheduleId(crewTimecardDto.getScheduleId());
 
-			if (crewTimecardDto.getHireLocationId() == 0) {
+			if (crewTimecardDto.getHireLocationId() == null || crewTimecardDto.getHireLocationId() == 0) {
 				projectEmployee.setHireLocationId(null);
 			}
 
