@@ -394,8 +394,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			width : '60%',
 			height : '20',
 			name : 'note',
-			reference : 'adjustBillingNote',
-			allowBlank : false
+			reference : 'adjustBillingNote'
 		}, {
 			xtype : 'container',
 			layout : 'hbox',
