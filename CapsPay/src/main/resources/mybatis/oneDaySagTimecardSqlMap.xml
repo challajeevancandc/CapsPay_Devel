@@ -298,4 +298,29 @@
 		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
     
     </select>
+    
+    <update id="deleteTimecardGrossDetails" parameterType="java.util.Map">
+    
+		UPDATE  CapsPay.Tc_Timecard_Gross
+		SET     Is_Deleted = 1
+		WHERE   Timecard_Day_Id = #{timecardDayId}
+		        AND Timecard_Header_Id = #{timecardHeaderId}
+		        AND Is_Deleted = 0;    
+    
+    </update>
+    
+    <select id="getTimecardOtherPayBump" parameterType="java.util.Map" resultType="java.math.BigDecimal">
+    
+		SELECT  SUM(other_pay_total_gross) 
+		FROM    CapsPay.Tc_Other_Pay tco WITH ( NOLOCK )
+		        INNER JOIN CapsPay.As_Other_Pay_Definition odef WITH ( NOLOCK ) ON tco.Other_Pay_Definition_Id = odef.Other_Pay_Definition_Id
+		        LEFT OUTER JOIN CapsPay.As_Other_Pay_Scale_Rate scale WITH ( NOLOCK ) ON scale.Other_Pay_Definition_Id = odef.Other_Pay_Definition_Id
+		                                                              AND scale.Is_Deleted = 0
+		                                                              AND scale.Contract_Id = #{contractId}
+		WHERE   tco.Timecard_Header_Id = #{timecardHeaderId}
+		        AND tco.Is_Deleted = 0
+		        AND COALESCE(scale.Is_Affects_Ot_Rate, odef.Is_Affects_Ot_Rate) = 1;    
+    
+    </select>
+    
 </mapper>

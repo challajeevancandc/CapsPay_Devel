@@ -16,7 +16,7 @@ public class PrintJobDto implements Serializable {
 	private static final long serialVersionUID = -1439918718468983211L;
 	private long invoiceGroupId;
 	private Integer projectId;
-	private long clientId;
+	private Integer clientId;
 	private long reportAuditId;
 	private long reportGroupId;
 	private List<ReportGroupAutomationDetailDto> reports;
@@ -58,11 +58,11 @@ public class PrintJobDto implements Serializable {
 		this.projectId = projectId;
 	}
 
-	public long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 

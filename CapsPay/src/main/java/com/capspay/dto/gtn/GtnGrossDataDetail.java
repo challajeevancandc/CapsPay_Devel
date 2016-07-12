@@ -16,7 +16,7 @@ public class GtnGrossDataDetail implements Serializable {
 	private BigDecimal hours;
 	private int isSupplementalPay;
 	private BigDecimal canadaFedWages;
-	private int locationId;
+	private Integer locationId;
 	private String workCountry;
 	private String workState;
 	private String workCity;
@@ -94,11 +94,11 @@ public class GtnGrossDataDetail implements Serializable {
 		this.canadaFedWages = canadaFedWages;
 	}
 
-	public int getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(int locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 

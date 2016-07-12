@@ -213,9 +213,9 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private int isCalcError;
     
-    private Integer updateCount;
+    private Integer updateCount = 0;
     
-    private Integer deleted;
+    private Integer deleted = 0;
     
     private Integer updateUser;
     
@@ -242,7 +242,7 @@ public class OneDaySagHeaderDto implements Serializable {
 	
 	private Long eorEmployeeId;
 	    
-    private Long employeeId;
+    private Integer employeeId;
 	
     private String projectName;
     
@@ -340,7 +340,7 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private int isSuccess;
     
-    private Integer clientEmployeeId;
+//    private Integer clientEmployeeId;
     
     private Integer occupationId;
     
@@ -349,6 +349,8 @@ public class OneDaySagHeaderDto implements Serializable {
     private Integer textId;
     
     private String residentGeoCode;
+    
+    private Long timecardDayId;
     
     private BigDecimal dailyPay = BigDecimal.ZERO;
     
@@ -1120,11 +1122,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 
-	public Long getEmployeeId() {
+	public Integer getEmployeeId() {
 		return employeeId;
 	}
 
-	public void setEmployeeId(Long employeeId) {
+	public void setEmployeeId(Integer employeeId) {
 		this.employeeId = employeeId;
 	}
 
@@ -1480,13 +1482,13 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.isSuccess = isSuccess;
 	}
 
-	public Integer getClientEmployeeId() {
+	/*public Integer getClientEmployeeId() {
 		return clientEmployeeId;
 	}
 
 	public void setClientEmployeeId(Integer clientEmployeeId) {
 		this.clientEmployeeId = clientEmployeeId;
-	}
+	}*/
 
 	public Integer getOccupationId() {
 		return occupationId;
@@ -1518,6 +1520,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setResidentGeoCode(String residentGeoCode) {
 		this.residentGeoCode = residentGeoCode;
+	}
+
+	public Long getTimecardDayId() {
+		return timecardDayId;
+	}
+
+	public void setTimecardDayId(Long timecardDayId) {
+		this.timecardDayId = timecardDayId;
 	}
 
 	public BigDecimal getDailyPay() {

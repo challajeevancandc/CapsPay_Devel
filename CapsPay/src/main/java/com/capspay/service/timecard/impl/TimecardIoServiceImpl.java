@@ -66,6 +66,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		noteDto.setNote(crewTimecardDto.getNotes());
 		TimecardHeaderTrackingKeys timecardHeaderTrackingKeys = new TimecardHeaderTrackingKeys();
         TimecardHeaderTrackingKeysDto timecardHeaderTrackingKeysDto = new TimecardHeaderTrackingKeysDto(); 
+        
 		if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
 			// Load stored time card header
 			timecardHeader = getEntityById(TimecardHeader.class, crewTimecardDto.getTimecardHeaderId());

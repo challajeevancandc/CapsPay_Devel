@@ -21,17 +21,17 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String startOfWeek;
 
-	private int locationId;
+	private Integer locationId;
 
-	private int projectLocationId;
+	private Integer projectLocationId;
 
 	private String workLocation; // not in use
 
-	private int unionLocalId;
+	private Integer unionLocalId;
 
 	private String unionLocal; // not in use
 
-	private int occupationId; // NEED TO CHECK
+	private Integer occupationId; // NEED TO CHECK
 
 	private String occupationCode;
 
@@ -41,7 +41,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String taxFrequency;
 
-	private int clientProductionJobNumberId;
+	private Integer clientProductionJobNumberId;
 
 	private String clientProductionJobNumber; // not in use
 
@@ -79,7 +79,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private int isSickTimeAccrualForProject;
 
-	private int hireLocationId;
+	private Integer hireLocationId;
 
 	private String hireLocationName; // not in use
 
@@ -89,13 +89,13 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String timecardType;
 
-	private int timecardTypeId;
+	private Integer timecardTypeId;
 
 	private String clientType;
 
 	private String prevTimecardType;
 
-	private int prevTimecardTypeId;
+	private Integer prevTimecardTypeId;
 
 	private int otRoundingMinutes; // not in use
 
@@ -216,23 +216,23 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private int isCorp;
 
-	private int contractId;
+	private Integer contractId;
 
 	private String contractName;
 
-	private int scheduleId;
+	private Integer scheduleId;
 
 	private String scheduleCode;
 
 	private String unionId;
 
-	private int contractUnionId;
+	private Integer contractUnionId;
 
-	private long clientId;
+	private Integer clientId;
 
-	private int projectId;
+	private Integer projectId;
 
-	private int projectEmployeeId;
+	private Integer projectEmployeeId;
 
 	private BigDecimal payRate = BigDecimal.ZERO;
 
@@ -439,7 +439,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private List<ExpenseDto> expenseList;
 	
 	List<TimecardDeductionDto> deductions;
-	
+
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
@@ -472,19 +472,19 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.startOfWeek = startOfWeek;
 	}
 
-	public int getLocationId() {
+	public Integer getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(int locationId) {
+	public void setLocationId(Integer locationId) {
 		this.locationId = locationId;
 	}
 
-	public int getProjectLocationId() {
+	public Integer getProjectLocationId() {
 		return projectLocationId;
 	}
 
-	public void setProjectLocationId(int projectLocationId) {
+	public void setProjectLocationId(Integer projectLocationId) {
 		this.projectLocationId = projectLocationId;
 	}
 
@@ -496,11 +496,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.workLocation = workLocation;
 	}
 
-	public int getUnionLocalId() {
+	public Integer getUnionLocalId() {
 		return unionLocalId;
 	}
 
-	public void setUnionLocalId(int unionLocalId) {
+	public void setUnionLocalId(Integer unionLocalId) {
 		this.unionLocalId = unionLocalId;
 	}
 
@@ -512,11 +512,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.unionLocal = unionLocal;
 	}
 
-	public int getOccupationId() {
+	public Integer getOccupationId() {
 		return occupationId;
 	}
 
-	public void setOccupationId(int occupationId) {
+	public void setOccupationId(Integer occupationId) {
 		this.occupationId = occupationId;
 	}
 
@@ -532,7 +532,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -552,11 +553,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.taxFrequency = taxFrequency;
 	}
 
-	public int getClientProductionJobNumberId() {
+	public Integer getClientProductionJobNumberId() {
 		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumberId(int clientProductionJobNumberId) {
+	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
@@ -704,16 +705,20 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.isSickTimeAccrualForProject = isSickTimeAccrualForProject;
 	}
 
-	public int getHireLocationId() {
+	public Integer getHireLocationId() {
 		return hireLocationId;
 	}
 
-	public void setHireLocationId(int hireLocationId) {
+	public void setHireLocationId(Integer hireLocationId) {
 		this.hireLocationId = hireLocationId;
 	}
 
 	public String getHireLocationName() {
 		return hireLocationName;
+	}
+
+	public void setHireLocationName(String hireLocationName) {
+		this.hireLocationName = hireLocationName;
 	}
 
 	public String getSumToTotal() {
@@ -722,10 +727,6 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setSumToTotal(String sumToTotal) {
 		this.sumToTotal = sumToTotal;
-	}
-
-	public void setHireLocationName(String hireLocationName) {
-		this.hireLocationName = hireLocationName;
 	}
 
 	public int getDayOverride() {
@@ -744,11 +745,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.timecardType = timecardType;
 	}
 
-	public int getTimecardTypeId() {
+	public Integer getTimecardTypeId() {
 		return timecardTypeId;
 	}
 
-	public void setTimecardTypeId(int timecardTypeId) {
+	public void setTimecardTypeId(Integer timecardTypeId) {
 		this.timecardTypeId = timecardTypeId;
 	}
 
@@ -768,11 +769,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.prevTimecardType = prevTimecardType;
 	}
 
-	public int getPrevTimecardTypeId() {
+	public Integer getPrevTimecardTypeId() {
 		return prevTimecardTypeId;
 	}
 
-	public void setPrevTimecardTypeId(int prevTimecardTypeId) {
+	public void setPrevTimecardTypeId(Integer prevTimecardTypeId) {
 		this.prevTimecardTypeId = prevTimecardTypeId;
 	}
 
@@ -1232,11 +1233,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.isCorp = isCorp;
 	}
 
-	public int getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(int contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -1248,11 +1249,11 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.contractName = contractName;
 	}
 
-	public int getScheduleId() {
+	public Integer getScheduleId() {
 		return scheduleId;
 	}
 
-	public void setScheduleId(int scheduleId) {
+	public void setScheduleId(Integer scheduleId) {
 		this.scheduleId = scheduleId;
 	}
 
@@ -1272,35 +1273,35 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.unionId = unionId;
 	}
 
-	public int getContractUnionId() {
+	public Integer getContractUnionId() {
 		return contractUnionId;
 	}
 
-	public void setContractUnionId(int contractUnionId) {
+	public void setContractUnionId(Integer contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public long getClientId() {
+	public Integer getClientId() {
 		return clientId;
 	}
 
-	public void setClientId(long clientId) {
+	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
 
-	public int getProjectId() {
+	public Integer getProjectId() {
 		return projectId;
 	}
 
-	public void setProjectId(int projectId) {
+	public void setProjectId(Integer projectId) {
 		this.projectId = projectId;
 	}
 
-	public int getProjectEmployeeId() {
+	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
 	}
 
-	public void setProjectEmployeeId(int projectEmployeeId) {
+	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
 	}
 
@@ -1383,12 +1384,6 @@ public class CrewTimecardHeaderDto implements Serializable {
 	public void setTotalEmployeeGross(BigDecimal totalEmployeeGross) {
 		this.totalEmployeeGross = totalEmployeeGross;
 	}
-
-	/*
-	 * public String getMessage() { return message; }
-	 * 
-	 * public void setMessage(String message) { this.message = message; }
-	 */
 
 	public String getVenueMaintCostcodeValue() {
 		return venueMaintCostcodeValue;
@@ -2022,14 +2017,6 @@ public class CrewTimecardHeaderDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public List<CrewTimecardDayDto> getTimecardDayList() {
-		return timecardDayList;
-	}
-
-	public void setTimecardDayList(List<CrewTimecardDayDto> timecardDayList) {
-		this.timecardDayList = timecardDayList;
-	}
-
 	public String getWorkState() {
 		return workState;
 	}
@@ -2076,6 +2063,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setTextId(Integer textId) {
 		this.textId = textId;
+	}
+
+	public List<CrewTimecardDayDto> getTimecardDayList() {
+		return timecardDayList;
+	}
+
+	public void setTimecardDayList(List<CrewTimecardDayDto> timecardDayList) {
+		this.timecardDayList = timecardDayList;
 	}
 
 	public List<MessageDto> getMessageList() {
