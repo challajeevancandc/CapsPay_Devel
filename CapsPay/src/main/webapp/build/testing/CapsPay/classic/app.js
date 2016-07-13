@@ -290950,16 +290950,28 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     },
     onSaveBtnClick: function(btn) {
         var me = this;
+        me.saveDetails();
+    },
+    onTimecardSaveBtnClick: function(btn) {
+        var me = this;
+        me.saveDetails();
+    },
+    saveDetails: function() {
+        var me = this;
         if (me.checkBatchSelectedOrNot()) {
             if (me.checkStatusOpen()) {
                 if (me.isValidContent()) {
-                    var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
-                    var occupationCode = me.lookupReference('occupationCodeCmb').getSelectedRecord();
-                    if (selectedRecord.projectEmployeeId == null || selectedRecord.projectEmployeeId == "" || occupationCode == null) {
-                        Helper.showMessage("Error", "You must lookup a project-employee and select an occ-code before saving", null, Ext.MessageBox.ERROR);
+                    if (me.lookupReference('timecardGrid').getSelectionModel().getSelection().length > 0) {
+                        var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
+                        var occupationCode = me.lookupReference('occupationCodeCmb').getSelectedRecord();
+                        if (selectedRecord.projectEmployeeId == null || selectedRecord.projectEmployeeId == "" || occupationCode == null) {
+                            Helper.showMessage("Error", "You must lookup a project-employee and select an occ-code before saving", null, Ext.MessageBox.ERROR);
+                        } else if (selectedRecord.timecardHeaderId != null) {
+                            me.saveTimecardDetails();
+                            me.setButtonsDisabled();
+                        }
                     } else {
-                        me.saveTimecardDetails();
-                        me.setButtonsDisabled();
+                        Helper.showMessage("Error", "You must lookup a project-employee and select an occ-code before saving", null, Ext.MessageBox.ERROR);
                     }
                 }
             }
@@ -290999,7 +291011,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                 checkMemo: checkMemo,
                 updateUser: Helper.getLoginUserId()
             };
-        Helper.sendAjaxRequest(me, 'timecardController/saveOrUpdateProjectEmployeeDetails', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
+        Helper.sendAjaxRequest(me, 'timecardController/saveOrUpdateProjectEmployeeDetails', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), true, '');
     },
     onClearBtnClick: function(btn) {
         var me = this;
@@ -292028,7 +292040,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             lookupEmployeeSearchViewController.parentViewController = me;
         }
     },
-    onTimecardSaveBtnClick: function() {},
     onShowErrorsBtnClick: function(btn) {
         // write code for show errors
         Ext.create('Ext.window.Window', {
@@ -300652,6 +300663,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
             me.parentViewController.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
             me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
             me.parentViewController.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
+            me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
             me.parentViewController.checkProjectEmployeeExistOrNot(selectedRecord, me);
         }
     },
@@ -300686,6 +300698,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                         me.parentViewController.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
                         me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
                         me.parentViewController.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
+                        me.parentViewController.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
                         me.parentViewController.checkProjectEmployeeExistOrNot(selectedRecord, me);
                     }
                 }
@@ -302711,6 +302724,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                     me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
                     me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
                     me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
+                    me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
                     me.checkProjectEmployeeExistOrNot(selectedRecord, lookupEmployeeSearchViewController);
                 }
             }
@@ -304494,6 +304508,12 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                             fieldLabel: 'Employee Id',
                             reference: 'txtEmployeeId',
                             name: 'clientEmployeeId'
+                        },
+                        {
+                            xtype: 'hiddenfield',
+                            fieldLabel: 'Eor Employee Id',
+                            reference: 'txtEorEmployeeId',
+                            name: 'eorEmployeeId'
                         },
                         {
                             xtype: 'customtextfield',
@@ -346051,11 +346071,16 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             switch (parameterType) {
                 case 'LOOKUPRANGE':
                 case 'LOOKUPRANGEV':
-                    fields = this.createRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+                    if (paramsList[i].get('parameterName') == 'pClient') {
+                        fields = this.createClientRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+                    } else {
+                        fields = this.createRangeCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
+                    };
                     break;
                 /*
 			 * case 'LOOKUPRANGEV': fields =
 			 * this.createRangeCombo(paramsList[i],i); break;
+			 * 
 			 */
                 case 'LOOKUPCOMBO':
                     fields = this.createCombo(paramsList[i], i, '', paramsList[i].get('parameterName'));
@@ -346143,6 +346168,122 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         // build dependency
         this.buildDependencies();
     },
+    createClientRangeCombo: function(record, i, defaultValues, name) {
+        var me = this;
+        var lookupRangeCmb = Ext.create('Ext.container.Container', {
+                layout: {
+                    type: 'column',
+                    pack: 'start'
+                },
+                margin: '5 0 0 0',
+                reference: record.get('parameterName'),
+                items: [
+                    {
+                        columnWidth: 0.2,
+                        maxWidth: 100,
+                        xtype: 'displayfield',
+                        labelSeparator: '',
+                        fieldLabel: record.get('parameterPrompt')
+                    },
+                    {
+                        columnWidth: 0.1,
+                        maxWidth: 15,
+                        xtype: 'checkbox',
+                        margin: '1 0 0 10',
+                        inputValue: 1,
+                        uncheckedValue: 0,
+                        //checked : defaultValues == null ? false: true,
+                        //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+                        reference: 'cbRange' + i,
+                        itemId: 'cbRange' + i,
+                        listeners: {
+                            change: 'onLookupRangeComboCheckBoxClick'
+                        }
+                    },
+                    {
+                        columnWidth: 0.35,
+                        maxWidth: 350,
+                        xtype: 'container',
+                        layout: {
+                            type: 'vbox',
+                            align: 'stretch'
+                        },
+                        items: [
+                            {
+                                xtype: 'combo',
+                                selectOnFocus: true,
+                                multiSelect: true,
+                                margin: '0 0 0 10',
+                                valueField: 'sourceReportValue',
+                                displayField: 'sourceDisplayValue',
+                                name: name + '_from',
+                                queryMode: 'local',
+                                //multiSelect : true,
+                                disabled: true,
+                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                store: me.populateStore(record),
+                                reference: 'fromRange' + i,
+                                listConfig: {
+                                    minWidth: 430,
+                                    getInnerTpl: function() {
+                                        return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {sourceDisplayValue} </div>';
+                                    }
+                                },
+                                listeners: {
+                                    select: 'onClientComboSelect'
+                                }
+                            }
+                        ]
+                    }
+                ]
+            });
+        if (defaultValues == null) {
+            Ext.ComponentQuery.query('#cbRange' + i)[0].setValue(false);
+        }
+        return lookupRangeCmb;
+    },
+    onClientComboSelect: function() {
+        var me = this;
+        var clientId = null;
+        var num = null;
+        var num1 = null;
+        for (var i = 0; i < me.tempParamList.length; i++) {
+            var parameterName = me.tempParamList[i].get('parameterName');
+            if (parameterName == 'pClient') {
+                num = i;
+            }
+            if (parameterName == 'pProject') {
+                num1 = i;
+            }
+        }
+        clientId = me.lookupReference('fromRange' + num).getValue();
+        var json = [];
+        var selectedClients = "";
+        for (var i = 0; i < clientId.length; i++) {
+            if (clientId[i]) {
+                if (selectedClients.length > 0)  {
+                    selectedClients += ',';
+                }
+                
+                selectedClients += "'" + clientId[i] + "'";
+            }
+        }
+        me.lookupReference('fromRange' + num1).getStore().removeAll();
+        me.lookupReference('fromRange' + num1).clearValue();
+        var projectStore = me.lookupReference('fromRange' + num1);
+        if (clientId != null) {
+            projectStore.getStore().getProxy().setExtraParams({
+                sourceTable: me.tempParamList[num1].get('sourceTable'),
+                sourceDisplayValue: me.tempParamList[num1].get('sourceDisplayValue'),
+                sourceReportValue: me.tempParamList[num1].get('sourceReportValue'),
+                sourceSql: me.tempParamList[num1].get('sourceSql'),
+                filter: me.tempParamList[num1].get('filter'),
+                searchValue: selectedClients
+            });
+            projectStore.getStore().load();
+        }
+    },
+    //		return store;
     createRangeCombo: function(record, i, defaultValues, name) {
         var me = this;
         var lookupRangeCmb = Ext.create('Ext.container.Container', {
@@ -354391,6 +354532,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
     defaultExpenseDate: null,
     batchStatus: null,
     employeeGross: null,
+    isOneDaySag: null,
     onExpenseViewRender: function() {
         var me = this;
         if (!Helper.isInternalUser()) {
@@ -354442,7 +354584,12 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                     workLocationCombo.fireEvent('select', workLocationCombo, selectedRecord);
                 } else {
                     //set default value of location combo
-                    var projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
+                    var projectLocationId = null;
+                    if (me.isOneDaySag == null) {
+                        projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
+                    } else {
+                        projectLocationId = me.crewTimecardController.sagTimecardData.projectLocationId;
+                    }
                     if (projectLocationId != null) {
                         workLocationCombo.setValue(projectLocationId);
                     }
@@ -354620,7 +354767,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
             }
         }
     },
-    //			me.calculateTimecardGross(formFieldValues);
     onDeleteBtnClick: function(btn) {
         var me = this;
         me.currentForm = me.lookupReference('timecardExpenseForm');
@@ -354661,7 +354807,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
         for (var i = 0; i < me.crewTimecardController.expenseList.length; i++) {
             totalAmount += me.crewTimecardController.expenseList[i].expenseTaxable;
         }
-        me.crewTimecardController.lookupReference('employeeGrossField').setValue(totalAmount);
+        if (me.isOneDaySag == null) {
+            me.crewTimecardController.lookupReference('employeeGrossField').setValue(totalAmount);
+        }
     },
     isValidContent: function() {
         var me = this;
@@ -354817,7 +354965,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
                             }
                             me.lookupReference('deleteButton').disable();
                             if (record.timecardHeaderId != 0) {
-                                me.calculateTimecardGross(record);
+                                if (me.isOneDaySag == null) {
+                                    me.calculateTimecardGross(record);
+                                }
                             }
                             if (record.message != null && record.message != "") {
                                 Helper.showMessage('Warning', record.message, me.getView(), Ext.MessageBox.ALERT);
@@ -365929,8 +366079,17 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     timecardHeaderId: null,
     timecardType: null,
     prevTimecardType: null,
+    expenseList: [],
+    tempDeductionList: [],
+    initViewModel: function(viewModel) {
+        var me = this;
+        me.lookupReference('oneDaySagVoucherForm').disable();
+    },
     loadSagOrExtraExistingTimecard: function(timecardHeaderId, timecardType, request) {
         var me = this;
+        /*hide the emplyee search panel if it is existing timecard*/
+        me.lookupReference('employeeDetailPanel').hide();
+        me.lookupReference('oneDaySagVoucherForm').enable();
         me.timecardHeaderId = timecardHeaderId;
         var storeObject = Helper.getStoreObject('oneDaySagTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.CrewTimecard', {
                 'timecardHeaderId': timecardHeaderId,
@@ -366006,6 +366165,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 oneDaySagHeaderDto.updateUser = Helper.getLoginUserId();
                 oneDaySagHeaderDto.startOfWeek = Ext.Date.format(new Date(oneDaySagHeaderDto.startOfWeek), 'Y-m-d');
                 oneDaySagHeaderDto.rateUnit = 'D';
+                //send Expense list if TC computing first time 
+                if (me.expenseList.length > 0) {
+                    for (var i = 0; i < me.expenseList.length; i++) {
+                        me.expenseList[i].timecardExpenseId = 0;
+                        delete me.expenseList[i].id;
+                    }
+                    oneDaySagHeaderDto.expenseList = me.expenseList;
+                }
+                //send Deduction list if TC computing first time 
+                if (me.tempDeductionList.length > 0) {
+                    for (var i = 0; i < me.tempDeductionList.length; i++) {
+                        me.tempDeductionList[i].timecardDeductionId = 0;
+                        me.tempDeductionList[i].timecardHeaderId = 0;
+                        me.tempDeductionList[i].updateDatetime = null;
+                        delete me.tempDeductionList[i].id;
+                    }
+                    oneDaySagHeaderDto.deductions = me.tempDeductionList;
+                }
                 me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
             }
         } catch (e) {
@@ -366153,6 +366330,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 if (success) {
                     //					Ext.MessageBox.hide();
                     if (operation._response.responseText != "") {
+                        me.lookupReference('oneDaySagVoucherForm').enable();
                         var sagTimecardData = Ext.decode(operation._response.responseText);
                         me.sagTimecardData = sagTimecardData;
                         //load crew timecard
@@ -366611,9 +366789,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             expenseViewController.contractId = me.sagTimecardData.contractId;
             expenseViewController.batchStatus = me.sagTimecardData.batchStatus;
             expenseViewController.defaultExpenseDate = me.lookupReference('startOfWeekField').getValue();
+            expenseViewController.isOneDaySag = 1;
             //set default expense date 
             expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
-            expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.locationId);
+            expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.projectLocationId);
             if (me.sagTimecardData.timecardHeaderId == null) {
                 if (me.expenseList.length > 0) {
                     expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
@@ -367015,25 +367194,35 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
     scrollable: true,
     tbar: [
         {
-            xtype: 'textfield',
-            fieldLabel: 'Enter SSN',
-            margin: '0 0 0 10',
-            reference: 'txtSSN',
-            width: 180,
-            labelWidth: 70,
-            maskType: 'ssn',
-            maskRe: /[+0-9]/,
-            listeners: {
-                specialkey: 'onEnterKeyPressed'
-            }
-        },
-        {
-            xtype: 'button',
-            text: 'lookup',
-            margin: '0 0 0 10',
-            listeners: {
-                click: 'onLookUpBtnClick'
-            }
+            xtype: 'fieldcontainer',
+            reference: 'employeeDetailPanel',
+            layout: {
+                type: 'column',
+                pack: 'start'
+            },
+            items: [
+                {
+                    xtype: 'textfield',
+                    fieldLabel: 'Enter SSN',
+                    margin: '0 0 0 10',
+                    reference: 'txtSSN',
+                    width: 180,
+                    labelWidth: 70,
+                    maskType: 'ssn',
+                    maskRe: /[+0-9]/,
+                    listeners: {
+                        specialkey: 'onEnterKeyPressed'
+                    }
+                },
+                {
+                    xtype: 'button',
+                    text: 'lookup',
+                    margin: '0 0 0 10',
+                    listeners: {
+                        click: 'onLookUpBtnClick'
+                    }
+                }
+            ]
         }
     ],
     items: [
@@ -367200,19 +367389,35 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     reference: 'jobTitleCombo'
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     name: 'negotiationRate',
                                     width: 60,
                                     reference: 'dailyPayField',
-                                    fieldLabel: 'Daily Pay'
+                                    fieldLabel: 'Daily Pay',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     name: 'guaranteeHours',
                                     reference: 'guaranteeHoursField',
                                     margin: '0 0 0 0',
                                     width: 50,
-                                    fieldLabel: '/ Hours'
+                                    fieldLabel: '/ Hours',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 }
                             ]
                         }
@@ -367244,18 +367449,34 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     layout: 'hbox',
                                     items: [
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'meal1Start',
                                             reference: 'meal1StartField',
                                             width: 50,
-                                            fieldLabel: 'Start'
+                                            fieldLabel: 'Start',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         },
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'meal1Finish',
                                             reference: 'meal1FinishField',
                                             width: 50,
-                                            fieldLabel: 'Finish'
+                                            fieldLabel: 'Finish',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         },
                                         {
                                             xtype: 'checkbox',
@@ -367278,18 +367499,34 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     },
                                     items: [
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'meal2Start',
                                             reference: 'meal2StartField',
                                             width: 50,
-                                            fieldLabel: 'Start'
+                                            fieldLabel: 'Start',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         },
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'meal2Finish',
                                             reference: 'meal2FinishField',
                                             width: 50,
-                                            fieldLabel: 'Finish'
+                                            fieldLabel: 'Finish',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         },
                                         {
                                             xtype: 'checkbox',
@@ -367311,19 +367548,35 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     },
                                     items: [
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'travelStartBeforeWork',
                                             reference: 'travelStartBeforeWorkField',
                                             width: 50,
-                                            fieldLabel: 'Start'
+                                            fieldLabel: 'Start',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         },
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'travelFinishBeforeWork',
                                             reference: 'travelFinishBeforeWorkField',
                                             width: 50,
                                             margin: '0 0 0 5',
-                                            fieldLabel: 'Finish'
+                                            fieldLabel: 'Finish',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         }
                                     ]
                                 },
@@ -367340,19 +367593,35 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     // margin : '0 0 0 5'
                                     items: [
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'travelStartAfterWork',
                                             reference: 'travelStartAfterWorkField',
                                             width: 50,
-                                            fieldLabel: 'Start'
+                                            fieldLabel: 'Start',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         },
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'travelFinishAfterWork',
                                             width: 50,
                                             reference: 'travelFinishAfterWorkField',
                                             margin: '0 0 0 5',
-                                            fieldLabel: 'Finish'
+                                            fieldLabel: 'Finish',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         }
                                     ]
                                 }
@@ -367400,36 +367669,68 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     fieldLabel: 'NDB'
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     name: 'ndbStart',
                                     reference: 'ndbStartField',
                                     width: 50,
                                     margin: '0 0 0 5',
-                                    fieldLabel: 'Start'
+                                    fieldLabel: 'Start',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     name: 'ndbEnd',
                                     reference: 'ndbEndField',
                                     width: 50,
                                     margin: '0 0 0 5',
-                                    fieldLabel: 'End'
+                                    fieldLabel: 'End',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     name: 'workStartingTime',
                                     width: 80,
                                     margin: '0 0 0 5',
                                     reference: 'workStartingTimeField',
-                                    fieldLabel: 'Starting Time'
+                                    fieldLabel: 'Starting Time',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     name: 'workEndTime',
                                     width: 100,
                                     margin: '0 0 0 5',
                                     reference: 'workEndTimeField',
-                                    fieldLabel: 'Dismissal Time'
+                                    fieldLabel: 'Dismissal Time',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 }
                             ]
                         },
@@ -367442,10 +367743,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                             },
                             items: [
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     fieldLabel: 'Wardrobe',
                                     width: 70,
-                                    name: 'wardrobe'
+                                    name: 'wardrobe',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
                                     xtype: 'fieldcontainer',
@@ -367465,17 +367774,33 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     // margin : '0 0 0 5'
                                     items: [
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'miles',
                                             width: 50,
-                                            fieldLabel: 'Miles'
+                                            fieldLabel: 'Miles',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         },
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'mileage',
                                             margin: '0 0 0 5',
                                             width: 50,
-                                            fieldLabel: '$'
+                                            fieldLabel: '$',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         }
                                     ]
                                 },
@@ -367506,11 +367831,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                             fieldLabel: 'Scale'
                                         },
                                         {
-                                            xtype: 'customnumberfield',
+                                            xtype: 'numberfield',
                                             name: 'auto',
                                             margin: '0 0 0 5',
                                             width: 50,
-                                            fieldLabel: '$'
+                                            fieldLabel: '$',
+                                            hideTrigger: true,
+                                            keyNavEnabled: false,
+                                            mouseWheelEnabled: false,
+                                            allowNegative: false,
+                                            allowDecimals: true,
+                                            decimalSeparator: '.',
+                                            decimalPrecision: 2,
+                                            renderer: Ext.util.Format.numberRenderer('0.00')
                                         }
                                     ]
                                 },
@@ -367568,17 +367901,33 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     ]
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     name: 'bump',
                                     width: 50,
-                                    fieldLabel: 'Bump'
+                                    fieldLabel: 'Bump',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     name: 'allowance',
                                     width: 60,
                                     margin: '0 0 0 5',
-                                    fieldLabel: 'Allowance'
+                                    fieldLabel: 'Allowance',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 }
                             ]
                         },
@@ -367591,10 +367940,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                             },
                             items: [
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     fieldLabel: 'Props',
                                     width: 100,
-                                    name: 'props'
+                                    name: 'props',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
                                     xtype: 'combo',
@@ -367621,35 +367978,67 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     name: 'isPhotoDouble'
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     fieldLabel: 'Adjustment',
                                     width: 100,
                                     margin: '0 0 0 5',
-                                    name: 'adjustment'
+                                    name: 'adjustment',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     fieldLabel: 'Foreign Use',
                                     reference: 'foreignUseField',
                                     width: 100,
                                     margin: '0 0 0 5',
-                                    name: 'foreignUse'
+                                    name: 'foreignUse',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     fieldLabel: 'Additional Spot',
                                     reference: 'additionalSpotField',
                                     width: 100,
                                     margin: '0 0 0 5',
-                                    name: 'additionalSpot'
+                                    name: 'additionalSpot',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 },
                                 {
-                                    xtype: 'customnumberfield',
+                                    xtype: 'numberfield',
                                     fieldLabel: 'Integration Fee',
                                     reference: 'integrationFeeField',
                                     width: 100,
                                     margin: '0 0 0 5',
-                                    name: 'integrationFee'
+                                    name: 'integrationFee',
+                                    hideTrigger: true,
+                                    keyNavEnabled: false,
+                                    mouseWheelEnabled: false,
+                                    allowNegative: false,
+                                    allowDecimals: true,
+                                    decimalSeparator: '.',
+                                    decimalPrecision: 2,
+                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 }
                             ]
                         },
@@ -367785,6 +368174,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     text: 'Save Only',
                                     reference: 'saveOnlyButton',
                                     margin: '0 0 0 5',
+                                    hidden: true,
                                     handler: 'onSaveOnlyBtnClick'
                                 },
                                 {
