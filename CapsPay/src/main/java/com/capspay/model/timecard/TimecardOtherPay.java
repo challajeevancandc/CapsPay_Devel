@@ -131,23 +131,23 @@ public class TimecardOtherPay implements Serializable {
 	private Integer isFeesable;
 	
 	@Column(name = "Rev_Mask")
-	private String revMask;
+	private String revenueMask;
 	
 	@Column(name = "Exp_Mask")
-	private String expMask;
+	private String expenseMask;
 	
 	@Column(name = "Exp_Mask_Corp")
-	private String expMaskcorp;
+	private String expenseMaskCorp;
 	
 	@Column(name = "Rev_Mask_Corp")
-	private String revMaskCorp;
+	private String revenueMaskCorp;
 	
 	@Column(name = "Is_Supplemental_Pay")
 	private Integer isSupplimentalPay;
 	
 	@Column(name = "Pay_Type_Id")
-	private Integer paytypeId;
-
+	private Integer paymentTypeId;
+	
 	public Integer getTimecardOtherPayId() {
 		return timecardOtherPayId;
 	}
@@ -444,36 +444,36 @@ public class TimecardOtherPay implements Serializable {
 		this.isFeesable = isFeesable;
 	}
 
-	public String getRevMask() {
-		return revMask;
+	public String getRevenueMask() {
+		return revenueMask;
 	}
 
-	public void setRevMask(String revMask) {
-		this.revMask = revMask;
+	public void setRevenueMask(String revenueMask) {
+		this.revenueMask = revenueMask;
 	}
 
-	public String getExpMask() {
-		return expMask;
+	public String getExpenseMask() {
+		return expenseMask;
 	}
 
-	public void setExpMask(String expMask) {
-		this.expMask = expMask;
+	public void setExpenseMask(String expenseMask) {
+		this.expenseMask = expenseMask;
 	}
 
-	public String getExpMaskcorp() {
-		return expMaskcorp;
+	public String getExpenseMaskCorp() {
+		return expenseMaskCorp;
 	}
 
-	public void setExpMaskcorp(String expMaskcorp) {
-		this.expMaskcorp = expMaskcorp;
+	public void setExpenseMaskCorp(String expenseMaskCorp) {
+		this.expenseMaskCorp = expenseMaskCorp;
 	}
 
-	public String getRevMaskCorp() {
-		return revMaskCorp;
+	public String getRevenueMaskCorp() {
+		return revenueMaskCorp;
 	}
 
-	public void setRevMaskCorp(String revMaskCorp) {
-		this.revMaskCorp = revMaskCorp;
+	public void setRevenueMaskCorp(String revenueMaskCorp) {
+		this.revenueMaskCorp = revenueMaskCorp;
 	}
 
 	public Integer getIsSupplimentalPay() {
@@ -484,12 +484,12 @@ public class TimecardOtherPay implements Serializable {
 		this.isSupplimentalPay = isSupplimentalPay;
 	}
 
-	public Integer getPaytypeId() {
-		return paytypeId;
+	public Integer getPaymentTypeId() {
+		return paymentTypeId;
 	}
 
-	public void setPaytypeId(Integer paytypeId) {
-		this.paytypeId = paytypeId;
+	public void setPaymentTypeId(Integer paymentTypeId) {
+		this.paymentTypeId = paymentTypeId;
 	}
 
 }
