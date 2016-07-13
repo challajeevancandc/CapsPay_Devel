@@ -77,21 +77,36 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     },
 	onSaveBtnClick : function(btn) {
 		var me = this;
+		me.saveDetails();
+	},
+	
+	onTimecardSaveBtnClick : function(btn) {
+		var me = this;
+		me.saveDetails();
+	},
+	
+	saveDetails : function () {
+		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
 			if(me.checkStatusOpen()) {
 				if(me.isValidContent()) {
-					var selectedRecord  = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
-					var occupationCode = me.lookupReference('occupationCodeCmb').getSelectedRecord();
-					if(selectedRecord.projectEmployeeId == null || selectedRecord.projectEmployeeId == "" || occupationCode == null) {
-						Helper.showMessage("Error", "You must lookup a project-employee and select an occ-code before saving", null, Ext.MessageBox.ERROR);
+					if (me.lookupReference('timecardGrid').getSelectionModel().getSelection().length > 0) {
+						var selectedRecord  = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
+						var occupationCode = me.lookupReference('occupationCodeCmb').getSelectedRecord();
+						if(selectedRecord.projectEmployeeId == null || selectedRecord.projectEmployeeId == "" || occupationCode == null) {
+							Helper.showMessage("Error", "You must lookup a project-employee and select an occ-code before saving", null, Ext.MessageBox.ERROR);
+						} else if (selectedRecord.timecardHeaderId != null) {
+							me.saveTimecardDetails();
+							me.setButtonsDisabled();
+						}
 					} else {
-						me.saveTimecardDetails();
-						me.setButtonsDisabled();
+						Helper.showMessage("Error", "You must lookup a project-employee and select an occ-code before saving", null, Ext.MessageBox.ERROR);
 					}
 				}
 			}
 		}
 	},
+	
 	onReviewBatchBtnClick : function(btn) {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
@@ -127,7 +142,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				checkMemo : checkMemo,
 				updateUser : Helper.getLoginUserId() 
 		};
-		Helper.sendAjaxRequest(me, 'timecardController/saveOrUpdateProjectEmployeeDetails', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
+		Helper.sendAjaxRequest(me, 'timecardController/saveOrUpdateProjectEmployeeDetails', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), true, '');
 	},
 	onClearBtnClick : function(btn) {
 		var me = this;
@@ -1205,11 +1220,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		
 		}
 	},
-	
-	onTimecardSaveBtnClick : function() {
-		
-	},
-	
+			
 	onShowErrorsBtnClick : function(btn) {
 		// write code for show errors
 		Ext.create('Ext.window.Window', {
