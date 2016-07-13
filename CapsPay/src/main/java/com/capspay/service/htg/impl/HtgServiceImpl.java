@@ -2487,7 +2487,7 @@ public class HtgServiceImpl implements HtgService
 		
 		//Current Day - check for "Change Out"  
 		
-		if (codRule != null) {
+		if (codRule != null && StringUtils.isNotBlank(codRule.getProcessOption())) {
 			
 			if (codRule.getCodCurrent() >= 0 && !StringUtils.isBlank(codRule.getElapsedHoursCondition()) 
 					&& !STR_NONE.equalsIgnoreCase(codRule.getProcessOption()) 
@@ -2600,7 +2600,7 @@ public class HtgServiceImpl implements HtgService
 			
 			HtgCodRule codNextDayRule = crewTimeCardHtgDetails.getCodNextDayRules().get(tcd.getGridDate());
 			//Following Day - check for "Change Into" and "Change Out" 
-			if (codNextDayRule != null && codNextDayRule.getIsChangeInto() == 1 && codNextDayRule.getInTimeOfDay().compareTo(tempOut) < 0) {
+			if (codNextDayRule != null && StringUtils.isNotBlank(codNextDayRule.getProcessOption()) && codNextDayRule.getIsChangeInto() == 1 && codNextDayRule.getInTimeOfDay().compareTo(tempOut) < 0) {
 				codNextDayRule.setCodCurrent(1);
 				
 				if (StringUtils.isBlank(codNextDayRule.getProcessOption2())) {
@@ -2780,7 +2780,7 @@ public class HtgServiceImpl implements HtgService
 					
 					HtgCodRule codNextDayRule = crewTimeCardHtgDetails.getCodNextDayRules().get(tcd.getGridDate());
 					// COD change rule 
-					if (codRule != null) {
+					if (codRule != null && StringUtils.isNotBlank(codRule.getProcessOption())) {
 						if (codRule.getProcessOption().startsWith("PayMin") 
 								|| "NoPayButGuar".equalsIgnoreCase(codRule.getProcessOption())
 								|| "DoubleMults".equalsIgnoreCase(codRule.getProcessOption())) {
@@ -2889,7 +2889,7 @@ public class HtgServiceImpl implements HtgService
 					} 
 					
 					// Next day rule
-					if (codNextDayRule != null) {
+					if (codNextDayRule != null && StringUtils.isNotBlank(codNextDayRule.getProcessOption())) {
 
 						if (codNextDayRule.getProcessOption().startsWith("PayMin") 
 								|| "NoPayButGuar".equalsIgnoreCase(codNextDayRule.getProcessOption())
