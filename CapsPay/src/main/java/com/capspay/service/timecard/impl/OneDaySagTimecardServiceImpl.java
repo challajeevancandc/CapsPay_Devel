@@ -247,7 +247,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		
 		BeanUtils.copyProperties(crewTimecardDto.getTimecardDayList().get(0), timecardDayDto);
 		
-		
 		if ((oneDaySagHeaderDto.getEmployeeId() == null || oneDaySagHeaderDto.getEmployeeId() < 1) && oneDaySagHeaderDto.getProjectEmployeeId() == null) {
 			// create new Client Employee 
 			BeanUtils.copyProperties(oneDaySagHeaderDto, clientEmployee);
@@ -402,6 +401,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					if (otherPayScaleRateData.getIsAffectsOtRate() == 1) {
 						oneDaySagHeaderDto.setBump(timecardDayDto.getBump().add(timecardOtherPayDto.getOtherPayTotalGross()));
 					}
+					timecardOtherPayDto.setOtherPayRate(otherPayScaleRateData.getContractScaleRate());
 					timecardHeaderDto.setTotalOtherPay(timecardHeaderDto.getTotalOtherPay().add(BigDecimal.ONE));// change
 					timecardOtherPayDto.setIsSession(otherPayScaleRateData.getIsOtherPay());
 					timecardOtherPayList.add(timecardOtherPayDto);
