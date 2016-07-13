@@ -1255,6 +1255,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					me.lookupReference('txtFirstName').setValue(selectedRecord.get('firstName'));
 					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 					me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
+					me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 					me.checkProjectEmployeeExistOrNot(selectedRecord, lookupEmployeeSearchViewController);
 //					lookupEmployeeSearchWindow.destroy();
 				}
