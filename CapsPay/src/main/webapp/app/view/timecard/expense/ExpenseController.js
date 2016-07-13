@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	defaultExpenseDate : null,
 	batchStatus : null,
 	employeeGross : null,
+	isOneDaySag : null,
 	onExpenseViewRender : function() {
 		var me = this;
 		if(!Helper.isInternalUser()) {
@@ -67,7 +68,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					workLocationCombo.fireEvent('select',workLocationCombo,selectedRecord);
 				} else {
 					//set default value of location combo
-					var projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
+					var projectLocationId = null;
+					if (me.isOneDaySag == null) {
+						projectLocationId = me.crewTimecardController.lookupReference('workLocationCombo').getValue();
+					} else {
+						projectLocationId = me.crewTimecardController.sagTimecardData.projectLocationId;
+					}
+					
 					if(projectLocationId != null) {
 						workLocationCombo.setValue(projectLocationId);
 					}
@@ -254,7 +261,6 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 					me.submitFormDetails(Helper.CREATE_OPERATION, me.currentGrid, me.currentForm, formFieldValues);
 				}
 			}
-//			me.calculateTimecardGross(formFieldValues);
 		}
 	},
 	
@@ -300,7 +306,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		for (var i = 0; i < me.crewTimecardController.expenseList.length; i++) {
 			totalAmount += me.crewTimecardController.expenseList[i].expenseTaxable;
 		}
-		me.crewTimecardController.lookupReference('employeeGrossField').setValue(totalAmount);
+		if (me.isOneDaySag == null) {
+			me.crewTimecardController.lookupReference('employeeGrossField').setValue(totalAmount);
+		}
 	},
 	
 	isValidContent : function() {
@@ -467,7 +475,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 							}
 							me.lookupReference('deleteButton').disable();
 							if (record.timecardHeaderId != 0) {
-								me.calculateTimecardGross(record);
+								if (me.isOneDaySag == null) {
+									me.calculateTimecardGross(record);
+								}
 							}
 							if(record.message != null && record.message != "") {
 								Helper.showMessage('Warning', record.message, me.getView(), Ext.MessageBox.ALERT);

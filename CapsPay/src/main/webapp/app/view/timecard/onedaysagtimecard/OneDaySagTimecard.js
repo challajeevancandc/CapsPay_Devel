@@ -18,24 +18,32 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 					scrollable : true,
 					
 					tbar : [{
-						xtype : 'textfield',
-						fieldLabel : 'Enter SSN',
-						margin : '0 0 0 10',
-						reference : 'txtSSN',
-						width : 180,
-						labelWidth : 70,
-						maskType: 'ssn',
-						maskRe: /[+0-9]/,
-						listeners : {
-							specialkey : 'onEnterKeyPressed'
-						}
-					}, {
-						xtype : 'button',
-						text : 'lookup',
-						margin : '0 0 0 10',
-						listeners : {
-							click : 'onLookUpBtnClick'
-						}
+						xtype : 'fieldcontainer',
+						reference : 'employeeDetailPanel',
+						layout : {
+							type : 'column',
+							pack : 'start'
+						},
+						items : [{
+							xtype : 'textfield',
+							fieldLabel : 'Enter SSN',
+							margin : '0 0 0 10',
+							reference : 'txtSSN',
+							width : 180,
+							labelWidth : 70,
+							maskType: 'ssn',
+							maskRe: /[+0-9]/,
+							listeners : {
+								specialkey : 'onEnterKeyPressed'
+							}
+						}, {
+							xtype : 'button',
+							text : 'lookup',
+							margin : '0 0 0 10',
+							listeners : {
+								click : 'onLookUpBtnClick'
+							}
+						}]
 					}],
 					items : [{
 						xtype : 'form',
@@ -895,6 +903,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											text : 'Save Only',
 											reference : 'saveOnlyButton',
 											margin : '0 0 0 5',
+											hidden : true,
 											handler : 'onSaveOnlyBtnClick'
 										},{
 											xtype : 'button',

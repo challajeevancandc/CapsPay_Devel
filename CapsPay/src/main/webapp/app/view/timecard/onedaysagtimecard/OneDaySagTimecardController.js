@@ -18,9 +18,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	timecardHeaderId : null,
 	timecardType : null,
 	prevTimecardType : null,
+	expenseList : [],
+	tempDeductionList : [],
+	
+	initViewModel : function(viewModel) {
+		var me = this;
+		me.lookupReference('oneDaySagVoucherForm').disable();
+	},
 	
     loadSagOrExtraExistingTimecard : function(timecardHeaderId, timecardType, request) {
     	var me = this;
+    	/*hide the emplyee search panel if it is existing timecard*/
+		me.lookupReference('employeeDetailPanel').hide();
+		me.lookupReference('oneDaySagVoucherForm').enable();
 		me.timecardHeaderId = timecardHeaderId;
 	    var storeObject = Helper.getStoreObject('oneDaySagTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.CrewTimecard', {'timecardHeaderId' : timecardHeaderId, 'timecardType' : timecardType}, false);
         storeObject.load(function(records, operation, success) {
@@ -35,6 +45,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 }
            });
     },
+    
     onSaveOnlyBtnClick : function () {
     	
     },
@@ -102,6 +113,26 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				oneDaySagHeaderDto.updateUser = Helper.getLoginUserId();
 				oneDaySagHeaderDto.startOfWeek = Ext.Date.format(new Date(oneDaySagHeaderDto.startOfWeek), 'Y-m-d');
 				oneDaySagHeaderDto.rateUnit = 'D';
+				
+				//send Expense list if TC computing first time 
+				if (me.expenseList.length > 0) {
+					for (var i = 0; i < me.expenseList.length; i++) {
+						me.expenseList[i].timecardExpenseId = 0;
+						delete me.expenseList[i].id;
+					}
+					oneDaySagHeaderDto.expenseList = me.expenseList;
+				}
+				
+				//send Deduction list if TC computing first time 
+				if (me.tempDeductionList.length > 0) {
+					for (var i = 0; i < me.tempDeductionList.length; i++) {
+						me.tempDeductionList[i].timecardDeductionId = 0;
+						me.tempDeductionList[i].timecardHeaderId = 0;
+						me.tempDeductionList[i].updateDatetime = null;
+						delete me.tempDeductionList[i].id;
+					}
+					oneDaySagHeaderDto.deductions = me.tempDeductionList;
+				}
 				
 				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
 			}
@@ -258,6 +289,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				if(success) {
 //					Ext.MessageBox.hide();
 					if(operation._response.responseText != "") {
+						me.lookupReference('oneDaySagVoucherForm').enable();
 						var sagTimecardData = Ext.decode(operation._response.responseText);
 						me.sagTimecardData = sagTimecardData;
 						//load crew timecard
@@ -738,9 +770,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			expenseViewController.contractId = me.sagTimecardData.contractId;
 			expenseViewController.batchStatus = me.sagTimecardData.batchStatus;
 			expenseViewController.defaultExpenseDate = me.lookupReference('startOfWeekField').getValue();
+			expenseViewController.isOneDaySag = 1;
 			//set default expense date 
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
-			expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.locationId);
+			expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.projectLocationId);
 			
 			if (me.sagTimecardData.timecardHeaderId == null) {
 				if (me.expenseList.length > 0) {
