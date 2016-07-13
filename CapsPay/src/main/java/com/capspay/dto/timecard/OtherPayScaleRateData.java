@@ -22,6 +22,31 @@ public class OtherPayScaleRateData implements Serializable {
 	private String tk8Value;
 	private String tk9Value;
 	private String tk10Value;
+	private Integer otherPayDefinitionId;
+	
+	//Paytype Details
+	private Integer paymentTypeId;
+	private Integer sortOrder;
+	private Integer isMultiple;
+	private Integer isUsage;
+	private Integer isOtherPay;
+	private BigDecimal scale;
+	private Integer isVacation;
+	private Integer isHoliday;
+	private Integer isMisc;
+	private Integer isExpense;
+	private Integer isTaxable;
+	private Integer isCompable;
+	private Integer isFringeable;
+	private Integer isCommissionable;
+	private Integer isFeesable;
+	private Integer isRegularPay;
+	private Integer isOvertimePay;
+	private Integer isSupplementalPay;
+	private String revenueMask;
+	private String expenseMask;
+	private String revenueMaskCorp;
+	private String expenseMaskCorp;
 	
 
 	public BigDecimal getContractScaleRate() {
@@ -142,6 +167,190 @@ public class OtherPayScaleRateData implements Serializable {
 
 	public void setTk10Value(String tk10Value) {
 		this.tk10Value = tk10Value;
+	}
+
+	public Integer getOtherPayDefinitionId() {
+		return otherPayDefinitionId;
+	}
+
+	public void setOtherPayDefinitionId(Integer otherPayDefinitionId) {
+		this.otherPayDefinitionId = otherPayDefinitionId;
+	}
+
+	public Integer getPaymentTypeId() {
+		return paymentTypeId;
+	}
+
+	public void setPaymentTypeId(Integer paymentTypeId) {
+		this.paymentTypeId = paymentTypeId;
+	}
+
+	public Integer getSortOrder() {
+		return sortOrder;
+	}
+
+	public void setSortOrder(Integer sortOrder) {
+		this.sortOrder = sortOrder;
+	}
+
+	public Integer getIsMultiple() {
+		return isMultiple;
+	}
+
+	public void setIsMultiple(Integer isMultiple) {
+		this.isMultiple = isMultiple;
+	}
+
+	public Integer getIsUsage() {
+		return isUsage;
+	}
+
+	public void setIsUsage(Integer isUsage) {
+		this.isUsage = isUsage;
+	}
+
+	public Integer getIsOtherPay() {
+		return isOtherPay;
+	}
+
+	public void setIsOtherPay(Integer isOtherPay) {
+		this.isOtherPay = isOtherPay;
+	}
+
+	public BigDecimal getScale() {
+		return scale;
+	}
+
+	public void setScale(BigDecimal scale) {
+		this.scale = scale;
+	}
+
+	public Integer getIsVacation() {
+		return isVacation;
+	}
+
+	public void setIsVacation(Integer isVacation) {
+		this.isVacation = isVacation;
+	}
+
+	public Integer getIsHoliday() {
+		return isHoliday;
+	}
+
+	public void setIsHoliday(Integer isHoliday) {
+		this.isHoliday = isHoliday;
+	}
+
+	public Integer getIsMisc() {
+		return isMisc;
+	}
+
+	public void setIsMisc(Integer isMisc) {
+		this.isMisc = isMisc;
+	}
+
+	public Integer getIsExpense() {
+		return isExpense;
+	}
+
+	public void setIsExpense(Integer isExpense) {
+		this.isExpense = isExpense;
+	}
+
+	public Integer getIsTaxable() {
+		return isTaxable;
+	}
+
+	public void setIsTaxable(Integer isTaxable) {
+		this.isTaxable = isTaxable;
+	}
+
+	public Integer getIsCompable() {
+		return isCompable;
+	}
+
+	public void setIsCompable(Integer isCompable) {
+		this.isCompable = isCompable;
+	}
+
+	public Integer getIsFringeable() {
+		return isFringeable;
+	}
+
+	public void setIsFringeable(Integer isFringeable) {
+		this.isFringeable = isFringeable;
+	}
+
+	public Integer getIsCommissionable() {
+		return isCommissionable;
+	}
+
+	public void setIsCommissionable(Integer isCommissionable) {
+		this.isCommissionable = isCommissionable;
+	}
+
+	public Integer getIsFeesable() {
+		return isFeesable;
+	}
+
+	public void setIsFeesable(Integer isFeesable) {
+		this.isFeesable = isFeesable;
+	}
+
+	public Integer getIsRegularPay() {
+		return isRegularPay;
+	}
+
+	public void setIsRegularPay(Integer isRegularPay) {
+		this.isRegularPay = isRegularPay;
+	}
+
+	public Integer getIsOvertimePay() {
+		return isOvertimePay;
+	}
+
+	public void setIsOvertimePay(Integer isOvertimePay) {
+		this.isOvertimePay = isOvertimePay;
+	}
+
+	public Integer getIsSupplementalPay() {
+		return isSupplementalPay;
+	}
+
+	public void setIsSupplementalPay(Integer isSupplementalPay) {
+		this.isSupplementalPay = isSupplementalPay;
+	}
+
+	public String getRevenueMask() {
+		return revenueMask;
+	}
+
+	public void setRevenueMask(String revenueMask) {
+		this.revenueMask = revenueMask;
+	}
+
+	public String getExpenseMask() {
+		return expenseMask;
+	}
+
+	public void setExpenseMask(String expenseMask) {
+		this.expenseMask = expenseMask;
+	}
+
+	public String getRevenueMaskCorp() {
+		return revenueMaskCorp;
+	}
+
+	public void setRevenueMaskCorp(String revenueMaskCorp) {
+		this.revenueMaskCorp = revenueMaskCorp;
+	}
+
+	public String getExpenseMaskCorp() {
+		return expenseMaskCorp;
+	}
+
+	public void setExpenseMaskCorp(String expenseMaskCorp) {
+		this.expenseMaskCorp = expenseMaskCorp;
 	}
 
 }

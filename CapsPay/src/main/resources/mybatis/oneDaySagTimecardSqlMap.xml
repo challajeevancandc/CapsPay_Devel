@@ -179,8 +179,8 @@
 		UPDATE  CapsPay.Tc_Other_Pay
 		SET     Is_Deleted = 1,
 				Updated_By = #{updateUser}
-		WHERE   Timecard_Day_Id = #{timecardDayId}
-		        AND Timecard_Header_Id = #{timecardHeaderId};    
+		WHERE   Timecard_Header_Id = #{timecardHeaderId} ; 
+<!-- 		        AND Timecard_Day_Id = #{timecardDayId}    -->
     
     </update>
     
@@ -202,7 +202,28 @@
 		        COALESCE(Other_pay_cc_mapping.tk7_val, '') AS tk7Value,
 		        COALESCE(Other_pay_cc_mapping.tk8_val, '') AS tk8Value,
 		        COALESCE(Other_pay_cc_mapping.tk9_val, '') AS tk9Value,
-		        COALESCE(Other_pay_cc_mapping.tk10_val, '') AS tk10Value
+		        COALESCE(Other_pay_cc_mapping.tk10_val, '') AS tk10Value,
+		        ppt.Pay_Type_Id AS paymentTypeId,
+				ppt.Sort_Order AS sortOrder,
+				ppt.Is_Multiple AS isMultiple,
+				ppt.Is_Usage AS isUsage,
+				ppt.Is_Other_Pay AS isOtherPay,
+				ppt.Scale AS scale,
+				ppt.Is_Vacation AS isVacation,
+				ppt.Is_Holiday AS isHoliday,
+				ppt.Is_Misc AS isMisc,
+				ppt.Is_Expense AS isExpense,
+				ppt.Is_Taxable AS isTaxable,
+				ppt.Is_Compable AS isCompable,
+				ppt.Is_Fringeable AS isFringeable,
+				ppt.Is_Commissionable AS isCommissionable,
+				ppt.Is_Feesable AS isFeesable,
+				ppt.Is_Overtime_Pay AS isOvertimePay,
+				ppt.Is_Supplemental_Pay AS isSupplementalPay,
+				ppt.Rev_Mask AS revenueMask,
+				ppt.Exp_Mask AS expenseMask,
+				ppt.Rev_Mask_Corp AS revenueMaskCorp,
+				ppt.Exp_Mask_Corp AS expenseMaskCorp
 		FROM    Capspay.As_Other_Pay_Definition other_pay_def
 		        LEFT OUTER JOIN Capspay.As_Other_Pay_Scale_Rate other_pay_scale ON Other_pay_scale.other_pay_definition_id = Other_pay_def.other_pay_definition_id
 		                                                              AND Other_pay_scale.is_deleted = 0
@@ -224,7 +245,8 @@
 		                                                            AND hire_location.is_deleted = 0
 		                                                            AND ( hire_location.hire_location_id = #{hireLocationId} OR ISNULL(hire_location.hire_location_id, '') IS NULL )
 		                                                            AND ( other_pay_cc_mapping.Work_zone = '' OR other_pay_cc_mapping.Work_zone = '' )
-		                                                            AND ( other_pay_cc_mapping.Is_Prod = #{isProd} OR other_pay_cc_mapping.Is_Prod = 'on')
+		                                                            AND ( other_pay_cc_mapping.Is_Prod = #{isProd} OR other_pay_cc_mapping.Is_Prod = '')
+		        INNER JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = Other_pay_def.Am_pay_code AND ppt.Is_Deleted = 0                                                   
 		WHERE   other_pay_def.Other_pay_code = #{otherPayCode}
 		        AND Other_pay_def.is_deleted = 0
 		ORDER BY Other_pay_cc_mapping.schedule_occupation_id DESC,
@@ -258,7 +280,28 @@
 		        COALESCE(aexa.tk7_val, '') AS tk7Value,
 		        COALESCE(aexa.tk8_val, '') AS tk8Value,
 		        COALESCE(aexa.tk9_val, '') AS tk9Value,
-		        COALESCE(aexa.tk10_val, '') AS tk10Value
+		        COALESCE(aexa.tk10_val, '') AS tk10Value,
+		        ppt.Pay_Type_Id AS paymentTypeId,
+				ppt.Sort_Order AS sortOrder,
+				ppt.Is_Multiple AS isMultiple,
+				ppt.Is_Usage AS isUsage,
+				ppt.Is_Other_Pay AS isOtherPay,
+				ppt.Scale AS scale,
+				ppt.Is_Vacation AS isVacation,
+				ppt.Is_Holiday AS isHoliday,
+				ppt.Is_Misc AS isMisc,
+				ppt.Is_Expense AS isExpense,
+				ppt.Is_Taxable AS isTaxable,
+				ppt.Is_Compable AS isCompable,
+				ppt.Is_Fringeable AS isFringeable,
+				ppt.Is_Commissionable AS isCommissionable,
+				ppt.Is_Feesable AS isFeesable,
+				ppt.Is_Overtime_Pay AS isOvertimePay,
+				ppt.Is_Supplemental_Pay AS isSupplementalPay,
+				ppt.Rev_Mask AS revenueMask,
+				ppt.Exp_Mask AS expenseMask,
+				ppt.Rev_Mask_Corp AS revenueMaskCorp,
+				ppt.Exp_Mask_Corp AS expenseMaskCorp
 		FROM    Capspay.As_other_pay_definition aex
 		        LEFT OUTER JOIN Capspay.As_other_pay_scale_rate scale ON Scale.Other_pay_definition_id = aex.Other_pay_definition_id
 		                                                              AND Scale.Is_deleted = 0
@@ -284,6 +327,7 @@
 		                                                         AND cont_type.Contract_Type = #{contractType}
 		        LEFT JOIN CapsPay.Cl_Budget_Type budget ON budget.Budget_Type_Id = aexa.Budget_Type_Id
 		                                                   AND budget.Budget_Type = ''
+		        INNER JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = aex.Am_pay_code AND ppt.Is_Deleted = 0 		                                                   
 		WHERE   aex.other_pay_code = #{otherPayCode}
 		        AND aex.Is_deleted = 0
 		ORDER BY aexa.schedule_occupation_id DESC,

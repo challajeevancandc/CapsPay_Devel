@@ -476,7 +476,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 		}
 		// insert notes
-		if (noteDto.getNote() != null) {
+		if (noteDto.getNote() != null && noteDto.getNote().length() > 0) {
 			BeanUtils.copyProperties(noteDto, crewTimecardDto);
 			noteDto.setParentKey(crewTimecardDto.getTimecardHeaderId()); 
 			noteDto.setUpdateCount(timecardHeader.getUpdateCount());
@@ -675,7 +675,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardDao.deleteTrackingKeysetValues(timecardHeaderId, updateUser);
 	}
 	
-	private void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception {
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void saveOrUpdateTimecardNotes(NoteDto noteDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateTimecardNotes");
 		Note note = new Note();
 		BeanUtils.copyProperties(note, noteDto);
