@@ -6,9 +6,6 @@ SET Quoted_identifier ON
 
 Go
 
-DROP PROCEDURE [CapsPay].[rp_aeg401k]
-GO
-
 CREATE PROCEDURE [CapsPay].[rp_aeg401k] @P_Office_From       VARCHAR(50),-- office 
                                        @P_Office_To         VARCHAR(50),-- office 
                                        @P_Client_Id         VARCHAR(Max),-- Customer or Client Number
