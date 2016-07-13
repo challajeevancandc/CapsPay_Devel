@@ -291,15 +291,23 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectOne("timecardSqlMap.getTimecardsWithNullEorEmployee", batchId);
 	}
 
-	/*@Override
-	public Long isFlagged(Long batchId) {
-		logger.info("TimecardDaoImpl -> isZeroGross");
-		return sessionTemplate.selectOne("timecardSqlMap.isFlagged", batchId);
+	@Override
+	public void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId) {
+		logger.info("TimecardDaoImpl -> updateTchOccupation");
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("occupationId", occupationId);
+		params.put("updateUser", updateUser);
+		params.put("timecardHeaderId", timecardHeaderId);
+		sessionTemplate.update("timecardSqlMap.updateTchOccupation", params);
 	}
 
-	@Override
-	public Long isErrored(Long batchId) {
-		logger.info("TimecardDaoImpl -> isErrored");
-		return sessionTemplate.selectOne("timecardSqlMap.isErrored", batchId);
-	}*/
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+
 }

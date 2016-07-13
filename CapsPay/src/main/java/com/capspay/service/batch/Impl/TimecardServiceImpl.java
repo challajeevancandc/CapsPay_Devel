@@ -250,7 +250,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> saveOrUpdateProjectEmployeeDetails");
 		try {
-			TimecardHeader timecardHeader = new TimecardHeader();
+			/*TimecardHeader timecardHeader = new TimecardHeader();
 			timecardHeader.setBatchId(batchId);
 			timecardHeader.setProjectEmployeeId(projectEmployeeId);
 			timecardHeader.setOccupationId(occupationId);
@@ -258,8 +258,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			timecardHeader.setCheckMemo(checkMemo);
 			timecardHeader.setUpdateUser(updateUser);
 			timecardHeader.setUpdateDatetime(new Date());
-			timecardHeader.setIsFlagged(0); // check it
-			this.timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			timecardHeader.setIsFlagged(0);*/ 
+			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

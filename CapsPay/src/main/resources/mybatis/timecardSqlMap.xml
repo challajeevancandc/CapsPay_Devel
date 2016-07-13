@@ -6,7 +6,7 @@
 
      <select id="getTimecardsList" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardDto">
     
-		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{isClientUser}, #{startIndex}, #{pageSize}
+		EXEC CAPSPAY.usp_get_timecard_list #{batchId}, #{lastName}, #{isShowFlagged}, #{isShowErrored}, #{isShowNotes}, #{orderCols}, #{isClientUser}, #{startIndex}, #{pageSize};
     
     </select>
     
@@ -37,7 +37,7 @@
      
      <select id="getOccupationCodeList" parameterType="java.lang.Integer" resultType="com.capspay.dto.batch.OccupationcodeComboDto">
      
-		SELECT  t1.project_employee_id AS projectemployeeId,
+		SELECT  t1.project_employee_id AS projectEmployeeId,
 		        CONCAT(t2.occ_code,' - ',t2.description) AS occupationCode,
 		        t2.occ_code AS occCode,
 		        t1.pay_rate AS payRate,
@@ -515,4 +515,16 @@
 		        AND is_deleted = 0;      
      
      </select>
+     
+     <update id="updateTchOccupation" parameterType = "java.util.Map">
+     
+        UPDATE  CapsPay.Tc_Timecard_Header
+        SET     Occupation_Id = #{occupationId},
+                Update_Count = Update_Count + 1,
+                Updated_By = #{updateUser},
+                Updated_On = GETDATE()
+        WHERE   Timecard_Header_Id = #{timecardHeaderId}
+                AND Is_Deleted = 0;
+     
+     </update>
 </mapper>

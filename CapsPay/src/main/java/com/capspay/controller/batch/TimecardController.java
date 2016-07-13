@@ -134,7 +134,7 @@ public class TimecardController extends ErrorHandlingController {
 	public void saveOrUpdateProjectEmployeeDetails(Long batchId, Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId, String checkMemo, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> saveOrUpdateProjectEmployeeDetails");
 		try {
-			this.timecardService.saveOrUpdateProjectEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser);
+			timecardService.saveOrUpdateProjectEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -195,7 +195,7 @@ public class TimecardController extends ErrorHandlingController {
 	public FileSystemResource auditReport(int batchId, int isOnlyFlagged, int userId, HttpServletResponse response) throws Exception {
 		logger.info("TimecardController -> auditReport");
 		Map<String, String> result = timecardService.auditReport(batchId, isOnlyFlagged);
-		if(!result.containsKey("ERROR") && result.containsKey("reportName")){
+		if(!result.containsKey("ERROR") && result.containsKey("reportName")) {
 			File report = submitReportService.displayReport(result.get("reportName"), null, userId, response);
 			return new FileSystemResource(report);
 		} else {
