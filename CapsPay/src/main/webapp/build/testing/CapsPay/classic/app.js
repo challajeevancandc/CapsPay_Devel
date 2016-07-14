@@ -197518,8 +197518,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
                     var record = Ext.decode(operation._response.responseText)[0];
                     if (record) {
                         // setting current client data
-                        Helper.setClientId(record.clientId);
                         Helper.setCurrentClientData(record);
+                        Helper.setClientId(record.clientId);
                     }
                 }
             }
@@ -197534,9 +197534,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 if (operation._response.responseText != "" && operation._response.responseText != undefined) {
                     var record = Ext.decode(operation._response.responseText)[0];
                     if (record) {
-                        Helper.setBatchId(record.batchId);
                         // setting current client data
                         Helper.setCurrentBatchData(record);
+                        Helper.setBatchId(record.batchId);
                     }
                 }
             }
@@ -274970,9 +274970,9 @@ Ext.define('CapsPay.view.adminview.system.location.LocationController', {
                 // new record saving
                 me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
             }
-            me.lookupReference('countryCombo').setValue('US');
         }
     },
+    //			me.lookupReference('countryCombo').setValue('US');
     onClearBtnClick: function(btn) {
         var me = this;
         me.resetFormFields(me.lookupReference('locationForm'));
@@ -275089,7 +275089,6 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
                     valueField: 'state',
                     displayField: 'name',
                     queryMode: 'local',
-                    // name : 'state',
                     labelWidth: 150,
                     maxWidth: 300,
                     width: '40%',
@@ -275118,7 +275117,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
             fieldLabel: 'Country',
             forceSelection: true,
             allowBlank: false,
-            //value : 'US',
+            value: 'US',
             bind: {
                 store: '{countryList}'
             },
@@ -276270,238 +276269,552 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm', {
         },
         {
             xtype: 'container',
-            //		border : '1 0 0 0',
             margin: '10 0 0 0',
             layout: 'hbox',
             items: [
                 {
-                    columnWidth: 0.11,
-                    xtype: 'container',
-                    maxWidth: 120,
-                    layout: {
-                        type: 'vbox',
-                        align: 'stretch'
-                    },
-                    defaults: {
-                        maxWidth: 120,
-                        xtype: 'customtextfield'
-                    },
-                    items: [
-                        {
-                            xtype: 'label',
-                            margin: '0 0 5 0',
-                            text: 'Tracking Key Name'
-                        },
-                        {
-                            name: 'tk1Name',
-                            maxLength: 15
-                        },
-                        {
-                            name: 'tk2Name',
-                            maxLength: 15
-                        },
-                        {
-                            name: 'tk3Name',
-                            maxLength: 15
-                        },
-                        {
-                            name: 'tk4Name',
-                            maxLength: 15
-                        },
-                        {
-                            name: 'tk5Name',
-                            maxLength: 15
-                        },
-                        {
-                            name: 'tk6Name',
-                            maxLength: 15
-                        },
-                        {
-                            name: 'tk7Name',
-                            maxLength: 15
-                        },
-                        {
-                            name: 'tk8Name',
-                            maxLength: 15
-                        },
-                        {
-                            name: 'tk9Name',
-                            maxLength: 15
-                        },
-                        {
-                            name: 'tk10Name',
-                            maxLength: 15
-                        }
-                    ]
+                    xtype: 'label',
+                    margin: '0 0 5 0',
+                    text: 'Tracking Key Name'
                 },
                 {
-                    columnWidth: 0.11,
-                    xtype: 'container',
-                    margin: '0 0 0 30',
-                    maxWidth: 110,
-                    layout: {
-                        type: 'vbox',
-                        align: 'stretch'
-                    },
-                    defaults: {
-                        maxWidth: 110,
-                        xtype: 'checkbox',
-                        inputValue: 1,
-                        uncheckedValue: 0
-                    },
-                    items: [
-                        {
-                            xtype: 'label',
-                            margin: '0 0 5 0',
-                            text: 'Allowed'
-                        },
-                        {
-                            name: 'tk1Allow',
-                            reference: 'cbTk1Allow',
-                            margin: '0 0 0 15'
-                        },
-                        {
-                            name: 'tk2Allow',
-                            reference: 'cbTk2Allow',
-                            margin: '5 0 0 15'
-                        },
-                        {
-                            name: 'tk3Allow',
-                            reference: 'cbTk3Allow',
-                            margin: '5 0 0 15'
-                        },
-                        {
-                            name: 'tk4Allow',
-                            reference: 'cbTk4Allow',
-                            margin: '5 0 0 15'
-                        },
-                        {
-                            name: 'tk5Allow',
-                            reference: 'cbTk5Allow',
-                            margin: '5 0 0 15'
-                        },
-                        {
-                            name: 'tk6Allow',
-                            reference: 'cbTk6Allow',
-                            margin: '5 0 0 15'
-                        },
-                        {
-                            name: 'tk7Allow',
-                            reference: 'cbTk7Allow',
-                            margin: '5 0 0 15'
-                        },
-                        {
-                            name: 'tk8Allow',
-                            reference: 'cbTk8Allow',
-                            margin: '5 0 0 15'
-                        },
-                        {
-                            name: 'tk9Allow',
-                            reference: 'cbTk9Allow',
-                            margin: '5 0 0 15'
-                        },
-                        {
-                            name: 'tk10Allow',
-                            reference: 'cbTk10Allow',
-                            margin: '5 0 0 15'
-                        }
-                    ]
+                    xtype: 'label',
+                    margin: '0 0 0 42',
+                    text: 'Allowed'
                 },
                 {
-                    columnWidth: 0.11,
-                    xtype: 'container',
-                    margin: '0 0 0 30',
-                    maxWidth: 110,
-                    layout: {
-                        type: 'vbox',
-                        align: 'stretch'
-                    },
-                    defaults: {
-                        maxWidth: 110,
-                        xtype: 'checkbox',
-                        inputValue: 1,
-                        uncheckedValue: 0
-                    },
-                    items: [
-                        {
-                            xtype: 'label',
-                            margin: '0 0 5 0',
-                            text: 'Required'
-                        },
-                        {
-                            name: 'tk1Req',
-                            margin: '0 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk1Allow.checked}'
-                            }
-                        },
-                        {
-                            name: 'tk2Req',
-                            margin: '5 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk2Allow.checked}'
-                            }
-                        },
-                        {
-                            name: 'tk3Req',
-                            margin: '5 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk3Allow.checked}'
-                            }
-                        },
-                        {
-                            name: 'tk4Req',
-                            margin: '5 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk4Allow.checked}'
-                            }
-                        },
-                        {
-                            name: 'tk5Req',
-                            margin: '5 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk5Allow.checked}'
-                            }
-                        },
-                        {
-                            name: 'tk6Req',
-                            margin: '5 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk6Allow.checked}'
-                            }
-                        },
-                        {
-                            name: 'tk7Req',
-                            margin: '5 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk7Allow.checked}'
-                            }
-                        },
-                        {
-                            name: 'tk8Req',
-                            margin: '5 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk8Allow.checked}'
-                            }
-                        },
-                        {
-                            name: 'tk9Req',
-                            margin: '5 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk9Allow.checked}'
-                            }
-                        },
-                        {
-                            name: 'tk10Req',
-                            margin: '5 0 0 15',
-                            bind: {
-                                disabled: '{!cbTk10Allow.checked}'
-                            }
-                        }
-                    ]
+                    xtype: 'label',
+                    margin: '0 0 0 31',
+                    text: 'Required'
                 }
             ]
         },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk1Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk1Allow',
+                    reference: 'cbTk1Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk1Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk1Allow.checked}'
+                    }
+                }
+            ]
+        },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk2Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk2Allow',
+                    reference: 'cbTk2Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk2Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk2Allow.checked}'
+                    }
+                }
+            ]
+        },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk3Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk3Allow',
+                    reference: 'cbTk3Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk3Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk3Allow.checked}'
+                    }
+                }
+            ]
+        },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk2Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk4Allow',
+                    reference: 'cbTk4Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk4Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk4Allow.checked}'
+                    }
+                }
+            ]
+        },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk5Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk5Allow',
+                    reference: 'cbTk5Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk5Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk5Allow.checked}'
+                    }
+                }
+            ]
+        },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk6Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk6Allow',
+                    reference: 'cbTk6Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk6Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk6Allow.checked}'
+                    }
+                }
+            ]
+        },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk7Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk7Allow',
+                    reference: 'cbTk7Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk7Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk7Allow.checked}'
+                    }
+                }
+            ]
+        },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk8Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk8Allow',
+                    reference: 'cbTk8Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk8Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk8Allow.checked}'
+                    }
+                }
+            ]
+        },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk9Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk9Allow',
+                    reference: 'cbTk9Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk9Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk9Allow.checked}'
+                    }
+                }
+            ]
+        },
+        {
+            xtype: 'container',
+            margin: '5 0 0 0',
+            layout: 'hbox',
+            items: [
+                {
+                    xtype: 'customtextfield',
+                    name: 'tk10Name',
+                    maxWidth: 120,
+                    maxLength: 15
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk10Allow',
+                    reference: 'cbTk10Allow',
+                    margin: '0 0 0 45'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    maxWidth: 110,
+                    name: 'tk10Req',
+                    margin: '0 0 0 75',
+                    bind: {
+                        disabled: '{!cbTk10Allow.checked}'
+                    }
+                }
+            ]
+        },
+        /*{
+		xtype : 'container',
+		margin : '10 0 0 0',
+		layout : 'hbox',
+		items : [{
+			columnWidth : .11,
+			xtype : 'container',
+			maxWidth : 120,
+			layout : {
+				type : 'vbox',
+				align : 'stretch'
+			},
+			defaults : {
+				maxWidth : 120,
+				xtype : 'customtextfield'
+			},
+			items : [ {
+				xtype : 'label',
+				margin : '0 0 5 0',
+				text : 'Tracking Key Name'
+			}, {
+				name : 'tk1Name',
+				maxLength : 15
+			}, {
+				name : 'tk2Name',
+				maxLength : 15
+			}, {
+				name : 'tk3Name',
+				maxLength : 15
+			}, {
+				name : 'tk4Name',
+				maxLength : 15
+			}, {
+				name : 'tk5Name',
+				maxLength : 15
+			}, {
+				name : 'tk6Name',
+				maxLength : 15
+			}, {
+				name : 'tk7Name',
+				maxLength : 15
+			}, {
+				name : 'tk8Name',
+				maxLength : 15
+			}, {
+				name : 'tk9Name',
+				maxLength : 15
+			}, {
+				name : 'tk10Name',
+				maxLength : 15
+			}]
+		}, 
+		{
+			columnWidth : .11,
+			xtype : 'container',
+			margin : '0 0 0 30',
+			maxWidth : 110,
+			layout : {
+				type : 'vbox',
+				align : 'stretch'
+			},
+			defaults : {
+				maxWidth : 110,
+				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0
+			},
+			items : [ {
+				xtype : 'label',
+				margin : '0 0 5 0',
+				text : 'Allowed'
+			}, {
+				name : 'tk1Allow',
+				reference:'cbTk1Allow',
+				margin : '0 0 0 15'
+			}, {
+				name : 'tk2Allow',
+				reference:'cbTk2Allow',
+				margin : '5 0 0 15'
+			},{
+				name : 'tk3Allow',
+				reference:'cbTk3Allow',
+				margin : '5 0 0 15'
+			},{
+				name : 'tk4Allow',
+				reference:'cbTk4Allow',
+				margin : '5 0 0 15'
+			},{
+				name : 'tk5Allow',
+				reference:'cbTk5Allow',
+				margin : '5 0 0 15'
+			},{
+				name : 'tk6Allow',
+				reference:'cbTk6Allow',
+				margin : '5 0 0 15'
+			},{
+				name : 'tk7Allow',
+				reference:'cbTk7Allow',
+				margin : '5 0 0 15'
+			},{
+				name : 'tk8Allow',
+				reference:'cbTk8Allow',
+				margin : '5 0 0 15'
+			},{
+				name : 'tk9Allow',
+				reference:'cbTk9Allow',
+				margin : '5 0 0 15'
+			},{
+				name : 'tk10Allow',
+				reference:'cbTk10Allow',
+				margin : '5 0 0 15'
+			}]
+		},
+		{
+			columnWidth : .11,
+			xtype : 'container',
+			margin : '0 0 0 30',
+			maxWidth : 110,
+			layout : {
+				type : 'vbox',
+				align : 'stretch'
+			},
+			defaults : {
+				maxWidth : 110,
+				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0
+			},
+			items : [ {
+				xtype : 'label',
+				margin : '0 0 5 0',
+				text : 'Required'
+			}, {
+				name : 'tk1Req',
+				margin : '0 0 0 15',
+				bind:{
+					disabled:'{!cbTk1Allow.checked}'
+				}
+			}, {
+				name : 'tk2Req',
+				margin : '5 0 0 15',
+				bind:{
+					disabled:'{!cbTk2Allow.checked}'
+				}
+			},{
+				name : 'tk3Req',
+				margin : '5 0 0 15',
+				bind:{
+					disabled:'{!cbTk3Allow.checked}'
+				}
+			},{
+				name : 'tk4Req',
+				margin : '5 0 0 15',
+				bind:{
+					disabled:'{!cbTk4Allow.checked}'
+				}
+			},{
+				name : 'tk5Req',
+				margin : '5 0 0 15',
+				bind:{
+					disabled:'{!cbTk5Allow.checked}'
+				}
+			},{
+				name : 'tk6Req',
+				margin : '5 0 0 15',
+				bind:{
+					disabled:'{!cbTk6Allow.checked}'
+				}
+			},{
+				name : 'tk7Req',
+				margin : '5 0 0 15',
+				bind:{
+					disabled:'{!cbTk7Allow.checked}'
+				}
+			},{
+				name : 'tk8Req',
+				margin : '5 0 0 15',
+				bind:{
+					disabled:'{!cbTk8Allow.checked}'
+				}
+			},{
+				name : 'tk9Req',
+				margin : '5 0 0 15',
+				bind:{
+					disabled:'{!cbTk9Allow.checked}'
+				}
+			},{
+				name : 'tk10Req',
+				margin : '5 0 0 15',
+				bind:{
+					disabled:'{!cbTk10Allow.checked}'
+				}
+			}]
+		}
+		]
+	},*/
         {
             xtype: 'container',
             layout: 'hbox',
@@ -302612,8 +302925,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                                     contractUnionScheduleOccStore.load(function(records, operation, success) {
                                         if (success) {
                                             // load form data
-                                            me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
                                             me.setOTFields();
+                                            me.lookupReference('projectEmployeeForm').loadRecord(selectedRecord);
                                             Ext.MessageBox.hide();
                                         }
                                     });
@@ -307445,11 +307758,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         var me = this;
         if (Helper.isCommercialClient()) {
             me.lookupReference('shootDaysCmb').show();
+            me.lookupReference('displayShootDays').hide();
             me.lookupReference('payPremiumOvertimeCb').show();
             me.lookupReference('dspNote').show();
             me.lookupReference('shootDaysGrid').show();
         } else {
             me.lookupReference('shootDaysCmb').hide();
+            me.lookupReference('displayShootDays').show();
             me.lookupReference('payPremiumOvertimeCb').hide();
             me.lookupReference('dspNote').hide();
             if (Helper.isVenueClient()) {
@@ -307623,7 +307938,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             me.lookupReference('projectSpecialRuleIdCmb').setValue(Helper.getCurrentProjectData().projectSpecialRuleId);
             me.lookupReference('isTravelAtOTPremRateCb').setValue(Helper.getCurrentProjectData().isTravelAtOTpremiumRate);
             me.lookupReference('isDefaultOnProdCb').setValue(Helper.getCurrentProjectData().isDefaulOnProd);
-            me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
+            //			me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
+            me.setDefaultCPJN(Helper.getCurrentProjectData().clientProductionJobNumberId);
             me.lookupReference('txtSignatoryNumber').setValue(Helper.getCurrentProjectData().signatoryNumber);
             me.lookupReference('cbIsCfwtExempt').setValue(Helper.getCurrentProjectData().isCFWTExempt);
         }
@@ -307633,6 +307949,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         }
         if (!Helper.isClientUser()) {
             me.lookupReference('isInternalUseCb').setValue(1);
+        }
+    },
+    setDefaultCPJN: function(CPJN) {
+        var me = this;
+        var cpjnStore = me.getStore('clientProdJobNumberComboList');
+        var cpjnExists = cpjnStore.findExact('clientProductionJobNumberId', CPJN);
+        if (cpjnExists >= 0) {
+            me.lookupReference('clientProductionJobNumberCmb').setValue(CPJN);
+        } else {
+            me.lookupReference('clientProductionJobNumberCmb').setValue("");
         }
     },
     showInternalFields: function(show) {
@@ -308231,6 +308557,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                             listeners: {
                                 select: 'onShootDaysSelect'
                             }
+                        },
+                        {
+                            xtype: 'displayfield',
+                            fieldLabel: 'blank',
+                            labelWidth: 130,
+                            width: '40%',
+                            maxWidth: 200,
+                            hidden: true,
+                            cls: 'displayfieldCls',
+                            reference: 'displayShootDays',
+                            labelStyle: 'visibility:hidden;'
                         },
                         {
                             xtype: 'tbspacer',
@@ -358074,7 +358411,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         me.lookupReference('distantGuaranteeHoursField').show();
                     } else {
                         me.lookupReference('guaranteedHoursField').hide();
-                        me.lookupReference('guaranteedHoursDspField').hide();
+                        //						me.lookupReference('guaranteedHoursDspField').hide();
                         me.lookupReference('guaranteedDaysField').hide();
                         me.lookupReference('distantGuaranteeDaysField').hide();
                         me.lookupReference('distantGuaranteeHoursField').hide();
@@ -366066,6 +366403,373 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
     ]
 });
 
+/**
+ * HourTimecard model
+ * 
+ * @author kshahu
+ */
+Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
+    extend: Ext.data.Model,
+    fields: [
+        //timecard header information
+        {
+            name: 'timecardHeaderId',
+            type: 'int'
+        },
+        {
+            name: 'eorId',
+            type: 'int'
+        },
+        {
+            name: 'clientId',
+            type: 'int'
+        },
+        {
+            name: 'clientType',
+            type: 'string'
+        },
+        {
+            name: 'projectId',
+            type: 'int'
+        },
+        {
+            name: 'projectName',
+            type: 'string'
+        },
+        {
+            name: 'projectEmployeeId',
+            type: 'int'
+        },
+        {
+            name: 'employeeTypeId',
+            type: 'int'
+        },
+        {
+            name: 'startOfWeek',
+            type: 'string'
+        },
+        {
+            name: 'locationId',
+            type: 'int'
+        },
+        {
+            name: 'projectLocationId',
+            type: 'int'
+        },
+        {
+            name: 'workLocation',
+            type: 'int'
+        },
+        {
+            name: 'unionLocalId',
+            type: 'int'
+        },
+        {
+            name: 'unionLocal',
+            type: 'string'
+        },
+        {
+            name: 'occupationId',
+            type: 'int'
+        },
+        {
+            name: 'jobTitle',
+            type: 'string'
+        },
+        {
+            name: 'taxFrequency',
+            type: 'string'
+        },
+        {
+            name: 'clientProductionJobNumberId',
+            type: 'int'
+        },
+        {
+            name: 'productionJobNumber',
+            type: 'string'
+        },
+        {
+            name: 'negotiationRate',
+            type: 'float'
+        },
+        {
+            name: 'rateUnit',
+            type: 'string'
+        },
+        {
+            name: 'guaranteeHours',
+            type: 'float'
+        },
+        {
+            name: 'hourlyRate',
+            type: 'float'
+        },
+        {
+            name: 'isPayPremiumOt',
+            type: 'int'
+        },
+        {
+            name: 'scaleOtRate',
+            type: 'float'
+        },
+        {
+            name: 'guaranteeDays',
+            type: 'int'
+        },
+        {
+            name: 'isAllowPartialWorkWeek',
+            type: 'int'
+        },
+        {
+            name: 'isCfwtExempt',
+            type: 'int'
+        },
+        {
+            name: 'isCfwtExemptForBatch',
+            type: 'int'
+        },
+        {
+            name: 'isSickTimeAccrual',
+            type: 'int'
+        },
+        {
+            name: 'isSickTimeAccrualForProject',
+            type: 'int'
+        },
+        {
+            name: 'hireLocationId',
+            type: 'int'
+        },
+        {
+            name: 'dayOverride',
+            type: 'float'
+        },
+        //batch information
+        {
+            name: 'batchId',
+            type: 'int'
+        },
+        {
+            name: 'batchType',
+            type: 'string'
+        },
+        {
+            name: 'batchStatus',
+            type: 'string'
+        },
+        {
+            name: 'workStartDate',
+            type: 'string'
+        },
+        {
+            name: 'timecardSOW',
+            type: 'string'
+        },
+        {
+            name: 'defaultWorkZone',
+            type: 'string'
+        },
+        {
+            name: 'isAllowWalkingMeals',
+            type: 'int'
+        },
+        {
+            name: 'isSuppressRegPay',
+            type: 'int'
+        },
+        {
+            name: 'isTravelAtOTPremRate',
+            type: 'int'
+        },
+        {
+            name: 'isDefaultOnProd',
+            type: 'int'
+        },
+        {
+            name: 'isWaiveMp',
+            type: 'int'
+        },
+        {
+            name: 'isIgnorePremiumOT',
+            type: 'int'
+        },
+        {
+            name: 'isAllowPremiumOT',
+            type: 'int'
+        },
+        {
+            name: 'contractType',
+            type: 'string'
+        },
+        {
+            name: 'amDepartment',
+            type: 'string'
+        },
+        {
+            name: 'isOptionToWaiveMp',
+            type: 'int'
+        },
+        {
+            name: 'isForceToZeroScale',
+            type: 'int'
+        },
+        {
+            name: 'isUnlockCommOccPayRates',
+            type: 'int'
+        },
+        {
+            name: 'isUseCostcodeMapping',
+            type: 'int'
+        },
+        //Employee information
+        {
+            name: 'eorEmployeeId',
+            type: 'int'
+        },
+        {
+            name: 'fullAddress',
+            type: 'string'
+        },
+        {
+            name: 'employeeTypeName',
+            type: 'string'
+        },
+        {
+            name: 'corporationName',
+            type: 'string'
+        },
+        {
+            name: 'dueDate',
+            type: 'string'
+        },
+        {
+            name: 'deleted',
+            type: 'int'
+        },
+        {
+            name: 'updateUser',
+            type: 'string'
+        },
+        {
+            name: 'isCorp',
+            type: 'int'
+        },
+        //OneDaySag 
+        {
+            name: 'meal1Start',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'meal1Finish',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'meal2Start',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'meal2Finish',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'travelStartBeforeWork',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'travelFinishBeforeWork',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'travelStartAfterWork',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'travelFinishAfterWork',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'ndbStart',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'ndbEnd',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'workStartingTime',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'workEndTime',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'wardrobe',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'miles',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'mileage',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        },
+        {
+            name: 'auto',
+            type: 'float',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            }
+        }
+    ]
+});
+
 /*
  * Crew Timecard  viewController
  * @author kshahu
@@ -366091,14 +366795,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         me.lookupReference('employeeDetailPanel').hide();
         me.lookupReference('oneDaySagVoucherForm').enable();
         me.timecardHeaderId = timecardHeaderId;
-        var storeObject = Helper.getStoreObject('oneDaySagTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.CrewTimecard', {
+        var storeObject = Helper.getStoreObject('oneDaySagTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.OneDaySagTimecard', {
                 'timecardHeaderId': timecardHeaderId,
                 'timecardType': timecardType
             }, false);
         storeObject.load(function(records, operation, success) {
             if (success) {
                 //                	Ext.MessageBox.hide();
-                var sagTimecardDetail = Ext.decode(operation._response.responseText);
+                //                    var sagTimecardDetail = Ext.decode(operation._response.responseText);
+                var sagTimecardDetail = records[0].data;
                 if (sagTimecardDetail != undefined) {
                     me.sagTimecardData = sagTimecardDetail;
                     //load sag/extra timecard
@@ -366106,6 +366811,41 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 }
             }
         });
+    },
+    getSagTimecardDefaultsSettingBySsn: function(selectedRecord) {
+        var me = this;
+        try {
+            Helper.showProgressWin('Loading...', 'Please wait...');
+            var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+            var extraParams = {
+                    'eorId': eorId.getValue(),
+                    'clientId': Helper.getCurrentClientData().clientId,
+                    'projectId': Helper.getCurrentProjectData().projectId,
+                    'batchId': Helper.getBatchId(),
+                    'ssn': selectedRecord.get('ssn'),
+                    'eorEmployeeId': selectedRecord.get('eorEmployeeId'),
+                    'timecardHeaderId': null,
+                    'timecardType': Helper.getTimecardType()
+                };
+            var storeObject = Helper.getStoreObject("oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.OneDaySagTimecard', extraParams, false);
+            storeObject.load(function(records, operation, success) {
+                if (success) {
+                    //					Ext.MessageBox.hide();
+                    if (operation._response.responseText != "") {
+                        me.lookupReference('oneDaySagVoucherForm').enable();
+                        /*var sagTimecardData = Ext.decode(operation._response.responseText);*/
+                        var sagTimecardData = records[0].data;
+                        me.sagTimecardData = sagTimecardData;
+                        //load crew timecard
+                        me.loadTimecard(sagTimecardData, 'Read');
+                    }
+                }
+            });
+        } catch (e) {
+            Ext.MessageBox.hide();
+            Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+            throw e;
+        }
     },
     onSaveOnlyBtnClick: function() {},
     onComputeAndSaveClick: function(btn) {
@@ -366310,40 +367050,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             }
         });
     },
-    getSagTimecardDefaultsSettingBySsn: function(selectedRecord) {
-        var me = this;
-        try {
-            Helper.showProgressWin('Loading...', 'Please wait...');
-            var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-            var extraParams = {
-                    'eorId': eorId.getValue(),
-                    'clientId': Helper.getCurrentClientData().clientId,
-                    'projectId': Helper.getCurrentProjectData().projectId,
-                    'batchId': Helper.getBatchId(),
-                    'ssn': selectedRecord.get('ssn'),
-                    'eorEmployeeId': selectedRecord.get('eorEmployeeId'),
-                    'timecardHeaderId': null,
-                    'timecardType': Helper.getTimecardType()
-                };
-            var storeObject = Helper.getStoreObject("oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
-            storeObject.load(function(records, operation, success) {
-                if (success) {
-                    //					Ext.MessageBox.hide();
-                    if (operation._response.responseText != "") {
-                        me.lookupReference('oneDaySagVoucherForm').enable();
-                        var sagTimecardData = Ext.decode(operation._response.responseText);
-                        me.sagTimecardData = sagTimecardData;
-                        //load crew timecard
-                        me.loadTimecard(sagTimecardData, 'Read');
-                    }
-                }
-            });
-        } catch (e) {
-            Ext.MessageBox.hide();
-            Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
-            throw e;
-        }
-    },
     loadTimecard: function(sagTimecardData, request) {
         var me = this;
         /*
@@ -366421,6 +367127,28 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             me.lookupReference('foreignUseField').hide();
             me.lookupReference('additionalSpotField').hide();
             me.lookupReference('integrationFeeField').hide();
+        }
+        me.showTotals();
+    },
+    showTotals: function() {
+        var me = this;
+        try {
+            if (me.sagTimecardData.totalList.length > 0) {
+                var sagTimecardTotal = me.sagTimecardData.totalList;
+                var totalsStore = me.lookupReference('totalsGrid').getStore();
+                totalsStore.removeAll();
+                for (var i = 0; i < sagTimecardTotal.length; i++) {
+                    if (sagTimecardTotal[i].valueField != null) {
+                        totalsStore.add({
+                            'keyField': sagTimecardTotal[i].keyField,
+                            'valueField': sagTimecardTotal[i].valueField
+                        });
+                    }
+                }
+            }
+        } catch (e) {
+            Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+            throw e;
         }
     },
     getTimecardTypeId: function(timecardType) {
@@ -367449,34 +368177,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     layout: 'hbox',
                                     items: [
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'meal1Start',
                                             reference: 'meal1StartField',
                                             width: 50,
-                                            fieldLabel: 'Start',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: 'Start'
                                         },
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'meal1Finish',
                                             reference: 'meal1FinishField',
                                             width: 50,
-                                            fieldLabel: 'Finish',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: 'Finish'
                                         },
                                         {
                                             xtype: 'checkbox',
@@ -367499,34 +368211,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     },
                                     items: [
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'meal2Start',
                                             reference: 'meal2StartField',
                                             width: 50,
-                                            fieldLabel: 'Start',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: 'Start'
                                         },
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'meal2Finish',
                                             reference: 'meal2FinishField',
                                             width: 50,
-                                            fieldLabel: 'Finish',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: 'Finish'
                                         },
                                         {
                                             xtype: 'checkbox',
@@ -367548,35 +368244,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     },
                                     items: [
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'travelStartBeforeWork',
                                             reference: 'travelStartBeforeWorkField',
                                             width: 50,
-                                            fieldLabel: 'Start',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: 'Start'
                                         },
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'travelFinishBeforeWork',
                                             reference: 'travelFinishBeforeWorkField',
                                             width: 50,
                                             margin: '0 0 0 5',
-                                            fieldLabel: 'Finish',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: 'Finish'
                                         }
                                     ]
                                 },
@@ -367593,35 +368273,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     // margin : '0 0 0 5'
                                     items: [
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'travelStartAfterWork',
                                             reference: 'travelStartAfterWorkField',
                                             width: 50,
-                                            fieldLabel: 'Start',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: 'Start'
                                         },
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'travelFinishAfterWork',
                                             width: 50,
                                             reference: 'travelFinishAfterWorkField',
                                             margin: '0 0 0 5',
-                                            fieldLabel: 'Finish',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: 'Finish'
                                         }
                                     ]
                                 }
@@ -367669,68 +368333,41 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     fieldLabel: 'NDB'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'ndbStart',
                                     reference: 'ndbStartField',
                                     width: 50,
                                     margin: '0 0 0 5',
-                                    fieldLabel: 'Start',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    fieldLabel: 'Start'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'ndbEnd',
                                     reference: 'ndbEndField',
                                     width: 50,
                                     margin: '0 0 0 5',
-                                    fieldLabel: 'End',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    fieldLabel: 'End'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'workStartingTime',
                                     width: 80,
                                     margin: '0 0 0 5',
+                                    maxValue: 24,
+                                    minValue: 0,
                                     reference: 'workStartingTimeField',
                                     fieldLabel: 'Starting Time',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    hideTrigger: true
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'workEndTime',
                                     width: 100,
                                     margin: '0 0 0 5',
+                                    maxValue: 24,
+                                    minValue: 0,
                                     reference: 'workEndTimeField',
-                                    fieldLabel: 'Dismissal Time',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    fieldLabel: 'Dismissal Time'
                                 }
                             ]
                         },
@@ -367743,18 +368380,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                             },
                             items: [
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     fieldLabel: 'Wardrobe',
                                     width: 70,
-                                    name: 'wardrobe',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    name: 'wardrobe'
                                 },
                                 {
                                     xtype: 'fieldcontainer',
@@ -367774,33 +368403,17 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     // margin : '0 0 0 5'
                                     items: [
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'miles',
                                             width: 50,
-                                            fieldLabel: 'Miles',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: 'Miles'
                                         },
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'mileage',
                                             margin: '0 0 0 5',
                                             width: 50,
-                                            fieldLabel: '$',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: '$'
                                         }
                                     ]
                                 },
@@ -367831,19 +368444,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                             fieldLabel: 'Scale'
                                         },
                                         {
-                                            xtype: 'numberfield',
+                                            xtype: 'customnumberfield',
                                             name: 'auto',
                                             margin: '0 0 0 5',
                                             width: 50,
-                                            fieldLabel: '$',
-                                            hideTrigger: true,
-                                            keyNavEnabled: false,
-                                            mouseWheelEnabled: false,
-                                            allowNegative: false,
-                                            allowDecimals: true,
-                                            decimalSeparator: '.',
-                                            decimalPrecision: 2,
-                                            renderer: Ext.util.Format.numberRenderer('0.00')
+                                            fieldLabel: '$'
                                         }
                                     ]
                                 },
@@ -367901,33 +368506,17 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     ]
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'bump',
                                     width: 50,
-                                    fieldLabel: 'Bump',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    fieldLabel: 'Bump'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'allowance',
                                     width: 60,
                                     margin: '0 0 0 5',
-                                    fieldLabel: 'Allowance',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    fieldLabel: 'Allowance'
                                 }
                             ]
                         },
@@ -367940,18 +368529,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                             },
                             items: [
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     fieldLabel: 'Props',
                                     width: 100,
-                                    name: 'props',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    name: 'props'
                                 },
                                 {
                                     xtype: 'combo',
@@ -367978,67 +368559,35 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     name: 'isPhotoDouble'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     fieldLabel: 'Adjustment',
                                     width: 100,
                                     margin: '0 0 0 5',
-                                    name: 'adjustment',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    name: 'adjustment'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     fieldLabel: 'Foreign Use',
                                     reference: 'foreignUseField',
                                     width: 100,
                                     margin: '0 0 0 5',
-                                    name: 'foreignUse',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    name: 'foreignUse'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     fieldLabel: 'Additional Spot',
                                     reference: 'additionalSpotField',
                                     width: 100,
                                     margin: '0 0 0 5',
-                                    name: 'additionalSpot',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    name: 'additionalSpot'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     fieldLabel: 'Integration Fee',
                                     reference: 'integrationFeeField',
                                     width: 100,
                                     margin: '0 0 0 5',
-                                    name: 'integrationFee',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    name: 'integrationFee'
                                 }
                             ]
                         },
@@ -368076,6 +368625,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                         },
                         {
                             xtype: 'grid',
+                            reference: 'totalsGrid',
                             scrollable: true,
                             margin: '10 0 10 0',
                             style: 'border : 1px solid #d0d0d0',
@@ -368085,17 +368635,27 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                 {
                                     text: 'Pay Details',
                                     flex: 1,
-                                    dataIndex: 'payDetails'
+                                    dataIndex: 'keyField'
                                 },
+                                /*dataIndex : 'payDetails'*/
                                 {
                                     text: 'Amount',
-                                    dataIndex: 'amount'
+                                    dataIndex: 'valueField'
                                 },
+                                /*dataIndex : 'amount'*/
                                 {
                                     text: 'Account',
                                     dataIndex: 'account'
                                 }
-                            ]
+                            ],
+                            store: {
+                                fields: [
+                                    'keyField',
+                                    'valueField',
+                                    'account'
+                                ],
+                                data: []
+                            }
                         },
                         {
                             xtype: 'fieldcontainer',
@@ -370498,5 +371058,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 

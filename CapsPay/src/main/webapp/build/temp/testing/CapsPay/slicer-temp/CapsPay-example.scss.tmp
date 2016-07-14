@@ -1,5 +1,5 @@
 $app-name:  dynamic( 'CapsPay' );
-$image-search-path: 'C:/Caps/MyProjects/CapsPayRedesign/DEV/CapsPay/src/main/webapp/build/testing/CapsPay/classic/resources';
+$image-search-path: 'C:/CAPS/MyProjects/CapsPay/src/main/webapp/build/testing/CapsPay/classic/resources';
 $theme-name:  dynamic( 'capspay-theme' );
 $include-capspay-application: dynamic(true);;
 $include-capspay-model-combomodel: dynamic(true);;
@@ -199,6 +199,7 @@ $include-capspay-model-timecard-fringe: dynamic(true);;
 $include-capspay-model-timecard-fringeerror: dynamic(true);;
 $include-capspay-model-timecard-hourtimecard: dynamic(true);;
 $include-capspay-model-timecard-hourtimecardgross: dynamic(true);;
+$include-capspay-model-timecard-onedaysagtimecard: dynamic(true);;
 $include-capspay-model-timecard-paytype: dynamic(true);;
 $include-capspay-model-timecard-timecardday: dynamic(true);;
 $include-capspay-model-timecard-timecardoccupation: dynamic(true);;
