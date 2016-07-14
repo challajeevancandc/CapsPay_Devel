@@ -36,7 +36,7 @@
 		FROM    CapsPay.Hg_Union_Contract union_cont WITH (NOLOCK)
 		        INNER JOIN CapsPay.Ax_Union_Local union_loc WITH (NOLOCK) ON union_loc.Union_Local_Id = union_cont.Union_Local_Id AND union_loc.Is_Deleted = 0
 		        INNER JOIN CapsPay.Ax_Union_Holiday union_hol WITH (NOLOCK) ON union_cont.Contract_Id = union_hol.Contract_Id AND union_hol.Union_Local_Id = union_loc.Union_Local_Id AND union_hol.Is_Deleted = 0
-		        INNER JOIN CapsPay.Su_Holiday_Date hol_date WITH (NOLOCK) ON hol_date.Holiday_Def_Id = hol_date.Holiday_Def_Id AND hol_date.Is_Deleted = 0
+		        INNER JOIN CapsPay.Su_Holiday_Date hol_date WITH (NOLOCK) ON hol_date.Holiday_Def_Id = union_hol.Holiday_Def_Id AND hol_date.Is_Deleted = 0
 		        INNER JOIN CapsPay.Su_Holiday_Def hol_def WITH (NOLOCK) ON hol_date.Holiday_Def_Id = hol_def.Holiday_Def_Id AND hol_def.Is_Deleted = 0
 		WHERE   union_cont.Contract_Id = #{contractId} 
 		        AND union_loc.Union_Id = #{unionId} 
@@ -50,13 +50,12 @@
 		
 		SELECT  DISTINCT hol_date.Holiday_Date AS holidayDate ,
 		        hol_def.Holiday_Name AS holidayName
-		FROM    Capspay.Ax_Union_Holiday t1
-		        INNER JOIN Capspay.Su_Holiday_Def t2 ON t1.holiday_def_id = t2.holiday_def_id
-			   INNER JOIN CapsPay.Su_Holiday_Date hol_date WITH (NOLOCK) ON hol_date.Holiday_Def_Id = t2.Holiday_Def_Id AND hol_date.Is_Deleted = 0
-			   INNER JOIN CapsPay.Su_Holiday_Def hol_def WITH (NOLOCK) ON hol_date.Holiday_Def_Id = hol_def.Holiday_Def_Id AND hol_def.Is_Deleted = 0
-		WHERE   t1.is_deleted = 0
-		        AND t1.contract_id =  #{contractId}
-			   AND t1.union_local_id IS NULL
+		FROM    Capspay.Ax_Union_Holiday union_hol
+		        INNER JOIN Capspay.Su_Holiday_Def hol_def ON union_hol.holiday_def_id = hol_def.holiday_def_id
+			   INNER JOIN CapsPay.Su_Holiday_Date hol_date WITH (NOLOCK) ON hol_date.Holiday_Def_Id = hol_def.Holiday_Def_Id AND hol_date.Is_Deleted = 0
+		WHERE   union_hol.is_deleted = 0
+		        AND union_hol.contract_id =  #{contractId}
+			   AND union_hol.union_local_id IS NULL
 			    <![CDATA[
 					   AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) >= DATEDIFF(day , '1900-01-01', #{startOfWeek}) 
 					   AND DATEDIFF(day , '1900-01-01', hol_date.holiday_date) <= DATEDIFF(day , '1900-01-01', #{endOfWeek}) 
