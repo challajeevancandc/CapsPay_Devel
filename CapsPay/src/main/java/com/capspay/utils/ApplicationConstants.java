@@ -59,4 +59,17 @@ public class ApplicationConstants {
 	
 	public static final String DATE_FORMAT = "yyyy-MM-dd";
 	
+	public static final String MAKEUP = "MAKEUP";
+	public static final String WIG = "WIG";
+	public static final String SNOW = "SNOW";
+	public static final String SMOKE = "SMOKE";
+	public static final String DUST = "DUST";
+	public static final String WET = "WET";
+	public static final String BUMP = "BUMP";
+	public static final String ALLOW = "ALLOW";
+	public static final String ADJUST = "ADJUST";
+	public static final String ADDSPOT = "ADDSPOT";
+	public static final String INTEG = "INTEG";
+	public static final String FOREIGN = "FOREIGN";
+	
 }

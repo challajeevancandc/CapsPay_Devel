@@ -11,8 +11,7 @@
   </select>
 
  <select id="getTimecardDefaultsSettingBySsn" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.OneDaySagHeaderDto">
- 		CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn}
-		<!-- CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId},  #{batchId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn}; -->
+ 		CapsPay.usp_get_timecard_header_details #{clientId},  #{projectId}, #{eorId}, #{eorEmployeeId}, #{timecardHeaderId}, #{ssn};
   </select>
     
  <select id="getBatchDefaultList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.BatchDefaultDto">
@@ -341,6 +340,54 @@
 		        aex.other_pay_code
 		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;
     
+    </select>
+    
+    <select id="getOtherPayDetailsByOtherPayCode" parameterType="java.lang.String" resultType="com.capspay.dto.timecard.OtherPayScaleRateData">
+		SELECT  aex.Other_pay_definition_id AS otherPayDefinitionId,
+		        aex.Am_pay_code AS amPayCode,
+		        0.00 AS contractScaleRate,
+		        COALESCE(aex.Is_affects_ot_rate, 0) AS isAffectsOtRate,
+		        COALESCE(aex.Is_pay_using_occ_scale_rate, 0) AS isPayUsingOccScaleRate,
+		        NULL AS otherPayAssignmentId,
+		        NULL AS clientId,
+		        NULL AS tk1Value,
+		        NULL AS tk2Value,
+		        NULL AS tk3Value,
+		        NULL AS tk4Value,
+		        NULL AS tk5Value,
+		        NULL AS tk6Value,
+		        NULL AS tk7Value,
+		        NULL AS tk8Value,
+		        NULL AS tk9Value,
+		        NULL AS tk10Value,
+		        ppt.Pay_Type_Id AS paymentTypeId,
+		        ppt.Sort_Order AS sortOrder,
+		        ppt.Is_Multiple AS isMultiple,
+		        ppt.Is_Usage AS isUsage,
+		        ppt.Is_Other_Pay AS isOtherPay,
+		        ppt.Scale AS scale,
+		        ppt.Is_Vacation AS isVacation,
+		        ppt.Is_Holiday AS isHoliday,
+		        ppt.Is_Misc AS isMisc,
+		        ppt.Is_Expense AS isExpense,
+		        ppt.Is_Taxable AS isTaxable,
+		        ppt.Is_Compable AS isCompable,
+		        ppt.Is_Fringeable AS isFringeable,
+		        ppt.Is_Commissionable AS isCommissionable,
+		        ppt.Is_Feesable AS isFeesable,
+		        ppt.Is_Overtime_Pay AS isOvertimePay,
+		        ppt.Is_Supplemental_Pay AS isSupplementalPay,
+		        ppt.Rev_Mask AS revenueMask,
+		        ppt.Exp_Mask AS expenseMask,
+		        ppt.Rev_Mask_Corp AS revenueMaskCorp,
+		        ppt.Exp_Mask_Corp AS expenseMaskCorp
+		FROM    Capspay.As_other_pay_definition aex
+		        INNER JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = aex.Am_pay_code
+		                                              AND ppt.Is_Deleted = 0
+		WHERE   aex.other_pay_code = #{otherPayCode}
+		        AND aex.Is_deleted = 0
+		ORDER BY aex.other_pay_code
+		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;    
     </select>
     
     <select id="getTimecardOtherPayBump" parameterType="java.util.Map" resultType="java.math.BigDecimal">
