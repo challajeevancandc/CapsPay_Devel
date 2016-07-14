@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationController', {
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
-			me.lookupReference('countryCombo').setValue('US');
+//			me.lookupReference('countryCombo').setValue('US');
 		}
 	},
 	onClearBtnClick : function(btn) {

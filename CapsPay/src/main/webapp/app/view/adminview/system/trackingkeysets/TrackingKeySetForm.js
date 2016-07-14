@@ -54,10 +54,326 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 	},
 	{
 		xtype : 'container',
-//		border : '1 0 0 0',
-		
 		margin : '10 0 0 0',
-		 
+		layout : 'hbox',
+		items : [{
+			xtype : 'label',
+			margin : '0 0 5 0',
+			text : 'Tracking Key Name'
+		},{
+			xtype : 'label',
+			margin : '0 0 0 42',
+			text : 'Allowed'
+		},{
+			xtype : 'label',
+			margin : '0 0 0 31',
+			text : 'Required'
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk1Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk1Allow',
+			reference:'cbTk1Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk1Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk1Allow.checked}'
+			}
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk2Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk2Allow',
+			reference:'cbTk2Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk2Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk2Allow.checked}'
+			}
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk3Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk3Allow',
+			reference:'cbTk3Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk3Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk3Allow.checked}'
+			}
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk2Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk4Allow',
+			reference:'cbTk4Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk4Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk4Allow.checked}'
+			}
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk5Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk5Allow',
+			reference:'cbTk5Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk5Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk5Allow.checked}'
+			}
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk6Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk6Allow',
+			reference:'cbTk6Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk6Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk6Allow.checked}'
+			}
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk7Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk7Allow',
+			reference:'cbTk7Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk7Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk7Allow.checked}'
+			}
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk8Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk8Allow',
+			reference:'cbTk8Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk8Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk8Allow.checked}'
+			}
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk9Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk9Allow',
+			reference:'cbTk9Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk9Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk9Allow.checked}'
+			}
+		}]
+	},
+	{
+		xtype : 'container',
+		margin : '5 0 0 0',
+		layout : 'hbox',
+		items : [{
+			xtype : 'customtextfield',
+			name : 'tk10Name',
+			maxWidth : 120,
+			maxLength : 15
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk10Allow',
+			reference:'cbTk10Allow',
+			margin : '0 0 0 45'
+		},{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			name : 'tk10Req',
+			margin : '0 0 0 75',
+			bind:{
+				disabled:'{!cbTk10Allow.checked}'
+			}
+		}]
+	},
+	
+	/*{
+		xtype : 'container',
+		margin : '10 0 0 0',
 		layout : 'hbox',
 		items : [{
 			columnWidth : .11,
@@ -250,7 +566,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			}]
 		}
 		]
-	},
+	},*/
 
 		 {
 			xtype : 'container',
