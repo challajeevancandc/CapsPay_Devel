@@ -126,7 +126,7 @@
 		        COALESCE(pl.project_location_id, '-1') AS projectLocationId,
 		        t1.is_use_costcode_mapping AS isUseCostCodeMapping,
 		        t1.is_travel_at_ot_prem_rate AS isTravelAtOTpremiumRate,
-		        COALESCE(t1.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
+		        COALESCE(cpjn.client_prod_job_num_id, 0) AS clientProductionJobNumberId,
 		        t1.signatory_number AS signatoryNumber,
 		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
@@ -146,6 +146,7 @@
 		        LEFT OUTER JOIN capspay.su_tracking_key_set tks  WITH (NOLOCK) ON t1.Tracking_Key_Set_Id = tks.Tracking_Key_Set_Id
 		                                                   AND tks.is_deleted = 0
 		        LEFT OUTER JOIN capspay.cl_department dpt  WITH (NOLOCK) ON dpt.department_id = t1.department_id AND dpt.is_deleted=0
+		        LEFT OUTER JOIN capspay.cl_client_prod_job_num cpjn ON cpjn.client_prod_job_num_id = t1.client_prod_job_num_id AND cpjn.is_deleted = 0
 		WHERE   t1.is_deleted = 0
 		        AND t1.project_id = #{projectId}
 		ORDER BY pl.project_location_id

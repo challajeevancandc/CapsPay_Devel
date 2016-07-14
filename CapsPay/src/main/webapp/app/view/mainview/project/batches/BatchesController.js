@@ -475,11 +475,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		if (Helper.isCommercialClient()) {
 			me.lookupReference('shootDaysCmb').show();
+			me.lookupReference('displayShootDays').hide();
 			me.lookupReference('payPremiumOvertimeCb').show();
 			me.lookupReference('dspNote').show();
 			me.lookupReference('shootDaysGrid').show();
 		} else {
 			me.lookupReference('shootDaysCmb').hide();
+			me.lookupReference('displayShootDays').show();
 			me.lookupReference('payPremiumOvertimeCb').hide();
 			me.lookupReference('dspNote').hide();
 			if (Helper.isVenueClient()) {
@@ -681,7 +683,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('projectSpecialRuleIdCmb').setValue(Helper.getCurrentProjectData().projectSpecialRuleId);
 			me.lookupReference('isTravelAtOTPremRateCb').setValue(Helper.getCurrentProjectData().isTravelAtOTpremiumRate);
 			me.lookupReference('isDefaultOnProdCb').setValue(Helper.getCurrentProjectData().isDefaulOnProd);
-			me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
+//			me.lookupReference('clientProductionJobNumberCmb').setValue(Helper.getCurrentProjectData().clientProductionJobNumberId);
+			me.setDefaultCPJN(Helper.getCurrentProjectData().clientProductionJobNumberId);
 			me.lookupReference('txtSignatoryNumber').setValue(Helper.getCurrentProjectData().signatoryNumber);
 			me.lookupReference('cbIsCfwtExempt').setValue(Helper.getCurrentProjectData().isCFWTExempt);
 		}
@@ -693,6 +696,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		if (!Helper.isClientUser()) {
 			me.lookupReference('isInternalUseCb').setValue(1);
+		}
+	},
+	
+	setDefaultCPJN : function(CPJN) {
+		var me = this;
+		var cpjnStore = me.getStore('clientProdJobNumberComboList');
+		var cpjnExists = cpjnStore.findExact('clientProductionJobNumberId', CPJN);
+		if (cpjnExists >= 0) {
+			me.lookupReference('clientProductionJobNumberCmb').setValue(CPJN);
+		} else {
+			me.lookupReference('clientProductionJobNumberCmb').setValue("");
 		}
 	},
 	
