@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 		var formFieldValues = form.getValues();
 		formFieldValues.reportGroupId = Helper.getCurrentProjectData().reportGroupId;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		var selectedRecord = me.lookupReference('reportGroupDetailGrid').getSelection()[0];
+		var selectedRecord = me.lookupReference('projectReportGroupDetailGrid').getSelection()[0];
 		if(selectedRecord != undefined) {
 			formFieldValues.reportId = selectedRecord.get('reportId');
 			formFieldValues.reportName = selectedRecord.get('reportName');
