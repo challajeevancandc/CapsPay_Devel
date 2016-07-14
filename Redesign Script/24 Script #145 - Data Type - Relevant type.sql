@@ -3386,7 +3386,7 @@ Alter table Hg_Meal_Penalty Alter Column Is_Deleted bit
 GO
 Alter table Hg_Meal_Penalty Alter Column Meal_Penalty_Id int NOT NULL
 GO
-Alter table Hg_Meal_Penalty Alter Column Mp_Name varchar(45)
+Alter table Hg_Meal_Penalty Alter Column Mp_Name varchar(100)
 GO
 Alter table Hg_Meal_Penalty Alter Column Mp_Rule_Num int
 GO
