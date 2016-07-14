@@ -357,4 +357,8 @@
     
     </select>
     
+    <select id="getPayDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.common.KeyValuePairDto">
+   		 EXECUTE CapsPay.usp_get_1daysag_timecard_totals #{timecardHeaderId};
+    </select>
+    
 </mapper>

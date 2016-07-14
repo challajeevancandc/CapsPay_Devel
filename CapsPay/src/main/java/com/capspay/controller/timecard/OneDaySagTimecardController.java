@@ -3,6 +3,8 @@ package com.capspay.controller.timecard;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
+import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.system.WorkStatusService;
+import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
+import com.capspay.utils.ApplicationConstants;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
@@ -38,6 +43,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	private UnionService unionService;
+	
+	@Autowired
+	HtgDeductionService htgDeductionService;
 	
 	@Autowired
 	ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
@@ -68,8 +76,20 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	public @ResponseBody
 	OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(@RequestBody OneDaySagHeaderDto oneDaySagHeaderDto) throws Exception {
 		logger.info("OneDaySagTimecardController -> saveOrUpdateOneDaySagTimecard");
+		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
+			
+			if (oneDaySagHeaderDto != null) {
+				if (oneDaySagHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
+					//Calculate Deductions  
+					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
+					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+				}
+				oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
+			}
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {
 			throw e;
@@ -93,6 +113,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 				oneDaySagHeaderDto.setUnionLocalList(unionComboDtoList);
 				occupationList = this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getProjectId(), oneDaySagHeaderDto.getUnionId(), oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);
 				oneDaySagHeaderDto.setOccupationList(occupationList);
+				oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(timecardHeaderId));
 			}
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {
@@ -103,6 +124,4 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	public void setOneDaySagTimecardService(OneDaySagTimecardService oneDaySagTimecardService) {
 		this.oneDaySagTimecardService = oneDaySagTimecardService;
 	}
-	
-	
 }

@@ -2,6 +2,7 @@ package com.capspay.dao.timecard;
 
 import java.util.List;
 
+import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.BatchDetailsData;
@@ -35,5 +36,6 @@ public interface OneDaySagTimecardDao {
 	Integer deletePreviousOtherPay(Long timecardHeaderId, Integer updateUser, Long timecardDayId);
 	
 	OtherPayScaleRateData getBatchOtherPayDefAndAssignment(String otherPayCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer clientId, Integer contractId, Integer contractUnionScheduleId, String contractType, Long batchId);
-		
+	
+	List<KeyValuePairDto> getPayDetails(Long timecardHeaderId);	
 }
