@@ -199,7 +199,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						Helper.setComputeFlag(true);
 	                    me.sagTimecardData = responseObj;
 	                    //load crew timecard
-	                    me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+	                	me.loadTimecard(responseObj, "Read");
+//	                    me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
 					}
 					
 				} catch (ex) {
