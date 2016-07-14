@@ -34,7 +34,6 @@ import com.capspay.model.timecard.Fringe;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.FringeService;
-import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "fringeService")
 @Transactional
@@ -488,7 +487,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		
 		TimecardFringeDto tcf = new TimecardFringeDto();
 
-		if (fringeDetails.getFringeAmount().compareTo(BigDecimal.ZERO) > 0) {            
+		if (fringeDetails.getFringeAmount().compareTo(BigDecimal.ZERO) > 0 && fringeDetails.getIsExpired() == 0) {            
 			
 	    	tcf.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 	    	
@@ -799,7 +798,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setPayTypeCode(fringeDetails.getPayTypeCode());
 		previousFringeDetails.setDayProcessed(fringeDetails.isDayProcessed());
 		previousFringeDetails.setWeekProcessed(fringeDetails.isWeekProcessed());
-
+		previousFringeDetails.setIsExpired(fringeDetails.getIsExpired());
 		previousFringeDetails.setFringeRuleAssignmentId(fringeDetails.getFringeRuleAssignmentId());
 		previousFringeDetails.setFringeRuleId(fringeDetails.getFringeRuleId());
 		previousFringeDetails.setFringeLineId(fringeDetails.getFringeLineId());
