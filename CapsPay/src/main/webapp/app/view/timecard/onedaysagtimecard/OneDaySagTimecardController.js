@@ -9,7 +9,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	requires : ['Ext.data.Store', 'CapsPay.view.timecard.expense.Expense',
 	            'CapsPay.view.timecard.RulesWindow' ,
 	            'CapsPay.view.timecard.deduction.Deduction',
-	            'CapsPay.view.timecard.fringe.Fringe'
+	            'CapsPay.view.timecard.fringe.Fringe',
+	            'CapsPay.model.timecard.OneDaySagTimecard'
 	            ],
 	            
 	timecardController : null,
@@ -32,11 +33,12 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.lookupReference('employeeDetailPanel').hide();
 		me.lookupReference('oneDaySagVoucherForm').enable();
 		me.timecardHeaderId = timecardHeaderId;
-	    var storeObject = Helper.getStoreObject('oneDaySagTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.CrewTimecard', {'timecardHeaderId' : timecardHeaderId, 'timecardType' : timecardType}, false);
+	    var storeObject = Helper.getStoreObject('oneDaySagTimecardController/getTimecardHeaderDetail', 'CapsPay.model.timecard.OneDaySagTimecard', {'timecardHeaderId' : timecardHeaderId, 'timecardType' : timecardType}, false);
         storeObject.load(function(records, operation, success) {
                 if(success) {
 //                	Ext.MessageBox.hide();
-                    var sagTimecardDetail = Ext.decode(operation._response.responseText);
+//                    var sagTimecardDetail = Ext.decode(operation._response.responseText);
+                	var sagTimecardDetail = records[0].data;
                     if(sagTimecardDetail != undefined) {
                     	me.sagTimecardData = sagTimecardDetail;
                     	//load sag/extra timecard
@@ -45,6 +47,43 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 }
            });
     },
+    
+    getSagTimecardDefaultsSettingBySsn : function(selectedRecord) {
+		var me = this;
+		try {
+			Helper.showProgressWin('Loading...','Please wait...');
+			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			var extraParams = {
+					'eorId' : eorId.getValue(),
+					'clientId' : Helper.getCurrentClientData().clientId,
+					'projectId' : Helper.getCurrentProjectData().projectId,
+					'batchId' : Helper.getBatchId(),
+					'ssn' : selectedRecord.get('ssn'),
+					'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
+					'timecardHeaderId' : null,
+					'timecardType' : Helper.getTimecardType()
+			};
+			var storeObject = Helper.getStoreObject("oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.OneDaySagTimecard', extraParams, false);
+			storeObject.load(function(records, operation, success) {
+				if(success) {
+//					Ext.MessageBox.hide();
+					if(operation._response.responseText != "") {
+						me.lookupReference('oneDaySagVoucherForm').enable();
+						/*var sagTimecardData = Ext.decode(operation._response.responseText);*/
+						var sagTimecardData = records[0].data;
+						me.sagTimecardData = sagTimecardData;
+						//load crew timecard
+						me.loadTimecard(sagTimecardData, 'Read');
+					}
+					
+				}
+			});
+		} catch (e) {
+		 Ext.MessageBox.hide();
+		 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+		 throw e;
+		}
+	},
     
     onSaveOnlyBtnClick : function () {
     	
@@ -269,42 +308,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		});
 	},
 	
-	getSagTimecardDefaultsSettingBySsn : function(selectedRecord) {
-		var me = this;
-		try {
-			Helper.showProgressWin('Loading...','Please wait...');
-			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-			var extraParams = {
-					'eorId' : eorId.getValue(),
-					'clientId' : Helper.getCurrentClientData().clientId,
-					'projectId' : Helper.getCurrentProjectData().projectId,
-					'batchId' : Helper.getBatchId(),
-					'ssn' : selectedRecord.get('ssn'),
-					'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
-					'timecardHeaderId' : null,
-					'timecardType' : Helper.getTimecardType()
-			};
-			var storeObject = Helper.getStoreObject("oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
-			storeObject.load(function(records, operation, success) {
-				if(success) {
-//					Ext.MessageBox.hide();
-					if(operation._response.responseText != "") {
-						me.lookupReference('oneDaySagVoucherForm').enable();
-						var sagTimecardData = Ext.decode(operation._response.responseText);
-						me.sagTimecardData = sagTimecardData;
-						//load crew timecard
-						me.loadTimecard(sagTimecardData, 'Read');
-					}
-					
-				}
-			});
-		} catch (e) {
-		 Ext.MessageBox.hide();
-		 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
-		 throw e;
-		}
-	},
-	
 	loadTimecard : function(sagTimecardData, request) {
 		var me = this;/*
 		//enable fields and button
@@ -385,7 +388,27 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('foreignUseField').hide();
 			me.lookupReference('additionalSpotField').hide();
 			me.lookupReference('integrationFeeField').hide();
-		}		
+		}
+		me.showTotals();
+	},
+	
+	showTotals : function() {
+		var me = this;
+		try {
+			if (me.sagTimecardData.totalList.length > 0) {
+				var sagTimecardTotal = me.sagTimecardData.totalList;
+				var totalsStore = me.lookupReference('totalsGrid').getStore();
+				totalsStore.removeAll();
+				for (var i = 0; i < sagTimecardTotal.length; i++) {
+					if (sagTimecardTotal[i].valueField != null) {
+						totalsStore.add({'keyField' : sagTimecardTotal[i].keyField, 'valueField' : sagTimecardTotal[i].valueField});
+					}
+				}
+			}
+		} catch (e) {
+			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+			throw e;
+		}
 	},
 	
 	getTimecardTypeId : function(timecardType) {
