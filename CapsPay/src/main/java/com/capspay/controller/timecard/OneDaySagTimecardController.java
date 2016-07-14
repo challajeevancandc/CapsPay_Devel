@@ -26,6 +26,7 @@ import com.capspay.service.setup.UnionService;
 import com.capspay.service.system.WorkStatusService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
+import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
@@ -46,6 +47,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	HtgDeductionService htgDeductionService;
+	
+	@Autowired
+	private TimecardIoService timecardIoService;
 	
 	@Autowired
 	ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
@@ -79,8 +83,8 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
-			
 			if (oneDaySagHeaderDto != null) {
+				timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 				if (oneDaySagHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
 					//Calculate Deductions  
 					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
