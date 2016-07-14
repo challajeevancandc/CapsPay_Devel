@@ -1147,6 +1147,16 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				//return;
 			}
 		}
+		
+		if (originalTch.getLocationId() != null) {
+			BigDecimal stateMinimumWage = htgCalculationDao.getStateMinimumWage(originalTch.getLocationId());
+			if (stateMinimumWage != null) {
+				if (originalTch.getNegotiationRate().compareTo(stateMinimumWage) <= 0) {
+					originalTch.getMessageList().add(new MessageDto(0, "Rate is less than state minimum wage of " +stateMinimumWage));
+				}
+			}
+
+		}
 	}
 	
 	// Calculates hours worked for the week / day after applying OT rule

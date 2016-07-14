@@ -196,4 +196,9 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	public HtgPreviousTcDayDetails getPreviousDayMultiplier(Long timecardDayId) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getPreviousDayMultiplier", timecardDayId);
 	}
+	
+	@Override
+	public BigDecimal getStateMinimumWage(Integer locationId) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getStateMinimumWage", locationId);
+	}
 }

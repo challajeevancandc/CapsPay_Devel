@@ -82,4 +82,8 @@ public interface HtgCalculationDao {
 	List<Integer> getUniqueFeatureContractId(Integer projectEmployeeId);
 
 	List<OtRuleMultiplierDetailDto> getOtRuleMultiplierByDayTypeCode(Integer otRuleHeaderId, String dayTypeCode);
+	
+	BigDecimal getStateMinimumWage(Integer locationId);
+	
+	
 }
