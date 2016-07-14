@@ -2023,7 +2023,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						me.lookupReference('distantGuaranteeHoursField').show();
 					} else {
 						me.lookupReference('guaranteedHoursField').hide();
-						me.lookupReference('guaranteedHoursDspField').hide();
+//						me.lookupReference('guaranteedHoursDspField').hide();
 						me.lookupReference('guaranteedDaysField').hide();
 						me.lookupReference('distantGuaranteeDaysField').hide();
 						me.lookupReference('distantGuaranteeHoursField').hide();
