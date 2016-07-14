@@ -224201,7 +224201,12 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
         // prepare request object
         me.formFieldValues = me.prepareRequestObject();
         //get the form values
-        var copyRuleName = me.lookupReference('mpNameField').getValue() + " - Copy";
+        var copyRuleName = me.lookupReference('mpNameField').getValue();
+        if (copyRuleName.length > 40) {
+            copyRuleName = copyRuleName.substring(0, 38) + " - Copy";
+        } else {
+            copyRuleName = copyRuleName + " - Copy";
+        }
         me.formFieldValues.mpName = copyRuleName;
         me.formFieldValues.mpRuleId = null;
         me.formFieldValues.mpRuleHeaderDto.mpRuleDetailId = null;
@@ -310463,7 +310468,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
         var formFieldValues = form.getValues();
         formFieldValues.reportGroupId = Helper.getCurrentProjectData().reportGroupId;
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-        var selectedRecord = me.lookupReference('reportGroupDetailGrid').getSelection()[0];
+        var selectedRecord = me.lookupReference('projectReportGroupDetailGrid').getSelection()[0];
         if (selectedRecord != undefined) {
             formFieldValues.reportId = selectedRecord.get('reportId');
             formFieldValues.reportName = selectedRecord.get('reportName');
@@ -314505,6 +314510,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
     },
     onClientSelect: function() {
         var me = this;
+        me.clearStoreData(true, true);
         var employeeProjectListStore = me.getStore('projectComboList');
         var currentForm = me.lookupReference('employeeSearchForm').getValues();
         if (currentForm.clientId != null && currentForm.clientId != "") {
@@ -314524,6 +314530,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
             me.getStore('projectComboList').removeAll();
         }
         me.getBatchList();
+    },
+    clearStoreData: function(isProjectClear, isBatchClear) {
+        var me = this;
+        if (isProjectClear) {
+            me.getStore('projectComboList').removeAll();
+            me.lookupReference('projectCmb').setValue('');
+        }
+        if (isBatchClear) {
+            me.getStore('batchComboList').removeAll();
+            me.lookupReference('batchCmb').setValue('');
+        }
     },
     onProjectSelect: function() {
         var me = this;
@@ -316689,7 +316706,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
             remoteFilter: false,
             sorters: [
                 {
-                    property: 'checkNumber',
+                    property: 'checkDate',
                     direction: 'asc'
                 }
             ],
@@ -366948,9 +366965,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         Helper.setComputeFlag(true);
                         me.sagTimecardData = responseObj;
                         //load crew timecard
-                        me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+                        me.loadTimecard(responseObj, "Read");
                     }
-                } catch (ex) {
+                } //	                    me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+                catch (ex) {
                     //set compute flag to auto refresh timecard screen
                     Helper.setComputeFlag(false);
                     //Hide the progress bar upon success of operation
@@ -371058,5 +371076,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
