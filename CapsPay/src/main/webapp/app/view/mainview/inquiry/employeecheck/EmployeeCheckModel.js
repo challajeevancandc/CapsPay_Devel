@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 			startIndex : 0,
 			remoteFilter : false,
 			sorters : [ {
-				property : 'checkNumber',
+				property : 'checkDate',
 				direction : 'asc'
 			} ],
 			proxy : {
