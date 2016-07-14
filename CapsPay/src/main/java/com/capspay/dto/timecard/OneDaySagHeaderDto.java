@@ -2,11 +2,13 @@ package com.capspay.dto.timecard;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
+import com.capspay.dto.common.KeyValuePairDto;
 
 public class OneDaySagHeaderDto implements Serializable {
 	
@@ -367,6 +369,8 @@ public class OneDaySagHeaderDto implements Serializable {
     private List<ExpenseDto> expenseList;
 	
     private List<TimecardDeductionDto> deductions;
+    
+    private List<KeyValuePairDto> totalList = new ArrayList<KeyValuePairDto>();
     
 
 	public Long getTimecardHeaderId() {
@@ -1608,6 +1612,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setIntegrationFee(BigDecimal integrationFee) {
 		this.integrationFee = integrationFee;
+	}
+
+	public List<KeyValuePairDto> getTotalList() {
+		return totalList;
+	}
+
+	public void setTotalList(List<KeyValuePairDto> totalList) {
+		this.totalList = totalList;
 	}
 
 }

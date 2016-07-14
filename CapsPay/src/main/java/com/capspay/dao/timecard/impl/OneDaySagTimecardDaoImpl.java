@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.timecard.OneDaySagTimecardDao;
+import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.BatchDetailsData;
@@ -149,6 +150,12 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 			otherPayData = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getOtherPayDefAndAssignment", params);
 		}
 		return otherPayData;
+	}
+	
+	@Override
+	public List<KeyValuePairDto> getPayDetails(Long timecardHeaderId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getBatchOtherPayDefAndAssignment");
+		return sessionTemplate.selectList("oneDaySagTimecardSqlMap.getPayDetails", timecardHeaderId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

@@ -20,6 +20,7 @@ import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.timecard.OneDaySagTimecardDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
+import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
@@ -551,6 +552,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				timecardDao.saveOrUpdateTimecardGross(timecardGross);
 			}
 			
+			// update pay codes from payment type mapping setup
+			//timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
+			
 			// save One time deductions
 			if (oneDaySagHeaderDto.getDeductions() != null && !oneDaySagHeaderDto.getDeductions().isEmpty()) {
 				for (TimecardDeductionDto timecardDeductionDto : oneDaySagHeaderDto.getDeductions()) {
@@ -771,11 +775,15 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				
 		return oneDaySagHeaderDto;
 	}
+	
+	@Override
+	public List<KeyValuePairDto> getPayDetails(Long timecardHeaderId) {
+		return oneDaySagTimecardDao.getPayDetails(timecardHeaderId);
+	}
 
 	public void setOneDaySagTimecardDao(OneDaySagTimecardDao oneDaySagTimecardDao) {
 		this.oneDaySagTimecardDao = oneDaySagTimecardDao;
 	}
-	
-	
+
 
 }
