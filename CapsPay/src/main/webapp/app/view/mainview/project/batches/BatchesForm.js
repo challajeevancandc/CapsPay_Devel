@@ -217,6 +217,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 										listeners : {
 											select : 'onShootDaysSelect'
 										}
+									},{
+										xtype : 'displayfield',
+										fieldLabel : 'blank',
+										labelWidth : 130,
+										width : '40%',
+										maxWidth : 200,
+										hidden : true,
+										cls : 'displayfieldCls',
+										reference : 'displayShootDays',
+										labelStyle : 'visibility:hidden;'
 									},
 									{
 										xtype : 'tbspacer',
