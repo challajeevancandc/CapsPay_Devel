@@ -80,7 +80,6 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',
-			// name : 'state',
 			labelWidth : 150,
 			maxWidth : 300,
 			width : '40%',
@@ -111,7 +110,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		fieldLabel : 'Country',
 		forceSelection : true,
 		allowBlank : false,
-		//value : 'US',
+		value : 'US',
 		bind : {
 			store : '{countryList}'
 		},
