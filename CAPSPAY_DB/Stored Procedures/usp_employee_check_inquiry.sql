@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_employee_check_inquiry] @P_Eor_Employee_Id   INT,
+ALTER PROCEDURE [CapsPay].[usp_employee_check_inquiry] @P_Eor_Employee_Id   INT,
                                                         @P_Check_Num         INT,
                                                         @P_Show_All_Ck_Dates INT,
                                                         @P_Ck_Date_From      VARCHAR(12),
@@ -221,7 +221,7 @@ AS
                           SUM(iif(ig.is_checks_printed = 1, isnull(pp.amount, 0), 0))
                           + SUM(iif(ig.is_checks_printed = 1, isnull(pd.amount, 0), 0)) AS paid,
                           iif(ig.is_checks_printed = 1, ig.pay_date, NULL) AS paidDate,
-                          SUM(iif(ppv.payment_status = 'V', pp.amount, 0)) AS voided,
+                          SUM(iif(ppv.payment_status = 'V', pp.amount, NULL)) AS voided,
                           iif(ppv.payment_status = 'V', ppv.pay_date, NULL) AS voidDate,
                           '' AS taxState,
                           SUM(iif(zz.batch_type != 'Reissue-Checks', isnull(pcx.taxamount, 0)
@@ -309,7 +309,7 @@ AS
           ALTER TABLE #tmp_results
             ADD id INT IDENTITY
 
-          SET @P_Order_By = isnull(@P_Order_By, 'checkNumber, paidDate')
+          SET @P_Order_By = isnull(@P_Order_By, 'checkDate')
           SET @Sql = 'Insert Into #tmp_results Select * From #tmp_pre_result ORDER BY '
                      + @P_Order_By + ' OFFSET '
                      + CONVERT(VARCHAR, @P_Pageoffset)
