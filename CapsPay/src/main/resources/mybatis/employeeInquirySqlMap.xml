@@ -18,6 +18,7 @@
 		        INNER JOIN Capspay.vw_employee_keys emp_keys ON tch_keys.project_employee_id = emp_keys.project_employee_id
 		                                                        AND emp_keys.eor_employee_id = #{eorEmployeeId}
 		        INNER JOIN Capspay.cl_client cl ON cl.client_id = tch_keys.client_id AND cl.is_deleted = 0
+		        ORDER BY cl.client_name
 	</select>
 	<select id="getProjectListOfEmployee" parameterType="java.util.Map" resultType="com.capspay.dto.inquiry.ProjectInquiryDto">
 	

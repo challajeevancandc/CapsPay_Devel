@@ -350,6 +350,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 	
 	onClientSelect : function () {
 		var me = this;
+		me.clearStoreData(true, true);
 		var employeeProjectListStore = me.getStore('projectComboList');
 		var currentForm = me.lookupReference('employeeSearchForm').getValues();
 		if (currentForm.clientId != null && currentForm.clientId != "") {
@@ -370,6 +371,18 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 			me.getStore('projectComboList').removeAll();
 		}
 		me.getBatchList();
+	},
+	
+	clearStoreData : function(isProjectClear, isBatchClear) {
+		var me = this;
+		if (isProjectClear) {
+			me.getStore('projectComboList').removeAll();
+			me.lookupReference('projectCmb').setValue('');
+		}
+		if (isBatchClear) {
+			me.getStore('batchComboList').removeAll();
+			me.lookupReference('batchCmb').setValue('');
+		}
 	},
 	
 	onProjectSelect : function() {
