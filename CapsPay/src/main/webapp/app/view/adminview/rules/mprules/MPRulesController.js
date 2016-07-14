@@ -212,7 +212,12 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 		// prepare request object
 		me.formFieldValues = me.prepareRequestObject();
 		//get the form values
-		var copyRuleName = me.lookupReference('mpNameField').getValue()+ " - Copy";
+		var copyRuleName = me.lookupReference('mpNameField').getValue();
+		if (copyRuleName.length > 40) {
+			copyRuleName = copyRuleName.substring(0, 38)+ " - Copy";
+		} else {
+			copyRuleName = copyRuleName + " - Copy";
+		}
 		me.formFieldValues.mpName = copyRuleName;
 		me.formFieldValues.mpRuleId = null;
 		me.formFieldValues.mpRuleHeaderDto.mpRuleDetailId = null;
