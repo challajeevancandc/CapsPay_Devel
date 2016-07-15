@@ -14,14 +14,14 @@ public class HtgDayPunchData implements Serializable {
 	private int isActualWork;
 
 	private int isTravel;
+	
+	private int isIaTseTravel;
 
 	private int isGuaranteedWork;
 
 	private BigDecimal startTime = BigDecimal.ZERO;
 
 	private BigDecimal endTime = BigDecimal.ZERO;
-
-	private BigDecimal rate1 = BigDecimal.ZERO;
 
 	private BigDecimal multiplier = BigDecimal.ZERO;
 	
@@ -205,5 +205,13 @@ public class HtgDayPunchData implements Serializable {
 
 	public void setIsMealCancelled(int isMealCancelled) {
 		this.isMealCancelled = isMealCancelled;
+	}
+
+	public int getIsIaTseTravel() {
+		return isIaTseTravel;
+	}
+
+	public void setIsIaTseTravel(int isIaTseTravel) {
+		this.isIaTseTravel = isIaTseTravel;
 	}
 }
