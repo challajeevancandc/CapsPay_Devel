@@ -367,7 +367,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 									if (canadaFitWages.compareTo(gtnData.getCalculatedTaxList().get(fitPosition).getTaxAmount()) >= 0 ) {
 										gtnData.getCalculatedTaxList().get(fitPosition).setTaxAmount(BigDecimal.ZERO);
 									} else {
-										gtnData.getCalculatedTaxList().get(fitPosition).setTaxAmount(gtnData.getCalculatedTaxList().get(fitPosition).getTaxAmount().add(canadaFitWages));
+										gtnData.getCalculatedTaxList().get(fitPosition).setTaxAmount(gtnData.getCalculatedTaxList().get(fitPosition).getTaxAmount().subtract(canadaFitWages));
 									}
 								}
 								
@@ -375,7 +375,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 									if (canadaStateWages.compareTo(gtnData.getCalculatedTaxList().get(sitPosition).getTaxAmount()) >= 0 ) {
 										gtnData.getCalculatedTaxList().get(sitPosition).setTaxAmount(BigDecimal.ZERO);
 									} else {
-										gtnData.getCalculatedTaxList().get(sitPosition).setTaxAmount(gtnData.getCalculatedTaxList().get(sitPosition).getTaxAmount().add(canadaStateWages));
+										gtnData.getCalculatedTaxList().get(sitPosition).setTaxAmount(gtnData.getCalculatedTaxList().get(sitPosition).getTaxAmount().subtract(canadaStateWages));
 									}
 								}
 							}
