@@ -444,7 +444,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			adjustPersonTotalsWhenNecessary(gtnTimecardBillingDto);
 		}
 		if (gtnTimecardBillingDto.getIsFeeChange()) {
-			if ((gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) && (gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(BigDecimal.ZERO) > 0)) {
+			if ((gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount() != null && gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) 
+					&& (gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(getFeeTypeInvoiceFee(previousFeeTypeId).add(gtnTimecardBillingDto.getFeesable())) > 0)
+					&& (gtnTimecardBillingDto.getPreviousRate() != null && gtnTimecardBillingDto.getPreviousRate().compareTo(BigDecimal.ZERO) > 0)) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().subtract(getFeeTypeInvoiceFee(previousFeeTypeId).add(gtnTimecardBillingDto.getFeesable()))));
 			}
 		}
@@ -1620,8 +1622,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			
 			if (billingFeeDto.getCountry().equals(country) && billingFeeDto.getState().equals(state) && (feeTypeId != null && billingFeeDto.getFeeTypeId().equals(feeTypeId))) {
 				
-				billingFeeDto.setAmount(billingFeeDto.getAmount().add(fee).add(previousAmount));
-				billingFeeDto.setAmountBilledOn(billingFeeDto.getAmountBilledOn().add(calculatedOn).add(previousCalculatedOnFee));
+				billingFeeDto.setAmount(billingFeeDto.getAmount().add(fee));
+				billingFeeDto.setAmountBilledOn(billingFeeDto.getAmountBilledOn().add(calculatedOn));
 				
 				previousAmount = billingFeeDto.getAmount(); 
 				previousCalculatedOnFee = billingFeeDto.getAmountBilledOn();
