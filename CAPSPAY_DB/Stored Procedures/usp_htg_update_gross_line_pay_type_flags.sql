@@ -53,7 +53,7 @@ AS
                                                                                                      AND Gm.is_deleted = 0
                                                                                                      AND (Gm.htg_pay_code = '*'
                                                                                                            OR Gm.htg_pay_code = Tcg.pay_type_code)
-                                                                                                     AND (Gm.day_number IS NULL
+                                                                                                     AND (ISNULL(Gm.day_number,'') =''
                                                                                                            OR (Gm.day_number = '5'
                                                                                                                AND Tcd.g_work_day_num < 6)
                                                                                                            OR (Gm.day_number = '6'
