@@ -90,12 +90,7 @@ AS
                           Cl.time_card_sow AS timecardSOW,
                           isnull(Cl.is_use_costcode_mapping, 0) AS isUseCostcodeMapping,
                           Cl.ignore_premium_ot AS isIgnorePremiumOT,
-                          CASE
-                            WHEN pb.batch_type = 'Extras' THEN
-                              ''
-                            ELSE
-                              Cl_type.client_type
-                          END AS clientType,
+                          Cl_type.client_type AS clientType,
                           COALESCE(sched.schedule_code, '') AS scheduleCode,
                           COALESCE(sched.weekly_cap, 0.00) AS weeklyCap,
                           COALESCE(sched.sum_to_total, '') AS sumToTotal,
