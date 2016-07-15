@@ -88,7 +88,7 @@
 		        COALESCE(cl.Is_Auto_Timecard_Refresh, 0) AS isAutoTimecardRefresh ,
 		        pb.Location_Id AS locationId ,
 		        pb.Project_Location_Id AS projectlocationId ,
-		        COALESCE(loc.Loc_Name, '') AS worklocation ,
+		        COALESCE(loc.Loc_Name, '') AS workLocation ,
 		        COALESCE(loc.Loc_State, '') AS workState ,
 		       <!--  COALESCE(tks.Set_Name, '') AS Setname ,
 		        COALESCE(tks.Tk1_Name, '') AS Tk1name ,
