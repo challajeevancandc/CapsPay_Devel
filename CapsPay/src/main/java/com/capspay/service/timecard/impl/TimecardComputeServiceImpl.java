@@ -76,7 +76,6 @@ import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -524,7 +523,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i));
 						
 						// Load COD Rule for next day
-						if (i < 6 && StringUtils.isNotBlank(timecardDayList.get(i + 1).getWorkStatus())) {
+						if (i < (timecardDayList.size() - 1) && StringUtils.isNotBlank(timecardDayList.get(i + 1).getWorkStatus())) {
 							htgDetails.getCodNextDayRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), otRule, false, i + 1));
 						}
 					}
@@ -786,7 +785,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								originalTch.getTimecardDayList().get(0).setTimecardGrossList(grossList);
 							}
 						} else {
-							if ((i < 6 && tcd.getGridConsecutiveDay() > tch.getTimecardDayList().get(i + 1).getGridConsecutiveDay())
+							if ((i < timecardDayList.size() - 1 && tcd.getGridConsecutiveDay() > tch.getTimecardDayList().get(i + 1).getGridConsecutiveDay())
 									|| (!TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) && !TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()))) {
 								
 								tch.setHourlyPayRate(BigDecimal.ZERO);

@@ -145,16 +145,15 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		params.put("workZone", ApplicationConstants.EMPTY_STRING);
 		params.put("isProd", "on");
 
-		if (otherPayCode != null && (otherPayCode.equals(ApplicationConstants.BUMP) || otherPayCode.equals(ApplicationConstants.ALLOW) || otherPayCode.equals(ApplicationConstants.ADJUST)
-				|| otherPayCode.equals(ApplicationConstants.ADDSPOT) || otherPayCode.equals(ApplicationConstants.INTEG) || otherPayCode.equals(ApplicationConstants.FOREIGN))) {
-			otherPayData = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getOtherPayDetailsByOtherPayCode", otherPayCode);
-		} else {
-			otherPayData = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getBatchOtherPayDefAndAssignment", params);
-			
-			if (otherPayData == null) {
-				otherPayData = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getOtherPayDefAndAssignment", params);
-			}
+		otherPayData = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getBatchOtherPayDefAndAssignment", params);
+		
+		if (otherPayData == null) {
+			otherPayData = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getOtherPayDefAndAssignment", params);
 		}
+		if (otherPayData == null) {
+			otherPayData = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getOtherPayDetailsByOtherPayCode", otherPayCode);
+		}
+		
 		return otherPayData;
 	}
 	
