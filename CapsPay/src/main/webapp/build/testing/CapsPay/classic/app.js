@@ -250570,9 +250570,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
                     me.getStore('setupContractUnionSchedules').removeAll();
                     // reset form value
                     me.lookupReference('contractUnionScheduleForm').reset();
-                    if (unionLocalStore.getCount() == 0) {
-                        me.lookupReference('unionLocalCombo').select(unionLocalStore.first().data.contractUnionId);
-                        me.lookupReference('unionLocalCombo').fireEvent('select');
+                    if (unionLocalStore.getCount() == 1) {
+                        var selectedRecord = unionLocalStore.getAt(0);
+                        var contractUnionCombo = me.lookupReference('unionLocalCombo');
+                        contractUnionCombo.select(selectedRecord);
+                        contractUnionCombo.fireEvent('select', contractUnionCombo, selectedRecord);
                     }
                 }
             });
@@ -358107,6 +358109,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 var unoinExists = unoinStore.findRecord('unionId', crewTimecardData.unionId);
                 if (unoinExists == null) {
                     me.lookupReference('unionLocalCombo').setRawValue('');
+                    if (unoinStore.getCount() == 1) {
+                        var selectedRecord = unoinStore.getAt(0);
+                        var contractUnionCombo = me.lookupReference('unionLocalCombo');
+                        contractUnionCombo.select(selectedRecord);
+                        contractUnionCombo.fireEvent('select', contractUnionCombo, selectedRecord);
+                    }
                 }
             }
             //check for workLocation exist or not
@@ -366677,6 +366685,18 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
             type: 'string'
         },
         {
+            name: 'workStatusDescription',
+            type: 'string'
+        },
+        {
+            name: 'workStatus',
+            type: 'string'
+        },
+        {
+            name: 'basicWageRate',
+            type: 'float'
+        },
+        {
             name: 'meal1Start',
             type: 'float',
             convert: function(value) {
@@ -366748,18 +366768,20 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
         },
         {
             name: 'workStartingTime',
-            type: 'float',
-            convert: function(value) {
-                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-            }
+            type: 'float'
         },
+        /*,
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+		}*/
         {
             name: 'workEndTime',
-            type: 'float',
-            convert: function(value) {
-                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-            }
+            type: 'float'
         },
+        /*,
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+		}*/
         {
             name: 'wardrobe',
             type: 'float',
@@ -366880,6 +366902,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 oneDaySagHeaderDto.ssn = me.lookupReference('ssnField').getValue();
                 oneDaySagHeaderDto.lastName = me.lookupReference('lastNameField').getValue();
                 oneDaySagHeaderDto.firstName = me.lookupReference('firstNameField').getValue();
+                oneDaySagHeaderDto.projectName = me.lookupReference('projectNameField').getValue();
+                oneDaySagHeaderDto.basicWageRate = me.lookupReference('basicWageRateField').getValue();
                 //Client info
                 oneDaySagHeaderDto.clientId = Helper.getClientId();
                 oneDaySagHeaderDto.clientType = Helper.getClientType();
@@ -367155,16 +367179,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     showTotals: function() {
         var me = this;
         try {
-            if (me.sagTimecardData.totalList.length > 0) {
-                var sagTimecardTotal = me.sagTimecardData.totalList;
-                var totalsStore = me.lookupReference('totalsGrid').getStore();
-                totalsStore.removeAll();
-                for (var i = 0; i < sagTimecardTotal.length; i++) {
-                    if (sagTimecardTotal[i].valueField != null) {
-                        totalsStore.add({
-                            'keyField': sagTimecardTotal[i].keyField,
-                            'valueField': sagTimecardTotal[i].valueField
-                        });
+            if (me.sagTimecardData.totalList != undefined) {
+                if (me.sagTimecardData.totalList.length > 0) {
+                    var sagTimecardTotal = me.sagTimecardData.totalList;
+                    var totalsStore = me.lookupReference('totalsGrid').getStore();
+                    totalsStore.removeAll();
+                    for (var i = 0; i < sagTimecardTotal.length; i++) {
+                        if (sagTimecardTotal[i].valueField != null) {
+                            totalsStore.add({
+                                'keyField': sagTimecardTotal[i].keyField,
+                                'valueField': sagTimecardTotal[i].valueField
+                            });
+                        }
                     }
                 }
             }
@@ -367353,7 +367379,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 if (btn === 'yes') {
                     //Showing the progress bar
                     Helper.showProgressWin('Loading...', 'Please wait...');
-                    me.loadSagOrExtraExistingTimecard(me.timecardHeaderId, me.timecardType, "Refresh");
+                    if (me.timecardHeaderId != null && me.timecardType != undefined) {
+                        me.loadSagOrExtraExistingTimecard(me.timecardHeaderId, me.timecardType, "Refresh");
+                    }
                 } else {
                     return;
                 }
@@ -367605,7 +367633,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                     });
                 }
                 var timecardDayList = me.sagTimecardData.timecardDayList;
-                if (timecardDayList.length > 0) {
+                if (timecardDayList != null && timecardDayList.length > 0) {
                     timecardDayList.forEach(function(record) {
                         if (record.cdRuleName != null && !Ext.isEmpty(record.cdRuleName) && record.cdRuleName.toUpperCase() != 'NONE') {
                             rulesStore.add({
@@ -368024,6 +368052,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                 },
                                 {
                                     xtype: 'hiddenfield',
+                                    name: 'updateCount'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
                                     reference: 'timecardHeaderId',
                                     name: 'timecardHeaderId'
                                 },
@@ -368139,40 +368171,42 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     reference: 'jobTitleCombo'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'negotiationRate',
                                     width: 60,
                                     reference: 'dailyPayField',
-                                    fieldLabel: 'Daily Pay',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    fieldLabel: 'Daily Pay'
                                 },
+                                /*,
+														hideTrigger: true,
+												        keyNavEnabled: false,
+												        mouseWheelEnabled: false,
+												        allowNegative: false,
+												        allowDecimals : true,
+												        decimalSeparator : '.',
+														decimalPrecision : 2,
+														renderer : Ext.util.Format.numberRenderer('0.00')*/
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'guaranteeHours',
                                     reference: 'guaranteeHoursField',
                                     margin: '0 0 0 0',
                                     width: 50,
-                                    fieldLabel: '/ Hours',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2,
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
+                                    fieldLabel: '/ Hours'
                                 }
                             ]
                         }
                     ]
                 },
+                /*,
+														hideTrigger: true,
+												        keyNavEnabled: false,
+												        mouseWheelEnabled: false,
+												        allowNegative: false,
+												        allowDecimals : true,
+												        decimalSeparator : '.',
+														decimalPrecision : 2,
+														renderer : Ext.util.Format.numberRenderer('0.00')*/
                 {
                     xtype: 'fieldset',
                     title: 'Day Information',
@@ -368441,38 +368475,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                     decimalPrecision: 2
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'workStartingTime',
                                     width: 80,
                                     margin: '0 0 0 5',
                                     maxValue: 24,
                                     minValue: 0,
                                     reference: 'workStartingTimeField',
-                                    fieldLabel: 'Starting Time',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2
+                                    fieldLabel: 'Starting Time'
                                 },
                                 {
-                                    xtype: 'numberfield',
+                                    xtype: 'customnumberfield',
                                     name: 'workEndTime',
                                     width: 100,
                                     margin: '0 0 0 5',
                                     maxValue: 24,
                                     minValue: 0,
                                     reference: 'workEndTimeField',
-                                    fieldLabel: 'Dismissal Time',
-                                    hideTrigger: true,
-                                    keyNavEnabled: false,
-                                    mouseWheelEnabled: false,
-                                    allowNegative: false,
-                                    allowDecimals: true,
-                                    decimalSeparator: '.',
-                                    decimalPrecision: 2
+                                    fieldLabel: 'Dismissal Time'
                                 }
                             ]
                         },
@@ -371191,5 +371211,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
