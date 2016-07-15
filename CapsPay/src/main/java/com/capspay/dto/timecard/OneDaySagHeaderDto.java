@@ -242,7 +242,7 @@ public class OneDaySagHeaderDto implements Serializable {
 	    
 	private String firstName;
 	
-	private Long eorEmployeeId;
+	private Integer eorEmployeeId;
 	    
     private Integer employeeId;
 	
@@ -1118,11 +1118,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.firstName = firstName;
 	}
 
-	public Long getEorEmployeeId() {
+	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
 
-	public void setEorEmployeeId(Long eorEmployeeId) {
+	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 

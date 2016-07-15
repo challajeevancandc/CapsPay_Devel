@@ -398,13 +398,15 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	showTotals : function() {
 		var me = this;
 		try {
-			if (me.sagTimecardData.totalList.length > 0) {
-				var sagTimecardTotal = me.sagTimecardData.totalList;
-				var totalsStore = me.lookupReference('totalsGrid').getStore();
-				totalsStore.removeAll();
-				for (var i = 0; i < sagTimecardTotal.length; i++) {
-					if (sagTimecardTotal[i].valueField != null) {
-						totalsStore.add({'keyField' : sagTimecardTotal[i].keyField, 'valueField' : sagTimecardTotal[i].valueField});
+			if (me.sagTimecardData.totalList != undefined) {
+				if (me.sagTimecardData.totalList.length > 0) {
+					var sagTimecardTotal = me.sagTimecardData.totalList;
+					var totalsStore = me.lookupReference('totalsGrid').getStore();
+					totalsStore.removeAll();
+					for (var i = 0; i < sagTimecardTotal.length; i++) {
+						if (sagTimecardTotal[i].valueField != null) {
+							totalsStore.add({'keyField' : sagTimecardTotal[i].keyField, 'valueField' : sagTimecardTotal[i].valueField});
+						}
 					}
 				}
 			}
@@ -597,7 +599,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				if (btn === 'yes') {
 					//Showing the progress bar
 					 Helper.showProgressWin('Loading...','Please wait...');
-					 me.loadSagOrExtraExistingTimecard(me.timecardHeaderId, me.timecardType, "Refresh");
+					 if (me.timecardHeaderId != null && me.timecardType != undefined) {
+						 me.loadSagOrExtraExistingTimecard(me.timecardHeaderId, me.timecardType, "Refresh");
+					 }
 				} else {
 					return;
 				}
@@ -866,7 +870,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				}
 				
 				var timecardDayList = me.sagTimecardData.timecardDayList;
-				if(timecardDayList.length > 0) {
+				if(timecardDayList != null && timecardDayList.length > 0) {
 					timecardDayList.forEach(function(record) {
 						if(record.cdRuleName != null && !Ext.isEmpty(record.cdRuleName) && record.cdRuleName.toUpperCase() != 'NONE') {
 							rulesStore.add({'ruleName' : Ext.util.Format.date(record.gridDate , 'm-d') + ' - CD Rule - ' + record.cdRuleName});
