@@ -139,9 +139,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					me.getStore('setupContractUnionSchedules').removeAll();
 					// reset form value
 					me.lookupReference('contractUnionScheduleForm').reset();
-					if(unionLocalStore.getCount() == 0) {
-						me.lookupReference('unionLocalCombo').select(unionLocalStore.first().data.contractUnionId);
-						me.lookupReference('unionLocalCombo').fireEvent('select');
+					if(unionLocalStore.getCount() == 1){
+						var selectedRecord = unionLocalStore.getAt(0);
+						var contractUnionCombo = me.lookupReference('unionLocalCombo');
+						contractUnionCombo.select(selectedRecord);
+						contractUnionCombo.fireEvent('select',contractUnionCombo,selectedRecord);
 					}
 				}
 			});
