@@ -102,6 +102,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				oneDaySagHeaderDto.ssn = me.lookupReference('ssnField').getValue();
 				oneDaySagHeaderDto.lastName = me.lookupReference('lastNameField').getValue();
 				oneDaySagHeaderDto.firstName = me.lookupReference('firstNameField').getValue();
+				oneDaySagHeaderDto.projectName = me.lookupReference('projectNameField').getValue();
+				oneDaySagHeaderDto.basicWageRate = me.lookupReference('basicWageRateField').getValue();
 				
 				//Client info
 				oneDaySagHeaderDto.clientId = Helper.getClientId();

@@ -201,6 +201,18 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 		type : 'string'
 	},
 	{
+		name : 'workStatusDescription',
+		type : 'string'
+	},
+	{
+		name : 'workStatus',
+		type : 'string'
+	},
+	{
+		name : 'basicWageRate',
+		type : 'float'
+	},
+	{
 		name : 'meal1Start',
 		type : 'float',
 		convert : function(value) {
@@ -262,16 +274,16 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 		}
 	},{
 		name : 'workStartingTime',
-		type : 'float',
+		type : 'float'/*,
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		}
+		}*/
 	},{
 		name : 'workEndTime',
-		type : 'float',
+		type : 'float'/*,
 		convert : function(value) {
 			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		}
+		}*/
 	},{
 		name : 'wardrobe',
 		type : 'float',

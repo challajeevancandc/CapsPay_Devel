@@ -196,11 +196,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 														name : 'occupationCode',
 														reference : 'jobTitleCombo'
 													},{
-														xtype : 'numberfield',
+														xtype : 'customnumberfield',
 														name : 'negotiationRate',
 														width : 60,
 														reference : 'dailyPayField',
-														fieldLabel : 'Daily Pay',
+														fieldLabel : 'Daily Pay'/*,
 														hideTrigger: true,
 												        keyNavEnabled: false,
 												        mouseWheelEnabled: false,
@@ -208,14 +208,14 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 												        allowDecimals : true,
 												        decimalSeparator : '.',
 														decimalPrecision : 2,
-														renderer : Ext.util.Format.numberRenderer('0.00')
+														renderer : Ext.util.Format.numberRenderer('0.00')*/
 													},{
-														xtype : 'numberfield',
+														xtype : 'customnumberfield',
 														name : 'guaranteeHours',
 														reference : 'guaranteeHoursField',
 														margin : '0 0 0 0',
 														width : 50,
-														fieldLabel : '/ Hours',
+														fieldLabel : '/ Hours'/*,
 														hideTrigger: true,
 												        keyNavEnabled: false,
 												        mouseWheelEnabled: false,
@@ -223,7 +223,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 												        allowDecimals : true,
 												        decimalSeparator : '.',
 														decimalPrecision : 2,
-														renderer : Ext.util.Format.numberRenderer('0.00')
+														renderer : Ext.util.Format.numberRenderer('0.00')*/
 													}]
 												}]
 					         },
@@ -467,37 +467,23 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 									        decimalSeparator : '.',
 											decimalPrecision : 2
 										},{
-											xtype : 'numberfield',
+											xtype : 'customnumberfield',
 											name : 'workStartingTime',
 											width : 80,
 											margin : '0 0 0 5',
 											maxValue :  24,
 											minValue : 0,
 											reference : 'workStartingTimeField',
-											fieldLabel : 'Starting Time',
-											hideTrigger: true,
-									        keyNavEnabled: false,
-									        mouseWheelEnabled: false,
-									        allowNegative: false,
-									        allowDecimals : true,
-									        decimalSeparator : '.',
-											decimalPrecision : 2
+											fieldLabel : 'Starting Time'
 										},{
-											xtype : 'numberfield',
+											xtype : 'customnumberfield',
 											name : 'workEndTime',
 											width : 100,
 											margin : '0 0 0 5',
 											maxValue :  24,
 											minValue : 0,
 											reference : 'workEndTimeField',
-											fieldLabel : 'Dismissal Time',
-											hideTrigger: true,
-									        keyNavEnabled: false,
-									        mouseWheelEnabled: false,
-									        allowNegative: false,
-									        allowDecimals : true,
-									        decimalSeparator : '.',
-											decimalPrecision : 2
+											fieldLabel : 'Dismissal Time'
 										}]
 									}, {
 										xtype : 'fieldcontainer', 
