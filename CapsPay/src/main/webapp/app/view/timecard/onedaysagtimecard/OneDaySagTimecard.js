@@ -249,17 +249,31 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											title : 'Meal 1',
 											layout : 'hbox',
 											items : [{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'meal1Start',
 												reference : 'meal1StartField',
 												width : 50,
-												fieldLabel : 'Start'
+												fieldLabel : 'Start',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											},{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'meal1Finish',
 												reference : 'meal1FinishField',
 												width : 50,
-												fieldLabel : 'Finish'
+												fieldLabel : 'Finish',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											},{
 												xtype : 'checkbox',
 												name : 'meal1Grace',
@@ -278,17 +292,31 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											    margin : '0 0 0 5'
 											},
 											items : [{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'meal2Start',
 												reference : 'meal2StartField',
 												width : 50,
-												fieldLabel : 'Start'
+												fieldLabel : 'Start',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											},{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'meal2Finish',
 												reference : 'meal2FinishField',
 												width : 50,
-												fieldLabel : 'Finish'
+												fieldLabel : 'Finish',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											},{
 												xtype : 'checkbox',
 												name : 'meal2Wrap',
@@ -306,18 +334,32 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											    labelAlign : 'top'
 											},
 											items : [{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'travelStartBeforeWork',
 												reference : 'travelStartBeforeWorkField',
 												width : 50,
-												fieldLabel : 'Start'
+												fieldLabel : 'Start',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											},{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'travelFinishBeforeWork',
 												reference : 'travelFinishBeforeWorkField',
 												width : 50,
 												margin : '0 0 0 5',
-												fieldLabel : 'Finish'
+												fieldLabel : 'Finish',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											}]
 										}, {
 											xtype : 'fieldset',
@@ -330,18 +372,32 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											   // margin : '0 0 0 5'
 											},
 											items : [{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'travelStartAfterWork',
 												reference : 'travelStartAfterWorkField',
 												width : 50,
-												fieldLabel : 'Start'
+												fieldLabel : 'Start',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											},{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'travelFinishAfterWork',
 												width : 50,
 												reference : 'travelFinishAfterWorkField',
 												margin : '0 0 0 5',
-												fieldLabel : 'Finish'
+												fieldLabel : 'Finish',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											}]
 										}]
 									}, {
@@ -383,21 +439,35 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											uncheckedValue : 0,
 											fieldLabel : 'NDB'
 										},{
-											xtype : 'customnumberfield',
+											xtype : 'numberfield',
 											name : 'ndbStart',
 											reference : 'ndbStartField',
 											width : 50,
 											margin : '0 0 0 5',
-											fieldLabel : 'Start'
+											fieldLabel : 'Start',
+											hideTrigger: true,
+									        keyNavEnabled: false,
+									        mouseWheelEnabled: false,
+									        allowNegative: false,
+									        allowDecimals : true,
+									        decimalSeparator : '.',
+											decimalPrecision : 2
 										},{
-											xtype : 'customnumberfield',
+											xtype : 'numberfield',
 											name : 'ndbEnd',
 											reference : 'ndbEndField',
 											width : 50,
 											margin : '0 0 0 5',
-											fieldLabel : 'End'
+											fieldLabel : 'End',
+											hideTrigger: true,
+									        keyNavEnabled: false,
+									        mouseWheelEnabled: false,
+									        allowNegative: false,
+									        allowDecimals : true,
+									        decimalSeparator : '.',
+											decimalPrecision : 2
 										},{
-											xtype : 'customnumberfield',
+											xtype : 'numberfield',
 											name : 'workStartingTime',
 											width : 80,
 											margin : '0 0 0 5',
@@ -405,16 +475,29 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											minValue : 0,
 											reference : 'workStartingTimeField',
 											fieldLabel : 'Starting Time',
-											hideTrigger: true
+											hideTrigger: true,
+									        keyNavEnabled: false,
+									        mouseWheelEnabled: false,
+									        allowNegative: false,
+									        allowDecimals : true,
+									        decimalSeparator : '.',
+											decimalPrecision : 2
 										},{
-											xtype : 'customnumberfield',
+											xtype : 'numberfield',
 											name : 'workEndTime',
 											width : 100,
 											margin : '0 0 0 5',
 											maxValue :  24,
 											minValue : 0,
 											reference : 'workEndTimeField',
-											fieldLabel : 'Dismissal Time'
+											fieldLabel : 'Dismissal Time',
+											hideTrigger: true,
+									        keyNavEnabled: false,
+									        mouseWheelEnabled: false,
+									        allowNegative: false,
+									        allowDecimals : true,
+									        decimalSeparator : '.',
+											decimalPrecision : 2
 										}]
 									}, {
 										xtype : 'fieldcontainer', 
@@ -424,10 +507,17 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 										    labelAlign : 'top'
 										},
 										items : [{
-											xtype : 'customnumberfield',
+											xtype : 'numberfield',
 											fieldLabel : 'Wardrobe',
 											width : 70,
-											name : 'wardrobe'
+											name : 'wardrobe',
+											hideTrigger: true,
+									        keyNavEnabled: false,
+									        mouseWheelEnabled: false,
+									        allowNegative: false,
+									        allowDecimals : true,
+									        decimalSeparator : '.',
+											decimalPrecision : 2
 										},{
 											xtype : 'fieldcontainer',
 											fieldLabel : 'Mileage',
@@ -444,16 +534,30 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 											   // margin : '0 0 0 5'
 											},
 											items : [{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'miles',
 												width : 50,
-												fieldLabel : 'Miles'
+												fieldLabel : 'Miles',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											},{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'mileage',
 												margin : '0 0 0 5',
 												width : 50,
-												fieldLabel : '$'
+												fieldLabel : '$',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											}]
 										},{
 											xtype : 'fieldcontainer',
@@ -479,11 +583,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 												uncheckedValue : 0,
 												fieldLabel : 'Scale'
 											},{
-												xtype : 'customnumberfield',
+												xtype : 'numberfield',
 												name : 'auto',
 												margin : '0 0 0 5',
 												width : 50,
-												fieldLabel : '$'
+												fieldLabel : '$',
+												hideTrigger: true,
+										        keyNavEnabled: false,
+										        mouseWheelEnabled: false,
+										        allowNegative: false,
+										        allowDecimals : true,
+										        decimalSeparator : '.',
+												decimalPrecision : 2
 											}]
 										},{
 											xtype : 'fieldcontainer',

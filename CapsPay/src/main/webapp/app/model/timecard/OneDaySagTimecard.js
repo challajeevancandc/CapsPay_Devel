@@ -195,7 +195,11 @@ Ext.define('CapsPay.model.timecard.OneDaySagTimecard', {
 		type : 'int'
 	},
 	
-	//OneDaySag 
+	//OneDaySag
+	{
+		name : 'workLocation',
+		type : 'string'
+	},
 	{
 		name : 'meal1Start',
 		type : 'float',
