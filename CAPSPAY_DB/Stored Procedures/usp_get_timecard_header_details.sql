@@ -139,7 +139,8 @@ AS
                     COALESCE(tch.ot_premium_based_on, occ.ot_premium_based_on) AS payPremiumOtBasedOn,
                     ISNULL(cont.is_force_prem_ot_based_10, 0) AS isForcePremOtBased10,
                     ISNULL(aul.is_allow_ot_premium, 0) AS isAllowPremiumOT,
-				eo.Eor_Employee_Id AS eorEmployeeId
+				eo.Eor_Employee_Id AS eorEmployeeId,
+				cct.Client_Type AS clientType
             FROM    Capspay.Eo_Eor_Employee eo
                     INNER JOIN Capspay.Eo_Eor_Employee_Master eomaster ON eomaster.eor_employee_master_id = eo.eor_employee_master_id
                                                               AND eomaster.is_deleted = 0
@@ -181,6 +182,7 @@ AS
                     LEFT JOIN Capspay.Aa_Employee_Type et ON et.employee_type_id = eo.employee_type_id
                     LEFT JOIN Capspay.Eo_Eor_Loan_Out_Corp eo_corp ON eo_corp.eor_loan_out_corp_id = eo.eor_loan_out_corp_id
                                                               AND eo_corp.is_deleted = 0
+				LEFT JOIN CapsPay.Cl_Client_Type cct ON cct.Client_Type_Id = cl.Client_Type_Id AND cct.Is_Deleted = 0
             WHERE   eo.is_deleted = 0
                     AND eo.eor_id = @P_Eor_Id
                     AND eo.eor_employee_id = @P_Eor_Employee_Id
