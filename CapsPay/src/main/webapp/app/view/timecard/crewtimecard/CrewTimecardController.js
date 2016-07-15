@@ -1707,6 +1707,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				var unoinExists = unoinStore.findRecord('unionId', crewTimecardData.unionId);
 				if (unoinExists == null) {
 					me.lookupReference('unionLocalCombo').setRawValue('');
+					if(unoinStore.getCount() == 1) {
+						var selectedRecord = unoinStore.getAt(0);
+						var contractUnionCombo = me.lookupReference('unionLocalCombo');
+						contractUnionCombo.select(selectedRecord);
+						contractUnionCombo.fireEvent('select',contractUnionCombo,selectedRecord);
+					}
 				}
 			}
 			//check for workLocation exist or not
