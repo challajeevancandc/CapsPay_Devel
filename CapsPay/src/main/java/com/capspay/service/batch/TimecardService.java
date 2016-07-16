@@ -1,5 +1,7 @@
 package com.capspay.service.batch;
 
+import java.lang.reflect.InvocationTargetException;
+import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -42,5 +44,8 @@ public interface TimecardService {
 	public void updateBatchStatus(Long batchId, Integer updateUserId, String batchStatus);
 
 	public Map<String, String> auditReport(int batchId, int isOnlyFlagged) throws Exception;
+
+	void processCrewTimecard(Integer userId, CrewTimecardHeaderDto crewTimecardDto)
+			throws Exception, ParseException, IllegalAccessException, InvocationTargetException;
 	
 }

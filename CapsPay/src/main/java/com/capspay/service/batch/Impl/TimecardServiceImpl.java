@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.TimecardDao;
@@ -703,30 +704,16 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				logger.error("Error: Can not compute batch which is not open");
 				throw new Exception("Can not compute batch which is not open");
 			}
-			List<CrewTimecardHeaderDto> timecardDtoList = crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
-			if (timecardDtoList != null && timecardDtoList.size() > 0) {
-				for (CrewTimecardHeaderDto crewTimecardDto : timecardDtoList) {
-					if (crewTimecardDto.getTimecardType().equalsIgnoreCase("crew")) {
-						if (onlyFlaggedTc) {
-							if (crewTimecardDto.getIsFlagged() == 1) {
-								processCrewTimecard(userId, crewTimecardDto);
-								crewTimecardDtoList.add(crewTimecardDto);
-							}
-						} else {
-							processCrewTimecard(userId, crewTimecardDto);
-							crewTimecardDtoList.add(crewTimecardDto);
-						}
-					} else {
-						crewTimecardDtoList.add(crewTimecardDto);
-					}
-				}
-			}
+			return crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return crewTimecardDtoList;
 	}
-
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void processCrewTimecard(Integer userId, CrewTimecardHeaderDto crewTimecardDto) throws Exception, ParseException, IllegalAccessException, InvocationTargetException {
 		crewTimecardDto.setUpdateUser(userId);
 		crewTimecardDto = crewTimecardService.processCrewTimecardHeaderDetail(crewTimecardDto.getTimecardHeaderId(), "CREW", crewTimecardDto, false);
