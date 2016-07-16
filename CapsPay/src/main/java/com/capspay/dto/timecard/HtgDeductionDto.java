@@ -11,7 +11,7 @@ public class HtgDeductionDto implements Serializable {
 	private Integer eorEmployeeId;
 	private String ssn;
 	private Long timecardHeaderId;
-	private Integer contractUnionId;
+	private Integer contractUnionId = 0;
 	private Integer eorEmployeeDeductionId;
 	private Integer contractUnionDeductionId;
 	private Integer batchDeductionId;

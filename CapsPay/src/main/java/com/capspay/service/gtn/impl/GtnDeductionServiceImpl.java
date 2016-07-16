@@ -562,16 +562,6 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		} else {
 			deduction = deductionDto.postTaxDeductions.get("" + deductionDto.getEorEmployeeId() + "-" + j);
 		}
-		/*if ((
-		 * ((deduction.getIdDeductionType() == ded.getIdDeductionType()) && (deduction.getDescription().equals(ded.getDescription())))
-			&& (
-			((deduction.getPreTaxType() == ded.getPreTaxType()))						//401K or 401K Roth
-			  || ((deduction.getPreTaxType() == 2) && (ded.getPreTaxType() == 6))			
-			  || ((deduction.getPreTaxType() == 6) && (ded.getPreTaxType() == 2))))
-			&& ((interval.equals("LTD")) 
-			  || ((interval.equals("YTD")) && ((deduction.getWorkPeriod() / 100) == (ded.getWorkPeriod() / 100)))
-			  || ((interval.equals("MTD")) && (deduction.getWorkMonth() == ded.getWorkMonth()))
-			  || ((interval.equals("PERIOD")) && (deduction.getWorkPeriod() == ded.getWorkPeriod())))) {*/
 
 		while (deduction != null) {
 			if (((deductionDto.getDeductionTypeId().equals(deduction.getDeductionTypeId()) && deductionDto.getDescription().equals(deduction.getDescription())) 
