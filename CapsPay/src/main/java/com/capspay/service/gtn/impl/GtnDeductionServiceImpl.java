@@ -97,6 +97,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
 				deductionDto.setDeductionTypes(gtnDeductionDto.getDeductionType());
 				deductionDto.setInvoiceGroupId(invoiceGroupId);
+				deductionDto.setPayDate(payDate);
 				
 				while (gtnDeductionDto != null && gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId) 
 						&& gtnDeductionDto.getTimecardHeaderId().equals(previousTimecardHeaderId) 
@@ -107,6 +108,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 					BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
 					
+					deductionDto.setPayDate(payDate);
 					deductionDto.setDeductionTypes(gtnDeductionDto.getDeductionType());
 					
 					if (!gtnDeductionDto.getContractUnionId().equals(previousContractUnionId)) {
@@ -291,16 +293,16 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		
-		BigDecimal capYTD = deductionDto.getCapYtdAmount().add(deductionDto.getTopUpLimit());
+		BigDecimal capYtd = deductionDto.getCapYtdAmount().add(deductionDto.getTopUpLimit());
 
 		if (deductionDto.getTopUpLimit().compareTo(deductionDto.getCapYtdAmount()) > 0) {
 			// Top up includes original YTD Cap
-			capYTD = deductionDto.getTopUpLimit();
+			capYtd = deductionDto.getTopUpLimit();
 		}
 
 		BigDecimal periodDeduction = getPreviousDeductionAmount(deductionDto, "YTD");
 
-		if (periodDeduction.compareTo(capYTD) >= 0) {
+		if (periodDeduction.compareTo(capYtd) >= 0) {
 			// Nothing to do deduction already processed for this Work Period
 			deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 		} else {
@@ -315,11 +317,11 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 				if (periodDeduction.compareTo(BigDecimal.ZERO) > 0) {
 
-					if (periodDeduction.compareTo(capYTD) < 0) {
-						if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(capYTD) > 0) {
+					if (periodDeduction.compareTo(capYtd) < 0) {
+						if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(capYtd) > 0) {
 							// Adjust Deduction for
 							// Month Limit
-							deductionDto.setCalculatedDeduction(capYTD.subtract(periodDeduction));
+							deductionDto.setCalculatedDeduction(capYtd.subtract(periodDeduction));
 							invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 							invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for YTD in Batch " + deductionDto.getBatchId());
 							invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
@@ -334,8 +336,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						invoiceMessage.setInvoiceGroupId(deductionDto.getInvoiceGroupId());
 						invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 					}
-				} else if (deductionDto.getCalculatedDeduction().compareTo(capYTD) > 0) {
-					deductionDto.setCalculatedDeduction(capYTD);
+				} else if (deductionDto.getCalculatedDeduction().compareTo(capYtd) > 0) {
+					deductionDto.setCalculatedDeduction(capYtd);
 					invoiceMessage.setSeverity(ApplicationConstants.WARNING);
 					invoiceMessage.setMessage("Employee - " + deductionDto.getSsn() + " - " + deductionDto.getLastName() + ", " + deductionDto.getFirstName() + " - Deduction " + deductionDto.getDescription() + " Capped for YTD in Batch " + deductionDto.getBatchId());
 					invoiceMessage.setCreatedUser(deductionDto.getUpdateUser()); 
