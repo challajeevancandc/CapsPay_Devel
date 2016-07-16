@@ -442,7 +442,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		List<ExpenseDefDto> expenseCodeList = new ArrayList<ExpenseDefDto>();
 		ExpenseDefDto expenseDef = new ExpenseDefDto();
 		
-		if (oneDaySagHeaderDto.getMiles().compareTo(BigDecimal.ZERO) > 0 || oneDaySagHeaderDto.getMileage() != null && oneDaySagHeaderDto.getMileage().compareTo(BigDecimal.ZERO) > 0) {
+		if ((oneDaySagHeaderDto.getMiles() != null && oneDaySagHeaderDto.getMiles().compareTo(BigDecimal.ZERO) > 0) || (oneDaySagHeaderDto.getMileage() != null && oneDaySagHeaderDto.getMileage().compareTo(BigDecimal.ZERO) > 0)) {
 			expenseDef.setExpenseCode("MIL");
 			expenseDef.setUnits(oneDaySagHeaderDto.getMiles());
 			expenseDef.setValue(oneDaySagHeaderDto.getMileage());
@@ -491,6 +491,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					expenseDefinitionDto.setExpenseQuantity(expenseCode.getUnits());
 					if (expenseCode.getExpenseCode().equals("MIL")) {
 						expenseDefinitionDto.setExpenseTaxable(expenseCode.getValue().multiply(expenseDefinitions.getScaleRate()));
+					} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1) {
+						expenseDefinitionDto.setExpenseTaxable(expenseDefinitions.getScaleRate());
 					} else {
 						expenseDefinitionDto.setExpenseTaxable(expenseCode.getValue());
 					}
