@@ -33,6 +33,9 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupController',
 		me.currentForm = me.lookupReference('benefitGroupform');
 		me.currentGrid = me.lookupReference('benefitGroupGrid');
 		var formFieldValues = me.currentForm.getValues();
+		if (me.lookupReference('countryCombo').getValue() == null || me.lookupReference('countryCombo').getValue() == "") {
+			formFieldValues.country = me.lookupReference('stateCombo').getSelectedRecord().get('iso');
+		}
 		//Mixin - function to save the form
 		if(me.currentForm.isValid() && me.isValidZipCode(me.lookupReference('countryCombo'),me.lookupReference('stateCombo'),me.lookupReference('txtZip'))){
 		if (formFieldValues.benefitGroupId != null && formFieldValues.benefitGroupId != '') { // update the record
