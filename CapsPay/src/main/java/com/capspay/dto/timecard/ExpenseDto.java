@@ -12,8 +12,8 @@ public class ExpenseDto implements Serializable {
 	private Long batchId;
 	private String expenseName;
 	private String expenseCode;
-	private Long expenseDefinitionId;
-	private BigDecimal expenseTaxable;
+	private Integer expenseDefinitionId;
+	private BigDecimal expenseTaxable = BigDecimal.ZERO;
 	private BigDecimal expenseQuantity;
 	private BigDecimal expenseRate;
 	private String expenseDate;
@@ -165,10 +165,10 @@ public class ExpenseDto implements Serializable {
 	public void setExpenseName(String expenseName) {
 		this.expenseName = expenseName;
 	}
-	public Long getExpenseDefinitionId() {
+	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
-	public void setExpenseDefinitionId(Long expenseDefinitionId) {
+	public void setExpenseDefinitionId(Integer expenseDefinitionId) {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
 	public BigDecimal getExpenseTaxable() {

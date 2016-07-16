@@ -1,6 +1,5 @@
 package com.capspay.dao.timecard.impl;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,6 +20,7 @@ import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.BatchDetailsData;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
+import com.capspay.dto.timecard.ExpenseScaleRateData;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.OtherPayScaleRateData;
 import com.capspay.model.timecard.TimecardOtherPay;
@@ -163,6 +163,40 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		return sessionTemplate.selectList("oneDaySagTimecardSqlMap.getPayDetails", timecardHeaderId);
 	}
 	
+	@Override
+	public List<ExpenseScaleRateData> getClientDefaultExpenseDefinition(Integer clientId, Integer contractId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getClientDefaultExpenseDefinition");
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("contractId", contractId);
+		
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getClientDefaultExpenseDefinition", params);
+	}
+	
+	@Override
+	public ExpenseScaleRateData getExpenseDefAndAssignmentList(Integer clientId, String expenseCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer contractId, Long batchId, Integer scheduleId, String contractType) {
+		logger.info("OneDaySagTimecardDaoImpl -> getBatchExpenseDefAndAssignmentList");
+		
+		ExpenseScaleRateData expenseScaleRate = new ExpenseScaleRateData();
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("expenseCode", expenseCode);
+		params.put("hireLocationId", hireLocationId);
+		params.put("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);
+		params.put("contractUnionId", contractUnionId);
+		params.put("contractId", contractId);
+		params.put("batchId", batchId);
+		params.put("scheduleId", scheduleId);
+		params.put("contractType", contractType);
+		
+		expenseScaleRate = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getBatchExpenseDefAndAssignmentList", params);
+		
+		if (expenseScaleRate == null) {
+			expenseScaleRate = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getExpenseDefAndAssignmentList", params);
+		}
+		return expenseScaleRate;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -170,5 +204,5 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 }

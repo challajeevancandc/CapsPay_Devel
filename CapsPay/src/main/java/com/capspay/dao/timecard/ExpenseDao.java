@@ -28,4 +28,6 @@ public interface ExpenseDao {
 	void htgUpdateExpenseLinePayTypeByTiemcard(Long timecardHeaderId);
 
 	Integer getLocationId(Integer projectLocationId);
+	
+	void deleteAllExpenseForTimecard (Long timecardHeaderId, Integer updateUser);
 }
