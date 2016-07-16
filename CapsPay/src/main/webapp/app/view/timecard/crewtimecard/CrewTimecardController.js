@@ -1182,9 +1182,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							startDate = Ext.Date.add(startDate, Ext.Date.DAY, 1);
 						}
 						me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(me.lookupReference('startofWeekField').getValue()), Ext.Date.DAY, 7);
+						me.lookupReference('holidayColumn').hide();
+						/*me.hideHolidayColumn();*/
 					} else {
 						isDateSet = false;
 					}
+					
 				}
 				return isDateSet;
 			} else {
@@ -1196,7 +1199,31 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 
 	},
-	
+	/*hideHolidayColumn : function() {
+		var me = this;
+		var crewData = me.crewTimecardData.timecardDayList;
+		for (var i = 0; i < crewData.length; i++) {
+			if (crewData[i].isContractUnionHoliday == 1) {
+				var store = me.lookupReference('crewTimecardGrid').getStore();
+				var record = store.getAt(i);
+				var gridDate = record.get('gridDate');
+				var timecardId = record.get('timecardDayId');
+				
+				if (timecardId != 0) {
+					record.set('deleted', 1);
+					var timecardDay1 = Ext.create('CapsPay.model.timecard.TimecardDay');
+					Ext.apply(timecardDay1.data, record.data);
+					me.deleteTimecardData.push(timecardDay1.data);
+				} 
+				var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
+				Ext.apply(record.data, timecardDay.data);
+				record.set('gridDate', gridDate);
+				record.set('gridDayNumber', 0);
+				record.commit();
+				me.lookupReference('holidayColumn').hide();
+			}
+		}	
+	},*/
 	/*onEmployeeSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		me.lookupReference('employeeDetailPanel').show();
@@ -6189,7 +6216,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					// Industries use/show time card defaults
 					var regExp = /^[0-9]*$/;
 					/*if ((workStatus != "" && workStatus.toUpperCase() == "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) {*/
-					if ((workStatus != "") || me.getFloatValue(record.get('timeOut')) != 0) {
+					if ((workStatus != "" && workStatus.toUpperCase() != "HOL") || me.getFloatValue(record.get('timeOut')) != 0) {
 						if (trackingKeydData.tk1Name.startsWith('AICP')) {
 							if (trackingKeydData.tk1Allow == 1 
 							&& trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || parseInt(record.get('tk1Value')) <= 0 || !regExp.test(record.get('tk1Value')))) {
