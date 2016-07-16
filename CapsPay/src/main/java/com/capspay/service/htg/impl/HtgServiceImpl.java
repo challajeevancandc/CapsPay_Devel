@@ -1053,6 +1053,17 @@ public class HtgServiceImpl implements HtgService
 		if (!timecardGrossList.isEmpty() && htgDetails.getOtRoundingMinutes() > 0) {
 			checkForOtRoundings(timecardDay, timecardGrossList, htgDetails.getOtRoundingMinutes());
 		}
+		
+		// combine by Day or week.
+		
+		if (StringUtils.isNotBlank(htgDetails.getSumToTotal())) {
+			if ("D".equals(htgDetails.getSumToTotal())) {
+				
+			} else {
+				
+			}
+		}
+		
 		// Meal penalties if any
 		if (timecardDay.getMpAmount().compareTo(BigDecimal.ZERO) > 0) {
 			tcg = new TimecardGrossDto();
@@ -2314,13 +2325,7 @@ public class HtgServiceImpl implements HtgService
 			punchData.setStartTime(tcd.getTravelToLeave());
 			punchData.setEndTime(temp);
 			
-			if (tch.getTimecardType().equalsIgnoreCase("CREW2")) {
-				punchData.setIsTravel(0);
-				punchData.setIsIaTseTravel(1);
-			} else {
-				punchData.setIsTravel(1);
-				punchData.setIsIaTseTravel(0);
-			}
+			punchData.setIsTravel(0);
 			
 			if (otRule.getIsIncludeTravelInWorkTotal() == 1 || !tch.getRateUnit().equals(RATE_UNIT_WEEK)) {
 				punchData.setIsActualWork(1);	
