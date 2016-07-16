@@ -150,16 +150,12 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			labelWidth : 100
 		},
 		items : [ {
-			xtype : 'numberfield',
+			xtype : 'textfield',
 			fieldLabel : 'Phone 1',
 			width : '50%',
 			maxWidth : 300,
 			maxLength : 15,
-			name : 'phone1',
-			minValue: 0,
-			hideTrigger: true,
-			keyNavEnabled: false,
-			mouseWheelEnabled: false
+			name : 'phone1'
 		}/*, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Phone 2',
