@@ -27,7 +27,7 @@ public class Expense implements Serializable {
 	private Long timecardHeaderId;
 	
 	@Column(name = "Expense_Definition_Id")
-	private Long expenseDefinitionId;
+	private Integer expenseDefinitionId;
 	
 	@Column(name = "client_prod_job_num_id")
 	private Integer clientProdJobNumberId;
@@ -114,11 +114,11 @@ public class Expense implements Serializable {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
-	public Long getExpenseDefinitionId() {
+	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
 
-	public void setExpenseDefinitionId(Long expenseDefinitionId) {
+	public void setExpenseDefinitionId(Integer expenseDefinitionId) {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
 

@@ -7,6 +7,7 @@ import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.BatchDetailsData;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
+import com.capspay.dto.timecard.ExpenseScaleRateData;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.OtherPayScaleRateData;
 import com.capspay.model.timecard.TimecardOtherPay;
@@ -38,4 +39,8 @@ public interface OneDaySagTimecardDao {
 	OtherPayScaleRateData getBatchOtherPayDefAndAssignment(String otherPayCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer clientId, Integer contractId, Integer contractUnionScheduleId, String contractType, Long batchId);
 	
 	List<KeyValuePairDto> getPayDetails(Long timecardHeaderId);	
+	
+	List<ExpenseScaleRateData> getClientDefaultExpenseDefinition(Integer clientId, Integer contractId);
+	
+	ExpenseScaleRateData getExpenseDefAndAssignmentList(Integer clientId, String expenseCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer contractId, Long batchId, Integer scheduleId, String contractType);
 }

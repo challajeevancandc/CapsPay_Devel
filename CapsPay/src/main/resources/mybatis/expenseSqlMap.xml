@@ -114,7 +114,7 @@
 		WHERE   Timecard_Header_Id = #{timecardHeaderId};
 	</update>
 	
-	<update id="deleteAllTimecardExpenseForTimecard" parameterType="java.util.Map">
+	<update id="deleteAllExpenseForTimecard" parameterType="java.util.Map">
 		UPDATE  CapsPay.tc_expense
 		SET     Is_Deleted = 1,
 		        updated_on = GETDATE(),

@@ -19,7 +19,6 @@ import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.timecard.ExpenseAsignmentDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.model.timecard.Expense;
-import com.capspay.utils.ApplicationConstants;
 
 @Repository
 public class ExpenseDaoImpl implements ExpenseDao {
@@ -145,6 +144,18 @@ public class ExpenseDaoImpl implements ExpenseDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+
+	@Override
+	public void deleteAllExpenseForTimecard(Long timecardHeaderId, Integer updateUser) {
+		
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("updateUser", updateUser);
+		
+		sessionTemplate.update("expenseSqlMap.deleteAllExpenseForTimecard", params);
+		
 	}	
 
 }
