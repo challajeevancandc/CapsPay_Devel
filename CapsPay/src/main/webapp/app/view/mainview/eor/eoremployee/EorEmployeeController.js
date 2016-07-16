@@ -2811,11 +2811,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					}
 				}
 			}
-			if (!me.checkPrioities()) {
+			/*if (!me.checkPrioities()) {
 				Helper.showMessage('Deduction Alert', "An existing Deduction with the same Priority and Effective Date exists and cannot be duplicated.<br/>Please use a different Priority or Effective Date.", null, Ext.MessageBox.INFO);
 				me.lookupReference('deductionPriority').focus();
 				return false;
-			}
+			}*/
 			return true;
 		}
 		
