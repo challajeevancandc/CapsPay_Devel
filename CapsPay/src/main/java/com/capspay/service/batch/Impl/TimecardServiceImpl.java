@@ -716,6 +716,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 							processCrewTimecard(userId, crewTimecardDto);
 							crewTimecardDtoList.add(crewTimecardDto);
 						}
+					} else {
+						crewTimecardDtoList.add(crewTimecardDto);
 					}
 				}
 			}

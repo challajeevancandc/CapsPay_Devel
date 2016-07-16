@@ -32,6 +32,7 @@ import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
+import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -56,6 +57,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	HtgDeductionService htgDeductionService;
+	
+	@Autowired
+	HourTimecardService  hourTimecardService;
 	
 	@Autowired
 	FringeService fringeService;
@@ -274,12 +278,17 @@ public class TimecardController extends ErrorHandlingController {
 			if (crewTimecardDtoList.size() > 0) {
 				timecardService.updateBatchStatus(batchId, userId, "Running");
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
-					HourTimecardDto hourTimecardDto = new HourTimecardDto();
-					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-					BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
-					hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-					crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+					if (crewTimecardDto.getTimecardType().equals("HRC")) {
+						HourTimecardDto hourTimecardDto = new HourTimecardDto();
+						BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+						BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
+						hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+						hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
+						hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
+						htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					} else {
+						crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+					}
 					if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
 						if (!result) {
