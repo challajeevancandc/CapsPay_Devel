@@ -466,9 +466,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		} else {
 			timecardHeader.setUpdateCount(timecardHeaderDto.getUpdateCount() + 1);
 		}
-		timecardHeaderDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
-		timecardHeaderDto.setGuaranteeDays(0);
-		timecardHeaderDto.setUpdateDatetime(new Date());
+		timecardHeader.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
+		timecardHeader.setGuaranteeDays(0);
+		timecardHeader.setUpdateDatetime(new Date());
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		oneDaySagHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 		BeanUtils.copyProperties(timecardHeader, oneDaySagHeaderDto);
