@@ -259420,6 +259420,9 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupController', {
         me.currentForm = me.lookupReference('benefitGroupform');
         me.currentGrid = me.lookupReference('benefitGroupGrid');
         var formFieldValues = me.currentForm.getValues();
+        if (me.lookupReference('countryCombo').getValue() == null || me.lookupReference('countryCombo').getValue() == "") {
+            formFieldValues.country = me.lookupReference('stateCombo').getSelectedRecord().get('iso');
+        }
         //Mixin - function to save the form
         if (me.currentForm.isValid() && me.isValidZipCode(me.lookupReference('countryCombo'), me.lookupReference('stateCombo'), me.lookupReference('txtZip'))) {
             if (formFieldValues.benefitGroupId != null && formFieldValues.benefitGroupId != '') {
@@ -260045,16 +260048,12 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
             },
             items: [
                 {
-                    xtype: 'numberfield',
+                    xtype: 'textfield',
                     fieldLabel: 'Phone 1',
                     width: '50%',
                     maxWidth: 300,
                     maxLength: 15,
-                    name: 'phone1',
-                    minValue: 0,
-                    hideTrigger: true,
-                    keyNavEnabled: false,
-                    mouseWheelEnabled: false
+                    name: 'phone1'
                 }
             ]
         },
@@ -301008,7 +301007,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN
+                'ssn': txtSSN,
+                'isInternalUser': Helper.isInternalUser ? 1 : 0
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303034,7 +303034,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN
+            'ssn': txtSSN,
+            'isInternalUser': Helper.isInternalUser ? 1 : 0
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303049,7 +303050,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
-        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -316946,7 +316946,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -360530,7 +360529,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        var me = this;
+        //		var me = this;
         window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -361583,7 +361582,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         var record = store.getAt(rowIndex);
         var gridDate = record.get('gridDate');
         var gridIndex = record.get('gridIndex');
-        var dayId = record.get('id');
+        //		 var dayId = record.get('id');
         var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
         Ext.apply(timecardDay.data, copyRow.data);
         Ext.apply(record.data, timecardDay.data);
@@ -371211,5 +371210,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
