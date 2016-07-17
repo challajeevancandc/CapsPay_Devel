@@ -146,8 +146,6 @@ AS
           FROM   Capspay.Ps_Eor_Tax eor_tx
                  INNER JOIN #tmp_unconsol_rows ucr ON ucr.timecard_header_id = eor_tx.timecard_header_id
                                                       AND eor_tx.is_deleted = 0
-                 INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ucr.pay_sheet_id
-                                                              AND tch.is_deleted = 0
 
           UPDATE Capspay.Ps_Deduction
           SET    is_deleted = 1
