@@ -8,13 +8,10 @@ Go
 
 CREATE PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id INT,
                                                             @P_User_Id          INT,
-                                                            @P_Message          VARCHAR(255) Output
+                                                            @P_Message          VARCHAR(500) Output
 AS
-    SPROC:
-
   BEGIN
       SET Nocount ON;
-      SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @V_Error INT
       DECLARE @V_Error_Msg NVARCHAR(4000)
@@ -105,7 +102,7 @@ AS
                             FROM            #tmp_neg_timecards zz
                             INNER JOIN      Capspay.Tc_Timecard_Header tch ON zz.timecard_header_adjusted_from_id = tch.timecard_header_id
                                                                               AND tch.is_deleted = 0
-                            INNER JOIN      Capspay.Tc_Timecard_Header tch_neg ON zz.timecard_header_id = tch_neg.timecard_header_id
+                            INNER JOIN      Capspay.Tc_Timecard_Header tch_neg ON zz.Timecard_Header_Id = tch_neg.timecard_header_id
                                                                                   AND tch_neg.is_deleted = 0
                             LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha_neg ON tcha_neg.Timecard_Header_Id = tch_neg.timecard_header_id
                                                                                               AND tcha_neg.Is_deleted = 0
@@ -560,9 +557,6 @@ AS
           --
           SET @V_Bad_Rows = 0
 
-          --
-          --	select pos.pay_sheet_id, pos.Timecard_Header_Id, pos.idTax_type, 
-          --	                pos.amount+neg.amount as amount, pos.calculated_on+neg.calculated_on as calculated_on
           SELECT          @V_Bad_Rows = COUNT(*)
           FROM            (SELECT     tch.pay_sheet_id,
                                       tch.timecard_header_id,
@@ -621,12 +615,9 @@ AS
             BEGIN
                 SET @P_Message = 'Error copying negative rows for adjustment - please unconsolidate and try to preinvoice again.'
 
-                ROLLBACK
-
-                RETURN
+                RETURN;
             END
 
-          COMMIT
       END TRY
 
       BEGIN CATCH
@@ -634,8 +625,6 @@ AS
           SET @V_Error_Msg = ERROR_MESSAGE()
 
           RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
-
-          ROLLBACK
       END CATCH
 
       -- CLEAN UP

@@ -692,7 +692,7 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.Timecard_Day_Id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcg.is_deleted = 0
 
