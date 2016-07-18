@@ -171,10 +171,10 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 
 	@Override
 	public String performCreditDebitAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly,
-			String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode,
-			Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund,
-			Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue,
-			Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
+			String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor,
+			Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees,
+			Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup,
+			Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
 		
 		logger.info("VoidAdjustmentDaoImpl -> performCreditDebitAdjustment");
 		
