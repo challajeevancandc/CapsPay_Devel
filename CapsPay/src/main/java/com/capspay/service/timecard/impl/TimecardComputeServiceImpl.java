@@ -76,6 +76,7 @@ import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -523,7 +524,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						htgDetails.getCodRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, tcd, otRule, true, i));
 						
 						// Load COD Rule for next day
-						if (i < (timecardDayList.size() - 1) && StringUtils.isNotBlank(timecardDayList.get(i + 1).getWorkStatus())) {
+						if (i < 6 && StringUtils.isNotBlank(timecardDayList.get(i + 1).getWorkStatus())) {
 							htgDetails.getCodNextDayRules().put(tcd.getGridDate(), loadCodRuleDetails(tch, htgDetails, timecardDayList.get(i + 1), otRule, false, i + 1));
 						}
 					}
@@ -785,7 +786,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								originalTch.getTimecardDayList().get(0).setTimecardGrossList(grossList);
 							}
 						} else {
-							if ((i < timecardDayList.size() - 1 && tcd.getGridConsecutiveDay() > tch.getTimecardDayList().get(i + 1).getGridConsecutiveDay())
+							if ((i < 6 && tcd.getGridConsecutiveDay() > tch.getTimecardDayList().get(i + 1).getGridConsecutiveDay())
 									|| (!TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()) && !TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()))) {
 								
 								tch.setHourlyPayRate(BigDecimal.ZERO);
@@ -1143,16 +1144,17 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					timecardDay.setIsRateLessThanScale(1);
 					originalTch.getMessageList().add(new MessageDto(0, "Hourly Negotiated Rate (" + timecardDay.getHourlyPayRate().toString() + ") cannot be less than Scale Rate (" + scaleRate + ") on " + timecardDay.getGridDate()));
 				}
+				
 				//return;
 			}
 		}
 		
 		if (originalTch.getLocationId() != null) {
-			BigDecimal stateMinimumWage = null; // htgCalculationDao.getStateMinimumWage(originalTch.getLocationId());
-			if (stateMinimumWage != null) {
-				if (originalTch.getNegotiationRate().compareTo(stateMinimumWage) <= 0) {
-					originalTch.getMessageList().add(new MessageDto(0, "Rate is less than state minimum wage of " +stateMinimumWage));
-				}
+			
+			List<String> messages = new ArrayList<String>();
+			messages = htgCalculationDao.getStateMinimumWage(originalTch.getTimecardHeaderId(), originalTch.getStartOfWeek());
+			for (String message : messages) {
+				originalTch.getMessageList().add(new MessageDto(0, message));
 			}
 
 		}
