@@ -215,7 +215,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
 							//If Annual Limit specified, check YTD
 							
-							if (gtnTimecardBillingListDto.getFeeLimit() != null && gtnTimecardBillingDto.getFeeLimit().compareTo(BigDecimal.ZERO) > 0) {
+							if (gtnTimecardBillingDto.getFeeLimit().compareTo(BigDecimal.ZERO) > 0) {
 								
 								BigDecimal ytdFeesCalculatedOn = this.getYTDFeesCalculatedOn("US", gtnTimecardBillingListDto.getState(), gtnTimecardBillingListDto.getFeeTypeId());
 								
@@ -333,7 +333,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										
 										gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 									}
-								} else if (gtnTimecardBillingListDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
+								} else if (gtnTimecardBillingDto.getFeesable().compareTo(new BigDecimal("0.0")) > 0) {
 									
 									gtnTimecardBillingDto.setIsFeeChange(false);
 									gtnTimecardBillingDto.setIsPersonChange(false);
@@ -444,14 +444,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			adjustPersonTotalsWhenNecessary(gtnTimecardBillingDto);
 		}
 		if (gtnTimecardBillingDto.getIsFeeChange()) {
-			if ((gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount() != null && gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) 
+			if ((gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) 
 					&& (gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().compareTo(getFeeTypeInvoiceFee(previousFeeTypeId).add(gtnTimecardBillingDto.getFeesable())) > 0)
-					&& (gtnTimecardBillingDto.getPreviousRate() != null && gtnTimecardBillingDto.getPreviousRate().compareTo(BigDecimal.ZERO) > 0)) {
+					&& (gtnTimecardBillingDto.getPreviousRate().compareTo(BigDecimal.ZERO) > 0)) {
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousMinimumInvoiceAmount().subtract(getFeeTypeInvoiceFee(previousFeeTypeId).add(gtnTimecardBillingDto.getFeesable()))));
 			}
 		}
 		
-		if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount() != null && gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
+		if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
 			if (!feeTypeInvoiceFee.isEmpty() && gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(getFeeTypeInvoiceFee(previousFeeTypeId)) <= 0) {
 				gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
 			} else if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(getFeeTypeInvoiceFee(previousFeeTypeId).add(gtnTimecardBillingDto.getFeesable())) < 0) {
@@ -1620,7 +1620,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 
 			billingFeeDto = billingFeesYTDList.get(i);
 			
-			if (billingFeeDto.getCountry().equals(country) && billingFeeDto.getState().equals(state) && (feeTypeId != null && billingFeeDto.getFeeTypeId().equals(feeTypeId))) {
+			if (billingFeeDto.getCountry().equals(country) && billingFeeDto.getState().equals(state) && (billingFeeDto.getFeeTypeId().equals(feeTypeId))) {
 				
 				billingFeeDto.setAmount(billingFeeDto.getAmount().add(fee));
 				billingFeeDto.setAmountBilledOn(billingFeeDto.getAmountBilledOn().add(calculatedOn));
