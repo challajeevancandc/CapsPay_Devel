@@ -27,6 +27,7 @@ public class VoidAdjustmentDto implements Serializable {
 	private Integer checkNumbersMaximum;
 	private Integer projectId;
 	private Long paySheetId;
+	private Integer offsetRecordCount;
 	
 
 	public String getBankName() {
@@ -179,6 +180,14 @@ public class VoidAdjustmentDto implements Serializable {
 
 	public void setPaySheetId(Long paySheetId) {
 		this.paySheetId = paySheetId;
+	}
+
+	public Integer getOffsetRecordCount() {
+		return offsetRecordCount;
+	}
+
+	public void setOffsetRecordCount(Integer offsetRecordCount) {
+		this.offsetRecordCount = offsetRecordCount;
 	}
 
 }
