@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_gtn_get_payment_list] @P_Invoice_Group_Id BIGINT
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_payment_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
       SET Nocount ON;

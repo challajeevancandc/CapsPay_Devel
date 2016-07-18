@@ -21,11 +21,17 @@
 	</select>
 	
 	<select id="performVoidAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
-		EXEC CAPSPAY.usp_void_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{isNegativeOnly}, #{negativeType}, #{adjustmentType}, #{isAdjustBilling}, #{adjustEor}, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, #{isForceMtfRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned};
+		EXEC CAPSPAY.usp_void_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{isNegativeOnly}, 
+				#{negativeType}, #{adjustmentType}, #{isAdjustBilling}, #{adjustEor}, 
+				#{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, 
+				#{isForceMtfRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned};
 	</select>
 	
 	<select id="performCreditDebitAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
-	
+		EXEC CAPSPAY.usp_adjustment_credit_debit_timecards #{batchId}, #{paySheetIds}, #{userId}, #{isNegativeOnly}, 
+				#{negativeType}, #{adjustmentType}, #{isAdjustBilling}, #{adjustEor}, #{isUseOriginalResidentGeoCode}, 
+				#{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, #{isForceMtfRefund}, #{isReduceFwtToAvoidRecoup}, 
+				#{isReduceSwtToAvoidRecoup}, #{isNetReturned};
 	</select>
 	
 	
