@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_delete_taxes_fees_by_invg] @P_Invoice_Group_Id BIGINT,
                                                                @P_User_Id          INT
@@ -26,7 +23,9 @@ AS
                                                    AND sheet.is_deleted = 0
       INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.timecard_header_id
                                                     AND tch.is_deleted = 0
-      WHERE      tcb.is_deleted = 0
+      LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted = 0
+      WHERE      tcb.is_deleted = 0			   
+			  AND tcha.Timecard_Header_Id IS NULL
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_timecard_billing_id
@@ -42,9 +41,11 @@ AS
       FROM       Capspay.Ps_Pay_Sheet sheet
       INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
+	  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted = 0
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
+			  AND tcha.Timecard_Header_Id IS NULL
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_eor_tax_ps_eor_tax_id
@@ -60,9 +61,11 @@ AS
       FROM       Capspay.Ps_Pay_Sheet sheet
       INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp tax ON tch.timecard_header_id = tax.timecard_header_id
+	  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted = 0
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
+			  AND tcha.Timecard_Header_Id IS NULL
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_wc
@@ -78,9 +81,11 @@ AS
       FROM       Capspay.Ps_Pay_Sheet sheet
       INNER JOIN Capspay.Tc_Timecard_Header tch ON sheet.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Billing_Deduction tax ON tch.timecard_header_id = tax.timecard_header_id
+	  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted = 0
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
+			  AND tcha.Timecard_Header_Id IS NULL
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_deduction
@@ -138,4 +143,3 @@ AS
              AND inv_msgs.is_deleted = 0
   END
 
-Go 
