@@ -6,7 +6,7 @@
 
 	<select id="getBatchInfo" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnBatchInfoDto">
 	
-		SELECT  pb.batch_id AS batchId,
+		SELECT TOP(1)  pb.batch_id AS batchId,
 		        inv.invoice_id AS invoiceId,
 		        inv.invoice_group_id AS invoiceGroupId,
 		        pb.batch_type AS batchType,
