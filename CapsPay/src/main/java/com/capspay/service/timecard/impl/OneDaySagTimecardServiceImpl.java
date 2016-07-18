@@ -613,7 +613,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			timecardDay.setMeal2TimeOut(oneDaySagHeaderDto.getMeal2Start());
 			timecardDay.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
 			timecardDay.setOtherAdjustment(oneDaySagHeaderDto.getAdjustment());
-			
+			timecardDay.setGridWorkDayNumber(1);
 			timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 		}
 		
@@ -681,7 +681,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				grossDto.setIsBillable(grossDto.getIsBillable() == null ? 0 : 1);
 				grossDto.setIsCommissionable(grossDto.getIsCommissionable() == null ? 0 : 1);
 				grossDto.setSortOrder(grossDto.getSortOrder() == null ? 0 : 1);
-				
+				grossDto.setHourlyPayRate(crewTimecardDto.getGuaranteeHours());
 				grossDto.setDeleted(0);
 				grossDto.setUpdateCount(0);
 				grossDto.setUpdateDatetime(new Date());
@@ -739,8 +739,13 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			NoteDto noteDto = new NoteDto(); 
 			noteDto.setNote(crewTimecardDto.getNotes());
 			
-			if (noteDto.getNote() != null && noteDto.getNote().length() > 0) {
+			if ((oneDaySagHeaderDto.getTextId() != null && oneDaySagHeaderDto.getTextId() > 0) ||  (noteDto.getNote() != null && noteDto.getNote().length() > 0)) {
+				
 				BeanUtils.copyProperties(oneDaySagHeaderDto, noteDto);
+				
+				if (noteDto.getTextId() == null || oneDaySagHeaderDto.getTextId() < 0) {
+					noteDto.setTextId(null);
+				} 
 				noteDto.setParentKey(oneDaySagHeaderDto.getTimecardHeaderId()); 
 				noteDto.setUpdateCount(oneDaySagHeaderDto.getUpdateCount());
 				noteDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
@@ -838,8 +843,47 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				
 				//Get timecard day list
 				timecardDayList = oneDaySagTimecardDao.getTimecardDayList(timecardHeaderId);
+				
 				if (timecardDayList != null && !timecardDayList.isEmpty()) {
-					for(CrewTimecardDayDto timecardDay : timecardDayList) {
+					CrewTimecardDayDto timecardDay = new CrewTimecardDayDto();
+					
+					if (timecardDayList.size() > 1) {
+						timecardDay = timecardDayList.get(1);
+					} else {
+						timecardDay = timecardDayList.get(0);
+					}
+					
+					oneDaySagDto.setWorkStartingTime(timecardDay.getTimeIn());
+					oneDaySagDto.setIsNdb(timecardDay.getIsNdb());
+					oneDaySagDto.setNdbStart(timecardDay.getNdbTimeOut());
+					oneDaySagDto.setNdbEnd(timecardDay.getNdbTimeIn());
+					oneDaySagDto.setMeal1Start(timecardDay.getMeal1TimeOut());
+					oneDaySagDto.setMeal1Finish(timecardDay.getMeal1TimeIn());
+					oneDaySagDto.setMeal1Grace(timecardDay.getIsApplyGracePeriod1());
+					oneDaySagDto.setMeal2Start(timecardDay.getMeal2TimeOut());
+					oneDaySagDto.setMeal2Finish(timecardDay.getMeal2TimeIn());
+					oneDaySagDto.setMeal2Wrap(timecardDay.getIsApplyWrapPeriod());
+					oneDaySagDto.setWorkEndTime(timecardDay.getTimeOut());
+					oneDaySagDto.setTravelStartBeforeWork(timecardDay.getTravelToLeave());
+					oneDaySagDto.setTravelFinishBeforeWork(timecardDay.getTravelToArrive());
+					oneDaySagDto.setTravelStartAfterWork(timecardDay.getTravelFromLeave());
+					oneDaySagDto.setTravelFinishAfterWork(timecardDay.getTravelFromArrive());
+					oneDaySagDto.setIsHoliday(timecardDay.getIsHoliday());
+					oneDaySagDto.setIsWet(timecardDay.getIsWet());
+					oneDaySagDto.setIsSmoke(timecardDay.getIsSmoke());
+					oneDaySagDto.setIsDust(timecardDay.getIsDust());
+					oneDaySagDto.setIsSnow(timecardDay.getIsSnow());
+					oneDaySagDto.setIsWig(timecardDay.getIsWig());
+					oneDaySagDto.setIsMakeUp(timecardDay.getIsMakeup());
+					oneDaySagDto.setBump(timecardDay.getBump());
+					oneDaySagDto.setAllowance(timecardDay.getAllowance());
+					oneDaySagDto.setAdjustment(timecardDay.getOtherAdjustment());
+					oneDaySagDto.setTotalBump(timecardDay.getBump());
+					oneDaySagDto.setWorkStatus(timecardDay.getWorkStatus());
+					oneDaySagDto.setWorkStatusDescription(timecardDay.getWorkStatusDescription());
+					
+					
+					/*for(CrewTimecardDayDto timecardDay : timecardDayList) {
 						oneDaySagDto.setWorkStartingTime(timecardDay.getTimeIn());
 						oneDaySagDto.setIsNdb(timecardDay.getIsNdb());
 						oneDaySagDto.setNdbStart(timecardDay.getNdbTimeOut());
@@ -869,7 +913,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						oneDaySagDto.setWorkStatus(timecardDay.getWorkStatus());
 						oneDaySagDto.setWorkStatusDescription(timecardDay.getWorkStatusDescription());
 						//oneDaySagDto.setNotes("");
-					}
+					}*/
 					oneDaySagDto.setTimecardDayId(timecardDayList.get(0).getTimecardDayId());
 					oneDaySagDto.setTimecardDayList(timecardDayList);
 				}

@@ -476,7 +476,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 		}
 		// insert notes
-		if (noteDto.getNote() != null && noteDto.getNote().length() > 0) {
+		if (noteDto.getNote() != null) {
 			BeanUtils.copyProperties(noteDto, crewTimecardDto);
 			noteDto.setParentKey(crewTimecardDto.getTimecardHeaderId()); 
 			noteDto.setUpdateCount(timecardHeader.getUpdateCount());
