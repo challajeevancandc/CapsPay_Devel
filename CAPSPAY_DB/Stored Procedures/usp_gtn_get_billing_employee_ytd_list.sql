@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_ytd_list] @P_Eor_Id           TINYINT,
                                                                    @P_Invoice_Group_Id BIGINT,
@@ -17,6 +14,7 @@ AS
 
       DECLARE @V_Client_Id INT;
       DECLARE @V_Client_Billing_Pool_Id SMALLINT;
+	  DECLARE @V_Pay_DATE DATE
 
       BEGIN Try
           IF @P_Eor_Id IS NULL
@@ -30,9 +28,9 @@ AS
           FROM       Capspay.Pr_Invoice_Group ig
           INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
                                              AND ig.invoice_group_id = @P_Invoice_Group_Id;
-
+		
           -- Check for actual pay date for w2 adjustment 
-          SELECT     @P_Pay_Date = COALESCE(MAX(sheet1.pay_date), @P_Pay_Date)
+          SELECT     @V_Pay_DATE = COALESCE(MAX(sheet1.pay_date), @P_Pay_Date)
           FROM       Capspay.Ps_Pay_Sheet sheet1
           INNER JOIN Capspay.Tc_Timecard_Header tch1 ON tch1.pay_sheet_id = sheet1.pay_sheet_id
                                                         AND tch1.is_deleted = 0
@@ -44,10 +42,10 @@ AS
                                  AND tch.is_deleted = 0) cur ON cur.timecard_header_adjusted_from_id = tch1.timecard_header_id
           WHERE      sheet1.is_deleted = 0;
 
+	
           -- If null and not w2 adjustment, use current pay date
-          IF @P_Pay_Date IS NULL
-              OR YEAR(@P_Pay_Date) = YEAR(GETDATE())
-            SET @P_Pay_Date = @P_Pay_Date;
+          IF @V_Pay_DATE IS NULL OR YEAR(@V_Pay_DATE) = YEAR(GETDATE())
+            SET @V_Pay_DATE = @P_Pay_Date;
 
           SELECT          tax.tax_type_id AS taxTypeId,
                           tax_type.tax_type AS taxType,
@@ -70,8 +68,8 @@ AS
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
                                                      AND ps.eor_employee_id = @P_Eor_Employee_Id
-                                                     AND ps.pay_year = YEAR(@P_Pay_Date)
-                                                     AND ps.pay_date <= @P_Pay_Date
+                                                     AND ps.pay_year = YEAR(@V_Pay_DATE)
+                                                     AND ps.pay_date <= @V_Pay_DATE
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.eor_id = @P_Eor_Id
@@ -122,4 +120,4 @@ AS
       END Catch;
   END;
 
-Go 
+
