@@ -87,7 +87,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
 		} else if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType)) {
-			return voidAdjustmentDao.performCreditDebitAdjustment(paySheetIds, batchId, userId, isNegativeOnly,
+			return voidAdjustmentDao.performCreditDebitAdjustment(paySheetIds, batchId, userId, 1,
 					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
