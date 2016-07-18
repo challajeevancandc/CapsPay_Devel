@@ -3662,7 +3662,7 @@ public class HtgServiceImpl implements HtgService
 		} else if (tch.getMinCallHours().compareTo(BigDecimal.ZERO) > 0) {
 			htgDetails.setDailyMinCall(tch.getMinCallHours());
 		} else if (htgDetails.getIsCommercialCard() == 0) {
-			if (!tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_HOUR) && htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {
+			if (!tch.getRateUnit().equalsIgnoreCase(RATE_UNIT_HOUR) && htgDetails.getDailyGuaranteeHours().compareTo(BigDecimal.ZERO) == 0) {
 				htgDetails.setDailyMinCall(NUMBER_8);
 				tch.setIsSucces(1);
 				tch.getMessageList().add(new MessageDto(1, "Minimum Call not designated for this Schedule. Program applied 8 hour Minimum Call on " + sdfShort.format(gDate)));

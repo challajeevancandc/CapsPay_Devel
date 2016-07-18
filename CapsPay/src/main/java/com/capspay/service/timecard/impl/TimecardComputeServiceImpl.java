@@ -746,7 +746,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 								tch.setGuaranteeDays(5);
 							}
 						} else if (otRule.getWorkTotalDaysToCount().equalsIgnoreCase("DY1-6")) {
-							tch.setGuaranteeDays(6);
+							if (originalTch.getGuaranteeDays() > 0) {
+								tch.setGuaranteeDays(originalTch.getGuaranteeDays());
+							} else {
+								tch.setGuaranteeDays(6);
+							}
+							
 						} else {
 							if (tch.getGuaranteeHours().compareTo(HtgConstants.HOURS_24) == 0) {
 								tch.setGuaranteeDays(3);
