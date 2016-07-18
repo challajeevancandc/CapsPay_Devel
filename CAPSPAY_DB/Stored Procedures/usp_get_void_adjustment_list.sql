@@ -193,7 +193,7 @@ AS
                 UNION ALL
                 SELECT 0 AS Projectid,
                        0 AS Paysheetid,
-                       0 AS Banknumber,
+                       '' AS Banknumber,
                        '' AS Bankname,
                        0 AS Checknumbersminimum,
                        0 AS Checknumbersmaximum,
