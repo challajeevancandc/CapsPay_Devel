@@ -1152,10 +1152,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		if (originalTch.getLocationId() != null) {
 			
 			List<String> messages = new ArrayList<String>();
-			messages = htgCalculationDao.getStateMinimumWage(originalTch.getTimecardHeaderId(), originalTch.getStartOfWeek());
+			/*messages = htgCalculationDao.getStateMinimumWage(originalTch.getTimecardHeaderId(), originalTch.getStartOfWeek());
 			for (String message : messages) {
 				originalTch.getMessageList().add(new MessageDto(0, message));
-			}
+			}*/
 
 		}
 	}
