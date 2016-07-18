@@ -455,7 +455,7 @@ AS
                      GETDATE() AS create_datetime,
                      GETDATE() AS update_datetime,
                      @P_User_Id AS update_user,
-                     sel.timecard_header_id_old
+                     sel.Timecard_Header_Id
           FROM       Capspay.Ps_Payment pmt
           INNER JOIN Capspay.Ps_Pay_Sheet ps ON pmt.pay_sheet_id = ps.pay_sheet_id
                                                 AND ps.is_deleted = 0
