@@ -239,6 +239,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					},
 					reloadGrid : function(grid, form) {
 						grid.getStore().loadPage(1);
+//						me.lookupReference('voidAdjustmentGrid').getStore().load();
 						form.reset();
 					},
 					sendAjaxRequest : function( serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid){
@@ -251,13 +252,18 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							params : paramsObject,
 							//jsonData : formValues,
 							success : function(response) {
-								var result = Ext.decode(response);
+								var result = null;
+								if (response.responseText != "") {
+									result = Ext.decode(response.responseText);
+								}
 								try {
-									if(isReloadGrid)
+									if(isReloadGrid) {
 										me.reloadGrid(currentGrid,	currentForm);
-									
-									if(result.message != '' && result.message != null) {
-										Helper.showMessage('Error', message, null, Ext.MessageBox.ERROR);
+									}
+									if (result != null) {
+										if(result.message != '' && result.message != null) {
+											Helper.showMessage('Error', message, null, Ext.MessageBox.ERROR);
+										}
 									}
 								} catch (ex) {
 									//Hide the progress bar upon success of operation
