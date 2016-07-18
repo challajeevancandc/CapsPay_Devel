@@ -337,4 +337,20 @@
 		    WHERE  timecard_billing_tax_id = #{tax.rowId}
 		</foreach>
 	 </update>
+	 
+	 <select id="getAdjustmentType" parameterType="java.lang.Long" resultType="java.lang.String">
+	 	SELECT TOP(1) tcha.Adjustment_Type as adjustmentType
+		FROM    Capspay.pa_batch pb WITH (NOLOCK) 
+		        INNER JOIN Capspay.cl_project cp  WITH (NOLOCK) ON cp.project_id = pb.project_id
+			   INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Batch_Id = pb.Batch_Id
+			   LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha WITH (NOLOCK)  ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
+		        INNER JOIN Capspay.cl_client cl  WITH (NOLOCK) ON cl.client_id = cp.client_id
+		        INNER JOIN Capspay.pr_invoice inv  WITH (NOLOCK) ON inv.invoice_id = pb.invoice_id		                                            
+		        INNER JOIN CapsPay.pr_invoice_group ig  WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id	
+			   	                                            
+		WHERE   pb.is_deleted = 0
+		        AND cp.is_deleted = 0
+		        AND cl.is_deleted = 0
+		        AND ig.Invoice_Group_Id = #{invoiceGroupId} 
+	 </select>
 </mapper>

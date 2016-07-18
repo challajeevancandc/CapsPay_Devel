@@ -479,6 +479,15 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getAdjustmentList", invoiceGroupId);
 	}
 	
+	
+	@Override
+	public String getAdjustmentType(Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getAdjustmentList");
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getAdjustmentType", invoiceGroupId);
+	}
+	
+	
+	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
