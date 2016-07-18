@@ -81,17 +81,22 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
-		} else if (isNegativeOnly == 0) {
+		} else if ("CUSTOMER_VOID".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly,
 					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
-		} else {
+		} else if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performCreditDebitAdjustment(paySheetIds, batchId, userId, isNegativeOnly,
 					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
+		} else if ("WRONG_EMPLOYEE".equalsIgnoreCase(adjustmentType)) {
+			return "Success";
+		} else if ("WAGE_MOVE".equalsIgnoreCase(adjustmentType)) {
+			return "Success";
 		}
+		return "Error";
 	}
 
 	
