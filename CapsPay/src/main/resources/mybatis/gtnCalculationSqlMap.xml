@@ -317,7 +317,7 @@
 	 </select>
 	 
 	 <update id="updateAdjustedEorTaxes" parameterType="java.util.List">
-		<foreach collection="erTaxes" item="tax"  separator=";">
+		<foreach collection="list" item="tax"  separator=";">
 		    UPDATE CAPSPAY.Ps_Eor_Tax 
 		    SET amount_calculated_on = #{tax.calculatedOn},
        		   amount = #{tax.amount}
@@ -326,11 +326,11 @@
 	 </update>
 	 
 	 <update id="updateAdjustedBillingTaxes" parameterType="java.util.List">
-	 	<foreach collection="erTaxes" item="tax"  separator=";">
+	 	<foreach collection="list" item="tax"  separator=";">
 		    UPDATE CAPSPAY.Tc_Timecard_Billing_Tax
 		    SET amount_billed_on = #{tax.calculatedOn},
        		   amount = #{tax.amount}
-		    WHERE  ps_eor_tax_id = #{tax.rowId}
+		    WHERE  timecard_billing_tax_id = #{tax.rowId}
 		</foreach>
 	 </update>
 </mapper>
