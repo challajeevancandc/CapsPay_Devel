@@ -41,7 +41,7 @@
 		        pb.invoice_office_id AS invoiceOfficeId,
 		        pb.batch_type AS batchType,
 		        CONCAT(pb.batch_id, ' - ', pb.batch_description)  AS batchDescription
-		FROM    CapsPay.pa_batch pb
+		FROM    CapsPay.pa_batch pb WITH (NOLOCK) 
 		WHERE   pb.is_deleted = 0
 		        AND ( pb.batch_type = 'Adjustment'
 		              OR pb.batch_type = 'Reissue-Checks'
