@@ -405,7 +405,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					totalsStore.removeAll();
 					for (var i = 0; i < sagTimecardTotal.length; i++) {
 						if (sagTimecardTotal[i].valueField != null) {
-							totalsStore.add({'keyField' : sagTimecardTotal[i].keyField, 'valueField' : sagTimecardTotal[i].valueField});
+							totalsStore.add({'keyField' : sagTimecardTotal[i].keyField, 'valueField' : sagTimecardTotal[i].valueField, 'account' : sagTimecardTotal[i].account});
 						}
 					}
 				}
