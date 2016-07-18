@@ -301007,8 +301007,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN,
-                'isInternalUser': Helper.isInternalUser ? 1 : 0
+                'ssn': txtSSN
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303034,8 +303033,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN,
-            'isInternalUser': Helper.isInternalUser ? 1 : 0
+            'ssn': txtSSN
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303050,6 +303048,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
+        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -316946,6 +316945,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
+        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -343208,6 +343208,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         var isReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup').getValue() == true ? 1 : 0;
         var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue() == true ? 1 : 0;
         var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
+        var isCheckReissue = 0;
+        if (adjustmentType == 'REISSUE_CHECK') {
+            isCheckReissue = 1;
+        }
         if (adjustmentType == 'WAGE_MOVE') {
             var paramsObject = {
                     //paySheetId : selectedRecord.paySheetId,
@@ -343227,6 +343231,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     isNegativeOnly: adjustmentType == 'CUSTOMER_VOID' ? 1 : 0,
                     negativeType: voidCheckRd == 1 ? voidCheckRd : rdCheckCashedCorrect,
                     // negativeType,
+                    adjustmentType: adjustmentType,
                     isAdjustBilling: isAdjustBilling,
                     adjustEor: isAdjustEor,
                     isUseOriginalResidentGeoCode: isUseOriginalResidentGeoCode,
@@ -343235,7 +343240,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     isForceMtfRefund: isForceMtfRefund,
                     isReduceFwtToAvoidRecoup: isReduceFwtToAvoidRecoup,
                     isReduceSwtToAvoidRecoup: isReduceSwtToAvoidRecoup,
-                    isCheckReissue: null,
+                    isCheckReissue: isCheckReissue,
                     //isCheckReissue,
                     isNetReturned: isNetReturned,
                     targetEmployeeId: null,
@@ -343470,6 +343475,11 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             });
             voidAdjustmentListStore.load(function(records, operation, success) {
                 if (success) {
+                    Ext.MessageBox.hide();
+                    var employeeSearchView = Ext.ComponentQuery.query('eorEmployeeSearchWindow')[0];
+                    if (employeeSearchView != undefined) {
+                        employeeSearchView.destroy();
+                    }
                     me.lookupReference('southVoidAdjustmentForm').reset();
                     if (voidAdjustmentListStore.getCount() < 1) {
                         Ext.Msg.alert("Void/Adjustments", "No qualifying records were found! Recheck your search criteria, changes can only be made on Payments in the current calendar year.");
@@ -343477,6 +343487,11 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                 }
             });
         } else {
+            Ext.MessageBox.hide();
+            var employeeSearchView = Ext.ComponentQuery.query('eorEmployeeSearchWindow')[0];
+            if (employeeSearchView != undefined) {
+                employeeSearchView.destroy();
+            }
             voidAdjustmentListStore.removeAll();
         }
     },
@@ -343648,8 +343663,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             eorEmployeeCheckSearchStore.load(function(records, operation, success) {
                 if (success) {
                     var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
-                    Ext.MessageBox.hide();
                     if (eorEmployeeCheckSearchStore.getCount() == 0) {
+                        Ext.MessageBox.hide();
                         if (!isTargetssn) {
                             eorEmployeeCheckSearchWindow.destroy();
                             //									Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
@@ -343671,10 +343686,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                         var ssn = me.lookupReference('txtSSN').getValue();
                         ssn = ssn.replace(/-/g, "");
                         if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+                            Ext.MessageBox.hide();
                             eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
                             eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
                         } else {
                             if (isTargetssn) {
+                                Ext.MessageBox.hide();
                                 var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
                                 me.lookupReference('targetssn').setValue(selectedRecord.get('ssn'));
                                 me.lookupReference('txtTargetEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
@@ -343689,11 +343706,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                                 me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
                                 me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
                                 // close the window
-                                eorEmployeeCheckSearchWindow.destroy();
+                                //												eorEmployeeCheckSearchWindow.destroy();
                                 me.getVoidAdjustmentList();
                             }
                         }
                     } else {
+                        Ext.MessageBox.hide();
                         var ssn = me.lookupReference('txtSSN').getValue();
                         ssn = ssn.replace(/-/g, "");
                         if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
@@ -350398,6 +350416,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
     keepHourcardGrossList: null,
     prevTypeCardTypeId: null,
     rateUnits: '',
+    isNegativeTimeCard: false,
     renderColor: function() {
         var me = this;
         var record = me.lookupReference('hourcardGrid').getStore();
@@ -350603,6 +350622,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         me.lookupReference('revertToCrewButton').show();
                     }
                     me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
+                    me.checkNegTimecard(hourcardDetail);
                 }
             }
         });
@@ -350636,6 +350656,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 }
             }
         });
+    },
+    checkNegTimecard: function(hourcardDetail) {
+        var me = this;
+        if (hourcardDetail.totalGross < 0) {
+            me.isNegativeTimeCard = true;
+            me.lookupReference('saveHourcardButton').disable();
+            me.lookupReference('updateButton').disable();
+            me.lookupReference('deleteButton').disable();
+            me.lookupReference('saveAsNewButton').disable();
+        }
     },
     loadDetail: function(hourcardDetail) {
         var me = this;
@@ -352423,8 +352453,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);*/
                 me.loadDependentComboStore(hourcardGrossRecord.get('unionLocalId'), hourcardGrossRecord.get('contractId'), hourcardGrossRecord.get('contractUnionId'), hourcardGrossRecord.get('contractUnionScheduleId'), hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('projectLocationId'), hourcardGrossRecord.get('clientProductionJobNumberId'), hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'), hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
                 if (batchStatus == 'Open' || batchStatus == 'Submitted') {
-                    me.lookupReference('updateButton').enable();
-                    me.lookupReference('deleteButton').enable();
+                    if (me.isNegativeTimeCard == false) {
+                        me.lookupReference('updateButton').enable();
+                        me.lookupReference('deleteButton').enable();
+                    }
+                    /*me.lookupReference('updateButton').enable();
+					me.lookupReference('deleteButton').enable();*/
                     me.lookupReference('viewDeductionButton').enable();
                     me.lookupReference('viewFringeButton').enable();
                     me.lookupReference('recalculateFringeButton').enable();
@@ -359268,6 +359302,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             }
             me.lookupReference('estimatedGrossField').setValue(timecardHeaderRecord.get('estimatedGross') != null ? timecardHeaderRecord.get('estimatedGross') : '0.00');
             me.lookupReference('employeeGrossField').setValue(timecardHeaderRecord.get('totalEmployeeGross') != null ? timecardHeaderRecord.get('totalEmployeeGross') : '0.00');
+            if (me.lookupReference('employeeGrossField').getValue() < 0) {
+                me.lookupReference('computeAndSaveButton').disable();
+            }
             if (timecardHeaderRecord.get('estimatedGross') > 0) {
                 if ((timecardHeaderRecord.get('estimatedGross') > timecardHeaderRecord.get('totalEmployeeGross')) || (timecardHeaderRecord.get('estimatedGross') < timecardHeaderRecord.get('totalEmployeeGross'))) {
                     me.lookupReference('flaggedCheckBox').setValue(true);
@@ -360556,7 +360593,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        //		var me = this;
+        var me = this;
         window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -361609,7 +361646,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         var record = store.getAt(rowIndex);
         var gridDate = record.get('gridDate');
         var gridIndex = record.get('gridIndex');
-        //		 var dayId = record.get('id');
+        var dayId = record.get('id');
         var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
         Ext.apply(timecardDay.data, copyRow.data);
         Ext.apply(record.data, timecardDay.data);
@@ -368067,6 +368104,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
                                 },
                                 {
                                     xtype: 'hiddenfield',
+                                    name: 'textId'
+                                },
+                                {
+                                    xtype: 'hiddenfield',
                                     name: 'contractType'
                                 },
                                 {
@@ -371238,5 +371279,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
