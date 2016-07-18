@@ -483,16 +483,26 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		try {
 			adjustments = gtnCalculationDao.getAdjustmentList(invoiceGroupId);
 			if (adjustments != null && adjustments.size() > 0) {
-				int previousEorEmployeeId = adjustments.get(0).getEorEmployeeId();
+				AdjustmentDto firstRecord = adjustments.get(0);
+				int previousEorEmployeeId = firstRecord.getEorEmployeeId();
 				GtnGrossData gtnEorTaxData = new GtnGrossData();
 				GtnGrossData gtnBillingTaxData = new GtnGrossData();
 				
+				gtnEorTaxData.setEorId(firstRecord.getEorId());
+				gtnEorTaxData.setEorEmployeeId(firstRecord.getEorEmployeeId());
 				gtnEorTaxData.setInvoiceGroupId(invoiceGroupId);
 				gtnEorTaxData.setPayDate(DateUtil.getCurrentDate());
+				
+				gtnBillingTaxData.setEorId(firstRecord.getEorId());
+				gtnBillingTaxData.setEorEmployeeId(firstRecord.getEorEmployeeId());
 				gtnBillingTaxData.setInvoiceGroupId(invoiceGroupId);
 				gtnBillingTaxData.setPayDate(DateUtil.getCurrentDate());
 				
 				gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, true);	
+				gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, true);	
+				
+				eorTaxes.put(firstRecord.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
+				billingTaxes.put(firstRecord.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
 				
 				for (AdjustmentDto adjustment : adjustments) {
 					// Load YTD for each employee
@@ -527,6 +537,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 						AdjustmentDto eorTax = updateAdjustmentTaxes(gtnEorTaxData, invoiceGroupId, adjustment, diff);
 						
 						if (eorTax != null) {
+							isModifiedErTax = true;
 							eorTaxes.get(adjustment.getEorEmployeeId()).add(eorTax);
 						}
 					} else if (adjustment.getRowType().equals("BILLTAX")) {
@@ -534,6 +545,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 						AdjustmentDto billingTax = updateAdjustmentTaxes(gtnBillingTaxData, invoiceGroupId, adjustment, diff);
 						
 						if (billingTax != null) {
+							isModifiedBillingTax = true;
 							billingTaxes.get(adjustment.getEorEmployeeId()).add(billingTax);
 						}
 					}
