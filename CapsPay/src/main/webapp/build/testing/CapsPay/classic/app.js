@@ -330555,11 +330555,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     }
                 }
             }
-            if (!me.checkPrioities()) {
-                Helper.showMessage('Deduction Alert', "An existing Deduction with the same Priority and Effective Date exists and cannot be duplicated.<br/>Please use a different Priority or Effective Date.", null, Ext.MessageBox.INFO);
-                me.lookupReference('deductionPriority').focus();
-                return false;
-            }
+            /*if (!me.checkPrioities()) {
+				Helper.showMessage('Deduction Alert', "An existing Deduction with the same Priority and Effective Date exists and cannot be duplicated.<br/>Please use a different Priority or Effective Date.", null, Ext.MessageBox.INFO);
+				me.lookupReference('deductionPriority').focus();
+				return false;
+			}*/
             return true;
         }
     },
@@ -367019,10 +367019,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         Helper.setComputeFlag(true);
                         me.sagTimecardData = responseObj;
                         //load crew timecard
-                        me.loadTimecard(responseObj, "Read");
+                        //	                	me.loadTimecard(responseObj, "Read");
+                        me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
                     }
-                } //	                    me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
-                catch (ex) {
+                } catch (ex) {
                     //set compute flag to auto refresh timecard screen
                     Helper.setComputeFlag(false);
                     //Hide the progress bar upon success of operation
@@ -367214,7 +367214,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         if (sagTimecardTotal[i].valueField != null) {
                             totalsStore.add({
                                 'keyField': sagTimecardTotal[i].keyField,
-                                'valueField': sagTimecardTotal[i].valueField
+                                'valueField': sagTimecardTotal[i].valueField,
+                                'account': sagTimecardTotal[i].account
                             });
                         }
                     }
