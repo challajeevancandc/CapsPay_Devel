@@ -1,12 +1,11 @@
 CREATE PROCEDURE Capspay.usp_state_min_wage_limit(@P_Timecard_Header_Id BIGINT,
-                                                  @P_Grid_Start_Date    DATE,
-                                                  @P_Message            VARCHAR(255) Output)
+                                                  @P_Grid_Start_Date    DATE)
 AS
   BEGIN
   SET NOCOUNT ON;
   SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
       SELECT DISTINCT
-             'Rate is less than state minimum wage of '
+             CONVERT(VARCHAR,Work_Start_Date)+'Rate is less than state minimum wage of '
              + CONVERT(VARCHAR,min_wage) AS msg
       INTO   #tmp_results
       FROM   (SELECT     loc.state,
@@ -37,6 +36,6 @@ AS
                          AND tch.is_deleted = 0) AS a
       WHERE  isnull(min_wage, 0.000000) <> isnull(negotian_rate, 0.000000)
 
-      SELECT TOP 1 @P_Message = msg
+      SELECT msg
       FROM   #tmp_results
   END
