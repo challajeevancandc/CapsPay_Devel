@@ -205,7 +205,13 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 								
 							}
 						} else if (paymentData.getRowType() == 99) {
-							// TODO: //Voided Net
+							// Voided Net
+							if (prevEorEmployeeId != paymentData.getEorEmployeeId() || prevAdjustmentType.equalsIgnoreCase("WRONG_EMPLOYEE")) {
+								// Moving across EOR Employees
+								voidedReturnedNet = voidedReturnedNet.add(paymentData.getEmployeeVoidedNet());
+							} else if (paymentData.getEmployeeVoidedNet().compareTo(BigDecimal.ZERO) < 0) {
+								net = net.subtract(paymentData.getEmployeeVoidedNet());
+							}
 						} else if (paymentData.getRowType() == 5) {
 							// FWT Only
 							
