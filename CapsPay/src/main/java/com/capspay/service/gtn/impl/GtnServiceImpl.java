@@ -12,7 +12,9 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -31,11 +33,10 @@ import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
-import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
-import com.capspay.dto.gtn.GtnTaxTypeDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
+import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
@@ -49,7 +50,9 @@ import com.capspay.service.gtn.GtnDeductionService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.gtn.WorkersCompensationBillingService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.GtnConstants;
 
 @Service
 @Transactional
@@ -459,6 +462,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void createNegativesForAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> createNegativesForAdjustments");
 		String message = gtnCalculationDao.createNegativesForAdjustments(invoiceGroupId, updateUser);
@@ -468,158 +472,175 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 
 	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void processInvoiceGroupAdjustments(Long invoiceGroupId) throws Exception {
+	public void processInvoiceGroupAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> processInvoiceGroupAdjustments");
 		List<AdjustmentDto> adjustments;
+		Map<Integer, List<AdjustmentDto>> eorTaxes = new HashMap<Integer, List<AdjustmentDto>>();
+		Map<Integer, List<AdjustmentDto>> billingTaxes = new HashMap<Integer, List<AdjustmentDto>>();
+		
+		boolean isModifiedBillingTax = false;
+		boolean isModifiedErTax = false;
 		try {
 			adjustments = gtnCalculationDao.getAdjustmentList(invoiceGroupId);
 			if (adjustments != null && adjustments.size() > 0) {
 				int previousEorEmployeeId = adjustments.get(0).getEorEmployeeId();
-				boolean eorTaxesYtdLoaded = false;
-				boolean billingTaxesYtdLoaded = false;
-				GtnGrossData eorTaxes = new GtnGrossData();
-				GtnGrossData billingTaxes = new GtnGrossData();
+				GtnGrossData gtnEorTaxData = new GtnGrossData();
+				GtnGrossData gtnBillingTaxData = new GtnGrossData();
 				
-				eorTaxes.setInvoiceGroupId(invoiceGroupId);
-				eorTaxes.setPayDate(DateUtil.getCurrentDate());
-				billingTaxes.setInvoiceGroupId(invoiceGroupId);
-				billingTaxes.setPayDate(DateUtil.getCurrentDate());
+				gtnEorTaxData.setInvoiceGroupId(invoiceGroupId);
+				gtnEorTaxData.setPayDate(DateUtil.getCurrentDate());
+				gtnBillingTaxData.setInvoiceGroupId(invoiceGroupId);
+				gtnBillingTaxData.setPayDate(DateUtil.getCurrentDate());
+				
+				gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, true);	
 				
 				for (AdjustmentDto adjustment : adjustments) {
+					// Load YTD for each employee
 					if (previousEorEmployeeId != adjustment.getEorEmployeeId()) {
 						previousEorEmployeeId = adjustment.getEorEmployeeId();
-						eorTaxesYtdLoaded = false;
-						billingTaxesYtdLoaded = false;
+						
+						gtnEorTaxData = new GtnGrossData();
+						gtnBillingTaxData = new GtnGrossData();
+						
+						gtnEorTaxData.setEorId(adjustment.getEorId());
+						gtnEorTaxData.setEorEmployeeId(adjustment.getEorEmployeeId());
+						gtnEorTaxData.setInvoiceGroupId(invoiceGroupId);
+						gtnEorTaxData.setPayDate(DateUtil.getCurrentDate());
+						
+						gtnBillingTaxData.setEorId(adjustment.getEorId());
+						gtnBillingTaxData.setEorEmployeeId(adjustment.getEorEmployeeId());
+						gtnBillingTaxData.setInvoiceGroupId(invoiceGroupId);
+						gtnBillingTaxData.setPayDate(DateUtil.getCurrentDate());
+						
+						gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, true);	
+						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, true);	
+						
+						eorTaxes.put(adjustment.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
+						billingTaxes.put(adjustment.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
 					}
-					loadYtd(adjustment, eorTaxes, billingTaxes, eorTaxesYtdLoaded, billingTaxesYtdLoaded);
+					
 					BigDecimal diff = BigDecimal.ZERO;
+					
+					// Check limit for each tax 
 					if (adjustment.getRowType().equals("EORTAX")) {
-						diff = getDiff(eorTaxes, adjustment.getRowTableType(), adjustment.getYtdLimit());
-						updateAdjustmentTaxes(eorTaxes, invoiceGroupId, adjustment, diff);
+						diff = getDiff(gtnEorTaxData, adjustment.getRowTableType(), adjustment.getYtdLimit());
+						AdjustmentDto eorTax = updateAdjustmentTaxes(gtnEorTaxData, invoiceGroupId, adjustment, diff);
+						
+						if (eorTax != null) {
+							eorTaxes.get(adjustment.getEorEmployeeId()).add(eorTax);
+						}
 					} else if (adjustment.getRowType().equals("BILLTAX")) {
-						diff = getDiff(billingTaxes, adjustment.getRowTableType(), adjustment.getYtdLimit());
-						updateAdjustmentTaxes(billingTaxes, invoiceGroupId, adjustment, diff);
+						diff = getDiff(gtnBillingTaxData, adjustment.getRowTableType(), adjustment.getYtdLimit());
+						AdjustmentDto billingTax = updateAdjustmentTaxes(gtnBillingTaxData, invoiceGroupId, adjustment, diff);
+						
+						if (billingTax != null) {
+							billingTaxes.get(adjustment.getEorEmployeeId()).add(billingTax);
+						}
+					}
+				}
+				
+				if (isModifiedErTax) {
+					// Save PS_EOR_TAX
+					Iterator<Integer> employees = eorTaxes.keySet().iterator();
+					while (employees.hasNext()) {
+						List<AdjustmentDto> adjustedTaxes = eorTaxes.get(employees.next());
+						
+						if (adjustedTaxes != null && !adjustedTaxes.isEmpty()) {
+							gtnCalculationService.updateAdjustedErTaxes(adjustedTaxes);
+						}
+					}
+					
+				}
+				
+				if (isModifiedBillingTax) {
+					// Save TC_TIMECARD_BILLING_TAX
+					Iterator<Integer> employees = billingTaxes.keySet().iterator();
+					while (employees.hasNext()) {
+						List<AdjustmentDto> adjustedTaxes = billingTaxes.get(employees.next());
+						if (adjustedTaxes != null && !adjustedTaxes.isEmpty()) {
+							gtnCalculationService.updateAdjustedBillingTaxes(adjustedTaxes);
+						}
 					}
 				}
 			}
 		} catch (Exception e) {
 			logger.error(e.getLocalizedMessage());
 			e.printStackTrace();
+			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-TAX", ApplicationConstants.ERROR,  updateUser, "Error while processing adjustment. Please unconslidate and redo adjustment.");
 			throw e;
 		}
 	}
 
 
-	private void updateAdjustmentTaxes(GtnGrossData taxes, Long invoiceGroupId, AdjustmentDto adjustment, BigDecimal diff) {
+	private AdjustmentDto updateAdjustmentTaxes(GtnGrossData taxes, Long invoiceGroupId, AdjustmentDto adjustment, BigDecimal diff) {
 		AdjustmentDto adjustmentTax = new AdjustmentDto();
 		try {
 			adjustmentTax.setRowId(adjustment.getRowId());
-			//sqlRow.setUpdate_count(input.getUpdateCount());									 
 			adjustmentTax.setTaxable(adjustment.getTaxable());
 			adjustmentTax.setCalculatedOn(adjustment.getCalculatedOn());
 			adjustmentTax.setAmount(adjustment.getAmount());
 			BigDecimal rate = BigDecimal.ZERO;
 
+			// Adjust rate
 			if (adjustment.getTaxRate().compareTo(BigDecimal.ZERO) != 0) {
-				
-				rate = adjustment.getTaxRate().abs().divide(new BigDecimal("100.00"),  6, RoundingMode.HALF_UP);
-				
-			}
-			else {
-				
-				if ((adjustment.getAmount().compareTo(BigDecimal.ZERO) != 0) 
-				  && (adjustment.getCalculatedOn().compareTo(BigDecimal.ZERO) != 0)) {
-					
-					rate = adjustment.getAmount().abs().divide(adjustment.getCalculatedOn().abs(),  6, RoundingMode.HALF_UP);
-				
-				}
-				
+				rate = adjustment.getTaxRate().abs().divide(GtnConstants.NUMBER_100, 6, RoundingMode.HALF_UP);
+			} else if (adjustment.getAmount().compareTo(BigDecimal.ZERO) != 0
+					&& adjustment.getCalculatedOn().compareTo(BigDecimal.ZERO) != 0) {
+
+				rate = adjustment.getAmount().abs().divide(adjustment.getCalculatedOn().abs(), 6, RoundingMode.HALF_UP);
 			}
 
+			
 			if (diff.compareTo(BigDecimal.ZERO) == 0) {
-				
-				if (adjustment.getTaxable().compareTo(adjustment.getCalculatedOn()) == 0) {
 
-		        	//Nothing to do
-					
-				}
-				else {
-					
-					//Should only happen when Adjustments have been processed "out of order"
+				if (adjustment.getTaxable().compareTo(adjustment.getCalculatedOn()) != 0) {
+					// Should only happen when Adjustments have been processed out of order
 					adjustmentTax.setCalculatedOn(adjustment.getTaxable());
 					adjustmentTax.setAmount((adjustment.getTaxable().multiply(rate)).setScale(2, RoundingMode.HALF_UP));
-					
 				}
 
-			}
-			else {
+			} else {
 
-				//if (diff.compareTo(input.getBDCalculatedOn().abs()) >= 0) {
 				if (diff.compareTo(adjustment.getTaxable().abs()) >= 0) {
-
+					
 					if (taxes.getOverWageBase().compareTo(BigDecimal.ZERO) > 0) {
-						
+
 						if (adjustment.getTaxable().abs().compareTo(taxes.getOverWageBase()) < 0) {
-							
 							adjustmentTax.setCalculatedOn(adjustment.getTaxable());
-							
-						}
-						else {
-							
+						} else {
 							adjustmentTax.setCalculatedOn(taxes.getOverWageBase().negate());
-							
 						}
 
-						adjustmentTax.setAmount((((adjustmentTax.getCalculatedOn()).abs().multiply(rate).setScale(2, RoundingMode.HALF_UP)).negate()));
+						adjustmentTax.setAmount(((adjustmentTax.getCalculatedOn()).abs().multiply(rate).setScale(2, RoundingMode.HALF_UP)).negate());
 
-					}
-					else {
-						
+					} else {
 						adjustmentTax.setCalculatedOn(BigDecimal.ZERO);
 						adjustmentTax.setAmount(BigDecimal.ZERO);
-						
 					}
-					
-				}
-				else {
-					
-			        if (diff.compareTo(adjustment.getTaxable().abs().subtract(adjustment.getCalculatedOn().abs())) == 0) {
-			        	
-			        	//Nothing to do
-			        	//return rc;
-			        	
-			        }
-			        else {
+
+				} else {
+
+					if (diff.compareTo(adjustment.getTaxable().abs().subtract(adjustment.getCalculatedOn().abs())) != 0) {
 
 						if (diff.compareTo(adjustment.getCalculatedOn().abs()) <= 0) {
-
-							adjustmentTax.setCalculatedOn(((adjustment.getCalculatedOn().abs().subtract(diff)).negate()));
-
-						}
-						else {
-
+							adjustmentTax.setCalculatedOn((adjustment.getCalculatedOn().abs().subtract(diff)).negate());
+						} else {
 							adjustmentTax.setCalculatedOn(((adjustment.getTaxable().abs().subtract(diff)).negate()));
+						}
 
-						}
-						
 						if (adjustmentTax.getCalculatedOn().abs().compareTo(adjustmentTax.getTaxable().abs()) > 0) {
-							
 							adjustmentTax.setCalculatedOn(adjustmentTax.getTaxable());
-							
 						}
-						
+
 						adjustmentTax.setAmount((((adjustmentTax.getCalculatedOn().abs().multiply(rate)).setScale(2, RoundingMode.HALF_UP)).negate()));
-			        	
-			        }
-					
+					} 
 				}
-				
 			}
-			
+
 			GtnYtdTaxGrossDto adjustedYtdTaxes = new GtnYtdTaxGrossDto();
 			adjustedYtdTaxes.setTaxType(adjustment.getRowTableType());
 			adjustedYtdTaxes.setIsSupplemental(adjustment.getIsSupplementalPay());
+			
 			if (adjustment.getRowTableType().substring(0, 2).equals(STR_ZERO)) {
 				// FED TAX
 				if (TAX_CODE_FIT.equals(adjustment.getRowTableType())) {
@@ -627,19 +648,19 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 					adjustedYtdTaxes.setTaxable(taxes.getYtdFitWages().add(adjustmentTax.getTaxable()));
 					adjustedYtdTaxes.setCalculatedOn(taxes.getYtdFitCalculatedOn().add(adjustmentTax.getCalculatedOn()));
 				} else if (TAX_CODE_FUTA.equals(adjustment.getRowTableType())) {
-					
+
 					adjustedYtdTaxes.setAmount(taxes.getYtdErFutaTaxes().add(adjustmentTax.getAmount()));
 					adjustedYtdTaxes.setTaxable(taxes.getYtdErFutaWages().add(adjustmentTax.getTaxable()));
 					adjustedYtdTaxes.setCalculatedOn(taxes.getYtdErFutaCalculatedOn().add(adjustmentTax.getCalculatedOn()));
-					
+
 				} else if (TAX_CODE_FUTA_SUPP.equals(adjustment.getRowTableType())) {
-					
+
 					adjustedYtdTaxes.setAmount(taxes.getYtdErFutaSupTaxes().add(adjustmentTax.getAmount()));
 					adjustedYtdTaxes.setTaxable(taxes.getYtdErFutaSupWages().add(adjustmentTax.getTaxable()));
 					adjustedYtdTaxes.setCalculatedOn(taxes.getYtdErFutaSupCalculatedOn().add(adjustmentTax.getCalculatedOn()));
-					
+
 				} else if (adjustment.getRowTableType().contains(STR_FICA)) {
-					
+
 					if (TAX_CODE_FICA.equals(adjustment.getRowTableType())) {
 						adjustedYtdTaxes.setAmount(taxes.getYtdFicaTaxes().add(adjustmentTax.getAmount()));
 						adjustedYtdTaxes.setTaxable(taxes.getYtdFicaWages().add(adjustmentTax.getTaxable()));
@@ -649,9 +670,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 						adjustedYtdTaxes.setTaxable(taxes.getYtdErFicaWages().add(adjustmentTax.getTaxable()));
 						adjustedYtdTaxes.setCalculatedOn(taxes.getYtdErFicaCalculatedOn().add(adjustmentTax.getCalculatedOn()));
 					}
-					
+
 				} else if (adjustment.getRowTableType().contains(STR_MEDI)) {
-					
+
 					if (TAX_CODE_MEDICARE.equals(adjustment.getRowTableType())) {
 						adjustedYtdTaxes.setAmount(taxes.getYtdMediTaxes().add(adjustmentTax.getAmount()));
 						adjustedYtdTaxes.setTaxable(taxes.getYtdMediWages().add(adjustmentTax.getTaxable()));
@@ -665,7 +686,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 						adjustedYtdTaxes.setTaxable(taxes.getYtdErMediWages().add(adjustmentTax.getTaxable()));
 						adjustedYtdTaxes.setCalculatedOn(taxes.getYtdErMediCalculatedOn().add(adjustmentTax.getCalculatedOn()));
 					}
-				} 
+				}
 			} else {
 				// STATE TAx
 				GtnGrossYtdData currentYtdTaxes = taxes.getYtdStateTaxGross().get(adjustment.getRowTableType());
@@ -673,40 +694,23 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				adjustedYtdTaxes.setTaxable(currentYtdTaxes.getTaxable().add(adjustmentTax.getTaxable()));
 				adjustedYtdTaxes.setCalculatedOn(currentYtdTaxes.getCalculatedOn().add(adjustmentTax.getCalculatedOn()));
 			}
-				
-			
-			
-			
-			//Adjust YTD - Ticket #2723
-			gtnCalculationService.addYtdGrossForEmployee(taxes, adjustedYtdTaxes);
-			
-			if (((diff.compareTo(BigDecimal.ZERO) == 0) 
-			  && (adjustment.getTaxable().compareTo(adjustment.getCalculatedOn()) == 0) 
-			  && (adjustment.getCalculatedOn().compareTo(adjustmentTax.getCalculatedOn()) == 0)) 
-	        || (diff.compareTo(adjustment.getTaxable().abs().subtract(adjustment.getCalculatedOn().abs())) == 0)) {
-	        	
-	        	//Nothing to do
-	        	return ;
-	        	
-	        }
 
-			if (adjustment.getRowType().equals("EORTAX")) {
-				
-				//Update Negative Adjustment row with modified amounts
-				gtnCalculationDao.updateEorTax(adjustmentTax);
-				
+			GtnServiceHelper.addYtdGrossForEmployee(taxes, adjustedYtdTaxes);
+
+			if ((diff.compareTo(BigDecimal.ZERO) == 0
+					&& adjustment.getTaxable().compareTo(adjustment.getCalculatedOn()) == 0
+					&& adjustment.getCalculatedOn().compareTo(adjustmentTax.getCalculatedOn()) == 0)
+				|| (diff.compareTo(adjustment.getTaxable().abs().subtract(adjustment.getCalculatedOn().abs())) == 0)) {
+				// Nothing to do - no update required.
+				return null;
 			}
-			else {
-				
-				//Update Negative Adjustment row with modified amounts
-				gtnCalculationDao.updateBillingTax(adjustmentTax);
-			}
-			
-		
+			return adjustmentTax;
 		} catch (Exception e) {
 			logger.error(e.getMessage());
 			e.printStackTrace();
 		}
+
+		return null;
 	}
 
 

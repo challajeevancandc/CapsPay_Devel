@@ -5,41 +5,33 @@
 <mapper namespace="voidAdjustmentSqlMap">
     
 	<select id="getVoidAdjustmentList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.VoidAdjustmentDto">
-	
-		EXEC CAPSPAY.usp_get_void_adjustment_list  #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
-		
+		EXEC CAPSPAY.usp_get_void_adjustment_list  #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, 
+				#{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, 
+				#{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
 	</select>
 	
 	<select id="getVoidAdjustmentListTotalCount" parameterType="java.util.Map" resultType="java.lang.Integer">
-	
-		EXEC CAPSPAY.usp_get_void_adjustment_list  #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, #{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, #{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
-		
+		EXEC CAPSPAY.usp_get_void_adjustment_list  #{eorEmployeeId}, #{clientId}, #{projectId}, #{officeId}, #{bankId}, 
+				#{invoiceGroupIdFrom}, #{invoiceGroupIdTo}, #{batchIdFrom}, #{batchIdTo}, 
+				#{checkNumberFrom}, #{checkNumberTo}, #{payDateFrom}, #{payDateTo}, #{startIndex}, #{pageSize}, #{isReIssuechecks};
 	</select>
 	
 	<select id="performReissueCheck" parameterType="java.util.Map" resultType="java.lang.String">
-	
 	    EXEC CAPSPAY.usp_reissue_check_timecards #{batchId}, #{paySheetIds}, #{userId};
-	
 	</select>
 	
 	<select id="performVoidAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
-	
 		EXEC CAPSPAY.usp_void_check_timecards #{batchId}, #{paySheetIds}, #{userId};
-		
+	</select>
+	
+	<select id="performCreditDebitAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
+	
 	</select>
 	
 	
 	<select id="wageMoveOrMergeEmployeeRecords" parameterType="java.util.Map" resultType = "java.lang.String">
-	
 		EXEC CAPSPAY.usp_adjust_wage_move #{paySheetId}, #{newBatchId}, #{userId}, #{adjustmentType}, #{targetEmployeeId}, #{message}
-		
 	</select>
-	
-	<!-- <insert id="performVoidOrAdjustment" parameterType="java.util.Map" statementType="CALLABLE">
-	
-		EXEC CAPSPAY.usp_adjust_pay_card_v6 #{paySheetId}, #{newBatchId}, #{userId}, #{adjustmentType}, #{targetEmployeeId}, #{message}
-		
-	</insert> -->
 	
 	<select id="getAdjustmentBatchList" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.AdjustmentBatchComboDto">
 		

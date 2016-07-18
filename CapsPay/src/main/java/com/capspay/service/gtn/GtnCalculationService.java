@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.capspay.dto.eor.InvoiceGroupDto;
+import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
@@ -14,7 +15,6 @@ import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
-import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
@@ -89,6 +89,7 @@ public interface GtnCalculationService {
 
 	void updateInvoiceGroupStatus(Long invoiceGroupId, String status) throws Exception;
 
-	void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross);
-	
+	void updateAdjustedErTaxes(List<AdjustmentDto> erTaxes);
+
+	void updateAdjustedBillingTaxes(List<AdjustmentDto> billingTaxes);
 }
