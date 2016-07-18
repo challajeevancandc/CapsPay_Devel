@@ -271,6 +271,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			var paramsObject = {
 					clientId : selectedInvoiceGrp.clientId,
 	 		   		invoiceGroupId : selectedInvoiceGrp.invoiceGroupId,
+	 		   		isAdjustment : selectedInvoiceGrp.isAdjustment,
 	 		   		eorId : eorId,
 	 		   	    updateUser : Helper.getLoginUserId(),
 	 		   	    date : payDate
@@ -622,6 +623,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var paramsObject = {
 				clientId : selectedInvoiceGrp.clientId,
  		   		invoiceGroupId : selectedInvoiceGrp.invoiceGroupId,
+ 		   		isAdjustment : selectedInvoiceGrp.isAdjustment,
  		   		eorId : eorId,
  		   	    updateUser : Helper.getLoginUserId(),
  		   	    date : payDate
