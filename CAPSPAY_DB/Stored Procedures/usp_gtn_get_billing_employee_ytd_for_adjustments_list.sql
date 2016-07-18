@@ -8,7 +8,6 @@ Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_ytd_for_adjustments_list] @P_Eor_Id           TINYINT,
                                                                                    @P_Invoice_Group_Id BIGINT,
-                                                                                   @P_Batch_Id         BIGINT,
                                                                                    @P_Eor_Employee_Id  INT,
                                                                                    @P_Pay_Date         DATE
 AS
