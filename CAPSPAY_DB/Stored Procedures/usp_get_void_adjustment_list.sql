@@ -98,7 +98,8 @@ AS
           SELECT *,
                  row_number()
                    OVER(
-                     ORDER BY bankname, checknumbersmaximum) R_num
+                     ORDER BY bankname, checknumbersmaximum) AS R_num,
+                 NULL AS totalRows
           INTO   #tmp_results
           FROM   (SELECT     DISTINCT
                              Bat.project_id AS Projectid,
@@ -189,6 +190,29 @@ AS
                 SELECT TOP(@P_Pagelimit) *
                 FROM   #tmp_results
                 WHERE  r_num > @P_Pageoffset
+                UNION ALL
+                SELECT 0 AS Projectid,
+                       0 AS Paysheetid,
+                       0 AS Banknumber,
+                       '' AS Bankname,
+                       0 AS Checknumbersminimum,
+                       0 AS Checknumbersmaximum,
+                       '' AS Paymentstatus,
+                       '' AS Paymenttype,
+                       '' AS Ssn,
+                       '' AS Lastname,
+                       '' AS Firstname,
+                       '' AS Paydate,
+                       '' AS Clientname,
+                       '' AS Projectname,
+                       0 AS Batchid,
+                       0 AS Maxbatchid,
+                       '' AS Batchtype,
+                       0 AS Paymentamount,
+                       '' AS Eorstatus,
+				   null AS rownum,
+                       COUNT(*) AS totalRows
+                FROM   #tmp_results
             END
       END Try
 
