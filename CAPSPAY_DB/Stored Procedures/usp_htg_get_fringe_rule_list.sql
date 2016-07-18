@@ -40,6 +40,10 @@ AS
           INTO   #tmp_gross_lines
           FROM   Capspay.Vw_Gross_Lines
           WHERE  timecard_header_id = @P_Timecard_Header_Id
+		  
+		  UPDATE #tmp_gross_lines
+		  SET timecard_day_id = (SELECT MAX(timecard_day_id) FROM #tmp_gross_lines)
+		  WHERE timecard_day_id IS NULL
 
           -- Ticket 2062 - Update Scale Rates if any change since TCG row created
           IF OBJECT_ID('tempdb..#tmp_tcg_scale_cards') IS NOT NULL
