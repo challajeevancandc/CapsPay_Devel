@@ -37,7 +37,7 @@ AS
                      ' @ ',
                      IIF(Tcg.hourly_pay_rate=0,Tcg.g_calc_pay_rate,Tcg.hourly_pay_rate), ' (', Tcg.Pay_type_code, ')') As Keyfield,
                      Sum(Tcg.G_gross) AS Valuefield,
-				 REPLACE(CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val),',,',',') AS Account
+				 REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
           FROM       Capspay.Tc_timecard_gross Tcg
           INNER JOIN Capspay.Tc_timecard_header Tch ON Tch.Timecard_header_id = Tcg.Timecard_header_id
                                                        AND Tch.Is_deleted = 0
@@ -55,7 +55,7 @@ AS
             Tcg.G_mult,
             IIF(Tcg.hourly_pay_rate=0,Tcg.g_calc_pay_rate,Tcg.hourly_pay_rate),
             Tch.Rate_units,
-		  CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val)
+		  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.')
           HAVING
             Sum(Tcg.G_gross) > 0
           ORDER      BY
@@ -65,16 +65,16 @@ AS
 
           INSERT INTO #tch_totals
           SELECT 2 AS Sortorder,
-                 concat(format(Tcg.Work_start_date, 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Meal Penalties/Allowances/Buy-Outs (MP) ',CONVERT(VARCHAR,SUM(tcg.G_Mp1units)),' / ',CONVERT(VARCHAR,SUM(tcg.G_Mp2units))) AS Keyfield,
+                 concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Meal Penalties/Allowances/Buy-Outs (MP) ',CONVERT(VARCHAR,SUM(tcg.G_Mp1units)),' / ',CONVERT(VARCHAR,SUM(tcg.G_Mp2units))) AS Keyfield,
                  SUM(Tcg.G_gross) AS Valuefield,
-			  REPLACE(CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val),',,',',') AS Account
+			  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
           FROM   Capspay.Tc_timecard_gross tcg
 		LEFT JOIN capspay.tc_timecard_day tcd ON tcd.timecard_day_id=tcg.timecard_day_id AND tcd.is_deleted=0
           WHERE  Tcg.Is_deleted = 0
                  AND Tcg.Pay_type_code LIKE 'MP%'
                  AND Tcg.Timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
-            Tcg.Work_start_date,tcd.G_Work_Day_Num,CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val)
+            ISNULL(Tcg.Work_start_date,tcd.g_date),tcd.G_Work_Day_Num,REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.')
           HAVING
             SUM(Tcg.G_gross) > 0
 
@@ -82,7 +82,7 @@ AS
           SELECT 2.1 AS Sortorder,
                  Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Rest Violation Penalties (RV)') AS Keyfield,
                  SUM(Tcg.G_gross) AS Valuefield,
-			  REPLACE(CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val),',,',',') AS Account
+			  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
           FROM   Capspay.Tc_timecard_gross tcg
 		LEFT JOIN capspay.tc_timecard_day tcd ON tcd.timecard_day_id=tcg.timecard_day_id AND tcd.is_deleted=0
           WHERE  Tcg.Is_deleted = 0
@@ -90,7 +90,7 @@ AS
                  AND Tcg.Timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
             Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Rest Violation Penalties (RV)'),
-		  CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val)
+		  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.')
           HAVING
             SUM(Tcg.G_gross) > 0
 
@@ -98,7 +98,7 @@ AS
           SELECT 2.2 AS Sortorder,
                  Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Night Premiums (NP)') AS Keyfield,
                  SUM(Tcg.G_gross) AS Valuefield,
-			  REPLACE(CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val),',,',',') AS Account
+			  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
           FROM   Capspay.Tc_timecard_gross tcg
 		LEFT JOIN capspay.tc_timecard_day tcd ON tcd.timecard_day_id=tcg.timecard_day_id AND tcd.is_deleted=0
           WHERE  Tcg.Is_deleted = 0
@@ -106,7 +106,7 @@ AS
                  AND Tcg.Timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
             Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Night Premiums (NP)'),
-		  CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val)
+		  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.')
           HAVING
             SUM(Tcg.G_gross) > 0
 
@@ -114,7 +114,7 @@ AS
           SELECT 2.2 AS Sortorder,
                  Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Long Day Penalties (LD)') AS Keyfield,
                  SUM(Tcg.G_gross) AS Valuefield,
-			  REPLACE(CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val),',,',',') AS Account
+			  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
           FROM   Capspay.Tc_timecard_gross tcg
 		LEFT JOIN capspay.tc_timecard_day tcd ON tcd.timecard_day_id=tcg.timecard_day_id AND tcd.is_deleted=0
           WHERE  Tcg.Is_deleted = 0
@@ -122,7 +122,7 @@ AS
                  AND Tcg.Timecard_header_id = @P_Timecard_Header_Id
           GROUP  BY
             Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',tcd.G_Work_Day_Num,') ','Long Day Penalties (LD)'),
-		  CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val)
+		  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.')
           HAVING
             SUM(Tcg.G_gross) > 0
 
@@ -131,7 +131,7 @@ AS
           FROM   (SELECT     3 AS Sortorder,
                              concat(format(Tce.Expense_date, 'MM-dd'), ' - ', 'Expenses:', Exp_def.Expense_description) AS Keyfield,
                              SUM(Tce.Expense_amount) AS Valuefield,
-					    REPLACE(CONCAT(tce.Tk1_Val,',',tce.Tk2_Val,',',tce.Tk3_Val,',',tce.Tk4_Val,',',tce.Tk5_Val,',',tce.Tk6_Val,',',tce.Tk7_Val,',',tce.Tk8_Val,',',tce.Tk9_Val,',',tce.Tk10_Val),',,',',') AS Account
+					    REPLACE(CONCAT(tce.Tk1_Val,'.',tce.Tk2_Val,'.',tce.Tk3_Val,'.',tce.Tk4_Val,'.',tce.Tk5_Val,'.',tce.Tk6_Val,'.',tce.Tk7_Val,'.',tce.Tk8_Val,'.',tce.Tk9_Val,'.',tce.Tk10_Val),'..','.') AS Account
                   FROM       Capspay.Tc_expense tce
                   INNER JOIN Capspay.As_expense_definition exp_def ON Exp_def.Expense_definition_id = Tce.Expense_definition_id
                                                                       AND Exp_def.Is_deleted = 0
@@ -139,14 +139,14 @@ AS
                              AND Tce.Timecard_header_id = @P_Timecard_Header_Id
                   GROUP      BY
                    concat(format(Tce.Expense_date, 'MM-dd'), ' - ', 'Expenses:', Exp_def.Expense_description),
-			    REPLACE(CONCAT(tce.Tk1_Val,',',tce.Tk2_Val,',',tce.Tk3_Val,',',tce.Tk4_Val,',',tce.Tk5_Val,',',tce.Tk6_Val,',',tce.Tk7_Val,',',tce.Tk8_Val,',',tce.Tk9_Val,',',tce.Tk10_Val),',,',',')) AS A
+			    REPLACE(CONCAT(tce.Tk1_Val,'.',tce.Tk2_Val,'.',tce.Tk3_Val,'.',tce.Tk4_Val,'.',tce.Tk5_Val,'.',tce.Tk6_Val,'.',tce.Tk7_Val,'.',tce.Tk8_Val,'.',tce.Tk9_Val,'.',tce.Tk10_Val),'..','.')) AS A
           WHERE  isnull(A.Valuefield, 0) > 0
 
 		INSERT INTO #tch_totals
           SELECT     3.1 AS Sortorder,
                      Concat(format(Tcg.Other_Pay_Date, 'MM-dd'), ' - Other Pay: ',other_pay_def.Description) As Keyfield,
                      Sum(Tcg.Other_Pay_Total_Gross) AS Valuefield,
-				 REPLACE(CONCAT(Tcg.Tk1_Val,',',Tcg.Tk2_Val,',',Tcg.Tk3_Val,',',Tcg.Tk4_Val,',',Tcg.Tk5_Val,',',Tcg.Tk6_Val,',',Tcg.Tk7_Val,',',Tcg.Tk8_Val,',',Tcg.Tk9_Val,',',Tcg.Tk10_Val),',,',',') AS Account
+				 REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.') AS Account
           FROM       Capspay.Tc_Other_Pay Tcg
           INNER JOIN Capspay.Tc_timecard_header Tch ON Tch.Timecard_header_id = Tcg.Timecard_header_id
                                                        AND Tch.Is_deleted = 0
@@ -155,9 +155,7 @@ AS
                      AND Tcg.Timecard_header_id = @P_Timecard_Header_Id
           GROUP      BY
             Tcg.Other_Pay_Date,other_pay_def.Description,
-		  CONCAT(Tcg.Tk1_Val,',',Tcg.Tk2_Val,',',Tcg.Tk3_Val,',',Tcg.Tk4_Val,',',Tcg.Tk5_Val,',',Tcg.Tk6_Val,',',Tcg.Tk7_Val,',',Tcg.Tk8_Val,',',Tcg.Tk9_Val,',',Tcg.Tk10_Val)
-          HAVING
-            Sum(Tcg.Other_Pay_Total_Gross) > 0
+		  REPLACE(CONCAT(tcg.Tk1_Val,'.',tcg.Tk2_Val,'.',tcg.Tk3_Val,'.',tcg.Tk4_Val,'.',tcg.Tk5_Val,'.',tcg.Tk6_Val,'.',tcg.Tk7_Val,'.',tcg.Tk8_Val,'.',tcg.Tk9_Val,'.',tcg.Tk10_Val),'..','.')
           ORDER      BY
             Tcg.Other_Pay_Date
 
@@ -170,11 +168,17 @@ AS
           WHERE  Tcg.Is_deleted = 0
                  AND Tcg.Timecard_header_id = @P_Timecard_Header_Id
                  AND Tcg.Pay_type_code NOT LIKE 'FR%'
+		HAVING SUM(tcg.pay_amount)>0
 
           SELECT Sortorder AS Sortorder,
                  Keyfield AS Keyfield,
                  Valuefield AS Valuefield,
-			  REPLACE(Account,',,',',') AS Account
+			  IIF(REPLACE(REPLACE(REPLACE(
+			  Account
+			  ,'..','.'),'..','.'),'..','.') ='.',NULL,REPLACE(REPLACE(REPLACE(
+			  Account
+			  ,'..','.'),'..','.'),'..','.'))    
+			  AS Account
           FROM   #tch_totals
           ORDER  BY
             Id,
