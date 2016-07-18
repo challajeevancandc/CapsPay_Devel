@@ -83,7 +83,7 @@ public interface HtgCalculationDao {
 
 	List<OtRuleMultiplierDetailDto> getOtRuleMultiplierByDayTypeCode(Integer otRuleHeaderId, String dayTypeCode);
 	
-	BigDecimal getStateMinimumWage(Integer locationId);
+	List<String> getStateMinimumWage(Long timecardHeaderId, String effectiveDate);
 	
 	
 }

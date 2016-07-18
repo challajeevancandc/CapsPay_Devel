@@ -1164,14 +1164,9 @@
 		]]>         
 	</select>	
 	
-	<select id="getStateMinimumWage" parameterType="java.lang.Integer" resultType="java.math.BigDecimal">
-		SELECT     wage.min_wage
-		FROM       Capspay.Hg_State_Min_Wage wage
-		INNER JOIN Capspay.Su_Location location ON location.Loc_State = wage.state_code
-		WHERE      location.location_id = #{locationId}
-		           AND wage.is_deleted = 0
-		           AND wage.effective_date >= GETDATE()
-	</select>
+	<select id="getStateMinimumWage" parameterType="java.util.Map" resultType="java.lang.String">
+		EXEC Capspay.usp_state_min_wage_limit #{timecardHeaderId}, #{effectiveDate};
+	</select> 
 	
 	<select id="getPreviousDayMultiplier" parameterType="java.lang.Long" resultType="com.capspay.dto.htg.HtgPreviousTcDayDetails">
 		<![CDATA[

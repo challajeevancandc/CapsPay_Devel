@@ -198,7 +198,11 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 	
 	@Override
-	public BigDecimal getStateMinimumWage(Integer locationId) {
-		return sessionTemplate.selectOne("htgCalculationSqlMap.getStateMinimumWage", locationId);
+	public List<String> getStateMinimumWage(Long timecardHeaderId, String effectiveDate) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("effectiveDate", effectiveDate);
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("Message", null);
+		return sessionTemplate.selectList("htgCalculationSqlMap.getStateMinimumWage", params);
 	}
 }
