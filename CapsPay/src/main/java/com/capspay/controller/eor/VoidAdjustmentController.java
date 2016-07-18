@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
 import com.capspay.service.eor.VoidAdjustmentService;
@@ -31,11 +32,17 @@ public class VoidAdjustmentController {
 					String payDateFrom, String payDateTo, Integer isReIssuechecks, Integer startIndex, Integer pageSize)
 					throws Exception {
 		logger.info("VoidAdjustmentController -> getVoidAdjustmentList");
+		Integer totalRecords = 0;
 		try {
 			List<VoidAdjustmentDto> voidAdjustmentList = this.voidAdjustmentService.getVoidAdjustmentList(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks, startIndex, pageSize);
-			Integer totalRecords = this.voidAdjustmentService.getVoidAdjustmentListTotalCount(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks);
-			ResponseList<List<VoidAdjustmentDto>> response = new ResponseList<List<VoidAdjustmentDto>>(voidAdjustmentList, totalRecords, true);
-			return response;
+			VoidAdjustmentDto voidAdjustmentDto = new VoidAdjustmentDto();
+//			Integer totalRecords = this.voidAdjustmentService.getVoidAdjustmentListTotalCount(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks);
+//			ResponseList<List<VoidAdjustmentDto>> response = new ResponseList<List<VoidAdjustmentDto>>(voidAdjustmentList, totalRecords, true);
+			voidAdjustmentDto = voidAdjustmentList.get(voidAdjustmentList.size() - 1);
+			voidAdjustmentList.remove(voidAdjustmentList.size() - 1);
+			totalRecords = voidAdjustmentDto.getOffsetRecordCount();
+			ResponseList<List<VoidAdjustmentDto>> responseTimecardList = new ResponseList<List<VoidAdjustmentDto>>(voidAdjustmentList, totalRecords, true);
+			return responseTimecardList;
 		} catch (Exception e) {
 			return new ResponseList<List<VoidAdjustmentDto>>(null, 0, false);
 		}
