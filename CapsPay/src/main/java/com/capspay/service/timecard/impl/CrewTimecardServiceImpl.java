@@ -614,6 +614,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			timecardDayDto.setGridDate(currentTimecardDay.getGridDate());
 			BeanUtils.copyProperties(currentTimecardDay, timecardDayDto);
+			currentTimecardDay.setIsHoliday(0);
 			updatedTimecardDayList.set(timecardDayDto.getGridIndex(), currentTimecardDay);
 		}
 		return updatedTimecardDayList;
