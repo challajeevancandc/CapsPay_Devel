@@ -35,7 +35,7 @@ AS
                      Concat(format(ISNULL(Tcg.Work_start_date,tcd.g_date), 'MM-dd'), ' - (',IIF(tcg.pay_type_code LIKE 'HOL%','H',CONVERT(VARCHAR,tcd.G_Work_Day_Num)),') ', SUM(Tcg.G_hours), iif(isnull(Tcg.Pay_type_code, '') LIKE '%Day%', ' Day(s) ', ' Hours X '), format((Tcg.G_mult / 100.00), '0.00')
                      ,
                      ' @ ',
-                     isnull(Tcg.hourly_pay_rate,Tcg.g_calc_pay_rate), ' (', Tcg.Pay_type_code, ')') As Keyfield,
+                     IIF(Tcg.hourly_pay_rate=0,Tcg.g_calc_pay_rate,Tcg.hourly_pay_rate), ' (', Tcg.Pay_type_code, ')') As Keyfield,
                      Sum(Tcg.G_gross) AS Valuefield,
 				 REPLACE(CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val),',,',',') AS Account
           FROM       Capspay.Tc_timecard_gross Tcg
@@ -53,7 +53,7 @@ AS
             Tcg.Pay_type_code,
             ISNULL(Tcg.Work_start_date,tcd.g_date),tcd.G_Work_Day_Num,
             Tcg.G_mult,
-            isnull(Tcg.hourly_pay_rate,Tcg.g_calc_pay_rate),
+            IIF(Tcg.hourly_pay_rate=0,Tcg.g_calc_pay_rate,Tcg.hourly_pay_rate),
             Tch.Rate_units,
 		  CONCAT(tcg.Tk1_Val,',',tcg.Tk2_Val,',',tcg.Tk3_Val,',',tcg.Tk4_Val,',',tcg.Tk5_Val,',',tcg.Tk6_Val,',',tcg.Tk7_Val,',',tcg.Tk8_Val,',',tcg.Tk9_Val,',',tcg.Tk10_Val)
           HAVING
@@ -61,7 +61,7 @@ AS
           ORDER      BY
             Tcg.G_mult,
             Tcg.Pay_type_code,
-            isnull(Tcg.hourly_pay_rate,Tcg.g_calc_pay_rate)
+            IIF(Tcg.hourly_pay_rate=0,Tcg.g_calc_pay_rate,Tcg.hourly_pay_rate)
 
           INSERT INTO #tch_totals
           SELECT 2 AS Sortorder,
