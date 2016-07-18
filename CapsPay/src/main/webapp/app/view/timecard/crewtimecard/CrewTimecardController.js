@@ -2913,7 +2913,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 			me.lookupReference('estimatedGrossField').setValue(timecardHeaderRecord.get('estimatedGross') != null ? timecardHeaderRecord.get('estimatedGross') : '0.00');
 			me.lookupReference('employeeGrossField').setValue(timecardHeaderRecord.get('totalEmployeeGross') != null ? timecardHeaderRecord.get('totalEmployeeGross') : '0.00');
-			
+			if (me.lookupReference('employeeGrossField').getValue() < 0) {
+				me.lookupReference('computeAndSaveButton').disable();
+			}
 			if (timecardHeaderRecord.get('estimatedGross') > 0) {
 				if ((timecardHeaderRecord.get('estimatedGross') > timecardHeaderRecord.get('totalEmployeeGross'))
 						|| (timecardHeaderRecord.get('estimatedGross') < timecardHeaderRecord.get('totalEmployeeGross'))) {

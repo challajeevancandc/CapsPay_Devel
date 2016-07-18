@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	keepHourcardGrossList : null,
 	prevTypeCardTypeId : null,
 	rateUnits : '',
+	isNegativeTimeCard : false,
 	
 	renderColor : function() {
 		var me = this;
@@ -243,6 +244,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                         	   me.lookupReference('revertToCrewButton').show();
                            }
                            me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId); 
+                           me.checkNegTimecard(hourcardDetail);
                         }
                    }
            });
@@ -275,6 +277,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         		}
         	}
         });
+	},
+	
+	checkNegTimecard : function(hourcardDetail) {
+		var me = this;
+		if (hourcardDetail.totalGross < 0) {
+			me.isNegativeTimeCard = true;
+			me.lookupReference('saveHourcardButton').disable();
+			me.lookupReference('updateButton').disable();
+			me.lookupReference('deleteButton').disable();
+			me.lookupReference('saveAsNewButton').disable();
+		}
 	},
 	
 	loadDetail : function(hourcardDetail) {
@@ -2179,8 +2192,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						hourcardGrossRecord.get('contractUnionScheduleOccupationId'), hourcardGrossRecord.get('projectLocationId'), hourcardGrossRecord.get('clientProductionJobNumberId'),
 						hourcardGrossRecord.get('workZoneId'), hourcardGrossRecord.get('workStatus'),hourcardGrossRecord.get('contractType'), hourcardGrossRecord);
 				if (batchStatus == 'Open' || batchStatus == 'Submitted') {
-					me.lookupReference('updateButton').enable();
-					me.lookupReference('deleteButton').enable();
+					if (me.isNegativeTimeCard == false) {
+						me.lookupReference('updateButton').enable();
+						me.lookupReference('deleteButton').enable();
+					}
+					/*me.lookupReference('updateButton').enable();
+					me.lookupReference('deleteButton').enable();*/
 					me.lookupReference('viewDeductionButton').enable();
 					me.lookupReference('viewFringeButton').enable();
 					me.lookupReference('recalculateFringeButton').enable();
