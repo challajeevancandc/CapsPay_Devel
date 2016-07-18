@@ -197,7 +197,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						var isReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup').getValue() == true ? 1 : 0;
 						var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue() == true ? 1 : 0;
 						var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
-						
+						var isCheckReissue = 0;
+						if (adjustmentType == 'REISSUE_CHECK') {
+							isCheckReissue = 1;
+						}
 						if (adjustmentType == 'WAGE_MOVE') {
 							var paramsObject = {
 									//paySheetId : selectedRecord.paySheetId,
@@ -216,6 +219,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 									userId : Helper.getLoginUserId(),
 									isNegativeOnly : adjustmentType == 'CUSTOMER_VOID' ? 1 : 0,
 									negativeType : voidCheckRd == 1 ? voidCheckRd : rdCheckCashedCorrect,// negativeType,
+									adjustmentType : adjustmentType,
 									isAdjustBilling : isAdjustBilling,
 									adjustEor : isAdjustEor,
 									isUseOriginalResidentGeoCode : isUseOriginalResidentGeoCode,
@@ -224,7 +228,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 									isForceMtfRefund : isForceMtfRefund,
 									isReduceFwtToAvoidRecoup : isReduceFwtToAvoidRecoup,
 									isReduceSwtToAvoidRecoup : isReduceSwtToAvoidRecoup,
-									isCheckReissue : null, //isCheckReissue,
+									isCheckReissue : isCheckReissue, //isCheckReissue,
 									isNetReturned : isNetReturned,
 									targetEmployeeId : null,// targetEmployeeId,
 									targetSsn : '' // targetSsn
