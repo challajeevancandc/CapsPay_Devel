@@ -1,18 +1,18 @@
-CREATE PROCEDURE Capspay.usp_void_check_timecards (@P_Void_Batch_Id         BIGINT,
-                                                   @P_Original_Pay_Sheet_Id VARCHAR(Max),
-                                                   @P_User_Id               INT,
-                                                                @P_Is_Neg_Only                BIT,
-                                                                @P_Neg_Type                   VARCHAR(10),
-                                                                @P_Adj_Type                   VARCHAR(15),
-                                                                @P_Is_Adj_Billing             BIT,
-                                                                @P_Adj_Eor                    INT,
-                                                                @P_Use_Orig_Res_Geocode       INT,
-                                                                @P_Use_Orig_Fed_State_W4      INT,
-                                                                @P_Refund_Orig_Fees           BIT,
-                                                                @P_Force_Mtf_Refund           INT,
-                                                                @P_Reduce_Fwt_To_Avoid_Recoup INT,
-                                                                @P_Reduce_Swt_To_Avoid_Recoup INT,
-                                                                @P_Net_Returned               INT)
+CREATE PROCEDURE Capspay.usp_void_check_timecards (@P_Void_Batch_Id              BIGINT,
+                                                   @P_Original_Pay_Sheet_Id      VARCHAR(Max),
+                                                   @P_User_Id                    INT,
+                                                   @P_Is_Neg_Only                BIT,
+                                                   @P_Neg_Type                   VARCHAR(10),
+                                                   @P_Adj_Type                   VARCHAR(15),
+                                                   @P_Is_Adj_Billing             BIT,
+                                                   @P_Adj_Eor                    INT,
+                                                   @P_Use_Orig_Res_Geocode       INT,
+                                                   @P_Use_Orig_Fed_State_W4      INT,
+                                                   @P_Refund_Orig_Fees           BIT,
+                                                   @P_Force_Mtf_Refund           INT,
+                                                   @P_Reduce_Fwt_To_Avoid_Recoup INT,
+                                                   @P_Reduce_Swt_To_Avoid_Recoup INT,
+                                                   @P_Net_Returned               INT)
 AS
     SET Nocount ON;
 
@@ -704,7 +704,7 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.Timecard_Day_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcg.is_deleted = 0
 

@@ -483,7 +483,7 @@ AS
                       tch.pay_sheet_id,
                       tch_old.pay_sheet_id) sel ON sel.pay_sheet_id_old = pmt.pay_sheet_id
           WHERE      pmt.is_deleted = 0
-                     AND pmt.payment_status = ''
+                     AND ISNULL(pmt.payment_status,'') = ''
 
           -- Adjustment inside "Week" Window - START
           -- OK to write negative PS_DEDUCTIONS for Garnishments and MTFs

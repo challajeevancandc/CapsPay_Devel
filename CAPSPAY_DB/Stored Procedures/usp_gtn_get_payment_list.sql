@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_get_payment_list] @P_Invoice_Group_Id BIGINT
+ALTER PROCEDURE [CapsPay].[usp_gtn_get_payment_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
       SET Nocount ON;
@@ -35,14 +35,14 @@ AS
                           emp_m.ssn AS ssn,
                           emp_m.last_name + ', ' + emp_m.first_name AS employeeName,
                           ps.pay_sheet_id AS paySheetId,
-                          tch.timecard_header_id AS timecardHeaderId,
+                          MIN(tch.timecard_header_id) AS timecardHeaderId,
                           ig.pay_date AS payDate,
-                          isnull(tcha.is_void_check, 0) AS isVoidCheck,
-                          isnull(tcha.is_negative_adjustment, 0) AS isAdjustment,
-                          isnull(tcha.adjustment_type, '') AS adjustmentType,
-                          isnull(tcha.void_type, '') AS voidType,
-                          isnull(tcha.is_net_returned, 0) AS isNetReturned,
-                          tcg.is_taxable AS isTaxable,
+                          MIN(CONVERT(INT,ISNULL(tcha.is_void_check, 0))) AS isVoidCheck,
+                          MAX(ISNULL(CONVERT(INT,tcha.is_negative_adjustment), 0)) AS isAdjustment,
+                          MAX(ISNULL(tcha.adjustment_type, '')) AS adjustmentType,
+                          MAX(ISNULL(tcha.void_type, '')) AS voidType,
+                          MAX(ISNULL(CONVERT(INT,tcha.is_net_returned), 0)) AS isNetReturned,
+                          MAX(CONVERT(INT,tcg.is_taxable)) AS isTaxable,
                           iif(isnull(proj_emp.is_pay_expense_sep_check, 0) = 1, 1, emp.is_expense_on_sep_check) AS isPayExpenseSepCheck,
                           0 isAllowSeparatePayCheck,
                           '1' AS rowType,
@@ -94,14 +94,14 @@ AS
             emp_m.ssn,
             emp_m.last_name + ', ' + emp_m.first_name,
             ps.pay_sheet_id,
-            tch.timecard_header_id,
+            --tch.timecard_header_id,
             ig.pay_date,
-            isnull(tcha.is_void_check, 0),
-            isnull(tcha.is_negative_adjustment, 0),
-            isnull(tcha.adjustment_type, ''),
-            isnull(tcha.void_type, ''),
-            isnull(tcha.is_net_returned, 0),
-            tcg.is_taxable,
+            --ISNULL(tcha.is_void_check, 0),
+            --ISNULL(tcha.is_negative_adjustment, 0),
+            --ISNULL(tcha.adjustment_type, ''),
+            --ISNULL(tcha.void_type, ''),
+            --ISNULL(tcha.is_net_returned, 0),
+            --tcg.is_taxable,
             iif(isnull(proj_emp.is_pay_expense_sep_check, 0) = 1, 1, emp.is_expense_on_sep_check),
             iif(tcha.adjustment_type = 'Wrong_Employee', 0, tch.is_reduce_fwt_to_avoid_recoup),
             iif(tcha.adjustment_type = 'Wrong_Employee', 0, tch.is_reduce_swt_to_avoid_recoup),
