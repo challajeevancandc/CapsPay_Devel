@@ -142,18 +142,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
 			result.setStatus(gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser));
-			
-			// Reissue checks
-			PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
-			preInvoiceAudit.setInvoiceGroupId(invoiceGroupId);
-			preInvoiceAudit.setClientId(batchInfo.getClientId());
-			preInvoiceAudit.setUserId(updateUser.toString());
-			preInvoiceAudit.setEorId(batchInfo.getEorId());
-			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
-			preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
-			
-			submitReportService.generateReports(preInvoiceAudit, true);	
-			result.setStatus(InvoiceGroupStatusEnum.Processed.name());
 			isFinalized = 1;
 		} else {
 			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
@@ -170,19 +158,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
 				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
-			} else {
-				// Customer void 
-				PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
-				preInvoiceAudit.setInvoiceGroupId(invoiceGroupId);
-				preInvoiceAudit.setClientId(batchInfo.getClientId());
-				preInvoiceAudit.setUserId(updateUser.toString());
-				preInvoiceAudit.setEorId(batchInfo.getEorId());
-				preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
-				preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
-				
-				submitReportService.generateReports(preInvoiceAudit, true);		
-				result.setStatus(InvoiceGroupStatusEnum.Processed.name());
-			}
+			} 
+		}
+		
+		if (!result.getStatus().equalsIgnoreCase("Errored")) {
+			runReports(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, payDate, isFinalized);
 		}
 		
 		gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
@@ -220,6 +200,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		result.setStatus(runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0));
 		
+		if (!result.getStatus().equalsIgnoreCase("Errored")) {
+			runReports(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0);
+		}
+		
 		gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, result.getStatus(), 0);
 		
 		return result;
@@ -244,6 +228,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setPayDate(payDate);
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 0);
 		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
+		
+		if (!result.getStatus().equalsIgnoreCase("Errored")) {
+			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
+		}
+		
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), 0);
 		return result;
 	}
@@ -267,10 +256,26 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setPayDate(payDate);
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 1);
 		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
+		
+		if (!result.getStatus().equalsIgnoreCase("Errored")) {
+			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
+		}
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), "Processed".equalsIgnoreCase(result.getStatus()) ? 1 : 0);
 		return result;
 	}
 	
+	private void runReports(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception {
+		// Customer void 
+		PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+		preInvoiceAudit.setInvoiceGroupId(invoiceGroupId);
+		preInvoiceAudit.setClientId(clientId);
+		preInvoiceAudit.setUserId(updateUser.toString());
+		preInvoiceAudit.setEorId(eorId);
+		preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
+		preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
+		
+		submitReportService.generateReports(preInvoiceAudit, true);		
+	}
 	private String runGtn(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception  {
 		try {
 			
@@ -385,7 +390,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			logger.info("Completed GTN process for invoice group " + invoiceGroupId);
 			logger.info("-------------------------------------------------------");
 			
-			PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+/*			PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
 			preInvoiceAudit.setInvoiceGroupId(invoiceGroupId);
 			preInvoiceAudit.setClientId(clientId);
 			preInvoiceAudit.setUserId(updateUser.toString());
@@ -394,7 +399,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
 			
 			//preInvoiceAudit.setIsConsolidate(isFinalized == 1 ? 0 : 1); // TODO : verify
-			submitReportService.generateReports(preInvoiceAudit, true);			
+			submitReportService.generateReports(preInvoiceAudit, true);		*/	
 			
 			return "Processed";
 		} catch (Exception e) {
