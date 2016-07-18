@@ -142,6 +142,18 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
 			result.setStatus(gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser));
+			
+			// Reissue checks
+			PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+			preInvoiceAudit.setInvoiceGroupId(invoiceGroupId);
+			preInvoiceAudit.setClientId(batchInfo.getClientId());
+			preInvoiceAudit.setUserId(updateUser.toString());
+			preInvoiceAudit.setEorId(batchInfo.getEorId());
+			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
+			preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
+			
+			submitReportService.generateReports(preInvoiceAudit, true);	
+			result.setStatus(InvoiceGroupStatusEnum.Processed.name());
 			isFinalized = 1;
 		} else {
 			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
@@ -156,7 +168,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 			}
 			
-			result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
+			if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
+				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
+			} else {
+				// Customer void 
+				PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+				preInvoiceAudit.setInvoiceGroupId(invoiceGroupId);
+				preInvoiceAudit.setClientId(batchInfo.getClientId());
+				preInvoiceAudit.setUserId(updateUser.toString());
+				preInvoiceAudit.setEorId(batchInfo.getEorId());
+				preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
+				preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Processed.name());
+				
+				submitReportService.generateReports(preInvoiceAudit, true);		
+				result.setStatus(InvoiceGroupStatusEnum.Processed.name());
+			}
 		}
 		
 		gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);

@@ -18,16 +18,20 @@
 		        cl.eor_id AS eorId,
 		        cl.client_id AS clientId,
 		        cl.wc_group_id AS wcGroupId,
-		        cp.project_id AS projectId
+		        cp.project_id AS projectId,
+		        tcha.Adjustment_Type AS adjustmentType
 		FROM    Capspay.pa_batch pb WITH (NOLOCK) 
 		        INNER JOIN Capspay.cl_project cp  WITH (NOLOCK) ON cp.project_id = pb.project_id
+		        INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Batch_Id = pb.Batch_Id
+			   	LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha WITH (NOLOCK)  ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.is_deleted = 0
 		        INNER JOIN Capspay.cl_client cl  WITH (NOLOCK) ON cl.client_id = cp.client_id
 		        LEFT JOIN Capspay.pr_invoice inv  WITH (NOLOCK) ON inv.invoice_id = pb.invoice_id		                                            
 		        LEFT JOIN CapsPay.pr_invoice_group ig  WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id		                                            
 		WHERE   pb.is_deleted = 0
+				AND tch.is_deleted = 0
 		        AND cp.is_deleted = 0
 		        AND cl.is_deleted = 0
-		        AND batch_id = #{batchId}; 
+		        AND pb.batch_id = #{batchId}; 
 		
 	</select>
 	
