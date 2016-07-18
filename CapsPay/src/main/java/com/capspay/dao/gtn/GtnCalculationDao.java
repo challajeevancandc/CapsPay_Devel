@@ -123,5 +123,7 @@ public interface GtnCalculationDao {
 	void updateAdjustedEorTaxes(List<AdjustmentDto> adjustmentTaxes);
 
 	void updateAdjustedBillingTaxes(List<AdjustmentDto> adjustmentTaxes);
+
+	String getAdjustmentType(Long invoiceGroupId);
 	
 }

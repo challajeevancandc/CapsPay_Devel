@@ -76,4 +76,6 @@ public interface GtnService {
 
 	void processInvoiceGroupAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception;
 
+	String getAdjustmentType(Long invoiceGroupId);
+
 }

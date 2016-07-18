@@ -582,6 +582,12 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			throw e;
 		}
 	}
+	
+	@Override
+	public String getAdjustmentType(final Long invoiceGroupId) {
+		logger.info("GtnServiceImpl -> getAdjustmentType");
+		return gtnCalculationDao.getAdjustmentType(invoiceGroupId);
+	}
 
 
 	private AdjustmentDto updateAdjustmentTaxes(GtnGrossData taxes, Long invoiceGroupId, AdjustmentDto adjustment, BigDecimal diff) {

@@ -158,7 +158,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
 				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
-			} 
+			} else {
+				result.setStatus("Processed");
+			}
 		}
 		
 		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase("Errored")) {
@@ -220,6 +222,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			payDate = DateUtil.getCurrentDate();
 		}
 		
+		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
+		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		
 		result.setInvoiceGroupId(invoiceGroupId);
@@ -227,7 +231,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setEorId(eorId);
 		result.setPayDate(payDate);
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 0);
-		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
+		
+		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
+		} else {
+			result.setStatus("Processed");
+		}
 		
 		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase("Errored")) {
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
@@ -248,6 +257,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			payDate = DateUtil.getCurrentDate();
 		}
 		
+		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
+		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		
 		result.setInvoiceGroupId(invoiceGroupId);
@@ -255,11 +266,18 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setEorId(eorId);
 		result.setPayDate(payDate);
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 1);
+		
+		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
+		} else {
+			result.setStatus("Processed");
+		}
 		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
 		
 		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase("Errored")) {
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 		}
+		
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), "Processed".equalsIgnoreCase(result.getStatus()) ? 1 : 0);
 		return result;
 	}
