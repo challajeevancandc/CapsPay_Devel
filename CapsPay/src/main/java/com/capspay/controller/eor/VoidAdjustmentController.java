@@ -25,7 +25,11 @@ public class VoidAdjustmentController {
 	
 	@RequestMapping(value = "/voidAdjustmentController/getVoidAdjustmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<VoidAdjustmentDto>> getVoidAdjustmentList(Integer eorEmployeeId ,Integer clientId ,Integer projectId ,Integer officeId ,Integer bankId ,Long invoiceGroupIdFrom ,Long invoiceGroupIdTo ,Long batchIdFrom ,Long batchIdTo ,Integer checkNumberFrom ,Integer checkNumberTo ,String payDateFrom ,String payDateTo ,Integer isReIssuechecks, Integer startIndex, Integer pageSize) throws Exception {
+			ResponseList<List<VoidAdjustmentDto>> getVoidAdjustmentList(Integer eorEmployeeId, Integer clientId,
+					Integer projectId, Integer officeId, Integer bankId, Long invoiceGroupIdFrom, Long invoiceGroupIdTo,
+					Long batchIdFrom, Long batchIdTo, Integer checkNumberFrom, Integer checkNumberTo,
+					String payDateFrom, String payDateTo, Integer isReIssuechecks, Integer startIndex, Integer pageSize)
+					throws Exception {
 		logger.info("VoidAdjustmentController -> getVoidAdjustmentList");
 		try {
 			List<VoidAdjustmentDto> voidAdjustmentList = this.voidAdjustmentService.getVoidAdjustmentList(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks, startIndex, pageSize);
@@ -53,7 +57,12 @@ public class VoidAdjustmentController {
 	
 	@RequestMapping(value = "/voidAdjustmentController/performVoidAdjustment", method = RequestMethod.POST)
 	public @ResponseBody
-	String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly,String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) throws Exception {
+			String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly,
+					String negativeType, Integer isAdjustBilling, Integer adjustEor,
+					Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4,
+					Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup,
+					Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned,
+					Integer targetEorEmployeeId, String targetSsn) throws Exception {
 		logger.info("VoidAdjustmentController -> performVoidAdjustment");
 		return this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
 	}
