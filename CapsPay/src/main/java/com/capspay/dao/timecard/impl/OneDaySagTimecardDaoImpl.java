@@ -23,6 +23,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.ExpenseScaleRateData;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.OtherPayScaleRateData;
+import com.capspay.dto.timecard.SagExpenseDataDto;
 import com.capspay.model.timecard.TimecardOtherPay;
 import com.capspay.utils.ApplicationConstants;
 
@@ -195,6 +196,12 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 			expenseScaleRate = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getExpenseDefAndAssignmentList", params);
 		}
 		return expenseScaleRate;
+	}
+	
+	@Override
+	public SagExpenseDataDto getSagExpenseDetails(Long timecardHeaderId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getSagExpenseDetails");
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getSagExpenseDetails", timecardHeaderId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

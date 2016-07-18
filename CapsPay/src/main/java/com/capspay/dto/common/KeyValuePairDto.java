@@ -11,6 +11,8 @@ public class KeyValuePairDto implements Serializable {
 	private String keyField;
 
 	private String valueField;
+	
+	private String account;
 
 	public int getSortOrder() {
 		return sortOrder;
@@ -36,4 +38,12 @@ public class KeyValuePairDto implements Serializable {
 		this.valueField = valueField;
 	}
 
+	public String getAccount() {
+		return account;
+	}
+
+	public void setAccount(String account) {
+		this.account = account;
+	}
+	
 }

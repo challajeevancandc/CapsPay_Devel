@@ -34,6 +34,7 @@ import com.capspay.dto.timecard.ExpenseScaleRateData;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.OtherPayScaleRateData;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
+import com.capspay.dto.timecard.SagExpenseDataDto;
 import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
@@ -451,7 +452,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		if ((oneDaySagHeaderDto.getIsAuto() != null && oneDaySagHeaderDto.getIsAuto() == 1) || (oneDaySagHeaderDto.getAuto() != null && oneDaySagHeaderDto.getAuto().compareTo(BigDecimal.ZERO) > 0)) {
 			expenseDef = new ExpenseDefDto();
 			expenseDef.setExpenseCode("CAR");
-			expenseDef.setUnits(BigDecimal.ONE);
+			expenseDef.setUnits(new BigDecimal(oneDaySagHeaderDto.getIsAuto()));
 			expenseDef.setValue(oneDaySagHeaderDto.getAuto());
 			expenseCodeList.add(expenseDef);
 		}
@@ -490,7 +491,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					expenseDefinitionDto.setExpenseCode(expenseCode.getExpenseCode());
 					expenseDefinitionDto.setExpenseQuantity(expenseCode.getUnits());
 					if (expenseCode.getExpenseCode().equals("MIL")) {
-						expenseDefinitionDto.setExpenseTaxable(expenseCode.getValue().multiply(expenseDefinitions.getScaleRate()));
+						expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(expenseDefinitions.getScaleRate()));
 					} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1) {
 						expenseDefinitionDto.setExpenseTaxable(expenseDefinitions.getScaleRate());
 					} else {
@@ -564,6 +565,10 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 //			timecardDayDto.setIsAdditionalSpot(oneDaySagHeaderDto.getAdditionalSpot());
 			//timecardDayDto.setIsAutoApplyWrapGrace(isAutoApplyWrapGrace);
 			
+			timecardDayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
+			timecardDayDto.setIsApplyGracePeriod1(oneDaySagHeaderDto.getMeal1Grace());
+			timecardDayDto.setIsApplyGracePeriod2(oneDaySagHeaderDto.getMeal1Grace());
+			timecardDayDto.setIsApplyWrapPeriod(oneDaySagHeaderDto.getMeal2Wrap());
 			BeanUtils.copyProperties(timecardDayDto, timecardDay);
 			
 			timecardDay.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
@@ -589,7 +594,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			timecardDay.setMeal2TimeOut(oneDaySagHeaderDto.getMeal2Start());
 			timecardDay.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
 			timecardDay.setOtherAdjustment(oneDaySagHeaderDto.getAdjustment());
-			timecardDayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
+			
 			timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 		}
 		
@@ -724,9 +729,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				timecardIoService.saveOrUpdateTimecardNotes(noteDto);
 			}
 		}
-		if (oneDaySagHeaderDto.getTimecardHeaderId() != null) {
+		/*if (oneDaySagHeaderDto.getTimecardHeaderId() != null) {
 			oneDaySagHeaderDto = getTimecardHeaderDetail(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getTimecardType());
-		}
+		}*/
 		return oneDaySagHeaderDto;
 	}
 
@@ -747,6 +752,19 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			oneDaySagDto = oneDaySagTimecardDao.getTimecardHeaderDetail(timecardHeaderId);
 			
 			if (oneDaySagDto != null) {
+				
+				SagExpenseDataDto sagExpenseDataDto = new SagExpenseDataDto();
+				// read Expenses
+				sagExpenseDataDto = oneDaySagTimecardDao.getSagExpenseDetails(timecardHeaderId);
+				if (sagExpenseDataDto != null) {
+					oneDaySagDto.setAuto(sagExpenseDataDto.getAuto());
+					oneDaySagDto.setIsAuto(sagExpenseDataDto.getIsAuto() == null || sagExpenseDataDto.getIsAuto() == 0 ? 0 : sagExpenseDataDto.getIsAuto());
+					oneDaySagDto.setMileage(sagExpenseDataDto.getMileage());
+					oneDaySagDto.setMiles(sagExpenseDataDto.getMiles());
+					oneDaySagDto.setProps(sagExpenseDataDto.getProps());
+					oneDaySagDto.setWardrobe(sagExpenseDataDto.getWardrobe());
+				}
+ 				
 				
 				if(oneDaySagDto.getClientType().equals("COMMERCIAL") && oneDaySagDto.getIsForcePremOtBased10() == 1) {
 					oneDaySagDto.setIsPayPremiumOt(1);
@@ -772,7 +790,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				if(oneDaySagDto.getIsPayAtScaleRate() == 1) {
 					oneDaySagDto.setNegotiationRate(oneDaySagDto.getScaleRate());
 					//oneDaySagDto.setPayRate(oneDaySagDto.getScaleRate());
-					if(oneDaySagDto.getScaleRateUnit().compareTo(" ") <= 0) {
+					if(oneDaySagDto.getScaleRateUnit().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
 						oneDaySagDto.setRateUnit("H");
 					} else {
 						oneDaySagDto.setRateUnit(oneDaySagDto.getScaleRateUnit());
@@ -780,7 +798,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					oneDaySagDto.setHourlyPayRate(oneDaySagDto.getHourlyScaleRate());
 				} else {
 					oneDaySagDto.setNegotiationRate(oneDaySagDto.getPayRate());
-					if(oneDaySagDto.getRateUnit().compareTo(" ") <= 0) {
+					if(oneDaySagDto.getRateUnit().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
 						oneDaySagDto.setRateUnit("H");
 					} else {
 						oneDaySagDto.setRateUnit(oneDaySagDto.getRateUnit());

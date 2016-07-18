@@ -567,4 +567,23 @@
 		  aex.expense_code
 		  OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;       
     </select>
+    <select id="getSagExpenseDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.SagExpenseDataDto">
+    
+		SELECT  tce.timecard_header_id AS timecardHeaderId,
+		        SUM(IIF(exp_def.expense_name LIKE '%Car Allowance - Taxable%', tce.expense_amount, 0)) AS auto,
+		        SUM(IIF(exp_def.expense_name LIKE '%WARDROBE TAXABLE%', tce.expense_amount, 0)) AS wardrobe,
+		        SUM(IIF(exp_def.expense_name LIKE '%Props Taxable%', tce.expense_amount, 0)) AS props,
+		        SUM(IIF(exp_def.expense_name LIKE '%MILEAGE - TAXABLE%', tce.expense_amount, 0)) AS mileage,
+		        SUM(IIF(exp_def.expense_name LIKE '%Car Allowance - Taxable%', tce.Expense_Quantity, 0)) AS isAuto,
+		        SUM(IIF(exp_def.expense_name LIKE '%MILEAGE - TAXABLE%', tce.Expense_Quantity, 0)) AS miles
+		FROM    Capspay.Tc_Expense tce
+		        JOIN Capspay.As_Expense_Definition exp_def ON exp_def.expense_definition_id = tce.expense_definition_id
+		                                                      AND exp_def.is_deleted = 0
+		WHERE   tce.timecard_header_id = #{timecardHeaderId}
+		        AND tce.is_deleted = 0
+		GROUP BY tce.timecard_header_id
+		ORDER BY tce.timecard_header_id
+		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;    
+    
+    </select>
 </mapper>
