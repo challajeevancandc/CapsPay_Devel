@@ -1419,9 +1419,9 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 			
-			if (punchData.getPunchTime().compareTo(htgDetails.getTravelMaxHours()) > 0) {
+			if (htgDetails.getTravelMaxHours().compareTo(BigDecimal.ZERO) > 0 && punchData.getPunchTime().compareTo(htgDetails.getTravelMaxHours()) > 0) {
 				punchData.setPunchTime(htgDetails.getTravelMaxHours());
-			} else if (punchData.getPunchTime().compareTo(htgDetails.getTravelMinHours()) < 0) {
+			} else if (htgDetails.getTravelMinHours().compareTo(BigDecimal.ZERO) > 0 &&  punchData.getPunchTime().compareTo(htgDetails.getTravelMinHours()) < 0) {
 				punchData.setPunchTime(htgDetails.getTravelMinHours());
 			}
 			

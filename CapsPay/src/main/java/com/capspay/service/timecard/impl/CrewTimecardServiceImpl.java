@@ -321,10 +321,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if(holidayDateDto.getHolidayDate().equals(timecardDayDto.getGridDate())) {
 					timecardDayDto.setIsContractUnionHoliday(1);
 			 		timecardDayDto.setHolidayName(holidayDateDto.getHolidayName());
-					if(crewTimecardHeader.getTimecardHeaderId() == null || crewTimecardHeader.getTimecardHeaderId() < 1 || isFirstCompute) {
-						//Only set for unsaved days or changed date/union 
-						timecardDayDto.setIsHoliday(1);
-					}
+			 		timecardDayDto.setIsHoliday(1);
 				}
 			}
 		}
