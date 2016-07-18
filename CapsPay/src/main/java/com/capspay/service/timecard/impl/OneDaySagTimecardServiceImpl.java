@@ -739,13 +739,15 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			NoteDto noteDto = new NoteDto(); 
 			noteDto.setNote(crewTimecardDto.getNotes());
 			
-			if ((oneDaySagHeaderDto.getTextId() != null && oneDaySagHeaderDto.getTextId() > 0) ||  (noteDto.getNote() != null && noteDto.getNote().length() > 0)) {
+			if (noteDto.getNote() != null) {
 				
 				BeanUtils.copyProperties(oneDaySagHeaderDto, noteDto);
 				
 				if (noteDto.getTextId() == null || oneDaySagHeaderDto.getTextId() < 0) {
 					noteDto.setTextId(null);
-				} 
+				} else {
+					noteDto.setTextId(oneDaySagHeaderDto.getTextId());
+				}
 				noteDto.setParentKey(oneDaySagHeaderDto.getTimecardHeaderId()); 
 				noteDto.setUpdateCount(oneDaySagHeaderDto.getUpdateCount());
 				noteDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
