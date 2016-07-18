@@ -9,6 +9,7 @@ import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.common.KeyValuePairDto;
+import com.capspay.dto.common.MessageDto;
 
 public class OneDaySagHeaderDto implements Serializable {
 	
@@ -372,6 +373,7 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private List<KeyValuePairDto> totalList = new ArrayList<KeyValuePairDto>();
     
+    private List<MessageDto> messageList = new ArrayList<MessageDto>();
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1620,6 +1622,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setTotalList(List<KeyValuePairDto> totalList) {
 		this.totalList = totalList;
+	}
+
+	public List<MessageDto> getMessageList() {
+		return messageList;
+	}
+
+	public void setMessageList(List<MessageDto> messageList) {
+		this.messageList = messageList;
 	}
 
 }
