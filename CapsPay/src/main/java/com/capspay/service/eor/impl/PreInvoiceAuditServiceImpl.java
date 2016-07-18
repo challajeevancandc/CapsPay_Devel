@@ -161,7 +161,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			} 
 		}
 		
-		if (!result.getStatus().equalsIgnoreCase("Errored")) {
+		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase("Errored")) {
 			runReports(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, payDate, isFinalized);
 		}
 		
@@ -200,7 +200,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		result.setStatus(runGtn(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0));
 		
-		if (!result.getStatus().equalsIgnoreCase("Errored")) {
+		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase("Errored")) {
 			runReports(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, invoiceDate, 0);
 		}
 		
@@ -229,7 +229,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 0);
 		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
 		
-		if (!result.getStatus().equalsIgnoreCase("Errored")) {
+		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase("Errored")) {
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
 		}
 		
@@ -257,7 +257,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "Running", 1);
 		result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
 		
-		if (!result.getStatus().equalsIgnoreCase("Errored")) {
+		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase("Errored")) {
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 		}
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), "Processed".equalsIgnoreCase(result.getStatus()) ? 1 : 0);
