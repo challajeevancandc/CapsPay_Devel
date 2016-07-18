@@ -316,20 +316,21 @@
 	 	EXEC Capspay.usp_gtn_get_adjustment_list #{invoiceGroupId}, 1, 1;
 	 </select>
 	 
-	 <update id="updateEorTax" parameterType="com.capspay.dto.gtn.AdjustmentDto">
-	 	UPDATE Capspay.Ps_Eor_Tax
-		SET    amount_calculated_on = #{calculatedOn},
-       		   amount = #{amount},
-       		   update_count = 1
-		WHERE  ps_eor_tax_id = #{rowId}
-        	   AND update_count = 0 
+	 <update id="updateAdjustedEorTaxes" parameterType="java.util.List">
+		<foreach collection="erTaxes" item="tax"  separator=";">
+		    UPDATE CAPSPAY.Ps_Eor_Tax 
+		    SET amount_calculated_on = #{tax.calculatedOn},
+       		   amount = #{tax.amount}
+		    WHERE  ps_eor_tax_id = #{tax.rowId}
+		</foreach>
 	 </update>
 	 
-	 <update id="updateBillingTax" parameterType="com.capspay.dto.gtn.AdjustmentDto">
-	 	UPDATE Capspay.Tc_Timecard_Billing_Tax
-		SET    amount_billed_on = #{calculatedOn},
-       		   amount = #{amount}
-		WHERE  timecard_billing_tax_id = #{rowId} 
+	 <update id="updateAdjustedBillingTaxes" parameterType="java.util.List">
+	 	<foreach collection="erTaxes" item="tax"  separator=";">
+		    UPDATE CAPSPAY.Tc_Timecard_Billing_Tax
+		    SET amount_billed_on = #{tax.calculatedOn},
+       		   amount = #{tax.amount}
+		    WHERE  ps_eor_tax_id = #{tax.rowId}
+		</foreach>
 	 </update>
-	 
 </mapper>

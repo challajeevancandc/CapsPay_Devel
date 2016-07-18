@@ -120,8 +120,8 @@ public interface GtnCalculationDao {
 
 	List<GtnYtdTaxGrossDto> getEorEmployeeBillingYtdForAdjustmentList(int eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
 
-	void updateEorTax(AdjustmentDto adjustmentTax);
+	void updateAdjustedEorTaxes(List<AdjustmentDto> adjustmentTaxes);
 
-	void updateBillingTax(AdjustmentDto adjustmentTax);
+	void updateAdjustedBillingTaxes(List<AdjustmentDto> adjustmentTaxes);
 	
 }

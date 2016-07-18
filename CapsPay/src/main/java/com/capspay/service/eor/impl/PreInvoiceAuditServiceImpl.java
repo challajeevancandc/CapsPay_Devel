@@ -122,6 +122,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 600)
 	public PreInvoiceAuditDto performGtnProcess(Long batchId, Integer updateUser) throws Exception {
 		int isFinalized = 0;
 		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
@@ -138,15 +139,16 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		result.setClientId(batchInfo.getClientId());
 		result.setEorId(batchInfo.getEorId());
 		result.setPayDate(payDate);
-		if ("Reissue-Checks".equals(batchInfo.getBatchType())) {
+		
+		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
 			result.setStatus(gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser));
 			isFinalized = 1;
 		} else {
 			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
-			if ("Adjustment".equals(batchInfo.getBatchType())) {
+			if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
 				try {
 					gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);
-					gtnService.processInvoiceGroupAdjustments(invoiceGroupId);
+					gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
 				} catch (Exception e) {
 					result.setStatus("Errored");
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);

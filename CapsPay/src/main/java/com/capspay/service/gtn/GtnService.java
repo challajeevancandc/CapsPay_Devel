@@ -74,6 +74,6 @@ public interface GtnService {
 
 	void createNegativesForAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception;
 
-	void processInvoiceGroupAdjustments(Long invoiceGroupId) throws Exception;
+	void processInvoiceGroupAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception;
 
 }

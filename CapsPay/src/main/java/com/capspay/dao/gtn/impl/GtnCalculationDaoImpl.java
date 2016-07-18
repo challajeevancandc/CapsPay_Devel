@@ -462,15 +462,15 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 
 	@Override
-	public void updateEorTax(AdjustmentDto adjustmentTax) {
-		logger.info("GtnCalculationDaoImpl -> updateEorTax");
-		sessionTemplate.update("gtnCalculationSqlMap.updateEorTax", adjustmentTax);
+	public void updateAdjustedEorTaxes(List<AdjustmentDto> adjustmentTaxes) {
+		logger.info("GtnCalculationDaoImpl -> updateEorTaxes");
+		sessionTemplate.update("gtnCalculationSqlMap.updateAdjustedEorTaxes", adjustmentTaxes);
 	}
 
 	@Override
-	public void updateBillingTax(AdjustmentDto adjustmentTax) {
+	public void updateAdjustedBillingTaxes(List<AdjustmentDto> adjustmentTaxes) {
 		logger.info("GtnCalculationDaoImpl -> updateBillingTax");
-		sessionTemplate.update("gtnCalculationSqlMap.updateBillingTax", adjustmentTax);
+		sessionTemplate.update("gtnCalculationSqlMap.updateAdjustedBillingTaxes", adjustmentTaxes);
 	}
 
 	@Override

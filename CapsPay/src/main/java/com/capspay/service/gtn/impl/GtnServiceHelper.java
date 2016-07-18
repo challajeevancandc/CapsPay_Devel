@@ -1,5 +1,15 @@
 package com.capspay.service.gtn.impl;
 
+import static com.capspay.utils.GtnConstants.STR_FICA;
+import static com.capspay.utils.GtnConstants.STR_MEDI;
+import static com.capspay.utils.GtnConstants.STR_ZERO;
+import static com.capspay.utils.GtnConstants.TAX_CODE_FICA;
+import static com.capspay.utils.GtnConstants.TAX_CODE_FIT;
+import static com.capspay.utils.GtnConstants.TAX_CODE_FUTA;
+import static com.capspay.utils.GtnConstants.TAX_CODE_FUTA_SUPP;
+import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
+import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -18,6 +28,7 @@ import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnStateGrossDataDetails;
+import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.utils.ApplicationConstants;
@@ -1662,5 +1673,76 @@ public class GtnServiceHelper {
 		} 
 		
 		return null;
+	}
+	
+	
+	public static void addYtdGrossForEmployee(GtnGrossData gtnData, GtnYtdTaxGrossDto ytdGross) {
+		logger.info("addYtdGrossForEmployee - Started");
+		if (ytdGross.getTaxType().substring(0, 2).equals(STR_ZERO)) {
+			// FED TAX
+			if (TAX_CODE_FIT.equals(ytdGross.getTaxType())) {
+				if (ytdGross.getIsSupplemental() == 1) {
+					gtnData.setYtdFitSupplementalWages(ytdGross.getTaxable());
+				}
+				else {
+					gtnData.setYtdFitTaxes(ytdGross.getAmount());
+					gtnData.setYtdFitWages(ytdGross.getTaxable());
+					gtnData.setYtdFitCalculatedOn(ytdGross.getTaxable());
+				}
+			} else if (TAX_CODE_FUTA.equals(ytdGross.getTaxType())) {
+				
+				gtnData.setYtdErFutaTaxes(ytdGross.getAmount());
+				gtnData.setYtdErFutaWages(ytdGross.getTaxable());
+				gtnData.setYtdErFutaCalculatedOn(ytdGross.getCalculatedOn());
+				
+			} else if (TAX_CODE_FUTA_SUPP.equals(ytdGross.getTaxType())) {
+				
+				gtnData.setYtdErFutaSupTaxes(ytdGross.getAmount());
+				gtnData.setYtdErFutaSupWages(ytdGross.getTaxable());
+				gtnData.setYtdErFutaSupCalculatedOn(ytdGross.getCalculatedOn());
+				
+			} else if (ytdGross.getTaxType().contains(STR_FICA)) {
+				
+				if (TAX_CODE_FICA.equals(ytdGross.getTaxType())) {
+					gtnData.setYtdFicaTaxes(ytdGross.getAmount());
+					gtnData.setYtdFicaWages(ytdGross.getTaxable());
+					gtnData.setYtdFicaCalculatedOn(ytdGross.getCalculatedOn());
+				} else {
+					gtnData.setYtdErFicaTaxes(ytdGross.getAmount());
+					gtnData.setYtdErFicaWages(ytdGross.getTaxable());
+					gtnData.setYtdErFicaCalculatedOn(ytdGross.getCalculatedOn());
+				}
+				
+			} else if (ytdGross.getTaxType().contains(STR_MEDI)) {
+				
+				if (TAX_CODE_MEDICARE.equals(ytdGross.getTaxType())) {
+					gtnData.setYtdMediTaxes(ytdGross.getAmount());
+					gtnData.setYtdMediWages(ytdGross.getTaxable());
+					gtnData.setYtdMediCalculatedOn(ytdGross.getCalculatedOn());
+				} else if (TAX_CODE_MEDICARE2.equals(ytdGross.getTaxType())) {
+					gtnData.setYtdMedi2Taxes(ytdGross.getAmount());
+					gtnData.setYtdMedi2Wages(ytdGross.getTaxable());
+					gtnData.setYtdMedi2CalculatedOn(ytdGross.getCalculatedOn());
+				} else {
+					gtnData.setYtdErMediTaxes(ytdGross.getAmount());
+					gtnData.setYtdErMediWages(ytdGross.getTaxable());
+					gtnData.setYtdErMediCalculatedOn(ytdGross.getCalculatedOn());
+				}
+			} 
+		} else {
+			// STATE TAx
+			GtnGrossYtdData  grossYtdData = new  GtnGrossYtdData();
+			grossYtdData.setTaxable(ytdGross.getTaxable());
+			grossYtdData.setCalculatedOn(ytdGross.getCalculatedOn());
+			grossYtdData.setTaxes(ytdGross.getAmount());
+			grossYtdData.setTaxCode(ytdGross.getTaxType());
+			
+			if (ytdGross.getIsSupplemental() == 1) {
+				grossYtdData.setTaxableSupplemental(ytdGross.getTaxable());
+			}
+			
+			gtnData.getYtdStateTaxGross().put(ytdGross.getTaxType(), grossYtdData);
+		}
+		logger.info("addYtdGrossForEmployee - Completed");
 	}
 }

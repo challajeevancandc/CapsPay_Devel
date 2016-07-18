@@ -4,34 +4,31 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 public class AdjustmentDto implements Serializable {
-	
-	/**
-	 * 
-	 */
+
 	private static final long serialVersionUID = 2269821570744625161L;
 
 	private Long timecardHeaderId;
-	
+
 	private Integer eorEmployeeId;
-	
+
 	private Integer eorId;
-	
+
 	private Integer rowId;
-	
+
 	private String rowType;
-	
+
 	private String rowTableType;
-	
+
 	private BigDecimal ytdLimit;
-	
+
 	private BigDecimal taxable;
-	
+
 	private BigDecimal calculatedOn;
-	
+
 	private BigDecimal amount;
-	
+
 	private BigDecimal taxRate;
-	
+
 	private int isSupplementalPay;
 
 	public Long getTimecardHeaderId() {
@@ -129,7 +126,5 @@ public class AdjustmentDto implements Serializable {
 	public void setIsSupplementalPay(int isSupplementalPay) {
 		this.isSupplementalPay = isSupplementalPay;
 	}
-	
-	
-	
+
 }
