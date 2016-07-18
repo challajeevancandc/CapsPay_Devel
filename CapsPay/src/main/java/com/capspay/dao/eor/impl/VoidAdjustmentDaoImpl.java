@@ -104,7 +104,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 
 	@Override
-	public String performReissueCheck(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
+	public String performReissueCheck(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
 		logger.info("VoidAdjustmentDaoImpl -> performReissueCheck");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -114,6 +114,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("userId", userId);
 		params.put("isNegativeOnly", isNegativeOnly);
 		params.put("negativeType", negativeType);
+		params.put("adjustmentType", adjustmentType);
 		params.put("isAdjustBilling", isAdjustBilling);
 		params.put("adjustEor", adjustEor);
 		params.put("isUseOriginalResidentGeoCode", isUseOriginalResidentGeoCode);
@@ -132,7 +133,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 	
 	@Override
-	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
+	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
 		logger.info("VoidAdjustmentDaoImpl -> performVoidAdjustment");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -142,6 +143,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("userId", userId);
 		params.put("isNegativeOnly", isNegativeOnly);
 		params.put("negativeType", negativeType);
+		params.put("adjustmentType", adjustmentType);
 		params.put("isAdjustBilling", isAdjustBilling);
 		params.put("adjustEor", adjustEor);
 		params.put("isUseOriginalResidentGeoCode", isUseOriginalResidentGeoCode);
