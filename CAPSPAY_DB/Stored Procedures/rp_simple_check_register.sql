@@ -523,7 +523,7 @@ AS
                                                AND payment.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = payment.pay_sheet_id
                                                    AND tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = payment.Timecard_Header_Void_Id
                                                                AND tcha.is_deleted = 0
       WHERE      (tcha.Timecard_Header_Id IS NULL
                    OR payment.payment_status = 'V')
