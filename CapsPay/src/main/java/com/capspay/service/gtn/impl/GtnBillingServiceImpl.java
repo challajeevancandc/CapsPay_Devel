@@ -209,7 +209,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							
 							BigDecimal originalAmountCalculatedOn = gtnTimecardBillingDto.getCalculatedOn();
 							gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getNotBeforeClientTotalGross().subtract(clientTotalGross));
-							gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().multiply(gtnTimecardBillingDto.getCalculatedOn()).divide(originalAmountCalculatedOn, 2, RoundingMode.HALF_UP));
+							if (originalAmountCalculatedOn.compareTo(BigDecimal.ZERO) > 0) {
+								gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().multiply(gtnTimecardBillingDto.getCalculatedOn()).divide(originalAmountCalculatedOn, 2, RoundingMode.HALF_UP));
+							} else {
+								gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
+							}
 						}
 						
 						if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
@@ -224,7 +228,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								} else if (ytdFeesCalculatedOn.add(gtnTimecardBillingDto.getCalculatedOn()).compareTo(gtnTimecardBillingDto.getFeeLimit()) > 0) {
 									BigDecimal originalCalculatedOn = gtnTimecardBillingDto.getCalculatedOn();
 									gtnTimecardBillingDto.setCalculatedOn(gtnTimecardBillingListDto.getFeeLimit().subtract(ytdFeesCalculatedOn));
-									gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeeLimit().multiply(gtnTimecardBillingDto.getCalculatedOn()).divide(originalCalculatedOn, 2, RoundingMode.HALF_UP));
+									
+									if (originalCalculatedOn.compareTo(BigDecimal.ZERO) > 0) {
+										gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeeLimit().multiply(gtnTimecardBillingDto.getCalculatedOn()).divide(originalCalculatedOn, 2, RoundingMode.HALF_UP));
+									} else {
+										gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
+									}
 								}
 							}
 						}
