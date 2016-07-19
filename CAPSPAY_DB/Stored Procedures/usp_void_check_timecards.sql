@@ -1,4 +1,4 @@
-ALTER PROCEDURE Capspay.usp_void_check_timecards (@P_Void_Batch_Id              BIGINT,
+CREATE PROCEDURE Capspay.usp_void_check_timecards (@P_Void_Batch_Id              BIGINT,
                                                    @P_Original_Pay_Sheet_Id      VARCHAR(Max),
                                                    @P_User_Id                    INT,
                                                    @P_Is_Neg_Only                BIT,
@@ -780,7 +780,7 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.Timecard_Day_Id
                                                     AND tcd_new.is_deleted = 0
 	 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
       WHERE      tcf.is_deleted = 0 AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
