@@ -17,11 +17,11 @@ AS
     SET Nocount ON;
 
   BEGIN
-      --IF NOT EXISTS(SELECT 1
-      --              FROM   Capspay.Pa_Batch
-      --              WHERE  batch_id = @P_Cred_Debt_Batch_Id
-      --                     AND batch_type = 'Reissue-Checks')
-      --  RETURN;
+      IF NOT EXISTS(SELECT 1
+                    FROM   Capspay.Pa_Batch
+                    WHERE  batch_id = @P_Cred_Debt_Batch_Id
+                           AND batch_type = 'Adjustment')
+        RETURN;
 
       --Loading pay_sheet parameters into table to query further
       DECLARE @Sql NVARCHAR(Max);
