@@ -385,12 +385,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							} 
 							
 							
-							if (gtnTimecardBillingListDto != null && gtnTimecardBillingDto.getPreviousDescription() != null) {
-								if (gtnTimecardBillingDto.getDescription().length() > 50) {
+							if (gtnTimecardBillingDto != null && gtnTimecardBillingDto.getPreviousDescription() != null) {
+								if (gtnTimecardBillingDto.getPreviousDescription().length() > 50) {
 									// To avoid Data truncation - change 
-									billingFee.setDescription(gtnTimecardBillingDto.getDescription().substring(0, 49));
+									billingFee.setDescription(gtnTimecardBillingDto.getPreviousDescription().substring(0, 49));
 								} else {
-									billingFee.setDescription(gtnTimecardBillingDto.getDescription());
+									billingFee.setDescription(gtnTimecardBillingDto.getPreviousDescription());
 								}
 							}
 							
@@ -452,10 +452,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		}
 		
 		if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
-			if (!feeTypeInvoiceFee.isEmpty() && gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(getFeeTypeInvoiceFee(previousFeeTypeId)) <= 0) {
+			if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(getFeeTypeInvoiceFee(previousFeeTypeId)) <= 0) {
 				gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
 			} else if (gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().compareTo(getFeeTypeInvoiceFee(previousFeeTypeId).add(gtnTimecardBillingDto.getFeesable())) < 0) {
-				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getCapTotalInvoiceAmount().subtract(getFeeTypeInvoiceFee(previousFeeTypeId)));
+				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount().subtract(getFeeTypeInvoiceFee(previousFeeTypeId)));
 				incrementFeeTypeInvoiceFee(previousFeeTypeId, gtnTimecardBillingDto.getPreviousCapTotalInvoiceAmount());
 			} else {
 				incrementFeeTypeInvoiceFee(previousFeeTypeId, gtnTimecardBillingDto.getFeesable());
@@ -827,8 +827,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						} 
 						
 						// To avoid Data truncation - change it
-						if (gtnBillingFringeDto.getDescription() != null && gtnBillingFringeDto.getDescription().length() > 50) {
-							billingFee.setDescription(gtnBillingFringeDto.getDescription().substring(0, 49));
+						if (gtnBillingFringeDto != null && gtnBillingFringeDto.getPreviousDescription() != null) {
+							if (gtnBillingFringeDto.getPreviousDescription().length() > 50) {
+								// To avoid Data truncation - change 
+								billingFee.setDescription(gtnBillingFringeDto.getPreviousDescription().substring(0, 49));
+							} else {
+								billingFee.setDescription(gtnBillingFringeDto.getPreviousDescription());
+							}
 						}
 						
 						billingFee.setAmountBilledOn(gtnBillingFringeDto.getCalculatedOn());
@@ -1129,10 +1134,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							
 						} 
 						
-						/*// To avoid Data truncation - change it
-						if (taxBillingDto.getDescription() != null && taxBillingDto.getDescription().length() > 50) {
-							billingTax.setDescription(taxBillingDto.getDescription().substring(0, 49));
-						}*/
+						if (taxBillingDto != null && taxBillingDto.getPreviousDescription() != null) {
+							if (taxBillingDto.getPreviousDescription().length() > 50) {
+								// To avoid Data truncation  
+								billingFee.setDescription(taxBillingDto.getPreviousDescription().substring(0, 49));
+							} else {
+								billingFee.setDescription(taxBillingDto.getPreviousDescription());
+							}
+						}
 						
 						billingFee.setAmountBilledOn(taxBillingDto.getCalculatedOn());
 						billingFee.setAmount(taxBillingDto.getFeesable());
@@ -1286,6 +1295,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						} else {
 							rateType = "?";
 						} 
+						
+						if (batchLevelFeeDto != null && batchLevelFeeDto.getPreviousDescription() != null) {
+							if (batchLevelFeeDto.getPreviousDescription().length() > 50) {
+								// To avoid Data truncation  
+								batchBillingFee.setDescription(batchLevelFeeDto.getPreviousDescription().substring(0, 49));
+							} else {
+								batchBillingFee.setDescription(batchLevelFeeDto.getPreviousDescription());
+							}
+						}
+						
 						batchBillingFee.setFeeTypeId(previousFeeTypeId);
 						batchBillingFee.setAmount(batchLevelFeeDto.getCalculatedOn());
 						batchBillingFee.setAmount(batchLevelFeeDto.getFeesable());
@@ -1566,10 +1585,15 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								
 							} 
 							
-							/*// To avoid Data truncation - change it
-							if (wCompDto.getDescription() != null && wCompDto.getDescription().length() > 50) {
-								billingTax.setDescription(wCompDto.getDescription().substring(0, 49));
-							}*/
+							
+							if (wCompDto != null && wCompDto.getPreviousDescription() != null) {
+								if (wCompDto.getPreviousDescription().length() > 50) {
+									// To avoid Data truncation  
+									billingFee.setDescription(wCompDto.getPreviousDescription().substring(0, 49));
+								} else {
+									billingFee.setDescription(wCompDto.getPreviousDescription());
+								}
+							}
 							
 							billingFee.setAmountBilledOn(wCompDto.getCalculatedOn());
 							billingFee.setAmount(wCompDto.getFeesable());
