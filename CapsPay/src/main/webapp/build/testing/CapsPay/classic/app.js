@@ -343087,18 +343087,18 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         me.loadEorEmployeeList(true);
     },
     /*var empSearchComboStore = me.getStore('empSearchComboList');
-						// open Eor Employee search window
-						Ext.create('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin',
-										{
-											staticStoreData : empSearchComboStore
-										});*/
+		// open Eor Employee search window
+		Ext.create('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin',
+						{
+							staticStoreData : empSearchComboStore
+						});*/
     onCheckCashedCorrectChange: function(field, newVal, oldVal) {},
     //var me = this;
     /*if(field.getValue()) {
-							me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
-						} else {
-							me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
-						}*/
+			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
+		} else {
+			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
+		}*/
     onGridRecordSelect: function() {
         var me = this;
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -343134,9 +343134,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             if (selectedRecord != undefined) {
                 if (adjustmentType == 'WAGE_MOVE') {
                     /*if (selectedRecord == undefined) {
-										Ext.Msg.alert("Error","You must select one row in order to perform a wage move - all pay for that employee will be moved!");
-									} 
-									else*/
+						Ext.Msg.alert("Error","You must select one row in order to perform a wage move - all pay for that employee will be moved!");
+					} 
+					else*/
                     if (selectedRecord.ssn == targetssn) {
                         Ext.Msg.alert("Error", "For a Wage Move, the SSNs must be different!");
                     } else if (selectedRecord.paymentStatus != 'C') {
@@ -343149,9 +343149,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                             buttons: Ext.Msg.YESNO,
                             icon: Ext.Msg.QUESTION,
                             fn: function(btn) {
-                                if (btn === 'yes') {
-                                    me.performVoidAdjustment(me);
-                                } else {
+                                if (btn === 'yes') {} else //									me.performVoidAdjustment(me);
+                                {
                                     return;
                                 }
                             }
@@ -343162,7 +343161,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     if (selectedRecord.paymentStatus != null) {
                         if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) {
                             Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
-                        } else if (!(selectedRecord.paymentType != 'D' && rdVoidCheck.getValue() == true)) {
+                        } else if ((selectedRecord.paymentType != 'D' && rdVoidCheck.getValue() == true)) {
                             Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
                         } else if (selectedRecord.payDate.substring(0, 4) < previousYear) {
                             Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
@@ -343170,17 +343169,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                             Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
                         } else if (processingYear != selectedRecord.payDate.substring(0, 4)) {
                             Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
-                        } else {
-                            me.performVoidAdjustment(me);
-                        }
-                    } else if (newBatchId == null) {
-                        Ext.Msg.alert("Error", "Please select a valid Adjustment Batch.");
-                    } else {
-                        me.performVoidAdjustment(me);
+                        } else {}
                     }
+                    //							me.performVoidAdjustment(me);
+                    else if (newBatchId == null) {
+                        Ext.Msg.alert("Error", "Please select a valid Adjustment Batch.");
+                    } else {}
                 }
             }
-        } else {
+        } else //						me.performVoidAdjustment(me);
+        {
             Ext.Msg.alert("Error", "No rows are selected!");
         }
     },
@@ -343455,12 +343453,30 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             me.loadEorEmployeeList(true);
         }
     },
+    onEnterKeyPressedVoidAdjust: function(field, e) {
+        var me = this;
+        if (e.getKey() == e.ENTER) {
+            me.getVoidAdjustmentList();
+        }
+    },
     getVoidAdjustmentList: function(selectedRecord) {
         var me = this;
         var currentForm = me.lookupReference('northVoidAdjustmentForm').getValues();
         var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
         var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
         var voidAdjustmentListStore = me.getStore('voidAdjustmentList');
+        if (!Ext.isEmpty(currentForm.batchIdFrom) && Ext.isEmpty(currentForm.batchIdTo)) {
+            currentForm.batchIdTo = currentForm.batchIdFrom;
+        }
+        if (!Ext.isEmpty(currentForm.invoiceGroupIdFrom) && Ext.isEmpty(currentForm.invoiceGroupIdTo)) {
+            currentForm.invoiceGroupIdTo = currentForm.invoiceGroupIdFrom;
+        }
+        if (!Ext.isEmpty(currentForm.checkNumberFrom) && Ext.isEmpty(currentForm.checkNumberTo)) {
+            currentForm.checkNumberTo = currentForm.checkNumberFrom;
+        }
+        if (!Ext.isEmpty(currentForm.payDateFrom) && Ext.isEmpty(currentForm.payDateTo)) {
+            currentForm.payDateTo = currentForm.payDateFrom;
+        }
         //if (me.lookupReference('txtEorEmployeeId').getValue() > 0) {
         if (clientCmb) {
             voidAdjustmentListStore.getProxy().setExtraParams({
@@ -343503,8 +343519,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         }
     },
     /*} else {
-							Helper.showMessage('Error', "You must select an SSN", null, Ext.MessageBox.ERROR);
-						}*/
+			Helper.showMessage('Error', "You must select an SSN", null, Ext.MessageBox.ERROR);
+		}*/
     onEmpSearchComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var empSerch = cmb.getValue();
@@ -343646,9 +343662,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             }
         }
         /*if(me.eorEmployeeId == null && checkNum == "") {
-							Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
-							return false;
-						}*/
+			Helper.showMessage('Error', "You must provide an SSN or a check number.", null, Ext.MessageBox.ERROR);
+			return false;
+		}*/
         return true;
     },
     getEorEmployeeList: function(params, isTargetssn) {
@@ -344136,14 +344152,20 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                     fieldLabel: 'From',
                                     margin: '0 0 0 10',
                                     name: 'invoiceGroupIdFrom',
-                                    width: 120
+                                    width: 120,
+                                    listeners: {
+                                        specialkey: 'onEnterKeyPressedVoidAdjust'
+                                    }
                                 },
                                 {
                                     xtype: 'textfield',
                                     fieldLabel: 'To',
                                     margin: '0 0 0 10',
                                     name: 'invoiceGroupIdTo',
-                                    width: 120
+                                    width: 120,
+                                    listeners: {
+                                        specialkey: 'onEnterKeyPressedVoidAdjust'
+                                    }
                                 }
                             ]
                         },
@@ -344162,14 +344184,20 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                     fieldLabel: '',
                                     margin: '0 0 0 10',
                                     name: 'batchIdFrom',
-                                    width: 120
+                                    width: 120,
+                                    listeners: {
+                                        specialkey: 'onEnterKeyPressedVoidAdjust'
+                                    }
                                 },
                                 {
                                     xtype: 'textfield',
                                     fieldLabel: '',
                                     margin: '0 0 0 10',
                                     name: 'batchIdTo',
-                                    width: 120
+                                    width: 120,
+                                    listeners: {
+                                        specialkey: 'onEnterKeyPressedVoidAdjust'
+                                    }
                                 }
                             ]
                         },
@@ -344188,14 +344216,20 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                     fieldLabel: '',
                                     margin: '0 0 0 10',
                                     name: 'checkNumberFrom',
-                                    width: 120
+                                    width: 120,
+                                    listeners: {
+                                        specialkey: 'onEnterKeyPressedVoidAdjust'
+                                    }
                                 },
                                 {
                                     xtype: 'textfield',
                                     fieldLabel: '',
                                     margin: '0 0 0 10',
                                     name: 'checkNumberTo',
-                                    width: 120
+                                    width: 120,
+                                    listeners: {
+                                        specialkey: 'onEnterKeyPressedVoidAdjust'
+                                    }
                                 }
                             ]
                         },
@@ -367058,10 +367092,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             success: function(response) {
                 try {
                     var responseObj = Ext.decode(response.responseText);
-                    if (responseObj) {
+                    var errorList = [];
+                    me.errorList = null;
+                    var isMsgBoxHidden = false;
+                    if (responseObj.messageList != "" && responseObj.messageList != null) {
+                        Ext.MessageBox.hide();
+                        isMsgBoxHidden = true;
+                        for (var i = 0; i < responseObj.messageList.length; i++) {
+                            errorList.push(responseObj.messageList[i].message);
+                        }
+                        me.errorList = errorList;
+                        me.showErrors(errorList);
+                    }
+                    if (responseObj.isSuccess == 1) {
                         //set compute flag to auto refresh timecard screen
                         Helper.setComputeFlag(true);
                         me.sagTimecardData = responseObj;
+                        me.expenseList = [];
+                        me.tempDeductionList = [];
                         //load crew timecard
                         //	                	me.loadTimecard(responseObj, "Read");
                         me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
@@ -367084,6 +367132,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 }
             }
         });
+    },
+    showErrors: function(errorList) {
+        var errorWindow = Ext.create('CapsPay.view.timecard.ClientValidationWindow');
+        var errorTextAreaField = Ext.ComponentQuery.query('#clientValidationWindowId', errorWindow)[0];
+        var errorText = "";
+        for (var i = 0; i < errorList.length; i++) {
+            if (i == 0) {
+                errorText = errorList[i];
+            } else {
+                errorText += "\n" + errorList[i];
+            }
+        }
+        errorTextAreaField.setValue(errorText);
     },
     /*
 	 * returns true if the passed status is 'Open'
@@ -367178,6 +367239,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
     loadDetail: function(sagTimecardData, request) {
         var me = this;
         Ext.MessageBox.hide();
+        //to clear expense list
+        me.expenseList = [];
+        //to clear deduction list
+        me.tempDeductionList = [];
         if (me.isOpen()) {
             me.lookupReference('saveOnlyButton').enable();
             me.lookupReference('computeAndSaveButton').enable();
@@ -371286,5 +371351,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
