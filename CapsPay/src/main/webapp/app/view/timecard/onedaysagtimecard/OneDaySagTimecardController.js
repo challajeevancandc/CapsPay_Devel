@@ -176,7 +176,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					oneDaySagHeaderDto.deductions = me.tempDeductionList;
 				}
 				
-				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
+//				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
 			}
 			
 		} catch (e) {
@@ -1098,11 +1098,17 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				return false;
 			}
 		}
+		var startOfWeek = Ext.Date.format(new Date(me.lookupReference('startOfWeekField').getRawValue()), 'm/d');
 		
 		if(me.lookupReference('travelStartBeforeWorkField').getRawValue().length > 0 || me.lookupReference('travelFinishBeforeWorkField').getRawValue().length > 0) {
 			if(me.lookupReference('travelStartBeforeWorkField').getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a 'travel before work' start time", null, Ext.MessageBox.ERROR);
 				me.lookupReference('travelStartBeforeWorkField').focus();
+				return false;
+			}
+			if(me.lookupReference('travelFinishBeforeWorkField').getRawValue().length < 1) {
+				Helper.showMessage("Error", "You must enter a 'travel before work' end time", null, Ext.MessageBox.ERROR);
+				me.lookupReference('travelFinishBeforeWorkField').focus();
 				return false;
 			}
 			if(me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) <= me.getFloatValue(me.lookupReference('travelStartBeforeWorkField').getValue())) {
@@ -1120,9 +1126,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				me.lookupReference('travelFinishBeforeWorkField').focus();
 				return false;
 			}
+			if(me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) > me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue())) {
+				if(me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) != me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue())) {
+					Helper.showMessage("Warning", "THERE ARE GAPS IN TIME PUNCHES ON " + startOfWeek + ". PLEASE CORRECT TIME PUNCHES, OTHERWISE GAP(S) WILL BE PAID AS TIME WORKED", null, Ext.MessageBox.ALERT);
+				}
+			}
 		}
 		
 		if(me.lookupReference('travelStartAfterWorkField').getRawValue().length > 0 || me.lookupReference('travelFinishAfterWorkField').getRawValue().length > 0) {
+			if(me.lookupReference('travelStartAfterWorkField').getRawValue().length < 1) {
+				Helper.showMessage("Error", "You must enter a 'travel after work' start time", null, Ext.MessageBox.ERROR);
+				me.lookupReference('travelStartAfterWorkField').focus();
+				return false;
+			}
 			if(me.lookupReference('travelFinishAfterWorkField').getRawValue().length < 1) {
 				Helper.showMessage("Error", "You must enter a 'travel after work' end time", null, Ext.MessageBox.ERROR);
 				me.lookupReference('travelFinishAfterWorkField').focus();
@@ -1142,6 +1158,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 				Helper.showMessage("Error", "The 'travel after work' end time must be after the work dismissal time", null, Ext.MessageBox.ERROR);
 				me.lookupReference('travelStartAfterWorkField').focus();
 				return false;
+			}
+			if(me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) > me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
+				if(me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) != me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
+					Helper.showMessage("Warning", "THERE ARE GAPS IN TIME PUNCHES ON " + startOfWeek + ". PLEASE CORRECT TIME PUNCHES, OTHERWISE GAP(S) WILL BE PAID AS TIME WORKED", null, Ext.MessageBox.ALERT);
+				}
 			}
 		}
 		
