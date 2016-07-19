@@ -430,7 +430,7 @@ AS
       INTO       #tmpscrgross
       FROM       #tmpscrkeysps
       INNER JOIN #tmp_gross_lines tcg ON #tmpscrkeysps.pay_sheet_coalesced_id = Tcg.pay_sheet_id
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON Tcg.pay_sheet_id = Tch.pay_sheet_id
+      INNER JOIN Capspay.Tc_Timecard_Header tch ON Tcg.Timecard_Header_Id = Tch.Timecard_Header_Id
                                                    AND Tch.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
                                                 AND emp.is_deleted = 0
@@ -583,7 +583,7 @@ AS
       --  Payments - by pay_sheet
       PRINT '12 - payments by pay sheet';
 
-      SELECT     #tmpscrkeysps.pay_sheet_id,
+      SELECT     DISTINCT #tmpscrkeysps.pay_sheet_id,
                  isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), 0)AS Is_negative,
                  CASE
                    WHEN #tmpscrkeysps.pay_sheet_reprint_id IS NOT NULL THEN
@@ -607,7 +607,7 @@ AS
                                                AND Payment.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header tch ON Payment.timecard_header_void_id = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = payment.Timecard_Header_Void_Id
                                                                AND Tcha.is_deleted = 0
       WHERE      (Payment.ps_payment_void_from_id IS NULL
                    OR Payment.payment_status = 'V')
