@@ -129,7 +129,7 @@ AS
           INSERT INTO #tch_totals
           SELECT *
           FROM   (SELECT     3 AS Sortorder,
-                             concat(format(Tce.Expense_date, 'MM-dd'), ' - ', 'Expenses:', Exp_def.Expense_description) AS Keyfield,
+                             concat(format(Tce.Expense_date, 'MM-dd'), ' - ', 'Expenses: ', Exp_def.Expense_description) AS Keyfield,
                              SUM(Tce.Expense_amount) AS Valuefield,
 					    REPLACE(CONCAT(tce.Tk1_Val,'.',tce.Tk2_Val,'.',tce.Tk3_Val,'.',tce.Tk4_Val,'.',tce.Tk5_Val,'.',tce.Tk6_Val,'.',tce.Tk7_Val,'.',tce.Tk8_Val,'.',tce.Tk9_Val,'.',tce.Tk10_Val),'..','.') AS Account
                   FROM       Capspay.Tc_expense tce
@@ -138,7 +138,7 @@ AS
                   WHERE      Tce.Is_deleted = 0
                              AND Tce.Timecard_header_id = @P_Timecard_Header_Id
                   GROUP      BY
-                   concat(format(Tce.Expense_date, 'MM-dd'), ' - ', 'Expenses:', Exp_def.Expense_description),
+                   concat(format(Tce.Expense_date, 'MM-dd'), ' - ', 'Expenses: ', Exp_def.Expense_description),
 			    REPLACE(CONCAT(tce.Tk1_Val,'.',tce.Tk2_Val,'.',tce.Tk3_Val,'.',tce.Tk4_Val,'.',tce.Tk5_Val,'.',tce.Tk6_Val,'.',tce.Tk7_Val,'.',tce.Tk8_Val,'.',tce.Tk9_Val,'.',tce.Tk10_Val),'..','.')) AS A
           WHERE  isnull(A.Valuefield, 0) > 0
 
