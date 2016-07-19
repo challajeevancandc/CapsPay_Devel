@@ -270,3 +270,167 @@ UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'union_local_id' Where Source_R
 UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Wc_Code_Id' Where Source_Report_Value='wc_code'
 UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'wc_group_id' Where Source_Report_Value='wc_group'
 UPDATE CapsPay.Rp_Param Set Source_Report_Value= 'Ax_Work_Comp_Def_Id' Where Source_Report_Value='work_comp_type'
+
+
+--VI Interface Tables
+CREATE TABLE [CapsPay].[Vi_Interface_Batch]
+(
+[Interface_Batch_Id] [bigint] NOT NULL IDENTITY(11512, 1) PRIMARY KEY,
+[File_Name] [Varchar] (255)  NOT NULL,
+[Description] [varchar] (255)  NOT NULL,
+[Batch_Id] [bigint] NULL,
+[Client_Id] [INT] NOT NULL,
+[Project_Id] [INT] NOT NULL,
+[Status] [varchar] (14)  NULL,
+[Msg] [varchar] (255)  NULL,
+[Is_Deleted] [smallint] NOT NULL CONSTRAINT [DF__vi_interf__Delet__78DED853] DEFAULT ((0)),
+[Update_Count] [int] NOT NULL CONSTRAINT [DF__vi_interf__updat__79D2FC8C] DEFAULT ((0)),
+[Created_On] [datetime] NULL CONSTRAINT DF_Vi_Interface_Batch_Created_On DEFAULT (GETDATE()),
+[Updated_On] [datetime] NULL CONSTRAINT DF_Vi_Interface_Batch_Updated_On DEFAULT (GETDATE()),
+[Updated_By] [INT] NOT NULL
+) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Vi_Interface_Batch_Batch_Id] ON [CapsPay].[Vi_Interface_Batch] ([Batch_Id]) WITH (FILLFACTOR=80) ON [PRIMARY]
+GO
+
+
+
+
+CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
+([Interface_Timecard_Id] [bigint] IDENTITY(710214, 1) PRIMARY KEY,
+[Interface_Batch_Id] [bigint] NOT NULL,
+[Work_Address_1] [varchar] (40)  NULL,
+[Work_City] [varchar] (30)  NULL,
+[Work_State] [varchar] (2)  NOT NULL,
+[Work_Zip] [varchar] (10)  NULL,
+[Work_Country] [varchar] (3)  NULL,
+[Work_Start_Date] [date] NULL,
+[Work_End_Date] [date] NULL,
+[Week_Start_Date] [date] NULL,
+[Ssn] [varchar] (10)  NOT NULL,
+[Work_Department] [varchar] (10)  NOT NULL,
+[Work_Division] [varchar] (10)  NOT NULL,
+[Project_Gl] [varchar] (12)  NOT NULL,
+[Job_Gl] [varchar] (12)  NOT NULL,
+[Client_Prod_Job_Num] [bigint] NULL,
+[Union_Code] [varchar] (10)  NOT NULL,
+[Earnings_Code] [varchar] (40)  NOT NULL,
+[Performance_Type] [varchar] (20)  NOT NULL,
+[Contract_Name] [varchar] (128)  NOT NULL,
+[Contract_Id] [bigint] NOT NULL,
+[Worker_Comp_Type] [varchar] (10)  NOT NULL,
+[Paid_Rate] [decimal] (20, 6) NOT NULL CONSTRAINT [DF__vi_interf__paid___0BF1ACC7] DEFAULT ((0.0000)),
+[Scale_Rate] [decimal] (20, 6) NOT NULL CONSTRAINT [DF__vi_interf__scale__0CE5D100] DEFAULT ((0.0000)),
+[Cost_Code] [varchar] (20)  NOT NULL,
+[Pay_Period] [varchar] (2)  NOT NULL,
+[Work_Units] [decimal] (9, 2) NOT NULL,
+[Time_In] [decimal] (9, 2) NULL,
+[Meal1_Out] [decimal] (9, 2) NULL,
+[Meal1_In] [decimal] (9, 2) NULL,
+[Meal2_Out] [decimal] (9, 2) NULL,
+[Meal2_In] [decimal] (9, 2) NULL,
+[Time_Out] [decimal] (9, 2) NULL,
+[Num_100_Hrs] [decimal] (9, 2) NULL,
+[Num_150_Hrs] [decimal] (9, 2) NULL,
+[Num_200_Hrs] [decimal] (9, 2) NULL,
+[Num_Oth_Hrs] [decimal] (9, 2) NULL,
+[Oth_Multiplier] [decimal] (5, 2) NULL,
+[Per_Diem_Amount] [decimal] (20, 2) NULL,
+[Misc_Amount] [decimal] (20, 2) NULL,
+[Status] [varchar] (14) ,
+[Msg] [varchar] (255) ,
+[Is_Deleted] BIT NOT NULL CONSTRAINT [DF__vi_interf__Delet__0DD9F539] DEFAULT ((0)),
+[Update_Count] [int] NOT NULL CONSTRAINT DF_Vi_Interface_Timecard_Update_Count DEFAULT ((0)),
+[Created_On] [datetime] NULL CONSTRAINT DF_Vi_Interface_Timecard_Created_On DEFAULT (GETDATE()),
+[Updated_On] [datetime] NULL CONSTRAINT DF_Vi_Interface_Timecard_Updated_On DEFAULT (GETDATE()),
+[Updated_By] INT NOT NULL,
+[Is_Deduction] BIT NULL CONSTRAINT DF_Vi_Interface_Timecard_Is_Deduction DEFAULT ((0)),
+[Timecard_Header_Id] [bigint] NULL 
+) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Timecard] ON [CapsPay].[Vi_Interface_Timecard] ([Ssn])
+GO
+CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Timecard_Interface_Batch_Id] ON [CapsPay].[Vi_Interface_Timecard] ([Interface_Batch_Id]) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Vi_Interface_Timecard] WITH NOCHECK ADD CONSTRAINT [Fk_Vi_Interface_Timecard_Vi_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES CapsPay.Vi_Interface_Batch ([Interface_Batch_Id])
+GO
+
+
+CREATE TABLE [CapsPay].[Vi_Interface_Employee]
+(
+[Interface_Employee_Id] [INT] IDENTITY(188933, 1) PRIMARY KEY,
+[Interface_Batch_Id] [bigint] NOT NULL,
+[Ssn] [varchar] (10)  NOT NULL,
+[First_Name] [varchar] (20)  NOT NULL,
+[Last_Name] [varchar] (20)  NOT NULL,
+[Middle_Initial] [varchar] (2)  NOT NULL,
+[Employee_Type] [varchar] (2)  NOT NULL,
+[Fed_Id] [varchar] (11)  NULL,
+[Corp_Name] [varchar] (11)  NULL,
+[Birth_Date] [date] NOT NULL,
+[Addr_Line_1] [varchar] (50)  NOT NULL,
+[Addr_Line_2] [varchar] (50)  NOT NULL,
+[City] [varchar] (30)  NOT NULL,
+[State] [varchar] (2)  NOT NULL,
+[Zip] [varchar] (10)  NOT NULL,
+[Phone] [varchar] (20)  NOT NULL,
+[Gender] [varchar] (1)  NOT NULL,
+[Ethnicity] [varchar] (1)  NOT NULL,
+[EEO1_Class] [varchar] (3)  NOT NULL,
+[Hire_Date] [date] NOT NULL,
+[Rehire_Date] [date] NULL,
+[Service_Date] [date] NULL,
+[Term_Date] [date] NULL,
+[Union_Id] [varchar] (10)  NOT NULL,
+[Tax_State] [varchar] (2)  NOT NULL,
+[Eligible_For_Rehire] [varchar] (1)  NULL,
+[Marital_Status] [varchar] (2)  NOT NULL,
+[Num_Allowances] [smallint] NOT NULL,
+[Employee_Id] [INT] NULL,
+[Project_Employee_Id] [INT] NULL,
+[Eor_Employee_Id] [INT] NULL,
+[Eor_Loan_Out_Corp_Id] [INT] NULL,
+[Is_Deleted] [bit] NOT NULL CONSTRAINT [DF_Vi_Interface_Employee_Deleted] DEFAULT ((0)),
+[Status] [varchar] (14)  NULL,
+[Msg] [varchar] (255)  NULL,
+[Misc_1_Info] [varchar] (40)  NULL,
+[Misc_2_Info] [varchar] (40)  NULL,
+[Misc_3_Info] [varchar] (40)  NULL,
+[Misc_4_Info] [varchar] (40)  NULL,
+[Department] [varchar] (40)  NULL,
+[Team_Area] [varchar] (40)  NULL,
+[Wt_Gl_Pr_Code] [varchar] (40)  NULL,
+[Pay_Rate] [decimal] (20, 6) NULL,
+[Performance_Type] [varchar] (20)  NULL,
+[Pay_Frequency] [varchar] (2)  NULL,
+[Email] [varchar] (60)  NULL,
+[Citizen_Status] [varchar] (2)  NULL,
+[Update_Count] [int] NOT NULL CONSTRAINT [DF_Vi_Interface_Employee_Update_Count] DEFAULT ((0)),
+[Created_On] [datetime] NULL CONSTRAINT DF_Vi_Interface_Employee_Created_On DEFAULT (GETDATE()),
+[Updated_On] [datetime] NULL CONSTRAINT DF_Vi_Interface_Employee_Updated_On DEFAULT (GETDATE()),
+[Updated_By] [INT] NOT NULL,
+) ON [PRIMARY]
+GO
+
+CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Employee] ON [CapsPay].[Vi_Interface_Employee] ([ssn]) 
+GO
+CREATE NONCLUSTERED INDEX [Ix_Vi_Interface_Employee_Vi_Interface_Batch] ON [CapsPay].[Vi_Interface_Employee] ([Interface_Batch_Id])
+GO
+ALTER TABLE [CapsPay].[Vi_Interface_Employee] WITH NOCHECK ADD CONSTRAINT [Fk_Vi_Interface_Employee_Vi_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES [CapsPay].[Vi_Interface_Batch] ([Interface_Batch_Id])
+GO
+
+
+CREATE TABLE [CapsPay].[Vi_Interface_Audit]
+(
+[Interface_Audit_Id] [bigint] PRIMARY KEY,
+[Interface_Batch_Id] [bigint] NOT NULL,
+[Status] [varchar] (10)  NOT NULL,
+[Msg] [varchar] (255)  NULL,
+[Created_On] [datetime] NULL CONSTRAINT DF_Vi_Interface_Audit_Created_On DEFAULT (GETDATE())
+) ON [PRIMARY]
+GO
+
+CREATE NONCLUSTERED INDEX [fk_interfaceAudit_interfaceBatch] ON [CapsPay].[Vi_Interface_Audit] ([Interface_Batch_Id]) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Vi_Interface_Audit] WITH NOCHECK ADD CONSTRAINT [Fk_Interface_Audit_Interface_Batch] FOREIGN KEY ([Interface_Batch_Id]) REFERENCES CapsPay.vi_Interface_Batch ([Interface_Batch_Id])
+GO
