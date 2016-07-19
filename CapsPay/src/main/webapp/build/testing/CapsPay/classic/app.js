@@ -367120,6 +367120,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         //load crew timecard
                         //	                	me.loadTimecard(responseObj, "Read");
                         me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+                    } else {
+                        if (isMsgBoxHidden == false) {
+                            Ext.MessageBox.hide();
+                            Ext.Msg.alert('Error', 'Error in saving timecards. Please contact capspay support!');
+                        }
                     }
                 } catch (ex) {
                     //set compute flag to auto refresh timecard screen
@@ -371379,5 +371384,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
