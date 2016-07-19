@@ -216,6 +216,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setRateUnit("D");
 		oneDaySagHeaderDto.setTimecardTypeId(1);
 		oneDaySagHeaderDto.setTimecardType("1DSAG");
+		oneDaySagHeaderDto.setIsSuccess(1);
 		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
 		BeanUtils.copyProperties(oneDaySagHeaderDto, dayDto);
@@ -248,10 +249,10 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		
 		if (htgResultDetails != null) {
 			
-			
 			messageList = crewTimecardDto.getMessageList();
 			
 			if (messageList != null && !messageList.isEmpty()) {
+//				oneDaySagHeaderDto.setIsSuccess(0);
 				oneDaySagHeaderDto.setMessageList(messageList);
 			}
 			oneDaySagHeaderDto.setUpdateDatetime(DateUtil.getCurrentDate());
@@ -764,6 +765,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		} else {
 			messageList = crewTimecardDto.getMessageList();
 			if (messageList != null && !messageList.isEmpty()) {
+				oneDaySagHeaderDto.setIsSuccess(0);
 				oneDaySagHeaderDto.setMessageList(messageList);
 			}
 		}
