@@ -1,12 +1,9 @@
-SET Quoted_identifier ON
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
-Go
-
-SET Ansi_nulls ON
-
-Go
-
-CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
+CREATE Procedure [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
                                                        @P_Is_Recalc_Billing BIT,
                                                        @P_User_Id           INT,
                                                        @P_Return_Code       INT Output,
@@ -98,7 +95,7 @@ AS
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        -- AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
@@ -108,6 +105,7 @@ AS
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4 ON ps.eor_employee_w4_fed_id = w4.eor_employee_w4_fed_id
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_address_id = ps.eor_employee_address_res_id
           WHERE           inv.invoice_group_id = @P_Invoice_Group_Id
+					 AND tcha.is_negative_adjustment IS NULL
                           AND inv.is_deleted = 0
 
           CREATE INDEX Ix_#tmp_work_billing1
@@ -3367,7 +3365,7 @@ AS
                   ON #tmp_problem_employee_2 (eor_employee_id)
 
                 SELECT @V_Error_Employees = STUFF((SELECT     DISTINCT
-                                                              concat(',', eor.last_name, ' ', eor.first_name)
+                                                              concat(',', emp_m.last_name, ' ', emp_m.first_name)
                                                    FROM       Capspay.Eo_Eor_Employee eor
                                                    INNER JOIN #tmp_problem_employee_2 t1 ON t1.eor_employee_id = eor.eor_employee_id
                                                    INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = eor.eor_employee_master_id
