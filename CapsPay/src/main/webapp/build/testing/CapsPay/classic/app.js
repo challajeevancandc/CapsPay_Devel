@@ -341202,6 +341202,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                             }
                         }
                         msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
+                        if (result.length == 1) {
+                            if (result[0].errorMessage != null) {
+                                msg = 'Check Print has been submitted for ' + result[0].countOfChecks + ' Check(s). for Invoice Group #' + result[0].invoiceGroupId + '';
+                            }
+                        }
                         Ext.Msg.show({
                             title: 'Printing',
                             msg: msg,
@@ -343149,8 +343154,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                             buttons: Ext.Msg.YESNO,
                             icon: Ext.Msg.QUESTION,
                             fn: function(btn) {
-                                if (btn === 'yes') {} else //									me.performVoidAdjustment(me);
-                                {
+                                if (btn === 'yes') {
+                                    me.performVoidAdjustment(me);
+                                } else {
                                     return;
                                 }
                             }
@@ -343169,16 +343175,17 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                             Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
                         } else if (processingYear != selectedRecord.payDate.substring(0, 4)) {
                             Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
-                        } else {}
-                    }
-                    //							me.performVoidAdjustment(me);
-                    else if (newBatchId == null) {
+                        } else {
+                            me.performVoidAdjustment(me);
+                        }
+                    } else if (newBatchId == null) {
                         Ext.Msg.alert("Error", "Please select a valid Adjustment Batch.");
-                    } else {}
+                    } else {
+                        me.performVoidAdjustment(me);
+                    }
                 }
             }
-        } else //						me.performVoidAdjustment(me);
-        {
+        } else {
             Ext.Msg.alert("Error", "No rows are selected!");
         }
     },
@@ -367072,9 +367079,9 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                     }
                     oneDaySagHeaderDto.deductions = me.tempDeductionList;
                 }
-                me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
             }
-        } catch (e) {
+        } //				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
+        catch (e) {
             Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
             throw e;
         }
@@ -367955,10 +367962,16 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 return false;
             }
         }
+        var startOfWeek = Ext.Date.format(new Date(me.lookupReference('startOfWeekField').getRawValue()), 'm/d');
         if (me.lookupReference('travelStartBeforeWorkField').getRawValue().length > 0 || me.lookupReference('travelFinishBeforeWorkField').getRawValue().length > 0) {
             if (me.lookupReference('travelStartBeforeWorkField').getRawValue().length < 1) {
                 Helper.showMessage("Error", "You must enter a 'travel before work' start time", null, Ext.MessageBox.ERROR);
                 me.lookupReference('travelStartBeforeWorkField').focus();
+                return false;
+            }
+            if (me.lookupReference('travelFinishBeforeWorkField').getRawValue().length < 1) {
+                Helper.showMessage("Error", "You must enter a 'travel before work' end time", null, Ext.MessageBox.ERROR);
+                me.lookupReference('travelFinishBeforeWorkField').focus();
                 return false;
             }
             if (me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) <= me.getFloatValue(me.lookupReference('travelStartBeforeWorkField').getValue())) {
@@ -367976,8 +367989,18 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 me.lookupReference('travelFinishBeforeWorkField').focus();
                 return false;
             }
+            if (me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) > me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue())) {
+                if (me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) != me.getFloatValue(me.lookupReference('travelFinishBeforeWorkField').getValue())) {
+                    Helper.showMessage("Warning", "THERE ARE GAPS IN TIME PUNCHES ON " + startOfWeek + ". PLEASE CORRECT TIME PUNCHES, OTHERWISE GAP(S) WILL BE PAID AS TIME WORKED", null, Ext.MessageBox.ALERT);
+                }
+            }
         }
         if (me.lookupReference('travelStartAfterWorkField').getRawValue().length > 0 || me.lookupReference('travelFinishAfterWorkField').getRawValue().length > 0) {
+            if (me.lookupReference('travelStartAfterWorkField').getRawValue().length < 1) {
+                Helper.showMessage("Error", "You must enter a 'travel after work' start time", null, Ext.MessageBox.ERROR);
+                me.lookupReference('travelStartAfterWorkField').focus();
+                return false;
+            }
             if (me.lookupReference('travelFinishAfterWorkField').getRawValue().length < 1) {
                 Helper.showMessage("Error", "You must enter a 'travel after work' end time", null, Ext.MessageBox.ERROR);
                 me.lookupReference('travelFinishAfterWorkField').focus();
@@ -367997,6 +368020,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                 Helper.showMessage("Error", "The 'travel after work' end time must be after the work dismissal time", null, Ext.MessageBox.ERROR);
                 me.lookupReference('travelStartAfterWorkField').focus();
                 return false;
+            }
+            if (me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelStartAfterWorkField').getValue()) > me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
+                if (me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) > 0 && me.getFloatValue(me.lookupReference('travelFinishAfterWorkField').getValue()) != me.getFloatValue(me.lookupReference('workEndTimeField').getValue())) {
+                    Helper.showMessage("Warning", "THERE ARE GAPS IN TIME PUNCHES ON " + startOfWeek + ". PLEASE CORRECT TIME PUNCHES, OTHERWISE GAP(S) WILL BE PAID AS TIME WORKED", null, Ext.MessageBox.ALERT);
+                }
             }
         }
         return true;
