@@ -10,7 +10,8 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	            'CapsPay.view.timecard.RulesWindow' ,
 	            'CapsPay.view.timecard.deduction.Deduction',
 	            'CapsPay.view.timecard.fringe.Fringe',
-	            'CapsPay.model.timecard.OneDaySagTimecard'
+	            'CapsPay.model.timecard.OneDaySagTimecard',
+	            'CapsPay.view.timecard.ClientValidationWindow'
 	            ],
 	            
 	timecardController : null,
@@ -196,10 +197,24 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			success : function(response) {
 				try {
 					var responseObj = Ext.decode(response.responseText);
-					if (responseObj) {
+					var errorList = [];
+					me.errorList = null;
+					var isMsgBoxHidden = false;
+					if (responseObj.messageList != "" && responseObj.messageList != null) {
+						Ext.MessageBox.hide();
+						isMsgBoxHidden = true;
+						for (var i = 0; i < responseObj.messageList.length; i++) {
+							errorList.push(responseObj.messageList[i].message);
+						}
+						me.errorList = errorList;
+						me.showErrors(errorList);
+					}
+					if (responseObj.isSuccess == 1) {
 						//set compute flag to auto refresh timecard screen
 						Helper.setComputeFlag(true);
 	                    me.sagTimecardData = responseObj;
+	                    me.expenseList = [];
+						me.tempDeductionList = [];
 	                    //load crew timecard
 //	                	me.loadTimecard(responseObj, "Read");
 	                    me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
@@ -224,6 +239,20 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			}
 		});
 		
+	},
+	
+	showErrors : function(errorList) {
+		var errorWindow = Ext.create('CapsPay.view.timecard.ClientValidationWindow');
+		var errorTextAreaField = Ext.ComponentQuery.query('#clientValidationWindowId', errorWindow)[0];
+		var errorText = "";
+		for(var i = 0; i < errorList.length; i++) {
+			if (i == 0) {
+				errorText = errorList[i];
+			} else {
+				errorText += "\n" + errorList[i];
+			}
+		}
+		errorTextAreaField.setValue(errorText);
 	},
     
     /*
@@ -324,6 +353,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	loadDetail :  function(sagTimecardData, request) {
 		var me = this;
 		Ext.MessageBox.hide();
+		//to clear expense list
+		me.expenseList = [];
+		//to clear deduction list
+		me.tempDeductionList = [];
 		if(me.isOpen()) {
 			me.lookupReference('saveOnlyButton').enable();
 			me.lookupReference('computeAndSaveButton').enable();
