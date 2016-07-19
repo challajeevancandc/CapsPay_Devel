@@ -27,6 +27,7 @@ import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDefDto;
@@ -187,7 +188,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		List<CrewTimecardDayDto> timecardDayList = new ArrayList<CrewTimecardDayDto>();
 		CrewTimecardHeaderDto crewTimecardDto = new CrewTimecardHeaderDto();
 		
-	//	CrewTimeCardHtgDetails htgResultDetails = new CrewTimeCardHtgDetails();
+		CrewTimeCardHtgDetails htgResultDetails = new CrewTimeCardHtgDetails();
 		
 		ClientEmployee clientEmployee = new ClientEmployee();
 		
@@ -242,522 +243,530 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		
 		timecardDayList.add(dayDto);
 		crewTimecardDto.setTimecardDayList(timecardDayList);
-		
-		crewTimecardService.computeTimecard(crewTimecardDto);
-		
 		List<MessageDto> messageList = new ArrayList<MessageDto>();
-		messageList = crewTimecardDto.getMessageList();
+		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);
 		
-		if (messageList != null && !messageList.isEmpty()) {
-			oneDaySagHeaderDto.setMessageList(messageList);
-		}
-		oneDaySagHeaderDto.setUpdateDatetime(DateUtil.getCurrentDate());
-		oneDaySagHeaderDto.setContractId(crewTimecardDto.getContractId());
-		oneDaySagHeaderDto.setContractUnionId(crewTimecardDto.getContractUnionId());
-		oneDaySagHeaderDto.setContractUnionScheduleId(crewTimecardDto.getScheduleId());
-		oneDaySagHeaderDto.setContractUnionScheduleOccupationId(crewTimecardDto.getContractUnionScheduleOccupationId());
-		
-		BeanUtils.copyProperties(crewTimecardDto.getTimecardDayList().get(0), timecardDayDto);
-		
-		if ((oneDaySagHeaderDto.getEmployeeId() == null || oneDaySagHeaderDto.getEmployeeId() < 1) && oneDaySagHeaderDto.getProjectEmployeeId() == null) {
-			// create new Client Employee 
-			BeanUtils.copyProperties(oneDaySagHeaderDto, clientEmployee);
-			clientEmployee.setClientEmployeeId(null);
-			clientEmployee.setDeleted(0);
-			clientEmployee.setUpdateCount(0);
-			clientEmployee.setUpdateDatetime(new Date());
-			clientEmployee.setAmEmployeeNumber(oneDaySagHeaderDto.getSsn());
-			clientEmployee.setIsCorpInd(0);
+		if (htgResultDetails != null) {
 			
-			clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
-			oneDaySagHeaderDto.setEmployeeId(clientEmployee.getClientEmployeeId());
-		}
-		
-		projectEmployeeForTimecardDto = timecardDao.getExistingProjectEmployee(oneDaySagHeaderDto.getEmployeeId(), oneDaySagHeaderDto.getContractId(), oneDaySagHeaderDto.getContractUnionId(), oneDaySagHeaderDto.getContractUnionScheduleId(), oneDaySagHeaderDto.getProjectId());
-		
-		if (projectEmployeeForTimecardDto == null) {
-			// Create Em Project Employee 
-			projectEmployee.setIsActive(1);
-			oneDaySagHeaderDto.setProjectEmployeeId(null);
-			BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployee);
-			projectEmployee.setDeleted(0);
-			projectEmployee.setUpdateDatetime(new Date());
-			projectEmployee.setClientEmployeeId(oneDaySagHeaderDto.getEmployeeId());
-			projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
-			oneDaySagHeaderDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 			
-			// Create EmOccupation
-			BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployeeOccupation);
-			projectEmployeeOccupation.setOccupationId(null);
-			projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
-			projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getPayRate());
-			projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getHourlyPayRate());
-			projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
-			projectEmployeeOccupation.setUpdateDatetime(new Date());
-			projectEmployeeOccupation.setDeleted(0);
-			projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
-			oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
-			oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
-			oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
-		} else if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
+			messageList = crewTimecardDto.getMessageList();
 			
-			oneDaySagHeaderDto.setProjectEmployeeId(projectEmployeeForTimecardDto.getProjectEmployeeId());
-			projectEmployeeOccupationDto = timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), oneDaySagHeaderDto.getContractUnionScheduleOccupationId());
+			if (messageList != null && !messageList.isEmpty()) {
+				oneDaySagHeaderDto.setMessageList(messageList);
+			}
+			oneDaySagHeaderDto.setUpdateDatetime(DateUtil.getCurrentDate());
+			oneDaySagHeaderDto.setContractId(crewTimecardDto.getContractId());
+			oneDaySagHeaderDto.setContractUnionId(crewTimecardDto.getContractUnionId());
+			oneDaySagHeaderDto.setContractUnionScheduleId(crewTimecardDto.getScheduleId());
+			oneDaySagHeaderDto.setContractUnionScheduleOccupationId(crewTimecardDto.getContractUnionScheduleOccupationId());
 			
-			if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-				oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
-				oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
-				oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-				oneDaySagHeaderDto.setPayRate(projectEmployeeOccupation.getPayRate());
-			} else {
+			BeanUtils.copyProperties(crewTimecardDto.getTimecardDayList().get(0), timecardDayDto);
+			
+			if ((oneDaySagHeaderDto.getEmployeeId() == null || oneDaySagHeaderDto.getEmployeeId() < 1) && oneDaySagHeaderDto.getProjectEmployeeId() == null) {
+				// create new Client Employee 
+				BeanUtils.copyProperties(oneDaySagHeaderDto, clientEmployee);
+				clientEmployee.setClientEmployeeId(null);
+				clientEmployee.setDeleted(0);
+				clientEmployee.setUpdateCount(0);
+				clientEmployee.setUpdateDatetime(new Date());
+				clientEmployee.setAmEmployeeNumber(oneDaySagHeaderDto.getSsn());
+				clientEmployee.setIsCorpInd(0);
+				
+				clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
+				oneDaySagHeaderDto.setEmployeeId(clientEmployee.getClientEmployeeId());
+			}
+			
+			projectEmployeeForTimecardDto = timecardDao.getExistingProjectEmployee(oneDaySagHeaderDto.getEmployeeId(), oneDaySagHeaderDto.getContractId(), oneDaySagHeaderDto.getContractUnionId(), oneDaySagHeaderDto.getContractUnionScheduleId(), oneDaySagHeaderDto.getProjectId());
+			
+			if (projectEmployeeForTimecardDto == null) {
+				// Create Em Project Employee 
+				projectEmployee.setIsActive(1);
+				oneDaySagHeaderDto.setProjectEmployeeId(null);
+				BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployee);
+				projectEmployee.setDeleted(0);
+				projectEmployee.setUpdateDatetime(new Date());
+				projectEmployee.setClientEmployeeId(oneDaySagHeaderDto.getEmployeeId());
+				projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
+				oneDaySagHeaderDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
+				
 				// Create EmOccupation
-				oneDaySagHeaderDto.setOccupationId(null);
 				BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployeeOccupation);
-				if (projectEmployeeOccupation.getOccupationId() == null || projectEmployeeOccupation.getOccupationId() < 1) {
-					projectEmployeeOccupation.setOccupationId(null);
-					projectEmployeeOccupation.setUpdateCount(0);
-				} else {
-					projectEmployeeOccupation.setUpdateCount(oneDaySagHeaderDto.getUpdateCount() + 1);
-				}
-				projectEmployeeOccupation.setUpdateDatetime(new Date());
+				projectEmployeeOccupation.setOccupationId(null);
 				projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
 				projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getPayRate());
 				projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getHourlyPayRate());
 				projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
-				projectEmployeeOccupation.setDeleted(0);
-				
 				projectEmployeeOccupation.setUpdateDatetime(new Date());
+				projectEmployeeOccupation.setDeleted(0);
 				projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
-				oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
 				oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+				oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
 				oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
-			}
-		}
-		
-		BeanUtils.copyProperties(oneDaySagHeaderDto, timecardHeaderDto);
-		
-		//Concurrency Check
-		if (timecardHeaderDto.getTimecardHeaderId() != null && timecardHeaderDto.getTimecardHeaderId() > 0) {
-			
-			timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
-			checkConcurrencyControl(timecardHeader.getUpdateCount(), timecardHeaderDto.getUpdateCount());
-		}
-		
-		List<String> otherPayCodeList = new ArrayList<String>();
-		
-		// Set up Other Pay details
-		if (oneDaySagHeaderDto.getIsWet() != null && oneDaySagHeaderDto.getIsWet() == 1) {
-			otherPayCodeList.add(ApplicationConstants.WET);
-			timecardDayDto.setIsWet(1);
-		} 
-		if (oneDaySagHeaderDto.getIsDust() != null && oneDaySagHeaderDto.getIsDust() == 1) {
-			otherPayCodeList.add(ApplicationConstants.DUST);
-			timecardDayDto.setIsDust(1);
-		}
-		if (oneDaySagHeaderDto.getIsSmoke() != null && oneDaySagHeaderDto.getIsSmoke() == 1) {
-			otherPayCodeList.add(ApplicationConstants.SMOKE);
-			timecardDayDto.setIsSmoke(1);
-		} 
-		if (oneDaySagHeaderDto.getIsSnow() != null && oneDaySagHeaderDto.getIsSnow() == 1) {
-			otherPayCodeList.add(ApplicationConstants.SNOW);
-			timecardDayDto.setIsSnow(1);
-		} 
-		if (oneDaySagHeaderDto.getIsWig() != null && oneDaySagHeaderDto.getIsWig() == 1) {
-			otherPayCodeList.add(ApplicationConstants.WIG);
-			timecardDayDto.setIsWig(1);
-		} 
-		if (oneDaySagHeaderDto.getIsMakeUp() != null && oneDaySagHeaderDto.getIsMakeUp() == 1) {
-			otherPayCodeList.add(ApplicationConstants.MAKEUP);
-			timecardDayDto.setIsMakeup(1);
-		} 
-		if (oneDaySagHeaderDto.getBump() != null && oneDaySagHeaderDto.getBump().compareTo(BigDecimal.ZERO) > 0) {
-			otherPayCodeList.add(ApplicationConstants.BUMP);
-		}
-		if (oneDaySagHeaderDto.getAllowance() != null && oneDaySagHeaderDto.getAllowance().compareTo(BigDecimal.ZERO) > 0) {
-			otherPayCodeList.add(ApplicationConstants.ALLOW);
-		}
-		if (oneDaySagHeaderDto.getAdjustment() != null && oneDaySagHeaderDto.getAdjustment().compareTo(BigDecimal.ZERO) > 0) {
-			otherPayCodeList.add(ApplicationConstants.ADJUST);
-		}
-		if (oneDaySagHeaderDto.getAdditionalSpot() != null && oneDaySagHeaderDto.getAdditionalSpot().compareTo(BigDecimal.ZERO) > 0) {
-			otherPayCodeList.add(ApplicationConstants.ADDSPOT);
-		}
-		if (oneDaySagHeaderDto.getIntegrationFee() != null && oneDaySagHeaderDto.getIntegrationFee().compareTo(BigDecimal.ZERO) > 0) {
-			otherPayCodeList.add(ApplicationConstants.INTEG);
-		}
-		if (oneDaySagHeaderDto.getForeignUse() != null && oneDaySagHeaderDto.getForeignUse().compareTo(BigDecimal.ZERO) > 0) {
-			otherPayCodeList.add(ApplicationConstants.FOREIGN);
-		}
-		
-		List<TimecardOtherPayDto> timecardOtherPayList = new ArrayList<TimecardOtherPayDto>();
-		
-		if (otherPayCodeList != null) {
-			
-			for (String otherPayCode : otherPayCodeList) {
-				timecardOtherPayDto = new TimecardOtherPayDto();
-				otherPayScaleRateData = new OtherPayScaleRateData();
+			} else if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
 				
-				otherPayScaleRateData = oneDaySagTimecardDao.getBatchOtherPayDefAndAssignment(otherPayCode, oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractUnionScheduleOccupationId(), oneDaySagHeaderDto.getContractUnionId(),
-						oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getContractId(), oneDaySagHeaderDto.getContractUnionScheduleId(), oneDaySagHeaderDto.getContractType(), oneDaySagHeaderDto.getBatchId());
+				oneDaySagHeaderDto.setProjectEmployeeId(projectEmployeeForTimecardDto.getProjectEmployeeId());
+				projectEmployeeOccupationDto = timecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), oneDaySagHeaderDto.getContractUnionScheduleOccupationId());
 				
-				if (otherPayScaleRateData != null) {
-					BeanUtils.copyProperties(otherPayScaleRateData, timecardOtherPayDto);
-					
-					if (otherPayCode == ApplicationConstants.BUMP) {
-						timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getBump());
-						timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
-					} else if (otherPayCode == ApplicationConstants.ALLOW) {
-						timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getAllowance());
-						timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
-					} else if (otherPayCode == ApplicationConstants.ADJUST) {
-						timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getAdjustment());
-						timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
-					} else if (otherPayCode == ApplicationConstants.ADDSPOT) {
-						timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getAdditionalSpot());
-						timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
-					} else if (otherPayCode == ApplicationConstants.INTEG) {
-						timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getIntegrationFee());
-						timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
-					} else if (otherPayCode == ApplicationConstants.FOREIGN) {
-						timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getForeignUse());
-						timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
+				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+					oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+					oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
+					oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
+					oneDaySagHeaderDto.setPayRate(projectEmployeeOccupation.getPayRate());
+				} else {
+					// Create EmOccupation
+					oneDaySagHeaderDto.setOccupationId(null);
+					BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployeeOccupation);
+					if (projectEmployeeOccupation.getOccupationId() == null || projectEmployeeOccupation.getOccupationId() < 1) {
+						projectEmployeeOccupation.setOccupationId(null);
+						projectEmployeeOccupation.setUpdateCount(0);
 					} else {
-						timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ONE);
-						if (otherPayScaleRateData.getIsPayUsingOccScaleRate() == 1) {
-							//if the units are 'number of daily rates', mult by that
-							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getDailyPay().multiply(timecardOtherPayDto.getOtherPayQuantity()));// change
+						projectEmployeeOccupation.setUpdateCount(oneDaySagHeaderDto.getUpdateCount() + 1);
+					}
+					projectEmployeeOccupation.setUpdateDatetime(new Date());
+					projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
+					projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getPayRate());
+					projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getHourlyPayRate());
+					projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
+					projectEmployeeOccupation.setDeleted(0);
+					
+					projectEmployeeOccupation.setUpdateDatetime(new Date());
+					projectEmployeeOccupation = timecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+					oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
+					oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+					oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+				}
+			}
+			
+			BeanUtils.copyProperties(oneDaySagHeaderDto, timecardHeaderDto);
+			
+			//Concurrency Check
+			if (timecardHeaderDto.getTimecardHeaderId() != null && timecardHeaderDto.getTimecardHeaderId() > 0) {
+				
+				timecardHeader = getEntityById(TimecardHeader.class, timecardHeaderDto.getTimecardHeaderId());
+				checkConcurrencyControl(timecardHeader.getUpdateCount(), timecardHeaderDto.getUpdateCount());
+			}
+			
+			List<String> otherPayCodeList = new ArrayList<String>();
+			
+			// Set up Other Pay details
+			if (oneDaySagHeaderDto.getIsWet() != null && oneDaySagHeaderDto.getIsWet() == 1) {
+				otherPayCodeList.add(ApplicationConstants.WET);
+				timecardDayDto.setIsWet(1);
+			} 
+			if (oneDaySagHeaderDto.getIsDust() != null && oneDaySagHeaderDto.getIsDust() == 1) {
+				otherPayCodeList.add(ApplicationConstants.DUST);
+				timecardDayDto.setIsDust(1);
+			}
+			if (oneDaySagHeaderDto.getIsSmoke() != null && oneDaySagHeaderDto.getIsSmoke() == 1) {
+				otherPayCodeList.add(ApplicationConstants.SMOKE);
+				timecardDayDto.setIsSmoke(1);
+			} 
+			if (oneDaySagHeaderDto.getIsSnow() != null && oneDaySagHeaderDto.getIsSnow() == 1) {
+				otherPayCodeList.add(ApplicationConstants.SNOW);
+				timecardDayDto.setIsSnow(1);
+			} 
+			if (oneDaySagHeaderDto.getIsWig() != null && oneDaySagHeaderDto.getIsWig() == 1) {
+				otherPayCodeList.add(ApplicationConstants.WIG);
+				timecardDayDto.setIsWig(1);
+			} 
+			if (oneDaySagHeaderDto.getIsMakeUp() != null && oneDaySagHeaderDto.getIsMakeUp() == 1) {
+				otherPayCodeList.add(ApplicationConstants.MAKEUP);
+				timecardDayDto.setIsMakeup(1);
+			} 
+			if (oneDaySagHeaderDto.getBump() != null && oneDaySagHeaderDto.getBump().compareTo(BigDecimal.ZERO) > 0) {
+				otherPayCodeList.add(ApplicationConstants.BUMP);
+			}
+			if (oneDaySagHeaderDto.getAllowance() != null && oneDaySagHeaderDto.getAllowance().compareTo(BigDecimal.ZERO) > 0) {
+				otherPayCodeList.add(ApplicationConstants.ALLOW);
+			}
+			if (oneDaySagHeaderDto.getAdjustment() != null && oneDaySagHeaderDto.getAdjustment().compareTo(BigDecimal.ZERO) > 0) {
+				otherPayCodeList.add(ApplicationConstants.ADJUST);
+			}
+			if (oneDaySagHeaderDto.getAdditionalSpot() != null && oneDaySagHeaderDto.getAdditionalSpot().compareTo(BigDecimal.ZERO) > 0) {
+				otherPayCodeList.add(ApplicationConstants.ADDSPOT);
+			}
+			if (oneDaySagHeaderDto.getIntegrationFee() != null && oneDaySagHeaderDto.getIntegrationFee().compareTo(BigDecimal.ZERO) > 0) {
+				otherPayCodeList.add(ApplicationConstants.INTEG);
+			}
+			if (oneDaySagHeaderDto.getForeignUse() != null && oneDaySagHeaderDto.getForeignUse().compareTo(BigDecimal.ZERO) > 0) {
+				otherPayCodeList.add(ApplicationConstants.FOREIGN);
+			}
+			
+			List<TimecardOtherPayDto> timecardOtherPayList = new ArrayList<TimecardOtherPayDto>();
+			
+			if (otherPayCodeList != null) {
+				
+				for (String otherPayCode : otherPayCodeList) {
+					timecardOtherPayDto = new TimecardOtherPayDto();
+					otherPayScaleRateData = new OtherPayScaleRateData();
+					
+					otherPayScaleRateData = oneDaySagTimecardDao.getBatchOtherPayDefAndAssignment(otherPayCode, oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractUnionScheduleOccupationId(), oneDaySagHeaderDto.getContractUnionId(),
+							oneDaySagHeaderDto.getClientId(), oneDaySagHeaderDto.getContractId(), oneDaySagHeaderDto.getContractUnionScheduleId(), oneDaySagHeaderDto.getContractType(), oneDaySagHeaderDto.getBatchId());
+					
+					if (otherPayScaleRateData != null) {
+						BeanUtils.copyProperties(otherPayScaleRateData, timecardOtherPayDto);
+						
+						if (otherPayCode == ApplicationConstants.BUMP) {
+							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getBump());
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
+						} else if (otherPayCode == ApplicationConstants.ALLOW) {
+							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getAllowance());
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
+						} else if (otherPayCode == ApplicationConstants.ADJUST) {
+							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getAdjustment());
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
+						} else if (otherPayCode == ApplicationConstants.ADDSPOT) {
+							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getAdditionalSpot());
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
+						} else if (otherPayCode == ApplicationConstants.INTEG) {
+							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getIntegrationFee());
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
+						} else if (otherPayCode == ApplicationConstants.FOREIGN) {
+							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getForeignUse());
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
 						} else {
-							//otherwise, mult units * other-pay scale rate
-							timecardOtherPayDto.setOtherPayTotalGross(otherPayScaleRateData.getContractScaleRate().multiply(timecardOtherPayDto.getOtherPayQuantity()));// change
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ONE);
+							if (otherPayScaleRateData.getIsPayUsingOccScaleRate() == 1) {
+								//if the units are 'number of daily rates', mult by that
+								timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getDailyPay().multiply(timecardOtherPayDto.getOtherPayQuantity()));// change
+							} else {
+								//otherwise, mult units * other-pay scale rate
+								timecardOtherPayDto.setOtherPayTotalGross(otherPayScaleRateData.getContractScaleRate().multiply(timecardOtherPayDto.getOtherPayQuantity()));// change
+							}
+							
+							//if this otherpay affects the OT rate, add it to totalBumps
+							if (otherPayScaleRateData.getIsAffectsOtRate() == 1) {
+								oneDaySagHeaderDto.setBump(timecardDayDto.getBump().add(timecardOtherPayDto.getOtherPayTotalGross()));
+							}
 						}
 						
-						//if this otherpay affects the OT rate, add it to totalBumps
-						if (otherPayScaleRateData.getIsAffectsOtRate() == 1) {
-							oneDaySagHeaderDto.setBump(timecardDayDto.getBump().add(timecardOtherPayDto.getOtherPayTotalGross()));
+						timecardOtherPayDto.setOtherPayRate(otherPayScaleRateData.getContractScaleRate());
+						timecardHeaderDto.setTotalOtherPay(timecardHeaderDto.getTotalOtherPay().add(timecardOtherPayDto.getOtherPayQuantity()));// change
+						timecardOtherPayDto.setIsSession(otherPayScaleRateData.getIsOtherPay());
+						
+						timecardOtherPayList.add(timecardOtherPayDto);
+					}
+				}
+			}
+			
+			// Set up Expense Details 
+			List<ExpenseDefDto> expenseCodeList = new ArrayList<ExpenseDefDto>();
+			ExpenseDefDto expenseDef = new ExpenseDefDto();
+			
+			if ((oneDaySagHeaderDto.getMiles() != null && oneDaySagHeaderDto.getMiles().compareTo(BigDecimal.ZERO) > 0) || (oneDaySagHeaderDto.getMileage() != null && oneDaySagHeaderDto.getMileage().compareTo(BigDecimal.ZERO) > 0)) {
+				expenseDef.setExpenseCode("MIL");
+				expenseDef.setUnits(oneDaySagHeaderDto.getMiles());
+				expenseDef.setValue(oneDaySagHeaderDto.getMileage());
+				expenseCodeList.add(expenseDef);
+			}
+			if ((oneDaySagHeaderDto.getIsAuto() != null && oneDaySagHeaderDto.getIsAuto() == 1) || (oneDaySagHeaderDto.getAuto() != null && oneDaySagHeaderDto.getAuto().compareTo(BigDecimal.ZERO) > 0)) {
+				expenseDef = new ExpenseDefDto();
+				expenseDef.setExpenseCode("CAR");
+				expenseDef.setUnits(new BigDecimal(oneDaySagHeaderDto.getIsAuto()));
+				expenseDef.setValue(oneDaySagHeaderDto.getAuto());
+				expenseCodeList.add(expenseDef);
+			}
+			if (oneDaySagHeaderDto.getWardrobe() != null && oneDaySagHeaderDto.getWardrobe().compareTo(BigDecimal.ZERO) > 0) {
+				expenseDef = new ExpenseDefDto();
+				expenseDef.setExpenseCode("WARD");
+				expenseDef.setUnits(BigDecimal.ZERO);
+				expenseDef.setValue(oneDaySagHeaderDto.getWardrobe());
+				expenseCodeList.add(expenseDef);
+			}
+			if (oneDaySagHeaderDto.getProps().compareTo(BigDecimal.ZERO) > 0) {
+				expenseDef = new ExpenseDefDto();
+				expenseDef.setExpenseCode("PROP");
+				expenseDef.setUnits(BigDecimal.ZERO);
+				expenseDef.setValue(oneDaySagHeaderDto.getProps());
+				expenseCodeList.add(expenseDef);
+			}
+			List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
+			ExpenseScaleRateData expenseDefinitions = new ExpenseScaleRateData();
+			if (expenseCodeList != null && !expenseCodeList.isEmpty()) {
+				
+				ExpenseDto expenseDefinitionDto = new ExpenseDto();
+				
+				for (ExpenseDefDto expenseCode : expenseCodeList) {
+					
+					expenseDefinitions = oneDaySagTimecardDao.getExpenseDefAndAssignmentList(oneDaySagHeaderDto.getClientId(), expenseCode.getExpenseCode(), null, 
+							oneDaySagHeaderDto.getContractUnionScheduleOccupationId(), oneDaySagHeaderDto.getContractUnionId(), oneDaySagHeaderDto.getContractId(), oneDaySagHeaderDto.getBatchId(), crewTimecardDto.getScheduleId(), oneDaySagHeaderDto.getContractType());
+					
+					if (expenseDefinitions != null) {
+						expenseDefinitionDto = new ExpenseDto();
+						BeanUtils.copyProperties(expenseDefinitions, expenseDefinitionDto);
+						
+						expenseDefinitionDto.setDeleted(0);
+						expenseDefinitionDto.setUpdateCount(oneDaySagHeaderDto.getUpdateCount());
+						expenseDefinitionDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+						expenseDefinitionDto.setExpenseCode(expenseCode.getExpenseCode());
+						expenseDefinitionDto.setExpenseQuantity(expenseCode.getUnits());
+						if (expenseCode.getExpenseCode().equals("MIL")) {
+							expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(expenseDefinitions.getScaleRate()));
+						} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1) {
+							expenseDefinitionDto.setExpenseTaxable(expenseDefinitions.getScaleRate());
+						} else {
+							expenseDefinitionDto.setExpenseTaxable(expenseCode.getValue());
 						}
+						expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
+						expenseDefinitionDto.setExpenseDate(timecardHeaderDto.getStartOfWeek());
+						expenseDefinitionDto.setLocationId(oneDaySagHeaderDto.getLocationId());
+						expenseDefinitionDto.setTk1Allow(1);
+						expenseDefinitionDto.setTk2Allow(1);
+						expenseDefinitionDto.setTk3Allow(1);
+						expenseDefinitionDto.setTk4Allow(1);
+						expenseDefinitionDto.setTk5Allow(1);
+						expenseDefinitionDto.setTk6Allow(1);
+						expenseDefinitionDto.setTk7Allow(1);
+						expenseDefinitionDto.setTk8Allow(1);
+						expenseDefinitionDto.setTk9Allow(1);
+						expenseDefinitionDto.setTk10Allow(1);
+						
+						expenseDefinitionDto.setTk1Value(expenseDefinitions.getTk1Value() == null || expenseDefinitions.getTk1Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk1Value());
+						expenseDefinitionDto.setTk2Value(expenseDefinitions.getTk2Value() == null || expenseDefinitions.getTk2Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk2Value());
+						expenseDefinitionDto.setTk3Value(expenseDefinitions.getTk3Value() == null || expenseDefinitions.getTk3Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk3Value());
+						expenseDefinitionDto.setTk4Value(expenseDefinitions.getTk4Value() == null || expenseDefinitions.getTk4Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk4Value());
+						expenseDefinitionDto.setTk5Value(expenseDefinitions.getTk5Value() == null || expenseDefinitions.getTk5Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk5Value());
+						expenseDefinitionDto.setTk6Value(expenseDefinitions.getTk6Value() == null || expenseDefinitions.getTk6Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk6Value());
+						expenseDefinitionDto.setTk7Value(expenseDefinitions.getTk7Value() == null || expenseDefinitions.getTk7Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk7Value());
+						expenseDefinitionDto.setTk8Value(expenseDefinitions.getTk8Value() == null || expenseDefinitions.getTk8Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk8Value());
+						expenseDefinitionDto.setTk9Value(expenseDefinitions.getTk9Value() == null || expenseDefinitions.getTk9Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk9Value());
+						expenseDefinitionDto.setTk10Value(expenseDefinitions.getTk10Value() == null || expenseDefinitions.getTk10Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk10Value());
+						
+						expenseDefinitionDto.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+						expenseDefinitionDto.setBatchId(oneDaySagHeaderDto.getBatchId());
+						expenseDefinitionDto.setExpenseDefinitionId(expenseDefinitions.getExpenseDefinitionId());
+						
+						expenseList.add(expenseDefinitionDto);
 					}
-					
-					timecardOtherPayDto.setOtherPayRate(otherPayScaleRateData.getContractScaleRate());
-					timecardHeaderDto.setTotalOtherPay(timecardHeaderDto.getTotalOtherPay().add(timecardOtherPayDto.getOtherPayQuantity()));// change
-					timecardOtherPayDto.setIsSession(otherPayScaleRateData.getIsOtherPay());
-					
-					timecardOtherPayList.add(timecardOtherPayDto);
 				}
 			}
-		}
-		
-		// Set up Expense Details 
-		List<ExpenseDefDto> expenseCodeList = new ArrayList<ExpenseDefDto>();
-		ExpenseDefDto expenseDef = new ExpenseDefDto();
-		
-		if ((oneDaySagHeaderDto.getMiles() != null && oneDaySagHeaderDto.getMiles().compareTo(BigDecimal.ZERO) > 0) || (oneDaySagHeaderDto.getMileage() != null && oneDaySagHeaderDto.getMileage().compareTo(BigDecimal.ZERO) > 0)) {
-			expenseDef.setExpenseCode("MIL");
-			expenseDef.setUnits(oneDaySagHeaderDto.getMiles());
-			expenseDef.setValue(oneDaySagHeaderDto.getMileage());
-			expenseCodeList.add(expenseDef);
-		}
-		if ((oneDaySagHeaderDto.getIsAuto() != null && oneDaySagHeaderDto.getIsAuto() == 1) || (oneDaySagHeaderDto.getAuto() != null && oneDaySagHeaderDto.getAuto().compareTo(BigDecimal.ZERO) > 0)) {
-			expenseDef = new ExpenseDefDto();
-			expenseDef.setExpenseCode("CAR");
-			expenseDef.setUnits(new BigDecimal(oneDaySagHeaderDto.getIsAuto()));
-			expenseDef.setValue(oneDaySagHeaderDto.getAuto());
-			expenseCodeList.add(expenseDef);
-		}
-		if (oneDaySagHeaderDto.getWardrobe() != null && oneDaySagHeaderDto.getWardrobe().compareTo(BigDecimal.ZERO) > 0) {
-			expenseDef = new ExpenseDefDto();
-			expenseDef.setExpenseCode("WARD");
-			expenseDef.setUnits(BigDecimal.ZERO);
-			expenseDef.setValue(oneDaySagHeaderDto.getWardrobe());
-			expenseCodeList.add(expenseDef);
-		}
-		if (oneDaySagHeaderDto.getProps().compareTo(BigDecimal.ZERO) > 0) {
-			expenseDef = new ExpenseDefDto();
-			expenseDef.setExpenseCode("PROP");
-			expenseDef.setUnits(BigDecimal.ZERO);
-			expenseDef.setValue(oneDaySagHeaderDto.getProps());
-			expenseCodeList.add(expenseDef);
-		}
-		List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
-		ExpenseScaleRateData expenseDefinitions = new ExpenseScaleRateData();
-		if (expenseCodeList != null && !expenseCodeList.isEmpty()) {
 			
-			ExpenseDto expenseDefinitionDto = new ExpenseDto();
+			if (timecardHeaderDto.getStartOfWeek() != null) {
+				Date startOfWeek = DateUtil.parseDate(timecardHeaderDto.getStartOfWeek());
+				
+				Calendar cal = Calendar.getInstance();
+				cal.setTime(startOfWeek);
+			    Integer dayOftheYear = cal.get(Calendar.DAY_OF_YEAR); // Dy
+			    Integer weekOfStartOfweek = cal.get(Calendar.WEEK_OF_YEAR); //Wk
+			    Integer yearOfStartOfweek = cal.get(Calendar.YEAR);
+				Integer monthOfStartOfweek = cal.get(Calendar.MONTH) + 1;
+				Integer dayOfStartOfweek = cal.get(Calendar.DAY_OF_MONTH);
+				Integer quarterOfStartOfweek = ((monthOfStartOfweek-1)/3) + 1;
+			    
+				timecardHeaderDto.setWorkPeriodD(yearOfStartOfweek * 1000 + dayOftheYear);
+				timecardHeaderDto.setWorkPeriodW(yearOfStartOfweek * 100 + weekOfStartOfweek);
+				timecardHeaderDto.setWorkPeriodBW((int) (yearOfStartOfweek * 100 + java.lang.Math.floor(weekOfStartOfweek / 2)));
+				timecardHeaderDto.setWorkPeriodSM(yearOfStartOfweek * 100 + (dayOfStartOfweek <= 15 ? (monthOfStartOfweek * 2) - 1 : monthOfStartOfweek * 2));
+				timecardHeaderDto.setWorkPeriodM(yearOfStartOfweek * 100 + monthOfStartOfweek);
+				timecardHeaderDto.setWorkPeriodQ(yearOfStartOfweek * 100 + quarterOfStartOfweek);
+				timecardHeaderDto.setWorkPeriodSA(yearOfStartOfweek * 100 + (monthOfStartOfweek < 7 ? 1 : 2));
+				timecardHeaderDto.setWorkPeriodA(yearOfStartOfweek);
+			}
+			BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
 			
-			for (ExpenseDefDto expenseCode : expenseCodeList) {
+			//create new/update TCH
+			if (timecardHeaderDto.getTimecardHeaderId() == null || timecardHeaderDto.getTimecardHeaderId() < 1) {
+				timecardHeader.setTimecardHeaderId(null);
+				timecardHeader.setUpdateCount(0);
+				timecardHeader.setCreatedBy(timecardHeaderDto.getUpdateUser());
+			} else {
+				timecardHeader.setUpdateCount(timecardHeaderDto.getUpdateCount() + 1);
+			}
+			timecardHeader.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
+			timecardHeader.setGuaranteeDays(0);
+			timecardHeader.setUpdateDatetime(new Date());
+			timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+			oneDaySagHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+			BeanUtils.copyProperties(timecardHeader, oneDaySagHeaderDto);
+			
+			//create new/update TCD
+			if (timecardHeader != null) {
 				
-				expenseDefinitions = oneDaySagTimecardDao.getExpenseDefAndAssignmentList(oneDaySagHeaderDto.getClientId(), expenseCode.getExpenseCode(), null, 
-						oneDaySagHeaderDto.getContractUnionScheduleOccupationId(), oneDaySagHeaderDto.getContractUnionId(), oneDaySagHeaderDto.getContractId(), oneDaySagHeaderDto.getBatchId(), crewTimecardDto.getScheduleId(), oneDaySagHeaderDto.getContractType());
+				BeanUtils.copyProperties(oneDaySagHeaderDto, timecardDayDto);
 				
-				if (expenseDefinitions != null) {
-					expenseDefinitionDto = new ExpenseDto();
-					BeanUtils.copyProperties(expenseDefinitions, expenseDefinitionDto);
+//				timecardDayDto.setIsAdditionalSpot(oneDaySagHeaderDto.getAdditionalSpot());
+				//timecardDayDto.setIsAutoApplyWrapGrace(isAutoApplyWrapGrace);
+				
+				timecardDayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
+				timecardDayDto.setIsApplyGracePeriod1(oneDaySagHeaderDto.getMeal1Grace());
+				timecardDayDto.setIsApplyGracePeriod2(oneDaySagHeaderDto.getMeal1Grace());
+				timecardDayDto.setIsApplyWrapPeriod(oneDaySagHeaderDto.getMeal2Wrap());
+				BeanUtils.copyProperties(timecardDayDto, timecardDay);
+				
+				timecardDay.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+				timecardDay.setGridDate(oneDaySagHeaderDto.getStartOfWeek());
+				timecardDay.setWorkStatus(oneDaySagHeaderDto.getWorkStatus() == null || oneDaySagHeaderDto.getWorkStatus() == ApplicationConstants.EMPTY_STRING ? "Work" : oneDaySagHeaderDto.getWorkStatus());
+				timecardDay.setGridIndex(0);
+				
+				timecardDay.setNdbTimeOut(oneDaySagHeaderDto.getNdbStart());
+				timecardDay.setNdbTimeIn(oneDaySagHeaderDto.getNdbEnd());
+				
+				timecardDay.setTimeIn(oneDaySagHeaderDto.getWorkStartingTime());
+				timecardDay.setTimeOut(oneDaySagHeaderDto.getWorkEndTime());
+				
+				timecardDay.setTravelToLeave(oneDaySagHeaderDto.getTravelStartBeforeWork());
+				timecardDay.setTravelToArrive(oneDaySagHeaderDto.getTravelFinishBeforeWork());
+				
+				timecardDay.setTravelFromLeave(oneDaySagHeaderDto.getTravelStartAfterWork());
+				timecardDay.setTravelFromArrive(oneDaySagHeaderDto.getTravelFinishAfterWork());
+				
+				timecardDay.setMeal1TimeOut(oneDaySagHeaderDto.getMeal1Start());
+				timecardDay.setMeal1TimeIn(oneDaySagHeaderDto.getMeal1Finish());
+				
+				timecardDay.setMeal2TimeOut(oneDaySagHeaderDto.getMeal2Start());
+				timecardDay.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
+				timecardDay.setOtherAdjustment(oneDaySagHeaderDto.getAdjustment());
+				timecardDay.setGridWorkDayNumber(1);
+				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
+			}
+			
+			if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
+				//delete Existing 
+				oneDaySagTimecardDao.deletePreviousOtherPay(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), timecardDay.getTimecardDayId());
+			}
+			
+			// Save Other pay details
+			if (timecardOtherPayList != null && !timecardOtherPayList.isEmpty()) {
+				
+				for (TimecardOtherPayDto otherPayDto : timecardOtherPayList) {
 					
-					expenseDefinitionDto.setDeleted(0);
-					expenseDefinitionDto.setUpdateCount(oneDaySagHeaderDto.getUpdateCount());
-					expenseDefinitionDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-					expenseDefinitionDto.setExpenseCode(expenseCode.getExpenseCode());
-					expenseDefinitionDto.setExpenseQuantity(expenseCode.getUnits());
-					if (expenseCode.getExpenseCode().equals("MIL")) {
-						expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(expenseDefinitions.getScaleRate()));
-					} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1) {
-						expenseDefinitionDto.setExpenseTaxable(expenseDefinitions.getScaleRate());
+					timecardOtherPay = new TimecardOtherPay();
+					BeanUtils.copyProperties(otherPayDto, timecardOtherPay);
+					
+					timecardOtherPay.setOtherPayDate(oneDaySagHeaderDto.getStartOfWeek());
+					timecardOtherPay.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+					timecardOtherPay.setTimecardOtherPayId(null);
+					timecardOtherPay.setUpdateCount(0);
+					timecardOtherPay.setDeleted(0);
+					timecardOtherPay.setTimecardDayId(null);
+					timecardOtherPay.setTk1Value(timecardOtherPay.getTk1Value() == null || timecardOtherPay.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk1Value());
+					timecardOtherPay.setTk2Value(timecardOtherPay.getTk2Value() == null || timecardOtherPay.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk2Value());
+					timecardOtherPay.setTk3Value(timecardOtherPay.getTk3Value() == null || timecardOtherPay.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk3Value());
+					timecardOtherPay.setTk4Value(timecardOtherPay.getTk4Value() == null || timecardOtherPay.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk4Value());
+					timecardOtherPay.setTk5Value(timecardOtherPay.getTk5Value() == null || timecardOtherPay.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk5Value());
+					timecardOtherPay.setTk6Value(timecardOtherPay.getTk6Value() == null || timecardOtherPay.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk6Value());
+					timecardOtherPay.setTk7Value(timecardOtherPay.getTk7Value() == null || timecardOtherPay.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk7Value());
+					timecardOtherPay.setTk8Value(timecardOtherPay.getTk8Value() == null || timecardOtherPay.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk8Value());
+					timecardOtherPay.setTk9Value(timecardOtherPay.getTk9Value() == null || timecardOtherPay.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk9Value());
+					timecardOtherPay.setTk10Value(timecardOtherPay.getTk10Value() == null || timecardOtherPay.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk10Value());
+					
+					oneDaySagTimecardDao.saveOrUpdateTimecardOtherPay(timecardOtherPay); 
+				}
+			}
+			// delete TCG
+			timecardIoService.deleteTimecardGross(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser());
+			
+			if (crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList() != null && !crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList().isEmpty()) {
+				List<TimecardGrossDto> grossList = crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList();
+			   // Insert new TCG
+				for (TimecardGrossDto grossDto : grossList) {
+					timecardGross = new TimecardGross();
+					grossDto.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+					grossDto.setTimecardDayId(oneDaySagHeaderDto.getTimecardDayId());
+					grossDto.setContractId(oneDaySagHeaderDto.getContractId());
+					grossDto.setUnionId(oneDaySagHeaderDto.getUnionId());
+					grossDto.setUnionLocalId(oneDaySagHeaderDto.getUnionLocalId());
+					grossDto.setProjectEmployeeId(oneDaySagHeaderDto.getProjectEmployeeId());
+					grossDto.setProjectLocationId(oneDaySagHeaderDto.getProjectLocationId());
+					grossDto.setContractUnionScheduleOccupationId(oneDaySagHeaderDto.getContractUnionScheduleOccupationId());
+					grossDto.setOccupationId(oneDaySagHeaderDto.getOccupationId());
+					grossDto.setWorkState(oneDaySagHeaderDto.getWorkState());
+					
+					grossDto.setIsHoliday(oneDaySagHeaderDto.getIsHoliday() == 1 ? 1 : 0);
+					grossDto.setIsHideRate(grossDto.getIsHideRate() == null ? 0 : 1);
+					grossDto.setIsMultiple(grossDto.getIsMultiple() == null ? 0 : 1);
+					grossDto.setIsMisc(grossDto.getIsMisc() == null ? 0 : 1);
+					grossDto.setIsExpense(grossDto.getIsExpense() == null ? 0 : 1);
+					grossDto.setIsOtherPay(grossDto.getIsOtherPay() == null ? 0 : 1);
+					grossDto.setIsOverrideSickTimeHours(grossDto.getIsOverrideSickTimeHours() == null ? 0 : 1);
+					grossDto.setIsOverridePayAmount(grossDto.getIsOverridePayAmount() == null ? 0 : 1);
+					grossDto.setIsUsage(grossDto.getIsUsage() == null ? 0 : 1);
+					grossDto.setIsBillable(grossDto.getIsBillable() == null ? 0 : 1);
+					grossDto.setIsCommissionable(grossDto.getIsCommissionable() == null ? 0 : 1);
+					grossDto.setSortOrder(grossDto.getSortOrder() == null ? 0 : 1);
+//					grossDto.setHourlyPayRate(crewTimecardDto.getGuaranteeHours());
+					grossDto.setDeleted(0);
+					grossDto.setUpdateCount(0);
+					grossDto.setUpdateDatetime(new Date());
+					grossDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+					BeanUtils.copyProperties(grossDto, timecardGross);
+					timecardDao.saveOrUpdateTimecardGross(timecardGross);
+				}
+				
+				// save One time deductions
+				if (oneDaySagHeaderDto.getDeductions() != null && !oneDaySagHeaderDto.getDeductions().isEmpty()) {
+					for (TimecardDeductionDto timecardDeductionDto : oneDaySagHeaderDto.getDeductions()) {
+						
+						if (timecardDeductionDto.getTimecardHeaderId() == null || timecardDeductionDto.getTimecardHeaderId() == 0) {
+							timecardDeductionDto.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+						}
+						deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
+					}
+				}
+				
+				// delete Expenses
+				deleteAllExpenseForTimecard(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser());
+				
+				if (expenseList != null) {
+					oneDaySagHeaderDto.setExpenseList(expenseList);
+				}
+				//save expense 
+				if (oneDaySagHeaderDto.getExpenseList() != null) {
+					Expense expense = new Expense();
+					for (ExpenseDto expenseDto : oneDaySagHeaderDto.getExpenseList()) {
+						expense = new Expense();
+						if (expenseDto.getProjectLocationId() != null) {
+							expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
+						}
+						// Save/Update/Delete
+						expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
+						
+						BeanUtils.copyProperties(expenseDto, expense);
+						if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
+							expense.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+						}
+						if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
+							expense.setTimecardExpenseId(null);
+							expense.setUpdateCount(0);
+						} else {
+							expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
+						}
+						expense.setUpdateDatetime(new Date());
+						expense.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+						expense.setDeleted(0);
+						expenseDao.saveOrUpdateExpense(expense);
+					}
+				}
+				
+				// Insert notes
+				NoteDto noteDto = new NoteDto(); 
+				noteDto.setNote(crewTimecardDto.getNotes());
+				
+				if (noteDto.getNote() != null) {
+					
+					BeanUtils.copyProperties(oneDaySagHeaderDto, noteDto);
+					
+					if (noteDto.getTextId() == null || oneDaySagHeaderDto.getTextId() < 0) {
+						noteDto.setTextId(null);
 					} else {
-						expenseDefinitionDto.setExpenseTaxable(expenseCode.getValue());
+						noteDto.setTextId(oneDaySagHeaderDto.getTextId());
 					}
-					expenseDefinitionDto.setExpenseRate(expenseDefinitions.getScaleRate());
-					expenseDefinitionDto.setExpenseDate(timecardHeaderDto.getStartOfWeek());
-					expenseDefinitionDto.setLocationId(oneDaySagHeaderDto.getLocationId());
-					expenseDefinitionDto.setTk1Allow(1);
-					expenseDefinitionDto.setTk2Allow(1);
-					expenseDefinitionDto.setTk3Allow(1);
-					expenseDefinitionDto.setTk4Allow(1);
-					expenseDefinitionDto.setTk5Allow(1);
-					expenseDefinitionDto.setTk6Allow(1);
-					expenseDefinitionDto.setTk7Allow(1);
-					expenseDefinitionDto.setTk8Allow(1);
-					expenseDefinitionDto.setTk9Allow(1);
-					expenseDefinitionDto.setTk10Allow(1);
-					
-					expenseDefinitionDto.setTk1Value(expenseDefinitions.getTk1Value() == null || expenseDefinitions.getTk1Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk1Value());
-					expenseDefinitionDto.setTk2Value(expenseDefinitions.getTk2Value() == null || expenseDefinitions.getTk2Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk2Value());
-					expenseDefinitionDto.setTk3Value(expenseDefinitions.getTk3Value() == null || expenseDefinitions.getTk3Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk3Value());
-					expenseDefinitionDto.setTk4Value(expenseDefinitions.getTk4Value() == null || expenseDefinitions.getTk4Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk4Value());
-					expenseDefinitionDto.setTk5Value(expenseDefinitions.getTk5Value() == null || expenseDefinitions.getTk5Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk5Value());
-					expenseDefinitionDto.setTk6Value(expenseDefinitions.getTk6Value() == null || expenseDefinitions.getTk6Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk6Value());
-					expenseDefinitionDto.setTk7Value(expenseDefinitions.getTk7Value() == null || expenseDefinitions.getTk7Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk7Value());
-					expenseDefinitionDto.setTk8Value(expenseDefinitions.getTk8Value() == null || expenseDefinitions.getTk8Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk8Value());
-					expenseDefinitionDto.setTk9Value(expenseDefinitions.getTk9Value() == null || expenseDefinitions.getTk9Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk9Value());
-					expenseDefinitionDto.setTk10Value(expenseDefinitions.getTk10Value() == null || expenseDefinitions.getTk10Value().equals(ApplicationConstants.EMPTY_STRING) ? null : expenseDefinitions.getTk10Value());
-					
-					expenseDefinitionDto.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-					expenseDefinitionDto.setBatchId(oneDaySagHeaderDto.getBatchId());
-					expenseDefinitionDto.setExpenseDefinitionId(expenseDefinitions.getExpenseDefinitionId());
-					
-					expenseList.add(expenseDefinitionDto);
+					noteDto.setParentKey(oneDaySagHeaderDto.getTimecardHeaderId()); 
+					noteDto.setUpdateCount(oneDaySagHeaderDto.getUpdateCount());
+					noteDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+					noteDto.setDeleted(0);
+					timecardIoService.saveOrUpdateTimecardNotes(noteDto);
 				}
 			}
-		}
-		
-		if (timecardHeaderDto.getStartOfWeek() != null) {
-			Date startOfWeek = DateUtil.parseDate(timecardHeaderDto.getStartOfWeek());
-			
-			Calendar cal = Calendar.getInstance();
-			cal.setTime(startOfWeek);
-		    Integer dayOftheYear = cal.get(Calendar.DAY_OF_YEAR); // Dy
-		    Integer weekOfStartOfweek = cal.get(Calendar.WEEK_OF_YEAR); //Wk
-		    Integer yearOfStartOfweek = cal.get(Calendar.YEAR);
-			Integer monthOfStartOfweek = cal.get(Calendar.MONTH) + 1;
-			Integer dayOfStartOfweek = cal.get(Calendar.DAY_OF_MONTH);
-			Integer quarterOfStartOfweek = ((monthOfStartOfweek-1)/3) + 1;
-		    
-			timecardHeaderDto.setWorkPeriodD(yearOfStartOfweek * 1000 + dayOftheYear);
-			timecardHeaderDto.setWorkPeriodW(yearOfStartOfweek * 100 + weekOfStartOfweek);
-			timecardHeaderDto.setWorkPeriodBW((int) (yearOfStartOfweek * 100 + java.lang.Math.floor(weekOfStartOfweek / 2)));
-			timecardHeaderDto.setWorkPeriodSM(yearOfStartOfweek * 100 + (dayOfStartOfweek <= 15 ? (monthOfStartOfweek * 2) - 1 : monthOfStartOfweek * 2));
-			timecardHeaderDto.setWorkPeriodM(yearOfStartOfweek * 100 + monthOfStartOfweek);
-			timecardHeaderDto.setWorkPeriodQ(yearOfStartOfweek * 100 + quarterOfStartOfweek);
-			timecardHeaderDto.setWorkPeriodSA(yearOfStartOfweek * 100 + (monthOfStartOfweek < 7 ? 1 : 2));
-			timecardHeaderDto.setWorkPeriodA(yearOfStartOfweek);
-		}
-		BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
-		
-		//create new/update TCH
-		if (timecardHeaderDto.getTimecardHeaderId() == null || timecardHeaderDto.getTimecardHeaderId() < 1) {
-			timecardHeader.setTimecardHeaderId(null);
-			timecardHeader.setUpdateCount(0);
-			timecardHeader.setCreatedBy(timecardHeaderDto.getUpdateUser());
+			/*if (oneDaySagHeaderDto.getTimecardHeaderId() != null) {
+				oneDaySagHeaderDto = getTimecardHeaderDetail(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getTimecardType());
+			}*/
 		} else {
-			timecardHeader.setUpdateCount(timecardHeaderDto.getUpdateCount() + 1);
-		}
-		timecardHeader.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
-		timecardHeader.setGuaranteeDays(0);
-		timecardHeader.setUpdateDatetime(new Date());
-		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
-		oneDaySagHeaderDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
-		BeanUtils.copyProperties(timecardHeader, oneDaySagHeaderDto);
-		
-		//create new/update TCD
-		if (timecardHeader != null) {
-			
-			BeanUtils.copyProperties(oneDaySagHeaderDto, timecardDayDto);
-			
-//			timecardDayDto.setIsAdditionalSpot(oneDaySagHeaderDto.getAdditionalSpot());
-			//timecardDayDto.setIsAutoApplyWrapGrace(isAutoApplyWrapGrace);
-			
-			timecardDayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
-			timecardDayDto.setIsApplyGracePeriod1(oneDaySagHeaderDto.getMeal1Grace());
-			timecardDayDto.setIsApplyGracePeriod2(oneDaySagHeaderDto.getMeal1Grace());
-			timecardDayDto.setIsApplyWrapPeriod(oneDaySagHeaderDto.getMeal2Wrap());
-			BeanUtils.copyProperties(timecardDayDto, timecardDay);
-			
-			timecardDay.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-			timecardDay.setGridDate(oneDaySagHeaderDto.getStartOfWeek());
-			timecardDay.setWorkStatus(oneDaySagHeaderDto.getWorkStatus() == null || oneDaySagHeaderDto.getWorkStatus() == ApplicationConstants.EMPTY_STRING ? "Work" : oneDaySagHeaderDto.getWorkStatus());
-			timecardDay.setGridIndex(0);
-			
-			timecardDay.setNdbTimeOut(oneDaySagHeaderDto.getNdbStart());
-			timecardDay.setNdbTimeIn(oneDaySagHeaderDto.getNdbEnd());
-			
-			timecardDay.setTimeIn(oneDaySagHeaderDto.getWorkStartingTime());
-			timecardDay.setTimeOut(oneDaySagHeaderDto.getWorkEndTime());
-			
-			timecardDay.setTravelToLeave(oneDaySagHeaderDto.getTravelStartBeforeWork());
-			timecardDay.setTravelToArrive(oneDaySagHeaderDto.getTravelFinishBeforeWork());
-			
-			timecardDay.setTravelFromLeave(oneDaySagHeaderDto.getTravelStartAfterWork());
-			timecardDay.setTravelFromArrive(oneDaySagHeaderDto.getTravelFinishAfterWork());
-			
-			timecardDay.setMeal1TimeOut(oneDaySagHeaderDto.getMeal1Start());
-			timecardDay.setMeal1TimeIn(oneDaySagHeaderDto.getMeal1Finish());
-			
-			timecardDay.setMeal2TimeOut(oneDaySagHeaderDto.getMeal2Start());
-			timecardDay.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
-			timecardDay.setOtherAdjustment(oneDaySagHeaderDto.getAdjustment());
-			timecardDay.setGridWorkDayNumber(1);
-			timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
-		}
-		
-		if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
-			//delete Existing 
-			oneDaySagTimecardDao.deletePreviousOtherPay(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), timecardDay.getTimecardDayId());
-		}
-		
-		// Save Other pay details
-		if (timecardOtherPayList != null && !timecardOtherPayList.isEmpty()) {
-			
-			for (TimecardOtherPayDto otherPayDto : timecardOtherPayList) {
-				
-				timecardOtherPay = new TimecardOtherPay();
-				BeanUtils.copyProperties(otherPayDto, timecardOtherPay);
-				
-				timecardOtherPay.setOtherPayDate(oneDaySagHeaderDto.getStartOfWeek());
-				timecardOtherPay.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-				timecardOtherPay.setTimecardOtherPayId(null);
-				timecardOtherPay.setUpdateCount(0);
-				timecardOtherPay.setDeleted(0);
-				timecardOtherPay.setTimecardDayId(null);
-				timecardOtherPay.setTk1Value(timecardOtherPay.getTk1Value() == null || timecardOtherPay.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk1Value());
-				timecardOtherPay.setTk2Value(timecardOtherPay.getTk2Value() == null || timecardOtherPay.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk2Value());
-				timecardOtherPay.setTk3Value(timecardOtherPay.getTk3Value() == null || timecardOtherPay.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk3Value());
-				timecardOtherPay.setTk4Value(timecardOtherPay.getTk4Value() == null || timecardOtherPay.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk4Value());
-				timecardOtherPay.setTk5Value(timecardOtherPay.getTk5Value() == null || timecardOtherPay.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk5Value());
-				timecardOtherPay.setTk6Value(timecardOtherPay.getTk6Value() == null || timecardOtherPay.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk6Value());
-				timecardOtherPay.setTk7Value(timecardOtherPay.getTk7Value() == null || timecardOtherPay.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk7Value());
-				timecardOtherPay.setTk8Value(timecardOtherPay.getTk8Value() == null || timecardOtherPay.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk8Value());
-				timecardOtherPay.setTk9Value(timecardOtherPay.getTk9Value() == null || timecardOtherPay.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk9Value());
-				timecardOtherPay.setTk10Value(timecardOtherPay.getTk10Value() == null || timecardOtherPay.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardOtherPay.getTk10Value());
-				
-				oneDaySagTimecardDao.saveOrUpdateTimecardOtherPay(timecardOtherPay); 
+			messageList = crewTimecardDto.getMessageList();
+			if (messageList != null && !messageList.isEmpty()) {
+				oneDaySagHeaderDto.setMessageList(messageList);
 			}
 		}
-		// delete TCG
-		timecardIoService.deleteTimecardGross(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser());
-		
-		if (crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList() != null && !crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList().isEmpty()) {
-			List<TimecardGrossDto> grossList = crewTimecardDto.getTimecardDayList().get(0).getTimecardGrossList();
-		   // Insert new TCG
-			for (TimecardGrossDto grossDto : grossList) {
-				timecardGross = new TimecardGross();
-				grossDto.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-				grossDto.setTimecardDayId(oneDaySagHeaderDto.getTimecardDayId());
-				grossDto.setContractId(oneDaySagHeaderDto.getContractId());
-				grossDto.setUnionId(oneDaySagHeaderDto.getUnionId());
-				grossDto.setUnionLocalId(oneDaySagHeaderDto.getUnionLocalId());
-				grossDto.setProjectEmployeeId(oneDaySagHeaderDto.getProjectEmployeeId());
-				grossDto.setProjectLocationId(oneDaySagHeaderDto.getProjectLocationId());
-				grossDto.setContractUnionScheduleOccupationId(oneDaySagHeaderDto.getContractUnionScheduleOccupationId());
-				grossDto.setOccupationId(oneDaySagHeaderDto.getOccupationId());
-				grossDto.setWorkState(oneDaySagHeaderDto.getWorkState());
-				
-				grossDto.setIsHoliday(oneDaySagHeaderDto.getIsHoliday() == 1 ? 1 : 0);
-				grossDto.setIsHideRate(grossDto.getIsHideRate() == null ? 0 : 1);
-				grossDto.setIsMultiple(grossDto.getIsMultiple() == null ? 0 : 1);
-				grossDto.setIsMisc(grossDto.getIsMisc() == null ? 0 : 1);
-				grossDto.setIsExpense(grossDto.getIsExpense() == null ? 0 : 1);
-				grossDto.setIsOtherPay(grossDto.getIsOtherPay() == null ? 0 : 1);
-				grossDto.setIsOverrideSickTimeHours(grossDto.getIsOverrideSickTimeHours() == null ? 0 : 1);
-				grossDto.setIsOverridePayAmount(grossDto.getIsOverridePayAmount() == null ? 0 : 1);
-				grossDto.setIsUsage(grossDto.getIsUsage() == null ? 0 : 1);
-				grossDto.setIsBillable(grossDto.getIsBillable() == null ? 0 : 1);
-				grossDto.setIsCommissionable(grossDto.getIsCommissionable() == null ? 0 : 1);
-				grossDto.setSortOrder(grossDto.getSortOrder() == null ? 0 : 1);
-				grossDto.setHourlyPayRate(crewTimecardDto.getGuaranteeHours());
-				grossDto.setDeleted(0);
-				grossDto.setUpdateCount(0);
-				grossDto.setUpdateDatetime(new Date());
-				grossDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-				BeanUtils.copyProperties(grossDto, timecardGross);
-				timecardDao.saveOrUpdateTimecardGross(timecardGross);
-			}
-			
-			// save One time deductions
-			if (oneDaySagHeaderDto.getDeductions() != null && !oneDaySagHeaderDto.getDeductions().isEmpty()) {
-				for (TimecardDeductionDto timecardDeductionDto : oneDaySagHeaderDto.getDeductions()) {
-					
-					if (timecardDeductionDto.getTimecardHeaderId() == null || timecardDeductionDto.getTimecardHeaderId() == 0) {
-						timecardDeductionDto.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-					}
-					deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
-				}
-			}
-			
-			// delete Expenses
-			deleteAllExpenseForTimecard(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser());
-			
-			if (expenseList != null) {
-				oneDaySagHeaderDto.setExpenseList(expenseList);
-			}
-			//save expense 
-			if (oneDaySagHeaderDto.getExpenseList() != null) {
-				Expense expense = new Expense();
-				for (ExpenseDto expenseDto : oneDaySagHeaderDto.getExpenseList()) {
-					expense = new Expense();
-					if (expenseDto.getProjectLocationId() != null) {
-						expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
-					}
-					// Save/Update/Delete
-					expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
-					
-					BeanUtils.copyProperties(expenseDto, expense);
-					if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
-						expense.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-					}
-					if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
-						expense.setTimecardExpenseId(null);
-						expense.setUpdateCount(0);
-					} else {
-						expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
-					}
-					expense.setUpdateDatetime(new Date());
-					expense.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-					expense.setDeleted(0);
-					expenseDao.saveOrUpdateExpense(expense);
-				}
-			}
-			
-			// Insert notes
-			NoteDto noteDto = new NoteDto(); 
-			noteDto.setNote(crewTimecardDto.getNotes());
-			
-			if (noteDto.getNote() != null) {
-				
-				BeanUtils.copyProperties(oneDaySagHeaderDto, noteDto);
-				
-				if (noteDto.getTextId() == null || oneDaySagHeaderDto.getTextId() < 0) {
-					noteDto.setTextId(null);
-				} else {
-					noteDto.setTextId(oneDaySagHeaderDto.getTextId());
-				}
-				noteDto.setParentKey(oneDaySagHeaderDto.getTimecardHeaderId()); 
-				noteDto.setUpdateCount(oneDaySagHeaderDto.getUpdateCount());
-				noteDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-				noteDto.setDeleted(0);
-				timecardIoService.saveOrUpdateTimecardNotes(noteDto);
-			}
-		}
-		/*if (oneDaySagHeaderDto.getTimecardHeaderId() != null) {
-			oneDaySagHeaderDto = getTimecardHeaderDetail(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getTimecardType());
-		}*/
 		return oneDaySagHeaderDto;
 	}
 
