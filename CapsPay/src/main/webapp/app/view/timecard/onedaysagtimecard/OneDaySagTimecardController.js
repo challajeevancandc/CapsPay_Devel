@@ -218,6 +218,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 	                    //load crew timecard
 //	                	me.loadTimecard(responseObj, "Read");
 	                    me.loadSagOrExtraExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
+					} else {
+						if (isMsgBoxHidden == false) {
+							Ext.MessageBox.hide();
+							Ext.Msg.alert('Error', 'Error in saving timecards. Please contact capspay support!');
+						}
 					}
 					
 				} catch (ex) {
