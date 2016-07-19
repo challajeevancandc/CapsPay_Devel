@@ -128,7 +128,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							icon : Ext.Msg.QUESTION,
 							fn :  function(btn) {
 								if (btn === 'yes') {
-//									me.performVoidAdjustment(me);
+									me.performVoidAdjustment(me);
 								} else {
 									return;
 								}
@@ -154,13 +154,13 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
 						}
 						else {
-//							me.performVoidAdjustment(me);
+							me.performVoidAdjustment(me);
 						} 
 					} else if (newBatchId == null) {
 						Ext.Msg.alert("Error","Please select a valid Adjustment Batch.");
 					}
 					else {
-//						me.performVoidAdjustment(me);
+						me.performVoidAdjustment(me);
 					}
 					
 				}
