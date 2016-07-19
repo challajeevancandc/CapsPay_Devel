@@ -235,14 +235,20 @@ Ext
 																	fieldLabel : 'From',
 																	margin : '0 0 0 10',
 																	name : 'invoiceGroupIdFrom',
-																	width : 120
+																	width : 120,
+																	listeners : {
+																		specialkey : 'onEnterKeyPressedVoidAdjust'
+																	}
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : 'To',
 																	margin : '0 0 0 10',
 																	name : 'invoiceGroupIdTo',
-																	width : 120
+																	width : 120,
+																	listeners : {
+																		specialkey : 'onEnterKeyPressedVoidAdjust'
+																	}
 																} ]
 													},
 													{
@@ -260,14 +266,20 @@ Ext
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
 																	name : 'batchIdFrom',
-																	width : 120
+																	width : 120,
+																	listeners : {
+																		specialkey : 'onEnterKeyPressedVoidAdjust'
+																	}
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
 																	name : 'batchIdTo',
-																	width : 120
+																	width : 120,
+																	listeners : {
+																		specialkey : 'onEnterKeyPressedVoidAdjust'
+																	}
 																} ]
 													},
 													{
@@ -285,14 +297,20 @@ Ext
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
 																	name : 'checkNumberFrom',
-																	width : 120
+																	width : 120,
+																	listeners : {
+																		specialkey : 'onEnterKeyPressedVoidAdjust'
+																	}
 																},
 																{
 																	xtype : 'textfield',
 																	fieldLabel : '',
 																	margin : '0 0 0 10',
 																	name : 'checkNumberTo',
-																	width : 120
+																	width : 120,
+																	listeners : {
+																		specialkey : 'onEnterKeyPressedVoidAdjust'
+																	}
 																} ]
 													},
 													{
