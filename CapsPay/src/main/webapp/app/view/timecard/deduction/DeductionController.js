@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 	timecardHeaderId : null,
 	defaultDeductionDate : null,
 	batchStatus : null,
+	isNegativeTimeCard : false,
 	
 	onDeductionViewRender : function() {
 		var me = this;
@@ -173,6 +174,10 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		}
 		me.lookupReference('deductionTypeCombo').enable();
 //		me.lookupReference('calculatedOnCombo').enable();
+		if (me.isNegativeTimeCard == true) {
+			me.lookupReference('saveButton').disable();
+			me.lookupReference('deleteButton').disable();
+		}
 	},
 	onSaveBtnClick : function(btn) {
 		var me = this;
@@ -400,6 +405,10 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		me.getDeductionList(me.timecardHeaderId);
 		me.lookupReference('deductionTypeCombo').enable();
 //		me.lookupReference('calculatedOnCombo').enable();
+		if (me.isNegativeTimeCard == true) {
+			me.lookupReference('saveButton').disable();
+			me.lookupReference('deleteButton').disable();
+		}
 	},
 	onCloseBtnClick : function(btn) {
 		var me= this;

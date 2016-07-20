@@ -28,6 +28,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	showTotalFlag : [],
 	expenseList : [],
 	tempDeductionList : [],
+	isNegativeTimeCard : false,
+	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var empSerch = cmb.getValue();
@@ -2914,7 +2916,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('estimatedGrossField').setValue(timecardHeaderRecord.get('estimatedGross') != null ? timecardHeaderRecord.get('estimatedGross') : '0.00');
 			me.lookupReference('employeeGrossField').setValue(timecardHeaderRecord.get('totalEmployeeGross') != null ? timecardHeaderRecord.get('totalEmployeeGross') : '0.00');
 			if (me.lookupReference('employeeGrossField').getValue() < 0) {
+				me.isNegativeTimeCard = true;
 				me.lookupReference('computeAndSaveButton').disable();
+				me.lookupReference('recalculateFringeButton').disable();
+				me.lookupReference('overrideButton').disable();
 			}
 			if (timecardHeaderRecord.get('estimatedGross') > 0) {
 				if ((timecardHeaderRecord.get('estimatedGross') > timecardHeaderRecord.get('totalEmployeeGross'))
@@ -4887,6 +4892,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			expenseViewController.contractId = me.crewTimecardData.contractId;
 //			expenseViewController.employeeGross = me.crewTimecardData.totalEmployeeGross
 			expenseViewController.batchStatus = me.crewTimecardData.batchStatus;
+			expenseViewController.isNegativeTimeCard = me.isNegativeTimeCard;
 
 			var expDate = me.getLastWorkedDate();
 			if (expDate == null || expDate == '') {
@@ -4914,6 +4920,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			} else {
 				expenseViewController.lookupReference('clearButton').enable();
 				expenseViewController.lookupReference('saveButton').enable();
+			}
+			if (me.isNegativeTimeCard == true) {
+				expenseViewController.lookupReference('deleteButton').disable();
+				expenseViewController.lookupReference('saveButton').disable();
 			}
 		} catch (e) {
 		 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -5137,6 +5147,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		
 		deductionController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
 		deductionController.batchStatus = me.crewTimecardData.batchStatus;
+		deductionController.isNegativeTimeCard = me.isNegativeTimeCard;
 		var expDate = me.getLastWorkedDate();
 		if (expDate == null || expDate == '') {
 			expDate = me.crewTimecardData.startOfWeek;
@@ -5161,6 +5172,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		else {
 			deductionController.lookupReference('clearButton').enable();
 			deductionController.lookupReference('saveButton').enable();
+		}
+		if (me.isNegativeTimeCard == true) {
+			deductionController.lookupReference('deleteButton').disable();
+			deductionController.lookupReference('saveButton').disable();
 		}
 	},
 	onAllocationsBtnClick : function (btn) {

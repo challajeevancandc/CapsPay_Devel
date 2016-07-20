@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	batchStatus : null,
 	employeeGross : null,
 	isOneDaySag : null,
+	isNegativeTimeCard : false,
 	onExpenseViewRender : function() {
 		var me = this;
 		if(!Helper.isInternalUser()) {
@@ -198,6 +199,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			me.lookupReference('saveButton').enable();
 			me.lookupReference('deleteButton').enable();
 		} else{
+			me.lookupReference('saveButton').disable();
+			me.lookupReference('deleteButton').disable();
+		}
+		if (me.isNegativeTimeCard == true) {
 			me.lookupReference('saveButton').disable();
 			me.lookupReference('deleteButton').disable();
 		}
