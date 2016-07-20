@@ -141,7 +141,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) {
 							Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
 						} 
-						else if ((selectedRecord.paymentType != 'D' && rdVoidCheck.getValue() == true)) {
+						else if (rdVoidCheck.getValue() == true	&& (selectedRecord.paymentType != 'D') && (selectedRecord.paymentStatus != null) && (selectedRecord.paymentStatus != "")) {
 							Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
 						} 
 						else if (selectedRecord.payDate.substring(0,4) < previousYear) {
@@ -198,6 +198,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 		var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue() == true ? 1 : 0;
 		var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
 		var isCheckReissue = 0;
+		var voidType = null;
+		if (voidCheckRd == 1) {
+			voidType = 'Void';
+		} else if (rdCheckCashedCorrect == 1) {
+			voidType = 'ChkCashed';
+		}
 		if (adjustmentType == 'REISSUE_CHECK') {
 			isCheckReissue = 1;
 		}
@@ -231,8 +237,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					isCheckReissue : isCheckReissue, //isCheckReissue,
 					isNetReturned : isNetReturned,
 					targetEmployeeId : null,// targetEmployeeId,
-					targetSsn : '' // targetSsn
-				    
+					targetSsn : '', // targetSsn
+					voidType : voidType
 			};
 			me.sendAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'),true);
 		}

@@ -75,22 +75,22 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 			String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode,
 			Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund,
 			Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue,
-			Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) throws Exception {
+			Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType) throws Exception {
 		if (isCheckReissue == 1) {
 			return voidAdjustmentDao.performReissueCheck(paySheetIds, batchId, userId, isNegativeOnly,
 					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
-					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
+					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType);
 		} else if ("CUSTOMER_VOID".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly,
 					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
-					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
+					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType);
 		} else if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performCreditDebitAdjustment(paySheetIds, batchId, userId, 1,
 					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
-					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn);
+					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType);
 		} else if ("WRONG_EMPLOYEE".equalsIgnoreCase(adjustmentType)) {
 			return "Success";
 		} else if ("WAGE_MOVE".equalsIgnoreCase(adjustmentType)) {
