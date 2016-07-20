@@ -251,7 +251,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			htgCurrentPeriodDeductionDto = gtnDeductionDao.getSumOfDeductionYtd(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(), deductionDto.getPayDate(), deductionDto.getDeductionTypeId(), deductionDto.getContractUnionDeductionId());
 			if (htgCurrentPeriodDeductionDto != null) {
 				periodDeduction = periodDeduction.add(htgCurrentPeriodDeductionDto.getDeductionAmount());
-
+			} else {
 				if (periodDeduction.compareTo(BigDecimal.ZERO) > 0) {
 					if (periodDeduction.compareTo(deductionDto.getCapLifetimeAmount()) < 0) {
 						if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
@@ -310,7 +310,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			}
 			if (htgCurrentPeriodDeductionDto != null) {
 				periodDeduction = periodDeduction.add(htgCurrentPeriodDeductionDto.getDeductionAmount());
-
+			} else {
 				if (periodDeduction.compareTo(BigDecimal.ZERO) > 0) {
 
 					if (periodDeduction.compareTo(capYtd) < 0) {
@@ -360,8 +360,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 
 			if (htgCurrentPeriodDeductionDto != null) {
 				periodDeduction = periodDeduction.add(htgCurrentPeriodDeductionDto.getDeductionAmount());
-				
-				
+			} else {
 				if (periodDeduction.compareTo(BigDecimal.ZERO) > 0) {
 					if (periodDeduction.compareTo(deductionDto.getCapMonthAmount()) < 0) {
 						if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(deductionDto.getCapMonthAmount()) > 0) {
@@ -407,8 +406,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			htgCurrentPeriodDeductionDto = gtnDeductionDao.getSumOfDeductionForCurrentPeriod(deductionDto.getInvoiceGroupId(), deductionDto.getEorEmployeeId(), deductionDto.getEorEmployeeDeductionId(), deductionDto.getContractUnionDeductionId(), deductionDto.getWorkPeriod(), deductionDto.getPayDate());
 
 			if (htgCurrentPeriodDeductionDto != null) {
-				
 				periodDeduction = periodDeduction.add(htgCurrentPeriodDeductionDto.getDeductionAmount());
+			} else {
 				
 				if (periodDeduction.compareTo(BigDecimal.ZERO) > 0) {
 
@@ -566,8 +565,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 					|| (deductionDto.getSymmetryTaxId() == 6 && deduction.getSymmetryTaxId() == 6))) 
 					&& (interval.equals("LTD")
 							|| (interval.equals("YTD") && ((deductionDto.getWorkPeriod() / 100) == (deduction.getWorkPeriod() / 100)))
-							|| (interval.equals("MTD") && (deduction.getWorkMonth() == deductionDto.getWorkMonth())) 
-							|| ((interval.equals("PERIOD")) && (deductionDto.getWorkPeriod() == deduction.getWorkPeriod())))) {
+							|| (interval.equals("MTD") && (deduction.getWorkMonth().equals(deductionDto.getWorkMonth()))) 
+							|| ((interval.equals("PERIOD")) && (deductionDto.getWorkPeriod().equals(deduction.getWorkPeriod()))))) {
 				
 				periodDeduction = periodDeduction.add(deduction.getCalculatedDeduction());
 			}
