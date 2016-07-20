@@ -22,6 +22,7 @@ import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
+import com.capspay.dto.timecard.VacationHolidayGross;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnDeductionService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -452,6 +453,15 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		
+		if (deductionDto.getTimecardHeaderId() != null && deductionDto.getTimecardHeaderId() > 0) {
+			VacationHolidayGross vacationHolidayGross = gtnDeductionDao.getVacationHolidayGross(deductionDto.getTimecardHeaderId());
+			
+			if (vacationHolidayGross != null) {
+				deductionDto.setPeriodVac(vacationHolidayGross.getVacationGross());
+				deductionDto.setPeriodHol(vacationHolidayGross.getHolidayGross());
+			}
+		}
+		
 		if (deductionDto.getIsActive() == null || deductionDto.getIsActive() != 1) {
 			
 			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
@@ -508,7 +518,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				}
 			}
 			
-			if (!deductionDto.getCalcOn().equalsIgnoreCase("SG") && deductionDto.getIsExcludeVacation() == 1 && deductionDto.getPeriodHol().compareTo(BigDecimal.ZERO) > 0) {
+			if (!deductionDto.getCalcOn().equalsIgnoreCase("SG") && deductionDto.getIsExcludeHoliday() == 1 && deductionDto.getPeriodHol().compareTo(BigDecimal.ZERO) > 0) {
 				
 				if (deductionDto.getPeriodHol().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
 					deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(deductionDto.getPeriodHol()));

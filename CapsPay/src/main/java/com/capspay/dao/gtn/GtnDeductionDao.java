@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
+import com.capspay.dto.timecard.VacationHolidayGross;
 
 public interface GtnDeductionDao {
 	
@@ -26,4 +27,6 @@ public interface GtnDeductionDao {
 	public HtgCurrentPeriodDeductionDto getSumOfDeductionLtd(Integer eorEmployeeId, Integer eorEmployeeDeductionId, Integer contractUnionDeductionId, String payDate);
 
 	void deleteTimecardDeductionsByInvoiceGroup(Long invoiceGroupId, Integer updateUser);
+	
+	VacationHolidayGross getVacationHolidayGross(Long timecardHeaderId);
 }
