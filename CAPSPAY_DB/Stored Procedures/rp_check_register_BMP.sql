@@ -6,7 +6,7 @@ SET Quoted_identifier ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_check_register_bmp] @P_Office                TINYINT,
+ALTER PROCEDURE [CapsPay].[rp_check_register_bmp] @P_Office                TINYINT,
                                                    @P_Client_Id             VARCHAR(Max),
                                                    @P_Project_Id            VARCHAR(Max),
                                                    @P_Invoice_Group_Id_From BIGINT,
@@ -360,7 +360,7 @@ AS
                              tcg.g_hours AS pay_units,
                              tcg.g_gross AS pay_amount,
                              tcg.is_taxable,
-                             sched_occ.description AS occ_description,
+                             CONCAT(sched_occ.Occ_Code,' ',sched_occ.description) AS occ_description,
                              un.union_local_id,
                              un.description union_description,
                              loc.loc_code,
@@ -414,7 +414,7 @@ AS
                              tcg.g_hours AS pay_units,
                              tcg.g_gross AS pay_amount,
                              tcg.is_taxable,
-                             sched_occ.description AS occ_description,
+                             CONCAT(sched_occ.Occ_Code,' ',sched_occ.description) AS occ_description,
                              un.union_local_id,
                              un.description union_description,
                              loc.loc_code,
@@ -466,7 +466,7 @@ AS
                              tce.expense_quantity AS pay_units,
                              tce.expense_amount AS pay_amount,
                              tce.is_taxable,
-                             sched_occ.description AS occ_description,
+                             CONCAT(sched_occ.Occ_Code,' ',sched_occ.description) AS occ_description,
                              un.union_local_id,
                              un.description union_description,
                              loc.loc_code,
@@ -517,7 +517,7 @@ AS
                               tco.other_pay_quantity AS pay_units,
                               tco.other_pay_total_gross AS pay_amount,
                               is_taxable AS is_taxable,
-                              sched_occ.description AS occ_description,
+                              CONCAT(sched_occ.Occ_Code,' ',sched_occ.description) AS occ_description,
                               un.union_local_id,
                               un.description union_description,
                               loc.loc_code,
@@ -1471,11 +1471,11 @@ AS
                              concat(',', tcg.union_description)
                             FOR Xml Path ('')), 1, 1, ''), '&amp;', '&') AS Unionlocal,
              STUFF((SELECT DISTINCT
-                           concat(',', tcg.loc_code)
+                           concat(',', tcg.work_state)
                     FROM   #tmp_gross_lines tcg
                     WHERE  tcg.pay_sheet_id = O_icr_keys.pay_sheet_id
                     ORDER  BY
-                     concat(',', tcg.loc_code)
+                     concat(',', tcg.work_state)
                     FOR Xml Path('')), 1, 1, '') AS Work_states,
              STUFF((SELECT DISTINCT
                            concat(',', tcg.proj_name)
