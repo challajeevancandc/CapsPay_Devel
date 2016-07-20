@@ -2637,11 +2637,11 @@ AS
       SELECT DISTINCT
              invoice_number,
              STUFF((SELECT DISTINCT
-                           concat(i.batch_id, ',')
+                           concat(',',i.batch_id)
                     FROM   #tworking i
                     WHERE  i.invoice_number = o.invoice_number
                     ORDER  BY
-                     concat(i.batch_id, ',')
+                     concat(',',i.batch_id)
                     FOR Xml Path('')), 1, 1, '') AS inv_batches
       INTO   #tmp_inv_batches
       FROM   #tworking o
