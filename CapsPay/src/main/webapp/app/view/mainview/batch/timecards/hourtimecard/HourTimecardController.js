@@ -287,6 +287,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('updateButton').disable();
 			me.lookupReference('deleteButton').disable();
 			me.lookupReference('saveAsNewButton').disable();
+			me.lookupReference('recalculateFringeButton').disable();
 		}
 	},
 	
@@ -1512,6 +1513,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			deductionView.getController().timecardController = me;
 			deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
 			deductionView.getController().batchStatus = me.hourcardHeaderDetail.get('batchStatus');
+			deductionController.getController().isNegativeTimeCard = me.isNegativeTimeCard;
 			var expDate = me.getLastWorkedDate();
 			if (expDate == null) {
 				expDate = me.hourcardHeaderDetail.workStartWeek;
@@ -1530,6 +1532,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		else {
 			deductionView.getController().lookupReference('clearButton').enable();
 			deductionView.getController().lookupReference('saveButton').enable();
+		}
+		if (me.isNegativeTimeCard == true) {
+			deductionController.lookupReference('deleteButton').disable();
+			deductionController.lookupReference('saveButton').disable();
 		}
 	},
 	getLastWorkedDate : function() {
@@ -2195,12 +2201,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					if (me.isNegativeTimeCard == false) {
 						me.lookupReference('updateButton').enable();
 						me.lookupReference('deleteButton').enable();
+						me.lookupReference('recalculateFringeButton').enable();
 					}
 					/*me.lookupReference('updateButton').enable();
-					me.lookupReference('deleteButton').enable();*/
+					me.lookupReference('deleteButton').enable();
+					me.lookupReference('recalculateFringeButton').enable();*/
 					me.lookupReference('viewDeductionButton').enable();
 					me.lookupReference('viewFringeButton').enable();
-					me.lookupReference('recalculateFringeButton').enable();
 				}
 			} else {
 				me.lookupReference('updateButton').disable();
