@@ -76,7 +76,6 @@ import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
-import com.capspay.dto.timecard.TimecardDayDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;

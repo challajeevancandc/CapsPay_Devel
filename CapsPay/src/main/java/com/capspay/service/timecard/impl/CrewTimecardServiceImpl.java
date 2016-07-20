@@ -1405,6 +1405,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		List<Integer> contractIds = null;
 		
 		if ("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) {
+			
 			contractIds = htgCalculationDao.getUniqueContractId(params);	
 			
 			if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
@@ -1478,8 +1479,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tch.setHourlyScaleRate(crewTimeCardHtgDetails.getHourlyScaleRate());
 		tch.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
 		tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
-		tch.setTimecardType(crewTimeCardHtgDetails.getTimecardType());
-		tch.setTimecardTypeId(crewTimeCardHtgDetails.getTimecardTypeId());
+		
+		if (tch.getTimecardType() == null || !tch.getTimecardType().equals("1DSAG")) {
+			tch.setTimecardType(crewTimeCardHtgDetails.getTimecardType());
+			tch.setTimecardTypeId(crewTimeCardHtgDetails.getTimecardTypeId());
+		}
 		
 		tch.setIsScaleOT(crewTimeCardHtgDetails.getIsScaleOtIndicator());
 		if (tch.getRateUnit().equalsIgnoreCase("H")) {

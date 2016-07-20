@@ -52,7 +52,7 @@ public class TimecardGrossDto implements Serializable {
 	private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
 	private BigDecimal benefitHourlyScaleRate = BigDecimal.ZERO;
 	private Integer payTypeId;
-	private BigDecimal scale;
+	private BigDecimal scale = BigDecimal.ZERO;
 	private String jobGl;
 	private String projectGl;
 	private String workDivision;
@@ -62,7 +62,7 @@ public class TimecardGrossDto implements Serializable {
 	private BigDecimal sickTimeHours = BigDecimal.ZERO;
 	private Integer isOverridePayAmount;
 	private String workState;
-	private BigDecimal actualWorkHours;
+	private BigDecimal actualWorkHours = BigDecimal.ZERO;
 	private Integer sortOrder;
 	private Integer isMultiple;
 	private Integer isUsage;
