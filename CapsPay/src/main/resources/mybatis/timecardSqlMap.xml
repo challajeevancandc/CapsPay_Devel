@@ -229,7 +229,7 @@
      
      <update id="deleteTimecards" parameterType = "java.util.Map">
      
-	     EXEC CAPSPAY.usp_delete_timecard  #{timecardHeaderIds}, #{updateUser}, #{return}
+	     EXEC CAPSPAY.usp_delete_timecard  #{timecardHeaderIds}, #{updateUser}, null, #{return}
 	     
      </update> 
      
