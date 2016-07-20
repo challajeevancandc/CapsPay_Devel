@@ -40,4 +40,14 @@
 		EXEC CapsPay.usp_gtn_delete_1_time_deductions #{invoiceGroupId}, #{updateUser};
 	</update>
   
+  <select id="getVacationHolidayGross" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.VacationHolidayGross">
+  
+		SELECT  SUM(IIF(tcg.Pay_Type_Code LIKE '%VAC%', tcg.G_Gross, 0)) AS vacationGross,
+		        SUM(IIF(tcg.Pay_Type_Code LIKE '%HOL%', tcg.G_Gross, 0)) AS holidayGross
+		FROM    CapsPay.Tc_Timecard_Gross tcg
+		WHERE   tcg.Timecard_Header_Id = #{timecardHeaderId}
+		        AND tcg.Is_Deleted = 0
+		GROUP BY tcg.Timecard_Header_Id;  
+  
+  </select>
 </mapper>

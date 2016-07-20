@@ -17,6 +17,7 @@ import com.capspay.dao.gtn.GtnDeductionDao;
 import com.capspay.dto.timecard.EmployeeTotalsForPeriodDto;
 import com.capspay.dto.timecard.HtgCurrentPeriodDeductionDto;
 import com.capspay.dto.timecard.HtgDeductionDto;
+import com.capspay.dto.timecard.VacationHolidayGross;
 
 @Repository
 public class GtnDeductionDaoImpl implements GtnDeductionDao {
@@ -140,5 +141,10 @@ public class GtnDeductionDaoImpl implements GtnDeductionDao {
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("gtnDeductionSqlMap.deleteTimecardDeductionsByInvoiceGroup", params);
+	}
+
+	@Override
+	public VacationHolidayGross getVacationHolidayGross(Long timecardHeaderId) {
+		return sessionTemplate.selectOne("gtnDeductionSqlMap.getVacationHolidayGross", timecardHeaderId);
 	}
 }
