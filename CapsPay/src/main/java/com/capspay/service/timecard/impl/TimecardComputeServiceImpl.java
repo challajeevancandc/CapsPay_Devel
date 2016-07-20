@@ -1193,7 +1193,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			while (hours.compareTo(BigDecimal.ZERO) > 0) {
 				BigDecimal mult = otMultiplier.getRuleMultiplier().divide(NUMBER_100, 4, RoundingMode.HALF_UP);
 				if (hours.compareTo(otMultiplier.getRuleHours()) <= 0) {
-					newHours = usedHours.add((hours.subtract(usedHours)).multiply(mult));
+					newHours = newHours.add((hours.subtract(usedHours)).multiply(mult));
 					usedHours = usedHours.add(otMultiplier.getRuleHours().subtract(usedHours));
 					break;
 				} else {
