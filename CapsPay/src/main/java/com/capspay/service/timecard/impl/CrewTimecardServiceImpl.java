@@ -883,11 +883,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				
 				////check for work location button
-				if(timecardDayDto.getLocationId() > 0 && crewTimecardDto.getLocationId() > 0 
-						&& (timecardDayDto.getLocationId() != crewTimecardDto.getLocationId() || (crewTimecardDto.getProjectLocationId() != null && timecardDayDto.getProjectLocationId() != crewTimecardDto.getProjectLocationId()))) {
+				
+				if (timecardDayDto.getLocationId() != null && timecardDayDto.getLocationId() > 0
+						&& crewTimecardDto.getLocationId() > 0
+						&& ((timecardDayDto.getLocationId() != null && timecardDayDto.getLocationId() != crewTimecardDto.getLocationId())
+								|| (crewTimecardDto.getProjectLocationId() != null && timecardDayDto.getProjectLocationId() != crewTimecardDto.getProjectLocationId()))) {
 					crewTimecardDto.setIsLocationFound(1);
 				}
-				
+
 				/*else {
 					crewTimecardDto.setIsLocationFound(0);
 				}*/
