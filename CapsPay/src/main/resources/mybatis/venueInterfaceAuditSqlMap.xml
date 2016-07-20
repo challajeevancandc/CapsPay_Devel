@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="venueInterfaceAuditSqlMap">
+    
+   	<update id="updateVenueInterfaceBatchStatus" parameterType = "java.util.Map">
+   	
+		UPDATE Capspay.Vi_Interface_Batch
+		SET    status = #{status},
+		       msg = #{message}
+		WHERE  interface_batch_id = #{interfaceBatchId} 
+	
+	</update>
+</mapper>

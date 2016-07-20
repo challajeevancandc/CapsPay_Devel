@@ -1,0 +1,501 @@
+package com.capspay.dto.venueInterface;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+public class VenueInterfaceTimecardDto implements Serializable {
+
+	private static final long serialVersionUID = -1299802727605366748L;
+
+	private Long interfaceTimecardId;
+
+	private Long interfaceBatchId;
+	
+	private String workAddress1;
+	
+	private String workCity;
+	
+	private String workState;
+	
+	private String workZip;
+	
+	private String workCountry;
+	
+	private Date workStartDate;
+	
+	private Date workEndDate;
+	
+	private Date weekStartDate;
+	
+	private String ssn;
+	
+	private String workDepartment;
+	
+	private String workDivision;
+	
+	private String projectGl;
+
+	private String jobGl;
+	
+	private Long clientProdJobNumber;
+	
+	private String unionCode;
+	
+	private String earningsCode;
+	
+	private String performanceType;
+	
+	private String contractName;
+	
+	private Long contractId;
+	
+	private String workerCompType;
+	
+	private BigDecimal paidRate;
+	
+	private BigDecimal scaleRate;
+	
+	private String costCode;
+	
+	private String payPeriod;
+	
+	private BigDecimal workUnits;
+	
+	private BigDecimal timeIn;
+	
+	private BigDecimal meal1Out;
+	
+	private BigDecimal meal1In;
+	
+	private BigDecimal meal2Out;
+	
+	private BigDecimal meal2In;
+	
+	private BigDecimal timeOut;
+	
+	private BigDecimal num100Hrs;
+	
+	private BigDecimal num150Hrs;
+	
+	private BigDecimal num200Hrs;
+	
+	private BigDecimal numberOtherHours;
+	
+	private BigDecimal otherMultiplier;
+	
+	private BigDecimal perDiemAmount;
+	
+	private BigDecimal miscAmount;
+	
+	private String status;
+	
+	private String message;
+	
+	private Integer isDeduction;
+	
+	private Long timecardHeaderId;
+	
+	private Integer deleted;
+	
+	private Integer updateCount;
+	
+	private Date createdDatetime;
+	
+	private Date updateDatetime;
+	
+	private Integer updateUser;
+
+	public Long getInterfaceTimecardId() {
+		return interfaceTimecardId;
+	}
+
+	public void setInterfaceTimecardId(Long interfaceTimecardId) {
+		this.interfaceTimecardId = interfaceTimecardId;
+	}
+
+	public Long getInterfaceBatchId() {
+		return interfaceBatchId;
+	}
+
+	public void setInterfaceBatchId(Long interfaceBatchId) {
+		this.interfaceBatchId = interfaceBatchId;
+	}
+
+	public String getWorkAddress1() {
+		return workAddress1;
+	}
+
+	public void setWorkAddress1(String workAddress1) {
+		this.workAddress1 = workAddress1;
+	}
+
+	public String getWorkCity() {
+		return workCity;
+	}
+
+	public void setWorkCity(String workCity) {
+		this.workCity = workCity;
+	}
+
+	public String getWorkState() {
+		return workState;
+	}
+
+	public void setWorkState(String workState) {
+		this.workState = workState;
+	}
+
+	public String getWorkZip() {
+		return workZip;
+	}
+
+	public void setWorkZip(String workZip) {
+		this.workZip = workZip;
+	}
+
+	public String getWorkCountry() {
+		return workCountry;
+	}
+
+	public void setWorkCountry(String workCountry) {
+		this.workCountry = workCountry;
+	}
+
+	public Date getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(Date workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public Date getWorkEndDate() {
+		return workEndDate;
+	}
+
+	public void setWorkEndDate(Date workEndDate) {
+		this.workEndDate = workEndDate;
+	}
+
+	public Date getWeekStartDate() {
+		return weekStartDate;
+	}
+
+	public void setWeekStartDate(Date weekStartDate) {
+		this.weekStartDate = weekStartDate;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getWorkDepartment() {
+		return workDepartment;
+	}
+
+	public void setWorkDepartment(String workDepartment) {
+		this.workDepartment = workDepartment;
+	}
+
+	public String getWorkDivision() {
+		return workDivision;
+	}
+
+	public void setWorkDivision(String workDivision) {
+		this.workDivision = workDivision;
+	}
+
+	public String getProjectGl() {
+		return projectGl;
+	}
+
+	public void setProjectGl(String projectGl) {
+		this.projectGl = projectGl;
+	}
+
+	public String getJobGl() {
+		return jobGl;
+	}
+
+	public void setJobGl(String jobGl) {
+		this.jobGl = jobGl;
+	}
+
+	public Long getClientProdJobNumber() {
+		return clientProdJobNumber;
+	}
+
+	public void setClientProdJobNumber(Long clientProdJobNumber) {
+		this.clientProdJobNumber = clientProdJobNumber;
+	}
+
+	public String getUnionCode() {
+		return unionCode;
+	}
+
+	public void setUnionCode(String unionCode) {
+		this.unionCode = unionCode;
+	}
+
+	public String getEarningsCode() {
+		return earningsCode;
+	}
+
+	public void setEarningsCode(String earningsCode) {
+		this.earningsCode = earningsCode;
+	}
+
+	public String getPerformanceType() {
+		return performanceType;
+	}
+
+	public void setPerformanceType(String performanceType) {
+		this.performanceType = performanceType;
+	}
+
+	public String getContractName() {
+		return contractName;
+	}
+
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
+
+	public Long getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Long contractId) {
+		this.contractId = contractId;
+	}
+
+	public String getWorkerCompType() {
+		return workerCompType;
+	}
+
+	public void setWorkerCompType(String workerCompType) {
+		this.workerCompType = workerCompType;
+	}
+
+	public BigDecimal getPaidRate() {
+		return paidRate;
+	}
+
+	public void setPaidRate(BigDecimal paidRate) {
+		this.paidRate = paidRate;
+	}
+
+	public BigDecimal getScaleRate() {
+		return scaleRate;
+	}
+
+	public void setScaleRate(BigDecimal scaleRate) {
+		this.scaleRate = scaleRate;
+	}
+
+	public String getCostCode() {
+		return costCode;
+	}
+
+	public void setCostCode(String costCode) {
+		this.costCode = costCode;
+	}
+
+	public String getPayPeriod() {
+		return payPeriod;
+	}
+
+	public void setPayPeriod(String payPeriod) {
+		this.payPeriod = payPeriod;
+	}
+
+	public BigDecimal getWorkUnits() {
+		return workUnits;
+	}
+
+	public void setWorkUnits(BigDecimal workUnits) {
+		this.workUnits = workUnits;
+	}
+
+	public BigDecimal getTimeIn() {
+		return timeIn;
+	}
+
+	public void setTimeIn(BigDecimal timeIn) {
+		this.timeIn = timeIn;
+	}
+
+	public BigDecimal getMeal1Out() {
+		return meal1Out;
+	}
+
+	public void setMeal1Out(BigDecimal meal1Out) {
+		this.meal1Out = meal1Out;
+	}
+
+	public BigDecimal getMeal1In() {
+		return meal1In;
+	}
+
+	public void setMeal1In(BigDecimal meal1In) {
+		this.meal1In = meal1In;
+	}
+
+	public BigDecimal getMeal2Out() {
+		return meal2Out;
+	}
+
+	public void setMeal2Out(BigDecimal meal2Out) {
+		this.meal2Out = meal2Out;
+	}
+
+	public BigDecimal getMeal2In() {
+		return meal2In;
+	}
+
+	public void setMeal2In(BigDecimal meal2In) {
+		this.meal2In = meal2In;
+	}
+
+	public BigDecimal getTimeOut() {
+		return timeOut;
+	}
+
+	public void setTimeOut(BigDecimal timeOut) {
+		this.timeOut = timeOut;
+	}
+
+	public BigDecimal getNum100Hrs() {
+		return num100Hrs;
+	}
+
+	public void setNum100Hrs(BigDecimal num100Hrs) {
+		this.num100Hrs = num100Hrs;
+	}
+
+	public BigDecimal getNum150Hrs() {
+		return num150Hrs;
+	}
+
+	public void setNum150Hrs(BigDecimal num150Hrs) {
+		this.num150Hrs = num150Hrs;
+	}
+
+	public BigDecimal getNum200Hrs() {
+		return num200Hrs;
+	}
+
+	public void setNum200Hrs(BigDecimal num200Hrs) {
+		this.num200Hrs = num200Hrs;
+	}
+
+	public BigDecimal getNumberOtherHours() {
+		return numberOtherHours;
+	}
+
+	public void setNumberOtherHours(BigDecimal numberOtherHours) {
+		this.numberOtherHours = numberOtherHours;
+	}
+
+	public BigDecimal getOtherMultiplier() {
+		return otherMultiplier;
+	}
+
+	public void setOtherMultiplier(BigDecimal otherMultiplier) {
+		this.otherMultiplier = otherMultiplier;
+	}
+
+	public BigDecimal getPerDiemAmount() {
+		return perDiemAmount;
+	}
+
+	public void setPerDiemAmount(BigDecimal perDiemAmount) {
+		this.perDiemAmount = perDiemAmount;
+	}
+
+	public BigDecimal getMiscAmount() {
+		return miscAmount;
+	}
+
+	public void setMiscAmount(BigDecimal miscAmount) {
+		this.miscAmount = miscAmount;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+
+	public Integer getIsDeduction() {
+		return isDeduction;
+	}
+
+	public void setIsDeduction(Integer isDeduction) {
+		this.isDeduction = isDeduction;
+	}
+
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
+	}
+
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getCreatedDatetime() {
+		return createdDatetime;
+	}
+
+	public void setCreatedDatetime(Date createdDatetime) {
+		this.createdDatetime = createdDatetime;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
+	
+}
