@@ -12,7 +12,8 @@ CREATE PROCEDURE Capspay.usp_adjustment_credit_debit_timecards (@P_Cred_Debt_Bat
                                                                 @P_Force_Mtf_Refund           INT,
                                                                 @P_Reduce_Fwt_To_Avoid_Recoup INT,
                                                                 @P_Reduce_Swt_To_Avoid_Recoup INT,
-                                                                @P_Net_Returned               INT)
+                                                                @P_Net_Returned               INT,
+												    @P_Void_Type			    VARCHAR(20))
 AS
     SET Nocount ON;
 
@@ -246,7 +247,7 @@ AS
                  0 AS Is_Check_Reissue,
                  0 AS Is_Force_Mtf_Refund,
                  'CREDIT_DEBIT' AS Adjustment_Type,
-                 'Void' AS Void_Type,
+                 @P_Void_Type AS Void_Type,
                  0 AS Is_Deleted,
                  0 AS Update_Count,
                  @P_User_Id AS Created_By,
@@ -1325,7 +1326,7 @@ AS
                  0 AS Is_Check_Reissue,
                  @P_Force_Mtf_Refund AS Is_Force_Mtf_Refund,
                  'CREDIT_DEBIT' AS Adjustment_Type,
-                 'Void' AS Void_Type,
+                 @P_Void_Type AS Void_Type,
                  0 AS Is_Deleted,
                  0 AS Update_Count,
                  @P_User_Id AS Created_By,
