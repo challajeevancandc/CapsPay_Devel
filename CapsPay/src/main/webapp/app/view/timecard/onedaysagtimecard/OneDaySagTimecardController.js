@@ -224,7 +224,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 							Ext.Msg.alert('Error', 'Error in saving timecards. Please contact capspay support!');
 						}
 					}
-					
 				} catch (ex) {
 					//set compute flag to auto refresh timecard screen
 					Helper.setComputeFlag(false);

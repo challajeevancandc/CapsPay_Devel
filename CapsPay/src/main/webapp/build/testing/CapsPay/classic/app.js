@@ -301007,8 +301007,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN,
-                'isInternalUser': Helper.isInternalUser ? 1 : 0
+                'ssn': txtSSN
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303034,8 +303033,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN,
-            'isInternalUser': Helper.isInternalUser ? 1 : 0
+            'ssn': txtSSN
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303050,6 +303048,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
+        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -316946,6 +316945,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
+        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -343167,7 +343167,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     if (selectedRecord.paymentStatus != null) {
                         if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) {
                             Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
-                        } else if ((selectedRecord.paymentType != 'D' && rdVoidCheck.getValue() == true)) {
+                        } else if (rdVoidCheck.getValue() == true && (selectedRecord.paymentType != 'D') && (selectedRecord.paymentStatus != null) && (selectedRecord.paymentStatus != "")) {
                             Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
                         } else if (selectedRecord.payDate.substring(0, 4) < previousYear) {
                             Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
@@ -343216,6 +343216,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue() == true ? 1 : 0;
         var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
         var isCheckReissue = 0;
+        var voidType = null;
+        if (voidCheckRd == 1) {
+            voidType = 'Void';
+        } else if (rdCheckCashedCorrect == 1) {
+            voidType = 'ChkCashed';
+        }
         if (adjustmentType == 'REISSUE_CHECK') {
             isCheckReissue = 1;
         }
@@ -343252,9 +343258,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     isNetReturned: isNetReturned,
                     targetEmployeeId: null,
                     // targetEmployeeId,
-                    targetSsn: ''
+                    targetSsn: '',
+                    // targetSsn
+                    voidType: voidType
                 };
-            // targetSsn
             me.sendAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
         }
     },
@@ -360666,7 +360673,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        //		var me = this;
+        var me = this;
         window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -361729,7 +361736,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         var record = store.getAt(rowIndex);
         var gridDate = record.get('gridDate');
         var gridIndex = record.get('gridIndex');
-        //		 var dayId = record.get('id');
+        var dayId = record.get('id');
         var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
         Ext.apply(timecardDay.data, copyRow.data);
         Ext.apply(record.data, timecardDay.data);
@@ -371419,5 +371426,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
