@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="venueInterfaceBatchSqlMap">
+    
+    <select id="getVenueInterfaceBatchById" parameterType ="java.lang.Long" resultType="com.capspay.dto.venueInterface.VenueInterfaceBatchDto">
+    
+		SELECT    t1.interface_batch_id AS interfaceBatchId,
+		          t1.file_name AS fileName,
+		          t1.description AS description,
+		          t1.batch_id AS batchId,
+		          t1.client_id AS clientId,
+		          t1.project_id AS projectId,
+		          t1.status AS status,
+		          t1.msg AS message,
+		          t1.is_deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.created_on AS createDatetime,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
+		          t2.user_id AS userId
+		FROM      Capspay.Vi_Interface_Batch t1
+		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
+		WHERE     t1.is_deleted = 0
+		          AND t1.interface_batch_id = #{interfaceBatchId}
+    </select>
+    
+   	<update id="updateVenueInterfaceBatchStatus" parameterType = "java.util.Map">
+	
+		UPDATE Capspay.Vi_Interface_Batch
+		SET    batch_id = #{batchId},
+		       status = #{status},
+		       msg = #{message}
+		WHERE  interface_batch_id = #{interfaceBatchId} 
+	
+	</update>
+
+</mapper>
