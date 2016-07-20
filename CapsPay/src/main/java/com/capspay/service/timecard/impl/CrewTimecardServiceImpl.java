@@ -1404,8 +1404,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		List<Integer> contractIds = null;
 		
-		if ("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getClientType())) {
+		if ("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) {
 			contractIds = htgCalculationDao.getUniqueContractId(params);	
+			
+			if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
+				contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
+			}
 		} else {
 			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 		}
