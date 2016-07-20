@@ -104,7 +104,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 
 	@Override
-	public String performReissueCheck(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
+	public String performReissueCheck(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType) {
 		logger.info("VoidAdjustmentDaoImpl -> performReissueCheck");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -133,7 +133,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 	
 	@Override
-	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
+	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType) {
 		logger.info("VoidAdjustmentDaoImpl -> performVoidAdjustment");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -157,6 +157,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("targetEorEmployeeId", targetEorEmployeeId);
 		params.put("targetSsn", targetSsn);
 		params.put("message", message);
+		params.put("voidType", voidType);
 		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performVoidAdjustment", params);
 		return message;
 	}
@@ -174,7 +175,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 			String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor,
 			Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees,
 			Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup,
-			Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn) {
+			Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType) {
 		
 		logger.info("VoidAdjustmentDaoImpl -> performCreditDebitAdjustment");
 		
@@ -198,6 +199,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("targetEorEmployeeId", targetEorEmployeeId);
 		params.put("targetSsn", targetSsn);
 		params.put("message", message);
+		params.put("voidType", voidType);
 		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performCreditDebitAdjustment", params);
 		return message;
 	}
