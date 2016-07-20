@@ -6,9 +6,10 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_delete_timecard] (@P_Tch_Id  VARCHAR(1000),
-                                                  @P_User_Id INT,
-                                                  @Return    INT Output)
+CREATE PROCEDURE [CapsPay].[usp_delete_timecard] (@P_Tch_Id   VARCHAR(1000),
+                                                  @P_User_Id  INT,
+                                                  @P_Batch_Id BIGINT,
+                                                  @Return     INT Output)
 AS
   BEGIN
       DECLARE @V_Error INT
@@ -23,11 +24,23 @@ AS
            timecard_header_id BIGINT
         )
 
-      SET @V_Tch_Id_Sql='Insert Into #v_tch_id_List Select '''
-                        + REPLACE(@P_Tch_Id, ',', ''' Union ALL SELECT ''')
-                        + ''''
+      IF(@P_Tch_Id IS NOT NULL)
+        BEGIN
+            SET @V_Tch_Id_Sql='Insert Into #v_tch_id_List Select '''
+                              + REPLACE(@P_Tch_Id, ',', ''' Union ALL SELECT ''')
+                              + ''''
 
-      EXEC(@V_Tch_Id_Sql)
+            EXEC(@V_Tch_Id_Sql)
+        END
+      ELSE IF(@P_Tch_Id IS NULL
+         AND @P_Batch_Id IS NOT NULL)
+        BEGIN
+            INSERT INTO #v_tch_id_list
+            SELECT timecard_header_id
+            FROM   Capspay.Tc_Timecard_Header
+            WHERE  batch_id = @P_Batch_Id
+                   AND is_deleted = 0
+        END
 
       BEGIN Try
           IF @P_Tch_Id IS NULL
@@ -123,7 +136,7 @@ AS
                  updated_by = @P_User_Id,
                  updated_on = GETDATE()
           FROM   Capspay.Tc_Timecard_Header_Adjustment tcha
-                 JOIN #v_tch_id_list tchid ON tcha.Timecard_Header_Id = tchid.timecard_header_id
+                 JOIN #v_tch_id_list tchid ON tcha.timecard_header_id = tchid.timecard_header_id
                                               AND tcha.is_deleted = 0
 
           UPDATE Capspay.Tc_Timecard_Header_Tk
