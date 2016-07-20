@@ -2,7 +2,6 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -55,10 +54,8 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		deductionDto.preTaxDeductions = new TreeMap<String, DeductionDto>();
 		deductionDto.postTaxDeductions = new TreeMap<String, DeductionDto>();
 		
-		Map<Integer, List<GtnDeductionDto>> gtnDeductions = new HashMap<Integer, List<GtnDeductionDto>>();
-		List<GtnDeductionDto> gtnSavedDeduction = new ArrayList<GtnDeductionDto>();
+		Map<Integer, List<GtnDeductionDto>> employeeDeductions = new HashMap<Integer, List<GtnDeductionDto>>();
 		
-		GtnDeductionDto gtnDeduction = new GtnDeductionDto();
 		List<HtgDeductionDto> gtnDeductionList = gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate);
 		HtgDeductionDto gtnDeductionDto = new HtgDeductionDto();
 		DeductionDto detailDeduction = new DeductionDto();
@@ -230,16 +227,15 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 					deductionDto.setIsGTN(true);
 					deductionDto.setDeductionDate(payDate);
 					deductionDto.setUpdateUser(updateUser);
-					gtnDeduction = saveOrUpdateTimecardDeductions(deductionDto);
+					List <GtnDeductionDto> deductionList = saveOrUpdateTimecardDeductions(deductionDto);
 					
-					if (gtnDeduction.getDeductionTypeId() != null) {
-						gtnSavedDeduction.add(gtnDeduction);
-						gtnDeductions.put(deductionDto.getEorEmployeeId(), gtnSavedDeduction);
+					if (deductionList != null && !deductionList.isEmpty()) {
+						employeeDeductions.put(deductionDto.getEorEmployeeId(), deductionList);
 					}
 				} 
 			}
 		}
-		return gtnDeductions;
+		return employeeDeductions;
 	}
 	
 	private void checkLtdLimit(DeductionDto deductionDto) {

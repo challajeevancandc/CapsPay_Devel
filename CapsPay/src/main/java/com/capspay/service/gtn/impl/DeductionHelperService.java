@@ -101,7 +101,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 	}
 
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public GtnDeductionDto saveOrUpdateTimecardDeductions(DeductionDto deductionDto) {
+	public List <GtnDeductionDto> saveOrUpdateTimecardDeductions(DeductionDto deductionDto) {
 		logger.info("HtgDeductionServiceImpl -> saveOrUpdateTimecardDeductions");
 		
 		TimecardDeduction timecardDeduction = new TimecardDeduction();
@@ -109,8 +109,9 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 		Integer eorEmployeeId = deductionDto.getEorEmployeeId();
 		
 		GtnDeductionDto gtnDeductionDto = new GtnDeductionDto();
-		GtnDeductionDto resultDeductionDto = new GtnDeductionDto();
 		DeductionDto deductionDetailDto = new DeductionDto();
+		
+		List <GtnDeductionDto> deductionList = new ArrayList<GtnDeductionDto> ();
 
 		// Pre Tax deductions
 		deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId+ "-" + j);
@@ -154,7 +155,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			timecardDeduction = htgDeductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 			
 			if(deductionDto.getIsGTN()) {
-				
+				gtnDeductionDto = new GtnDeductionDto();
 				gtnDeductionDto.setEorEmployeeDeductionId(timecardDeduction.getEorEmployeeDeductionId());
 				gtnDeductionDto.setDeductionTypeId(timecardDeduction.getDeductionTypeId());
 				gtnDeductionDto.setCalcBy(timecardDeduction.getCalculateBy());
@@ -174,9 +175,10 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 					saveBillableDeductions(timecardDeduction);
 				}
 				
-				BeanUtils.copyProperties(gtnDeductionDto, resultDeductionDto);
-				resultDeductionDto.setTimecardHeaderId(deductionDetailDto.getTimecardHeaderId());
-				resultDeductionDto.setIsPreTax(1);
+				gtnDeductionDto.setTimecardHeaderId(deductionDetailDto.getTimecardHeaderId());
+				gtnDeductionDto.setIsPreTax(1);
+				
+				deductionList.add(gtnDeductionDto);
 			}
 			
 			j++;
@@ -231,6 +233,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 					saveBillableDeductions(timecardDeduction);
 				}
 
+				gtnDeductionDto = new GtnDeductionDto();
 				gtnDeductionDto.setEorEmployeeDeductionId(timecardDeduction.getEorEmployeeDeductionId());
 				gtnDeductionDto.setDeductionTypeId(timecardDeduction.getDeductionTypeId());
 				gtnDeductionDto.setCalcBy(timecardDeduction.getCalculateBy());
@@ -243,15 +246,15 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setPayCycle(deductionDetailDto.getPayCycle());
 				gtnDeductionDto.setDeductionClass(deductionDetailDto.getDeductionClass());
 				gtnDeductionDto.setStrdeductionType(deductionDetailDto.getStrdeductionType());
+				gtnDeductionDto.setTimecardHeaderId(deductionDetailDto.getTimecardHeaderId());
+				gtnDeductionDto.setIsPreTax(0);
 				
-				BeanUtils.copyProperties(gtnDeductionDto, resultDeductionDto);
-				resultDeductionDto.setTimecardHeaderId(deductionDetailDto.getTimecardHeaderId());
-				resultDeductionDto.setIsPreTax(0);
+				deductionList.add(gtnDeductionDto);
 			}
 			j++;
 			deductionDetailDto = deductionDto.postTaxDeductions.get(EMPTY_STRING + eorEmployeeId + "-" + j);
 		}
-		return resultDeductionDto;
+		return deductionList;
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
