@@ -301007,7 +301007,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN
+                'ssn': txtSSN,
+                'isInternalUser': Helper.isInternalUser ? 1 : 0
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303033,7 +303034,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN
+            'ssn': txtSSN,
+            'isInternalUser': Helper.isInternalUser ? 1 : 0
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303048,7 +303050,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
-        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -316945,7 +316946,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -348433,6 +348433,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
     timecardHeaderId: null,
     defaultDeductionDate: null,
     batchStatus: null,
+    isNegativeTimeCard: false,
     onDeductionViewRender: function() {
         var me = this;
         if (!Helper.isInternalUser()) {
@@ -348579,8 +348580,12 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
             me.lookupReference('deleteButton').disable();
         }
         me.lookupReference('deductionTypeCombo').enable();
+        //		me.lookupReference('calculatedOnCombo').enable();
+        if (me.isNegativeTimeCard == true) {
+            me.lookupReference('saveButton').disable();
+            me.lookupReference('deleteButton').disable();
+        }
     },
-    //		me.lookupReference('calculatedOnCombo').enable();
     onSaveBtnClick: function(btn) {
         var me = this;
         me.currentForm = me.lookupReference('timecardDeductionForm');
@@ -348795,8 +348800,12 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
         me.lookupReference('timecardDeductionForm').reset();
         me.getDeductionList(me.timecardHeaderId);
         me.lookupReference('deductionTypeCombo').enable();
+        //		me.lookupReference('calculatedOnCombo').enable();
+        if (me.isNegativeTimeCard == true) {
+            me.lookupReference('saveButton').disable();
+            me.lookupReference('deleteButton').disable();
+        }
     },
-    //		me.lookupReference('calculatedOnCombo').enable();
     onCloseBtnClick: function(btn) {
         var me = this;
         me.getView().destroy();
@@ -350713,6 +350722,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             me.lookupReference('updateButton').disable();
             me.lookupReference('deleteButton').disable();
             me.lookupReference('saveAsNewButton').disable();
+            me.lookupReference('recalculateFringeButton').disable();
         }
     },
     loadDetail: function(hourcardDetail) {
@@ -351862,6 +351872,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             deductionView.getController().timecardController = me;
             deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
             deductionView.getController().batchStatus = me.hourcardHeaderDetail.get('batchStatus');
+            deductionController.getController().isNegativeTimeCard = me.isNegativeTimeCard;
             var expDate = me.getLastWorkedDate();
             if (expDate == null) {
                 expDate = me.hourcardHeaderDetail.workStartWeek;
@@ -351878,6 +351889,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         } else {
             deductionView.getController().lookupReference('clearButton').enable();
             deductionView.getController().lookupReference('saveButton').enable();
+        }
+        if (me.isNegativeTimeCard == true) {
+            deductionController.lookupReference('deleteButton').disable();
+            deductionController.lookupReference('saveButton').disable();
         }
     },
     getLastWorkedDate: function() {
@@ -352504,12 +352519,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                     if (me.isNegativeTimeCard == false) {
                         me.lookupReference('updateButton').enable();
                         me.lookupReference('deleteButton').enable();
+                        me.lookupReference('recalculateFringeButton').enable();
                     }
                     /*me.lookupReference('updateButton').enable();
-					me.lookupReference('deleteButton').enable();*/
+					me.lookupReference('deleteButton').enable();
+					me.lookupReference('recalculateFringeButton').enable();*/
                     me.lookupReference('viewDeductionButton').enable();
                     me.lookupReference('viewFringeButton').enable();
-                    me.lookupReference('recalculateFringeButton').enable();
                 }
             } else {
                 me.lookupReference('updateButton').disable();
@@ -354970,6 +354986,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
     batchStatus: null,
     employeeGross: null,
     isOneDaySag: null,
+    isNegativeTimeCard: false,
     onExpenseViewRender: function() {
         var me = this;
         if (!Helper.isInternalUser()) {
@@ -355143,6 +355160,10 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
             me.lookupReference('saveButton').enable();
             me.lookupReference('deleteButton').enable();
         } else {
+            me.lookupReference('saveButton').disable();
+            me.lookupReference('deleteButton').disable();
+        }
+        if (me.isNegativeTimeCard == true) {
             me.lookupReference('saveButton').disable();
             me.lookupReference('deleteButton').disable();
         }
@@ -356589,6 +356610,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
     showTotalFlag: [],
     expenseList: [],
     tempDeductionList: [],
+    isNegativeTimeCard: false,
     onEmpSearchComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var empSerch = cmb.getValue();
@@ -359351,7 +359373,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             me.lookupReference('estimatedGrossField').setValue(timecardHeaderRecord.get('estimatedGross') != null ? timecardHeaderRecord.get('estimatedGross') : '0.00');
             me.lookupReference('employeeGrossField').setValue(timecardHeaderRecord.get('totalEmployeeGross') != null ? timecardHeaderRecord.get('totalEmployeeGross') : '0.00');
             if (me.lookupReference('employeeGrossField').getValue() < 0) {
+                me.isNegativeTimeCard = true;
                 me.lookupReference('computeAndSaveButton').disable();
+                me.lookupReference('recalculateFringeButton').disable();
+                me.lookupReference('overrideButton').disable();
             }
             if (timecardHeaderRecord.get('estimatedGross') > 0) {
                 if ((timecardHeaderRecord.get('estimatedGross') > timecardHeaderRecord.get('totalEmployeeGross')) || (timecardHeaderRecord.get('estimatedGross') < timecardHeaderRecord.get('totalEmployeeGross'))) {
@@ -360641,7 +360666,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        var me = this;
+        //		var me = this;
         window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -361200,6 +361225,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             expenseViewController.contractId = me.crewTimecardData.contractId;
             //			expenseViewController.employeeGross = me.crewTimecardData.totalEmployeeGross
             expenseViewController.batchStatus = me.crewTimecardData.batchStatus;
+            expenseViewController.isNegativeTimeCard = me.isNegativeTimeCard;
             var expDate = me.getLastWorkedDate();
             if (expDate == null || expDate == '') {
                 expDate = me.crewTimecardData.startOfWeek;
@@ -361224,6 +361250,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             } else {
                 expenseViewController.lookupReference('clearButton').enable();
                 expenseViewController.lookupReference('saveButton').enable();
+            }
+            if (me.isNegativeTimeCard == true) {
+                expenseViewController.lookupReference('deleteButton').disable();
+                expenseViewController.lookupReference('saveButton').disable();
             }
         } catch (e) {
             Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -361447,6 +361477,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         deductionController.timecardController = me;
         deductionController.timecardHeaderId = me.crewTimecardData.timecardHeaderId;
         deductionController.batchStatus = me.crewTimecardData.batchStatus;
+        deductionController.isNegativeTimeCard = me.isNegativeTimeCard;
         var expDate = me.getLastWorkedDate();
         if (expDate == null || expDate == '') {
             expDate = me.crewTimecardData.startOfWeek;
@@ -361468,6 +361499,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         } else {
             deductionController.lookupReference('clearButton').enable();
             deductionController.lookupReference('saveButton').enable();
+        }
+        if (me.isNegativeTimeCard == true) {
+            deductionController.lookupReference('deleteButton').disable();
+            deductionController.lookupReference('saveButton').disable();
         }
     },
     onAllocationsBtnClick: function(btn) {},
@@ -361694,7 +361729,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         var record = store.getAt(rowIndex);
         var gridDate = record.get('gridDate');
         var gridIndex = record.get('gridIndex');
-        var dayId = record.get('id');
+        //		 var dayId = record.get('id');
         var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
         Ext.apply(timecardDay.data, copyRow.data);
         Ext.apply(record.data, timecardDay.data);
@@ -371384,5 +371419,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
