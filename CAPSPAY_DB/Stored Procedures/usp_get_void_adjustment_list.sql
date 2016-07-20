@@ -94,6 +94,7 @@ AS
                            OR Pp.check_number BETWEEN @P_Chk_Num_From AND @P_Chk_Num_To)
                      AND (@P_Pay_Date_From IS NULL
                            OR Ig.pay_date BETWEEN @P_Pay_Date_From AND Ig.pay_date)
+				 AND ig.Is_Sent_To_Accounting=1
 
           SELECT *,
                  row_number()
@@ -158,14 +159,12 @@ AS
                              INNER JOIN      #tmp_pay_sheets zz ON Zz.pay_sheet_id = Tch.pay_sheet_id
                              INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
                                                                     AND Pb.is_deleted = 0
-                                                                    AND Pb.batch_status != 'open'
+                                                                    AND ISNULL(Pb.batch_status,'') != 'open'
                              INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
                                                                         AND Proj.is_deleted = 0
                              INNER JOIN      Capspay.Cl_Client cl ON Cl.client_id = Proj.client_id
                                                                      AND Cl.is_deleted = 0
-                             LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj ON Tch_adj.timecard_header_adjusted_from_id = Tch.timecard_header_id
-                                                                                   AND Tch_adj.is_deleted = 0
-                             WHERE           (tch_adj.timecard_header_id IS NULL
+                             WHERE           (tch.Timecard_Header_Adjusted_From_Id IS NULL
                                                OR 1 = @P_Reissue_Chk)
                                              AND Tch.is_deleted = 0
                              GROUP           BY
