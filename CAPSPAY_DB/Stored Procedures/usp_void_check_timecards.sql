@@ -12,7 +12,8 @@ CREATE PROCEDURE Capspay.usp_void_check_timecards (@P_Void_Batch_Id             
                                                    @P_Force_Mtf_Refund           INT,
                                                    @P_Reduce_Fwt_To_Avoid_Recoup INT,
                                                    @P_Reduce_Swt_To_Avoid_Recoup INT,
-                                                   @P_Net_Returned               INT)
+                                                   @P_Net_Returned               INT,
+										 @P_Void_Type				 Varchar(20))
 AS
     SET Nocount ON;
 
@@ -242,7 +243,7 @@ AS
                  0 AS Is_Check_Reissue,
                  @P_Force_Mtf_Refund AS Is_Force_Mtf_Refund,
                  'CUSTOMER_VOID' AS Adjustment_Type,
-                 'Void' AS Void_Type,
+                 @P_Void_Type AS Void_Type,
                  0 AS Is_Deleted,
                  0 AS Update_Count,
                  @P_User_Id AS Created_By,
