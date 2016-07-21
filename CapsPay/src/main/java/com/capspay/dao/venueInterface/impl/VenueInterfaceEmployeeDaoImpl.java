@@ -14,7 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
+import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
+import com.capspay.utils.VenueInterfaceStatusEnum;
 
 @Repository
 public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao {
@@ -28,13 +30,13 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 	
-	public VenueInterfaceEmployeeDto getVenueInterfaceEmployee(Long interfaceBatchId) {
-		VenueInterfaceEmployeeDto venueInterfaceEmployeeDto = new VenueInterfaceEmployeeDto();
+	public List<VenueInterfaceEmployeeDto> getVenueInterfaceEmployee(Long interfaceBatchId) {
+		List<VenueInterfaceEmployeeDto> venueInterfaceEmployeeDto = null;
 		venueInterfaceEmployeeDto = sessionTemplate.selectOne("venueInterfaceBatchSqlMap.getVenueInterfaceBatchById", interfaceBatchId);
 		return venueInterfaceEmployeeDto;
 	}
 	
-	public void updateEmployeeStatus(List<Long> employeeIds, String status, String message, Integer updateUser) {
+	public void updateEmployeeStatus(List<Integer> employeeIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) {
 		if (message != null && message.length() > 255) {
 			message = message.substring(0, 255);
 		}
@@ -47,5 +49,18 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 		
 	}
 	
+	public List<ClientEmployeeDto> getClientEmployeeBySsn(Integer clientId, List<String> ssns) {
+		List<ClientEmployeeDto> clientEmployeeDto = null;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("ssns", ssns);
+		clientEmployeeDto = sessionTemplate.selectList("venueInterfaceBatchSqlMap.getClientEmployeeBySsn", params);
+		return clientEmployeeDto;
+	}
+	
+	public List<String> getExistingEorSsnList(List<String> ssns) {
+		//List<String> ssns = new ArrayList<String>();
+		return ssns = sessionTemplate.selectList("venueInterfaceBatchSqlMap.getExistingEorSsnList", ssns);
+	}
 	
 }

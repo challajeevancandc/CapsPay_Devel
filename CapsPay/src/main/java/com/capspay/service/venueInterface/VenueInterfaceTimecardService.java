@@ -6,9 +6,12 @@ import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
 
 public interface VenueInterfaceTimecardService {
 
-	VenueInterfaceTimecardDto getVenueInterfaceTimecardListForBatch(Long interfaceBatchId);
+	List<VenueInterfaceTimecardDto> getVenueInterfaceTimecardListForBatch(Long interfaceBatchId);
 	
 	void updateTimecardStatus(List<Long> timecardIds, String status, String message, Integer updateUser);
 	
 	String fnZiptoGeocode(String zipcode);
+	
+	public Integer deleteTimecards(Integer updateUser, Long batchId);
+	
 }

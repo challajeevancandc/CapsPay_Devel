@@ -35,9 +35,41 @@
 		       updated_by = #{updateUser}
 		WHERE  interface_employee_id IN <foreach item="ids" index="index" collection="list" open="(" separator="," close=")"> #{ids}
 		
-   </foreach>
-		
-	
+   </foreach>	
 	</update>
 
+    <select id="getClientEmployeeBySsn" parameterType ="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
+    
+		SELECT    t1.employee_id AS clientEmployeeId,
+		          t1.client_id AS clientId,
+		          t1.last_name AS lastName,
+		          t1.first_name AS firstName,
+		          t1.ssn AS ssn,
+		          t1.wcomp_type_code AS workersCompTypeCode,
+		          t1.am_employee_num AS amEmployeeNumber,
+		          t1.suta_state AS sutaState,
+		          t1.is_corp_ind AS isCorpInd,
+		          t1.is_deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
+		          t1.eor_employee_id AS eorEmployeeId,
+		          t2.user_id AS userId
+		FROM      Capspay.Em_Employee t1
+		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
+		WHERE     t1.is_deleted = 0
+		          AND t1.client_id = #{clientId}
+		          AND t1.Ssn IN <foreach item="ssns" index="index" collection="list" open="(" separator="," close=")"> #{ssns}
+		           </foreach>
+    </select>
+    
+        <select id="getExistingEorSsnList" parameterType ="java.lang.String" resultType="String">
+    
+			SELECT     em.ssn AS ssn
+			FROM       Capspay.Eo_Eor_Employee t1
+			INNER JOIN Capspay.Eo_Eor_Employee_Master em ON em.eor_employee_master_id = t1.eor_employee_master_id
+			WHERE      t1.is_deleted = 0
+		          AND em.Ssn IN <foreach item="ssns" index="index" collection="list" open="(" separator="," close=")"> #{ssns}
+		           </foreach>
+    </select>
 </mapper>
