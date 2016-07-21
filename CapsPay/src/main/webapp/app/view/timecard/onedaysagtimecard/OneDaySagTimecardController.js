@@ -350,6 +350,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.enableDisableFields(false);*/
 		//load header detail
 		me.loadDependentCombo(sagTimecardData, request);
+		me.showTotals();
 //		me.loadDetail(sagTimecardData, request);
 		
 	},
@@ -429,7 +430,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			me.lookupReference('additionalSpotField').hide();
 			me.lookupReference('integrationFeeField').hide();
 		}
-		me.showTotals();
+		
 	},
 	
 	showTotals : function() {
