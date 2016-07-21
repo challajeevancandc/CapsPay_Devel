@@ -334,7 +334,7 @@ AS
                           concat(Cpjn.prod_job_num, ' : ', Cpjn.description)
                       END AS Productionjobnumberdescription,
                       Tch.is_sick_time_accrual AS Issicktimeaccrual,
-                      loc.loc_name AS Isshowlocation,
+                      pt.Is_Show_Location AS Isshowlocation,
                       NULL AS Expenselocation,
                       Tch.project_employee_id AS Projectemployeeid,
                       Loc.loc_code AS Locationcode
