@@ -10,6 +10,7 @@ import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.beanutils.converters.DateConverter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +41,7 @@ import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.ProjectEmployeeForTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
@@ -51,6 +53,7 @@ import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
+import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.utils.ApplicationConstants;
 
 @Service("timecardService")
@@ -76,6 +79,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 
 	@Autowired
 	private HourTimecardService hourTimecardService;
+	
+	@Autowired
+	private OneDaySagTimecardService oneDaySagTimecardService;
 
 	@Autowired
 	private EorEmployeeDao eorEmployeeDao;
@@ -352,6 +358,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				}
 				createProjectEmployeeBasedOnClientEmployeeId(timecardHeader, newEorEmployeeDto, newClientEmployeeDto, updateUser);
 				checkAndRemoveUnusedClientAndProjectEmployee(updateUser, oldProjectEmployeeId, oldClientEmployeeId);
+				DateConverter dateConverter = new DateConverter();
+				dateConverter.setPattern("yyyy-MM-dd");
+				BeanUtilsBean.getInstance().getConvertUtils().register(dateConverter, Date.class);
+				BeanUtilsBean.getInstance().getConvertUtils().register(false, true, 0);
 				BeanUtils.copyProperties(timecardDto, timecardHeader);
 			}
 		} catch (Exception e) {
@@ -412,6 +422,96 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
+		} else if (timecardType == 1) {
+			try {
+				OneDaySagHeaderDto oneDaySagHeaderDto = oneDaySagTimecardService.getTimecardHeaderDetail(timecardHeaderDto.getTimecardHeaderId(), "");
+				oneDaySagHeaderDto.setEmployeeId(clientEmployee.getClientEmployeeId());
+				oneDaySagHeaderDto.setLastName(clientEmployee.getLastName());
+				oneDaySagHeaderDto.setFirstName(clientEmployee.getFirstName());
+				oneDaySagHeaderDto.setSsn(clientEmployee.getSsn());
+				oneDaySagHeaderDto.setEorEmployeeId(clientEmployee.getEorEmployeeId());
+				oneDaySagHeaderDto.setProjectEmployeeId(null);
+				verifyAndCreateProjectEmployeeForOneDaySag(oneDaySagHeaderDto);
+				timecardDao.updateTimecardHeaderProjectEmployeeId(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getProjectEmployeeId(), eorEmployeeDto.getEorEmployeeId(), updateUser);
+				BeanUtilsBean.getInstance().getConvertUtils().register(false, true, 0);
+				BeanUtils.copyProperties(timecardHeaderDto, oneDaySagHeaderDto);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
+	}
+
+	private void verifyAndCreateProjectEmployeeForOneDaySag(OneDaySagHeaderDto oneDaySagHeaderDto) {
+		ProjectEmployee projectEmployee = new ProjectEmployee();
+		ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
+		ProjectEmployeeOccupationDto projectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
+		ProjectEmployeeForTimecardDto projectEmployeeForTimecardDto = null;
+		try {
+			projectEmployeeForTimecardDto = hourTimecardDao.getExistingProjectEmployee(oneDaySagHeaderDto.getEmployeeId(), oneDaySagHeaderDto.getContractId(), oneDaySagHeaderDto.getContractUnionId(), oneDaySagHeaderDto.getContractUnionScheduleId(), oneDaySagHeaderDto.getProjectId());
+			if (projectEmployeeForTimecardDto == null) {
+				// Create Em Project Employee
+				projectEmployee.setIsActive(1);
+				oneDaySagHeaderDto.setProjectEmployeeId(null);
+				BeanUtils.copyProperties(projectEmployee, oneDaySagHeaderDto);
+				projectEmployee.setDeleted(0);
+				projectEmployee.setUpdateDatetime(new Date());
+				projectEmployee.setClientEmployeeId(oneDaySagHeaderDto.getEmployeeId());
+				projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
+				oneDaySagHeaderDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
+
+				// Create EmOccupation
+				BeanUtils.copyProperties(projectEmployeeOccupation, oneDaySagHeaderDto);
+				projectEmployeeOccupation.setOccupationId(null);
+				projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
+				projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getPayRate());
+				projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getHourlyPayRate());
+				projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
+				projectEmployeeOccupation.setUpdateDatetime(new Date());
+				projectEmployeeOccupation.setDeleted(0);
+				projectEmployeeOccupation = hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+				oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+				oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
+				oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+			} else if (projectEmployeeForTimecardDto.getProjectEmployeeId() != null) {
+
+				oneDaySagHeaderDto.setProjectEmployeeId(projectEmployeeForTimecardDto.getProjectEmployeeId());
+				projectEmployeeOccupationDto = hourTimecardDao.getOccupationDetail(projectEmployeeForTimecardDto.getProjectEmployeeId(), oneDaySagHeaderDto.getContractUnionScheduleOccupationId());
+
+				if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+					oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
+					oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupationDto.getHourlyPayRate());
+					oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
+					oneDaySagHeaderDto.setPayRate(projectEmployeeOccupation.getPayRate());
+				} else {
+					// Create EmOccupation
+					oneDaySagHeaderDto.setOccupationId(null);
+					BeanUtils.copyProperties(projectEmployeeOccupation, oneDaySagHeaderDto);
+					if (projectEmployeeOccupation.getOccupationId() == null || projectEmployeeOccupation.getOccupationId() < 1) {
+						projectEmployeeOccupation.setOccupationId(null);
+						projectEmployeeOccupation.setUpdateCount(0);
+					} else {
+						projectEmployeeOccupation.setUpdateCount(oneDaySagHeaderDto.getUpdateCount() + 1);
+					}
+					projectEmployeeOccupation.setUpdateDatetime(new Date());
+					projectEmployeeOccupation.setRateUnits(oneDaySagHeaderDto.getRateUnit());
+					projectEmployeeOccupation.setPayRate(oneDaySagHeaderDto.getPayRate());
+					projectEmployeeOccupation.setHourlyPayRate(oneDaySagHeaderDto.getHourlyPayRate());
+					projectEmployeeOccupation.setEffectiveDate(oneDaySagHeaderDto.getStartOfWeek());
+					projectEmployeeOccupation.setDeleted(0);
+
+					projectEmployeeOccupation.setUpdateDatetime(new Date());
+					projectEmployeeOccupation = hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+					oneDaySagHeaderDto.setOccupationId(projectEmployeeOccupation.getOccupationId());
+					oneDaySagHeaderDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
+					oneDaySagHeaderDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
+				}
+			}
+		} catch (IllegalAccessException e) {
+			e.printStackTrace();
+		} catch (InvocationTargetException e) {
+			e.printStackTrace();
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 	}
 
