@@ -245,6 +245,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		timecardDayList.add(dayDto);
 		crewTimecardDto.setTimecardDayList(timecardDayList);
 		List<MessageDto> messageList = new ArrayList<MessageDto>();
+		crewTimecardDto.setIsHolidayFound(oneDaySagHeaderDto.getIsHoliday());
 		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);
 		
 		if (htgResultDetails != null) {
