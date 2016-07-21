@@ -87,6 +87,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 														name : 'eorEmployeeCorporationId'
 													},
 													{
+														xtype : 'hiddenfield',
+														name : 'isSsnVerified'
+													},
+													/*{
 														xtype : 'textfield',
 														fieldLabel : 'SSN',
 														maxWidth : 210,
@@ -96,6 +100,53 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 														reference : 'txtEmployeeDataSSN',
 														name : 'ssn',
 														tabIndex: 1
+													},*/
+													{
+														xtype : 'fieldcontainer',
+														layout : 'hbox',
+														anchor : '100%',
+														width : 280,
+														defaults : {
+															layout : '100%',
+															labelSeparator : ''
+														},
+														items : [
+																{
+																	xtype : 'textfield',
+																	fieldLabel : 'SSN',
+																	maxWidth : 210,
+																	labelWidth : 100,
+																	allowBlank : false,
+																	maskType : 'ssn',
+																	maskRe : /[+0-9]/,
+																	reference : 'txtEmployeeDataSSN',
+																	name : 'ssn',
+																	tabIndex: 1
+																},
+																{
+																	xtype : 'displayfield',
+																	fieldLabel : 'SSN',
+																	fieldCls : 'displayfield-crew',
+																	maxWidth : 210,
+																	labelWidth : 100,
+																	hidden : true,
+																	reference : 'dspEmployeeDataSSN'
+																},
+																{
+																	xtype : 'checkbox',
+																	fieldLabel : 'Unlock',
+																	labelWidth : 40,
+																	maxWidth : 90,
+																	hidden : true,
+																	inputValue : 1,
+																	uncheckedValue : 0,
+																	margin : '0 0 0 40',
+																	name : 'unlockSSN',
+																	reference : 'unlockSSN',
+																	listeners : {
+																		change : 'onCheckedUnlockSSN'
+																	}
+																} ]
 													},
 													{
 														xtype : 'customtextfield',
@@ -105,7 +156,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 														vtype : 'name',
 														allowBlank : false,
 														name : 'lastName',
+														reference : 'txtLastName',
 														tabIndex: 2
+													},
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'Last Name',
+														fieldCls : 'displayfield-crew',
+														maxWidth : 320,
+														maxLength : 45,
+														hidden : true,
+														reference : 'dspLastName'
 													},
 													{
 														xtype : 'combo',
@@ -120,8 +181,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 														displayField : 'genderName',
 														queryMode : 'local',
 														allowBlank : false,
+														reference : 'cmbGender',
 														name : 'gender',
 														tabIndex: 3
+													},
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'Gender',
+														fieldCls : 'displayfield-crew',
+														maxWidth : 210,
+														hidden : true,
+														reference : 'dspGender'
 													},
 													{
 														xtype : 'datefield',
@@ -299,7 +369,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 														vtype : 'name',
 														allowBlank : false,
 														name : 'firstName',
+														reference : 'txtFirstName',
 														tabIndex: 2
+													},
+													{
+														xtype : 'displayfield',
+														fieldLabel : 'First Name',
+														fieldCls : 'displayfield-crew',
+														maxWidth : 320,
+														maxLength : 45,
+														hidden : true,
+														reference : 'dspFirstName'
 													},
 													{
 														xtype : 'combo',
