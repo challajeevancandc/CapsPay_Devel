@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeService;
+import com.capspay.utils.VenueInterfaceStatusEnum;
 
 @Service(value = "VenueInterfaceEmployeeService")
 @Transactional
@@ -21,12 +22,13 @@ public class VenueInterfaceEmployeeServiceImpl implements VenueInterfaceEmployee
 	VenueInterfaceEmployeeDao venueInterfaceEmployeeDao;
 	
 
-	public VenueInterfaceEmployeeDto getVenueInterfaceEmployee(Long interfaceBatchId) {
-		VenueInterfaceEmployeeDto venueInterfaceEmployeeDto = venueInterfaceEmployeeDao.getVenueInterfaceEmployee(interfaceBatchId);
+	public List<VenueInterfaceEmployeeDto> getVenueInterfaceEmployee(Long interfaceBatchId) {
+		List<VenueInterfaceEmployeeDto> venueInterfaceEmployeeDto = null;
+		venueInterfaceEmployeeDto = venueInterfaceEmployeeDao.getVenueInterfaceEmployee(interfaceBatchId);
 		return venueInterfaceEmployeeDto;
 	}
 	
-	public void updateEmployeeStatus(List<Long> employeeIds, String status, String message, Integer updateUser) {
+	public void updateEmployeeStatus(List<Integer> employeeIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) {
 		venueInterfaceEmployeeDao.updateEmployeeStatus(employeeIds, status, message, updateUser);
 	}
 	

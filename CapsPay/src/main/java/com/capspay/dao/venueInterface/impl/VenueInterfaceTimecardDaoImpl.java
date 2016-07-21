@@ -27,9 +27,9 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 	
-	public VenueInterfaceTimecardDto getVenueInterfaceTimecardListForBatch(Long interfaceBatchId) {
-		VenueInterfaceTimecardDto venueInterfaceTimecardDto = new VenueInterfaceTimecardDto();
-		venueInterfaceTimecardDto = sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getVenueInterfaceTimecardListForBatch", interfaceBatchId);
+	public List<VenueInterfaceTimecardDto> getVenueInterfaceTimecardListForBatch(Long interfaceBatchId) {
+		List<VenueInterfaceTimecardDto> venueInterfaceTimecardDto = null;
+		venueInterfaceTimecardDto = sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getVenueInterfaceTimecardListForBatch", interfaceBatchId);
 		return venueInterfaceTimecardDto;
 
 	}
@@ -56,7 +56,15 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 		return geocode;
 	}
 	
-	
+	@Override
+	public Integer deleteTimecards(Integer updateUser, Long batchId) {
+		logger.info("TimecardDaoImpl -> deleteTimecards");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		params.put("return", 0);
+		return sessionTemplate.update("timecardSqlMap.deleteTimecards", params);
+	}
 	
 
 }

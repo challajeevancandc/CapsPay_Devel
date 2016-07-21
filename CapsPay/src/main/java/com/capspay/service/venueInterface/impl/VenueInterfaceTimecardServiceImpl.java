@@ -24,12 +24,12 @@ public class VenueInterfaceTimecardServiceImpl implements VenueInterfaceTimecard
 	VenueInterfaceTimecardDao venueInterfaceTimecardDao;
 	
 	
-	public VenueInterfaceTimecardDto getVenueInterfaceTimecardListForBatch(Long interfaceBatchId) {
-		VenueInterfaceTimecardDto venueInterfaceTimecardDto = venueInterfaceTimecardDao.getVenueInterfaceTimecardListForBatch(interfaceBatchId);
+	public List<VenueInterfaceTimecardDto> getVenueInterfaceTimecardListForBatch(Long interfaceBatchId) {
+		List<VenueInterfaceTimecardDto> venueInterfaceTimecardDto = venueInterfaceTimecardDao.getVenueInterfaceTimecardListForBatch(interfaceBatchId);
 		return venueInterfaceTimecardDto;
 	}
 	
-	public void updateTimecardStatus(List<Long> timecardIds, String status, String message, Integer updateUser){
+	public void updateTimecardStatus(List<Long> timecardIds, String status, String message, Integer updateUser) {
 		venueInterfaceTimecardDao.updateTimecardStatus(timecardIds, status, message, updateUser);
 		
 	}
@@ -38,13 +38,18 @@ public class VenueInterfaceTimecardServiceImpl implements VenueInterfaceTimecard
 		return venueInterfaceTimecardDao.getScheduleOccupationCodeForClient(contractId);
 	}
 	
-	public String fnZiptoGeocode(String zipcode){
+	public String fnZiptoGeocode(String zipcode) {
 		//Sanity check
 		String geocode = null;
 		geocode = venueInterfaceTimecardDao.fnZiptoGeocode(zipcode);
 		return geocode;
 	}
 	
+	public Integer deleteTimecards(Integer updateUser, Long batchId) {
+		Integer result = 0;
+		result =  venueInterfaceTimecardDao.deleteTimecards(updateUser, batchId);
+		return result;
+	}
 	
 	
 }
