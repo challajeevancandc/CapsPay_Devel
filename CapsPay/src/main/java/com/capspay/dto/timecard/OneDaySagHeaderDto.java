@@ -303,19 +303,19 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private BigDecimal auto = BigDecimal.ZERO;
     
-    private Integer isWet;
+    private int isWet = 0;
     
-    private Integer isDust;
+    private int isDust = 0;
     
-    private Integer isSmoke;
+    private int isSmoke = 0;
     
-    private Integer isSnow;
+    private int isSnow = 0;
     
-    private Integer isWig;
+    private int isWig = 0;
     
-    private Integer isMakeUp;
+    private int isMakeUp = 0;
     
-    private Integer isPhotoDouble;
+    private int isPhotoDouble = 0;
     
     private BigDecimal bump = BigDecimal.ZERO;
     
@@ -400,22 +400,6 @@ public class OneDaySagHeaderDto implements Serializable {
 	public void setIsNegativeAdjustment(int isNegativeAdjustment) {
 		this.isNegativeAdjustment = isNegativeAdjustment;
 	}
-	
-	public String getWorkStatus() {
-		return workStatus;
-	}
-
-	public void setWorkStatus(String workStatus) {
-		this.workStatus = workStatus;
-	}
-
-	public String getWorkStatusDescription() {
-		return workStatusDescription;
-	}
-
-	public void setWorkStatusDescription(String workStatusDescription) {
-		this.workStatusDescription = workStatusDescription;
-	}
 
 	public String getStartOfWeek() {
 		return startOfWeek;
@@ -461,7 +445,8 @@ public class OneDaySagHeaderDto implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(
+			Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
@@ -552,7 +537,7 @@ public class OneDaySagHeaderDto implements Serializable {
 	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
 		this.hourlyPayRate = hourlyPayRate;
 	}
-	
+
 	public int getIsPayPremiumOt() {
 		return isPayPremiumOt;
 	}
@@ -584,8 +569,7 @@ public class OneDaySagHeaderDto implements Serializable {
 	public void setScaleRateUnit(String scaleRateUnit) {
 		this.scaleRateUnit = scaleRateUnit;
 	}
-	
-	
+
 	public BigDecimal getHourlyScaleRate() {
 		return hourlyScaleRate;
 	}
@@ -889,7 +873,7 @@ public class OneDaySagHeaderDto implements Serializable {
 	public void setIsUseCostcodeMapping(int isUseCostcodeMapping) {
 		this.isUseCostcodeMapping = isUseCostcodeMapping;
 	}
-	
+
 	public int getIsPayAtScaleRate() {
 		return isPayAtScaleRate;
 	}
@@ -1362,76 +1346,76 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.auto = auto;
 	}
 
-	public Integer getIsWet() {
+	public int getIsWet() {
 		return isWet;
 	}
 
-	public void setIsWet(Integer isWet) {
+	public void setIsWet(int isWet) {
 		this.isWet = isWet;
 	}
 
-	public Integer getIsDust() {
+	public int getIsDust() {
 		return isDust;
 	}
 
-	public void setIsDust(Integer isDust) {
+	public void setIsDust(int isDust) {
 		this.isDust = isDust;
 	}
 
-	public Integer getIsSmoke() {
+	public int getIsSmoke() {
 		return isSmoke;
 	}
 
-	public void setIsSmoke(Integer isSmoke) {
+	public void setIsSmoke(int isSmoke) {
 		this.isSmoke = isSmoke;
 	}
 
-	public Integer getIsSnow() {
+	public int getIsSnow() {
 		return isSnow;
 	}
 
-	public void setIsSnow(Integer isSnow) {
+	public void setIsSnow(int isSnow) {
 		this.isSnow = isSnow;
 	}
 
-	public Integer getIsWig() {
+	public int getIsWig() {
 		return isWig;
 	}
 
-	public void setIsWig(Integer isWig) {
+	public void setIsWig(int isWig) {
 		this.isWig = isWig;
 	}
 
-	public Integer getIsMakeUp() {
+	public int getIsMakeUp() {
 		return isMakeUp;
 	}
 
-	public void setIsMakeUp(Integer isMakeUp) {
+	public void setIsMakeUp(int isMakeUp) {
 		this.isMakeUp = isMakeUp;
 	}
 
-	public Integer getIsPhotoDouble() {
+	public int getIsPhotoDouble() {
 		return isPhotoDouble;
 	}
 
-	public void setIsPhotoDouble(Integer isPhotoDouble) {
+	public void setIsPhotoDouble(int isPhotoDouble) {
 		this.isPhotoDouble = isPhotoDouble;
 	}
 
 	public BigDecimal getBump() {
 		return bump;
 	}
-	
+
+	public void setBump(BigDecimal bump) {
+		this.bump = bump;
+	}
+
 	public BigDecimal getTotalBump() {
 		return totalBump;
 	}
 
 	public void setTotalBump(BigDecimal totalBump) {
 		this.totalBump = totalBump;
-	}
-
-	public void setBump(BigDecimal bump) {
-		this.bump = bump;
 	}
 
 	public BigDecimal getAllowance() {
@@ -1456,6 +1440,38 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setAdjustment(BigDecimal adjustment) {
 		this.adjustment = adjustment;
+	}
+
+	public BigDecimal getAdditionalSpot() {
+		return additionalSpot;
+	}
+
+	public void setAdditionalSpot(BigDecimal additionalSpot) {
+		this.additionalSpot = additionalSpot;
+	}
+
+	public BigDecimal getIntegrationFee() {
+		return integrationFee;
+	}
+
+	public void setIntegrationFee(BigDecimal integrationFee) {
+		this.integrationFee = integrationFee;
+	}
+
+	public String getWorkStatus() {
+		return workStatus;
+	}
+
+	public void setWorkStatus(String workStatus) {
+		this.workStatus = workStatus;
+	}
+
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
+	}
+
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
 	}
 
 	public BigDecimal getForeignUse() {
@@ -1489,14 +1505,6 @@ public class OneDaySagHeaderDto implements Serializable {
 	public void setIsSuccess(int isSuccess) {
 		this.isSuccess = isSuccess;
 	}
-
-	/*public Integer getClientEmployeeId() {
-		return clientEmployeeId;
-	}
-
-	public void setClientEmployeeId(Integer clientEmployeeId) {
-		this.clientEmployeeId = clientEmployeeId;
-	}*/
 
 	public Integer getOccupationId() {
 		return occupationId;
@@ -1608,22 +1616,6 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setDeductions(List<TimecardDeductionDto> deductions) {
 		this.deductions = deductions;
-	}
-
-	public BigDecimal getAdditionalSpot() {
-		return additionalSpot;
-	}
-
-	public void setAdditionalSpot(BigDecimal additionalSpot) {
-		this.additionalSpot = additionalSpot;
-	}
-
-	public BigDecimal getIntegrationFee() {
-		return integrationFee;
-	}
-
-	public void setIntegrationFee(BigDecimal integrationFee) {
-		this.integrationFee = integrationFee;
 	}
 
 	public List<KeyValuePairDto> getTotalList() {
