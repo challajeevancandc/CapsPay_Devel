@@ -204,6 +204,12 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getSagExpenseDetails", timecardHeaderId);
 	}
 	
+	@Override
+	public SagExpenseDataDto getOtherPayDetails(Long timecardHeaderId) {
+		logger.info("OneDaySagTimecardDaoImpl -> getOtherPayDetails");
+		return sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getOtherPayDetails", timecardHeaderId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
