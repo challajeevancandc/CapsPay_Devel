@@ -5,8 +5,10 @@ Ext.define('CapsPay.view.common.CustomTextField',{
 	enableKeyEvents:true,
 
 	listeners: {
-        change: function (obj, newValue) {
-            obj.setRawValue(newValue.toUpperCase());
+        blur: function (obj) {
+        	if (obj && obj.getValue()) {
+        		obj.setRawValue(obj.getValue().toUpperCase());
+        	}
         }
      }
 });
