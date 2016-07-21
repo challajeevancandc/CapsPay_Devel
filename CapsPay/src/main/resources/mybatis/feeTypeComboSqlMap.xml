@@ -24,7 +24,7 @@
     <select id="getFeeTypeComboListOnlyBatch" parameterType="java.lang.String" resultType="com.capspay.dto.setup.FeeTypeComboDto">
     	SELECT
            t1.fee_type_id AS feeTypeId,
-           CONCAT(t1.fee_type,' - ',t1.description) AS feeType
+           CONCAT(t1.fee_type,' - ',t1.description) AS description
       FROM 
           capspay.cf_fee_type t1
       WHERE
