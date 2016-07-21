@@ -253,8 +253,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			messageList = crewTimecardDto.getMessageList();
 			
 			if (messageList != null && !messageList.isEmpty()) {
-//				oneDaySagHeaderDto.setIsSuccess(0);
 				oneDaySagHeaderDto.setMessageList(messageList);
+				oneDaySagHeaderDto.setIsCalcError(1);
 			}
 			oneDaySagHeaderDto.setUpdateDatetime(DateUtil.getCurrentDate());
 			oneDaySagHeaderDto.setContractId(crewTimecardDto.getContractId());
@@ -351,31 +351,31 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			List<String> otherPayCodeList = new ArrayList<String>();
 			
 			// Set up Other Pay details
-			if (oneDaySagHeaderDto.getIsWet() != null && oneDaySagHeaderDto.getIsWet() == 1) {
+			if (oneDaySagHeaderDto.getIsWet() == 1) {
 				otherPayCodeList.add(ApplicationConstants.WET);
 				timecardDayDto.setIsWet(1);
 			} 
-			if (oneDaySagHeaderDto.getIsDust() != null && oneDaySagHeaderDto.getIsDust() == 1) {
+			if (oneDaySagHeaderDto.getIsDust() == 1) {
 				otherPayCodeList.add(ApplicationConstants.DUST);
 				timecardDayDto.setIsDust(1);
 			}
-			if (oneDaySagHeaderDto.getIsSmoke() != null && oneDaySagHeaderDto.getIsSmoke() == 1) {
+			if (oneDaySagHeaderDto.getIsSmoke() == 1) {
 				otherPayCodeList.add(ApplicationConstants.SMOKE);
 				timecardDayDto.setIsSmoke(1);
 			} 
-			if (oneDaySagHeaderDto.getIsSnow() != null && oneDaySagHeaderDto.getIsSnow() == 1) {
+			if (oneDaySagHeaderDto.getIsSnow() == 1) {
 				otherPayCodeList.add(ApplicationConstants.SNOW);
 				timecardDayDto.setIsSnow(1);
 			} 
-			if (oneDaySagHeaderDto.getIsWig() != null && oneDaySagHeaderDto.getIsWig() == 1) {
+			if (oneDaySagHeaderDto.getIsWig() == 1) {
 				otherPayCodeList.add(ApplicationConstants.WIG);
 				timecardDayDto.setIsWig(1);
 			} 
-			if (oneDaySagHeaderDto.getIsMakeUp() != null && oneDaySagHeaderDto.getIsMakeUp() == 1) {
+			if (oneDaySagHeaderDto.getIsMakeUp() == 1) {
 				otherPayCodeList.add(ApplicationConstants.MAKEUP);
 				timecardDayDto.setIsMakeup(1);
 			} 
-			if (oneDaySagHeaderDto.getIsPhotoDouble() != null && oneDaySagHeaderDto.getIsPhotoDouble() == 1) {
+			if (oneDaySagHeaderDto.getIsPhotoDouble() == 1) {
 				otherPayCodeList.add(ApplicationConstants.PHOTODBL);
 				timecardDayDto.setIsPhotoDouble(1);
 			}
@@ -399,7 +399,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			
 			List<TimecardOtherPayDto> timecardOtherPayList = new ArrayList<TimecardOtherPayDto>();
-			
+			BigDecimal totalOtBump = BigDecimal.ZERO;
 			if (otherPayCodeList != null) {
 				
 				for (String otherPayCode : otherPayCodeList) {
@@ -413,35 +413,45 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						BeanUtils.copyProperties(otherPayScaleRateData, timecardOtherPayDto);
 						
 						if (otherPayCode == ApplicationConstants.BUMP) {
-							timecardOtherPayDto.setOtherPayQuantity(oneDaySagHeaderDto.getBump());
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
+							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getBump());
+							timecardDayDto.setBump(oneDaySagHeaderDto.getBump());
 						} else if (otherPayCode == ApplicationConstants.ALLOW) {
-							timecardOtherPayDto.setOtherPayQuantity(oneDaySagHeaderDto.getAllowance());
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
+							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getAllowance());
+							timecardDayDto.setAllowance(oneDaySagHeaderDto.getAllowance());
 						} else if (otherPayCode == ApplicationConstants.ADJUST) {
-							timecardOtherPayDto.setOtherPayQuantity(oneDaySagHeaderDto.getAdjustment());
-						} else if (otherPayCode == ApplicationConstants.ADDSPOT) {
-							timecardOtherPayDto.setOtherPayQuantity(oneDaySagHeaderDto.getAdditionalSpot());
-						} else if (otherPayCode == ApplicationConstants.INTEG) {
-							timecardOtherPayDto.setOtherPayQuantity(oneDaySagHeaderDto.getIntegrationFee());
-						} else if (otherPayCode == ApplicationConstants.FOREIGN) {
-							timecardOtherPayDto.setOtherPayQuantity(oneDaySagHeaderDto.getForeignUse());
+							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ZERO);
+							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getAdjustment());
+							timecardDayDto.setOtherAdjustment(oneDaySagHeaderDto.getAdjustment());
 						} else {
-							timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ONE);
-						}
-						
-						if (otherPayScaleRateData.getIsPayUsingOccScaleRate() == 1) {
-							//if the units are 'number of daily rates', mult by that
-							if (otherPayScaleRateData.getContractScaleRate().compareTo(BigDecimal.ZERO) <= 0) {
-								otherPayScaleRateData.setContractScaleRate(BigDecimal.ONE);
+							if (otherPayCode == ApplicationConstants.ADDSPOT) {
+								timecardOtherPayDto.setOtherPayQuantity(oneDaySagHeaderDto.getAdditionalSpot());
+								timecardDayDto.setIsAdditionalSpot(oneDaySagHeaderDto.getAdditionalSpot().intValueExact());
+							} else if (otherPayCode == ApplicationConstants.INTEG) {
+								timecardOtherPayDto.setOtherPayQuantity(oneDaySagHeaderDto.getIntegrationFee());
+								timecardDayDto.setIsIntegration(oneDaySagHeaderDto.getIntegrationFee().intValueExact());
+							} else if (otherPayCode == ApplicationConstants.FOREIGN) {
+								timecardOtherPayDto.setOtherPayQuantity(oneDaySagHeaderDto.getForeignUse());
+								timecardDayDto.setIsForeignUse(oneDaySagHeaderDto.getForeignUse().intValueExact());
+							} else {
+								timecardOtherPayDto.setOtherPayQuantity(BigDecimal.ONE);
 							}
-							timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getNegotiationRate().multiply(timecardOtherPayDto.getOtherPayQuantity()).multiply(otherPayScaleRateData.getContractScaleRate()));// change
-						} else {
-							//otherwise, mult units * other-pay scale rate
-							timecardOtherPayDto.setOtherPayTotalGross(otherPayScaleRateData.getContractScaleRate().multiply(timecardOtherPayDto.getOtherPayQuantity()));// change
+							if (otherPayScaleRateData.getIsPayUsingOccScaleRate() == 1) {
+								//if the units are 'number of daily rates', mult by that
+								if (otherPayScaleRateData.getContractScaleRate().compareTo(BigDecimal.ZERO) <= 0) {
+									otherPayScaleRateData.setContractScaleRate(BigDecimal.ONE);
+								}
+								timecardOtherPayDto.setOtherPayTotalGross(oneDaySagHeaderDto.getNegotiationRate().multiply(timecardOtherPayDto.getOtherPayQuantity()).multiply(otherPayScaleRateData.getContractScaleRate()));// change
+							} else {
+								//otherwise, mult units * other-pay scale rate
+								timecardOtherPayDto.setOtherPayTotalGross(otherPayScaleRateData.getContractScaleRate().multiply(timecardOtherPayDto.getOtherPayQuantity()));// change
+							}
 						}
 						
 						//if this otherpay affects the OT rate, add it to totalBumps
 						if (otherPayScaleRateData.getIsAffectsOtRate() == 1) {
-							oneDaySagHeaderDto.setBump(timecardDayDto.getBump().add(timecardOtherPayDto.getOtherPayTotalGross()));
+							totalOtBump = totalOtBump.add(timecardDayDto.getBump().add(timecardOtherPayDto.getOtherPayTotalGross())); 
 						}
 						
 						timecardOtherPayDto.setOtherPayRate(otherPayScaleRateData.getContractScaleRate());
@@ -815,7 +825,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				otherPayDataDto = oneDaySagTimecardDao.getOtherPayDetails(timecardHeaderId);
 				
 				if (otherPayDataDto != null) {
-					oneDaySagDto.setBump(otherPayDataDto.getBump());
+//					oneDaySagDto.setBump(otherPayDataDto.getBump());
 					oneDaySagDto.setAdditionalSpot(otherPayDataDto.getAdditionalSpot());
 					oneDaySagDto.setAdjustment(otherPayDataDto.getAdjustment());
 					oneDaySagDto.setForeignUse(otherPayDataDto.getForeignUse());
