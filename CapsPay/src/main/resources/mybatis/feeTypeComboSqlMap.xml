@@ -7,7 +7,7 @@
     	SELECT  t1.fee_type_id AS feeTypeId,
     			t1.fee_type AS feeType,
 		        CONCAT(t1.fee_type, ' - ', t1.description) AS description
-		FROM    capspay.cf_fee_type t1
+		FROM    capspay.cf_fee_type t1 WITH (NOLOCK) 
 		WHERE   t1.is_deleted = 0
 		        AND ( ( t1.fee_type >= #{feeType}
 		                AND t1.is_gl_breakdown IN (#{isGlBreakdown}, 1 )
@@ -26,7 +26,7 @@
            t1.fee_type_id AS feeTypeId,
            CONCAT(t1.fee_type,' - ',t1.description) AS description
       FROM 
-          capspay.cf_fee_type t1
+          capspay.cf_fee_type t1 WITH (NOLOCK) 
       WHERE
           t1.is_deleted = 0
       AND t1.is_allow_for_batch = 1

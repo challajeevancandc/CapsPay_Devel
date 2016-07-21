@@ -1,12 +1,17 @@
 package com.capspay.service.gtn.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.ERROR;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -25,7 +30,6 @@ import com.capspay.model.eor.BillingFee;
 import com.capspay.model.gtn.BatchBillingFee;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.gtn.GtnBillingService;
-import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "gtnBillingService")
 @Transactional
@@ -51,19 +55,19 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	Integer previousFringeRuleLineId = -1;
 	Integer previousContractUnionScheduleOccupationId = -1;
 	
-	String previousStartOfWeek = ApplicationConstants.EMPTY_STRING;
-	String previousState       = ApplicationConstants.EMPTY_STRING;
-	String previousTk1         = ApplicationConstants.EMPTY_STRING;
-	String previousTk2         = ApplicationConstants.EMPTY_STRING;
-	String previousTk3         = ApplicationConstants.EMPTY_STRING;
-	String previousTk4         = ApplicationConstants.EMPTY_STRING;
-	String previousTk5         = ApplicationConstants.EMPTY_STRING;
-	String previousTk6         = ApplicationConstants.EMPTY_STRING;
-	String previousTk7         = ApplicationConstants.EMPTY_STRING;
-	String previousTk8         = ApplicationConstants.EMPTY_STRING;
-	String previousTk9         = ApplicationConstants.EMPTY_STRING;
-	String previousTk10        = ApplicationConstants.EMPTY_STRING;
-	String previousRateType    = ApplicationConstants.EMPTY_STRING;
+	String previousStartOfWeek = EMPTY_STRING;
+	String previousState       = EMPTY_STRING;
+	String previousTk1         = EMPTY_STRING;
+	String previousTk2         = EMPTY_STRING;
+	String previousTk3         = EMPTY_STRING;
+	String previousTk4         = EMPTY_STRING;
+	String previousTk5         = EMPTY_STRING;
+	String previousTk6         = EMPTY_STRING;
+	String previousTk7         = EMPTY_STRING;
+	String previousTk8         = EMPTY_STRING;
+	String previousTk9         = EMPTY_STRING;
+	String previousTk10        = EMPTY_STRING;
+	String previousRateType    = EMPTY_STRING;
 	
 	InvoiceMessage invoiceMessage = new InvoiceMessage();
 	
@@ -73,8 +77,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		try {
 			
 			Integer clientPayrollWeeks = 0;
-			String previousWorkStartDate = ApplicationConstants.EMPTY_STRING;
-			String previousWorkState   = ApplicationConstants.EMPTY_STRING;
+			String previousWorkStartDate = EMPTY_STRING;
+			String previousWorkState   = EMPTY_STRING;
 			long previousEorEmployeeId = -1;
 			Integer previousFeeTypeId = -1;
 			long previousTimecardHeaderId = -1;
@@ -89,19 +93,18 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			// Non Flat List
 			feesableGrossNonFlatList = gtnBillingDao.getFeesableGrossNonFlatList(invoiceGroupId);
 			
-			int i = 0 ;
 			if (feesableGrossNonFlatList != null && !feesableGrossNonFlatList.isEmpty()) {
+				GtnTimecardBillingDto gtnTimecardBillingListDto = new GtnTimecardBillingDto();
+				GtnTimecardBillingDto gtnTimecardBillingDto = new GtnTimecardBillingDto();
 				
-				while (i < feesableGrossNonFlatList.size()) {
-					
-					GtnTimecardBillingDto gtnTimecardBillingListDto = new GtnTimecardBillingDto();
-					GtnTimecardBillingDto gtnTimecardBillingDto = new GtnTimecardBillingDto();
-					
-					gtnTimecardBillingListDto = feesableGrossNonFlatList.get(i);
+				Iterator<GtnTimecardBillingDto> feesableGrossListIterator = feesableGrossNonFlatList.iterator();	
+				
+				gtnTimecardBillingListDto = feesableGrossListIterator.next();
+				
+				while (gtnTimecardBillingListDto != null) {
+					gtnTimecardBillingDto = new GtnTimecardBillingDto();
 					
 					BeanUtils.copyProperties(gtnTimecardBillingListDto, gtnTimecardBillingDto);
-					
-					//previousEorEmployeeId = gtnTimecardBillingListDto.getEorEmployeeId();
 					
 					// Load YTD amounts for Employee
 					List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, gtnTimecardBillingListDto.getEorEmployeeId(), payDate);
@@ -194,7 +197,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								
 								//Insert Error Message into InvoiceMessages
 								invoiceMessage.setInvoiceGroupId(invoiceGroupId);
-								invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+								invoiceMessage.setSeverity(ERROR);
 								invoiceMessage.setMessage("Employee - " + gtnTimecardBillingListDto.getSsn() + " - " + gtnTimecardBillingListDto.getLastName() + " - " + gtnTimecardBillingListDto.getFirstName() + " - Unknown Fee Rate Type " + gtnTimecardBillingListDto.getRateType());
 								invoiceMessage.setMessageType("GTN-FEEGRS");
 								invoiceMessage.setDeleted(0);
@@ -265,10 +268,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						clientTotalGross = clientTotalGross.add(gtnTimecardBillingListDto.getSumFeesableAmount()); // check sumFEesable amnt frm SP
 						
 						isFirstRowForEmployee = false;
-						i = i + 1;
-						if (i < feesableGrossNonFlatList.size()) {
-							
-							gtnTimecardBillingListDto = feesableGrossNonFlatList.get(i);
+						
+						if (feesableGrossListIterator.hasNext()) {
+							gtnTimecardBillingListDto = feesableGrossListIterator.next();
 							
 							if (gtnTimecardBillingListDto != null) {
 								
@@ -366,6 +368,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
 							}
 						}
+						
 						if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0 || gtnTimecardBillingDto.getCalculatedOn().compareTo(BigDecimal.ZERO) > 0) {
 							
 							// Save Info
@@ -419,16 +422,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							billingFee.setLineType("F");
 							billingFee.setTimecardHeaderId(previousTimecardHeaderId);
 							
-							billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
-							billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk2Value());
-							billingFee.setTk3Value(billingFee.getTk3Value() == null || billingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk3Value());
-							billingFee.setTk4Value(billingFee.getTk4Value() == null || billingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk4Value());
-							billingFee.setTk5Value(billingFee.getTk5Value() == null || billingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk5Value());
-							billingFee.setTk6Value(billingFee.getTk6Value() == null || billingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk6Value());
-							billingFee.setTk7Value(billingFee.getTk7Value() == null || billingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk7Value());
-							billingFee.setTk8Value(billingFee.getTk8Value() == null || billingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk8Value());
-							billingFee.setTk9Value(billingFee.getTk9Value() == null || billingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk9Value());
-							billingFee.setTk10Value(billingFee.getTk10Value() == null || billingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk10Value());
+							billingFee.setTk1Value(StringUtils.isBlank(billingFee.getTk1Value()) ? null : billingFee.getTk1Value());
+							billingFee.setTk2Value(StringUtils.isBlank(billingFee.getTk2Value()) ? null : billingFee.getTk2Value());
+							billingFee.setTk3Value(StringUtils.isBlank(billingFee.getTk3Value()) ? null : billingFee.getTk3Value());
+							billingFee.setTk4Value(StringUtils.isBlank(billingFee.getTk4Value()) ? null : billingFee.getTk4Value());
+							billingFee.setTk5Value(StringUtils.isBlank(billingFee.getTk5Value())? null : billingFee.getTk5Value());
+							billingFee.setTk6Value(StringUtils.isBlank(billingFee.getTk6Value()) ? null : billingFee.getTk6Value());
+							billingFee.setTk7Value(StringUtils.isBlank(billingFee.getTk7Value()) ? null : billingFee.getTk7Value());
+							billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
+							billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
+							billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
+							
 							
 							billingDao.saveOrUpdateBillingFee(billingFee);
 							// UpdateYtdFees
@@ -589,8 +593,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		int clientPayrollWeeks = 0;
 		Integer previousFeeTypeId = -1;
 		long previousTimecardHeaderId = -1;
-		String previousWorkStartDate = ApplicationConstants.EMPTY_STRING;
-		String previousWorkState   = ApplicationConstants.EMPTY_STRING;
+		String previousWorkStartDate = EMPTY_STRING;
+		String previousWorkState   = EMPTY_STRING;
 		long previousEorEmployeeId = -1;
 		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> feesableFringeList = new ArrayList<GtnTimecardBillingDto>();
@@ -663,7 +667,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						} else {
 							gtnBillingFringeDto.setFeesable(BigDecimal.ZERO);
 							gtnBillingFringeDto.setCalculatedOn(BigDecimal.ZERO);
-							invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+							invoiceMessage.setSeverity(ERROR);
 							invoiceMessage.setMessageType("GTN-FEEFRG");
 							invoiceMessage.setMessage("Employee - " + gtnBillingFringeListDto.getSsn() + " - " + gtnBillingFringeListDto.getLastName() + ", " + gtnBillingFringeListDto.getFirstName() + " - Fringe Fee - Unknown Fee Rate Type '" + gtnBillingFringeListDto.getRateType());
 							invoiceMessage.setInvoiceGroupId(invoiceGroupId);
@@ -860,17 +864,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTaxRate(BigDecimal.ZERO);
 						billingFee.setLineType("R");
 						
-						billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
-						billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk2Value());
-						billingFee.setTk3Value(billingFee.getTk3Value() == null || billingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk3Value());
-						billingFee.setTk4Value(billingFee.getTk4Value() == null || billingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk4Value());
-						billingFee.setTk5Value(billingFee.getTk5Value() == null || billingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk5Value());
-						billingFee.setTk6Value(billingFee.getTk6Value() == null || billingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk6Value());
-						billingFee.setTk7Value(billingFee.getTk7Value() == null || billingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk7Value());
-						billingFee.setTk8Value(billingFee.getTk8Value() == null || billingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk8Value());
-						billingFee.setTk9Value(billingFee.getTk9Value() == null || billingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk9Value());
-						billingFee.setTk10Value(billingFee.getTk10Value() == null || billingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk10Value());
-						
+						billingFee.setTk1Value(StringUtils.isBlank(billingFee.getTk1Value()) ? null : billingFee.getTk1Value());
+						billingFee.setTk2Value(StringUtils.isBlank(billingFee.getTk2Value()) ? null : billingFee.getTk2Value());
+						billingFee.setTk3Value(StringUtils.isBlank(billingFee.getTk3Value()) ? null : billingFee.getTk3Value());
+						billingFee.setTk4Value(StringUtils.isBlank(billingFee.getTk4Value()) ? null : billingFee.getTk4Value());
+						billingFee.setTk5Value(StringUtils.isBlank(billingFee.getTk5Value())? null : billingFee.getTk5Value());
+						billingFee.setTk6Value(StringUtils.isBlank(billingFee.getTk6Value()) ? null : billingFee.getTk6Value());
+						billingFee.setTk7Value(StringUtils.isBlank(billingFee.getTk7Value()) ? null : billingFee.getTk7Value());
+						billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
+						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
+						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
@@ -891,8 +894,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		logger.info("processFeeOnTaxes - Started");
 		int clientPayrollWeeks = 0;
 		Integer previousFeeTypeId = -1;
-		String previousWorkStartDate = ApplicationConstants.EMPTY_STRING;
-		String previousWorkState   = ApplicationConstants.EMPTY_STRING;
+		String previousWorkStartDate = EMPTY_STRING;
+		String previousWorkState   = EMPTY_STRING;
 		long previousEorEmployeeId = -1;
 		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> feesableTaxList = new ArrayList<GtnTimecardBillingDto>();
@@ -974,7 +977,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						} else {
 							taxBillingDto.setFeesable(BigDecimal.ZERO);
 							taxBillingDto.setCalculatedOn(BigDecimal.ZERO);
-							invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+							invoiceMessage.setSeverity(ERROR);
 							invoiceMessage.setMessageType("GTN-FEETAX");
 							invoiceMessage.setDeleted(0);
 							invoiceMessage.setMessage("Employee - " + taxBillingListDto.getSsn() + " - " + taxBillingListDto.getLastName() + ", " + taxBillingListDto.getFirstName() + " - Tax Fee - Unknown Fee Rate Type '" + taxBillingListDto.getRateType());
@@ -1165,16 +1168,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setWorkDate(taxBillingDto.getWorkStartDate());
 						billingFee.setLineType("R");
 						
-						billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
-						billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk2Value());
-						billingFee.setTk3Value(billingFee.getTk3Value() == null || billingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk3Value());
-						billingFee.setTk4Value(billingFee.getTk4Value() == null || billingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk4Value());
-						billingFee.setTk5Value(billingFee.getTk5Value() == null || billingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk5Value());
-						billingFee.setTk6Value(billingFee.getTk6Value() == null || billingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk6Value());
-						billingFee.setTk7Value(billingFee.getTk7Value() == null || billingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk7Value());
-						billingFee.setTk8Value(billingFee.getTk8Value() == null || billingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk8Value());
-						billingFee.setTk9Value(billingFee.getTk9Value() == null || billingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk9Value());
-						billingFee.setTk10Value(billingFee.getTk10Value() == null || billingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk10Value());
+						billingFee.setTk1Value(StringUtils.isBlank(billingFee.getTk1Value()) ? null : billingFee.getTk1Value());
+						billingFee.setTk2Value(StringUtils.isBlank(billingFee.getTk2Value()) ? null : billingFee.getTk2Value());
+						billingFee.setTk3Value(StringUtils.isBlank(billingFee.getTk3Value()) ? null : billingFee.getTk3Value());
+						billingFee.setTk4Value(StringUtils.isBlank(billingFee.getTk4Value()) ? null : billingFee.getTk4Value());
+						billingFee.setTk5Value(StringUtils.isBlank(billingFee.getTk5Value())? null : billingFee.getTk5Value());
+						billingFee.setTk6Value(StringUtils.isBlank(billingFee.getTk6Value()) ? null : billingFee.getTk6Value());
+						billingFee.setTk7Value(StringUtils.isBlank(billingFee.getTk7Value()) ? null : billingFee.getTk7Value());
+						billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
+						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
+						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
@@ -1233,7 +1236,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						} else {
 							batchLevelFeeDto.setFeesable(BigDecimal.ZERO);
 							batchLevelFeeDto.setCalculatedOn(BigDecimal.ZERO);
-							invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+							invoiceMessage.setSeverity(ERROR);
 							invoiceMessage.setMessageType("GTN-FEEBAT");
 							invoiceMessage.setDeleted(0);
 							invoiceMessage.setMessage("Batch Fee - Unknown Fee Rate Type '" + batchLevelFeeListDto.getRateType() + "'");
@@ -1324,16 +1327,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						batchBillingFee.setCreateDatetime(new Date());
 						batchBillingFee.setUpdateCount(0);
 						
-						batchBillingFee.setTk1Value(batchBillingFee.getTk1Value() == null || batchBillingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk1Value());
-						batchBillingFee.setTk2Value(batchBillingFee.getTk2Value() == null || batchBillingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk2Value());
-						batchBillingFee.setTk3Value(batchBillingFee.getTk3Value() == null || batchBillingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk3Value());
-						batchBillingFee.setTk4Value(batchBillingFee.getTk4Value() == null || batchBillingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk4Value());
-						batchBillingFee.setTk5Value(batchBillingFee.getTk5Value() == null || batchBillingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk5Value());
-						batchBillingFee.setTk6Value(batchBillingFee.getTk6Value() == null || batchBillingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk6Value());
-						batchBillingFee.setTk7Value(batchBillingFee.getTk7Value() == null || batchBillingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk7Value());
-						batchBillingFee.setTk8Value(batchBillingFee.getTk8Value() == null || batchBillingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk8Value());
-						batchBillingFee.setTk9Value(batchBillingFee.getTk9Value() == null || batchBillingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk9Value());
-						batchBillingFee.setTk10Value(batchBillingFee.getTk10Value() == null || batchBillingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : batchBillingFee.getTk10Value());
+						batchBillingFee.setTk1Value(StringUtils.isBlank(batchBillingFee.getTk1Value()) ? null : batchBillingFee.getTk1Value());
+						batchBillingFee.setTk2Value(StringUtils.isBlank(batchBillingFee.getTk2Value()) ? null : batchBillingFee.getTk2Value());
+						batchBillingFee.setTk3Value(StringUtils.isBlank(batchBillingFee.getTk3Value()) ? null : batchBillingFee.getTk3Value());
+						batchBillingFee.setTk4Value(StringUtils.isBlank(batchBillingFee.getTk4Value()) ? null : batchBillingFee.getTk4Value());
+						batchBillingFee.setTk5Value(StringUtils.isBlank(batchBillingFee.getTk5Value())? null : batchBillingFee.getTk5Value());
+						batchBillingFee.setTk6Value(StringUtils.isBlank(batchBillingFee.getTk6Value()) ? null : batchBillingFee.getTk6Value());
+						batchBillingFee.setTk7Value(StringUtils.isBlank(batchBillingFee.getTk7Value()) ? null : batchBillingFee.getTk7Value());
+						batchBillingFee.setTk8Value(StringUtils.isBlank(batchBillingFee.getTk8Value()) ? null : batchBillingFee.getTk8Value());
+						batchBillingFee.setTk9Value(StringUtils.isBlank(batchBillingFee.getTk9Value()) ? null : batchBillingFee.getTk9Value());
+						batchBillingFee.setTk10Value(StringUtils.isBlank(batchBillingFee.getTk10Value()) ? null : batchBillingFee.getTk10Value());
 						
 						gtnBillingDao.saveOrUpdateBatchLevelBillingFee(batchBillingFee);
 					}
@@ -1351,8 +1354,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 		Integer clientPayrollWeeks = 0;
 		Integer previousFeeTypeId = -1;
-		String previousWorkStartDate = ApplicationConstants.EMPTY_STRING;
-		String previousWorkState   = ApplicationConstants.EMPTY_STRING;
+		String previousWorkStartDate = EMPTY_STRING;
+		String previousWorkState   = EMPTY_STRING;
 		long previousEorEmployeeId = -1;
 		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> wCompFeeList = new ArrayList<GtnTimecardBillingDto>();
@@ -1425,7 +1428,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							} else {
 								wCompDto.setFeesable(BigDecimal.ZERO);
 								wCompDto.setCalculatedOn(BigDecimal.ZERO);
-								invoiceMessage.setSeverity(ApplicationConstants.ERROR);
+								invoiceMessage.setSeverity(ERROR);
 								invoiceMessage.setMessageType("GTN-FEETAX");
 								invoiceMessage.setDeleted(0);
 								invoiceMessage.setMessage("Employee - " + wCompListDto.getSsn() + " - " + wCompDto.getLastName() + ", " + wCompDto.getFirstName() + " - WComp - Unknown Fee Rate Type '" + wCompListDto.getRateType());
@@ -1618,16 +1621,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							billingFee.setTaxableAmount(BigDecimal.ZERO);
 							billingFee.setLineType("R");
 							
-							billingFee.setTk1Value(billingFee.getTk1Value() == null || billingFee.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk1Value());
-							billingFee.setTk2Value(billingFee.getTk2Value() == null || billingFee.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk2Value());
-							billingFee.setTk3Value(billingFee.getTk3Value() == null || billingFee.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk3Value());
-							billingFee.setTk4Value(billingFee.getTk4Value() == null || billingFee.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk4Value());
-							billingFee.setTk5Value(billingFee.getTk5Value() == null || billingFee.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk5Value());
-							billingFee.setTk6Value(billingFee.getTk6Value() == null || billingFee.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk6Value());
-							billingFee.setTk7Value(billingFee.getTk7Value() == null || billingFee.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk7Value());
-							billingFee.setTk8Value(billingFee.getTk8Value() == null || billingFee.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk8Value());
-							billingFee.setTk9Value(billingFee.getTk9Value() == null || billingFee.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk9Value());
-							billingFee.setTk10Value(billingFee.getTk10Value() == null || billingFee.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : billingFee.getTk10Value());
+							billingFee.setTk1Value(StringUtils.isBlank(billingFee.getTk1Value()) ? null : billingFee.getTk1Value());
+							billingFee.setTk2Value(StringUtils.isBlank(billingFee.getTk2Value()) ? null : billingFee.getTk2Value());
+							billingFee.setTk3Value(StringUtils.isBlank(billingFee.getTk3Value()) ? null : billingFee.getTk3Value());
+							billingFee.setTk4Value(StringUtils.isBlank(billingFee.getTk4Value()) ? null : billingFee.getTk4Value());
+							billingFee.setTk5Value(StringUtils.isBlank(billingFee.getTk5Value())? null : billingFee.getTk5Value());
+							billingFee.setTk6Value(StringUtils.isBlank(billingFee.getTk6Value()) ? null : billingFee.getTk6Value());
+							billingFee.setTk7Value(StringUtils.isBlank(billingFee.getTk7Value()) ? null : billingFee.getTk7Value());
+							billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
+							billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
+							billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
 							
 							billingDao.saveOrUpdateBillingFee(billingFee);
 							
