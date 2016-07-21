@@ -341,7 +341,7 @@ public class OneDaySagHeaderDto implements Serializable {
 	
     private String errorMessage;
     
-    private int isSuccess;
+    private int isSuccess = 1;
     
 //    private Integer clientEmployeeId;
     
@@ -356,6 +356,8 @@ public class OneDaySagHeaderDto implements Serializable {
     private Long timecardDayId;
     
     private BigDecimal dailyPay = BigDecimal.ZERO;
+    
+    private String fringeStatus;
     
     private List<CrewTimecardDayDto> timecardDayList;
     
@@ -1542,6 +1544,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setDailyPay(BigDecimal dailyPay) {
 		this.dailyPay = dailyPay;
+	}
+
+	public String getFringeStatus() {
+		return fringeStatus;
+	}
+
+	public void setFringeStatus(String fringeStatus) {
+		this.fringeStatus = fringeStatus;
 	}
 
 	public List<CrewTimecardDayDto> getTimecardDayList() {

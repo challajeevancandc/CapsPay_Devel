@@ -24,6 +24,7 @@ import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.system.WorkStatusService;
+import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
@@ -50,6 +51,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	private TimecardIoService timecardIoService;
+	
+	@Autowired
+	FringeService fringeService;
 	
 	@Autowired
 	ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
@@ -91,6 +95,17 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+				}
+				if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
+					Boolean result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
+					if (!result) {
+						oneDaySagHeaderDto.setFringeStatus("fringeError");
+					}
+				} else {
+					Boolean result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
+					if (!result) {
+						oneDaySagHeaderDto.setFringeStatus("fringeError");
+					}
 				}
 				oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 			}
