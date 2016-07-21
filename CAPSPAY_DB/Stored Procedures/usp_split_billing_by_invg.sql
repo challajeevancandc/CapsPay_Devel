@@ -1060,7 +1060,6 @@ AS
           SET    is_deleted = 3
           FROM   Capspay.Tc_Timecard_Billing_Fee tcb
                  JOIN #tmp_work_billing1 b1 ON tcb.timecard_header_id = b1.timecard_header_id
-                                               AND tcb.line_type = 'F'
                                                AND tcb.is_deleted = 0
 
           --save original billing rows for later
@@ -2679,16 +2678,7 @@ AS
                        AND isnull(tcb.tk1_val, '') = ''
                        AND isnull(zz.tk1_val, '') > ''
 
-                --UPDATE Capspay.Tc_Timecard_Billing_Fringe
-                --SET    tk1_val = zz.tk1_val
-                --FROM   #tmp_timecard_billing_cpjn zz
-                --       INNER JOIN Capspay.Tc_Timecard_Billing_Fringe tcb ON tcb.timecard_header_id = zz.timecard_header_id
-                --                                                            AND (tcb.work_date = zz.work_start_date
-                --                                                                  OR tcb.work_date IS NULL)
-                --WHERE  tcb.is_deleted = 0
-                --       AND @P_Is_Recalc_Billing = 0
-                --       AND isnull(tcb.tk1_val, '') = ''
-                --       AND isnull(zz.tk1_val, '') > ''
+
                 UPDATE Capspay.Tc_Timecard_Billing_Fee
                 SET    tk1_val = zz.tk1_val
                 FROM   #tmp_timecard_billing_cpjn zz
