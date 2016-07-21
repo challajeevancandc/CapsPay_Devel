@@ -72,4 +72,6 @@ public class ApplicationConstants {
 	public static final String INTEG = "INTEG";
 	public static final String FOREIGN = "FOREIGN";
 	
+	public static final String PHOTODBL = "PHOTODBL";
+	
 }

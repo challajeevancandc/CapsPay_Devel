@@ -46,4 +46,6 @@ public interface OneDaySagTimecardDao {
 	ExpenseScaleRateData getExpenseDefAndAssignmentList(Integer clientId, String expenseCode, Integer hireLocationId, Integer contractUnionScheduleOccupationId, Integer contractUnionId, Integer contractId, Long batchId, Integer scheduleId, String contractType);
 	
 	SagExpenseDataDto getSagExpenseDetails(Long timecardHeaderId);
+	
+	SagExpenseDataDto getOtherPayDetails(Long timecardHeaderId);
 }

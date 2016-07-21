@@ -245,7 +245,7 @@
 		                                                            AND ( hire_location.hire_location_id = #{hireLocationId} OR ISNULL(hire_location.hire_location_id, '') IS NULL )
 		                                                            AND ( other_pay_cc_mapping.Work_zone = '' OR other_pay_cc_mapping.Work_zone = '' )
 		                                                            AND ( other_pay_cc_mapping.Is_Prod = #{isProd} OR other_pay_cc_mapping.Is_Prod = '')
-		        INNER JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = Other_pay_def.Am_pay_code AND ppt.Is_Deleted = 0                                                   
+		        LEFT JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = Other_pay_def.Am_pay_code AND ppt.Is_Deleted = 0                                                   
 		WHERE   other_pay_def.Other_pay_code = #{otherPayCode}
 		        AND Other_pay_def.is_deleted = 0
 		ORDER BY Other_pay_cc_mapping.schedule_occupation_id DESC,
@@ -322,11 +322,11 @@
 																							               ) ]]> 
 		        LEFT JOIN capspay.hg_contract cont ON cont.Contract_Id = aexa.Contract_Id
 		                                               AND cont.Is_Deleted = 0
-		        INNER JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = cont.Contract_Type_Id
+		        LEFT JOIN CapsPay.Hg_Contract_Type cont_type ON cont_type.Contract_Type_Id = cont.Contract_Type_Id
 		                                                         AND cont_type.Contract_Type = #{contractType}
 		        LEFT JOIN CapsPay.Cl_Budget_Type budget ON budget.Budget_Type_Id = aexa.Budget_Type_Id
 		                                                   AND budget.Budget_Type = ''
-		        INNER JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = aex.Am_pay_code AND ppt.Is_Deleted = 0 		                                                   
+		        LEFT JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = aex.Am_pay_code AND ppt.Is_Deleted = 0 		                                                   
 		WHERE   aex.other_pay_code = #{otherPayCode}
 		        AND aex.Is_deleted = 0
 		ORDER BY aexa.schedule_occupation_id DESC,
@@ -382,7 +382,7 @@
 		        ppt.Rev_Mask_Corp AS revenueMaskCorp,
 		        ppt.Exp_Mask_Corp AS expenseMaskCorp
 		FROM    Capspay.As_other_pay_definition aex
-		        INNER JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = aex.Am_pay_code
+		        LEFT JOIN CapsPay.Pr_Pay_Type ppt ON ppt.Pay_Type = aex.Am_pay_code
 		                                              AND ppt.Is_Deleted = 0
 		WHERE   aex.other_pay_code = #{otherPayCode}
 		        AND aex.Is_deleted = 0
@@ -584,6 +584,24 @@
 		GROUP BY tce.timecard_header_id
 		ORDER BY tce.timecard_header_id
 		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;    
+    
+    </select>
+    <select id="getOtherPayDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.SagExpenseDataDto">
+		SELECT  tco.Timecard_Header_Id AS timecardHeaderId,
+		        SUM(IIF(oth_def.Other_Pay_Code LIKE '%Bump%', tco.Other_Pay_Quantity, 0)) AS bump,
+		        SUM(IIF(oth_def.Other_Pay_Code LIKE '%ADDSPOT%', tco.Other_Pay_Quantity, 0)) AS additionalSpot,
+		        SUM(IIF(oth_def.Other_Pay_Code LIKE '%ADJUST%', tco.Other_Pay_Quantity, 0)) AS adjustment,
+		        SUM(IIF(oth_def.Other_Pay_Code LIKE '%FOREIGN%', tco.Other_Pay_Quantity, 0)) AS foreignUse,
+		        SUM(IIF(oth_def.Other_Pay_Code LIKE '%INTEG%', tco.Other_Pay_Quantity, 0)) AS integrationFee,
+		        SUM(IIF(oth_def.Other_Pay_Code LIKE '%ALLOW%', tco.Other_Pay_Quantity, 0)) AS allowance
+		FROM    CapsPay.Tc_Other_Pay tco
+		        JOIN CapsPay.As_Other_Pay_Definition oth_def ON oth_def.Other_Pay_Definition_Id = tco.Other_Pay_Definition_Id
+		                                                        AND oth_def.Is_Deleted = 0
+		WHERE   tco.Timecard_Header_Id = #{timecardHeaderId}
+		        AND tco.Is_Deleted = 0
+		GROUP BY tco.timecard_header_id
+		ORDER BY tco.timecard_header_id
+		        OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;     
     
     </select>
 </mapper>
