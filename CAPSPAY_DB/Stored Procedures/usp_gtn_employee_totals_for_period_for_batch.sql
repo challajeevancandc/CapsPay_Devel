@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_employee_totals_for_period_for_batch] @P_Batch_Id           BIGINT,
                                                                           @P_Timecard_Header_Id BIGINT,
@@ -734,7 +731,7 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
-                                                        AND (tcg.pay_type = 'FR-VAC')
+                                                        AND (tcg.Pay_Type_Code = 'FR-VAC')
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -830,7 +827,7 @@ AS
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Vw_Gross_Lines tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
-                                                        AND (tcg.pay_type = 'FR-HOL')
+                                                        AND (tcg.Pay_Type_Code = 'FR-HOL')
           INNER JOIN      Capspay.Hg_Union_Contract un_cont ON isnull(tcg.contract_id, tch.contract_id) = un_cont.contract_id
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND (@P_Union_Local_Id IS NULL
@@ -1004,4 +1001,4 @@ AS
       END Catch
   END
 
-Go 
+
