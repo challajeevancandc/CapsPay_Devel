@@ -151,7 +151,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown) throws Exception {
+	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown, Integer isBatchFee) throws Exception {
 		logger.info("FeeTypeServiceImpl -> getFeeTypeComboList");
 		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
 		try {
@@ -159,7 +159,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 				feeType = "%";
 			}
 			isGlBreakdown = 0;
-			feeTypeComboList = feeTypeDao.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown);
+			feeTypeComboList = feeTypeDao.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown, isBatchFee);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

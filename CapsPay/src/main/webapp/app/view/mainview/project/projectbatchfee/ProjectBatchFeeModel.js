@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeModel',
 							proxy : {
 								type : 'ajax',
 								url : 'feeTypeController/getFeeTypeComboList',
+								extraParams : {
+									isBatchFee : '1'
+								},
 								reader : {
 									type : 'json',
 									rootProperty : ''

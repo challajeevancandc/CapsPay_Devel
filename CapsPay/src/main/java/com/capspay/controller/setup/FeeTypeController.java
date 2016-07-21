@@ -62,11 +62,11 @@ public class FeeTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/feeTypeController/getFeeTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown) throws Exception {
+	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown, Integer isBatchFee) throws Exception {
 		logger.info("FeeTypeController -> getFeeTypeComboList");
 		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
 		try {
-			feeTypeComboList = feeTypeService.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown);
+			feeTypeComboList = feeTypeService.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown, isBatchFee);
 			return feeTypeComboList;
 		} catch (Exception e) {
 			e.printStackTrace();

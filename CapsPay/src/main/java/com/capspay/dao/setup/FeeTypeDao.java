@@ -20,7 +20,7 @@ public interface FeeTypeDao {
 
 	FeeWorkersCompensation saveFeeWorkersCompensation(FeeWorkersCompensation feeWorkersCompensation);
 
-	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId,Integer isGlBreakdown);
+	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId,Integer isGlBreakdown, Integer isBatchFee);
 
 	List<FeeWorkersCompensationDto> getFeeWcCompList(Integer feeTypeId);
 }
