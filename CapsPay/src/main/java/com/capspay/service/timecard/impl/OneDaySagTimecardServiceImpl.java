@@ -697,71 +697,74 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					timecardDao.saveOrUpdateTimecardGross(timecardGross);
 				}
 				
-				// save One time deductions
-				if (oneDaySagHeaderDto.getDeductions() != null && !oneDaySagHeaderDto.getDeductions().isEmpty()) {
-					for (TimecardDeductionDto timecardDeductionDto : oneDaySagHeaderDto.getDeductions()) {
-						
-						if (timecardDeductionDto.getTimecardHeaderId() == null || timecardDeductionDto.getTimecardHeaderId() == 0) {
-							timecardDeductionDto.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-						}
-						deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
-					}
-				}
 				
-				// delete Expenses
-				deleteAllExpenseForTimecard(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser());
-				
-				if (expenseList != null) {
-					oneDaySagHeaderDto.setExpenseList(expenseList);
-				}
-				//save expense 
-				if (oneDaySagHeaderDto.getExpenseList() != null) {
-					Expense expense = new Expense();
-					for (ExpenseDto expenseDto : oneDaySagHeaderDto.getExpenseList()) {
-						expense = new Expense();
-						if (expenseDto.getProjectLocationId() != null) {
-							expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
-						}
-						// Save/Update/Delete
-						expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
-						
-						BeanUtils.copyProperties(expenseDto, expense);
-						if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
-							expense.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
-						}
-						if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
-							expense.setTimecardExpenseId(null);
-							expense.setUpdateCount(0);
-						} else {
-							expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
-						}
-						expense.setUpdateDatetime(new Date());
-						expense.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-						expense.setDeleted(0);
-						expenseDao.saveOrUpdateExpense(expense);
-					}
-				}
-				
-				// Insert notes
-				NoteDto noteDto = new NoteDto(); 
-				noteDto.setNote(crewTimecardDto.getNotes());
-				
-				if (noteDto.getNote() != null) {
+			}
+			
+			// save One time deductions
+			if (oneDaySagHeaderDto.getDeductions() != null && !oneDaySagHeaderDto.getDeductions().isEmpty()) {
+				for (TimecardDeductionDto timecardDeductionDto : oneDaySagHeaderDto.getDeductions()) {
 					
-					BeanUtils.copyProperties(oneDaySagHeaderDto, noteDto);
-					
-					if (noteDto.getTextId() == null || oneDaySagHeaderDto.getTextId() < 0) {
-						noteDto.setTextId(null);
-					} else {
-						noteDto.setTextId(oneDaySagHeaderDto.getTextId());
+					if (timecardDeductionDto.getTimecardHeaderId() == null || timecardDeductionDto.getTimecardHeaderId() == 0) {
+						timecardDeductionDto.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
 					}
-					noteDto.setParentKey(oneDaySagHeaderDto.getTimecardHeaderId()); 
-					noteDto.setUpdateCount(oneDaySagHeaderDto.getUpdateCount());
-					noteDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
-					noteDto.setDeleted(0);
-					timecardIoService.saveOrUpdateTimecardNotes(noteDto);
+					deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
 				}
 			}
+			
+			// delete Expenses
+			deleteAllExpenseForTimecard(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser());
+			
+			if (expenseList != null) {
+				oneDaySagHeaderDto.setExpenseList(expenseList);
+			}
+			//save expense 
+			if (oneDaySagHeaderDto.getExpenseList() != null) {
+				Expense expense = new Expense();
+				for (ExpenseDto expenseDto : oneDaySagHeaderDto.getExpenseList()) {
+					expense = new Expense();
+					if (expenseDto.getProjectLocationId() != null) {
+						expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
+					}
+					// Save/Update/Delete
+					expenseDto.setExpenseTaxable(expenseDto.getExpenseTaxable().setScale(2,  RoundingMode.UP));
+					
+					BeanUtils.copyProperties(expenseDto, expense);
+					if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
+						expense.setTimecardHeaderId(oneDaySagHeaderDto.getTimecardHeaderId());
+					}
+					if (expense.getTimecardExpenseId() == null || expense.getTimecardExpenseId() <= 0) {
+						expense.setTimecardExpenseId(null);
+						expense.setUpdateCount(0);
+					} else {
+						expense.setUpdateCount(expenseDto.getUpdateCount() + 1);
+					}
+					expense.setUpdateDatetime(new Date());
+					expense.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+					expense.setDeleted(0);
+					expenseDao.saveOrUpdateExpense(expense);
+				}
+			}
+			
+			// Insert notes
+			NoteDto noteDto = new NoteDto(); 
+			noteDto.setNote(crewTimecardDto.getNotes());
+			
+			if (noteDto.getNote() != null) {
+				
+				BeanUtils.copyProperties(oneDaySagHeaderDto, noteDto);
+				
+				if (noteDto.getTextId() == null || oneDaySagHeaderDto.getTextId() < 0) {
+					noteDto.setTextId(null);
+				} else {
+					noteDto.setTextId(oneDaySagHeaderDto.getTextId());
+				}
+				noteDto.setParentKey(oneDaySagHeaderDto.getTimecardHeaderId()); 
+				noteDto.setUpdateCount(oneDaySagHeaderDto.getUpdateCount());
+				noteDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
+				noteDto.setDeleted(0);
+				timecardIoService.saveOrUpdateTimecardNotes(noteDto);
+			}
+			
 			/*if (oneDaySagHeaderDto.getTimecardHeaderId() != null) {
 				oneDaySagHeaderDto = getTimecardHeaderDetail(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getTimecardType());
 			}*/
