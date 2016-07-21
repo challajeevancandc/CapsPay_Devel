@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_get_all_deduction_list_by_batch] @P_Batch_Id           BIGINT,
                                                                      @P_Timecard_Header_Id BIGINT,
@@ -881,8 +878,8 @@ AS
                           NULL AS tk8Value,
                           NULL AS tk9Value,
                           NULL AS tk10Value,
-                          0 AS isExcludeVacation,
-                          0 AS isExcludeHoliday,
+                          COALESCE(emp_ded.Is_Exclude_Vac, 0) AS isExcludeVacation,
+                          COALESCE(emp_ded.Is_Exclude_Hol, 0) AS isExcludeHoliday,
                           t1.isdaterangeused
           FROM            #tmp_final_union_deductions t1
           INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = t1.eoremployeeid
@@ -1200,4 +1197,3 @@ AS
       END Catch
   END
 
-Go 
