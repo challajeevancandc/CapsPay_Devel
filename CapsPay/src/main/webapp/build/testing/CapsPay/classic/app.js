@@ -294925,6 +294925,9 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeModel', {
             proxy: {
                 type: 'ajax',
                 url: 'feeTypeController/getFeeTypeComboList',
+                extraParams: {
+                    isBatchFee: '1'
+                },
                 reader: {
                     type: 'json',
                     rootProperty: ''
@@ -301007,8 +301010,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN,
-                'isInternalUser': Helper.isInternalUser ? 1 : 0
+                'ssn': txtSSN
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303034,8 +303036,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN,
-            'isInternalUser': Helper.isInternalUser ? 1 : 0
+            'ssn': txtSSN
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303050,6 +303051,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
+        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -311446,6 +311448,9 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeModel',
             proxy: {
                 type: 'ajax',
                 url: 'feeTypeController/getFeeTypeComboList',
+                extraParams: {
+                    isBatchFee: '1'
+                },
                 reader: {
                     type: 'json',
                     rootProperty: ''
@@ -316946,6 +316951,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
+        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -326440,15 +326446,67 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                             name: 'eorEmployeeCorporationId'
                                         },
                                         {
-                                            xtype: 'textfield',
-                                            fieldLabel: 'SSN',
-                                            maxWidth: 210,
-                                            allowBlank: false,
-                                            maskType: 'ssn',
-                                            maskRe: /[+0-9]/,
-                                            reference: 'txtEmployeeDataSSN',
-                                            name: 'ssn',
-                                            tabIndex: 1
+                                            xtype: 'hiddenfield',
+                                            name: 'isSsnVerified'
+                                        },
+                                        /*{
+														xtype : 'textfield',
+														fieldLabel : 'SSN',
+														maxWidth : 210,
+														allowBlank : false,
+														maskType : 'ssn',
+														maskRe : /[+0-9]/,
+														reference : 'txtEmployeeDataSSN',
+														name : 'ssn',
+														tabIndex: 1
+													},*/
+                                        {
+                                            xtype: 'fieldcontainer',
+                                            layout: 'hbox',
+                                            anchor: '100%',
+                                            width: 280,
+                                            defaults: {
+                                                layout: '100%',
+                                                labelSeparator: ''
+                                            },
+                                            items: [
+                                                {
+                                                    xtype: 'textfield',
+                                                    fieldLabel: 'SSN',
+                                                    maxWidth: 210,
+                                                    labelWidth: 100,
+                                                    allowBlank: false,
+                                                    maskType: 'ssn',
+                                                    maskRe: /[+0-9]/,
+                                                    reference: 'txtEmployeeDataSSN',
+                                                    name: 'ssn',
+                                                    tabIndex: 1
+                                                },
+                                                {
+                                                    xtype: 'displayfield',
+                                                    fieldLabel: 'SSN',
+                                                    fieldCls: 'displayfield-crew',
+                                                    maxWidth: 210,
+                                                    labelWidth: 100,
+                                                    hidden: true,
+                                                    reference: 'dspEmployeeDataSSN'
+                                                },
+                                                {
+                                                    xtype: 'checkbox',
+                                                    fieldLabel: 'Unlock',
+                                                    labelWidth: 40,
+                                                    maxWidth: 90,
+                                                    hidden: true,
+                                                    inputValue: 1,
+                                                    uncheckedValue: 0,
+                                                    margin: '0 0 0 40',
+                                                    name: 'unlockSSN',
+                                                    reference: 'unlockSSN',
+                                                    listeners: {
+                                                        change: 'onCheckedUnlockSSN'
+                                                    }
+                                                }
+                                            ]
                                         },
                                         {
                                             xtype: 'customtextfield',
@@ -326458,7 +326516,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                             vtype: 'name',
                                             allowBlank: false,
                                             name: 'lastName',
+                                            reference: 'txtLastName',
                                             tabIndex: 2
+                                        },
+                                        {
+                                            xtype: 'displayfield',
+                                            fieldLabel: 'Last Name',
+                                            fieldCls: 'displayfield-crew',
+                                            maxWidth: 320,
+                                            maxLength: 45,
+                                            hidden: true,
+                                            reference: 'dspLastName'
                                         },
                                         {
                                             xtype: 'combo',
@@ -326473,8 +326541,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                             displayField: 'genderName',
                                             queryMode: 'local',
                                             allowBlank: false,
+                                            reference: 'cmbGender',
                                             name: 'gender',
                                             tabIndex: 3
+                                        },
+                                        {
+                                            xtype: 'displayfield',
+                                            fieldLabel: 'Gender',
+                                            fieldCls: 'displayfield-crew',
+                                            maxWidth: 210,
+                                            hidden: true,
+                                            reference: 'dspGender'
                                         },
                                         {
                                             xtype: 'datefield',
@@ -326653,7 +326730,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                             vtype: 'name',
                                             allowBlank: false,
                                             name: 'firstName',
+                                            reference: 'txtFirstName',
                                             tabIndex: 2
+                                        },
+                                        {
+                                            xtype: 'displayfield',
+                                            fieldLabel: 'First Name',
+                                            fieldCls: 'displayfield-crew',
+                                            maxWidth: 320,
+                                            maxLength: 45,
+                                            hidden: true,
+                                            reference: 'dspFirstName'
                                         },
                                         {
                                             xtype: 'combo',
@@ -328569,6 +328656,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var me = this;
         me.lookupReference('eorEmployeeHeaderForm').reset();
         me.lookupReference('eorEmployeeDataForm').reset();
+        me.clearUnlockSSN();
         me.prevMailingAddress = null;
         me.prevPermanentAddress = null;
         me.prevW4Federal = null;
@@ -328648,6 +328736,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                         me.lookupReference('mailingCountry').setValue('US');
                     }
                     me.setEorEmployeeData(eorEmployeeDataRecord.data);
+                    me.lookupReference('unlockSSN').setValue(0);
+                    me.unlockSSNVerified(eorEmployeeDataRecord.get('isSsnVerified'));
                     Ext.MessageBox.hide();
                     if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
                         me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
@@ -328744,6 +328834,65 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             homeDepartment: record.homeDepartment,
             rehireDate: record.rehireDate
         };
+    },
+    unlockSSNVerified: function(isSsnVerified) {
+        var me = this;
+        if (isSsnVerified == 1) {
+            me.lookupReference('txtEmployeeDataSSN').hide();
+            me.lookupReference('txtLastName').hide();
+            me.lookupReference('cmbGender').hide();
+            me.lookupReference('txtFirstName').hide();
+            me.lookupReference('dspEmployeeDataSSN').show();
+            me.lookupReference('dspLastName').show();
+            me.lookupReference('dspGender').show();
+            me.lookupReference('dspFirstName').show();
+            me.lookupReference('dspEmployeeDataSSN').setValue(me.lookupReference('txtEmployeeDataSSN').getValue());
+            me.lookupReference('dspLastName').setValue(me.lookupReference('txtLastName').getValue());
+            me.lookupReference('dspGender').setValue(me.lookupReference('cmbGender').getRawValue());
+            me.lookupReference('dspFirstName').setValue(me.lookupReference('txtFirstName').getValue());
+            me.lookupReference('unlockSSN').show();
+        } else {
+            me.lookupReference('txtEmployeeDataSSN').show();
+            me.lookupReference('txtLastName').show();
+            me.lookupReference('cmbGender').show();
+            me.lookupReference('txtFirstName').show();
+            me.lookupReference('dspEmployeeDataSSN').hide();
+            me.lookupReference('dspLastName').hide();
+            me.lookupReference('dspGender').hide();
+            me.lookupReference('dspFirstName').hide();
+            me.lookupReference('dspEmployeeDataSSN').setValue();
+            me.lookupReference('dspLastName').setValue();
+            me.lookupReference('dspGender').setValue();
+            me.lookupReference('dspFirstName').setValue();
+            me.lookupReference('unlockSSN').hide();
+        }
+    },
+    clearUnlockSSN: function() {
+        me.lookupReference('txtEmployeeDataSSN').show();
+        me.lookupReference('txtLastName').show();
+        me.lookupReference('cmbGender').show();
+        me.lookupReference('txtFirstName').show();
+        me.lookupReference('dspEmployeeDataSSN').hide();
+        me.lookupReference('dspLastName').hide();
+        me.lookupReference('dspGender').hide();
+        me.lookupReference('dspFirstName').hide();
+        me.lookupReference('dspEmployeeDataSSN').setValue();
+        me.lookupReference('dspLastName').setValue();
+        me.lookupReference('dspGender').setValue();
+        me.lookupReference('dspFirstName').setValue();
+        me.lookupReference('unlockSSN').hide();
+    },
+    onCheckedUnlockSSN: function(checkbox, newValue, oldValue, eOpts) {
+        var me = this;
+        if (newValue) {
+            me.lookupReference('txtLastName').show();
+            me.lookupReference('cmbGender').show();
+            me.lookupReference('txtFirstName').show();
+            me.lookupReference('dspLastName').hide();
+            me.lookupReference('dspGender').hide();
+            me.lookupReference('dspFirstName').hide();
+            me.lookupReference('unlockSSN').hide();
+        }
     },
     loadEorEmployeeI9: function(eorEmployeeId) {
         var me = this;
@@ -328938,6 +329087,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             w4FederalIsLatest = true;
         }
         var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
+        delete currentForm.unlockSSN;
         //Corporation Tab data
         if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
             //			if (me.isEorCorpTabValid()) {
@@ -328996,7 +329146,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             currentForm.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
             currentForm.deleted = 0;
             currentForm.employeeDeleted = 0;
-            currentForm.isSsnVerified = 0;
+            if (currentForm.isSsnVerified == "") {
+                currentForm.isSsnVerified = 0;
+            }
             currentForm.permanentAddressIsLatest = permanentAddressIsLatest ? 1 : 0;
             currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
             currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
@@ -329328,6 +329480,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             w4FederalIsLatest = true;
         }
         var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
+        delete currentForm.unlockSSN;
         //Corporation Tab data
         if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
             //			if (me.isEorCorpTabValid()) {
@@ -329386,7 +329539,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             currentForm.w4FederalExemptExpiry = me.lookupReference('dtExemptExpiry').getRawValue();
             currentForm.deleted = 0;
             currentForm.employeeDeleted = 0;
-            currentForm.isSsnVerified = 0;
+            if (currentForm.isSsnVerified == "") {
+                currentForm.isSsnVerified = 0;
+            }
             currentForm.permanentAddressIsLatest = permanentAddressIsLatest ? 1 : 0;
             currentForm.mailingAddressIsLatest = mailingAddressIsLatest ? 1 : 0;
             currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
@@ -329903,6 +330058,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 if (btn === 'yes') {
                     me.lookupReference('eorEmployeeHeaderForm').reset();
                     me.lookupReference('eorEmployeeDataForm').reset();
+                    me.clearUnlockSSN();
                     me.prevMailingAddress = null;
                     me.prevPermanentAddress = null;
                     me.prevW4Federal = null;
@@ -351879,7 +352035,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             deductionView.getController().timecardController = me;
             deductionView.getController().timecardHeaderId = me.hourcardHeaderDetail.get('timecardHeaderId');
             deductionView.getController().batchStatus = me.hourcardHeaderDetail.get('batchStatus');
-            deductionController.getController().isNegativeTimeCard = me.isNegativeTimeCard;
+            deductionView.getController().isNegativeTimeCard = me.isNegativeTimeCard;
             var expDate = me.getLastWorkedDate();
             if (expDate == null) {
                 expDate = me.hourcardHeaderDetail.workStartWeek;
@@ -360673,7 +360829,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        //		var me = this;
+        var me = this;
         window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -361736,7 +361892,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         var record = store.getAt(rowIndex);
         var gridDate = record.get('gridDate');
         var gridIndex = record.get('gridIndex');
-        //		 var dayId = record.get('id');
+        var dayId = record.get('id');
         var timecardDay = Ext.create('CapsPay.model.timecard.TimecardDay');
         Ext.apply(timecardDay.data, copyRow.data);
         Ext.apply(record.data, timecardDay.data);
@@ -367288,6 +367444,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		me.enableDisableFields(false);*/
         //load header detail
         me.loadDependentCombo(sagTimecardData, request);
+        me.showTotals();
     },
     //		me.loadDetail(sagTimecardData, request);
     loadDetail: function(sagTimecardData, request) {
@@ -367363,7 +367520,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             me.lookupReference('additionalSpotField').hide();
             me.lookupReference('integrationFeeField').hide();
         }
-        me.showTotals();
     },
     showTotals: function() {
         var me = this;
@@ -371426,5 +371582,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
