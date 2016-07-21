@@ -384,16 +384,23 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		} 
 		
 		//Reduce CalculatedOnAmount by Employee Fringes
-		if ((deductionDto.getIsExcludeVacation() == 1 && deductionDto.getPeriodVac().compareTo(BigDecimal.ZERO) > 0) || (deductionDto.getIsExcludeHoliday() == 1 && deductionDto.getPeriodHol().compareTo(BigDecimal.ZERO) > 0)) {
+		if (deductionDto.getIsExcludeVacation() == 1 && deductionDto.getPeriodVac().compareTo(BigDecimal.ZERO) > 0) {
 			
 			if (deductionDto.getPeriodVac().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
 				deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(deductionDto.getPeriodVac()));
-			} else if (deductionDto.getPeriodHol().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
+			} else {
+				deductionDto.setAmountCalculatedOn(decimalValue);
+			}
+		}
+		
+		if (deductionDto.getIsExcludeHoliday() == 1 && deductionDto.getPeriodHol().compareTo(BigDecimal.ZERO) > 0) {
+			if (deductionDto.getPeriodHol().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
 				deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(deductionDto.getPeriodHol()));
 			} else {
 				deductionDto.setAmountCalculatedOn(decimalValue);
 			}
 		}
+		
 		if (deductionDto.getAmountCalculatedOn() == null) {
 			deductionDto.setAmountCalculatedOn(decimalValue);
 		}

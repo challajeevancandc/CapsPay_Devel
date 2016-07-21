@@ -298,13 +298,6 @@ public class TimecardController extends ErrorHandlingController {
 				
 				
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
-					// Re-Calculate Deductions  
-					HourTimecardDto hourTimecardDto = new HourTimecardDto();
-					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-					BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
-					hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-					
 					// Calculate fringes
 					if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
@@ -317,6 +310,13 @@ public class TimecardController extends ErrorHandlingController {
 							crewTimecardDto.setFringeStatus("fringeError");
 						}
 					}
+					
+					// Re-Calculate Deductions  
+					HourTimecardDto hourTimecardDto = new HourTimecardDto();
+					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+					BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
+					hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}
 			}
 		} catch (Exception e) {

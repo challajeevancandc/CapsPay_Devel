@@ -80,13 +80,6 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				isFirstCompute = true;
 			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
-			if (crewTimecardHeaderDto != null && crewTimecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
-				// Re-Calculate Deductions  
-				BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-				BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
-				hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
-				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-			}
 			
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
@@ -117,6 +110,14 @@ public class CrewTimecardController extends ErrorHandlingController  {
 						
 					}
 					crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
+				}
+				
+				if (crewTimecardHeaderDto != null && crewTimecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
+					// Re-Calculate Deductions  
+					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
+					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}
 			}
 			
