@@ -62,13 +62,19 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	}
 
 	@Override
-	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown) {
+	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown, Integer isBatchFee) {
 		logger.info("FeeTypeDaoImpl -> getFeeTypeComboList");
+		
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("feeType", feeType);
 		parameterMap.put("feeTypeId", feeTypeId);
 		parameterMap.put("isGlBreakdown", isGlBreakdown);
-		return sessionTemplate.selectList("feeTypeComboSqlMap.getFeeTypeComboList", parameterMap);
+		
+		if (isBatchFee == null) {
+			return sessionTemplate.selectList("feeTypeComboSqlMap.getFeeTypeComboList", parameterMap);
+		} else {
+			return sessionTemplate.selectList("feeTypeComboSqlMap.getFeeTypeComboListOnlyBatch", feeType);
+		}
 	}
 
 	@Override

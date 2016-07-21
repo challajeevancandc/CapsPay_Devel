@@ -21,7 +21,7 @@
 				FETCH NEXT 250 ROWS ONLY;
     </select>
     
-    <select id="getFeeTypeComboListOnlyBatch" resultType="com.capspay.dto.setup.FeeTypeComboDto">
+    <select id="getFeeTypeComboListOnlyBatch" parameterType="java.lang.String" resultType="com.capspay.dto.setup.FeeTypeComboDto">
     	SELECT
            t1.fee_type_id AS feeTypeId,
            CONCAT(t1.fee_type,' - ',t1.description) AS feeType
