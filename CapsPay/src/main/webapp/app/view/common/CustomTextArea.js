@@ -5,8 +5,10 @@ Ext.define('CapsPay.view.common.CustomTextArea',{
 	fieldStyle: {textTransform: 'uppercase'},
 	
 	listeners: {
-        change: function (obj, newValue) {
-            obj.setRawValue(newValue.toUpperCase());
+        blur: function (obj) {
+        	if (obj && obj.getValue()) {
+        		obj.setRawValue(obj.getValue().toUpperCase());
+        	}
         }
      }
 });
