@@ -587,7 +587,6 @@ Ext
 																				inputValue : 1,
 																				uncheckedValue : 0,
 																				name : 'netReturned',
-																				style : 'visibility:hidden;',
 																				reference : 'cbNetReturned'
 																			},
 																			{

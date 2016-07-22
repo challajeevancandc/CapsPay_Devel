@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel',
 							data : [
 									{
 										"adjustmentId" : "CUSTOMER_VOID",
-										"valueAdjustment" : "Create customer void - No Adustment"
+										"valueAdjustment" : "Create Customer Void - No Adjustment"
 									},
 									{
 										"adjustmentId" : "CREDIT_DEBIT",
