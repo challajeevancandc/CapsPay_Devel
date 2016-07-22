@@ -221,6 +221,7 @@ AS
           WHERE           tcd.timecard_header_id = @P_Tch_Id
                           AND tcd.is_deleted = 0
           ORDER           BY
+		  tcd.Updated_On,
             tcd.timecard_day_id
       END Try
 
