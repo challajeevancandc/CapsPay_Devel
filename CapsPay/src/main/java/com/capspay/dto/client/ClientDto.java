@@ -1,7 +1,6 @@
 package com.capspay.dto.client;
 
 import java.io.Serializable;
-import java.util.Date;
 
 public class ClientDto implements Serializable {
 	
@@ -58,13 +57,13 @@ public class ClientDto implements Serializable {
 	private String externalClientId;
 	private Integer externalClientIdLen;
 	private Integer clientBillingPoolId;
-	private Date createDate;
+	private String createDate;
 	private Integer wageBasePerClient;
 	private String feinNumber;
 	private Integer isSickTimeAccrual;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
-	private Date updateDatetime = new Date();
+	private String updateDatetime;
 	private Integer updateUser;
 	private Integer projectCount;
 	private Integer invoiceCount;
@@ -481,11 +480,11 @@ public class ClientDto implements Serializable {
 		this.clientBillingPoolId = clientBillingPoolId;
 	}
 
-	public Date getCreateDate() {
+	public String getCreateDate() {
 		return createDate;
 	}
 
-	public void setCreateDate(Date createDate) {
+	public void setCreateDate(String createDate) {
 		this.createDate = createDate;
 	}
 
@@ -529,11 +528,11 @@ public class ClientDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateDatetime() {
+	public String getUpdateDatetime() {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(Date updateDatetime) {
+	public void setUpdateDatetime(String updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
 

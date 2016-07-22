@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
 import com.capspay.service.venueInterface.VenueInterfaceTimecardService;
+import com.capspay.utils.VenueInterfaceStatusEnum;
 
 
 @Service(value = "VenueInterfaceTimecardService")
@@ -29,7 +30,7 @@ public class VenueInterfaceTimecardServiceImpl implements VenueInterfaceTimecard
 		return venueInterfaceTimecardDto;
 	}
 	
-	public void updateTimecardStatus(List<Long> timecardIds, String status, String message, Integer updateUser) {
+	public void updateTimecardStatus(List<Long> timecardIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) {
 		venueInterfaceTimecardDao.updateTimecardStatus(timecardIds, status, message, updateUser);
 		
 	}
@@ -46,9 +47,8 @@ public class VenueInterfaceTimecardServiceImpl implements VenueInterfaceTimecard
 	}
 	
 	public Integer deleteTimecards(Integer updateUser, Long batchId) {
-		Integer result = 0;
-		result =  venueInterfaceTimecardDao.deleteTimecards(updateUser, batchId);
-		return result;
+		return  venueInterfaceTimecardDao.deleteTimecards(updateUser, batchId);
+
 	}
 	
 	

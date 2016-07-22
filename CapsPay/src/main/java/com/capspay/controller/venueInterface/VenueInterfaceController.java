@@ -1,43 +1,42 @@
 package com.capspay.controller.venueInterface;
 
-import java.io.IOException;
-import java.io.StringReader;
 import java.util.List;
 import java.util.Map;
 
 import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.venueInterface.VenueInterfaceAuditDto;
 import com.capspay.dto.venueInterface.VenueInterfaceBatchDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceJobDto;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
 import com.capspay.service.client.ClientService;
+import com.capspay.service.client.ProjectService;
 import com.capspay.service.venueInterface.VenueInterfaceAuditService;
 import com.capspay.service.venueInterface.VenueInterfaceBatchService;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeService;
+import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceTimecardService;
-import com.capspay.service.venueInterface.impl.VenueInterfaceEmployeeUtil;
-import com.capspay.service.venueInterface.impl.VenueInterfaceTimecardUtil;
-import com.capspay.service.venueInterface.impl.VenueInterfaceUtil;
+import com.capspay.service.venueInterface.VenueInterfaceUtilService;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 
-@RestController
-public class VenueInterfaceController extends HttpServlet {
 
-	private static final long serialVersionUID = 689317670011370734L;
+@RestController
+public class VenueInterfaceController extends ErrorHandlingController {
+
 
 	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceController.class);
 	
@@ -57,24 +56,35 @@ public class VenueInterfaceController extends HttpServlet {
 	@Autowired
 	private VenueInterfaceTimecardService venueInterfaceTimecardService;
 	
+	@Autowired 
+	private VenueInterfaceUtilService venueInterfaceUtilService;
+	
 	@Autowired
 	private ClientService clientService;
 	
+	@Autowired
+	private ProjectService projectService;
+	
+    @Autowired
+    private VenueInterfaceEmployeeUtilService venueInterfaceEmployeeUtilService;
+	
 	private static final String LS = System.getProperty("line.separator");
 	
-	public void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException {
+/*	public void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException {
 		doPost(req,res);
-	}
+	}*/
 	
-	public void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException {
+	@SuppressWarnings("unused")
+	@RequestMapping(value = "/VenueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST)
+	public void venueInterfaceProcess(Long interfaceBatchId ) throws ServletException {
 		
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
 
 		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
-
-		VenueInterfaceUtil venueInterfaceUtil = new VenueInterfaceUtil();
-
-		Long interfaceBatchId = Long.valueOf(req.getParameter("interfaceBatchId"));
+		ClientDto clientDto = null;
+		interfaceBatchId = 11512L;
+	/*    req.setAttribute("interfaceBatchId", 11512);
+		Long interfaceBatchId = Long.valueOf(req.getParameter("interfaceBatchId"));*/
 		
 		try {
 			venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
@@ -83,8 +93,8 @@ public class VenueInterfaceController extends HttpServlet {
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 			venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 			venueInterfaceAuditDto.setMessage("Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct.");
-			if (!res.isCommitted())
-				returnResponse(venueInterfaceAuditDto, res);
+			//if (!res.isCommitted())
+				//returnResponse(venueInterfaceAuditDto, res);
 			return;
 		}
 		
@@ -94,7 +104,7 @@ public class VenueInterfaceController extends HttpServlet {
 			venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.ERRORED.name());
 			venueInterfaceAuditDto.setMessage("Batch " + interfaceBatchId + " is not in the database. Batch aborted.");
 			venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
-			returnResponse(venueInterfaceAuditDto, res);
+			//returnResponse(venueInterfaceAuditDto, res);
 		}
 		
 		//here delete code		
@@ -106,10 +116,39 @@ public class VenueInterfaceController extends HttpServlet {
 		venueInterfaceBatchDto.setStatus(null);
 		
 		ClientHeaderComboDto clientHeaderComboDto = null;
-		ClientDto clientDto = null;
+		ProjectHeaderComboDto projectHeaderComboDto = null;
+		
+		ProjectDto projectDto = null;
 		try {
+			clientDto = new ClientDto();
 			clientHeaderComboDto = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId()).get(0);
 			BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
+			
+			if(clientDto==null){
+				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
+				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
+				venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.ERRORED.name());
+				venueInterfaceAuditDto.setMessage("Client Name "+venueInterfaceBatchDto.getClientName()+" cannot be validated.");
+				venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
+				//returnResponse(venueInterfaceAuditDto, res);
+			}
+		} catch (Exception e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+		
+		try {
+			projectDto = new ProjectDto();
+			projectHeaderComboDto = projectService.getCurrentProjectDetailByProjectId(venueInterfaceBatchDto.getProjectId()).get(0);
+			BeanUtils.copyProperties(projectDto, projectHeaderComboDto);
+			if(projectDto==null){
+				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
+				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
+				venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.ERRORED.name());
+				venueInterfaceAuditDto.setMessage("Project Name "+venueInterfaceBatchDto.getProjectName()+" cannot be validated.");
+				venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
+				//returnResponse(venueInterfaceAuditDto, res);
+			}
 		} catch (Exception e1) {
 			// TODO Auto-generated catch block
 			e1.printStackTrace();
@@ -125,14 +164,14 @@ public class VenueInterfaceController extends HttpServlet {
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 			venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 			venueInterfaceAuditDto.setMessage("Employees for interface_batch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.");
-			if (!res.isCommitted())
-				returnResponse(venueInterfaceAuditDto, res);
+			//if (!res.isCommitted())
+				//returnResponse(venueInterfaceAuditDto, res);
 			return;
 		}
 		
 		if (viEmpList.size() > 0) {
 
-			Map<VenueInterfaceEmployeeDto, String> invalidatedViEmpList = VenueInterfaceEmployeeUtil.validateViEmpList(viEmpList);
+			Map<VenueInterfaceEmployeeDto, String> invalidatedViEmpList = venueInterfaceEmployeeUtilService.validateEmployeeList(viEmpList);
 			if (!invalidatedViEmpList.isEmpty()) {
 				// Put together a list of invalid employees and the reason they were rejected
 				StringBuffer reasons = new StringBuffer();
@@ -150,7 +189,7 @@ public class VenueInterfaceController extends HttpServlet {
 				venueInterfaceAuditDto.setMessage(reasons.toString());
 
 				// Return the response first so the message is not truncated
-				returnResponse(venueInterfaceAuditDto, res);
+				//returnResponse(venueInterfaceAuditDto, res);
 
 				venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
 			}
@@ -165,46 +204,26 @@ public class VenueInterfaceController extends HttpServlet {
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 			venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 			venueInterfaceAuditDto.setMessage("Timecards for interface_batch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.");
-			if (!res.isCommitted())
-				returnResponse(venueInterfaceAuditDto, res);
+			//if (!res.isCommitted())
+				//returnResponse(venueInterfaceAuditDto, res);
 			return;
 		}
-		if (venueInterfaceTimecardsList.size() > 0) {
-			Map<VenueInterfaceTimecardDto, String> invalidatedViTcList = VenueInterfaceTimecardUtil.validateViTcList(venueInterfaceTimecardsList, clientDto.getClientId());
-			if (!invalidatedViTcList.isEmpty()) {
-				// Put together a list of invalid employees and the reason they were rejected
-				StringBuffer reasons = new StringBuffer();
-				reasons.append(invalidatedViTcList.size() + " Timecards have been invalidated.").append(LS);
-				for (VenueInterfaceTimecardDto tcRow : invalidatedViTcList.keySet()) {
-					reasons.append(tcRow.getSsn()).append(" ")
-							.append(tcRow.getInterfaceTimecardId())
-							.append(" - ")
-							.append(invalidatedViTcList.get(tcRow)).append(LS);
-				}
-				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
-				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
-				venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.ERRORED.name());
-				venueInterfaceAuditDto.setMessage(reasons.toString());
-
-				// Return the response first so the message is not truncated
-				returnResponse(venueInterfaceAuditDto, res);
-				venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
-			}
-		}
+       //code
 		venueInterfaceAuditDto = new VenueInterfaceAuditDto();
+		venueInterfaceAuditDto.setInterfaceAuditId((long) 1);
 		venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
 		venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.VALIDATED.name());
-		returnResponse(venueInterfaceAuditDto, res);
-		venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
+		//returnResponse(venueInterfaceAuditDto, res);
+		//venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
 		
 		VenueInterfaceJobDto job = new VenueInterfaceJobDto();
 		job.setVenueBatch(venueInterfaceBatchDto);
 		job.setVenueTimecardList(venueInterfaceTimecardsList);
 		job.setVenueEmployeeList(viEmpList);
 		job.setClientRow(clientDto);
-		// job.setProjectRow(projRow);
+		job.setProjectRow(projectDto);
 		try {
-			venueInterfaceUtil.processVenueInterfaceJob(job);
+			venueInterfaceUtilService.processVenueInterfaceJob(job);
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -212,7 +231,7 @@ public class VenueInterfaceController extends HttpServlet {
 		
 	}
 	
-	private void returnResponse(VenueInterfaceAuditDto venueInterfaceAuditDto, HttpServletResponse res) throws ServletException {
+/*	private void returnResponse(VenueInterfaceAuditDto venueInterfaceAuditDto, HttpServletResponse res) throws ServletException {
 		try {
 			if (venueInterfaceAuditDto == null) {
 				String msg = ReturnStatus.FAIL_SUBMISSION.name() + "=unknown:MSG=An unknown error has occurred and processing has been aborted.";
@@ -228,6 +247,6 @@ public class VenueInterfaceController extends HttpServlet {
 		} catch (IOException ioe) {
 			logger.error(ioe.toString(), ioe);
 		}
-	}
+	}*/
 	
 }

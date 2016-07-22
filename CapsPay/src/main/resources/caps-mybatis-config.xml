@@ -166,6 +166,11 @@
 		<mapper resource="mybatis/gtnCalculationSqlMap.xml"/>
 		<mapper resource="mybatis/stateTranslationSqlMap.xml"/>
 		
+		<mapper resource="mybatis/venueInterfaceBatchSqlMap.xml"/>
+		<mapper resource="mybatis/venueInterfaceEmployeeSqlMap.xml"/>
+		<mapper resource="mybatis/venueInterfaceTimecardSqlMap.xml"/>
+		<mapper resource="mybatis/venueInterfaceAuditSqlMap.xml"/>
+		
 		
 	</mappers>
 	

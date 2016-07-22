@@ -2,12 +2,16 @@ package com.capspay.service.venueInterface.impl;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.common.CommonDao;
@@ -19,11 +23,15 @@ import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceJobDto;
+import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.EorEmployeeData;
+import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 
-public class VenueInterfaceEmployeeUtil {
+@Service(value = "VenueInterfaceEmployeeUtilService")
+@Transactional
+public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmployeeUtilService {
 	
 	@Autowired
 	CommonDao commonDao;
@@ -38,17 +46,9 @@ public class VenueInterfaceEmployeeUtil {
 	ClientEmployeeDao clientEmployeeDao;
 	
 	public Map<String,EmployeeTypeComboDto> employeeType = new HashMap<String,EmployeeTypeComboDto>();
-
-	VenueInterfaceEmployeeUtil() {
-		List<EmployeeTypeComboDto> employeeTypes = commonDao.getEmployeeTypeComboList();
-		for (EmployeeTypeComboDto row : employeeTypes) {
-			employeeType.put(row.getEmployeeType(), row);
-		}
-	}
 	
 
-	public static Map<VenueInterfaceEmployeeDto, String> validateViEmpList(
-			List<VenueInterfaceEmployeeDto> empList) {
+	public Map<VenueInterfaceEmployeeDto, String> validateEmployeeList(List<VenueInterfaceEmployeeDto> empList) {
 		Map<VenueInterfaceEmployeeDto, String> nonValid = new HashMap<VenueInterfaceEmployeeDto, String>();
 		for (VenueInterfaceEmployeeDto empRow : empList) {
 			// Check SSN
@@ -74,7 +74,7 @@ public class VenueInterfaceEmployeeUtil {
 		return nonValid;
 	}
 		
-	private static boolean validateEorEmployeeData(VenueInterfaceEmployeeDto interfaceEmployee) {
+	public  boolean validateEorEmployeeData(VenueInterfaceEmployeeDto interfaceEmployee) {
 		// Check Zip
 		if (interfaceEmployee.getZip() == null || !Pattern.matches("\\d{5}|\\d{9}", interfaceEmployee.getZip())) {
 			return false;
@@ -119,6 +119,10 @@ public class VenueInterfaceEmployeeUtil {
 
 			try {
 				// Check to see if an EorEmployee can be created
+				List<EmployeeTypeComboDto> employeeTypes = commonDao.getEmployeeTypeComboList();
+				for (EmployeeTypeComboDto row : employeeTypes) {
+					employeeType.put(row.getEmployeeType(), row);
+				}
 				EorEmployeeDto eorEmployee = null;
 				EorEmployeeData employeeData = new EorEmployeeData();
 				if (!ssns.contains(interfaceEmployee.getSsn()) && validateEorEmployeeData(interfaceEmployee)) {
@@ -211,11 +215,37 @@ public class VenueInterfaceEmployeeUtil {
 
 	}
 		
-	private static List<Integer> getInterfaceEmployeeIdList(List<VenueInterfaceEmployeeDto> emps) {
+	private List<Integer> getInterfaceEmployeeIdList(List<VenueInterfaceEmployeeDto> emps) {
 		List<Integer> empIds = new ArrayList<Integer>();
 		for (VenueInterfaceEmployeeDto emp : emps)
 			empIds.add(emp.getInterfaceEmployeeId());
 		return empIds;
+	}
+	
+	public Map<VenueInterfaceTimecardDto, String> validateViTcList(List<VenueInterfaceTimecardDto> tcList, Integer clientId) {
+		Map<VenueInterfaceTimecardDto, String> nonValid = new HashMap<VenueInterfaceTimecardDto, String>();
+
+		// Get a list of am_occ_code/performanceType
+		Set<String> codes = new HashSet<String>();
+		for (VenueInterfaceTimecardDto row : tcList)
+			codes.add(row.getPerformanceType());
+
+		for (VenueInterfaceTimecardDto tcRow : tcList) {
+			// Check SSN
+			if (tcRow.getSsn() == null || !Pattern.matches("\\d{9}", tcRow.getSsn())) {
+				nonValid.put(tcRow, "SSN Invalid");
+				continue;
+			}
+
+			/*
+			 * if((tcRow.get == null) || (tcRow.getIdScheduleOccupation() ==
+			 * 0L)){
+			 * nonValid.put(tcRow,"Performance Type "+tcRow.getPerformanceType
+			 * ()+" Invalid"); continue; }
+			 */
+
+		}
+		return nonValid;
 	}
 		
 }

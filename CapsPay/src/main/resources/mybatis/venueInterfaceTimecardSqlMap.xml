@@ -85,7 +85,7 @@
 	
 	</update>
 	
-	<select id="getScheduleOccupationCodeForClient" parameterType="java.util.Integer" resultType="java.lang.String">
+	<select id="getScheduleOccupationCodeForClient" parameterType="java.lang.Integer" resultType="java.lang.String">
 		SELECT     DISTINCT
 		           hgso.occ_code
 		FROM       Capspay.Hg_Union_Contract uc
@@ -97,9 +97,19 @@
 
  	</select>
  	
- 	 	<select id="getGeocode" parameterType="java.lang.String" resultType="java.lang.String">
+ 	 <select id="getGeocode" parameterType="java.lang.String" resultType="java.lang.String">
  		SELECT Capspay.fn_zip_to_geocode(#{zipcode}) as geocode;
  	</select>
+ 	
+ 	<select id="getOfficeByAbrev" parameterType="java.lang.String" resultType="com.capspay.dto.combo.OfficeComboDto">
+		SELECT t1.office_id AS officeId,
+		       concat(t1.office_abrev, ' - ', t1.process_center_name) AS processCenterName,
+		       t1.is_virtual_office AS isVirtualOffice
+		FROM   Capspay.Ax_Office t1
+		WHERE  is_deleted = 0
+		       AND t1.office_abrev = #{office} 
+ 	</select>
+ 
  
 
 </mapper>

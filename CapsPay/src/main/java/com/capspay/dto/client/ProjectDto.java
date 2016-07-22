@@ -2,7 +2,6 @@ package com.capspay.dto.client;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 
 public class ProjectDto implements Serializable {
 
@@ -89,7 +88,7 @@ public class ProjectDto implements Serializable {
 
 	private int deleted;
 	private int updateCount;
-	private Date updateDatetime;
+	private String updateDatetime;
 	private Integer updateUser;
 	
 	private String projectUserId;
@@ -719,11 +718,11 @@ public class ProjectDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateDatetime() {
+	public String getUpdateDatetime() {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(Date updateDatetime) {
+	public void setUpdateDatetime(String updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
 

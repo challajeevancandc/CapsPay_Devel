@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import com.capspay.dto.timecard.PayTypeDto;
+
 public class VenueInterfaceTimecardDto implements Serializable {
 
 	private static final long serialVersionUID = -1299802727605366748L;
@@ -105,6 +107,14 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	private Date updateDatetime;
 	
 	private Integer updateUser;
+	
+	
+	
+	//Added fields for processing
+	
+	private Integer employeeId;
+	private Integer isCorpInd;
+	private PayTypeDto payType;
 
 	public Long getInterfaceTimecardId() {
 		return interfaceTimecardId;
@@ -496,6 +506,30 @@ public class VenueInterfaceTimecardDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getEmployeeId() {
+		return employeeId;
+	}
+
+	public void setEmployeeId(Integer employeeId) {
+		this.employeeId = employeeId;
+	}
+
+	public Integer getIsCorpInd() {
+		return isCorpInd;
+	}
+
+	public void setIsCorpInd(Integer isCorpInd) {
+		this.isCorpInd = isCorpInd;
+	}
+
+	public PayTypeDto getPayType() {
+		return payType;
+	}
+
+	public void setPayType(PayTypeDto payType) {
+		this.payType = payType;
 	}
 	
 }

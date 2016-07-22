@@ -32,7 +32,12 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 	
 	public List<VenueInterfaceEmployeeDto> getVenueInterfaceEmployee(Long interfaceBatchId) {
 		List<VenueInterfaceEmployeeDto> venueInterfaceEmployeeDto = null;
-		venueInterfaceEmployeeDto = sessionTemplate.selectOne("venueInterfaceBatchSqlMap.getVenueInterfaceBatchById", interfaceBatchId);
+		try{
+		venueInterfaceEmployeeDto = sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getVenueInterfaceEmployeeById", interfaceBatchId);
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+		}
 		return venueInterfaceEmployeeDto;
 	}
 	
@@ -54,7 +59,7 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("ssns", ssns);
-		clientEmployeeDto = sessionTemplate.selectList("venueInterfaceBatchSqlMap.getClientEmployeeBySsn", params);
+		clientEmployeeDto = sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getClientEmployeeBySsn", params);
 		return clientEmployeeDto;
 	}
 	
