@@ -1,10 +1,12 @@
 package com.capspay.controller.timecard;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.beanutils.converters.DateConverter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,23 +93,29 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 				timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 				if (oneDaySagHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
 					//Calculate Deductions  
-					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+					/*DateConverter dateConverter = new DateConverter();
+					dateConverter.setPattern("yyyy-MM-dd");
+					BeanUtilsBean.getInstance().getConvertUtils().register(dateConverter, Date.class);
+					BeanUtilsBean.getInstance().getConvertUtils().register(false, true, 0);*/
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}
-				if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-					Boolean result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
-					if (!result) {
-						oneDaySagHeaderDto.setFringeStatus("fringeError");
+				
+				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
+					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
+						Boolean result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
+						if (!result) {
+							oneDaySagHeaderDto.setFringeStatus("fringeError");
+						}
+					} else {
+						Boolean result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
+						if (!result) {
+							oneDaySagHeaderDto.setFringeStatus("fringeError");
+						}
 					}
-				} else {
-					Boolean result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
-					if (!result) {
-						oneDaySagHeaderDto.setFringeStatus("fringeError");
-					}
+					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
-				oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 			}
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {

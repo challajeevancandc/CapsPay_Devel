@@ -3,6 +3,7 @@ package com.capspay.dto.timecard;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.batch.TimecardDeductionDto;
@@ -232,7 +233,7 @@ public class OneDaySagHeaderDto implements Serializable {
     
     private String userId;
     
-    private String updateDatetime;
+    private Date updateDatetime;
     
     private String workState;
     
@@ -1066,11 +1067,11 @@ public class OneDaySagHeaderDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public String getUpdateDatetime() {
+	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(String updateDatetime) {
+	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
 
