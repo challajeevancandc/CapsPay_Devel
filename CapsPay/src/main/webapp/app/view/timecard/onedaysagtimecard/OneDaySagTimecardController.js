@@ -659,7 +659,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         var hourcardView = Ext.ComponentQuery.query('batch-hourtimecard')[0];
         var hourcardController = hourcardView.getController();
         Helper.showProgressWin('Loading...','Please wait...');
-//				        hourcardController.lookupReference('revertToCrewButton').show();
         hourcardController.loadHourcardOverrideDetails(timecardHeaderId, "Open", hourcardController);
 	},
 	
@@ -971,6 +970,25 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		}
 								
 		var workStatusRecord = me.lookupReference('workStatusCombo').getSelectedRecord();
+		if(workStatusRecord != null) {
+			if(me.lookupReference('workStartingTimeField').getRawValue().length < 1 ) {
+				Helper.showMessage("Error", "You must enter a starting time", null, Ext.MessageBox.ERROR);
+				me.lookupReference('workStartingTimeField').focus();
+				return false;
+			}
+			if(me.lookupReference('workEndTimeField').getRawValue().length < 1 ) {
+				Helper.showMessage("Error", "You must enter a dismissal time", null, Ext.MessageBox.ERROR);
+				me.lookupReference('workEndTimeField').focus();
+				return false;
+			}
+			if (me.getFloatValue(me.lookupReference('workEndTimeField').getValue()) == 0 && me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) == 0) {
+				
+			} else if(me.getFloatValue(me.lookupReference('workEndTimeField').getValue()) <=  me.getFloatValue(me.lookupReference('workStartingTimeField').getValue()) ) {
+				Helper.showMessage("Error", "The dismissal time must be after the starting time", null, Ext.MessageBox.ERROR);
+				me.lookupReference('workStartingTimeField').focus();
+				return false;
+			}
+		}
 		if(workStatusRecord != null) {
 			if("Work" == workStatusRecord.get('workStatus') || "HOA" == workStatusRecord.get('workStatus')) {
 				if(me.lookupReference('workStartingTimeField').getRawValue().length < 1 ) {
