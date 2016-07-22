@@ -66,12 +66,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 	},
 	
 	onCheckCashedCorrectChange : function(field, newVal, oldVal) {
-		//var me = this;
-		/*if(field.getValue()) {
+		var me = this;
+		if(field.getValue()) {
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
 		} else {
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
-		}*/
+		}
 	},
 	
 	onGridRecordSelect : function () {
@@ -173,16 +173,27 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 	performVoidAdjustment : function(me) {
 		var selectedRecords  = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();//[0].data;
 		var paySheetIds = "";
+		var paymentTypeArr = [];
 		for(var i = 0; i < selectedRecords.length; i++) {
 			if(selectedRecords[i].get('paySheetId')) {
 				if(paySheetIds.length > 0) {
 					paySheetIds = paySheetIds + ",";
 				}
 				paySheetIds = paySheetIds + selectedRecords[i].get('paySheetId');
+				paymentTypeArr.push(selectedRecords[i].get('paymentType'));
 			}
 			
 		}
-		
+		var sortArr = paymentTypeArr.slice().sort();
+		for (var i = 0; i < paymentTypeArr.length - 1; i++) {
+			
+			if (sortArr[i + 1] != sortArr[i]) {
+				if (sortArr[i + 1] == 'D' && me.lookupReference('rdCheckCashedCorrect').getValue() == true) {
+				Helper.showMessage('Error', "Cannot use 'Check already cashed' with checks that are not cleared.", null, Ext.MessageBox.INFO);
+				return false;
+				}
+			}
+		}
 		var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
 		var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
 		var targetEmployeeId = me.lookupReference('dspTargetEmployee').getValue();
@@ -240,9 +251,55 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					targetSsn : '', // targetSsn
 					voidType : voidType
 			};
-			me.sendAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'),true);
+			me.sendPerformVoidAdjustAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'),newBatchId);
 		}
 	},
+	
+	sendPerformVoidAdjustAjaxRequest : function( serviceUrl, paramsObject, currentForm , currentGrid , newBatchId){
+		var me = this;
+		///Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 360000, //120 seconds
+			method : 'POST',
+			params : paramsObject,
+			//jsonData : formValues,
+			success : function(response) {
+				var result = null;
+				if (response.responseText != "") {
+					result = Ext.decode(response.responseText);
+				}
+				try {
+					Ext.Msg.show({
+						title : 'Void/Adjustments',
+						msg : 'Adjustment(s) created in batch ' + newBatchId,
+						buttons : Ext.Msg.OK,
+						fn : function(btn) {
+							if (btn === 'ok') {
+								me.reloadGrid(currentGrid,	currentForm);
+							} else {
+								return;
+							}
+						}
+
+					});
+					
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	reloadGrid : function(grid, form) {
 		grid.getStore().loadPage(1);
 //						me.lookupReference('voidAdjustmentGrid').getStore().load();
