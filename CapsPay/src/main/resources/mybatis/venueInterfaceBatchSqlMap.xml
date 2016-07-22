@@ -6,24 +6,29 @@
     
     <select id="getVenueInterfaceBatchById" parameterType ="java.lang.Long" resultType="com.capspay.dto.venueInterface.VenueInterfaceBatchDto">
     
-		SELECT    t1.interface_batch_id AS interfaceBatchId,
-		          t1.file_name AS fileName,
-		          t1.description AS description,
-		          t1.batch_id AS batchId,
-		          t1.client_id AS clientId,
-		          t1.project_id AS projectId,
-		          t1.status AS status,
-		          t1.msg AS message,
-		          t1.is_deleted AS deleted,
-		          t1.update_count AS updateCount,
-		          t1.created_on AS createDatetime,
-		          t1.updated_on AS updateDatetime,
-		          t1.updated_by AS updateUser,
-		          t2.user_id AS userId
-		FROM      Capspay.Vi_Interface_Batch t1
-		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
-		WHERE     t1.is_deleted = 0
-		          AND t1.interface_batch_id = #{interfaceBatchId}
+		SELECT     t1.interface_batch_id AS interfaceBatchId,
+		           t1.file_name AS fileName,
+		           cl.client_name AS clientName,
+		           proj.proj_name AS projectName,
+		           t1.description AS description,
+		           t1.batch_id AS batchId,
+		           t1.client_id AS clientId,
+		           t1.project_id AS projectId,
+		           t1.status AS status,
+		           t1.msg AS message,
+		           t1.is_deleted AS deleted,
+		           t1.update_count AS updateCount,
+		           t1.created_on AS createDatetime,
+		           t1.updated_on AS updateDatetime,
+		           t1.updated_by AS updateUser,
+		           t2.user_id AS userId
+		FROM       Capspay.Vi_Interface_Batch t1
+		LEFT JOIN  Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
+		INNER JOIN Capspay.Cl_Client cl ON cl.client_id = t1.client_id
+		INNER JOIN Capspay.Cl_Project proj ON proj.project_id = t1.project_id
+		WHERE      t1.is_deleted = 0
+		           AND t1.interface_batch_id = #{interfaceBatchId}
+
     </select>
     
    	<update id="updateVenueInterfaceBatchStatus" parameterType = "java.util.Map">

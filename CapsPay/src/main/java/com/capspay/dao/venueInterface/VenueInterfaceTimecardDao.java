@@ -2,18 +2,28 @@ package com.capspay.dao.venueInterface;
 
 import java.util.List;
 
+import com.capspay.dto.setup.OfficeDto;
+import com.capspay.dto.system.LocationDto;
+import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
+import com.capspay.utils.VenueInterfaceStatusEnum;
 
 public interface VenueInterfaceTimecardDao {
 
 	List<VenueInterfaceTimecardDto> getVenueInterfaceTimecardListForBatch(Long interfaceBatchId);
 	
-	void updateTimecardStatus(List<Long> timecardIds, String status, String message, Integer updateUser);
+	void updateTimecardStatus(List<Long> timecardIds, VenueInterfaceStatusEnum status, String message, Integer updateUser);
 	
 	String getScheduleOccupationCodeForClient(Integer contractId);
 	
 	String fnZiptoGeocode(String zipcode);
 	
-	public Integer deleteTimecards(Integer updateUser, Long batchId);
+    Integer deleteTimecards(Integer updateUser, Long batchId);
+    
+    List<PayTypeDto> getPayTypeListForPayTypes(List<String> payTypes);
+    
+    LocationDto getLocationByState(String state);
+    
+    OfficeDto getOffceByAbrev(String abrev);
 	
 }

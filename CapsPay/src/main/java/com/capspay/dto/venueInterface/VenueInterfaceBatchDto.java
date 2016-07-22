@@ -35,6 +35,10 @@ public class VenueInterfaceBatchDto implements Serializable {
 	private Integer updateUser;
 	
 	private String userId;
+	
+	private String clientName;
+	
+	private String projectName;
 
 	
 	public Long getInterfaceBatchId() {
@@ -147,6 +151,22 @@ public class VenueInterfaceBatchDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getClientName() {
+		return clientName;
+	}
+
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+
+	public String getProjectName() {
+		return projectName;
+	}
+
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
 	}
 	
 }

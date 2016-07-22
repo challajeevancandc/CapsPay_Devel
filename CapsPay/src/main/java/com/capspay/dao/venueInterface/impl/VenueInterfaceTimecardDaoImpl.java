@@ -14,7 +14,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
+import com.capspay.dto.setup.OfficeDto;
+import com.capspay.dto.system.LocationDto;
+import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
+import com.capspay.utils.VenueInterfaceStatusEnum;
 
 @Repository
 public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao {
@@ -34,7 +38,7 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 
 	}
 	
-	public void updateTimecardStatus(List<Long> timecardIds, String status, String message, Integer updateUser) {
+	public void updateTimecardStatus(List<Long> timecardIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) {
 		if(message!=null && message.length()>255)
 			message = message.substring(0,255);
 		Map<String,Object> params = new HashMap<String,Object>();
@@ -66,5 +70,17 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 		return sessionTemplate.update("timecardSqlMap.deleteTimecards", params);
 	}
 	
+	public List<PayTypeDto> getPayTypeListForPayTypes(List<String> payTypes) {
+		return sessionTemplate.selectList("venueInterfaceTimecardSqlMap.getPayTypeListForPayTypes", payTypes);
+	}
 
+	@Override
+	public LocationDto getLocationByState(String state) {
+		return sessionTemplate.selectOne("locationSqlMap.getLocationByState", state);
+	}
+	
+	@Override
+	public  OfficeDto getOffceByAbrev(String abrev) {
+		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getOfficeByAbrev", abrev);
+	}
 }
