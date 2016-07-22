@@ -1,7 +1,6 @@
 package com.capspay.dto.common;
 
 import java.io.Serializable;
-import java.util.Date;
 
 public class NoteDto implements Serializable {
 
@@ -10,7 +9,7 @@ public class NoteDto implements Serializable {
 	private Integer textId;
 	private String parentTable;
 	private Long parentKey;
-	private Date updateDatetime;
+	private String updateDatetime;
 	private String note;
 	private Integer isShowOnInvoice;
 	private Integer deleted;
@@ -42,11 +41,11 @@ public class NoteDto implements Serializable {
 		this.parentKey = parentKey;
 	}
 
-	public Date getUpdateDatetime() {
+	public String getUpdateDatetime() {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(Date updateDatetime) {
+	public void setUpdateDatetime(String updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
 

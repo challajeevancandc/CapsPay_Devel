@@ -256,7 +256,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				oneDaySagHeaderDto.setMessageList(messageList);
 				oneDaySagHeaderDto.setIsCalcError(1);
 			}
-			oneDaySagHeaderDto.setUpdateDatetime(DateUtil.getCurrentDate());
+			oneDaySagHeaderDto.setUpdateDatetime(new Date());
 			oneDaySagHeaderDto.setContractId(crewTimecardDto.getContractId());
 			oneDaySagHeaderDto.setContractUnionId(crewTimecardDto.getContractUnionId());
 			oneDaySagHeaderDto.setContractUnionScheduleId(crewTimecardDto.getScheduleId());
@@ -354,30 +354,44 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			if (oneDaySagHeaderDto.getIsWet() == 1) {
 				otherPayCodeList.add(ApplicationConstants.WET);
 				timecardDayDto.setIsWet(1);
-			} 
+			} else {
+				timecardDayDto.setIsWet(0);
+			}
 			if (oneDaySagHeaderDto.getIsDust() == 1) {
 				otherPayCodeList.add(ApplicationConstants.DUST);
 				timecardDayDto.setIsDust(1);
+			} else {
+				timecardDayDto.setIsDust(0);
 			}
 			if (oneDaySagHeaderDto.getIsSmoke() == 1) {
 				otherPayCodeList.add(ApplicationConstants.SMOKE);
 				timecardDayDto.setIsSmoke(1);
-			} 
+			} else {
+				timecardDayDto.setIsSmoke(0);
+			}
 			if (oneDaySagHeaderDto.getIsSnow() == 1) {
 				otherPayCodeList.add(ApplicationConstants.SNOW);
 				timecardDayDto.setIsSnow(1);
-			} 
+			} else {
+				timecardDayDto.setIsSnow(0);
+			}
 			if (oneDaySagHeaderDto.getIsWig() == 1) {
 				otherPayCodeList.add(ApplicationConstants.WIG);
 				timecardDayDto.setIsWig(1);
-			} 
+			} else {
+				timecardDayDto.setIsWig(0);
+			}
 			if (oneDaySagHeaderDto.getIsMakeUp() == 1) {
 				otherPayCodeList.add(ApplicationConstants.MAKEUP);
 				timecardDayDto.setIsMakeup(1);
-			} 
+			} else {
+				timecardDayDto.setIsMakeup(0);
+			}
 			if (oneDaySagHeaderDto.getIsPhotoDouble() == 1) {
 				otherPayCodeList.add(ApplicationConstants.PHOTODBL);
 				timecardDayDto.setIsPhotoDouble(1);
+			}else {
+				timecardDayDto.setIsPhotoDouble(0);
 			}
 			if (oneDaySagHeaderDto.getBump() != null && oneDaySagHeaderDto.getBump().compareTo(BigDecimal.ZERO) > 0) {
 				otherPayCodeList.add(ApplicationConstants.BUMP);
@@ -595,6 +609,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			
 			//create new/update TCD
 			if (timecardHeader != null) {
+				
+				timecardDao.updateTimecardDay(timecardHeader.getTimecardHeaderId());
 				
 				BeanUtils.copyProperties(oneDaySagHeaderDto, timecardDayDto);
 				
@@ -926,38 +942,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					oneDaySagDto.setWorkStatusDescription(timecardDay.getWorkStatusDescription());
 					oneDaySagDto.setIsPhotoDouble(timecardDay.getIsPhotoDouble());
 					
-					
-					/*for(CrewTimecardDayDto timecardDay : timecardDayList) {
-						oneDaySagDto.setWorkStartingTime(timecardDay.getTimeIn());
-						oneDaySagDto.setIsNdb(timecardDay.getIsNdb());
-						oneDaySagDto.setNdbStart(timecardDay.getNdbTimeOut());
-						oneDaySagDto.setNdbEnd(timecardDay.getNdbTimeIn());
-						oneDaySagDto.setMeal1Start(timecardDay.getMeal1TimeOut());
-						oneDaySagDto.setMeal1Finish(timecardDay.getMeal1TimeIn());
-						oneDaySagDto.setMeal1Grace(timecardDay.getIsApplyGracePeriod1());
-						oneDaySagDto.setMeal2Start(timecardDay.getMeal2TimeOut());
-						oneDaySagDto.setMeal2Finish(timecardDay.getMeal2TimeIn());
-						oneDaySagDto.setMeal2Wrap(timecardDay.getIsApplyWrapPeriod());
-						oneDaySagDto.setWorkEndTime(timecardDay.getTimeOut());
-						oneDaySagDto.setTravelStartBeforeWork(timecardDay.getTravelToLeave());
-						oneDaySagDto.setTravelFinishBeforeWork(timecardDay.getTravelToArrive());
-						oneDaySagDto.setTravelStartAfterWork(timecardDay.getTravelFromLeave());
-						oneDaySagDto.setTravelFinishAfterWork(timecardDay.getTravelFromArrive());
-						oneDaySagDto.setIsHoliday(timecardDay.getIsHoliday());
-						oneDaySagDto.setIsWet(timecardDay.getIsWet());
-						oneDaySagDto.setIsSmoke(timecardDay.getIsSmoke());
-						oneDaySagDto.setIsDust(timecardDay.getIsDust());
-						oneDaySagDto.setIsSnow(timecardDay.getIsSnow());
-						oneDaySagDto.setIsWig(timecardDay.getIsWig());
-						oneDaySagDto.setIsMakeUp(timecardDay.getIsMakeup());
-						oneDaySagDto.setBump(timecardDay.getBump());
-						oneDaySagDto.setAllowance(timecardDay.getAllowance());
-						oneDaySagDto.setAdjustment(timecardDay.getOtherAdjustment());
-						oneDaySagDto.setTotalBump(timecardDay.getBump());
-						oneDaySagDto.setWorkStatus(timecardDay.getWorkStatus());
-						oneDaySagDto.setWorkStatusDescription(timecardDay.getWorkStatusDescription());
-						//oneDaySagDto.setNotes("");
-					}*/
 					oneDaySagDto.setTimecardDayId(timecardDayList.get(0).getTimecardDayId());
 					oneDaySagDto.setTimecardDayList(timecardDayList);
 				}
