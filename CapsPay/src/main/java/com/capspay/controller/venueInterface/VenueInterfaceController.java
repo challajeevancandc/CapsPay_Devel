@@ -76,7 +76,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	
 	@SuppressWarnings("unused")
 	@RequestMapping(value = "/VenueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST)
-	public void venueInterfaceProcess(Long interfaceBatchId ) throws ServletException {
+	public void venueInterfaceProcess(Long interfaceBatchId ) throws Exception {
 		
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
 
