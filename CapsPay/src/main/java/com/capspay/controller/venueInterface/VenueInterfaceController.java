@@ -112,7 +112,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			clientHeaderComboDto = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId()).get(0);
 			BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
 			
-			if(clientDto==null){
+			if(clientDto==null) {
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
 				venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.ERRORED.name());
