@@ -550,7 +550,7 @@
 			        AND epe.is_deleted = 0 
      </select>
      
-     <update id="updateTimecardDay" parameterType="java.util.Map">
+     <update id="updateTimecardDay" parameterType="java.lang.Long">
      
 			UPDATE  CapsPay.tc_timecard_day
 			SET     is_deleted = 1

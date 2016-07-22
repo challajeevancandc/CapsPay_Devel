@@ -529,7 +529,11 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 						expenseDefinitionDto.setExpenseCode(expenseCode.getExpenseCode());
 						expenseDefinitionDto.setExpenseQuantity(expenseCode.getUnits());
 						if (expenseCode.getExpenseCode().equals("MIL")) {
-							expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(expenseDefinitions.getScaleRate()));
+							if (oneDaySagHeaderDto.getMiles() == null) {
+								expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMileage());
+							} else {
+								expenseDefinitionDto.setExpenseTaxable(oneDaySagHeaderDto.getMiles().multiply(expenseDefinitions.getScaleRate()));
+							}
 						} else if (expenseCode.getExpenseCode().equals("CAR") && oneDaySagHeaderDto.getIsAuto() == 1) {
 							expenseDefinitionDto.setExpenseTaxable(expenseDefinitions.getScaleRate());
 						} else {
