@@ -170,6 +170,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		delete eorEmployeeDataList.employeeUpdateCount;
 		delete eorEmployeeDataList.eorEmployeeCorporationId;
 		delete eorEmployeeDataList.updateCount;
+		delete eorEmployeeDataList.isSsnVerified;
+		delete eorEmployeeDataList.unlockSSN;
 		return eorEmployeeDataList;
 	},
 	
