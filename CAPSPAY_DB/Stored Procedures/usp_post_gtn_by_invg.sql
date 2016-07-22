@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                   @P_Is_Finalize      BIT,
                                                   @P_User_Id          INT,
                                                   @P_Return_Code      INT Output,
