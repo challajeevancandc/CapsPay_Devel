@@ -1677,6 +1677,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	isEorEmployeeDataValid : function(btn) {
 		var me = this;
 		var txtEmployeeSSN = me.lookupReference('txtEmployeeDataSSN');
+		var txtLastName = me.lookupReference('txtLastName');
+		var txtFirstName = me.lookupReference('txtFirstName');
 		var employeeCitizen = me.lookupReference('cmbEmployeeCitizen');
 		var eorEmployeeType = me.lookupReference('cmbEorDataEmployeeType');
 		var employeeStatus = me.lookupReference('cmbEmployeeStatus');
@@ -1690,6 +1692,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 		var ssn = txtEmployeeSSN.getValue().replace(/-/g, "");
 		var regExp = /^\d{9}$/;
+		var re = /^[-_a-zA-Z.\-']+(\s+[-_a-zA-Z.\-']+)*$/;
 		if(!regExp.test(ssn)) {
 			Helper.showMessage('Employee Data Error', "You must have a valid SSN to proceed.", null, Ext.MessageBox.INFO);
 			txtEmployeeSSN.focus();
@@ -1724,7 +1727,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 				return false;
 			}
 		}
-		
+		if (!re.test(txtLastName.getValue())) {
+			Helper.showMessage('Employee Data Error', 'Last Name may only have characters A-Z , "-" , "." and " '+"'"+' "', null, Ext.MessageBox.INFO);
+			txtLastName.focus();
+			return false;
+		}
+		if (!re.test(txtFirstName.getValue())) {
+			Helper.showMessage('Employee Data Error', 'First Name may only have characters A-Z , "-" , "." and " '+"'"+' "', null, Ext.MessageBox.INFO);
+			txtFirstName.focus();
+			return false;
+		}
 		//Check if Employee Status is 'Terminated' , must have a valid Term Date
 		if((employeeStatus.getValue() == "T") && (termDate.getValue() == null)) {
 			Helper.showMessage('Employee Data Error', "You must have a valid Term Date if Employee Status is 'Terminated'.", null, Ext.MessageBox.INFO);
