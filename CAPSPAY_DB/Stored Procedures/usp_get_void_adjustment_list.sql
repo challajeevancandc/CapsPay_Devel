@@ -94,7 +94,7 @@ AS
                            OR Pp.check_number BETWEEN @P_Chk_Num_From AND @P_Chk_Num_To)
                      AND (@P_Pay_Date_From IS NULL
                            OR Ig.pay_date BETWEEN @P_Pay_Date_From AND Ig.pay_date)
-				 AND ig.Is_Sent_To_Accounting=1
+                     AND ig.is_sent_to_accounting = 1
 
           SELECT *,
                  row_number()
@@ -148,26 +148,30 @@ AS
                                payment_status,
                                payment_type) Pmt ON Pmt.pay_sheet_id = Ps.pay_sheet_id
                                                     AND Ps.is_deleted = 0
-                  INNER JOIN(SELECT          Tch.pay_sheet_id,
-                                             MIN(Tch.batch_id) AS Min_idbatch,
-                                             MAX(Tch.batch_id) AS Max_idbatch,
-                                             Pb.batch_type Batch_type,
-                                             Cl.client_name AS Client_name,
-                                             Proj.project_id AS Project_id,
-                                             Proj.proj_name AS Proj_name
-                             FROM            Capspay.Tc_Timecard_Header tch
-                             INNER JOIN      #tmp_pay_sheets zz ON Zz.pay_sheet_id = Tch.pay_sheet_id
-                             INNER JOIN      Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
-                                                                    AND Pb.is_deleted = 0
-                                                                    AND ISNULL(Pb.batch_status,'') != 'open'
-                             INNER JOIN      Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
-                                                                        AND Proj.is_deleted = 0
-                             INNER JOIN      Capspay.Cl_Client cl ON Cl.client_id = Proj.client_id
-                                                                     AND Cl.is_deleted = 0
-                             WHERE           (tch.Timecard_Header_Adjusted_From_Id IS NULL
-                                               OR 1 = @P_Reissue_Chk)
-                                             AND Tch.is_deleted = 0
-                             GROUP           BY
+                  INNER JOIN(SELECT     Tch.pay_sheet_id,
+                                        MIN(Tch.batch_id) AS Min_idbatch,
+                                        MAX(Tch.batch_id) AS Max_idbatch,
+                                        Pb.batch_type Batch_type,
+                                        Cl.client_name AS Client_name,
+                                        Proj.project_id AS Project_id,
+                                        Proj.proj_name AS Proj_name
+                             FROM       Capspay.Tc_Timecard_Header tch
+                             INNER JOIN #tmp_pay_sheets zz ON Zz.pay_sheet_id = Tch.pay_sheet_id
+                             INNER JOIN Capspay.Pa_Batch pb ON Pb.batch_id = Tch.batch_id
+                                                               AND Pb.is_deleted = 0
+                                                               AND isnull(Pb.batch_status, '') != 'open'
+                             INNER JOIN Capspay.Cl_Project proj ON Proj.project_id = Pb.project_id
+                                                                   AND Proj.is_deleted = 0
+                             INNER JOIN Capspay.Cl_Client cl ON Cl.client_id = Proj.client_id
+                                                                AND Cl.is_deleted = 0
+                             LEFT JOIN  Capspay.Tc_Timecard_Header tchadj ON tchadj.timecard_header_adjusted_from_id = tch.timecard_header_id
+                                                                             AND tchadj.is_deleted = 0
+                             LEFT JOIN  Capspay.Tc_Timecard_Header tchadjv ON tchadjv.timecard_header_adjusted_from_id = tchadj.timecard_header_id
+                                                                              AND tchadjv.is_deleted = 0
+                             WHERE      (tchadj.timecard_header_adjusted_from_id IS NULL
+                                          OR 1 = @P_Reissue_Chk)
+                                        AND Tch.is_deleted = 0
+                             GROUP      BY
                               Tch.pay_sheet_id,
                               Pb.batch_type,
                               Cl.client_name,
@@ -209,7 +213,7 @@ AS
                        '' AS Batchtype,
                        0 AS Paymentamount,
                        '' AS Eorstatus,
-				   null AS rownum,
+                       NULL AS rownum,
                        COUNT(*) AS totalRows
                 FROM   #tmp_results
             END
