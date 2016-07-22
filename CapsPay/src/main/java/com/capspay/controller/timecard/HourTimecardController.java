@@ -82,22 +82,22 @@ public class HourTimecardController extends ErrorHandlingController {
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			
-			// Calculating Deductions
-			this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-			
-			//Calculating Fringes
-			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
-				if (!result) {
-					hourTimecardDto.setFringeStatus("fringeError");
+			if (hourTimecardDto != null) {
+				//Calculating Fringes
+				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+					Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
+					if (!result) {
+						hourTimecardDto.setFringeStatus("fringeError");
+					}
+				} else {
+					Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
+					if (!result) {
+						hourTimecardDto.setFringeStatus("fringeError");
+					}
 				}
-			} else {
-				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
-				if (!result) {
-					hourTimecardDto.setFringeStatus("fringeError");
-				}
+				// Calculating Deductions
+				htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 			}
-
 			return hourTimecardDto;
 		} catch (Exception e) {
 			throw e;
