@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 		var formFieldValues = me.currentForm.getValues();
 		if (me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0] != undefined) {
 			var selectedRecord  = me.lookupReference('deductionWindowGrid').getSelectionModel().getSelection()[0].data;
-			if(selectedRecord.isOneTimeDeduction == 1) {
+			if(selectedRecord.isOneTimeDeduction == 1 || selectedRecord.timecardDeductionId == 0) {
 				if (!me.currentForm.isValid()) {
 					return;
 				}
