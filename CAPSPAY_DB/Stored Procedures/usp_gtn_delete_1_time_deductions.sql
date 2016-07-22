@@ -36,13 +36,13 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                             AND tch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        
           INNER JOIN      Capspay.Tc_Timecard_Deduction tc_ded ON tc_ded.timecard_header_id = tch.timecard_header_id
                                                                   AND tc_ded.is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Deduction eor_ded ON eor_ded.eor_employee_deduction_id = tc_ded.eor_employee_deduction_id
           LEFT OUTER JOIN Capspay.Hg_Union_Contract_Deduction un_ded ON un_ded.union_contract_deduction_id = tc_ded.union_contract_deduction_id
           LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON tc_ded.batch_deduction_id = pb_ded.batch_deduction_id
-          WHERE           (tc_ded.update_count = 0
+          WHERE     ((tc_ded.update_count = 0
                            AND (tc_ded.eor_employee_deduction_id IS NOT NULL
                                  OR tc_ded.union_contract_deduction_id IS NOT NULL
                                  OR tc_ded.batch_deduction_id IS NOT NULL))
@@ -55,7 +55,8 @@ AS
                                      OR un_ded.is_active = 0
                                      OR un_ded.is_deleted = 1))
                            OR (pb_ded.batch_deduction_id IS NOT NULL
-                               AND pb_ded.is_deleted = 1)
+                               AND pb_ded.is_deleted = 1))
+					AND tcha.is_negative_adjustment IS NULL
 
           UPDATE Capspay.Tc_Timecard_Deduction
           SET    is_deleted = 1,
