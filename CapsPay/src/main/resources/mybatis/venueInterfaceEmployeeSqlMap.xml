@@ -84,8 +84,7 @@
 		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0
 		          AND t1.client_id = #{clientId}
-		          
-		          AND t1.Ssn IN <foreach item="ssns" index="index" collection="list" open="(" separator="," close=")"> ${ssns}
+		          AND t1.Ssn IN <foreach item="ssns" index="index" collection="list" open="(" separator="," close=")"> #{ssns}
 		           </foreach>
     </select>
     
