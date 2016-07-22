@@ -74,7 +74,7 @@ AS
           WHERE           pb.batch_id = @P_Batch_Id
                           AND tch.timecard_header_id = @P_Timecard_Header_Id
                           AND tch.is_deleted = 0
-                          AND isnull(tcha.is_negative_adjustment, 0) = 0
+                          AND tcha.is_negative_adjustment IS NULL
                           AND ((COALESCE(emp_ded.pay_cycle, emp.pay_frequency) = 'AP')
                                 OR tch.timecard_header_id IS NOT NULL)
           GROUP           BY
@@ -139,7 +139,7 @@ AS
           WHERE           pb.batch_id = @P_Batch_Id
                           AND tch.timecard_header_id = @P_Timecard_Header_Id
                           AND tch.is_deleted = 0
-                          AND isnull(tcha.is_negative_adjustment, 0) = 0
+                          AND tcha.is_negative_adjustment IS NULL
           GROUP           BY
             emp.eor_employee_id,
             tch.timecard_header_id,
@@ -232,7 +232,7 @@ AS
                           AND tch.timecard_header_id = @P_Timecard_Header_Id
                           AND emp_ded.is_active = 1
                           AND tch.is_deleted = 0
-                          AND isnull(tcha.is_negative_adjustment, 0) = 0
+                          AND tcha.is_negative_adjustment IS NULL
                           AND tc_ded.eor_employee_deduction_id IS NULL
                           AND ((COALESCE(emp_ded.pay_cycle, emp.pay_frequency) = 'AP')
                                 OR tch.timecard_header_id IS NOT NULL)
@@ -326,7 +326,7 @@ AS
                           AND tch.timecard_header_id = @P_Timecard_Header_Id
                           AND un_ded.is_active = 1
                           AND tch.is_deleted = 0
-                          AND isnull(tcha.is_negative_adjustment, 0) = 0
+                          AND tcha.is_negative_adjustment IS NULL
                           AND tc_ded.batch_deduction_id IS NULL
           GROUP           BY
             emp.eor_employee_id,
@@ -364,8 +364,7 @@ AS
                                                  AND pb.batch_id = @P_Batch_Id
                                                  AND pb.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                        AND tcha.is_deleted = 0
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
+                                                                        AND tcha.is_deleted = 0                                                                       
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
@@ -400,7 +399,7 @@ AS
           WHERE           pb.batch_id = @P_Batch_Id
                           AND tch.timecard_header_id = @P_Timecard_Header_Id
                           AND tch.is_deleted = 0
-                          AND isnull(tcha.is_negative_adjustment, 0) = 0
+                          AND tcha.is_negative_adjustment IS NULL
                           AND tc_ded.batch_deduction_id IS NULL
           GROUP           BY
             emp.eor_employee_id,
@@ -471,7 +470,7 @@ AS
           WHERE           pb.batch_id = @P_Batch_Id
                           AND tch.timecard_header_id = @P_Timecard_Header_Id
                           AND tch.is_deleted = 0
-                          AND isnull(tcha.is_negative_adjustment, 0) = 0
+                          AND tcha.is_negative_adjustment IS NULL
                           AND ((tc_ded.is_one_time_deduction = 1
                                 AND emp_ded.eor_employee_deduction_id IS NULL
                                 AND un_ded.union_contract_deduction_id IS NULL
