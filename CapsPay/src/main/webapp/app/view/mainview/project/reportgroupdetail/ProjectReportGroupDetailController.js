@@ -37,6 +37,8 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ProjectReportGroupDe
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		var reportGroupName = Helper.getCurrentProjectData().reportGroupName;
+		me.lookupReference('reportGroupDspField').setValue(reportGroupName);
 		me.reloadGrid(me.lookupReference('projectReportGroupDetailGrid'),me.lookupReference('projectReportGroupDetailForm'));
 		me.enbaleDisableButtons(true);
 	},
