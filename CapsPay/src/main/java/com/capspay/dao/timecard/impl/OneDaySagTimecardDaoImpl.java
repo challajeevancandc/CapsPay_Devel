@@ -189,6 +189,7 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		params.put("batchId", batchId);
 		params.put("scheduleId", scheduleId);
 		params.put("contractType", contractType);
+		params.put("clientId", clientId);
 		
 		expenseScaleRate = sessionTemplate.selectOne("oneDaySagTimecardSqlMap.getBatchExpenseDefAndAssignmentList", params);
 		

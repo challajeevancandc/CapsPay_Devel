@@ -488,7 +488,7 @@
 		                                                                  AND (aexa.schedule_occupation_id = #{contractUnionScheduleOccupationId} OR aexa.schedule_occupation_id IS NULL)
 		                                                                  AND (aexa.hire_location_id = #{hireLocationId} OR aexa.hire_location_id IS NULL)
 		                                                                  AND (aexa.work_zone = '' OR aexa.work_zone IS NULL)
-		                                                                  AND (aexa.is_prod IS NULL OR aexa.is_prod = 'ON')
+<!-- 		                                                                  AND (aexa.is_prod IS NULL OR aexa.is_prod = 'ON') -->
 		LEFT JOIN       Capspay.Hg_Contract_Type contype ON contype.contract_type_id = aexa.contract_type_id
 		                                                    AND contype.is_deleted = 0
 		                                                    AND (contype.contract_type = #{contractType} OR contype.contract_type = '')
@@ -534,12 +534,12 @@
 		                                                      AND aexa.is_deleted = 0
 		                                                      AND aexa.contract_id = #{contractId}
 		                                                      AND aexa.client_id = #{clientId}
-		                                                      AND (aexa.union_contract_id = #{contractUnionId}                                                            OR aexa.union_contract_id IS NULL)
+		                                                      AND (aexa.union_contract_id = #{contractUnionId} OR aexa.union_contract_id IS NULL)
 		                                                      AND (aexa.schedule_id = #{scheduleId} OR aexa.schedule_id IS NULL)
 		                                                      AND (aexa.schedule_occupation_id = #{contractUnionScheduleOccupationId} OR aexa.schedule_occupation_id IS NULL)
 		                                                      AND (aexa.hire_location_id = #{hireLocationId} OR aexa.hire_location_id IS NULL)
 		                                                      AND (aexa.work_zone = '' OR aexa.work_zone IS NULL )
-		                                                      AND (aexa.is_prod = 'ON' OR aexa.is_prod IS NULL)
+<!-- 		                                                      AND (aexa.is_prod = 'ON' OR aexa.is_prod IS NULL) -->
 		                                                      AND aexa.effective_date = <![CDATA[
 		                                                          (SELECT MAX(aexa2.effective_date )
 		                                                           FROM   Capspay.As_Expense_Assignment aexa2
