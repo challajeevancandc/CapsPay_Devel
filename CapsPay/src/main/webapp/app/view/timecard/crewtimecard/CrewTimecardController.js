@@ -6233,7 +6233,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					// Industries use/show time card defaults
 					var regExp = /^[0-9]*$/;
 					/*if ((workStatus != "" && workStatus.toUpperCase() == "HOL" && workStatus.toUpperCase() != "HOLNOPAY" && workStatus.toUpperCase() != "HOLPAY") || me.getFloatValue(record.get('timeOut')) != 0) {*/
-					if ((workStatus != "" && workStatus.toUpperCase() != "HOL") || me.getFloatValue(record.get('timeOut')) != 0) {
+					if ((workStatus != "") || me.getFloatValue(record.get('timeOut')) != 0) {
 						if (trackingKeydData.tk1Name.startsWith('AICP')) {
 							if (trackingKeydData.tk1Allow == 1 
 							&& trackingKeydData.tk1Req == 1 && (record.get('tk1Value') == null || record.get('tk1Value').trim().length <= 0 || parseInt(record.get('tk1Value')) <= 0 || !regExp.test(record.get('tk1Value')))) {
