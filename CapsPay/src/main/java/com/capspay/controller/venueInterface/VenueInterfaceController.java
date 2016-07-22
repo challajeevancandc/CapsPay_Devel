@@ -69,7 +69,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	private static final String LS = System.getProperty("line.separator");
 	
 	@SuppressWarnings("unused")
-	@RequestMapping(value = "/VenueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST)
+	@RequestMapping(value = "/venueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST)
 	public void venueInterfaceProcess(Long interfaceBatchId ) throws Exception {
 		
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
