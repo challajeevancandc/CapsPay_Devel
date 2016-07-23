@@ -272,7 +272,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("isDirectDeposit", isDirectDeposit);
 		params.put("updateUser", updateUser);
-		sessionTemplate.selectOne("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlag", params);
+		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlag", params);
     }
 
     @Override
