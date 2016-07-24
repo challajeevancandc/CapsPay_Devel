@@ -2,8 +2,6 @@ package com.capspay.utils;
 
 import java.math.BigDecimal;
 
-import com.symmetry.ste.Money;
-
 public class GtnConstants {
 
 	public static final BigDecimal FUTA_RATE = new BigDecimal("0.006");
@@ -35,9 +33,6 @@ public class GtnConstants {
 	public static final String DEFAULT_TAX_CODE = "-000-0000";
 	public static final String DEFAULT_STATE_CODE = "XX";
 	
-	
-	public static final Money STE_ZERO_MONEY = Money.zero();
-	
 	public static final String PAY_FREQUENCY_DAY = "D";
 	public static final String PAY_FREQUENCY_WEEKLY = "W";
 	public static final String PAY_FREQUENCY_BIWEEKLY = "BW";
@@ -66,5 +61,18 @@ public class GtnConstants {
 	public static final String STATE_PR =  "PR";
 	
 	public static final BigDecimal NUMBER_100 = new BigDecimal(100);
+	
+	public static final String FLAT_CALCULATION = "F";
+	public static final String HOURLY_CALCULATION = "H";
+	public static final String PERCENTAGE_CALCULATION = "%";
+	
+	public static final String ADJUSTMENT_TYPE_VOID = "Void";
+	
+	public static final String ADJUSTMENT_TYPE_WRONG_EMPLOYEE = "WRONG_EMPLOYEE";
 
+	public static final String VOID_TYPE_CHECK_CASHED_W = "ChkCashedW";
+	public static final String VOID_TYPE_CHECK_CASHED = "ChkCashed";
+	
+	public static final String PAYMENT_TYPE_DD = "D";
+	public static final String PAYMENT_TYPE_CHECK = "C";
 }

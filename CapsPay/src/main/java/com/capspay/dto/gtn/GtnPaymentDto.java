@@ -39,7 +39,7 @@ public class GtnPaymentDto implements Serializable {
 
 	private BigDecimal employeeGross = BigDecimal.ZERO;
 
-	private Integer psEorTaxId;
+	private Long psEorTaxId;
 
 	private String swtState;
 
@@ -211,11 +211,11 @@ public class GtnPaymentDto implements Serializable {
 		this.employeeGross = employeeGross;
 	}
 
-	public Integer getPsEorTaxId() {
+	public Long getPsEorTaxId() {
 		return psEorTaxId;
 	}
 
-	public void setPsEorTaxId(Integer psEorTaxId) {
+	public void setPsEorTaxId(Long psEorTaxId) {
 		this.psEorTaxId = psEorTaxId;
 	}
 

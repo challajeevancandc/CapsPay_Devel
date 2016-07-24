@@ -353,7 +353,22 @@
 		        AND ig.Invoice_Group_Id = #{invoiceGroupId} 
 	 </select>
 	 
-	 <update id="updatePaySheetZeroNetDeduction">
-	 	
+	 <update id="updatePaySheetZeroNetDeduction" parameterType="java.util.Map">
+	 	UPDATE CapsPay.Tc_Timecard_Deduction
+		SET Amount = #{amount}, 
+			Calc_By = 'F'
+		FROM CapsPay.Tc_Timecard_Deduction tcd
+		INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
+		WHERE tcd.Is_Deleted = 0 AND tch.Is_Deleted = 0
+		AND tch.Pay_Sheet_Id = #{paySheetId}
+		AND tcd.Is_Zero_Net = 1
+	 </update>
+	 
+	  <update id="updatePsEorTaxes" parameterType="java.util.List">
+		<foreach collection="list" item="tax"  separator=";">
+		    UPDATE CAPSPAY.Ps_Eor_Tax 
+		    SET amount = #{tax.amount}
+		    WHERE  ps_eor_tax_id = #{tax.taxId}
+		</foreach>
 	 </update>
 </mapper>

@@ -27,6 +27,7 @@ import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
+import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
@@ -263,7 +264,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 
 	@Override
-	public List<GtnSutaRateDto> getBillingStateUnemploymentList(Integer eorId,Integer clientId, Long invoiceGroupId, String effectiveDate) {
+	public List<GtnSutaRateDto> getBillingStateUnemploymentList(Integer eorId, Integer clientId, Long invoiceGroupId, String effectiveDate) {
 		logger.info("GtnCalculationDaoImpl -> getBillingStateUnemploymentList");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -466,6 +467,14 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> updateEorTaxes");
 		sessionTemplate.update("gtnCalculationSqlMap.updateAdjustedEorTaxes", adjustmentTaxes);
 	}
+	
+	@Override
+	public void updatePsEorTaxes(List<GtnPaymentTaxDto> psEorTaxes) {
+		logger.info("GtnCalculationDaoImpl -> updatePsEorTaxAmounts");
+		sessionTemplate.update("gtnCalculationSqlMap.updatePsEorTaxes", psEorTaxes);
+	}
+	
+	
 
 	@Override
 	public void updateAdjustedBillingTaxes(List<AdjustmentDto> adjustmentTaxes) {
@@ -479,6 +488,15 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getAdjustmentList", invoiceGroupId);
 	}
 	
+	
+	@Override
+	public void updatePaySheetZeroNetDeduction(final Long paySheetId, BigDecimal amount) {
+		logger.info("GtnCalculationDaoImpl -> updatePaySheetZeroNetDeduction");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("paySheetId", paySheetId);
+		params.put("amount", amount);
+		sessionTemplate.update("gtnCalculationSqlMap.updatePaySheetZeroNetDeduction", params);
+	}
 	
 	@Override
 	public String getAdjustmentType(Long invoiceGroupId) {

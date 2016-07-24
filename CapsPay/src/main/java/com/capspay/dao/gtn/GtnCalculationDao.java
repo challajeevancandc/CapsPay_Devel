@@ -14,6 +14,7 @@ import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
+import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
@@ -125,5 +126,9 @@ public interface GtnCalculationDao {
 	void updateAdjustedBillingTaxes(List<AdjustmentDto> adjustmentTaxes);
 
 	String getAdjustmentType(Long invoiceGroupId);
+
+	void updatePaySheetZeroNetDeduction(Long paySheetId, BigDecimal amount);
+
+	void updatePsEorTaxes(List<GtnPaymentTaxDto> psEorTaxes);
 	
 }

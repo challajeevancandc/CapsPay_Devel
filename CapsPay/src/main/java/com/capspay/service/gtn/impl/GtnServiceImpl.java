@@ -35,6 +35,7 @@ import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
+import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -588,7 +589,21 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		logger.info("GtnServiceImpl -> getAdjustmentType");
 		return gtnCalculationDao.getAdjustmentType(invoiceGroupId);
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updatePaySheetZeroNetDeduction(final Long paySheetId, BigDecimal amount) throws Exception {
+		logger.info("GtnServiceImpl -> updatePaySheetZeroNetDeduction");
+		gtnCalculationDao.updatePaySheetZeroNetDeduction(paySheetId, amount);
+	}
 
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updatePsEorTaxes(List<GtnPaymentTaxDto> modifiedTaxes) {
+		logger.info("GtnServiceImpl -> updatePsEorTaxes");
+		gtnCalculationDao.updatePsEorTaxes(modifiedTaxes);
+	}
 
 	private AdjustmentDto updateAdjustmentTaxes(GtnGrossData taxes, Long invoiceGroupId, AdjustmentDto adjustment, BigDecimal diff) {
 		AdjustmentDto adjustmentTax = new AdjustmentDto();
