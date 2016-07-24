@@ -1,7 +1,12 @@
 package com.capspay.service.symmetry.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.HYPHEN;
 import static com.capspay.utils.GtnConstants.DEFAULT_TAX_CODE;
+import static com.capspay.utils.GtnConstants.FLAT_CALCULATION;
+import static com.capspay.utils.GtnConstants.HOURLY_CALCULATION;
+import static com.capspay.utils.GtnConstants.NUMBER_100;
+import static com.capspay.utils.GtnConstants.PERCENTAGE_CALCULATION;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
@@ -11,7 +16,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -189,7 +193,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadPreTaxDeductions(ste, gtnData, isAlreadyTaken);
 			}
 			
-			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
+			/*ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
 			System.out.println("Number in tax list: " + l.size());
 			
 			Iterator<TaxItem> iter = l.iterator();
@@ -198,7 +202,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			{
 				TaxItem tx = (TaxItem) iter.next();
 				System.out.println(tx.getUniqueTaxID());
-			}
+			}*/
 			
 			// calculate taxes
 			ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
@@ -423,8 +427,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					gtnData.setAdditionalFuta(calculatedTax.getTaxGrossSubjectWages().multiply(getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).setScale(6, RoundingMode.HALF_UP)));
 					
 					addTax(calculatedTaxes, calculatedTax.getTaxId().substring(0, 2) + "-000-0000-ER_FUTA-SUP",
-							"00-000-0000", calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
-							calculatedTax.getTaxSubjectWages(), gtnData.getAdditionalFuta(), taxDesc, "", BigDecimal.ZERO, "%",
+							TAX_CODE_FEDERAL, calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
+							calculatedTax.getTaxSubjectWages(), gtnData.getAdditionalFuta(), taxDesc, EMPTY_STRING, BigDecimal.ZERO, PERCENTAGE_CALCULATION,
 							gtnData.getTimecardHeaderId());
 					
 				} else if (gtnData.getAdditionalSutaWages().compareTo(gtnData.getFutaSubjectWages()) < 0) {
@@ -432,8 +436,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					gtnData.setAdditionalFuta(gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalSutaWages()).multiply(getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).setScale(6, RoundingMode.HALF_UP)));
 					
 					addTax(calculatedTaxes, calculatedTax.getTaxId().substring(0, 2) + "-000-0000-ER_FUTA-SUP",
-							"00-000-0000", calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
-							gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalSutaWages()), gtnData.getAdditionalFuta(), taxDesc, "", BigDecimal.ZERO, "%",
+							TAX_CODE_FEDERAL, calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
+							gtnData.getFutaSubjectWages().subtract(gtnData.getAdditionalSutaWages()), gtnData.getAdditionalFuta(), taxDesc, EMPTY_STRING, BigDecimal.ZERO, PERCENTAGE_CALCULATION,
 							gtnData.getTimecardHeaderId());
 					
 					gtnData.setAdditionalSutaWages(gtnData.getFutaSubjectWages());
@@ -443,8 +447,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					gtnData.setAdditionalFuta(gtnData.getFutaSubjectWages().multiply(getRateFcr(gtnData, calculatedTax.getTaxId().substring(0, 2)).setScale(2, RoundingMode.HALF_UP)));
 					
 					addTax(calculatedTaxes, calculatedTax.getTaxId().substring(0, 2) + "-000-0000-ER_FUTA-SUP",
-							"00-000-0000", calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
-							BigDecimal.ZERO, BigDecimal.ZERO, taxDesc, "", BigDecimal.ZERO, "%",
+							TAX_CODE_FEDERAL, calculatedTax.getTaxGrossWages(), calculatedTax.getTaxGrossSubjectWages(),
+							BigDecimal.ZERO, BigDecimal.ZERO, taxDesc, EMPTY_STRING, BigDecimal.ZERO, PERCENTAGE_CALCULATION,
 							gtnData.getTimecardHeaderId());
 				}
 				
@@ -480,7 +484,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			if (deductionDto.getIsNotTaken() == 0 && deductionDto.getCalcRate().compareTo(BigDecimal.ZERO) != 0 && deductionDto.getIsPreTax() == 1) {
 				
-				if (isAlreadyTaken && "F".equals(deductionDto.getCalcBy())
+				if (isAlreadyTaken && FLAT_CALCULATION.equals(deductionDto.getCalcBy())
 						&& deductionDto.getEorEmployeeDeductionId() != null
 						&& !"AP".equals(deductionDto.getPayCycle())) {
 					continue;
@@ -490,7 +494,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				BigDecimal flat = BigDecimal.ZERO;
 				
 				if ("P".equals(deductionDto.getCalcBy())) {
-					flat = gtnData.getFedWages().multiply(deductionDto.getCalcRate()).divide(new BigDecimal("100.00"), 2, RoundingMode.HALF_UP);							
+					flat = gtnData.getFedWages().multiply(deductionDto.getCalcRate()).divide(NUMBER_100, 2, RoundingMode.HALF_UP);							
 				}
 				else {
 					flat = deductionDto.getCalcRate();							
@@ -529,7 +533,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						|| (taxCalculation.getUniqueTaxID().contains("SDI-"))
 						|| taxCalculation.getUniqueTaxID().contains("FLI-")) {
 					boolean isValidTax = true;
-					String taxDescription = "";
+					String taxDescription = EMPTY_STRING;
 					int pos = -1;
 					String taxId = taxCalculation.getUniqueTaxID();
 					pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
@@ -547,7 +551,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 					if (taxCalculation.getLocationCode().length() > 11) {
 
-						int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
+						int pos2 = taxCalculation.getLocationCode().substring(7).indexOf(HYPHEN);
 						
 						if (pos2 > 0) {
 							taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 7 + pos2));
@@ -556,8 +560,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 19));
 						}
 					}
-					String payType = "";
-					String calcBy = "%";
+					String payType = EMPTY_STRING;
+					String calcBy = PERCENTAGE_CALCULATION;
 					BigDecimal percent = BigDecimal.ZERO;
 					
 					// Check whether caps allows this tax or not
@@ -570,9 +574,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					taxDescription = gtnData.getApplicableTaxList().get(taxId);
 					
 					if (taxId.contains("ER_EHT")) { 
-						calcBy = "F";
+						calcBy = FLAT_CALCULATION;
 					} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
-						calcBy = "H";
+						calcBy = HOURLY_CALCULATION;
 					}
 					
 					if (taxId.endsWith("-000-0000-ER_SUTA-000") && (gtnData.getIsNoBillFutaCr() == 0 || gtnData.getIsBilling() == 0) && GtnServiceHelper.getFcrRate(gtnData, taxId.substring(0, 2)).compareTo(BigDecimal.ZERO) > 0) {
@@ -618,7 +622,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						|| taxCalculation.getUniqueTaxID().contains("ER_POP-")
 						|| taxCalculation.getUniqueTaxID().contains("PERCENT_PAYROLL_TAX")) {
 					boolean isValidTax = true;
-					String taxDescription = "";
+					String taxDescription = EMPTY_STRING;
 					int pos = -1;
 					String taxId = taxCalculation.getUniqueTaxID();
 					pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
@@ -636,7 +640,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 					if (taxCalculation.getLocationCode().length() > 11) {
 
-						int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
+						int pos2 = taxCalculation.getLocationCode().substring(7).indexOf(HYPHEN);
 						
 						if (pos2 > 0) {
 							taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 7 + pos2));
@@ -647,8 +651,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 					
 					
-					String payType = "";
-					String calcBy = "%";
+					String payType = EMPTY_STRING;
+					String calcBy = PERCENTAGE_CALCULATION;
 					BigDecimal percent = BigDecimal.ZERO;
 					
 					// Check whether caps allows this tax or not
@@ -661,9 +665,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					taxDescription = gtnData.getApplicableTaxList().get(taxId);
 					
 					if (taxId.contains("ER_EHT")) { 
-						calcBy = "F";
+						calcBy = FLAT_CALCULATION;
 					} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
-						calcBy = "H";
+						calcBy = HOURLY_CALCULATION;
 					}
 					
 					String localTaxCode = taxCalculation.getUniqueTaxID().substring(2, taxCalculation.getUniqueTaxID().length());
@@ -793,7 +797,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			    }
 				
 				boolean isValidTax = true;
-				String taxDescription = "";
+				String taxDescription = EMPTY_STRING;
 				int pos = -1;
 				String taxId = taxCalculation.getUniqueTaxID();
 				pos = taxCalculation.getUniqueTaxID().indexOf("-Res");
@@ -811,7 +815,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 				if (taxCalculation.getLocationCode().length() > 11) {
 
-					int pos2 = taxCalculation.getLocationCode().substring(7).indexOf("-");
+					int pos2 = taxCalculation.getLocationCode().substring(7).indexOf(HYPHEN);
 					
 					if (pos2 > 0) {
 						taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 7 + pos2));
@@ -820,8 +824,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 19));
 					}
 				}
-				String payType = "";
-				String calcBy = "%";
+				String payType = EMPTY_STRING;
+				String calcBy = PERCENTAGE_CALCULATION;
 				BigDecimal percent = BigDecimal.ZERO;
 				
 				// Check whether caps allows this tax or not
@@ -852,9 +856,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 				
 				if (taxId.contains("ER_EHT")) { 
-					calcBy = "F";
+					calcBy = FLAT_CALCULATION;
 				} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
-					calcBy = "H";
+					calcBy = HOURLY_CALCULATION;
 				}
 				
 				GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
@@ -1173,13 +1177,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	@SuppressWarnings({"unchecked" })
 	private void loadLocalTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		ArrayList<TaxItem> taxList = ste.getTaxList();
-		String miPredominantCity = "";
-		String localTaxCode = "";
-		String localCode = "";
-		String countyCode = "";
-		String featureCode = "";
-		String fullLocation = "";
-		String stateCode = "";
+		String miPredominantCity = EMPTY_STRING;
+		String localTaxCode = EMPTY_STRING;
+		String localCode = EMPTY_STRING;
+		String countyCode = EMPTY_STRING;
+		String featureCode = EMPTY_STRING;
+		String fullLocation = EMPTY_STRING;
+		String stateCode = EMPTY_STRING;
 		int pos = 0;
 		
 		boolean isResident = false;
@@ -1616,14 +1620,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private String getLocationCodeForCityTax(GtnGrossData gtnData, String locationCode) {
 		
 		if (gtnData.getResStateCode().equals(locationCode.substring(0, 2)) 
-				&& gtnData.getResLocationCode().replaceAll("-", "").substring(5).equals(locationCode.substring(5))) {
+				&& gtnData.getResLocationCode().replaceAll(HYPHEN, EMPTY_STRING).substring(5).equals(locationCode.substring(5))) {
 			return gtnData.getResLocationCode();
 		}
 		
 		List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
 			if (locationCode.substring(0, 2).equals(locationGrossDetail.getLocationCode().substring(0,  2)) 
-					&& locationCode.substring(5).equals(locationGrossDetail.getLocationCode().replaceAll("-", "").substring(5))) {
+					&& locationCode.substring(5).equals(locationGrossDetail.getLocationCode().replaceAll(HYPHEN, EMPTY_STRING).substring(5))) {
 				return locationGrossDetail.getLocationCode();
 			}
 		}
@@ -1634,14 +1638,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private String getCountynCodeForCountyTax(GtnGrossData gtnData, String locationCode) {
 		
 		if (gtnData.getResStateCode().equals(locationCode.substring(0, 2)) 
-				&& gtnData.getResLocationCode().replaceAll("-", "").substring(2, 5).equals(locationCode.substring(2, 5))) {
+				&& gtnData.getResLocationCode().replaceAll(HYPHEN, EMPTY_STRING).substring(2, 5).equals(locationCode.substring(2, 5))) {
 			return gtnData.getResLocationCode();
 		}
 		
 		List<GtnGrossDataDetail> locationGrossDetails =  gtnData.getLocationGrossDetails();
 		for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
 			if (locationCode.substring(0, 2).equals(locationGrossDetail.getLocationCode().substring(0,  2)) 
-					&& locationCode.substring(2, 5).equals(locationGrossDetail.getLocationCode().replaceAll("-", "").substring(2, 5))) {
+					&& locationCode.substring(2, 5).equals(locationGrossDetail.getLocationCode().replaceAll(HYPHEN, EMPTY_STRING).substring(2, 5))) {
 				return locationGrossDetail.getLocationCode();
 			}
 		}

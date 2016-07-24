@@ -7,6 +7,7 @@ import java.util.Map;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
+import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 
@@ -77,5 +78,9 @@ public interface GtnService {
 	void processInvoiceGroupAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception;
 
 	String getAdjustmentType(Long invoiceGroupId);
+
+	void updatePaySheetZeroNetDeduction(Long paySheetId, BigDecimal amount) throws Exception;
+	
+	void updatePsEorTaxes(List<GtnPaymentTaxDto> modifiedTaxes);
 
 }
