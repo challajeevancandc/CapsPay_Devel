@@ -59,7 +59,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		private boolean isFringeWritten = false;
 		
-		private Integer batchId = 0;
+		private Long batchId = 0L;
 	    private int timecardHeaderUpdateCount = 0;
 		private long previousTimecardDayId = 0L;
 		SimpleDateFormat sdfTs = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss.SSS");

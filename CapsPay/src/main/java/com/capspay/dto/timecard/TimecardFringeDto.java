@@ -11,7 +11,7 @@ public class TimecardFringeDto implements Serializable {
 	private Long timecardHeaderId;
 	private Long timecardDayId;
 	private Integer clientId;
-	private Integer batchId;
+	private Long batchId;
 	private long employeeId;
 	private Integer contractId;
 	private String workStartDate;
@@ -68,10 +68,10 @@ public class TimecardFringeDto implements Serializable {
 	public void setClientId(Integer clientId) {
 		this.clientId = clientId;
 	}
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 	public long getEmployeeId() {
