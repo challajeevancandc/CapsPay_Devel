@@ -618,7 +618,7 @@ AS
                    union_id,
                    project_location_id,
                    expense_location,
-                   occupation_id)
+                   occupation_id,Location_Id)
       SELECT     tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcg.tk1_val,
@@ -702,7 +702,7 @@ AS
                  tcg.union_id,
                  tcg.project_location_id,
                  tcg.expense_location,
-                 tcg.occupation_id
+                 tcg.occupation_id,tcg.Location_Id
       FROM       Capspay.Tc_Timecard_Gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0
