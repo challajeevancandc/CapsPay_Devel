@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 		}, {
 			text : 'Amount',
 			minWidth : 100,
-			renderer : Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.0000'),
 			dataIndex : 'expenseTaxable'
 		}, {
 			text : 'Quantity',
@@ -298,7 +298,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Amount',
 				margin : '0 0 0 10',
-				decimalPrecision : 2,
+				decimalPrecision : 4,
 				width : '25%',
 				maxWidth : 150,
 				maxValue : 999999999,

@@ -336,13 +336,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		}, {
 			text : 'Adjusted From',
 			minWidth : 120,
-			hidden : true,
+//			hidden : true,
 			reference : 'batchAdjustedFromColumn',
 			dataIndex : 'batchAdjustedFrom'
 		}, {
 			text : 'Adjusted To',
 			minWidth : 120,
-			hidden : true,
+//			hidden : true,
 			reference : 'batchAdjustedToColumn',
 			dataIndex : 'batchAdjustedTo'
 		}, {
