@@ -72,6 +72,8 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 					htgDeductionDto = null;
 				}
 				
+				htgDeductionDto.setPayDate(hourTimecardDto.getDueDate());
+				
 				while (htgDeductionDto != null) {
 
 					Integer preTaxSequence = 1;
