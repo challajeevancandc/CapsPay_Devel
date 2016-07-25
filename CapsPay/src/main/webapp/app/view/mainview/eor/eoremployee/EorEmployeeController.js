@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 
     onTabChange : function(tab,newTab,currentTab) {
 		var me = this;
-		if (me.lookupReference('eorEmployeeId').getValue() == '' && (newTab.getReference() != 'eorEmployeeData' && newTab.getReference() != 'eorEmployeeCorporation')) {
+		if (me.lookupReference('eorEmployeeId').getValue() == '' && (newTab.getReference() != 'eorEmployeeData' && newTab.getReference() != 'eorEmployeeCorporation' && newTab.getReference() != 'eorEmployeeI9')) {
 			me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
 			me.getStore('stateComboList').filter('iso' , 'US');
 			me.getStore('stateComboMailingList').filter('iso' , 'US');
