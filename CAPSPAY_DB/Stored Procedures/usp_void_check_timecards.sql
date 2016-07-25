@@ -235,7 +235,7 @@ AS
                  @P_Is_Neg_Only AS Is_Negative_Adjustment,
                  @P_Is_Adj_Billing AS Is_Adjust_Billing,
                  @P_Adj_Eor AS Is_Adjust_EOR,
-                 1 AS Is_Void_Check,
+                 IIF(@P_Void_Type = 'Void',1,0) AS Is_Void_Check,
                  @P_Net_Returned AS Is_Net_Returned,
                  @P_Use_Orig_Res_Geocode AS Is_Adjust_Orig_Geocode,
                  @P_Use_Orig_Fed_State_W4 AS Is_Adjust_Orig_Fed_State_W4,
