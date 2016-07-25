@@ -208,6 +208,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 		var isReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup').getValue() == true ? 1 : 0;
 		var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue() == true ? 1 : 0;
 		var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
+		var batchNotes = me.lookupReference('txtBatchNotes').getValue();
+		var customerNotes = me.lookupReference('txtCustomerNotes').getValue();
 		var isCheckReissue = 0;
 		var voidType = null;
 		if (voidCheckRd == 1) {
@@ -249,7 +251,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					isNetReturned : isNetReturned,
 					targetEmployeeId : null,// targetEmployeeId,
 					targetSsn : '', // targetSsn
-					voidType : voidType
+					voidType : voidType,
+					batchNotes : batchNotes,
+					customerNotes : customerNotes
 			};
 			me.sendPerformVoidAdjustAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'),newBatchId);
 		}
@@ -277,6 +281,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						fn : function(btn) {
 							if (btn === 'ok') {
 								me.reloadGrid(currentGrid,	currentForm);
+								me.lookupReference('southVoidAdjustmentForm').reset();
 							} else {
 								return;
 							}
