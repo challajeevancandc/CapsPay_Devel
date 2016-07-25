@@ -1,12 +1,11 @@
 package com.capspay.controller.timecard;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.beanutils.BeanUtilsBean;
-import org.apache.commons.beanutils.converters.DateConverter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,9 +29,6 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.ApplicationConstants;
-
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @RestController
 public class OneDaySagTimecardController extends ErrorHandlingController {
@@ -89,20 +85,12 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
+			
 			if (oneDaySagHeaderDto != null) {
 				timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
-				if (oneDaySagHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
-					//Calculate Deductions  
-					/*DateConverter dateConverter = new DateConverter();
-					dateConverter.setPattern("yyyy-MM-dd");
-					BeanUtilsBean.getInstance().getConvertUtils().register(dateConverter, Date.class);
-					BeanUtilsBean.getInstance().getConvertUtils().register(false, true, 0);*/
-					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
-					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
-					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-				}
 				
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
+					// Calculate Fringes
 					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
 						Boolean result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
 						if (!result) {
@@ -114,6 +102,12 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 							oneDaySagHeaderDto.setFringeStatus("fringeError");
 						}
 					}
+					
+					// Calculate Deductions
+					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
+					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
+					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
 			}

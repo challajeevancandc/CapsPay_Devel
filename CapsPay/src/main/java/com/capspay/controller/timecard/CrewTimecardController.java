@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.beanutils.BeanUtilsBean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -114,7 +113,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				
 				if (crewTimecardHeaderDto != null && crewTimecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
 					// Re-Calculate Deductions  
-					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+					/*DateConverter dateConverter = new DateConverter();
+					dateConverter.setPattern("yyyy-MM-dd hh:mm:ss.zzz");
+					BeanUtilsBean.getInstance().getConvertUtils().register(dateConverter, Date.class);
+					BeanUtilsBean.getInstance().getConvertUtils().register(false, true, 0);*/
+					
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);

@@ -344,6 +344,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 						&& fringeDetails.getFringeCode().equals(previousFringeCode)
 						&& fringeDetails.getFringeType().equals(previousFringeType)) {
 
+
 					String previousWorkStartDate = fringeDetails.getWorkStartDate();
 					String previousJobTittle = fringeDetails.getJobTitle();
 
@@ -421,10 +422,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		        		if (previousFringeRuleDetails.getBillToClient() == 1) {
 			        		employerTotal = employerTotal.add(previousFringeRuleDetails.getFringeAmount());
 		        		}
-		        		
-        			
-        		} 
-
+					}
 				}
 				if ((previousFringeRuleDetails != null) 
 		    			  && (previousFringeRuleDetails.getMinimumUnits().compareTo(BigDecimal.ZERO) > 0) 
@@ -557,7 +555,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		boolean result = true;
 		
 		TimecardGrossDto tcg = new TimecardGrossDto();
-		
 		
 		tcg.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 		tcg.setTimecardDayId(fringeDetails.getTimecardDayId());

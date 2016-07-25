@@ -295,16 +295,16 @@
 	
 	<select id="getBatchOneDayPayAssignmentList" parameterType="com.capspay.dto.timecard.OneDayPayAssignmentDto" resultType="com.capspay.dto.timecard.OneDayPayAssignmentDto">
 	
-		SELECT  tk1_val AS Tk1value,
-		        tk2_val AS Tk2value,
-		        tk3_val AS Tk3value,
-		        tk4_val AS Tk4value,
-		        tk5_val AS Tk5value,
-		        tk6_val AS Tk6value,
-		        tk7_val AS Tk7value,
-		        tk8_val AS Tk8value,
-		        tk9_val AS Tk9value,
-		        tk10_val AS Tk10value
+		SELECT  tk1_val AS tk1Value,
+		        tk2_val AS tk2Value,
+		        tk3_val AS tk3Value,
+		        tk4_val AS tk4Value,
+		        tk5_val AS tk5Value,
+		        tk6_val AS tk6Value,
+		        tk7_val AS tk7Value,
+		        tk8_val AS tk8Value,
+		        tk9_val AS tk9Value,
+		        tk10_val AS tk10Value
 		FROM    Capspay.Pa_Batch_Gross_Costcode_Mapping pb_gross_cstcd_map
 		WHERE   pb_gross_cstcd_map.batch_id = #{batchId}
 		        AND ( pb_gross_cstcd_map.htg_pay_code IS NULL

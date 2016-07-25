@@ -132,7 +132,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		TimecardDayDto timecardDayDto = new TimecardDayDto();
 		TimecardGrossDto timecardGrossDto = new TimecardGrossDto();
 		TimecardGross timecardGross = new TimecardGross();
-		hourTimecardDto.setUpdateDatetime(new Date());
+		hourTimecardDto.setUpdateDatetime(DateUtil.getCurrentDate());
 		ClientEmployee clientEmployee = new ClientEmployee();
 		ProjectEmployeeOccupationDto projectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 		ProjectEmployee projectEmployee = new ProjectEmployee();
