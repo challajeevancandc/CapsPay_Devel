@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.setup.OfficeDto;
 import com.capspay.dto.system.LocationDto;
+import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
 import com.capspay.utils.VenueInterfaceStatusEnum;
@@ -25,5 +26,7 @@ public interface VenueInterfaceTimecardDao {
     LocationDto getLocationByState(String state);
     
     OfficeDto getOffceByAbrev(String abrev);
+    
+    TrackingKeySetDto getTrackingKeySetByProject(Integer projectId);
 	
 }

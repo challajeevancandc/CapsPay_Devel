@@ -24,11 +24,11 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	
 	private String workCountry;
 	
-	private Date workStartDate;
+	private String workStartDate;
 	
-	private Date workEndDate;
+	private String workEndDate;
 	
-	private Date weekStartDate;
+	private String weekStartDate;
 	
 	private String ssn;
 	
@@ -40,7 +40,7 @@ public class VenueInterfaceTimecardDto implements Serializable {
 
 	private String jobGl;
 	
-	private Long clientProdJobNumber;
+	private Integer clientProdJobNumberId;
 	
 	private String unionCode;
 	
@@ -50,7 +50,7 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	
 	private String contractName;
 	
-	private Long contractId;
+	private Integer contractId;
 	
 	private String workerCompType;
 	
@@ -109,12 +109,18 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	private Integer updateUser;
 	
 	
-	
 	//Added fields for processing
 	
 	private Integer employeeId;
 	private Integer isCorpInd;
 	private PayTypeDto payType;
+	
+	private Integer contractUnionScheduleOccupationId;
+	private String unionId;
+	private Integer unionLocalId;
+	private Integer contractUnionId;
+	private Integer contractUnionScheduleId;
+	private String occupationDescription;
 
 	public Long getInterfaceTimecardId() {
 		return interfaceTimecardId;
@@ -172,27 +178,27 @@ public class VenueInterfaceTimecardDto implements Serializable {
 		this.workCountry = workCountry;
 	}
 
-	public Date getWorkStartDate() {
+	public String getWorkStartDate() {
 		return workStartDate;
 	}
 
-	public void setWorkStartDate(Date workStartDate) {
+	public void setWorkStartDate(String workStartDate) {
 		this.workStartDate = workStartDate;
 	}
 
-	public Date getWorkEndDate() {
+	public String getWorkEndDate() {
 		return workEndDate;
 	}
 
-	public void setWorkEndDate(Date workEndDate) {
+	public void setWorkEndDate(String workEndDate) {
 		this.workEndDate = workEndDate;
 	}
 
-	public Date getWeekStartDate() {
+	public String getWeekStartDate() {
 		return weekStartDate;
 	}
 
-	public void setWeekStartDate(Date weekStartDate) {
+	public void setWeekStartDate(String weekStartDate) {
 		this.weekStartDate = weekStartDate;
 	}
 
@@ -236,12 +242,12 @@ public class VenueInterfaceTimecardDto implements Serializable {
 		this.jobGl = jobGl;
 	}
 
-	public Long getClientProdJobNumber() {
-		return clientProdJobNumber;
+	public Integer getClientProdJobNumberId() {
+		return clientProdJobNumberId;
 	}
 
-	public void setClientProdJobNumber(Long clientProdJobNumber) {
-		this.clientProdJobNumber = clientProdJobNumber;
+	public void setClientProdJobNumberId(Integer clientProdJobNumberId) {
+		this.clientProdJobNumberId = clientProdJobNumberId;
 	}
 
 	public String getUnionCode() {
@@ -276,11 +282,11 @@ public class VenueInterfaceTimecardDto implements Serializable {
 		this.contractName = contractName;
 	}
 
-	public Long getContractId() {
+	public Integer getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Long contractId) {
+	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
 	}
 
@@ -530,6 +536,55 @@ public class VenueInterfaceTimecardDto implements Serializable {
 
 	public void setPayType(PayTypeDto payType) {
 		this.payType = payType;
+	}
+
+	public Integer getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(
+			Integer contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+
+	public Integer getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Integer unionLocalId) {
+		this.unionLocalId = unionLocalId;
+	}
+
+	public Integer getContractUnionId() {
+		return contractUnionId;
+	}
+
+	public void setContractUnionId(Integer contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+
+	public Integer getContractUnionScheduleId() {
+		return contractUnionScheduleId;
+	}
+
+	public void setContractUnionScheduleId(Integer contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
+	}
+
+	public String getOccupationDescription() {
+		return occupationDescription;
+	}
+
+	public void setOccupationDescription(String occupationDescription) {
+		this.occupationDescription = occupationDescription;
 	}
 	
 }

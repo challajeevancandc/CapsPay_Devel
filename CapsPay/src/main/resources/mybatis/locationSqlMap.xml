@@ -33,7 +33,7 @@
 				t1.loc_local_tax_code;
     </select>
     <select id="getLocationByState" resultType="com.capspay.dto.system.LocationDto">
-		SELECT t1.location_id AS locationId,
+		SELECT Top 1 t1.location_id AS locationId,
 		       t1.loc_code AS locationCode,
 		       t1.loc_name AS locationName,
 		       t1.loc_state AS locationState,

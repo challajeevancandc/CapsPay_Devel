@@ -4,8 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -34,14 +32,10 @@ import com.capspay.utils.VenueInterfaceStatusEnum;
 
 @RestController
 public class VenueInterfaceController extends ErrorHandlingController {
-
-
-	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceController.class);
 	
 	public static enum ReturnStatus {
 		SUCCESSFUL_SUBMISSION, FAIL_SUBMISSION;
-	}
-	
+	}	
 	@Autowired
 	private VenueInterfaceBatchService VenueInterfaceBatchService;
 	
@@ -73,7 +67,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	public void venueInterfaceProcess(Long interfaceBatchId ) throws Exception {
 		
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
-
 		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
 		ClientDto clientDto = null;
 		interfaceBatchId = 11512L;
@@ -81,7 +74,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		try {
 			venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
 		} catch (Exception e) {
-			// This an exception not intentionally thrown!
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 			venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 			venueInterfaceAuditDto.setMessage("Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct.");
@@ -121,7 +113,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				//returnResponse(venueInterfaceAuditDto, res);
 			}
 		} catch (Exception e1) {
-			// TODO Auto-generated catch block
 			e1.printStackTrace();
 		}
 		
@@ -138,10 +129,8 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				//returnResponse(venueInterfaceAuditDto, res);
 			}
 		} catch (Exception e1) {
-			// TODO Auto-generated catch block
 			e1.printStackTrace();
 		}
-		// projectcheck
 		// Retrieve and initially validate the employees
 		List<VenueInterfaceEmployeeDto> viEmpList = null;
 		try {
@@ -191,7 +180,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		}
        //code
 		venueInterfaceAuditDto = new VenueInterfaceAuditDto();
-		venueInterfaceAuditDto.setInterfaceAuditId((long) 1);
+		venueInterfaceAuditDto.setInterfaceAuditId(1L);
 		venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
 		venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.VALIDATED.name());
 		
@@ -204,7 +193,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		try {
 			venueInterfaceUtilService.processVenueInterfaceJob(job);
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 		

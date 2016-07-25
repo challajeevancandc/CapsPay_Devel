@@ -7,9 +7,8 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -21,8 +20,6 @@ import com.capspay.utils.VenueInterfaceStatusEnum;
 @Repository
 public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao {
 
-
-	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceEmployeeDaoImpl.class);
 	
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -55,17 +52,18 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 	}
 	
 	public List<ClientEmployeeDto> getClientEmployeeBySsn(Integer clientId, List<String> ssns) {
-		List<ClientEmployeeDto> clientEmployeeDto = null;
+		String ssn = null;
+		ssn = StringUtils.join(ssns, ',');
+		String employeeSsn= ssn.substring(0,ssn.length()-1).replaceAll(",","','");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
-		params.put("ssns", ssns);
-		clientEmployeeDto = sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getClientEmployeeBySsn", params);
-		return clientEmployeeDto;
+		params.put("ssns", "('" + employeeSsn + "')");
+		return sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getClientEmployeeBySsn", params);
 	}
-	
+
 	public List<String> getExistingEorSsnList(List<String> ssns) {
 		//List<String> ssns = new ArrayList<String>();
-		return ssns = sessionTemplate.selectList("venueInterfaceBatchSqlMap.getExistingEorSsnList", ssns);
+		return ssns = sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getExistingEorSsnList", ssns);
 	}
 	
 }
