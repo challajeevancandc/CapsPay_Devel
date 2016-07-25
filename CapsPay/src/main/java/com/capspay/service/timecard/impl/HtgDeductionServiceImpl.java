@@ -23,6 +23,8 @@ import com.capspay.dto.timecard.HtgDeductionDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.service.gtn.impl.DeductionHelperService;
 import com.capspay.service.timecard.HtgDeductionService;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.HYPHEN;
 import com.symmetry.ste.BenefitType;
 
 @Service(value = "htgDeductionService")
@@ -34,8 +36,6 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 	@Autowired
 	private HtgDeductionDao htgDeductionDao;
 	
-	BigDecimal decimalValue = new BigDecimal(0.00);
-
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public void calculateHtgDeductions(HourTimecardDto hourTimecardDto) {
@@ -144,24 +144,24 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 						
 						calculateDeductions(deductionDto);
 						
-						if (deductionDto.getCalculatedDeduction().compareTo(decimalValue) > 0 && htgDeductionDto.getIsActive() == 1) {
+						if (deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) > 0 && htgDeductionDto.getIsActive() == 1) {
 							
 							// Current Period Limit
-							if (htgDeductionDto.getCapWorkPeriodAmount().compareTo(decimalValue) > 0) {
+							if (htgDeductionDto.getCapWorkPeriodAmount().compareTo(BigDecimal.ZERO) > 0) {
 								checkWorkPeriodLimit(deductionDto);
 							}
 							
 							// Month Limit
-							if (htgDeductionDto.getCapMonthAmount().compareTo(decimalValue) > 0) {
+							if (htgDeductionDto.getCapMonthAmount().compareTo(BigDecimal.ZERO) > 0) {
 								checkMonthLimit(deductionDto);
 							}
 							// YTD Limit
-							if(htgDeductionDto.getCapYtdAmount().compareTo(decimalValue) > 0) {
+							if(htgDeductionDto.getCapYtdAmount().compareTo(BigDecimal.ZERO) > 0) {
 								checkYTDLimit(deductionDto);
 							}
 							
 							// LTD
-							if (htgDeductionDto.getCapLifetimeAmount().compareTo(decimalValue) > 0) {
+							if (htgDeductionDto.getCapLifetimeAmount().compareTo(BigDecimal.ZERO) > 0) {
 								checkLTDLimit(deductionDto);
 							}
 						}
@@ -169,14 +169,14 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 						if (htgDeductionDto.getIsPreTax() == 1) {
 							//preTaxDeductions
 							BeanUtils.copyProperties(deductionDto, deductionDataDto);
-							deductionDto.preTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + preTaxSequence, deductionDataDto);
+							deductionDto.preTaxDeductions.put(EMPTY_STRING + htgDeductionDto.getEorEmployeeId() + HYPHEN + preTaxSequence, deductionDataDto);
 			    			preTaxSequence++;
 			    			
 						} else {
 							//postTaxDeductions
 							
 							BeanUtils.copyProperties(deductionDto, deductionDataDto);
-							deductionDto.postTaxDeductions.put("" + htgDeductionDto.getEorEmployeeId() + "-" + postTaxSequence, deductionDataDto);
+							deductionDto.postTaxDeductions.put(EMPTY_STRING + htgDeductionDto.getEorEmployeeId() + HYPHEN + postTaxSequence, deductionDataDto);
 			    			postTaxSequence++;
 						}
 						
@@ -217,13 +217,13 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			
 			BigDecimal periodDeduction = htgCurrentPeriodDeductionDto.getDeductionAmount();
 			
-			if (periodDeduction.compareTo(decimalValue) > 0) {
+			if (periodDeduction.compareTo(BigDecimal.ZERO) > 0) {
 				if (periodDeduction.compareTo(deductionDto.getCapLifetimeAmount()) < 0) {
 					if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
 						deductionDto.setCalculatedDeduction(deductionDto.getCapLifetimeAmount().subtract(periodDeduction));
 					}
 				} else {
-					deductionDto.setCalculatedDeduction(decimalValue);
+					deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 				}
 			} else {
 				if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapLifetimeAmount()) > 0) {
@@ -252,14 +252,14 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			
 			BigDecimal periodDeduction = htgCurrentPeriodDeductionDto.getDeductionAmount();
 			
-			if (periodDeduction.compareTo(decimalValue) > 0) {
+			if (periodDeduction.compareTo(BigDecimal.ZERO) > 0) {
 				if (periodDeduction.compareTo(capYtdLimit) < 0) {
 					if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(capYtdLimit) > 0) {
 						deductionDto.setCalculatedDeduction(capYtdLimit.subtract(periodDeduction));
 					}
 					
 				} else {
-					deductionDto.setCalculatedDeduction(decimalValue);
+					deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 				}
 			} else {
 				if (deductionDto.getCalculatedDeduction().compareTo(capYtdLimit) > 0) {
@@ -285,22 +285,25 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			
 			BigDecimal periodDeduction = htgCurrentPeriodDeductionDto.getDeductionAmount();
 			
-			if (periodDeduction.compareTo(decimalValue) > 0) {
+			if (periodDeduction.compareTo(BigDecimal.ZERO) > 0) {
 				if (periodDeduction.compareTo(deductionDto.getCapMonthAmount()) < 0) {
 					if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(deductionDto.getCapMonthAmount()) > 0) {
+						//Adjust Deduction for Month Limit
 						deductionDto.setCalculatedDeduction(deductionDto.getCapMonthAmount().subtract(periodDeduction));
 					}
 					
 				} else {
-					deductionDto.setCalculatedDeduction(decimalValue);
+					deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 				}
 			} else {
 				if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapMonthAmount()) > 0) {
+					//Adjust Deduction for Month Limit
 					deductionDto.setCalculatedDeduction(deductionDto.getCapMonthAmount());
 				}
 			}
 		} else {
 			if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapMonthAmount()) > 0) {
+				//Adjust Deduction for Month Limit
 				deductionDto.setCalculatedDeduction(deductionDto.getCapMonthAmount());
 			}
 		}
@@ -315,9 +318,10 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 				deductionDto.getWorkPeriod());
 		
 		if (htgCurrentPeriodDeductionDto != null) {
+			
 			BigDecimal periodDeduction = htgCurrentPeriodDeductionDto.getDeductionAmount();
 			
-			if (periodDeduction.compareTo(decimalValue) > 0) {
+			if (periodDeduction.compareTo(BigDecimal.ZERO) > 0) {
 				if (periodDeduction.compareTo(deductionDto.getCapWorkPeriodAmount()) < 0) {
 					if (periodDeduction.add(deductionDto.getCalculatedDeduction()).compareTo(deductionDto.getCapWorkPeriodAmount()) > 0) {
 						//Adjust Deduction for Period Limit
@@ -326,7 +330,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 					
 				} else {
 					//Already at Period Limit
-					deductionDto.setCalculatedDeduction(decimalValue);
+					deductionDto.setCalculatedDeduction(BigDecimal.ZERO);
 				}
 			} else {
 				if (deductionDto.getCalculatedDeduction().compareTo(deductionDto.getCapWorkPeriodAmount()) > 0) {
@@ -346,15 +350,15 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		logger.info("HtgDeductionServiceImpl -> calculateDeductions");
 		
 		if (deductionDto.getIsActive() != 1) {
-			deductionDto.setAmountCalculatedOn(decimalValue);
-			deductionDto.setCalculateRate(decimalValue);
+			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
+			deductionDto.setCalculateRate(BigDecimal.ZERO);
 			
 			if (deductionDto.getDeductionTypes() != null && deductionDto.getDeductionTypes().toString().length() > 0) {
 				// set PreTax deductions
-				deductionDto.preTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
+				deductionDto.preTaxDeductions.put(EMPTY_STRING + deductionDto.getEorEmployeeDeductionId() + HYPHEN , deductionDto);
 			} else {
 				// set Post tax deductions
-				deductionDto.postTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
+				deductionDto.postTaxDeductions.put(EMPTY_STRING + deductionDto.getEorEmployeeDeductionId() + HYPHEN , deductionDto);
 			}
 		}
 			
@@ -389,7 +393,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			if (deductionDto.getPeriodVac().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
 				deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(deductionDto.getPeriodVac()));
 			} else {
-				deductionDto.setAmountCalculatedOn(decimalValue);
+				deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 			}
 		}
 		
@@ -397,12 +401,12 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			if (deductionDto.getPeriodHol().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
 				deductionDto.setAmountCalculatedOn(deductionDto.getAmountCalculatedOn().subtract(deductionDto.getPeriodHol()));
 			} else {
-				deductionDto.setAmountCalculatedOn(decimalValue);
+				deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 			}
 		}
 		
 		if (deductionDto.getAmountCalculatedOn() == null) {
-			deductionDto.setAmountCalculatedOn(decimalValue);
+			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 		}
 		if (deductionDto.getCalculateBy().equalsIgnoreCase("F")) {
 			// Flat
@@ -419,10 +423,10 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		
 		if (deductionDto.getDeductionTypes() != null && deductionDto.getDeductionTypes().toString().length() > 0) {
 			// set PreTax deductions
-			deductionDto.preTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
+			deductionDto.preTaxDeductions.put(EMPTY_STRING + deductionDto.getEorEmployeeDeductionId() + HYPHEN , deductionDto);
 		} else {
 			// set Post tax deductions
-			deductionDto.postTaxDeductions.put("" + deductionDto.getEorEmployeeDeductionId() + "-" , deductionDto);
+			deductionDto.postTaxDeductions.put(EMPTY_STRING + deductionDto.getEorEmployeeDeductionId() + HYPHEN , deductionDto);
 		}
 	}
 

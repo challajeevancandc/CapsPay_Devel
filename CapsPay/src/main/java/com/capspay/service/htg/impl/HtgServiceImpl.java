@@ -18,8 +18,8 @@ import static com.capspay.utils.HtgConstants.PAY_CODE_FLATD;
 import static com.capspay.utils.HtgConstants.PAY_CODE_FLATG;
 import static com.capspay.utils.HtgConstants.PAY_CODE_FLAT_1X;
 import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR;
-import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR_1X_P;
 import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR_1X;
+import static com.capspay.utils.HtgConstants.PAY_CODE_GUAR_1X_P;
 import static com.capspay.utils.HtgConstants.PAY_CODE_HALF;
 import static com.capspay.utils.HtgConstants.PAY_CODE_MCALD;
 import static com.capspay.utils.HtgConstants.PAY_CODE_MCALL;
@@ -43,7 +43,6 @@ import static com.capspay.utils.HtgConstants.TC_STATUS_HOL_PAY;
 import static com.capspay.utils.HtgConstants.TC_STATUS_TRAVEL;
 import static com.capspay.utils.HtgConstants.TC_STATUS_WORK;
 import static com.capspay.utils.HtgConstants.TC_TYPE_VENUE;
-import static com.capspay.utils.HtgConstants.TC_TYPE_7DAY_SAG;
 
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;

@@ -1,6 +1,7 @@
 package com.capspay.service.gtn.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.HYPHEN;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -115,7 +116,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 		List <GtnDeductionDto> deductionList = new ArrayList<GtnDeductionDto> ();
 
 		// Pre Tax deductions
-		deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId+ "-" + j);
+		deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId+ HYPHEN + j);
 		
 		while (deductionDetailDto != null) {
 			
@@ -183,12 +184,12 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			}
 			
 			j++;
-			deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId + "-" + j);
+			deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId + HYPHEN + j);
 		}
 		
 		//Post Tax DEductions
 		j = 1;
-		deductionDetailDto = deductionDto.postTaxDeductions.get(EMPTY_STRING + eorEmployeeId + "-" + j);
+		deductionDetailDto = deductionDto.postTaxDeductions.get(EMPTY_STRING + eorEmployeeId + HYPHEN + j);
 		while (deductionDetailDto != null) {
 			
 			timecardDeduction = new TimecardDeduction();
@@ -253,7 +254,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				deductionList.add(gtnDeductionDto);
 			}
 			j++;
-			deductionDetailDto = deductionDto.postTaxDeductions.get(EMPTY_STRING + eorEmployeeId + "-" + j);
+			deductionDetailDto = deductionDto.postTaxDeductions.get(EMPTY_STRING + eorEmployeeId + HYPHEN + j);
 		}
 		return deductionList;
 	}
