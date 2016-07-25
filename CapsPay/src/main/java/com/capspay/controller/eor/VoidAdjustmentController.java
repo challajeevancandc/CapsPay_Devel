@@ -69,8 +69,8 @@ public class VoidAdjustmentController {
 					Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4,
 					Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup,
 					Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned,
-					Integer targetEorEmployeeId, String targetSsn, String voidType) throws Exception {
+					Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes) throws Exception {
 		logger.info("VoidAdjustmentController -> performVoidAdjustment");
-		return this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType);
+		return this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes);
 	}
 }

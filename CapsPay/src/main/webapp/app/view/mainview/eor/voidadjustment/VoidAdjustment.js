@@ -756,6 +756,7 @@ Ext
 																	maxLength : 255,
 																	labelAlign : 'top',
 																	name : 'batchNotes',
+																	reference : 'txtBatchNotes',
 																	allowBlank : false
 																},
 																{
@@ -778,6 +779,7 @@ Ext
 															labelWidth : 130,
 															width : '100%',
 															maxLength : 255,
+															reference : 'txtCustomerNotes',
 															name : 'customerNotes'
 														} ]
 													} ]
