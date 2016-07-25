@@ -712,7 +712,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	
 	showInternalFields : function(show) {
 		var me = this;
-		me.lookupReference('batchesForm2').setVisible(show);
+		me.lookupReference('formBatch2').setVisible(show);
 		if (Helper.isCommercialClient()) {
 			me.lookupReference('isWaiveMpCb').setVisible(false);
 			me.lookupReference('isWaiveDisplayField').show();
