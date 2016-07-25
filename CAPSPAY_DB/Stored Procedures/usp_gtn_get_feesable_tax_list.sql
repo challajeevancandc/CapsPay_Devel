@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_tax_list] @P_Invoice_Group_Id INT
 AS
@@ -188,10 +185,7 @@ AS
                                                             AND tch.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Billing_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
                                                                  AND tax.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
-                                                                        AND (tch.timecard_header_adjusted_from_id IS NULL
-                                                                              OR tcha.is_adjust_billing = 1)
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id                                                                        
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -221,14 +215,15 @@ AS
                                                         AND pbFee.is_deleted = 0
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = eoremp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
-          WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
-                          AND ig.is_deleted = 0
-                          AND tax.is_deleted = 0
-                          AND ((pbFee.rate IS NOT NULL
-                                AND pbFee.rate > 0)
-                                OR (pbFee.rate IS NULL
+          WHERE 	ig.invoice_group_id = @P_Invoice_Group_Id
+					AND tcha.Is_Negative_Adjustment IS NULL 
+                    AND ig.is_deleted = 0
+                    AND tax.is_deleted = 0
+                    AND ((pbFee.rate IS NOT NULL
+                            AND pbFee.rate > 0)
+                             OR (pbFee.rate IS NULL
                                     AND ((ftype.rate > 0)
-                                          OR (clfee.rate > 0))))
+                                         OR (clfee.rate > 0))))
           GROUP           BY
             ftype.fee_type_id,
             eoremp.eor_employee_id,
@@ -309,4 +304,5 @@ AS
       END Catch
   END
 
-Go 
+
+

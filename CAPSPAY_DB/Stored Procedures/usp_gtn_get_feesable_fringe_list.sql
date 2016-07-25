@@ -148,11 +148,7 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.batch_id = Pb.batch_id
                                                             AND Tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
-                                                                        AND isnull(Tcha.is_negative_adjustment, 0) = 0
-                                                                        AND (COALESCE(Tch.timecard_header_adjusted_from_id, 0) = 0
-                                                                              OR Tcha.is_adjust_billing = 1)
-                                                                        AND Tcha.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id                                                              AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
                                                      AND Proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON Proj.client_id = Cl.client_id
@@ -226,6 +222,7 @@ AS
                                                     AND Glf.is_deleted = 0
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
+						  AND tcha.Is_Negative_Adjustment IS NULL 
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND (Fee_type.union_local_id IS NULL
                                 OR Un.union_local_id = Fee_type.union_local_id)

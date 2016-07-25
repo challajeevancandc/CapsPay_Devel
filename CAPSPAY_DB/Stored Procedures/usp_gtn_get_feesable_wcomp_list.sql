@@ -1,12 +1,9 @@
-SET Quoted_identifier ON
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
-Go
-
-SET Ansi_nulls ON
-
-Go
-
-CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_wcomp_list] @P_Invoice_Group_Id BIGINT
+ALTER PROCEDURE [CapsPay].[usp_gtn_get_feesable_wcomp_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
       SET Nocount ON;
@@ -140,10 +137,7 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
-                                                                        AND (Tch.timecard_header_adjusted_from_id IS NULL
-                                                                              OR Tcha.is_adjust_billing = 1)
-                                                                        AND Tcha.is_deleted = 0
+                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0                                                                       
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id
                                                  AND Pb.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
@@ -199,6 +193,7 @@ AS
                                                        AND Un.union_local_id = Fee_type.union_local_id
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
+						  AND tcha.Is_Negative_Adjustment IS NULL 
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND (Fee_type.union_local_id IS NULL
                                 OR Un.union_local_id = Fee_type.union_local_id)
@@ -607,4 +602,5 @@ AS
       END Catch
   END
 
-Go 
+
+

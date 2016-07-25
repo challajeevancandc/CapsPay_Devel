@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_gross_non_flat_list] @P_Invoice_Group_Id BIGINT
 AS
@@ -219,10 +216,7 @@ AS
                                                                                   AND tch.project_employee_id = ivs.project_employee_id
                                                                                   AND tch.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                                AND tcha.is_deleted = 0
-                                                                                AND isnull(tcha.is_negative_adjustment, 0) = 0
-                                                                                AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
-                                                                                      OR tcha.is_adjust_billing = 1)
+                                                                                AND tcha.is_deleted = 0                                                                                
                   INNER JOIN      Capspay.Cl_Project proj WITH (Nolock) ON pb.project_id = proj.project_id
                                                                            AND proj.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Client cl WITH (Nolock) ON proj.client_id = cl.client_id
@@ -286,6 +280,7 @@ AS
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
+						          AND tcha.is_negative_adjustment IS NULL 
                                   AND ((wc_fee.work_comp_type IS NOT NULL
                                         AND fee_type.is_exclude_wcomp = 0) ---- Ticket --2347 - Add Exclude WC Type
                                         OR (wc_fee.work_comp_type IS NULL
@@ -565,10 +560,7 @@ AS
                   INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                                   AND pb.batch_id = tch.batch_id
                                                                                   AND tch.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                                AND isnull(tcha.is_negative_adjustment, 0) = 0
-                                                                                AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
-                                                                                      OR tcha.is_adjust_billing = 1)
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id                                                                                
                                                                                 AND tcha.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Project proj WITH (Nolock) ON pb.project_id = proj.project_id
                                                                            AND proj.is_deleted = 0
@@ -628,6 +620,7 @@ AS
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
+								  AND tcha.is_negative_adjustment IS NULL 
                                   AND ig.is_deleted = 0
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND pb_fee.fee_type_id IS NULL
@@ -879,10 +872,7 @@ AS
                                                                                   AND tch.timecard_header_id = tch.timecard_header_id
                                                                                   AND tch.is_deleted = 0
                                                                                   AND tch.batch_id = pb.batch_id
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                                AND isnull(tcha.is_negative_adjustment, 0) = 0
-                                                                                AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
-                                                                                      OR tcha.is_adjust_billing = 1)
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id                  
                                                                                 AND tcha.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Project proj WITH (Nolock) ON pb.project_id = proj.project_id
                                                                            AND proj.is_deleted = 0
@@ -940,6 +930,7 @@ AS
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
+								  AND tcha.is_negative_adjustment IS NULL 
                                   AND ((wc_fee.work_comp_type IS NOT NULL
                                         AND fee_type.is_exclude_wcomp = 0) ---- Ticket --2347 - Add Exclude WC Type
                                         OR (wc_fee.work_comp_type IS NULL
@@ -1185,10 +1176,7 @@ AS
                   INNER JOIN      Capspay.Tc_Timecard_Header tch WITH (Nolock) ON tch.batch_id = pb.batch_id
                                                                                   AND ps.pay_sheet_id = tch.pay_sheet_id
                                                                                   AND tch.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha WITH (Nolock) ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                                              AND isnull(tcha.is_negative_adjustment, 0) = 0
-                                                                                              AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
-                                                                                                    OR tcha.is_adjust_billing = 1)
+                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha WITH (Nolock) ON tcha.timecard_header_id = tch.timecard_header_id                                                                                              
                                                                                               AND tcha.is_deleted = 0
                   INNER JOIN      Capspay.Cl_Project proj WITH (Nolock) ON pb.project_id = proj.project_id
                                                                            AND proj.is_deleted = 0
@@ -1244,6 +1232,7 @@ AS
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
                                   AND ig.is_deleted = 0
+								  AND tcha.is_negative_adjustment IS NULL 
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND (fee_type.union_local_id IS NULL
                                         OR tcg.union_local_id = fee_type.union_local_id)
@@ -1389,4 +1378,5 @@ AS
       END Catch
   END
 
-Go 
+
+
