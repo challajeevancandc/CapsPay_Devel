@@ -277171,7 +277171,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
             // setting the contract name and contract scale rate
-            if (selectedRecord.get('otherPayScaleRateList').length > 0) {
+            if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
                 this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
             } else //this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
             //this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
@@ -294481,14 +294481,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
                 {
                     text: 'Adjusted From',
                     minWidth: 120,
-                    hidden: true,
+                    //			hidden : true,
                     reference: 'batchAdjustedFromColumn',
                     dataIndex: 'batchAdjustedFrom'
                 },
                 {
                     text: 'Adjusted To',
                     minWidth: 120,
-                    hidden: true,
+                    //			hidden : true,
                     reference: 'batchAdjustedToColumn',
                     dataIndex: 'batchAdjustedTo'
                 },
@@ -301014,7 +301014,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN
+                'ssn': txtSSN,
+                'isInternalUser': Helper.isInternalUser ? 1 : 0
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303040,7 +303041,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN
+            'ssn': txtSSN,
+            'isInternalUser': Helper.isInternalUser ? 1 : 0
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303055,7 +303057,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
-        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -316957,7 +316958,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -328078,7 +328078,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     deleteCorpState: [],
     onTabChange: function(tab, newTab, currentTab) {
         var me = this;
-        if (me.lookupReference('eorEmployeeId').getValue() == '' && (newTab.getReference() != 'eorEmployeeData' && newTab.getReference() != 'eorEmployeeCorporation')) {
+        if (me.lookupReference('eorEmployeeId').getValue() == '' && (newTab.getReference() != 'eorEmployeeData' && newTab.getReference() != 'eorEmployeeCorporation' && newTab.getReference() != 'eorEmployeeI9')) {
             me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
             me.getStore('stateComboList').filter('iso', 'US');
             me.getStore('stateComboMailingList').filter('iso', 'US');
@@ -343404,6 +343404,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         var isReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup').getValue() == true ? 1 : 0;
         var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue() == true ? 1 : 0;
         var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
+        var batchNotes = me.lookupReference('txtBatchNotes').getValue();
+        var customerNotes = me.lookupReference('txtCustomerNotes').getValue();
         var isCheckReissue = 0;
         var voidType = null;
         if (voidCheckRd == 1) {
@@ -343449,7 +343451,9 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     // targetEmployeeId,
                     targetSsn: '',
                     // targetSsn
-                    voidType: voidType
+                    voidType: voidType,
+                    batchNotes: batchNotes,
+                    customerNotes: customerNotes
                 };
             me.sendPerformVoidAdjustAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), newBatchId);
         }
@@ -343477,6 +343481,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                         fn: function(btn) {
                             if (btn === 'ok') {
                                 me.reloadGrid(currentGrid, currentForm);
+                                me.lookupReference('southVoidAdjustmentForm').reset();
                             } else {
                                 return;
                             }
@@ -344949,6 +344954,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                     maxLength: 255,
                                     labelAlign: 'top',
                                     name: 'batchNotes',
+                                    reference: 'txtBatchNotes',
                                     allowBlank: false
                                 },
                                 {
@@ -344973,6 +344979,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                     labelWidth: 130,
                                     width: '100%',
                                     maxLength: 255,
+                                    reference: 'txtCustomerNotes',
                                     name: 'customerNotes'
                                 }
                             ]
@@ -355987,7 +355994,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                 {
                     text: 'Amount',
                     minWidth: 100,
-                    renderer: Ext.util.Format.numberRenderer('0.00'),
+                    renderer: Ext.util.Format.numberRenderer('0.0000'),
                     dataIndex: 'expenseTaxable'
                 },
                 {
@@ -356245,7 +356252,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                             xtype: 'customnumberfield',
                             fieldLabel: 'Amount',
                             margin: '0 0 0 10',
-                            decimalPrecision: 2,
+                            decimalPrecision: 4,
                             width: '25%',
                             maxWidth: 150,
                             maxValue: 999999999,
@@ -371673,5 +371680,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
