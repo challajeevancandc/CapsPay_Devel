@@ -28,7 +28,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private int workDayNumber;
 	private int clientId;
 	private String clientType;
-	private Integer batchId;
+	private Long batchId;
 	private Long employeeId;
 	private String ssn;
 	private Integer projectEmployeeId;
@@ -311,11 +311,11 @@ public class FringeRuleDetailDto implements Serializable {
 		this.clientType = clientType;
 	}
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 

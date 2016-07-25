@@ -25,7 +25,7 @@ public class TimecardMessage implements Serializable {
 	private Long messageId;
 
 	@Column(name = "Batch_Id")
-	private Integer batchId;
+	private Long batchId;
 
 	@Column(name = "Timecard_Header_Id")
 	private Long timecardHeaderId;
@@ -59,11 +59,11 @@ public class TimecardMessage implements Serializable {
 		this.messageId = messageId;
 	}
 
-	public Integer getBatchId() {
+	public Long getBatchId() {
 		return batchId;
 	}
 
-	public void setBatchId(Integer batchId) {
+	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
 
