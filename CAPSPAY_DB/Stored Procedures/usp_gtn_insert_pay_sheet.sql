@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 -- =============================================
 -- Author:		Patil
@@ -115,7 +112,7 @@ AS
                                                                  AND emp_addr_res.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Employee_Address emp_addr_mail ON emp_addr_mail.eor_employee_id = emp.eor_employee_id
                                                                   AND emp_addr_mail.addr_type = 'M'
-                                                                  AND emp_addr_res.is_latest = 1
+                                                                  AND emp_addr_mail.is_latest = 1
                                                                   AND emp_addr_mail.is_mailing_active = 1
                                                                   AND emp_addr_mail.is_deleted = 0
       LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON emp_w4_fed.eor_employee_id = emp.eor_employee_id
@@ -177,16 +174,16 @@ AS
              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.invoice_group_id = ig.invoice_group_id
              INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
              INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-             INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
-             INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
+             INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id AND tch.Eor_Employee_Id = sheet.Eor_Employee_Id
+             -- INNER JOIN Capspay.Em_Project_Employee epe ON epe.project_employee_id = tch.project_employee_id
+             -- INNER JOIN Capspay.Em_Employee em ON em.employee_id = epe.employee_id
       WHERE  ig.is_deleted = 0
              AND sheet.is_deleted = 0
              AND inv.is_deleted = 0
              AND pb.is_deleted = 0
              AND tch.is_deleted = 0
-             AND epe.is_deleted = 0
-             AND em.is_deleted = 0
+             -- AND epe.is_deleted = 0
+             -- AND em.is_deleted = 0
              AND ig.invoice_group_id = @P_Invoice_Group_Id
 
       --Update tc_expense pay_type flags;
@@ -254,4 +251,5 @@ AS
              AND ig.invoice_group_id = @P_Invoice_Group_Id
   END
 
-Go 
+
+
