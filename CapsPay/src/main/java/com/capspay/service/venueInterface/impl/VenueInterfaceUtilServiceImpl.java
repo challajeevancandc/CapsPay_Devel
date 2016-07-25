@@ -1,12 +1,13 @@
 package com.capspay.service.venueInterface.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.BeanUtilsBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.setup.OfficeDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.HourTimecardGrossDto;
 import com.capspay.dto.timecard.PayTypeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceBatchDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
@@ -61,18 +63,19 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	@Autowired
 	HtgDeductionService htgDeductionService;
 	
-	public  void processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
+	public void processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
 		if (job.getVenueEmployeeList().size() > 0) {
+			
 			processVenueEmployees(job);
+			
+		}
+
+		if (job.getVenueTimecardList().size() > 0) {
+			
+			processVenueTimecards(job);
+			
 		}
 		
-		if (job.getVenueTimecardList().size() > 0) {
-			try {
-				 processVenueTimecards(job);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
 		VenueInterfaceBatchDto batch = job.getVenueBatch();
 		batch.setStatus(VenueInterfaceStatusEnum.PROCESSED.name());
 		venueInterfaceBatchDao.updateBatchStatus(batch);
@@ -80,16 +83,15 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	public void processVenueEmployees(VenueInterfaceJobDto job) throws Exception {
 
-		// Sanity check
-		if (job.getVenueEmployeeList() == null || job.getVenueEmployeeList().isEmpty())
+		if (job.getVenueEmployeeList() == null || job.getVenueEmployeeList().isEmpty()) {
 			return;
+		}
 
 		// Get a list of SSNs and a list of existing EmEmployees for clientId existingEmEmployees
 		List<String> ssns = new ArrayList<String>();
 		for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList())
 			ssns.add(employee.getSsn());
-		// Get a list of existing EmEmployees in this group of SSNs
-
+		if (ssns.size() > 0) {
 		List<ClientEmployeeDto> emEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssns);
 
 		// Create a SSN,EmEmployee map
@@ -108,29 +110,25 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}
 
 		venueInterfaceEmployeeUtilService.processNewEmployees(newEmployeeList, job);
+		}
 
-		// Update existing employees - at the moment there is nothing to update
-		// ViInterfaceEmployeeUtil.updateExistingEmployees(emEmployeeMap, job);
 	}
 	
 	public void processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
 		
 		List<Long> timecardIds = new ArrayList<Long>();
-		if(job.getVenueTimecardList()==null || job.getVenueTimecardList().isEmpty())
+		if (job.getVenueTimecardList() == null || job.getVenueTimecardList().isEmpty())
 			return;
-		
-		List<String> ssns = new ArrayList<String>();
-		for(VenueInterfaceTimecardDto timecard : job.getVenueTimecardList()){
-			ssns.add(timecard.getSsn());
+
+		List<String> ssn = new ArrayList<String>();
+		for (VenueInterfaceTimecardDto timecard : job.getVenueTimecardList()) {
+			ssn.add(timecard.getSsn());
 		}
 		
 		//Get a list of existing EmEmployees 		
-		List<ClientEmployeeDto>  clientEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssns);
+		List<ClientEmployeeDto>  clientEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssn);
 		
-		/*** Client Employee Validation
-		 * Check timecards for corresponding client employees.  If the Client Employee does not exist report
-		 * the error and remove the timecard from the batch.
-		 */
+		// Client Employee Validation
 		for (ClientEmployeeDto clientEmployee : clientEmployees) {
 			for (VenueInterfaceTimecardDto timecards : job.getVenueTimecardList()) {
 				if (timecards.getSsn().equals(clientEmployee.getSsn())) {
@@ -141,6 +139,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}
 		
 		List<VenueInterfaceTimecardDto> invalidTimecards = new ArrayList<VenueInterfaceTimecardDto>();
+		
 		for (VenueInterfaceTimecardDto venueInterfaceTimecards : job.getVenueTimecardList()) {
 			if (venueInterfaceTimecards.getEmployeeId() == null)
 				invalidTimecards.add(venueInterfaceTimecards);
@@ -162,10 +161,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		if(job.getVenueTimecardList().isEmpty())
 			return;
 		
-		/*** Schedule Occupation Validation
-		 * Check timecards for corresponding ScheduleOccupation for the client.
-		 * If a Occupation does not exist report the error and remove the timecard from the batch.
-		 */
+		// Schedule Occupation Validation
 		invalidTimecards.clear();
 		for (VenueInterfaceTimecardDto timecards : job.getVenueTimecardList()) {
 			if (timecards.getPerformanceType() == null)
@@ -187,10 +183,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		if(job.getVenueTimecardList().isEmpty())
 			return;
 		
-		/*** Pay Type Validation
-		 * Check timecards for corresponding PayType.
-		 * If a PayType does not exist report the error and remove the timecard from the batch.
-		 */
+		// Pay Type Validation
 		List<String> payTypes = new ArrayList<String>();
 		for (VenueInterfaceTimecardDto tcRow : job.getVenueTimecardList()) 
 			payTypes.add(tcRow.getEarningsCode());
@@ -218,12 +211,12 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			}
 			venueInterfaceTimecardDao.updateTimecardStatus(timecardIds, VenueInterfaceStatusEnum.ERRORED, "VENUE TIMECARDS W/ INVALID EARNINGS_CODE / PAY_TYPE", job.getVenueBatch().getUpdateUser());
 		}
-		if(job.getVenueTimecardList().isEmpty())
+		if (job.getVenueTimecardList().isEmpty())
 			return;
-		//Construct a su_location.loc_code from State
+		// Construct a su_location.loc_code from State
 		String batchState = job.getVenueTimecardList().get(0).getWorkState();
 		LocationDto batchLocation = venueInterfaceTimecardDao.getLocationByState(batchState);
-		//Default Office is LA
+		// Default Office is LA
 		OfficeDto office = venueInterfaceTimecardDao.getOffceByAbrev("LA");
 		BatchDto batchDto = new BatchDto();
 		Batch batch = new Batch();
@@ -231,28 +224,95 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		batchDto.setOfficeId(office.getOfficeId());
 		batchDto.setOfficeInvoiceId(office.getOfficeId());
 		batchDto.setProjectId(job.getProjectRow().getProjectId());
-		batchDto.setWorkStartDate(returnEarliestDate(job.getVenueTimecardList()).toString());
-		//Set some defaults
+		batchDto.setWorkStartDate(returnEarliestDate(job.getVenueTimecardList()));
+		// Set some defaults
 		batchDto.setBatchType("Crew");
-		batchDto.setBatchDescription("Venue Interface import # "+job.getVenueBatch().getInterfaceBatchId());
+		batchDto.setBatchDescription("Venue Interface import # " + job.getVenueBatch().getInterfaceBatchId());
 		batchDto.setBatchStatus("Open");
 		batchDto.setIsAllowWalkingMeals(0);
 		batchDto.setIsWaiveMp(0);
 		batchDto.setIsIgnorePremiumOT(0);
+		batchDto.setInvoiceId(null);
 		batchDto.setUpdateUser(job.getVenueBatch().getUpdateUser());
+		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(batch, batchDto);
+		batch.setInvoiceId(null);
 		batch = batchDao.saveOrUpdateBatch(batch);
-		job.getVenueBatch().setBatchId(batch.getBatchId());	
+		BeanUtils.copyProperties(batchDto, batch);
 		
+		//TrackingKeySetDto trakingKeys = venueInterfaceTimecardDao.getTrackingKeySetByProject(job.getProjectRow().getProjectId());
+		
+		List<HourTimecardGrossDto> timecardGrossList = new ArrayList<HourTimecardGrossDto>();
+				
 		for(VenueInterfaceTimecardDto venueInterfaceTimecardDto : job.getVenueTimecardList()) {
-			HourTimecardDto hourTimecardDto = new HourTimecardDto();
-			BeanUtils.copyProperties(hourTimecardDto, venueInterfaceTimecardDto);
-			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+			PayTypeDto  payType = venueInterfaceTimecardDto.getPayType();	
+			HourTimecardGrossDto timecardGrossDto = new HourTimecardGrossDto();
+			timecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
+			timecardGrossDto.setScale(venueInterfaceTimecardDto.getScaleRate());
+			timecardGrossDto.setPayRate(venueInterfaceTimecardDto.getPaidRate());
+			timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
+			timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
+			timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
+			timecardGrossDto.setUnionLocalId(venueInterfaceTimecardDto.getUnionLocalId());
+			timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getUnionId());
+			timecardGrossDto.setContractUnionId(venueInterfaceTimecardDto.getContractUnionId());
+			timecardGrossDto.setContractUnionScheduleOccupationId(venueInterfaceTimecardDto.getContractUnionScheduleOccupationId());
+			timecardGrossDto.setContractUnionScheduleId(venueInterfaceTimecardDto.getContractUnionScheduleId());
+			timecardGrossDto.setClientProductionJobNumberId(venueInterfaceTimecardDto.getClientProdJobNumberId());
+			timecardGrossDto.setPayType(venueInterfaceTimecardDto.getEarningsCode());
+			timecardGrossDto.setWorkState(venueInterfaceTimecardDto.getWorkState());
+			timecardGrossDto.setWorkStartDate(venueInterfaceTimecardDto.getWorkStartDate());
+			timecardGrossDto.setWorkEndDate(venueInterfaceTimecardDto.getWorkEndDate());
+			timecardGrossDto.setDeleted(0);
+			timecardGrossList.add(timecardGrossDto);
+			timecardGrossDto.setIsHideRate(1);
+			timecardGrossDto.setIsMultiple(0);
+			timecardGrossDto.setSickTimeHours(BigDecimal.ZERO);
+			timecardGrossDto.setIsOverrideSickTimeHours(0);
+			timecardGrossDto.setSortOrder(0);
+			timecardGrossDto.setPayTypeId(payType.getPayTypeId());
+			timecardGrossDto.setPayTypeDescription(payType.getDescription());
+			timecardGrossDto.setIsUsage(payType.getIsUsage());
+			timecardGrossDto.setIsVacation(payType.getIsVacation());
+			timecardGrossDto.setIsHoliday(payType.getIsHoliday());
+			timecardGrossDto.setIsTaxable(payType.getIsTaxable());
+			timecardGrossDto.setIsMisc(payType.getIsMisc());
+			timecardGrossDto.setIsFringeable(payType.getIsFringeable());
+			timecardGrossDto.setIsCommissionable(payType.getIsCommissionable());
+			timecardGrossDto.setIsFeesable(payType.getIsFeesable());
+			timecardGrossDto.setIsExpense(payType.getIsExpense());
+			timecardGrossDto.setLocationId(batchDto.getLocationId());
+			//timecardGrossDto.setGeoCode(geoCode);
 			
+			BigDecimal payAmount = venueInterfaceTimecardDto.getScaleRate().multiply(venueInterfaceTimecardDto.getPaidRate().multiply(venueInterfaceTimecardDto.getWorkUnits()));
+			timecardGrossDto.setPayAmount(payAmount);
+			if (venueInterfaceTimecardDto.getIsCorpInd() == 1) {
+				timecardGrossDto.setRevMask(payType.getRevMaskCorp());
+				timecardGrossDto.setExpMask(payType.getExpMaskCorp());
+			} else {
+				timecardGrossDto.setRevMask(payType.getRevMask());
+				timecardGrossDto.setExpMask(payType.getExpMask());
+			}
+			if (payType.getIsFringeable() == 1)
+				timecardGrossDto.setPensionHours(venueInterfaceTimecardDto.getWorkUnits());
+			else
+				timecardGrossDto.setPensionHours(BigDecimal.ZERO);
+			
+			HourTimecardDto hourTimecardDto = new HourTimecardDto();
+			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+			
+			BeanUtils.copyProperties(hourTimecardDto, venueInterfaceTimecardDto);
+			hourTimecardDto.setHourTimecardGrossList(timecardGrossList);
+			hourTimecardDto.setProjectId(job.getProjectRow().getProjectId());
+			hourTimecardDto.setClientId(job.getClientRow().getClientId());
+			hourTimecardDto.setBatchId(batchDto.getBatchId());
+			hourTimecardDto.setBatchType(batchDto.getBatchType());
+			hourTimecardDto.setStartOfWeek(venueInterfaceTimecardDto.getWeekStartDate());
+			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);		
 			// Calculating Deductions
 			this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 			
-			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+			/*if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
 				if (!result) {
 					hourTimecardDto.setFringeStatus("fringeError");
@@ -262,13 +322,13 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				if (!result) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}
-			}
+			}*/
 		}
 		
 	}
 	
-	private static Date returnEarliestDate(List<VenueInterfaceTimecardDto> timecards){
-		Date earliestDate = null;
+	private static String returnEarliestDate(List<VenueInterfaceTimecardDto> timecards){
+		String earliestDate = null;
 		for(VenueInterfaceTimecardDto timecard : timecards){
 			if(earliestDate == null){
 				earliestDate = timecard.getWorkStartDate();

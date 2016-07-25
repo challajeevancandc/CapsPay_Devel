@@ -3,8 +3,6 @@ package com.capspay.service.venueInterface.impl;
 
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,15 +17,13 @@ import com.capspay.utils.VenueInterfaceStatusEnum;
 @Transactional
 public class VenueInterfaceTimecardServiceImpl implements VenueInterfaceTimecardService {
 	
-	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceTimecardServiceImpl.class);
 
 	@Autowired
 	VenueInterfaceTimecardDao venueInterfaceTimecardDao;
 	
 	
 	public List<VenueInterfaceTimecardDto> getVenueInterfaceTimecardListForBatch(Long interfaceBatchId) {
-		List<VenueInterfaceTimecardDto> venueInterfaceTimecardDto = venueInterfaceTimecardDao.getVenueInterfaceTimecardListForBatch(interfaceBatchId);
-		return venueInterfaceTimecardDto;
+		return  venueInterfaceTimecardDao.getVenueInterfaceTimecardListForBatch(interfaceBatchId);
 	}
 	
 	public void updateTimecardStatus(List<Long> timecardIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) {
@@ -40,10 +36,7 @@ public class VenueInterfaceTimecardServiceImpl implements VenueInterfaceTimecard
 	}
 	
 	public String fnZiptoGeocode(String zipcode) {
-		//Sanity check
-		String geocode = null;
-		geocode = venueInterfaceTimecardDao.fnZiptoGeocode(zipcode);
-		return geocode;
+		return venueInterfaceTimecardDao.fnZiptoGeocode(zipcode);
 	}
 	
 	public Integer deleteTimecards(Integer updateUser, Long batchId) {

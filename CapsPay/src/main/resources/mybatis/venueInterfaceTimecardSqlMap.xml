@@ -26,7 +26,7 @@
 		           t1.earnings_code AS earningsCode,
 		           RTRIM(LTRIM(t1.performance_type)) AS performanceType,
 		           t1.contract_name AS contractName,
-		           t1.contract_id AS idContract,
+		           t1.contract_id AS contractId,
 		           t1.worker_comp_type AS workerCompType,
 		           t1.paid_rate AS paidRate,
 		           t1.scale_rate AS scaleRate,
@@ -48,12 +48,12 @@
 		           t1.misc_amount AS miscAmount,
 		           t1.status AS status,
 		           t1.msg AS msg,
-		           hgso.schedule_occupation_id,
-		           hgso.schedule_id,
-		           uc.union_contract_id,
-		           ul.union_local_id,
-		           hgso.description AS occCodeDescription,
-		           t1.client_prod_job_num AS idClientProdJobNum
+		           hgso.schedule_occupation_id as contractUnionScheduleOccupationId,
+		           hgso.schedule_id as contractUnionScheduleId,
+		           uc.union_contract_id as contractUnionId,
+		           ul.union_local_id as unionLocalId,
+		           hgso.description AS occupationDescription,
+		           t1.client_prod_job_num AS clientProductionJobNumberId
 		FROM       Capspay.Vi_Interface_Timecard t1
 		INNER JOIN Capspay.Ax_Union_Local ul ON ul.union_id = RTRIM(LTRIM(t1.union_code))
 		                                        AND ul.is_deleted = 0
@@ -101,7 +101,7 @@
  		SELECT Capspay.fn_zip_to_geocode(#{zipcode}) as geocode;
  	</select>
  	
- 	<select id="getOfficeByAbrev" parameterType="java.lang.String" resultType="com.capspay.dto.combo.OfficeComboDto">
+ 	<select id="getOfficeByAbrev" parameterType="java.lang.String" resultType="com.capspay.dto.setup.OfficeDto">
 		SELECT t1.office_id AS officeId,
 		       concat(t1.office_abrev, ' - ', t1.process_center_name) AS processCenterName,
 		       t1.is_virtual_office AS isVirtualOffice
@@ -110,6 +110,47 @@
 		       AND t1.office_abrev = #{office} 
  	</select>
  
+  	<select id="getPayTypeListForPayTypes" parameterType="java.lang.String" resultType="com.capspay.dto.timecard.PayTypeDto">
+		SELECT    t1.pay_type_id AS payTypeId,
+		          t1.pay_type AS payType,
+		          t1.description AS description,
+		          t1.sort_order AS sortOrder,
+		          t1.is_multiple AS isMultiple,
+		          t1.is_usage AS isUsage,
+		          t1.scale AS scale,
+		          t1.is_vacation AS isVacation,
+		          t1.is_holiday AS isHoliday,
+		          t1.is_misc AS isMisc,
+		          t1.is_expense AS isExpense,
+		          t1.is_taxable AS isTaxable,
+		          t1.is_compable AS isCompable,
+		          t1.is_fringeable AS isFringeable,
+		          t1.is_commissionable AS isCommissionable,
+		          t1.is_feesable AS isFeesable,
+		          t1.is_regular_pay AS isRegularPay,
+		          t1.is_overtime_pay AS isOvertimePay,
+		          t1.is_supplemental_pay AS isSupplementalPay,
+		          t1.rev_mask AS revMask,
+		          t1.exp_mask AS expMask,
+		          t1.rev_mask_corp AS revMaskCorp,
+		          t1.exp_mask_corp AS expMaskCorp,
+		          t1.status AS status,
+		          t1.is_deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.created_on AS createDatetime,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
+		          t2.user_id AS updateUserid,
+		          t1.is_show_location AS isShowLocation,
+		          t1.is_sicktime_accrual AS isSickTimeAccrual
+		FROM      Capspay.Pr_Pay_Type t1
+		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
+		WHERE     t1.is_deleted = 0 
+				  AND t1.Pay_Type IN ${value}
+ 	</select>
  
+<!--  	<select id="getTrakingKeySetByProjectId" parameterType="java.lang.Integer" resultType="com.capspay.dto.system.TrackingKeySetDto">
+
+ 	</select> -->
 
 </mapper>

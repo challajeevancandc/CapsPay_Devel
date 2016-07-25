@@ -2,8 +2,6 @@ package com.capspay.service.venueInterface.impl;
 
 import java.util.Date;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,8 +16,6 @@ import com.capspay.service.venueInterface.VenueInterfaceAuditService;
 @Transactional
 public class VenueInterfaceAuditServiceImpl implements VenueInterfaceAuditService {
 	
-	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceAuditServiceImpl.class);
-
 	@Autowired
 	VenueInterfaceAuditDao venueInterfaceAuditDao;
 	
