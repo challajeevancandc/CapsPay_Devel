@@ -75,7 +75,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	public boolean processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) {
 		logger.info("processFeeOnGross - Started");
 		try {
-			
+			feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>(); 
 			Integer clientPayrollWeeks = 0;
 			String previousWorkStartDate = EMPTY_STRING;
 			String previousWorkState   = EMPTY_STRING;
@@ -602,6 +602,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 		//clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId);
 		
+		feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
+		
 		feesableFringeList = this.gtnBillingDao.getFeesableFringeList(invoiceGroupId);
 		
 		int i = 0 ;
@@ -903,6 +905,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 		GtnTimecardBillingDto taxBillingDto = new GtnTimecardBillingDto();
 		GtnTimecardBillingDto taxBillingListDto = new GtnTimecardBillingDto();
+		
+		feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
 		//Load Client Payroll Weeks
 		clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId); 
 		
@@ -1201,7 +1205,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> batchLevelFeeList = new ArrayList<GtnTimecardBillingDto>();
 		BatchBillingFee batchBillingFee = new BatchBillingFee();
-		
+		feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
 		//Load Client Payroll Weeks
 		clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId); // all the time it is coming 0 in Existing
 		batchLevelFeeList = this.gtnBillingDao.getBatchLevelFeeList(invoiceGroupId);
@@ -1360,6 +1364,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> wCompFeeList = new ArrayList<GtnTimecardBillingDto>();
 		BillingFee billingFee = new BillingFee();
+		
+		feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
 		
 		GtnTimecardBillingDto wCompDto = new GtnTimecardBillingDto();
 		GtnTimecardBillingDto wCompListDto = new GtnTimecardBillingDto();
@@ -1730,11 +1736,18 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	private void incrementFeeTypeInvoiceFee(Integer feeTypeId, BigDecimal amount) {
 
 		BigDecimal fee = BigDecimal.ZERO;
+		
 		if (!feeTypeInvoiceFee.isEmpty() && feeTypeInvoiceFee.containsKey(feeTypeId)) {
 			fee = feeTypeInvoiceFee.get(feeTypeId); 
-			fee = feeTypeInvoiceFee.get(feeTypeId) == null ? BigDecimal.ZERO : feeTypeInvoiceFee.get(feeTypeId);
+			
+			if (fee == null) {
+				fee = BigDecimal.ZERO;
+			}
 		}
+		
 		feeTypeInvoiceFee.put(feeTypeId, fee.add(amount));
+		
+		System.out.println(fee.add(amount));
 	}
 
 }
