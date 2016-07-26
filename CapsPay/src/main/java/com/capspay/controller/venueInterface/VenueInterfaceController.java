@@ -64,12 +64,11 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	
 	@SuppressWarnings("unused")
 	@RequestMapping(value = "/venueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST)
-	public void venueInterfaceProcess(Long interfaceBatchId ) throws Exception {
+	public String venueInterfaceProcess(Long interfaceBatchId ) throws Exception {
 		
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
 		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
 		ClientDto clientDto = null;
-		interfaceBatchId = 11512L;
 		
 		try {
 			venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
@@ -77,7 +76,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 			venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 			venueInterfaceAuditDto.setMessage("Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct.");
-			return;
+			return "Venue Batch -" + interfaceBatchId + "- cannot be processed. Please check to make sure all parameters are correct.";
 		}
 		
 		if (venueInterfaceBatchDto == null) {
@@ -141,7 +140,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 			venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 			venueInterfaceAuditDto.setMessage("Employees for interface_batch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.");
-			return;
+			return "Employees for interface_batch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.";
 		}
 		
 		if (viEmpList.size() > 0) {
@@ -171,8 +170,8 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			// This an exception not intentionally thrown!
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 			venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
-			venueInterfaceAuditDto.setMessage("Timecards for interface_batch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.");
-			return;
+			venueInterfaceAuditDto.setMessage("Timecards for interfaceBatch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.");
+			return "Timecards for interfaceBatch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.";
 		}
        //code
 		venueInterfaceAuditDto = new VenueInterfaceAuditDto();
@@ -191,6 +190,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		return "Timecards Imported Successfully";
 		
 	}
 	
