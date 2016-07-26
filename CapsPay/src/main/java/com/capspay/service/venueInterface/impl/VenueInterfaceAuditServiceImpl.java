@@ -26,9 +26,8 @@ public class VenueInterfaceAuditServiceImpl implements VenueInterfaceAuditServic
 	public VenueInterfaceAuditDto saveOrUpdateVenueInterfaceAudit(VenueInterfaceAuditDto venueInterfaceAuditDto) {
 		if(venueInterfaceAuditDto.getMessage() == null) {
 			venueInterfaceAuditDto.setMessage("ERROR: NO MSG GIVEN - NOTIFY SYSTEMS ADMINISTRATION.");
-		}
-		else if(venueInterfaceAuditDto.getMessage().length()>255) {
-			venueInterfaceAuditDto.setMessage(venueInterfaceAuditDto.getMessage().substring(0,255));
+		} else if (venueInterfaceAuditDto.getMessage().length() > 255) {
+			venueInterfaceAuditDto.setMessage(venueInterfaceAuditDto.getMessage().substring(0, 255));
 		}
 		VenueInterfaceAudit venueInterfaceAudit = new VenueInterfaceAudit();
 		venueInterfaceAuditDto.setCreatedDatetime(new Date());

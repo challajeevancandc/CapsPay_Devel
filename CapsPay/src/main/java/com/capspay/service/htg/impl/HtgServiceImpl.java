@@ -177,6 +177,10 @@ public class HtgServiceImpl implements HtgService
 					timecardDay.setTimeIn(timecardDay.getSagMakeUpWardToIn());
 				}
 				
+				if (timecardDay.getTravelToLeave().compareTo(timecardDay.getTimeIn()) < 0) {
+					timecardDay.setTimeIn(timecardDay.getTravelToLeave());
+				}
+				
 				if (timecardDay.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0) {
 					// travel arrived time is less than Make up out time 
 					if (timecardDay.getTravelToArrive().compareTo(timecardDay.getSagMakeUpWardToOut()) < 0) {
