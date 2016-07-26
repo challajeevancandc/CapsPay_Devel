@@ -328885,6 +328885,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
     },
     clearUnlockSSN: function() {
+        var me = this;
         me.lookupReference('txtEmployeeDataSSN').show();
         me.lookupReference('txtLastName').show();
         me.lookupReference('cmbGender').show();
@@ -371759,5 +371760,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
