@@ -16,6 +16,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		boolean validRequest = true;
 		// No security for Java scripts and login page.
 		if (request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
+				&& !request.getRequestURL().toString().contains("/venueInterfaceController/")
 				&& !request.getRequestURL().toString().contains("/loginController/") && !request.getRequestURL().toString().contains("/submitReportController/") && !request.getRequestURL().toString().contains("/timecardController/")) {
 			boolean isSecured = false;
 			// Check whether request contains token or not.
