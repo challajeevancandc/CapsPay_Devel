@@ -1274,10 +1274,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												    keyNavEnabled : false,
 												    mouseWheelEnabled : false
 												},
-												width : 80,
-												renderer : function(value) {
-													return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-												}
+												width : 80
 											},
 											{
 												xtype : 'checkcolumn',
