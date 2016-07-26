@@ -10,6 +10,7 @@ import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.BatchDao;
@@ -244,75 +245,151 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		
 		List<HourTimecardGrossDto> timecardGrossList = new ArrayList<HourTimecardGrossDto>();
 				
-		for(VenueInterfaceTimecardDto venueInterfaceTimecardDto : job.getVenueTimecardList()) {
-			PayTypeDto  payType = venueInterfaceTimecardDto.getPayType();	
-			HourTimecardGrossDto timecardGrossDto = new HourTimecardGrossDto();
-			timecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
-			timecardGrossDto.setScale(venueInterfaceTimecardDto.getScaleRate());
-			timecardGrossDto.setPayRate(venueInterfaceTimecardDto.getPaidRate());
-			timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
-			timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
-			timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
-			timecardGrossDto.setUnionLocalId(venueInterfaceTimecardDto.getUnionLocalId());
-			timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getUnionId());
-			timecardGrossDto.setContractUnionId(venueInterfaceTimecardDto.getContractUnionId());
-			timecardGrossDto.setContractUnionScheduleOccupationId(venueInterfaceTimecardDto.getContractUnionScheduleOccupationId());
-			timecardGrossDto.setContractUnionScheduleId(venueInterfaceTimecardDto.getContractUnionScheduleId());
-			timecardGrossDto.setClientProductionJobNumberId(venueInterfaceTimecardDto.getClientProdJobNumberId());
-			timecardGrossDto.setPayType(venueInterfaceTimecardDto.getEarningsCode());
-			timecardGrossDto.setWorkState(venueInterfaceTimecardDto.getWorkState());
-			timecardGrossDto.setWorkStartDate(venueInterfaceTimecardDto.getWorkStartDate());
-			timecardGrossDto.setWorkEndDate(venueInterfaceTimecardDto.getWorkEndDate());
-			timecardGrossDto.setDeleted(0);
-			timecardGrossList.add(timecardGrossDto);
-			timecardGrossDto.setIsHideRate(1);
-			timecardGrossDto.setIsMultiple(0);
-			timecardGrossDto.setSickTimeHours(BigDecimal.ZERO);
-			timecardGrossDto.setIsOverrideSickTimeHours(0);
-			timecardGrossDto.setSortOrder(0);
-			timecardGrossDto.setPayTypeId(payType.getPayTypeId());
-			timecardGrossDto.setPayTypeDescription(payType.getDescription());
-			timecardGrossDto.setIsUsage(payType.getIsUsage());
-			timecardGrossDto.setIsVacation(payType.getIsVacation());
-			timecardGrossDto.setIsHoliday(payType.getIsHoliday());
-			timecardGrossDto.setIsTaxable(payType.getIsTaxable());
-			timecardGrossDto.setIsMisc(payType.getIsMisc());
-			timecardGrossDto.setIsFringeable(payType.getIsFringeable());
-			timecardGrossDto.setIsCommissionable(payType.getIsCommissionable());
-			timecardGrossDto.setIsFeesable(payType.getIsFeesable());
-			timecardGrossDto.setIsExpense(payType.getIsExpense());
-			timecardGrossDto.setLocationId(batchDto.getLocationId());
-			//timecardGrossDto.setGeoCode(geoCode);
-			
-			BigDecimal payAmount = venueInterfaceTimecardDto.getScaleRate().multiply(venueInterfaceTimecardDto.getPaidRate().multiply(venueInterfaceTimecardDto.getWorkUnits()));
-			timecardGrossDto.setPayAmount(payAmount);
-			if (venueInterfaceTimecardDto.getIsCorpInd() == 1) {
-				timecardGrossDto.setRevMask(payType.getRevMaskCorp());
-				timecardGrossDto.setExpMask(payType.getExpMaskCorp());
-			} else {
-				timecardGrossDto.setRevMask(payType.getRevMask());
-				timecardGrossDto.setExpMask(payType.getExpMask());
+		Map<String, List<HourTimecardGrossDto>> map = new HashMap<String, List<HourTimecardGrossDto>>();
+		List<HourTimecardGrossDto> hourTimecardGrossDto = null;
+		HourTimecardGrossDto timecardGrossDto = null;
+		String geoCode = null;
+		for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : job.getVenueTimecardList()) {
+			geoCode = venueInterfaceTimecardDao.getGeocode(venueInterfaceTimecardDto.getWorkZip());
+			timecardGrossDto = new HourTimecardGrossDto();
+			PayTypeDto payType = null;
+			String Ssn = venueInterfaceTimecardDto.getSsn();
+			if (map.containsKey(Ssn)) {
+				payType = venueInterfaceTimecardDto.getPayType();
+
+				timecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
+				timecardGrossDto.setScale(venueInterfaceTimecardDto.getScaleRate());
+				timecardGrossDto.setPayRate(venueInterfaceTimecardDto.getPaidRate());
+				timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
+				timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
+				timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
+				timecardGrossDto.setUnionLocalId(venueInterfaceTimecardDto.getUnionLocalId());
+				timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
+				timecardGrossDto.setContractUnionId(venueInterfaceTimecardDto.getContractUnionId());
+				timecardGrossDto.setContractUnionScheduleOccupationId(venueInterfaceTimecardDto.getContractUnionScheduleOccupationId());
+				timecardGrossDto.setContractUnionScheduleId(venueInterfaceTimecardDto.getContractUnionScheduleId());
+				timecardGrossDto.setClientProductionJobNumberId(venueInterfaceTimecardDto.getClientProdJobNumberId());
+				timecardGrossDto.setPayType(venueInterfaceTimecardDto.getEarningsCode());
+				timecardGrossDto.setWorkState(venueInterfaceTimecardDto.getWorkState());
+				timecardGrossDto.setWorkStartDate(venueInterfaceTimecardDto.getWorkStartDate());
+				timecardGrossDto.setWorkEndDate(venueInterfaceTimecardDto.getWorkEndDate());
+				timecardGrossDto.setDeleted(0);
+				timecardGrossDto.setIsHideRate(1);
+				timecardGrossDto.setIsMultiple(0);
+				timecardGrossDto.setSickTimeHours(BigDecimal.ZERO);
+				timecardGrossDto.setIsOverrideSickTimeHours(0);
+				timecardGrossDto.setSortOrder(0);
+				timecardGrossDto.setPayTypeId(payType.getPayTypeId());
+				timecardGrossDto.setPayTypeDescription(payType.getDescription());
+				timecardGrossDto.setIsUsage(payType.getIsUsage());
+				timecardGrossDto.setIsVacation(payType.getIsVacation());
+				timecardGrossDto.setIsHoliday(payType.getIsHoliday());
+				timecardGrossDto.setIsTaxable(payType.getIsTaxable());
+				timecardGrossDto.setIsMisc(payType.getIsMisc());
+				timecardGrossDto.setIsFringeable(payType.getIsFringeable());
+				timecardGrossDto.setIsCommissionable(payType.getIsCommissionable());
+				timecardGrossDto.setIsFeesable(payType.getIsFeesable());
+				timecardGrossDto.setIsExpense(payType.getIsExpense());
+				timecardGrossDto.setLocationId(batchDto.getLocationId());
+				timecardGrossDto.setStartOfWeek(venueInterfaceTimecardDto.getWeekStartDate());
+				timecardGrossDto.setGeoCode(geoCode);
+
+				BigDecimal payAmount = venueInterfaceTimecardDto.getScaleRate().multiply(venueInterfaceTimecardDto.getPaidRate().multiply(venueInterfaceTimecardDto.getWorkUnits()));
+				timecardGrossDto.setPayAmount(payAmount);
+				if (venueInterfaceTimecardDto.getIsCorpInd() == 1) {
+					timecardGrossDto.setRevMask(payType.getRevMaskCorp());
+					timecardGrossDto.setExpMask(payType.getExpMaskCorp());
+				} else {
+					timecardGrossDto.setRevMask(payType.getRevMask());
+					timecardGrossDto.setExpMask(payType.getExpMask());
+				}
+				if (payType.getIsFringeable() == 1)
+					timecardGrossDto.setPensionHours(venueInterfaceTimecardDto.getWorkUnits());
+				else
+					timecardGrossDto.setPensionHours(BigDecimal.ZERO);
+
+				map.get(Ssn).add(timecardGrossDto);
+
+				// timecardGrossList.add(timecardGrossDto);
 			}
-			if (payType.getIsFringeable() == 1)
-				timecardGrossDto.setPensionHours(venueInterfaceTimecardDto.getWorkUnits());
-			else
-				timecardGrossDto.setPensionHours(BigDecimal.ZERO);
 			
+			else {
+				hourTimecardGrossDto = new ArrayList<HourTimecardGrossDto>();
+		        payType = venueInterfaceTimecardDto.getPayType();	
+				
+				
+				timecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
+				timecardGrossDto.setScale(venueInterfaceTimecardDto.getScaleRate());
+				timecardGrossDto.setPayRate(venueInterfaceTimecardDto.getPaidRate());
+				timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
+				timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
+				timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
+				timecardGrossDto.setUnionLocalId(venueInterfaceTimecardDto.getUnionLocalId());
+				timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getUnionId());
+				timecardGrossDto.setContractUnionId(venueInterfaceTimecardDto.getContractUnionId());
+				timecardGrossDto.setContractUnionScheduleOccupationId(venueInterfaceTimecardDto.getContractUnionScheduleOccupationId());
+				timecardGrossDto.setContractUnionScheduleId(venueInterfaceTimecardDto.getContractUnionScheduleId());
+				timecardGrossDto.setClientProductionJobNumberId(venueInterfaceTimecardDto.getClientProdJobNumberId());
+				timecardGrossDto.setPayType(venueInterfaceTimecardDto.getEarningsCode());
+				timecardGrossDto.setWorkState(venueInterfaceTimecardDto.getWorkState());
+				timecardGrossDto.setWorkStartDate(venueInterfaceTimecardDto.getWorkStartDate());
+				timecardGrossDto.setWorkEndDate(venueInterfaceTimecardDto.getWorkEndDate());
+				timecardGrossDto.setDeleted(0);
+				timecardGrossDto.setIsHideRate(1);
+				timecardGrossDto.setIsMultiple(0);
+				timecardGrossDto.setSickTimeHours(BigDecimal.ZERO);
+				timecardGrossDto.setIsOverrideSickTimeHours(0);
+				timecardGrossDto.setSortOrder(0);
+				timecardGrossDto.setPayTypeId(payType.getPayTypeId());
+				timecardGrossDto.setPayTypeDescription(payType.getDescription());
+				timecardGrossDto.setIsUsage(payType.getIsUsage());
+				timecardGrossDto.setIsVacation(payType.getIsVacation());
+				timecardGrossDto.setIsHoliday(payType.getIsHoliday());
+				timecardGrossDto.setIsTaxable(payType.getIsTaxable());
+				timecardGrossDto.setIsMisc(payType.getIsMisc());
+				timecardGrossDto.setIsFringeable(payType.getIsFringeable());
+				timecardGrossDto.setIsCommissionable(payType.getIsCommissionable());
+				timecardGrossDto.setIsFeesable(payType.getIsFeesable());
+				timecardGrossDto.setIsExpense(payType.getIsExpense());
+				timecardGrossDto.setLocationId(batchDto.getLocationId());
+				timecardGrossDto.setStartOfWeek(venueInterfaceTimecardDto.getWeekStartDate());
+				timecardGrossDto.setGeoCode(geoCode);
+				
+				BigDecimal payAmount = venueInterfaceTimecardDto.getScaleRate().multiply(venueInterfaceTimecardDto.getPaidRate().multiply(venueInterfaceTimecardDto.getWorkUnits()));
+				timecardGrossDto.setPayAmount(payAmount);
+				if (venueInterfaceTimecardDto.getIsCorpInd() == 1) {
+					timecardGrossDto.setRevMask(payType.getRevMaskCorp());
+					timecardGrossDto.setExpMask(payType.getExpMaskCorp());
+				} else {
+					timecardGrossDto.setRevMask(payType.getRevMask());
+					timecardGrossDto.setExpMask(payType.getExpMask());
+				}
+				if (payType.getIsFringeable() == 1)
+					timecardGrossDto.setPensionHours(venueInterfaceTimecardDto.getWorkUnits());
+				else
+					timecardGrossDto.setPensionHours(BigDecimal.ZERO);
+				hourTimecardGrossDto.add(timecardGrossDto);
+				map.put(Ssn, hourTimecardGrossDto);
+			}
+					
+		}
+		
+		for (String existingssn : map.keySet()) {
+			
+			timecardGrossList = map.get(existingssn);
 			HourTimecardDto hourTimecardDto = new HourTimecardDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-			
-			BeanUtils.copyProperties(hourTimecardDto, venueInterfaceTimecardDto);
+			BeanUtils.copyProperties(hourTimecardDto, timecardGrossList.get(0));
 			hourTimecardDto.setHourTimecardGrossList(timecardGrossList);
 			hourTimecardDto.setProjectId(job.getProjectRow().getProjectId());
 			hourTimecardDto.setClientId(job.getClientRow().getClientId());
 			hourTimecardDto.setBatchId(batchDto.getBatchId());
 			hourTimecardDto.setBatchType(batchDto.getBatchType());
-			hourTimecardDto.setStartOfWeek(venueInterfaceTimecardDto.getWeekStartDate());
-			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);		
-			// Calculating Deductions
-			this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			hourTimecardDto.setStartOfWeek(timecardGrossList.get(0).getStartOfWeek());
+
+			hourTimecardDto = saveOrUpdateHourTimecard(hourTimecardDto);
 			
-			/*if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
 				if (!result) {
 					hourTimecardDto.setFringeStatus("fringeError");
@@ -322,11 +399,28 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				if (!result) {
 					hourTimecardDto.setFringeStatus("fringeError");
 				}
-			}*/
+			}
+			
+			// Calculating Deductions
+			this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 		}
-		
+
 	}
-	
+		
+		
+
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	private HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) {
+
+		try {
+			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return hourTimecardDto;
+	}
+
 	private static String returnEarliestDate(List<VenueInterfaceTimecardDto> timecards){
 		String earliestDate = null;
 		for(VenueInterfaceTimecardDto timecard : timecards){

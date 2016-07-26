@@ -35,8 +35,8 @@ public class VenueInterfaceTimecardServiceImpl implements VenueInterfaceTimecard
 		return venueInterfaceTimecardDao.getScheduleOccupationCodeForClient(contractId);
 	}
 	
-	public String fnZiptoGeocode(String zipcode) {
-		return venueInterfaceTimecardDao.fnZiptoGeocode(zipcode);
+	public String getGeocode(String zipcode) {
+		return venueInterfaceTimecardDao.getGeocode(zipcode);
 	}
 	
 	public Integer deleteTimecards(Integer updateUser, Long batchId) {

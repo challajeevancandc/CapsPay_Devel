@@ -17,7 +17,7 @@ public interface VenueInterfaceTimecardDao {
 	
 	String getScheduleOccupationCodeForClient(Integer contractId);
 	
-	String fnZiptoGeocode(String zipcode);
+	String getGeocode(String zipcode);
 	
     Integer deleteTimecards(Integer updateUser, Long batchId);
     
