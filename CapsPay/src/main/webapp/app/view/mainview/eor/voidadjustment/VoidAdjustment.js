@@ -471,7 +471,7 @@ Ext
 													{
 														columnWidth : 0.3,
 														xtype : 'container',
-														maxWidth : 450,
+														maxWidth : 500,
 														items : [
 																{
 																	columnWidth : .03,
@@ -484,7 +484,7 @@ Ext
 																	queryMode : 'local',
 																	forceSelection : true,
 																	width : '100%',
-																	maxWidth : 300,
+																	maxWidth : 350,
 																	reference : 'cmbAdjustmentBatch',
 																	bind : {
 																		store : '{adjustmentBatchList}'
@@ -497,7 +497,7 @@ Ext
 																	fieldLabel : 'Adjustment Batch',
 																	labelWidth : 110,
 																	width : '100%',
-																	maxWidth : 300,
+																	maxWidth : 350,
 																	hidden : true,
 																	value : 'Not used by Wage Move',
 																	reference : 'dspAdjustmentBatch',

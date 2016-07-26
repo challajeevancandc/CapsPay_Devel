@@ -619,7 +619,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			me.enableDisablebuttons(null);
 			Ext.Ajax.request({
 				url : 'submitReportController/printChecks',
-				timeout: 360000,
+				timeout: 600000,
 				method : 'POST',
 				headers:{
 					"Accept":"application/json"
