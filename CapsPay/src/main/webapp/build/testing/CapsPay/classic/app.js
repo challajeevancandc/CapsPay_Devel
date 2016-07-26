@@ -362471,12 +362471,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         }
                     }
                 }
-                if (me.timecardType != null && (me.timecardType == '7S' || me.timecardType == '7DSAG' || me.timecardType == 'C2' || me.timecardType == 'CREW2')) {
-                    if ((me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) > 0) || (me.getFloatValue(record.get('travelToLeave')) > me.getFloatValue(record.get('travelToArrive')) && me.getFloatValue(record.get('travelToArrive')) != 0) || (me.getFloatValue(record.get('travelToLeave')) > 0 && me.getFloatValue(record.get('travelToLeave')) == me.getFloatValue(record.get('travelToArrive'))) || (me.getFloatValue(record.get('travelToLeave')) > 0 && me.getFloatValue(record.get('travelToLeave')) >= me.getFloatValue(record.get('timeIn'))) || (me.getFloatValue(record.get('travelToArrive')) > 0 && me.getFloatValue(record.get('travelToArrive')) > me.getFloatValue(record.get('timeIn')))) {
-                        errorList.push("Invalid Travel To Leave/Arrive times on day " + dayOfWeek + " " + gridDate);
-                        isTimecardDayValid = false;
-                    }
-                }
+                /*				if (me.timecardType != null && (me.timecardType == '7S' || me.timecardType == '7DSAG' || me.timecardType == 'C2' || me.timecardType == 'CREW2')) {
+					if ((me.getFloatValue(record.get('travelToLeave')) == 0 && me.getFloatValue(record.get('travelToArrive')) > 0) 
+							|| (me.getFloatValue(record.get('travelToLeave')) > me.getFloatValue(record.get('travelToArrive')) && me.getFloatValue(record.get('travelToArrive')) != 0 )
+							|| (me.getFloatValue(record.get('travelToLeave')) > 0 && me.getFloatValue(record.get('travelToLeave')) == me.getFloatValue(record.get('travelToArrive')) )
+							|| (me.getFloatValue(record.get('travelToLeave')) > 0 && me.getFloatValue(record.get('travelToLeave')) >= me.getFloatValue(record.get('timeIn')) )
+							|| (me.getFloatValue(record.get('travelToArrive')) > 0 && me.getFloatValue(record.get('travelToArrive')) > me.getFloatValue(record.get('timeIn')) )
+							
+					) {
+						errorList.push("Invalid Travel To Leave/Arrive times on day "+ dayOfWeek + " " + gridDate);
+						isTimecardDayValid = false;
+					}
+				}*/
                 /*if (me.timecardType != null && me.timecardType == '7DSAG') {
 					if ((me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0) 
 							|| (me.getFloatValue(record.get('sagMakeUpWardToIn')) > me.getFloatValue(record.get('sagMakeUpWardToOut')) && me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 )
