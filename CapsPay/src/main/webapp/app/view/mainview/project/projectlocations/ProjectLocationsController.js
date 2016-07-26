@@ -11,6 +11,9 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
     
     onLocationCodeSelect : function(cmb, record, eOpts) {
     	var me = this;
+    	if (record.get('locationName') == 'Georgia' || record.get('locationName') == 'Louisiana') {
+    		Helper.showMessage('Warning', "You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.", null, Ext.MessageBox.ALERT);
+    	}
     	me.lookupReference('cmbCountry').setValue(record.get('country'));
     	if (record.get('country') != 'US' || record.get('country') != 'CA') {
 			me.onCountrySelect();
