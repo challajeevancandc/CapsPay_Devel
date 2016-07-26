@@ -2216,22 +2216,26 @@ public class HtgServiceImpl implements HtgService
 
 		
 		tcd.setElapsedHours(tcd.getTimeOut().subtract(tcd.getTimeIn()));
+		boolean timeGaps = false;
 		
 		// In Time
 		if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
 			if (tcd.getSagMakeUpWardToIn().compareTo(tempIn) < 0) {
 				// Don't leave gaps - add to Work time 
 				tempIn = tcd.getSagMakeUpWardToIn();
+				timeGaps = true;
 			}
 			
 			if (tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0 && tcd.getTravelToArrive().compareTo(tcd.getSagMakeUpWardToOut()) > 0) {
 				// Don't leave gaps - add to Work time 
+				timeGaps = true;
 				tcd.setSagMakeUpWardToOut(tcd.getTravelToArrive());
 			}
 		} else {
 			if (tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0 && tcd.getTravelToArrive().compareTo(tempIn) > 0) {
 				// Don't leave gaps - add to Work time 
 				tempIn = tcd.getTravelToArrive();
+				timeGaps = true;
 			}
 		}
 		
@@ -2240,17 +2244,24 @@ public class HtgServiceImpl implements HtgService
 			if (tcd.getSagMakeUpWardFromOut().compareTo(tempOut) < 0) {
 				// Don't leave gaps - add to Work time 
 				tempOut = tcd.getSagMakeUpWardFromOut();
+				timeGaps = true;
 			}
 			
 			if (tcd.getTravelFromLeave().compareTo(BigDecimal.ZERO) > 0 && tcd.getTravelFromLeave().compareTo(tcd.getSagMakeUpWardFromIn()) > 0) {
 				// Don't leave gaps - add to Work time 
 				tcd.setSagMakeUpWardToIn(tcd.getTravelToLeave());
+				timeGaps = true;
 			}
 		} else {
 			if (tcd.getTravelFromLeave().compareTo(BigDecimal.ZERO) > 0 && tcd.getTravelFromLeave().compareTo(tempOut) > 0) {
 				// Don't leave gaps - add to Work time 
 				tempOut = tcd.getTravelFromLeave();
+				timeGaps = true;
 			}
+		}
+		
+		if (timeGaps) {
+			tch.getMessageList().add(new MessageDto(0, "There are gaps in time punches on " + tcd.getGridDate()));
 		}
 					
 		// Check for unpaid travel
