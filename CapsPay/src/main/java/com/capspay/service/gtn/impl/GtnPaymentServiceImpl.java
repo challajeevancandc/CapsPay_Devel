@@ -27,7 +27,6 @@ import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
-import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.gtn.GtnCalculationService;
@@ -86,7 +85,6 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			
 			int prevEorEmployeeId = 0;
 			String prevName = null;
-			String prevLastName = null;
 			String prevSsn = null;
 			
 			BigDecimal netZeroDeduction = BigDecimal.ZERO;
