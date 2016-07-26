@@ -291565,10 +291565,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         });
         me.myMask.show();
         var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-        Ext.Ajax.setTimeout(360000);
+        Ext.Ajax.setTimeout(600000);
         Ext.Ajax.request({
             url: serviceUrl,
-            timeout: 360000,
+            timeout: 600000,
             method: 'POST',
             params: paramsObject,
             success: function(response) {
@@ -291905,7 +291905,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         var me = this;
         Ext.Ajax.request({
             url: serviceUrl,
-            timeout: 360000,
+            timeout: 600000,
             method: 'POST',
             params: paramsObject,
             //jsonData : formValues,
@@ -339466,10 +339466,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
             };
         var rec = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
         me.lookupReference('preInvoiceAuditListGrid').getStore().remove(rec);
-        Ext.Ajax.setTimeout(360000);
+        Ext.Ajax.setTimeout(600000);
         Ext.Ajax.request({
             url: 'preInvoiceAuditController/finalizeInvoiceGroup',
-            timeout: 360000,
+            timeout: 600000,
             //120 seconds
             method: 'POST',
             jsonData: paramsObject,
@@ -340673,10 +340673,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindowController', {
     },
     sendAjaxRequest: function(serviceUrl, printJobs) {
         var me = this;
-        Ext.Ajax.setTimeout(360000);
+        Ext.Ajax.setTimeout(600000);
         Ext.Ajax.request({
             url: 'submitReportController/printChecks',
-            timeout: 360000,
+            timeout: 600000,
             method: 'POST',
             headers: {
                 "Accept": "application/json"
@@ -341362,7 +341362,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             me.enableDisablebuttons(null);
             Ext.Ajax.request({
                 url: 'submitReportController/printChecks',
-                timeout: 360000,
+                timeout: 600000,
                 method: 'POST',
                 headers: {
                     "Accept": "application/json"
@@ -344729,7 +344729,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                         {
                             columnWidth: 0.3,
                             xtype: 'container',
-                            maxWidth: 450,
+                            maxWidth: 500,
                             items: [
                                 {
                                     columnWidth: 0.03,
@@ -344742,7 +344742,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                     queryMode: 'local',
                                     forceSelection: true,
                                     width: '100%',
-                                    maxWidth: 300,
+                                    maxWidth: 350,
                                     reference: 'cmbAdjustmentBatch',
                                     bind: {
                                         store: '{adjustmentBatchList}'
@@ -344755,7 +344755,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                     fieldLabel: 'Adjustment Batch',
                                     labelWidth: 110,
                                     width: '100%',
-                                    maxWidth: 300,
+                                    maxWidth: 350,
                                     hidden: true,
                                     value: 'Not used by Wage Move',
                                     reference: 'dspAdjustmentBatch',
@@ -362477,12 +362477,22 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         isTimecardDayValid = false;
                     }
                 }
-                if (me.timecardType != null && (me.timecardType == '7S' || me.timecardType == '7DSAG')) {
-                    if ((me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0) || (me.getFloatValue(record.get('sagMakeUpWardToIn')) > me.getFloatValue(record.get('sagMakeUpWardToOut')) && me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0) || (me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == me.getFloatValue(record.get('sagMakeUpWardToOut'))) || (me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) <= me.getFloatValue(record.get('travelToLeave'))) || (me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) <= me.getFloatValue(record.get('travelToArrive'))) || (me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) <= me.getFloatValue(record.get('travelToLeave'))) || (me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) <= me.getFloatValue(record.get('travelToArrive'))) || (me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) >= me.getFloatValue(record.get('timeIn'))) || (me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) > me.getFloatValue(record.get('timeIn')))) {
-                        errorList.push("Invalid Makeup/Wardbrobe In/Out times on day " + dayOfWeek + " " + gridDate);
-                        isTimecardDayValid = false;
-                    }
-                }
+                /*if (me.timecardType != null && me.timecardType == '7DSAG') {
+					if ((me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0) 
+							|| (me.getFloatValue(record.get('sagMakeUpWardToIn')) > me.getFloatValue(record.get('sagMakeUpWardToOut')) && me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 )
+							|| (me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == me.getFloatValue(record.get('sagMakeUpWardToOut')) )
+							|| (me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) <= me.getFloatValue(record.get('travelToLeave')) )
+							|| (me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) <= me.getFloatValue(record.get('travelToArrive')) )
+							|| (me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) <= me.getFloatValue(record.get('travelToLeave')) )
+							|| (me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) <= me.getFloatValue(record.get('travelToArrive')) )
+							|| (me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) >= me.getFloatValue(record.get('timeIn')) )
+							|| (me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) > me.getFloatValue(record.get('timeIn')) )
+							
+					) {
+						errorList.push("Invalid Makeup/Wardbrobe In/Out times on day "+ dayOfWeek + " " + gridDate);
+						isTimecardDayValid = false;
+					}
+				}*/
                 if (me.getFloatValue(record.get('timeSetDismissal')) > 0 && me.getFloatValue(record.get('timeOut')) == 0) {
                     record.set('timeOut', record.get('timeSetDismissal'));
                 }
