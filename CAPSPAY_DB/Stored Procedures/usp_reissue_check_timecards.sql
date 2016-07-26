@@ -1,6 +1,8 @@
 CREATE PROCEDURE Capspay.usp_reissue_check_timecards (@P_Reissue_Batch_Id      BIGINT,
                                                       @P_Original_Pay_Sheet_Id VARCHAR(Max),
-                                                      @P_User_Id               INT)
+                                                      @P_User_Id               INT,
+                                                      @P_Batch_Notes           VARCHAR(255),
+                                                      @P_Customer_Notes        VARCHAR(255))
 AS
     SET Nocount ON;
 
@@ -24,6 +26,45 @@ AS
 
       EXEC sp_executesql
         @Sql
+
+      --Insert Batch Notes for the void batch
+      INSERT INTO Capspay.Su_Text
+                  (parent_table,
+                   parent_key,
+                   updated_on,
+                   comment,
+                   is_show_on_invoice,
+                   is_deleted,
+                   update_count,
+                   updated_by)
+      SELECT 'VABN' AS parent_table,
+             @P_Reissue_Batch_Id AS parent_key,
+             GETDATE() AS updated_on,
+             @P_Batch_Notes AS comment,
+             0 AS is_show_on_invoice,
+             0 AS is_deleted,
+             0 AS update_count,
+             @P_User_Id AS updated_by
+
+      --Insert Customer Notes for the void batch
+      INSERT INTO Capspay.Su_Text
+                  (parent_table,
+                   parent_key,
+                   updated_on,
+                   comment,
+                   is_show_on_invoice,
+                   is_deleted,
+                   update_count,
+                   updated_by)
+      SELECT 'VABN' AS parent_table,
+             @P_Reissue_Batch_Id AS parent_key,
+             GETDATE() AS updated_on,
+             @P_Customer_Notes AS comment,
+             1 AS is_show_on_invoice,
+             0 AS is_deleted,
+             0 AS update_count,
+             @P_User_Id AS updated_by
+      WHERE  @P_Customer_Notes IS NOT NULL
 
       --Positive timecards
       INSERT INTO Capspay.Tc_Timecard_Header
@@ -197,7 +238,7 @@ AS
       WHERE      tch.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Adjustment
-                  (Timecard_Header_Id,
+                  (timecard_header_id,
                    is_negative_adjustment,
                    is_adjust_billing,
                    is_adjust_eor,
@@ -600,7 +641,8 @@ AS
                    union_id,
                    project_location_id,
                    expense_location,
-                   occupation_id,Location_Id)
+                   occupation_id,
+                   location_id)
       SELECT     tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcg.tk1_val,
@@ -684,7 +726,8 @@ AS
                  tcg.union_id,
                  tcg.project_location_id,
                  tcg.expense_location,
-                 tcg.occupation_id,tcg.Location_Id
+                 tcg.occupation_id,
+                 tcg.location_id
       FROM       Capspay.Tc_Timecard_Gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -693,7 +736,7 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.Timecard_Day_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcg.is_deleted = 0
 
@@ -762,7 +805,7 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.Timecard_Day_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcf.is_deleted = 0
 
@@ -1249,7 +1292,7 @@ AS
       WHERE      tch.is_deleted = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Adjustment
-                  (Timecard_Header_Id,
+                  (timecard_header_id,
                    is_negative_adjustment,
                    is_adjust_billing,
                    is_adjust_eor,
@@ -1651,7 +1694,8 @@ AS
                    union_id,
                    project_location_id,
                    expense_location,
-                   occupation_id,Location_Id)
+                   occupation_id,
+                   location_id)
       SELECT     tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcg.tk1_val,
@@ -1735,7 +1779,8 @@ AS
                  tcg.union_id,
                  tcg.project_location_id,
                  tcg.expense_location,
-                 tcg.occupation_id,tcg.Location_Id
+                 tcg.occupation_id,
+                 tcg.location_id
       FROM       Capspay.Tc_Timecard_Gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -1744,7 +1789,7 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.Timecard_Day_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcg.is_deleted = 0
 
@@ -1813,7 +1858,7 @@ AS
                                                 AND tcd.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
                                                        AND tch_new.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.Timecard_Day_Id
+      LEFT JOIN  Capspay.Tc_Timecard_Day tcd_new ON tcd_new.temp_id = tcd.timecard_day_id
                                                     AND tcd_new.is_deleted = 0
       WHERE      tcf.is_deleted = 0
 
