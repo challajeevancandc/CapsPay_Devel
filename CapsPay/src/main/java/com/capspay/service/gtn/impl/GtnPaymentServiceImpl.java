@@ -4,8 +4,8 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.ADJUSTMENT_TYPE_VOID;
 import static com.capspay.utils.GtnConstants.ADJUSTMENT_TYPE_WRONG_EMPLOYEE;
 import static com.capspay.utils.GtnConstants.FLAT_CALCULATION;
-import static com.capspay.utils.GtnConstants.PAYMENT_TYPE_DD;
 import static com.capspay.utils.GtnConstants.PAYMENT_TYPE_CHECK;
+import static com.capspay.utils.GtnConstants.PAYMENT_TYPE_DD;
 import static com.capspay.utils.GtnConstants.VOID_TYPE_CHECK_CASHED;
 import static com.capspay.utils.GtnConstants.VOID_TYPE_CHECK_CASHED_W;
 
@@ -22,14 +22,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dto.batch.TimecardDeductionDto;
+import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.model.eor.BillingDeduction;
+import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnPaymentService;
 import com.capspay.service.gtn.GtnService;
+import com.capspay.service.timecard.DeductionService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 
@@ -44,6 +48,12 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	
 	@Autowired
 	GtnService gtnService;
+	
+	@Autowired
+	DeductionService deductionService;
+	
+	@Autowired
+	EorEmployeeService eorEmployeeService;
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
@@ -291,8 +301,6 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 							
 							prevPaySheetId = paymentData.getPaySheetId();
 	                    	prevIsPayExpenseSepCheck = paymentData.getIsPayExpenseSepCheck();
-	                    	prevIsVoidCheck = paymentData.getIsVoidCheck();
-	                    	prevIsAdjustment = paymentData.getIsAdjustment();
 	                    	prevIsTaxable = paymentData.getIsTaxable();
 	                    	
 							paymentData = paymentListIterator.next();
@@ -429,13 +437,14 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         				if (prevIsAdjustment == 1) {
         					// Only try auto recoup where there are no Deductions and it's an Adjustment
         					
-        					if (net.compareTo(BigDecimal.ZERO) < 0 && deductions.compareTo(BigDecimal.ZERO) < 0 
+        					if (net.compareTo(BigDecimal.ZERO) < 0 && deductions.compareTo(net.abs()) < 0 
         							&& !ADJUSTMENT_TYPE_VOID.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0 && prevIsNetReturned == 0) {
         						// If still less than zero create "Re-coup" Deduction
         						
-        						boolean isRecoupCreated = insertRecoupAndOffsettingDeductions(invoiceGroupId, prevSsn, prevName, prevTimecardHeaderId, net.abs(), updateUser);
+        						boolean isRecoupCreated = insertRecoupAndOffsettingDeductions(invoiceGroupId, prevEorEmployeeId, prevSsn, prevName, prevTimecardHeaderId, net.abs(), updateUser);
         						
         						if (isRecoupCreated) {
+        							net = BigDecimal.ZERO;
         							gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.WARNING, updateUser, 
             								"Employee - " + prevName + " SSN " + prevSsn + " - Recoup Deduction will be created for Invoice Group " + invoiceGroupId);
         						} else {
@@ -591,22 +600,27 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		try {
 			Integer deductionTypeId = 1139;
 			
-			TimecardDeduction tcd = new TimecardDeduction();
+			TimecardDeductionDto tcd = new TimecardDeductionDto();
 			tcd.setDeductionTypeId(deductionTypeId);
 			tcd.setNote(recoupeMessage);
 			tcd.setTimecardHeaderId(timecardHeaderId);
 			tcd.setCreateDatetime(DateUtil.getFullDate());
 			tcd.setAmount(recoupAmount);
+			tcd.setAmountCalculatedOn(recoupAmount);
+			tcd.setCalculateRate(recoupAmount);
 			tcd.setAmountCalculatedOn(BigDecimal.ZERO);
 			tcd.setCalculateBy(FLAT_CALCULATION);
+			tcd.setCalculatedOn(FLAT_CALCULATION);
 			tcd.setIsNotTaken(0);
 			tcd.setIsOneTimeDeduction(1);
-			tcd.setIsZeroNet(0);
+			tcd.setIsZeroNetCheck(0);
 			tcd.setDeleted(0);
 			tcd.setUpdateCount(0);
 			tcd.setCreateDatetime(DateUtil.getFullDate());
 			tcd.setUpdateDatetime(DateUtil.getFullDate());
 			tcd.setUpdateUser(updateUser);
+			
+			deductionService.saveOrUpdateTimecardDeduction(tcd);
 			
 			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.WARNING, updateUser, 
 					"Employee - " + employeeName + " SSN " + ssn + " - System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group " + invoiceGroupId);
@@ -620,7 +634,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 		return false;
 	}
 	
-	private boolean insertRecoupAndOffsettingDeductions(final Long invoiceGroupId, final String ssn, final String employeeName, final Long timecardHeaderId, final BigDecimal recoupAmount, final Integer updateUser) {
+	private boolean insertRecoupAndOffsettingDeductions(final Long invoiceGroupId, final Integer eorEmployeeId, final String ssn, final String employeeName, final Long timecardHeaderId, final BigDecimal recoupAmount, final Integer updateUser) {
 		
 		try {
 			// 
@@ -628,39 +642,50 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			Integer recoupDeductionTypeId = 897;
 			Integer deductionTypeId = 1139;
 			
-			TimecardDeduction recoupDeduction = new TimecardDeduction();
+			EorEmployeeDeductionDto recoupDeduction = new EorEmployeeDeductionDto();
+			
 			recoupDeduction.setDeductionTypeId(recoupDeductionTypeId);
-			recoupDeduction.setNote("System Generated Recoup Deduction for Invoice Group - " + invoiceGroupId);
-			recoupDeduction.setTimecardHeaderId(timecardHeaderId);
+			recoupDeduction.setDescription("System Generated Recoup Deduction for Invoice Group - " + invoiceGroupId);
+			recoupDeduction.setEorEmployeeId(eorEmployeeId);
 			recoupDeduction.setCreateDatetime(DateUtil.getFullDate());
-			recoupDeduction.setAmount(recoupAmount);
-			recoupDeduction.setAmountCalculatedOn(BigDecimal.ZERO);
+			recoupDeduction.setCapLifetimeAmount(recoupAmount);
+			recoupDeduction.setCalculateRate(recoupAmount);
 			recoupDeduction.setCalculateBy(FLAT_CALCULATION);
-			recoupDeduction.setIsNotTaken(0);
-			recoupDeduction.setIsOneTimeDeduction(1);
-			recoupDeduction.setIsZeroNet(0);
+			recoupDeduction.setCalculateOn(FLAT_CALCULATION);
+			recoupDeduction.setPriority(1);
+			
+			recoupDeduction.setBankAccount(EMPTY_STRING);
+			recoupDeduction.setBankRoute(EMPTY_STRING);
 			recoupDeduction.setDeleted(0);
 			recoupDeduction.setUpdateCount(0);
+			recoupDeduction.setInActiveReason("AWAITING");
+			
 			recoupDeduction.setCreateDatetime(DateUtil.getFullDate());
 			recoupDeduction.setUpdateDatetime(DateUtil.getFullDate());
 			recoupDeduction.setUpdateUser(updateUser);
 			
-			TimecardDeduction tcd = new TimecardDeduction();
+			eorEmployeeService.saveOrUpdateEorEmployeeDeduction(recoupDeduction);
+			
+			TimecardDeductionDto tcd = new TimecardDeductionDto();
 			tcd.setDeductionTypeId(deductionTypeId);
 			tcd.setNote("System Generated 1-Time Offsetting Deduction for Invoice Group - " + invoiceGroupId);
 			tcd.setTimecardHeaderId(timecardHeaderId);
 			tcd.setCreateDatetime(DateUtil.getFullDate());
 			tcd.setAmount(recoupAmount.negate());
-			tcd.setAmountCalculatedOn(BigDecimal.ZERO);
+			tcd.setAmountCalculatedOn(recoupAmount.negate());
+			tcd.setCalculateRate(recoupAmount.negate());
 			tcd.setCalculateBy(FLAT_CALCULATION);
+			tcd.setCalculatedOn(FLAT_CALCULATION);
 			tcd.setIsNotTaken(0);
 			tcd.setIsOneTimeDeduction(1);
-			tcd.setIsZeroNet(0);
+			tcd.setIsZeroNetCheck(0);
 			tcd.setDeleted(0);
 			tcd.setUpdateCount(0);
 			tcd.setCreateDatetime(DateUtil.getFullDate());
 			tcd.setUpdateDatetime(DateUtil.getFullDate());
 			tcd.setUpdateUser(updateUser);
+			
+			deductionService.saveOrUpdateTimecardDeduction(tcd);
 			
 			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-PAYMNT", ApplicationConstants.WARNING, updateUser, 
 					"Employee - " + employeeName + " SSN " + ssn + " - System Generated Net Recoup and 1-Time Offsetting  Deduction for Invoice Group " + invoiceGroupId);
