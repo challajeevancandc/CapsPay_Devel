@@ -241,6 +241,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                            me.loadDetail(hourcardDetail); 
                            if (hourcardDetail.prevTypeCardTypeId != null) {
                            /*if (hourcardDetail.prevTypeCardTypeId == 3) {*/
+                        	   me.prevTypeCardTypeId = hourcardDetail.prevTypeCardTypeId;
                         	   me.lookupReference('revertToCrewButton').show();
                            }
                            me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId); 
@@ -539,15 +540,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
         var timecardController = timecardView.getController();
         timecardController.closeTimecardScreenIfExists();
-		// open Crew Timecard view
-        timecardController.openTimecard(timecardHeaderId, timecardHeaderId,Helper.getBatchId(),"CREW", "CREW", 0);
-
-        var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
-        var crewTimecardController = crewTimecardView.getController();
-        //Load crewtimecard detail
-        Helper.showProgressWin('Loading...','Please wait...');
-        crewTimecardController.timecardType = 'CREW';
-        crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
+        if (me.prevTypeCardTypeId == 1) {
+        	me.openTimecard(timecardHeaderId, timecardHeaderId,Helper.getBatchId(),"CREW", "1DSAG", 0);
+            // Get crewtimecard controller
+			var oneDaySagTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+            var oneDaySagTimecardController = oneDaySagTimecardView.getController();
+            //Load crewtimecard detail
+            Helper.showProgressWin('Loading...','Please wait...');
+            //crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
+            oneDaySagTimecardController.loadSagOrExtraExistingTimecard(timecardHeaderId, '1DSAG');
+        } else {
+			// open Crew Timecard view
+	        timecardController.openTimecard(timecardHeaderId, timecardHeaderId,Helper.getBatchId(),"CREW", "CREW", 0);
+	
+	        var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+	        var crewTimecardController = crewTimecardView.getController();
+	        //Load crewtimecard detail
+	        Helper.showProgressWin('Loading...','Please wait...');
+	        crewTimecardController.timecardType = 'CREW';
+	        crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
+        }
 	},
 	
 	onContractNameSelect : function(combo, record) {
