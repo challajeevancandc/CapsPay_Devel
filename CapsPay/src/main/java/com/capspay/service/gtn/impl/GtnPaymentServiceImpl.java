@@ -661,6 +661,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			recoupDeduction.setCreateDatetime(DateUtil.getFullDate());
 			recoupDeduction.setUpdateDatetime(DateUtil.getFullDate());
 			recoupDeduction.setUpdateUser(updateUser);
+			recoupDeduction.setInvoiceGroupId(invoiceGroupId);
 			
 			eorEmployeeService.saveOrUpdateEorEmployeeDeduction(recoupDeduction);
 			

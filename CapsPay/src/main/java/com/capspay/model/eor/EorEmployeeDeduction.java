@@ -44,7 +44,7 @@ public class EorEmployeeDeduction implements Serializable {
 	private Integer clientId;
 	
 	@Column(name = "Invoice_Group_Id")
-	private Integer invoiceGroupId;
+	private Long invoiceGroupId;
 	
 	@Column(name = "Tk1_Val")
 	private String tk1Value;
@@ -215,11 +215,11 @@ public class EorEmployeeDeduction implements Serializable {
 		this.clientId = clientId;
 	}
 
-	public Integer getInvoiceGroupId() {
+	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
 
-	public void setInvoiceGroupId(Integer invoiceGroupId) {
+	public void setInvoiceGroupId(Long invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
