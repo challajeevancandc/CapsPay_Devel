@@ -528,3 +528,6 @@ CREATE TYPE [CapsPay].[Utp_Tbl_Gross_Lines] AS TABLE(
 )
 GO
 
+UPDATE CapsPay.Rp_Report SET Is_Crystal = 0, File_Name='fringe_recap_report_aeg.jasper' WHERE report_code = 'TJ_AEGFRRCPJ'
+GO
+
