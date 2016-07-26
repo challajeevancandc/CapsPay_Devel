@@ -866,6 +866,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	},
 	
 	clearUnlockSSN : function() {
+		var me = this;
 		me.lookupReference('txtEmployeeDataSSN').show();
 		me.lookupReference('txtLastName').show();
 		me.lookupReference('cmbGender').show();
