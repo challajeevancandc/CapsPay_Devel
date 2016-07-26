@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_post_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                   @P_Is_Finalize      BIT,
@@ -465,8 +462,7 @@ AS
                            INNER JOIN      Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
                                                                              AND Tch.is_deleted = 0
                            INNER JOIN      #tmp_gross_lines pc ON Pc.timecard_header_id = Tch.timecard_header_id
-                                                                  AND Pc.is_deleted = 0
-                           LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+                                                                  AND Pc.is_deleted = 0                           
 					  LEFT OUTER JOIN Capspay.Cl_Project_Location proj_loc ON Proj_loc.project_location_id = Pc.project_location_id
                            LEFT OUTER JOIN Capspay.Em_Occupation occ ON Pc.occupation_id = Occ.occupation_id
                            LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Sched_occ.schedule_occupation_id = isnull(Pc.schedule_occupation_id, Occ.schedule_occupation_id)
@@ -475,7 +471,7 @@ AS
                            INNER JOIN      Capspay.Pr_Pay_Type pt ON Pt.pay_type_id = Pc.pay_type_id
                            WHERE           Ps.invoice_group_id = @P_Invoice_Group_Id
                                            AND Ps.is_deleted = 0
-								   AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
+								  
                            GROUP           BY
                             Ps.invoice_group_id,
                             Ps.pay_sheet_id,
@@ -490,16 +486,14 @@ AS
                                           SUM(Et.amount) AS Tax_amount
                            FROM            Capspay.Ps_Pay_Sheet ps
                            INNER JOIN      Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
-                                                                             AND Tch.is_deleted = 0
-                           LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+                                                                             AND Tch.is_deleted = 0                           
 					  INNER JOIN      Capspay.Ps_Eor_Tax et ON Et.timecard_header_id = Tch.timecard_header_id
                                                                     AND Et.is_deleted = 0
                            INNER JOIN      Capspay.Pr_Tax_Type tt ON Tt.tax_type_id = Et.tax_type_id
                            LEFT OUTER JOIN Capspay.Sys_Security_User usr ON Usr.security_user_id = Et.updated_by
                            WHERE           Ps.invoice_group_id = @P_Invoice_Group_Id
                                            AND Ps.is_deleted = 0
-                                           AND Et.is_employee_tax = 1
-								   AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
+                                           AND Et.is_employee_tax = 1								   
                            GROUP           BY
                             Ps.invoice_group_id,
                             Ps.pay_sheet_id,
@@ -516,11 +510,9 @@ AS
                            INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
                                                                         AND Tch.is_deleted = 0
                            INNER JOIN Capspay.Tc_Timecard_Deduction tb ON Tb.timecard_header_id = Tch.timecard_header_id
-                                                                          AND Tb.is_deleted = 0
-				       LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+                                                                          AND Tb.is_deleted = 0				       
                            WHERE      Ps.invoice_group_id = @P_Invoice_Group_Id
-                                      AND Ps.is_deleted = 0
-							   AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
+                                      AND Ps.is_deleted = 0							   
                            GROUP      BY
                             Ps.invoice_group_id,
                             Ps.pay_sheet_id,
@@ -705,4 +697,4 @@ AS
       END Catch
   END
 
-Go 
+
