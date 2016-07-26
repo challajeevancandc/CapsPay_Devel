@@ -7,8 +7,8 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT,
-                                                            @P_Pay_Date         DATE,
-                                                            @P_User_Id          INT
+                                                             @P_Pay_Date         DATE,
+                                                             @P_User_Id          INT
 AS
   BEGIN
       SET Nocount ON;
@@ -62,7 +62,9 @@ AS
                     iif(mt_res_state.state IS NOT NULL, 1, 0) AS is_match_res_state,
                     iif(mt_work_state.state IS NOT NULL, 1, 0) AS is_match_work_state,
                     mt_res_state.percentage AS mt_res_state_Percentage,
-                    mt_work_state.percentage AS mt_work_state_Percentage
+                    mt_work_state.percentage AS mt_work_state_Percentage,
+                    mt_res_state.minimum_contract_amount AS mt_res_state_Min_Contract_Amount,
+                    mt_work_state.minimum_contract_amount AS mt_work_state_Min_Contract_Amount
           INTO      #tmp_minor_trust
           FROM      #tmp_gross_lines tcg
           JOIN      Capspay.Eo_Eor_Employee_Address res_addr ON res_addr.eor_employee_id = tcg.eor_employee_id
@@ -70,7 +72,7 @@ AS
                                                                 AND res_addr.addr_type = 'P'
                                                                 AND res_addr.is_latest = 1
           LEFT JOIN Capspay.Su_Minor_Trust mt_res_state ON mt_res_state.state = res_addr.state
-          LEFT JOIN Capspay.Su_Minor_Trust mt_work_state ON mt_res_state.state = tcg.work_state
+          LEFT JOIN Capspay.Su_Minor_Trust mt_work_state ON mt_work_state.state = tcg.work_state
 
           INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
                       (eor_employee_id,
@@ -98,7 +100,8 @@ AS
                     NULL AS Account_Number,
                     iif(is_match_res_state = 1
                         AND is_match_work_state = 1, mt_res_state_percentage, mt_work_state_percentage) AS Withhold_Percent,
-                    0 AS Minimum_Contract,
+                    iif(is_match_res_state = 1
+                        AND is_match_work_state = 1, mt_res_state_min_contract_amount, mt_work_state_min_contract_amount) AS Minimum_Contract,
                     1 AS Is_Active,
                     0 AS Is_Deleted,
                     0 AS Update_Count,
@@ -107,9 +110,11 @@ AS
                     @P_User_Id AS Updated_By
           FROM      #tmp_minor_trust mt
           LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_res_mtf ON emp_res_mtf.eor_employee_id = mt.eor_employee_id
-                                                                            AND emp_res_mtf.state = mt.resident_state AND emp_res_mtf.Is_Deleted=0
+                                                                            AND emp_res_mtf.state = mt.resident_state
+                                                                            AND emp_res_mtf.is_deleted = 0
           LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_work_mtf ON emp_work_mtf.eor_employee_id = mt.eor_employee_id
-                                                                             AND emp_work_mtf.state = mt.work_state AND emp_work_mtf.Is_Deleted=0
+                                                                             AND emp_work_mtf.state = mt.work_state
+                                                                             AND emp_work_mtf.is_deleted = 0
           WHERE     (is_match_res_state = 1
                       OR is_match_work_state = 1)
                     AND emp_res_mtf.eor_employee_id IS NULL
