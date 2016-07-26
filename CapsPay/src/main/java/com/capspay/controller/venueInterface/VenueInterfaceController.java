@@ -69,7 +69,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
 		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
 		ClientDto clientDto = null;
-		
+		interfaceBatchId = 11520L;
 		try {
 			venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
 		} catch (Exception e) {
@@ -187,10 +187,12 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		job.setProjectRow(projectDto);
 		try {
 			venueInterfaceUtilService.processVenueInterfaceJob(job);
+			return "Timecards Imported Successfully";
 		} catch (Exception e) {
 			e.printStackTrace();
+			return "Timecards not imported because of Exceptions";
 		}
-		return "Timecards Imported Successfully";
+
 		
 	}
 	
