@@ -120,13 +120,13 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			projectDto = new ProjectDto();
 			projectHeaderComboDto = projectService.getCurrentProjectDetailByProjectId(venueInterfaceBatchDto.getProjectId()).get(0);
 			BeanUtils.copyProperties(projectDto, projectHeaderComboDto);
-			if(projectDto==null){
+			if (projectDto == null) {
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
 				venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.ERRORED.name());
-				venueInterfaceAuditDto.setMessage("Project Name "+venueInterfaceBatchDto.getProjectName()+" cannot be validated.");
+				venueInterfaceAuditDto.setMessage("Project Name "+ venueInterfaceBatchDto.getProjectName() + " cannot be validated.");
 				venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
-				//returnResponse(venueInterfaceAuditDto, res);
+				// returnResponse(venueInterfaceAuditDto, res);
 			}
 		} catch (Exception e1) {
 			e1.printStackTrace();
@@ -152,11 +152,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 				StringBuffer reasons = new StringBuffer();
 				reasons.append(invalidatedViEmpList.size()+ " Employees have been invalidated.").append(LS);
 				for (VenueInterfaceEmployeeDto empRow : invalidatedViEmpList.keySet()) {
-					reasons.append(empRow.getSsn()).append(" ")
-							.append(empRow.getLastName()).append(",")
-							.append(empRow.getFirstName()).append(" - ")
-							.append(invalidatedViEmpList.get(empRow))
-							.append(LS);
+					reasons.append(empRow.getSsn()).append(" ").append(empRow.getLastName()).append(",") .append(empRow.getFirstName()).append(" - ").append(invalidatedViEmpList.get(empRow)).append(LS);
 				}
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
@@ -180,10 +176,10 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		}
        //code
 		venueInterfaceAuditDto = new VenueInterfaceAuditDto();
-		venueInterfaceAuditDto.setInterfaceAuditId(1L);
+		venueInterfaceAuditDto.setInterfaceAuditId((long) 1);
 		venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
 		venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.VALIDATED.name());
-		
+
 		VenueInterfaceJobDto job = new VenueInterfaceJobDto();
 		job.setVenueBatch(venueInterfaceBatchDto);
 		job.setVenueTimecardList(venueInterfaceTimecardsList);

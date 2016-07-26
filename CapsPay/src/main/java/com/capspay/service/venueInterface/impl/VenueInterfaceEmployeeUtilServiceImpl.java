@@ -135,10 +135,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 					eorEmployee.setEthnicity(interfaceEmployee.getEthnicity().toUpperCase());
 					eorEmployee.setGender(interfaceEmployee.getGender().toUpperCase());
 					eorEmployee.setStatus("A");// default for a new employee is Active
-					if (interfaceEmployee.getCorpName() == null
-							|| interfaceEmployee.getCorpName().isEmpty()
-							|| interfaceEmployee.getFedId() == null
-							|| interfaceEmployee.getFedId().isEmpty()) {
+					if (interfaceEmployee.getCorpName() == null || interfaceEmployee.getCorpName().isEmpty() || interfaceEmployee.getFedId() == null || interfaceEmployee.getFedId().isEmpty()) {
 
 						// W2 employee is default if the employee cannot be a CORP
 						eorEmployee.setEmployeeTypeId(employeeType.get("W2").getEmployeeTypeId().intValue());

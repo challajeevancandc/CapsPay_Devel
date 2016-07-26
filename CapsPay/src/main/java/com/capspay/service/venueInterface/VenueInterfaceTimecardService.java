@@ -11,7 +11,7 @@ public interface VenueInterfaceTimecardService {
 	
 	void updateTimecardStatus(List<Long> timecardIds, VenueInterfaceStatusEnum status, String message, Integer updateUser);
 	
-	String fnZiptoGeocode(String zipcode);
+	String getGeocode(String zipcode);
 	
 	public Integer deleteTimecards(Integer updateUser, Long batchId);
 	

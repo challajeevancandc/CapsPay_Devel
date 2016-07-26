@@ -52,7 +52,7 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 	public String getScheduleOccupationCodeForClient(Integer contractId) {
 		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getScheduleOccupationCodeForClient", contractId);
 	}
-	public String fnZiptoGeocode(String zipcode) {
+	public String getGeocode(String zipcode) {
 		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getGeocode", zipcode);
 
 	}
