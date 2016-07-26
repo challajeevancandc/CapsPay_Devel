@@ -2359,12 +2359,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						//This is the Commercial single column Travel in hours (not a time) 
 				        //If any Travel found in Grid, then un-hide columns
 						if (timecardHeaderRecord.get('unionId') != null && timecardHeaderRecord.get('unionId').indexOf('DGA') >= 0) {
-							if (me.lookupReference('hideDriveTimeButton'))
-							me.lookupReference('hideDriveTimeButton').hide();
+							if (me.lookupReference('hideDriveTimeButton')) {
+								me.lookupReference('hideDriveTimeButton').hide();
+							}
 							timecardHeaderRecord.set('isTravelHoursFound', 0);
 						} else {
 							if (timecardHeaderRecord.get('isHideDriveTime') == 1) {
-								me.lookupReference('hideDriveTimeButton').hide();
+								if (me.lookupReference('hideDriveTimeButton')) {
+									me.lookupReference('hideDriveTimeButton').hide();
+								}
 								timecardHeaderRecord.set('isTravelHoursFound', 0);
 							} else {
 								if (me.lookupReference('hideDriveTimeButton'))
