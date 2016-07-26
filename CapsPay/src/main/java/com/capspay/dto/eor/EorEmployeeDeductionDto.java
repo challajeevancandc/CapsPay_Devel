@@ -16,7 +16,7 @@ public class EorEmployeeDeductionDto implements Serializable {
 	private String description;
 	private Integer isBillableDeduction;
 	private Integer clientId;
-	private Integer invoiceGroupId;
+	private Long invoiceGroupId;
 	private String tk1Value;
 	private String tk2Value;
 	private String tk3Value;
@@ -131,11 +131,11 @@ public class EorEmployeeDeductionDto implements Serializable {
 		this.clientId = clientId;
 	}
 
-	public Integer getInvoiceGroupId() {
+	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
 
-	public void setInvoiceGroupId(Integer invoiceGroupId) {
+	public void setInvoiceGroupId(Long invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
 	}
 
