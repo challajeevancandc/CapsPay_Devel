@@ -2142,6 +2142,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			prevTcd = tch.getTimecardDayList().get(i - 1);
 
 			prevDayTimeout = prevTcd.getTimeOut();
+			
+			if (prevTcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) > 0 && prevTcd.getTravelFromArrive().compareTo(prevDayTimeout) > 0) {
+				prevDayTimeout =prevTcd.getTravelFromArrive();
+			}
+			
 			prevDayMultiplier = prevTcd.getLastUsedMultiplier();
 			prevDayRate = prevTcd.getLastUsedRate();
 		}
@@ -2644,6 +2649,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					rate = tcd.getPayRate();
 				} else {
 					rate = tch.getNegotiationRate();
+					
+					if (tch.getRateUnit().equals("W") && tch.getGuaranteeDays() > 0) {
+						rate = tch.getNegotiationRate().divide(new BigDecimal(tch.getGuaranteeDays()));
+					}
 				}
 				
 			} else if (rulePaymentDaily.length() > 5 && rulePaymentDaily.substring(0, 4).equals("PREM")) {
