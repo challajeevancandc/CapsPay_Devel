@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [CapsPay].[usp_gtn_get_feesable_wcomp_list] @P_Invoice_Group_Id BIGINT
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_feesable_wcomp_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
       SET Nocount ON;
