@@ -2742,7 +2742,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var batchType = batchInformation.get('batchType');
 			var batchStatus= batchInformation.get('batchStatus');
 			/*if((Helper.isCommercialClient() && Helper.isCommercialProject()) || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {*/
-			if(Helper.isCommercialClient() && Helper.isCommercialProject() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
+			if(Helper.isCommercialClient() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
 				me.lookupReference('newTimecardBtn').show();
 				//me.lookupReference('newTimecardBtnSep').show();
 //				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
