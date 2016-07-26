@@ -137,7 +137,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					}
 				} 
 				if (adjustmentType == null || adjustmentType != 'WAGE_MOVE') {
-					if (selectedRecord.paymentStatus != null) {
+					/*if (selectedRecord.paymentStatus != null) {
 						if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) {
 							Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
 						} 
@@ -165,8 +165,44 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 						if (me.isValidVoidAdjust()) {
 							me.performVoidAdjustment(me);
 						}
-					}
+					}*/
 					
+					var selectedRecord = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();//[0].data;
+					var isValidVoid = false;
+					var paymentTypeArr = [];
+					for(var i = 0; i < selectedRecord.length; i++) {
+						if (selectedRecord[i].get('paymentStatus') != null) {
+							if (selectedRecord[i].get('paymentStatus') != 'C' && rdCheckCashedCorrect.getValue() == true) {
+								Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
+								return;
+							} 
+							if (rdVoidCheck.getValue() == true	&& (selectedRecord[i].get('paymentType') != 'D') && (selectedRecord[i].get('paymentStatus') != null) && (selectedRecord[i].get('paymentStatus') != "")) {
+								Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
+								return;
+							} 
+							if (selectedRecord[i].get('payDate').substring(0,4) < previousYear) {
+								Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
+								return;
+							}
+							if (adjustmentType != 'REISSUE_CHECK' && selectedRecord[i].get('eorStatus') == 'Closed') {
+								Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
+								return;
+							}
+							if (processingYear != selectedRecord[i].get('payDate').substring(0,4)) {
+								Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
+								return;
+							} 
+						}
+						isValidVoid = true;
+					}
+					if (newBatchId == null) {
+						Ext.Msg.alert("Error","Please select a valid Adjustment Batch.");
+						return;
+					} else {
+						if (me.isValidVoidAdjust()) {
+							me.performVoidAdjustment(me);
+						}
+					}
 				}
 		}
 	}
@@ -177,26 +213,14 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 	performVoidAdjustment : function(me) {
 		var selectedRecords  = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();//[0].data;
 		var paySheetIds = "";
-		var paymentTypeArr = [];
 		for(var i = 0; i < selectedRecords.length; i++) {
 			if(selectedRecords[i].get('paySheetId')) {
 				if(paySheetIds.length > 0) {
 					paySheetIds = paySheetIds + ",";
 				}
 				paySheetIds = paySheetIds + selectedRecords[i].get('paySheetId');
-				paymentTypeArr.push(selectedRecords[i].get('paymentType'));
 			}
 			
-		}
-		var sortArr = paymentTypeArr.slice().sort();
-		for (var i = 0; i < paymentTypeArr.length - 1; i++) {
-			
-			if (sortArr[i + 1] != sortArr[i]) {
-				if (sortArr[i + 1] == 'D' && me.lookupReference('rdCheckCashedCorrect').getValue() == true) {
-				Helper.showMessage('Error', "Cannot use 'Check already cashed' with checks that are not cleared.", null, Ext.MessageBox.INFO);
-				return false;
-				}
-			}
 		}
 		var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
 		var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
