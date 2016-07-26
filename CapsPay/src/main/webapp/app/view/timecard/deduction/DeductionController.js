@@ -145,7 +145,9 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 				}
 			}
 			me.currentForm.loadRecord(selectedRecord);
-			
+			if (selectedRecord.get('timecardDeductionType') == "UNION") {
+				me.lookupReference('deductionTypeCombo').setRawValue(selectedRecord.get('deductionType'));
+			}
 			if(selectedRecord.get('calculatedOn') == "F" || selectedRecord.get('isZeroNetCheck')) {
 				me.lookupReference('calculateByCombo').setValue('F');
 				me.lookupReference('calculateByCombo').disable();
