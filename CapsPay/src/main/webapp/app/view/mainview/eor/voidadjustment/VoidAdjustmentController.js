@@ -154,13 +154,17 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 							Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
 						}
 						else {
-							me.performVoidAdjustment(me);
+							if (me.isValidVoidAdjust()) {
+								me.performVoidAdjustment(me);
+							}
 						} 
 					} else if (newBatchId == null) {
 						Ext.Msg.alert("Error","Please select a valid Adjustment Batch.");
 					}
 					else {
-						me.performVoidAdjustment(me);
+						if (me.isValidVoidAdjust()) {
+							me.performVoidAdjustment(me);
+						}
 					}
 					
 				}
@@ -257,6 +261,28 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 			};
 			me.sendPerformVoidAdjustAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'),newBatchId);
 		}
+	},
+	
+	isValidVoidAdjust : function() {
+		var me = this;
+		var hasWageMovePriv = Permission.isUserAuthorized("VoidAdjustmentsWageMove");
+		if (me.lookupReference('adjustmentCmb').getValue() == "") {
+			Helper.showMessage('Error', "Please select an adjustment type.", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		if (me.lookupReference('adjustmentCmb').getValue() == "WAGE_MOVE" && !hasWageMovePriv) {
+			Helper.showMessage('Error', "You are not authorized to perform a Wage Move.", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		if (me.lookupReference('cmbAdjustmentBatch').getValue() == '' && me.lookupReference('adjustmentCmb').getValue() != "WAGE_MOVE") {
+			Helper.showMessage('Error', "Please select a valid Adjustment Batch.", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		if (me.lookupReference('txtBatchNotes').getValue() == "") {
+			Helper.showMessage('Error', "Please enter a note for the Batch.", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		return true;
 	},
 	
 	sendPerformVoidAdjustAjaxRequest : function( serviceUrl, paramsObject, currentForm , currentGrid , newBatchId){
