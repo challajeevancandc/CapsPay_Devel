@@ -195664,10 +195664,10 @@ Ext.define('CapsPay.util.Helper', {
         var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
         var clientType = "";
         if (clientCombo) {
-            var clientRecord = clientCombo.getSelectedRecord();
+            var clientRecord = Helper.getCurrentClientData();
             if (clientRecord) {
-                clientType = clientRecord.get('clientType');
-                if (clientRecord.get('clientId') != null && clientType != null && clientType.length > 0) {
+                clientType = clientRecord.clientType;
+                if (clientRecord.clientId != null && clientType != null && clientType.length > 0) {
                     if ("COMMERCIAL" == clientType.toUpperCase()) {
                         isCommercialClient = true;
                     } else {
@@ -293799,7 +293799,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             var batchType = batchInformation.get('batchType');
             var batchStatus = batchInformation.get('batchStatus');
             /*if((Helper.isCommercialClient() && Helper.isCommercialProject()) || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {*/
-            if (Helper.isCommercialClient() && Helper.isCommercialProject() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
+            if (Helper.isCommercialClient() || batchType.toUpperCase() == "EXTRAS" || Helper.isVenueClient()) {
                 me.lookupReference('newTimecardBtn').show();
                 //me.lookupReference('newTimecardBtnSep').show();
                 //				if(Helper.isOpen(batchStatus) && batchType.toUpperCase() != "Reissue-Checks".toUpperCase()) {
@@ -306261,6 +306261,9 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
     alias: 'controller.project-projectlocations-viewctrl',
     onLocationCodeSelect: function(cmb, record, eOpts) {
         var me = this;
+        if (record.get('locationName') == 'Georgia' || record.get('locationName') == 'Louisiana') {
+            Helper.showMessage('Warning', "You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.", null, Ext.MessageBox.ALERT);
+        }
         me.lookupReference('cmbCountry').setValue(record.get('country'));
         if (record.get('country') != 'US' || record.get('country') != 'CA') {
             me.onCountrySelect();
@@ -343348,24 +343351,71 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     }
                 }
                 if (adjustmentType == null || adjustmentType != 'WAGE_MOVE') {
-                    if (selectedRecord.paymentStatus != null) {
-                        if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) {
-                            Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
-                        } else if (rdVoidCheck.getValue() == true && (selectedRecord.paymentType != 'D') && (selectedRecord.paymentStatus != null) && (selectedRecord.paymentStatus != "")) {
-                            Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
-                        } else if (selectedRecord.payDate.substring(0, 4) < previousYear) {
-                            Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
-                        } else if (adjustmentType != 'REISSUE_CHECK' && selectedRecord.eorStatus == 'Closed') {
-                            Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
-                        } else if (processingYear != selectedRecord.payDate.substring(0, 4)) {
-                            Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
-                        } else {
+                    /*if (selectedRecord.paymentStatus != null) {
+						if (selectedRecord.paymentStatus != 'C' && rdCheckCashedCorrect.getValue() == true) {
+							Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
+						} 
+						else if (rdVoidCheck.getValue() == true	&& (selectedRecord.paymentType != 'D') && (selectedRecord.paymentStatus != null) && (selectedRecord.paymentStatus != "")) {
+							Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
+						} 
+						else if (selectedRecord.payDate.substring(0,4) < previousYear) {
+							Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
+						}
+						else if (adjustmentType != 'REISSUE_CHECK' && selectedRecord.eorStatus == 'Closed') {
+							Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
+						}
+						else if (processingYear != selectedRecord.payDate.substring(0,4)) {
+							Ext.Msg.alert("Error","Cannot perform void/adjustment on closed period.");
+						}
+						else {
+							if (me.isValidVoidAdjust()) {
+								me.performVoidAdjustment(me);
+							}
+						} 
+					} else if (newBatchId == null) {
+						Ext.Msg.alert("Error","Please select a valid Adjustment Batch.");
+					}
+					else {
+						if (me.isValidVoidAdjust()) {
+							me.performVoidAdjustment(me);
+						}
+					}*/
+                    var selectedRecord = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();
+                    //[0].data;
+                    var isValidVoid = false;
+                    var paymentTypeArr = [];
+                    for (var i = 0; i < selectedRecord.length; i++) {
+                        if (selectedRecord[i].get('paymentStatus') != null) {
+                            if (selectedRecord[i].get('paymentStatus') != 'C' && rdCheckCashedCorrect.getValue() == true) {
+                                Ext.Msg.alert("Error", "Cannot use 'Check already cashed' with checks that are not cleared.");
+                                return;
+                            }
+                            if (rdVoidCheck.getValue() == true && (selectedRecord[i].get('paymentType') != 'D') && (selectedRecord[i].get('paymentStatus') != null) && (selectedRecord[i].get('paymentStatus') != "")) {
+                                Ext.Msg.alert("Error", "Cannot void checks that are cleared or voided.");
+                                return;
+                            }
+                            if (selectedRecord[i].get('payDate').substring(0, 4) < previousYear) {
+                                Ext.Msg.alert("Error", "Cannot perform void/adjustment prior to year." + previousYear);
+                                return;
+                            }
+                            if (adjustmentType != 'REISSUE_CHECK' && selectedRecord[i].get('eorStatus') == 'Closed') {
+                                Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
+                                return;
+                            }
+                            if (processingYear != selectedRecord[i].get('payDate').substring(0, 4)) {
+                                Ext.Msg.alert("Error", "Cannot perform void/adjustment on closed period.");
+                                return;
+                            }
+                        }
+                        isValidVoid = true;
+                    }
+                    if (newBatchId == null) {
+                        Ext.Msg.alert("Error", "Please select a valid Adjustment Batch.");
+                        return;
+                    } else {
+                        if (me.isValidVoidAdjust()) {
                             me.performVoidAdjustment(me);
                         }
-                    } else if (newBatchId == null) {
-                        Ext.Msg.alert("Error", "Please select a valid Adjustment Batch.");
-                    } else {
-                        me.performVoidAdjustment(me);
                     }
                 }
             }
@@ -343377,23 +343427,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         var selectedRecords = me.lookupReference('voidAdjustmentGrid').getSelectionModel().getSelection();
         //[0].data;
         var paySheetIds = "";
-        var paymentTypeArr = [];
         for (var i = 0; i < selectedRecords.length; i++) {
             if (selectedRecords[i].get('paySheetId')) {
                 if (paySheetIds.length > 0) {
                     paySheetIds = paySheetIds + ",";
                 }
                 paySheetIds = paySheetIds + selectedRecords[i].get('paySheetId');
-                paymentTypeArr.push(selectedRecords[i].get('paymentType'));
-            }
-        }
-        var sortArr = paymentTypeArr.slice().sort();
-        for (var i = 0; i < paymentTypeArr.length - 1; i++) {
-            if (sortArr[i + 1] != sortArr[i]) {
-                if (sortArr[i + 1] == 'D' && me.lookupReference('rdCheckCashedCorrect').getValue() == true) {
-                    Helper.showMessage('Error', "Cannot use 'Check already cashed' with checks that are not cleared.", null, Ext.MessageBox.INFO);
-                    return false;
-                }
             }
         }
         var adjustmentType = me.lookupReference('adjustmentCmb').getValue();
@@ -343463,6 +343502,27 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                 };
             me.sendPerformVoidAdjustAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), newBatchId);
         }
+    },
+    isValidVoidAdjust: function() {
+        var me = this;
+        var hasWageMovePriv = Permission.isUserAuthorized("VoidAdjustmentsWageMove");
+        if (me.lookupReference('adjustmentCmb').getValue() == "") {
+            Helper.showMessage('Error', "Please select an adjustment type.", null, Ext.MessageBox.INFO);
+            return false;
+        }
+        if (me.lookupReference('adjustmentCmb').getValue() == "WAGE_MOVE" && !hasWageMovePriv) {
+            Helper.showMessage('Error', "You are not authorized to perform a Wage Move.", null, Ext.MessageBox.INFO);
+            return false;
+        }
+        if (me.lookupReference('cmbAdjustmentBatch').getValue() == '' && me.lookupReference('adjustmentCmb').getValue() != "WAGE_MOVE") {
+            Helper.showMessage('Error', "Please select a valid Adjustment Batch.", null, Ext.MessageBox.INFO);
+            return false;
+        }
+        if (me.lookupReference('txtBatchNotes').getValue() == "") {
+            Helper.showMessage('Error', "Please enter a note for the Batch.", null, Ext.MessageBox.INFO);
+            return false;
+        }
+        return true;
     },
     sendPerformVoidAdjustAjaxRequest: function(serviceUrl, paramsObject, currentForm, currentGrid, newBatchId) {
         var me = this;
@@ -348806,6 +348866,9 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
                 }
             }
             me.currentForm.loadRecord(selectedRecord);
+            if (selectedRecord.get('timecardDeductionType') == "UNION") {
+                me.lookupReference('deductionTypeCombo').setRawValue(selectedRecord.get('deductionType'));
+            }
             if (selectedRecord.get('calculatedOn') == "F" || selectedRecord.get('isZeroNetCheck')) {
                 me.lookupReference('calculateByCombo').setValue('F');
                 me.lookupReference('calculateByCombo').disable();
@@ -350927,6 +350990,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                     me.loadDetail(hourcardDetail);
                     if (hourcardDetail.prevTypeCardTypeId != null) {
                         /*if (hourcardDetail.prevTypeCardTypeId == 3) {*/
+                        me.prevTypeCardTypeId = hourcardDetail.prevTypeCardTypeId;
                         me.lookupReference('revertToCrewButton').show();
                     }
                     me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
@@ -351203,14 +351267,25 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
         var timecardController = timecardView.getController();
         timecardController.closeTimecardScreenIfExists();
-        // open Crew Timecard view
-        timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "CREW", 0);
-        var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
-        var crewTimecardController = crewTimecardView.getController();
-        //Load crewtimecard detail
-        Helper.showProgressWin('Loading...', 'Please wait...');
-        crewTimecardController.timecardType = 'CREW';
-        crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
+        if (me.prevTypeCardTypeId == 1) {
+            me.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "1DSAG", 0);
+            // Get crewtimecard controller
+            var oneDaySagTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+            var oneDaySagTimecardController = oneDaySagTimecardView.getController();
+            //Load crewtimecard detail
+            Helper.showProgressWin('Loading...', 'Please wait...');
+            //crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
+            oneDaySagTimecardController.loadSagOrExtraExistingTimecard(timecardHeaderId, '1DSAG');
+        } else {
+            // open Crew Timecard view
+            timecardController.openTimecard(timecardHeaderId, timecardHeaderId, Helper.getBatchId(), "CREW", "CREW", 0);
+            var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+            var crewTimecardController = crewTimecardView.getController();
+            //Load crewtimecard detail
+            Helper.showProgressWin('Loading...', 'Please wait...');
+            crewTimecardController.timecardType = 'CREW';
+            crewTimecardController.loadExistingTimecard(timecardHeaderId, 'CREW', 'Read');
+        }
     },
     onContractNameSelect: function(combo, record) {
         var me = this;
@@ -359102,14 +359177,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         //This is the Commercial single column Travel in hours (not a time) 
                         //If any Travel found in Grid, then un-hide columns
                         if (timecardHeaderRecord.get('unionId') != null && timecardHeaderRecord.get('unionId').indexOf('DGA') >= 0) {
-                            if (me.lookupReference('hideDriveTimeButton'))  {
+                            if (me.lookupReference('hideDriveTimeButton')) {
                                 me.lookupReference('hideDriveTimeButton').hide();
                             }
-                            
                             timecardHeaderRecord.set('isTravelHoursFound', 0);
                         } else {
                             if (timecardHeaderRecord.get('isHideDriveTime') == 1) {
-                                me.lookupReference('hideDriveTimeButton').hide();
+                                if (me.lookupReference('hideDriveTimeButton')) {
+                                    me.lookupReference('hideDriveTimeButton').hide();
+                                }
                                 timecardHeaderRecord.set('isTravelHoursFound', 0);
                             } else {
                                 if (me.lookupReference('hideDriveTimeButton'))  {
@@ -363203,9 +363279,9 @@ Ext.define('CapsPay.model.timecard.TimecardDay', {
         },
         {
             name: 'timeIn',
-            /*convert : function(value) {
-			return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-		},*/
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
+            },
             type: 'float'
         },
         {
@@ -365394,10 +365470,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false
                                 },
-                                width: 80,
-                                renderer: function(value) {
-                                    return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
-                                }
+                                width: 80
                             },
                             {
                                 xtype: 'checkcolumn',
@@ -371686,5 +371759,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
