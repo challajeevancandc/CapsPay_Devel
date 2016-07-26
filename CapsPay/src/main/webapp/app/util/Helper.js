@@ -199,10 +199,10 @@ Ext.define('CapsPay.util.Helper', {
 		var clientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientType = "";
 		if(clientCombo) {
-			var clientRecord = clientCombo.getSelectedRecord();
+			var clientRecord = Helper.getCurrentClientData();
 			if(clientRecord) {
-				clientType = clientRecord.get('clientType');
-				if(clientRecord.get('clientId') != null && clientType != null && clientType.length > 0) {
+				clientType = clientRecord.clientType;
+				if(clientRecord.clientId != null && clientType != null && clientType.length > 0) {
 					if ("COMMERCIAL" == clientType.toUpperCase()) {
 						isCommercialClient = true;
 					} else {
