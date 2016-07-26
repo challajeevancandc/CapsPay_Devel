@@ -69,7 +69,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
 		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
 		ClientDto clientDto = null;
-		interfaceBatchId = 11520L;
 		try {
 			venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
 		} catch (Exception e) {
