@@ -134,7 +134,7 @@ AS
       SELECT     location_id,
                  project_location_id,
                  client_prod_job_num_id,
-                 created_by,
+                 @P_User_Id AS created_by,
                  start_of_week,
                  contract_id,
                  is_no_pension,
@@ -166,15 +166,15 @@ AS
                  NULL AS pay_sheet_id,
                  is_deductions_calced,
                  is_fringes_calced,
-                 timecard_header_id AS Temp_Id,
-                 is_deleted,
+                 tch.timecard_header_id AS Temp_Id,
+                 0 AS is_deleted,
                  0 AS Update_Count,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  @P_Reissue_Batch_Id,
                  project_employee_id,
                  eor_employee_id,
-                 timecard_header_id Timecard_Header_Adjusted_From_Id,
+                 tch.timecard_header_id Timecard_Header_Adjusted_From_Id,
                  1 AS Is_Reduce_Fwt_To_Avoid_Recoup,
                  1 AS Is_Reduce_Swt_To_Avoid_Recoup,
                  resident_geocode,
@@ -196,7 +196,10 @@ AS
                  is_calc_error
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                               AND tcha.is_deleted = 0
       WHERE      tch.is_deleted = 0
+                 AND isnull(tcha.is_negative_adjustment, 0) = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Tk
                   (timecard_header_id,
@@ -1188,7 +1191,7 @@ AS
       SELECT     location_id,
                  project_location_id,
                  client_prod_job_num_id,
-                 created_by,
+                 @P_User_Id AS created_by,
                  start_of_week,
                  contract_id,
                  is_no_pension,
@@ -1220,15 +1223,15 @@ AS
                  tch.pay_sheet_id,
                  is_deductions_calced,
                  is_fringes_calced,
-                 timecard_header_id AS Temp_Id,
-                 is_deleted,
+                 tch.timecard_header_id AS Temp_Id,
+                 0 AS is_deleted,
                  0 AS Update_Count,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By,
                  @P_Reissue_Batch_Id,
                  project_employee_id,
                  eor_employee_id,
-                 timecard_header_id Timecard_Header_Adjusted_From_Id,
+                 tch.timecard_header_id Timecard_Header_Adjusted_From_Id,
                  1 AS Is_Reduce_Fwt_To_Avoid_Recoup,
                  1 AS Is_Reduce_Swt_To_Avoid_Recoup,
                  resident_geocode,
@@ -1250,7 +1253,10 @@ AS
                  is_calc_error
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                               AND tcha.is_deleted = 0
       WHERE      tch.is_deleted = 0
+                 AND isnull(tcha.is_negative_adjustment, 0) = 0
 
       INSERT INTO Capspay.Tc_Timecard_Header_Tk
                   (timecard_header_id,
