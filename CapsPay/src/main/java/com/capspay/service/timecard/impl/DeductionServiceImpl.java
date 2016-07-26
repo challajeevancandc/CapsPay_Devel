@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -17,7 +18,6 @@ import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.model.batch.TimecardDeduction;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.DeductionService;
-import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "deductionService")
 @Transactional
@@ -78,27 +78,39 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 		if (timecardDeductionDto.getCalculatedOn().equalsIgnoreCase("F")) {
 			timecardDeduction.setAmount(timecardDeductionDto.getCalculateRate());
 		}
+		
 		if ((timecardDeductionDto.getEorEmployeeDeductionId() != null && timecardDeductionDto.getEorEmployeeDeductionId() > 0) || (timecardDeductionDto.getContractUnionDeductionId() != null && timecardDeductionDto.getContractUnionDeductionId() > 0)) {
 			timecardDeduction.setIsOneTimeDeduction(0);
 		} else {
 			timecardDeduction.setIsOneTimeDeduction(1);
 		}
-		timecardDeduction.setIsZeroNet(timecardDeductionDto.getIsZeroNetCheck() == 1 ? 1 : 0);
-		timecardDeduction.setIsNotTaken(timecardDeductionDto.getIsNotTaken() == 1 ? 1 : 0);
-		timecardDeduction.setDeleted(timecardDeductionDto.getDeleted() == 1 ? 1 : 0);
-		timecardDeduction.setTk1Value(timecardDeduction.getTk1Value() == null || timecardDeduction.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk1Value());
-		timecardDeduction.setTk2Value(timecardDeduction.getTk2Value() == null || timecardDeduction.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk2Value());
-		timecardDeduction.setTk3Value(timecardDeduction.getTk3Value() == null || timecardDeduction.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk3Value());
-		timecardDeduction.setTk4Value(timecardDeduction.getTk4Value() == null || timecardDeduction.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk4Value());
-		timecardDeduction.setTk5Value(timecardDeduction.getTk5Value() == null || timecardDeduction.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk5Value());
-		timecardDeduction.setTk6Value(timecardDeduction.getTk6Value() == null || timecardDeduction.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk6Value());
-		timecardDeduction.setTk7Value(timecardDeduction.getTk7Value() == null || timecardDeduction.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk7Value());
-		timecardDeduction.setTk8Value(timecardDeduction.getTk8Value() == null || timecardDeduction.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk8Value());
-		timecardDeduction.setTk9Value(timecardDeduction.getTk9Value() == null || timecardDeduction.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk9Value());
-		timecardDeduction.setTk10Value(timecardDeduction.getTk10Value() == null || timecardDeduction.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardDeduction.getTk10Value());
-		timecardDeduction.setBatchDeductionId(timecardDeduction.getBatchDeductionId() == null || timecardDeduction.getBatchDeductionId() == 0 ? null : timecardDeduction.getBatchDeductionId());
-		timecardDeduction.setContractUnionDeductionId(timecardDeduction.getContractUnionDeductionId() == null || timecardDeduction.getContractUnionDeductionId() == 0 ? null : timecardDeduction.getContractUnionDeductionId());
-		timecardDeduction.setEorEmployeeDeductionId(timecardDeductionDto.getEorEmployeeDeductionId() == null || timecardDeductionDto.getEorEmployeeDeductionId() == 0 ? null :timecardDeductionDto.getEorEmployeeDeductionId());
+		timecardDeduction.setIsZeroNet(timecardDeductionDto.getIsZeroNetCheck());
+		timecardDeduction.setIsNotTaken(timecardDeductionDto.getIsNotTaken());
+		timecardDeduction.setDeleted(timecardDeductionDto.getDeleted());
+		
+		timecardDeduction.setTk1Value(StringUtils.isBlank(timecardDeduction.getTk1Value()) ? null : timecardDeduction.getTk1Value());
+		timecardDeduction.setTk2Value(StringUtils.isBlank(timecardDeduction.getTk2Value()) ? null : timecardDeduction.getTk2Value());
+		timecardDeduction.setTk3Value(StringUtils.isBlank(timecardDeduction.getTk3Value()) ? null : timecardDeduction.getTk3Value());
+		timecardDeduction.setTk4Value(StringUtils.isBlank(timecardDeduction.getTk4Value()) ? null : timecardDeduction.getTk4Value());
+		timecardDeduction.setTk5Value(StringUtils.isBlank(timecardDeduction.getTk5Value()) ? null : timecardDeduction.getTk5Value());
+		timecardDeduction.setTk6Value(StringUtils.isBlank(timecardDeduction.getTk6Value()) ? null : timecardDeduction.getTk6Value());
+		timecardDeduction.setTk7Value(StringUtils.isBlank(timecardDeduction.getTk7Value()) ? null : timecardDeduction.getTk7Value());
+		timecardDeduction.setTk8Value(StringUtils.isBlank(timecardDeduction.getTk8Value()) ? null : timecardDeduction.getTk8Value());
+		timecardDeduction.setTk9Value(StringUtils.isBlank(timecardDeduction.getTk9Value()) ? null : timecardDeduction.getTk9Value());
+		timecardDeduction.setTk10Value(StringUtils.isBlank(timecardDeduction.getTk10Value()) ? null : timecardDeduction.getTk10Value());
+		
+		if (timecardDeduction.getBatchDeductionId() == null || timecardDeduction.getBatchDeductionId() == 0) {
+			timecardDeduction.setBatchDeductionId(null);
+		}
+		
+		if (timecardDeduction.getContractUnionDeductionId() == null || timecardDeduction.getContractUnionDeductionId() == 0) {
+			timecardDeduction.setContractUnionDeductionId(null);
+		}
+		
+		if (timecardDeductionDto.getEorEmployeeDeductionId() == null || timecardDeductionDto.getEorEmployeeDeductionId() == 0) {
+			timecardDeduction.setEorEmployeeDeductionId(null);
+		}
+		
 		timecardDeduction.setUpdateDatetime(new Date());
 		timecardDeduction = deductionDao.saveOrUpdateTimecardDeduction(timecardDeduction);
 		

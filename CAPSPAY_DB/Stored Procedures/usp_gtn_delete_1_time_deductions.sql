@@ -1,9 +1,7 @@
 SET Quoted_identifier ON
-
 Go
 
 SET Ansi_nulls ON
-
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_delete_1_time_deductions] @P_Invoice_Group_Id BIGINT,
@@ -65,7 +63,7 @@ AS
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_timecard_deduction tcded ON tc_ded.timecard_deduction_id = tcded.timecard_deduction_id
 			  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id=tc_ded.Timecard_Header_Id AND tcha.Is_Deleted=0
-			  WHERE ISNULL(tcha.Is_Negative_Adjustment,0)=0
+			  WHERE tcha.Is_Negative_Adjustment IS NULL
 
           TRUNCATE TABLE #tmp_timecard_deduction
 
@@ -91,7 +89,7 @@ AS
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_timecard_deduction tcded ON tcded.timecard_deduction_id = tc_ded.timecard_deduction_id
 			  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id=tc_ded.Timecard_Header_Id AND tcha.Is_Deleted=0
-			  WHERE ISNULL(tcha.Is_Negative_Adjustment,0)=0
+			 WHERE tcha.Is_Negative_Adjustment IS NULL
 
           IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
             DROP TABLE #tmp_timecard_deduction
