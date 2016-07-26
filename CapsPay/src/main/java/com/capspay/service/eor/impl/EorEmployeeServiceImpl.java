@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import sun.security.action.GetLongAction;
+
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
@@ -143,6 +145,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
+			
 			Integer existingFedId = 0;
 			// Integer eorEmployeeId = eorEmployeeDataDto.getEorEmployeeId();
 			// check for Concurrency Control
@@ -244,6 +247,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
 					BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
+					
+					//update client employee
+					
+					this.eorEmployeeDao.updateClientEmployee(eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getLastName(), eorEmployeeDataDto.getUpdateUser());
+					
 				}
 
 				// CRUD operation for Client Rehire Eor Employee

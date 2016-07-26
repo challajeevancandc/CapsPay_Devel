@@ -495,6 +495,21 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getPossibleEorEmployeeMatchList", params);
 	}
 	
+	@Override
+	public void updateClientEmployee(Integer eorEmployeeId, String ssn, String firstName, String lastName, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> updateClientEmployee");
+
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ssn", ssn);
+		params.put("firstName", firstName);
+		params.put("lastName", lastName);
+		params.put("updateUser", updateUser);
+		params.put("eorEmployeeId", eorEmployeeId);
+	    sessionTemplate.update("eorEmployeeSqlMap.updateClientEmployee", params);
+	}
+	
+	
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
