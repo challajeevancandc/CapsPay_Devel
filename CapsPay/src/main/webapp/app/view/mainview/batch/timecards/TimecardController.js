@@ -379,10 +379,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		});
 		me.myMask.show();
 		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout : 360000,
+			timeout : 600000,
 			method : 'POST',
 			params : paramsObject,
 			success : function(response) {
@@ -738,7 +738,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
-			timeout: 360000,
+			timeout: 600000,
 			method : 'POST',
 			params : paramsObject,
 			//jsonData : formValues,

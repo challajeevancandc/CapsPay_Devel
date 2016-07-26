@@ -631,10 +631,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var rec = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
         me.lookupReference('preInvoiceAuditListGrid').getStore().remove(rec);
 		
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'preInvoiceAuditController/finalizeInvoiceGroup',
-			timeout: 360000, //120 seconds
+			timeout: 600000, //120 seconds
 			method : 'POST',
 			jsonData : paramsObject,
 			//jsonData : formValues,

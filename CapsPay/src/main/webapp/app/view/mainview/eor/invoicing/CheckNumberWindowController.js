@@ -53,10 +53,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindowController', {
 	},
 	sendAjaxRequest : function(serviceUrl, printJobs) {
 		var me = this;
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'submitReportController/printChecks',
-			timeout: 360000,
+			timeout: 600000,
 			method : 'POST',
 			headers:{
 				"Accept":"application/json"
