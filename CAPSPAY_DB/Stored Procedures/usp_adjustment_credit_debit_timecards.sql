@@ -13,7 +13,9 @@ CREATE PROCEDURE Capspay.usp_adjustment_credit_debit_timecards (@P_Cred_Debt_Bat
                                                                 @P_Reduce_Fwt_To_Avoid_Recoup INT,
                                                                 @P_Reduce_Swt_To_Avoid_Recoup INT,
                                                                 @P_Net_Returned               INT,
-												    @P_Void_Type			    VARCHAR(20))
+                                                                @P_Void_Type                  VARCHAR(20),
+                                                                @P_Batch_Notes                VARCHAR(255),
+                                                                @P_Customer_Notes             VARCHAR(255))
 AS
     SET Nocount ON;
 
@@ -37,6 +39,45 @@ AS
 
       EXEC sp_executesql
         @Sql
+
+      --Insert Batch Notes for the void batch
+      INSERT INTO Capspay.Su_Text
+                  (parent_table,
+                   parent_key,
+                   updated_on,
+                   comment,
+                   is_show_on_invoice,
+                   is_deleted,
+                   update_count,
+                   updated_by)
+      SELECT 'VABN' AS parent_table,
+             @P_Cred_Debt_Batch_Id AS parent_key,
+             GETDATE() AS updated_on,
+             @P_Batch_Notes AS comment,
+             0 AS is_show_on_invoice,
+             0 AS is_deleted,
+             0 AS update_count,
+             @P_User_Id AS updated_by
+
+      --Insert Customer Notes for the void batch
+      INSERT INTO Capspay.Su_Text
+                  (parent_table,
+                   parent_key,
+                   updated_on,
+                   comment,
+                   is_show_on_invoice,
+                   is_deleted,
+                   update_count,
+                   updated_by)
+      SELECT 'VABN' AS parent_table,
+             @P_Cred_Debt_Batch_Id AS parent_key,
+             GETDATE() AS updated_on,
+             @P_Customer_Notes AS comment,
+             1 AS is_show_on_invoice,
+             0 AS is_deleted,
+             0 AS update_count,
+             @P_User_Id AS updated_by
+      WHERE  @P_Customer_Notes IS NOT NULL
 
       --Positive timecards
       INSERT INTO Capspay.Tc_Timecard_Header
@@ -626,7 +667,7 @@ AS
                    project_location_id,
                    expense_location,
                    occupation_id,
-			    Location_Id)
+                   location_id)
       SELECT     tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcg.tk1_val,
@@ -710,7 +751,8 @@ AS
                  tcg.union_id,
                  tcg.project_location_id,
                  tcg.expense_location,
-                 tcg.occupation_id,tcg.Location_Id
+                 tcg.occupation_id,
+                 tcg.location_id
       FROM       Capspay.Tc_Timecard_Gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -1319,7 +1361,7 @@ AS
                  @P_Is_Neg_Only AS Is_Negative_Adjustment,
                  @P_Is_Adj_Billing AS Is_Adjust_Billing,
                  @P_Adj_Eor AS Is_Adjust_EOR,
-                 IIF(@P_Void_Type = 'Void',1,0) AS Is_Void_Check,
+                 iif(@P_Void_Type = 'Void', 1, 0) AS Is_Void_Check,
                  @P_Net_Returned AS Is_Net_Returned,
                  @P_Use_Orig_Res_Geocode AS Is_Adjust_Orig_Geocode,
                  @P_Use_Orig_Fed_State_W4 AS Is_Adjust_Orig_Fed_State_W4,
@@ -1704,7 +1746,8 @@ AS
                    union_id,
                    project_location_id,
                    expense_location,
-                   occupation_id,Location_Id)
+                   occupation_id,
+                   location_id)
       SELECT     tch_new.timecard_header_id,
                  tcd_new.timecard_day_id,
                  tcg.tk1_val,
@@ -1788,7 +1831,8 @@ AS
                  tcg.union_id,
                  tcg.project_location_id,
                  tcg.expense_location,
-                 tcg.occupation_id,tcg.Location_Id
+                 tcg.occupation_id,
+                 tcg.location_id
       FROM       Capspay.Tc_Timecard_Gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0
