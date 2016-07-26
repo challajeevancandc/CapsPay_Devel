@@ -5875,7 +5875,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 				
-				if (me.timecardType != null && (me.timecardType == '7S' || me.timecardType == '7DSAG' )) {
+				/*if (me.timecardType != null && me.timecardType == '7DSAG') {
 					if ((me.getFloatValue(record.get('sagMakeUpWardToIn')) == 0 && me.getFloatValue(record.get('sagMakeUpWardToOut')) > 0) 
 							|| (me.getFloatValue(record.get('sagMakeUpWardToIn')) > me.getFloatValue(record.get('sagMakeUpWardToOut')) && me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 )
 							|| (me.getFloatValue(record.get('sagMakeUpWardToIn')) > 0 && me.getFloatValue(record.get('sagMakeUpWardToIn')) == me.getFloatValue(record.get('sagMakeUpWardToOut')) )
@@ -5890,7 +5890,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						errorList.push("Invalid Makeup/Wardbrobe In/Out times on day "+ dayOfWeek + " " + gridDate);
 						isTimecardDayValid = false;
 					}
-				}
+				}*/
 				
 				if (me.getFloatValue(record.get('timeSetDismissal')) > 0 && me.getFloatValue(record.get('timeOut')) == 0) {
 					record.set('timeOut', record.get('timeSetDismissal'));
