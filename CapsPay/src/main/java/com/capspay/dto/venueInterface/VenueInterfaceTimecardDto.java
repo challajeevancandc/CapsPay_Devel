@@ -121,6 +121,9 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	private Integer contractUnionId;
 	private Integer contractUnionScheduleId;
 	private String occupationDescription;
+	
+	private Integer locationId;
+	private String geoCode;
 
 	public Long getInterfaceTimecardId() {
 		return interfaceTimecardId;
@@ -585,6 +588,22 @@ public class VenueInterfaceTimecardDto implements Serializable {
 
 	public void setOccupationDescription(String occupationDescription) {
 		this.occupationDescription = occupationDescription;
+	}
+
+	public Integer getLocationId() {
+		return locationId;
+	}
+
+	public void setLocationId(Integer locationId) {
+		this.locationId = locationId;
+	}
+
+	public String getGeoCode() {
+		return geoCode;
+	}
+
+	public void setGeoCode(String geoCode) {
+		this.geoCode = geoCode;
 	}
 	
 }

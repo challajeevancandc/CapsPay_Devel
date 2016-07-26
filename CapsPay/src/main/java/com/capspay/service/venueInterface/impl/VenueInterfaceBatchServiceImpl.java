@@ -20,8 +20,7 @@ public class VenueInterfaceBatchServiceImpl implements VenueInterfaceBatchServic
 	VenueInterfaceBatchDao venueInterfaceBatchDao;
 
 	public VenueInterfaceBatchDto getVenueInterfaceBatch(Long interfaceBatchId) {
-		VenueInterfaceBatchDto venueInterfaceBatchDto = venueInterfaceBatchDao.getVenueInterfaceBatch(interfaceBatchId);
-		return venueInterfaceBatchDto;
+		return venueInterfaceBatchDao.getVenueInterfaceBatch(interfaceBatchId);
 	}
 	
 	public void updateBatchStatus(VenueInterfaceBatchDto venueInterfaceBatchDto) {
