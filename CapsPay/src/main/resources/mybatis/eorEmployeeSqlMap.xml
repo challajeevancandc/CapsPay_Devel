@@ -766,5 +766,18 @@
 		                                                  WHERE  emp.eor_employee_id = #{eorEmployeeId})
 		                       AND emp.is_deleted = 0)
   	</update>
+  	
+  	 <update id="updateClientEmployee" parameterType="java.util.Map">
+		UPDATE Capspay.Em_Employee
+		SET    ssn = #{ssn},
+		       last_name = #{lastName},
+		       first_name = #{firstName},
+		       am_employee_num = #{ssn},
+		       update_count = Update_Count + 1,
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser}
+		WHERE  eor_employee_id = #{eorEmployeeId} 
+			   AND is_deleted = 0 
+  	</update>
 </mapper>
 
