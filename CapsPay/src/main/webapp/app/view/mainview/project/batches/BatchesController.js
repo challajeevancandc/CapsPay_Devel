@@ -409,61 +409,62 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.lookupReference('timeOutCol').show();
 		
 		var trackingKeyRecord = Helper.getCurrentProjectData();
-		if (trackingKeyRecord.tk1Allow == 1) {
+		
+		if (trackingKeyRecord.tk1Allow == 1 && me.lookupReference('tk1ValueCol')) {
 			me.lookupReference('tk1ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk1Name != null)) {
 				me.lookupReference('tk1ValueCol').setText(trackingKeyRecord.tk1Name);
 			}
 		}
-		if (trackingKeyRecord.tk2Allow == 1) {
+		if (trackingKeyRecord.tk2Allow == 1 && me.lookupReference('tk2ValueCol')) {
 			me.lookupReference('tk2ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk2Name != null)) {
 				me.lookupReference('tk2ValueCol').setText(trackingKeyRecord.tk2Name);
 			}
 		}
-		if (trackingKeyRecord.tk3Allow == 1) {
+		if (trackingKeyRecord.tk3Allow == 1 && me.lookupReference('tk3ValueCol')) {
 			me.lookupReference('tk3ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk3Name != null)) {
 				me.lookupReference('tk3ValueCol').setText(trackingKeyRecord.tk3Name);
 			}
 		}
-		if (trackingKeyRecord.tk4Allow == 1) {
+		if (trackingKeyRecord.tk4Allow == 1 && me.lookupReference('tk4ValueCol')) {
 			me.lookupReference('tk4ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk4Name != null)) {
 				me.lookupReference('tk4ValueCol').setText(trackingKeyRecord.tk4Name);
 			}
 		}
-		if (trackingKeyRecord.tk5Allow == 1) {
+		if (trackingKeyRecord.tk5Allow == 1 && me.lookupReference('tk5ValueCol')) {
 			me.lookupReference('tk5ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk5Name != null)) {
 				me.lookupReference('tk5ValueCol').setText(trackingKeyRecord.tk5Name);
 			}
 		}
-		if (trackingKeyRecord.tk6Allow == 1) {
+		if (trackingKeyRecord.tk6Allow == 1 && me.lookupReference('tk6ValueCol')) {
 			me.lookupReference('tk6ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk6Name != null)) {
 				me.lookupReference('tk6ValueCol').setText(trackingKeyRecord.tk6Name);
 			}
 		}
-		if (trackingKeyRecord.tk7Allow == 1) {
+		if (trackingKeyRecord.tk7Allow == 1 && me.lookupReference('tk7ValueCol')) {
 			me.lookupReference('tk7ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk7Name != null)) {
 				me.lookupReference('tk7ValueCol').setText(trackingKeyRecord.tk7Name);
 			}
 		}
-		if (trackingKeyRecord.tk8Allow == 1) {
+		if (trackingKeyRecord.tk8Allow == 1 && me.lookupReference('tk8ValueCol')) {
 			me.lookupReference('tk8ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk8Name != null)) {
 				me.lookupReference('tk8ValueCol').setText(trackingKeyRecord.tk8Name);
 			}
 		}
-		if (trackingKeyRecord.tk9Allow == 1) {
+		if (trackingKeyRecord.tk9Allow == 1 && me.lookupReference('tk9ValueCol')) {
 			me.lookupReference('tk9ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk9Name != null)) {
 				me.lookupReference('tk9ValueCol').setText(trackingKeyRecord.tk9Name);
 			}
 		}
-		if (trackingKeyRecord.tk10Allow == 1) {
+		if (trackingKeyRecord.tk10Allow == 1 && me.lookupReference('tk10ValueCol')) {
 			me.lookupReference('tk10ValueCol').show();
 			if ((trackingKeyRecord != null) && (trackingKeyRecord.tk10Name != null)) {
 				me.lookupReference('tk10ValueCol').setText(trackingKeyRecord.tk10Name);
