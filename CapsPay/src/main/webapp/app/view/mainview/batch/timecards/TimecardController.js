@@ -387,7 +387,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			params : paramsObject,
 			success : function(response) {
 				try {
-					var result = Ext.decode(response.responseText);
+					//var result = Ext.decode(response.responseText);
 					if (me.myMask != null) {
 						me.myMask.hide();
 						me.myMask = null;
@@ -555,7 +555,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	},
 	
 	sendAjaxRequestforAuditReport : function(serviceUrl, paramsObject) {
-		var me = this;
+		//var me = this;
 		window.open(serviceUrl+"?batchId="+paramsObject.batchId+"&isOnlyFlagged="+paramsObject.isOnlyFlagged+"&userId="+paramsObject.userId,"_blank");
 		return;
 		var win = Ext.create('Ext.window.Window', {
@@ -588,7 +588,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	},
 	
 	sendAjaxRequestforPointZero : function(serviceUrl, paramsObject) {
-		var me = this;
+		//var me = this;
 		window.open(serviceUrl+"?batchId="+paramsObject.batchId,"_blank");
 		return;
 		/*var win = Ext.create('Ext.window.Window', {
@@ -662,7 +662,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	},
 	
 	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
-		var me = this;
+		//var me = this;
 		window.open(serviceUrl+"?reportName="+paramsObject.reportName+"&userId="+paramsObject.userId,"_blank");
 		return;
 		var win = Ext.create('Ext.window.Window', {
@@ -1678,9 +1678,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var me = this;
 		try {
 			if(me.checkBatchSelectedOrNot()) {
-				var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+				/*var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 				var batchId = batchCmb.getValue();
-				var batchType = batchCmb.getSelectedRecord().get('batchType');
+				var batchType = batchCmb.getSelectedRecord().get('batchType');*/
 
 				var timecardGrid = me.lookupReference('timecardGrid');
 				var selectedIds = "";
@@ -1827,11 +1827,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
-			/*var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-    		var batchType = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchType');
-    		var batchStatus =  Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
-    		var isEtcBatch =  Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('isEtcBatch');*/
-    		me.lookupReference('cbFlagged').setValue(false);
+			me.getTimecardList();
+    		/*me.lookupReference('cbFlagged').setValue(false);
 			me.lookupReference('cbErrors').setValue(false);
 			me.lookupReference('cbNotes').setValue(false);
 			
@@ -1847,7 +1844,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     		me.setButtonsDisabled();
     		if(me.lookupReference('lookupEmployeeBtn')) {
     			me.lookupReference('lookupEmployeeBtn').enable();
-    		}
+    		}*/
 		}
 		
 	},
