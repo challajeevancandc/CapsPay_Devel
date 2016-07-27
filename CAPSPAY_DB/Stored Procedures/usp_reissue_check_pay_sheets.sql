@@ -1,9 +1,7 @@
 SET Ansi_nulls ON
-
 Go
 
 SET Quoted_identifier ON
-
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_reissue_check_pay_sheets] (@P_Invoice_Group_Id BIGINT,
@@ -232,7 +230,7 @@ AS
                      negative_timecard_header_id AS timecard_header_void_id
           FROM       Capspay.Ps_Payment pp
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
-          WHERE      pp.is_deleted = 0
+          WHERE      pp.is_deleted = 0 AND pp.Amount > 0;
 
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
@@ -284,7 +282,7 @@ AS
                      NULL AS timecard_header_void_id
           FROM       Capspay.Ps_Payment pp
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pp.pay_sheet_id
-          WHERE      pp.is_deleted = 0
+          WHERE      pp.is_deleted = 0 AND pp.Amount > 0;
 
           --Positive Deduction Lines
           INSERT INTO Capspay.Ps_Deduction
@@ -317,7 +315,7 @@ AS
                      @P_User_Id AS updated_by
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pd.pay_sheet_id
-          WHERE      pd.is_deleted = 0;
+          WHERE      pd.is_deleted = 0 AND pd.Amount > 0;
 
           --Negative Deduction Lines
           INSERT INTO Capspay.Ps_Deduction
@@ -350,7 +348,7 @@ AS
                      @P_User_Id AS updated_by
           FROM       Capspay.Ps_Deduction pd
           INNER JOIN #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = pd.pay_sheet_id
-          WHERE      pd.is_deleted = 0
+          WHERE      pd.is_deleted = 0 AND pd.Amount > 0;
 
           INSERT INTO Capspay.Ps_Eor_Tax
                       (timecard_header_id,
