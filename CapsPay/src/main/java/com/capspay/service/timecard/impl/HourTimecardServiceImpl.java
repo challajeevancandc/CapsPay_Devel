@@ -119,6 +119,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardServiceImpl -> saveOrUpdateHourTimecard");
 		
@@ -552,6 +553,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setUpdateDatetime(timecardHeader.getUpdateDatetime());
 							timecardGrossDto.setUpdateUser(timecardHeader.getUpdateUser());
 							timecardGrossDto.setIsOtherPay(hourTimecardGross.getIsSession());
+							
 							timecardGrossDto.setTk1Value(timecardGrossDto.getTk1Value() == null || timecardGrossDto.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk1Value());
 							timecardGrossDto.setTk2Value(timecardGrossDto.getTk2Value() == null || timecardGrossDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk2Value());
 							timecardGrossDto.setTk3Value(timecardGrossDto.getTk3Value() == null || timecardGrossDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk3Value());
@@ -562,6 +564,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setTk8Value(timecardGrossDto.getTk8Value() == null || timecardGrossDto.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk8Value());
 							timecardGrossDto.setTk9Value(timecardGrossDto.getTk9Value() == null || timecardGrossDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk9Value());
 							timecardGrossDto.setTk10Value(timecardGrossDto.getTk10Value() == null || timecardGrossDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk10Value());
+							
 							
 							// Setting defaults - as these are required for CREW TC
 							timecardGrossDto.setBenefitHourlyScaleRate(new BigDecimal(0)); // change
@@ -632,7 +635,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 	}*/
 
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	private Integer saveOrUpdateProjectEmployeeOccupation(ProjectEmployeeOccupation projectEmployeeOccupation) {
 		Integer occupationId = null;
 		projectEmployeeOccupation = hourTimecardDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
@@ -640,7 +642,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		return occupationId;
 	}
 
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	private void saveOrUpdateTimecardGross(TimecardGross timecardGross) {
 		hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 	}
