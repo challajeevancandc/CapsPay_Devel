@@ -12,6 +12,7 @@ import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.BatchDao;
@@ -90,6 +91,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		venueInterfaceBatchDao.updateBatchStatus(batch);
 	}
 	
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processVenueEmployees(VenueInterfaceJobDto job) throws Exception {
 
 		if (job.getVenueEmployeeList() == null || job.getVenueEmployeeList().isEmpty()) {
@@ -120,11 +122,14 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				newEmployeeList.add(employee);
 			}
 	
-			venueInterfaceEmployeeUtilService.processNewEmployees(newEmployeeList, job);
+			if (newEmployeeList != null && !newEmployeeList.isEmpty()) {
+				venueInterfaceEmployeeUtilService.processNewEmployees(newEmployeeList, job);
+			}
 		}
 
 	}
 	
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
 		List<Long> timecardIds = new ArrayList<Long>();
 		List<VenueInterfaceTimecardDto> invalidTimecards = new ArrayList<VenueInterfaceTimecardDto>();
@@ -293,6 +298,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			
 			// timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 			
+			// Caclulate fringes
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
 				if (!result) {
@@ -305,11 +311,10 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				}
 			}
 			
-			System.out.println("Processing for " + existingssn);
+			System.out.println("Processing for " + existingssn); 
 			// Calculating Deductions
-			this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			// this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 		}
-
 	}
 		
 	private HourTimecardGrossDto getHourcardGrossLines(VenueInterfaceTimecardDto venueInterfaceTimecardDto, TrackingKeySetDto trakingKeysDto) {
