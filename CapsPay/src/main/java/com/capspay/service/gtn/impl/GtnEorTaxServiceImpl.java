@@ -329,6 +329,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							BigDecimal canadaFitWages = BigDecimal.ZERO;
 							BigDecimal canadaStateWages = BigDecimal.ZERO;
 							
+							isAlreadyTaken = true;
 							int fitPosition = -1;
 							int sitPosition = -1 ;
 							

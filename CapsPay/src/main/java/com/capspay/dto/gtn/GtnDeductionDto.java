@@ -24,6 +24,8 @@ public class GtnDeductionDto implements Serializable {
 	private Long timecardHeaderId;
 	private int isPreTax = 0;
 	
+	private String payPeriod;
+	
 	public Integer getDeductionTypeId() {
 		return deductionTypeId;
 	}
@@ -142,6 +144,14 @@ public class GtnDeductionDto implements Serializable {
 
 	public void setIsPreTax(int isPreTax) {
 		this.isPreTax = isPreTax;
+	}
+
+	public String getPayPeriod() {
+		return payPeriod;
+	}
+
+	public void setPayPeriod(String payPeriod) {
+		this.payPeriod = payPeriod;
 	}
 
 }

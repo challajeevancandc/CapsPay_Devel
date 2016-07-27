@@ -180,6 +180,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setTimecardHeaderId(deductionDetailDto.getTimecardHeaderId());
 				gtnDeductionDto.setIsPreTax(1);
 				
+				gtnDeductionDto.setPayPeriod(deductionDetailDto.getPayPeriod());
 				deductionList.add(gtnDeductionDto);
 			}
 			
@@ -250,7 +251,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 				gtnDeductionDto.setStrdeductionType(deductionDetailDto.getStrdeductionType());
 				gtnDeductionDto.setTimecardHeaderId(deductionDetailDto.getTimecardHeaderId());
 				gtnDeductionDto.setIsPreTax(0);
-				
+				gtnDeductionDto.setPayPeriod(deductionDetailDto.getPayPeriod());
 				deductionList.add(gtnDeductionDto);
 			}
 			j++;

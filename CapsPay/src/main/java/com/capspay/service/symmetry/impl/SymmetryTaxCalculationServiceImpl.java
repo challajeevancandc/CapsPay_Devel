@@ -482,9 +482,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
 			
-			if (deductionDto.getIsNotTaken() == 0 && deductionDto.getCalcRate().compareTo(BigDecimal.ZERO) != 0 && deductionDto.getIsPreTax() == 1) {
+			if (deductionDto.getPayPeriod().equals(EMPTY_STRING + gtnData.getWorkPeriod()) && deductionDto.getIsNotTaken() == 0 && deductionDto.getCalcRate().compareTo(BigDecimal.ZERO) != 0 && deductionDto.getIsPreTax() == 1) {
 				
-				if (isAlreadyTaken && FLAT_CALCULATION.equals(deductionDto.getCalcBy())
+				if (FLAT_CALCULATION.equals(deductionDto.getCalcBy())
 						&& deductionDto.getEorEmployeeDeductionId() != null
 						&& !"AP".equals(deductionDto.getPayCycle())) {
 					continue;
@@ -497,7 +497,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					flat = gtnData.getFedWages().multiply(deductionDto.getCalcRate()).divide(NUMBER_100, 2, RoundingMode.HALF_UP);							
 				}
 				else {
-					flat = deductionDto.getCalcRate();							
+					flat = deductionDto.getCalculatedDeduction();							
 				}
 				
 				ste.setV2Benefits(deductionDto.getDescription(), // benefitReferenceCode 
