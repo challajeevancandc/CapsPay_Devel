@@ -443,7 +443,10 @@ Ext
 									store : '{voidAdjustmentList}'
 								},
 								flex : 1,
-								split : true
+								split : true,
+								listeners : {
+									headerclick : 'onSelectedCheckBox'
+								}
 							},
 							{
 								flex : 1,

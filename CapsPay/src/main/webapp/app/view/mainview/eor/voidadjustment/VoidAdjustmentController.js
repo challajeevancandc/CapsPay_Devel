@@ -90,10 +90,31 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 			adjustmentBatchComboStore.removeAll();
 		}
 	},
+	
+	onSelectedCheckBox : function(ct, column, e, t, eOpts) {
+		var me = this;
+		var isChecked = column.el.hasCls(Ext.baseCSSPrefix + 'grid-hd-checker-on');
+		var adjustmentBatchComboStore = me.getStore('adjustmentBatchList');
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		if (!isChecked) {
+			var selectedRecord = me.lookupReference('voidAdjustmentGrid').getStore();
+			if (selectedRecord.getCount() > 0) {
+				var projectId = selectedRecord.getAt(0).get('projectId');
+				adjustmentBatchComboStore.getProxy().setExtraParams({
+					'projectId' : projectCmb.getValue() != null ? projectCmb.getValue() : projectId
+				});
+				adjustmentBatchComboStore.load();
+			}
+		} else {
+			adjustmentBatchComboStore.removeAll();
+		}
+	},
+	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('voidAdjustmentGrid').getStore().load();// Page(1);
 	},
+	
 	onPerformVoidAdjustmentBtnClick : function () {
 		var me = this;
 		var date = new Date();
