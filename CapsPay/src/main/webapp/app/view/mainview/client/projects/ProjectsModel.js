@@ -12,10 +12,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 	stores : {
 		projectsList : {
 			model : 'CapsPay.model.client.Projects',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : 100,
+			pageSize : 100,//Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
 			sorters : [ {
