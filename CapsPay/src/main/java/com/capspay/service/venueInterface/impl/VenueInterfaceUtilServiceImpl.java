@@ -9,14 +9,13 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectLocationDao;
-import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dao.venueInterface.VenueInterfaceBatchDao;
 import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
 import com.capspay.dao.venueInterface.VenueInterfaceTimecardDao;
@@ -37,6 +36,7 @@ import com.capspay.model.projects.Batch;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
 import com.capspay.utils.VenueInterfaceStatusEnum;
@@ -70,22 +70,19 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	HtgDeductionService htgDeductionService;
 	
 	@Autowired
-	private HourTimecardDao timecardDao;
+	private  TimecardIoService timecardIoService;
 	
 	@Autowired
 	ProjectLocationDao projectLocationDao;
 	
 	public void processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
-		if (job.getVenueEmployeeList().size() > 0) {
-			
+		
+		if (job.getVenueEmployeeList() != null && job.getVenueEmployeeList().size() > 0) {
 			processVenueEmployees(job);
-			
 		}
 
-		if (job.getVenueTimecardList().size() > 0) {
-			
+		if (job.getVenueTimecardList() != null && job.getVenueTimecardList().size() > 0) {
 			processVenueTimecards(job);
-			
 		}
 		
 		VenueInterfaceBatchDto batch = job.getVenueBatch();
@@ -101,27 +98,29 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 
 		// Get a list of SSNs and a list of existing EmEmployees for clientId existingEmEmployees
 		List<String> ssns = new ArrayList<String>();
-		for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList())
-			ssns.add(employee.getSsn());
-		if (ssns.size() > 0) {
-		List<ClientEmployeeDto> emEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssns);
-
-		// Create a SSN,EmEmployee map
-		Map<String, ClientEmployeeDto> emEmployeeMap = new HashMap<String, ClientEmployeeDto>();
-		for (ClientEmployeeDto employee : emEmployees)
-			emEmployeeMap.put(employee.getSsn(), employee);
-
-		// Get a list of VenueInterfaceEmployees that need to be created. newEmployeeList
-		List<VenueInterfaceEmployeeDto> newEmployeeList = new ArrayList<VenueInterfaceEmployeeDto>();
+		
 		for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList()) {
-			if (emEmployeeMap.containsKey(employee.getSsn())) {
-				continue;
-			}
-			// If the SSN cannot be found
-			newEmployeeList.add(employee);
+			ssns.add(employee.getSsn());
 		}
-
-		venueInterfaceEmployeeUtilService.processNewEmployees(newEmployeeList, job);
+		if (ssns.size() > 0) {
+			List<ClientEmployeeDto> emEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssns);
+	
+			// Create a SSN,EmEmployee map
+			Map<String, ClientEmployeeDto> emEmployeeMap = new HashMap<String, ClientEmployeeDto>();
+			for (ClientEmployeeDto employee : emEmployees)
+				emEmployeeMap.put(employee.getSsn(), employee);
+	
+			// Get a list of VenueInterfaceEmployees that need to be created. newEmployeeList
+			List<VenueInterfaceEmployeeDto> newEmployeeList = new ArrayList<VenueInterfaceEmployeeDto>();
+			for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList()) {
+				if (emEmployeeMap.containsKey(employee.getSsn())) {
+					continue;
+				}
+				// If the SSN cannot be found
+				newEmployeeList.add(employee);
+			}
+	
+			venueInterfaceEmployeeUtilService.processNewEmployees(newEmployeeList, job);
 		}
 
 	}
@@ -133,8 +132,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			return;
 
 		List<String> ssns = new ArrayList<String>();
-		for (VenueInterfaceTimecardDto employee : job.getVenueTimecardList()) 
+		for (VenueInterfaceTimecardDto employee : job.getVenueTimecardList()) {
 			ssns.add(employee.getSsn());
+		}
 		
 		
 		//Get a list of existing EmEmployees 		
@@ -152,11 +152,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			}
 		}
 		
-	
-		
-		
-	//Project Location	
-		
+		//Project Location	
 		List<ProjectLocationComboDto> projectLocations = projectLocationDao.getProjectLocationComboList(job.getProjectRow().getProjectId());
 		// Create a map for duplicate states using state+zip as the key
 		Map<String, Map<String, ProjectLocationComboDto>> workLocations = new HashMap<String, Map<String, ProjectLocationComboDto>>();
@@ -174,17 +170,21 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		for (VenueInterfaceTimecardDto timecard : job.getVenueTimecardList()) {
 			Map<String, ProjectLocationComboDto> stateZipMap = workLocations.get(timecard.getWorkState());
 			if (stateZipMap != null) {
+				
 				if (stateZipMap.size() == 1) {
 					timecard.setLocationId(stateZipMap.values().toArray(projectLocationComboDto)[0].getLocationId());
 				} else {
 					// Check if there is state+zip specific location - otherwise use the first row
 					ProjectLocationComboDto location = stateZipMap.get(timecard.getWorkState() + timecard.getWorkZip());
-					if (location == null)
+					
+					if (location == null) {
 						location = stateZipMap.values().toArray(projectLocationComboDto)[0];
+					}
 
-					if (location != null)
+					if (location != null) {
 						timecard.setLocationId(location.getLocationId());
 						timecard.setProjectLocationId(location.getProjectLocationId());
+					}
 					
 				}
 			}
@@ -192,12 +192,12 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}
 		// Pay Type Validation
 		List<String> payTypes = new ArrayList<String>();
-		for (VenueInterfaceTimecardDto timecard : job.getVenueTimecardList()) 
+		for (VenueInterfaceTimecardDto timecard : job.getVenueTimecardList()) { 
 			payTypes.add(timecard.getEarningsCode());
+		}
 
 		List<PayTypeDto> payTypesList = venueInterfaceTimecardDao.getPayTypeListForPayTypes(payTypes);
 		for (PayTypeDto payTypeDto : payTypesList) {
-
 			for (VenueInterfaceTimecardDto timecards : job.getVenueTimecardList()) {
 				if (timecards.getEarningsCode().equals(payTypeDto.getPayType())) {
 					timecards.setPayType(payTypeDto);
@@ -208,8 +208,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		
 		invalidTimecards.clear();
 		for(VenueInterfaceTimecardDto timecards : job.getVenueTimecardList()){
-			if(timecards.getPayType()==null)
+			if(timecards.getPayType()==null) {
 				invalidTimecards.add(timecards);
+			}
 		}
 		if (invalidTimecards.size() > 0) {
 			job.getVenueTimecardList().removeAll(invalidTimecards);
@@ -218,8 +219,10 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			}
 			venueInterfaceTimecardDao.updateTimecardStatus(timecardIds, VenueInterfaceStatusEnum.ERRORED, "VENUE TIMECARDS W/ INVALID EARNINGS_CODE / PAY_TYPE", job.getVenueBatch().getUpdateUser());
 		}
-		if (job.getVenueTimecardList().isEmpty())
+		if (job.getVenueTimecardList().isEmpty()) {
 			return;
+		}
+		
 		// Construct a su_location.loc_code from State
 		String batchState = job.getVenueTimecardList().get(0).getWorkState();
 		LocationDto batchLocation = venueInterfaceTimecardDao.getLocationByState(batchState);
@@ -262,21 +265,15 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			String Ssn = venueInterfaceTimecardDto.getSsn();
 			venueInterfaceTimecardDto.setGeoCode(geoCode);
 			if (map.containsKey(Ssn)) {
-	
 				timecardGrossDto = getHourcardGrossLines(venueInterfaceTimecardDto, trakingKeysDto);
-
 				map.get(Ssn).add(timecardGrossDto);
-
 				// timecardGrossList.add(timecardGrossDto);
-			}
-			
-			else {
+			} else {
 				hourTimecardGrossDto = new ArrayList<HourTimecardGrossDto>();
 				timecardGrossDto = getHourcardGrossLines(venueInterfaceTimecardDto, trakingKeysDto);
 				hourTimecardGrossDto.add(timecardGrossDto);
 				map.put(Ssn, hourTimecardGrossDto);
 			}
-					
 		}
 		
 		for (String existingssn : map.keySet()) {
@@ -292,9 +289,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			hourTimecardDto.setBatchType(batchDto.getBatchType());
 			hourTimecardDto.setUpdateUser(timecardGrossList.get(0).getUserId());
 
-			hourTimecardDto = saveOrUpdateHourTimecard(hourTimecardDto);
+			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			
-			timecardDao.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
+			// timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 			
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 				Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
@@ -308,6 +305,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				}
 			}
 			
+			System.out.println("Processing for " + existingssn);
 			// Calculating Deductions
 			this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 		}
@@ -315,233 +313,265 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	}
 		
 	private HourTimecardGrossDto getHourcardGrossLines(VenueInterfaceTimecardDto venueInterfaceTimecardDto, TrackingKeySetDto trakingKeysDto) {
-		 Pattern pattern = Pattern.compile("WORK-DIV|WORK-DEPT|JOB-GL|PROJ-GL|COSTCODE|AICP#"); //Requires all uppercase values!
-		 HourTimecardGrossDto timecardGrossDto = new HourTimecardGrossDto();
-		 PayTypeDto payType = venueInterfaceTimecardDto.getPayType();
+		Pattern pattern = Pattern.compile("WORK-DIV|WORK-DEPT|JOB-GL|PROJ-GL|COSTCODE|AICP#"); // Requires all uppercase values!
+		HourTimecardGrossDto timecardGrossDto = new HourTimecardGrossDto();
+		PayTypeDto payType = venueInterfaceTimecardDto.getPayType();
 
-			timecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
-			timecardGrossDto.setScale(venueInterfaceTimecardDto.getScaleRate());
-			timecardGrossDto.setPayRate(venueInterfaceTimecardDto.getPaidRate());
-			timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
-			timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
-			timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
-			timecardGrossDto.setUnionLocalId(venueInterfaceTimecardDto.getUnionLocalId());
-			timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
-			timecardGrossDto.setContractUnionId(venueInterfaceTimecardDto.getContractUnionId());
-			timecardGrossDto.setContractUnionScheduleOccupationId(venueInterfaceTimecardDto.getContractUnionScheduleOccupationId());
-			timecardGrossDto.setContractUnionScheduleId(venueInterfaceTimecardDto.getContractUnionScheduleId());
-			timecardGrossDto.setClientProductionJobNumberId(venueInterfaceTimecardDto.getClientProdJobNumberId());
-			timecardGrossDto.setPayType(venueInterfaceTimecardDto.getEarningsCode());
-			timecardGrossDto.setWorkState(venueInterfaceTimecardDto.getWorkState());
-			timecardGrossDto.setWorkStartDate(venueInterfaceTimecardDto.getWorkStartDate());
-			timecardGrossDto.setWorkEndDate(venueInterfaceTimecardDto.getWorkEndDate());
-			timecardGrossDto.setDeleted(0);
-			timecardGrossDto.setEorEmployeeId(venueInterfaceTimecardDto.getEorEmployeeId());
-			timecardGrossDto.setSsn(venueInterfaceTimecardDto.getSsn());
-			timecardGrossDto.setFirstName(venueInterfaceTimecardDto.getFirstName());
-			timecardGrossDto.setLastName(venueInterfaceTimecardDto.getLastName());
-			timecardGrossDto.setIsHideRate(1);
-			timecardGrossDto.setIsMultiple(0);
-			timecardGrossDto.setSickTimeHours(BigDecimal.ZERO);
-			timecardGrossDto.setIsOverrideSickTimeHours(0);
-			timecardGrossDto.setSortOrder(0);
-			timecardGrossDto.setPayTypeId(payType.getPayTypeId());
-			timecardGrossDto.setPayTypeDescription(payType.getDescription());
-			timecardGrossDto.setIsUsage(payType.getIsUsage());
-			timecardGrossDto.setIsVacation(payType.getIsVacation());
-			timecardGrossDto.setIsHoliday(payType.getIsHoliday());
-			timecardGrossDto.setIsTaxable(payType.getIsTaxable());
-			timecardGrossDto.setIsMisc(payType.getIsMisc());
-			timecardGrossDto.setIsFringeable(payType.getIsFringeable());
-			timecardGrossDto.setIsCommissionable(payType.getIsCommissionable());
-			timecardGrossDto.setIsFeesable(payType.getIsFeesable());
-			timecardGrossDto.setIsExpense(payType.getIsExpense());
-			timecardGrossDto.setLocationId(venueInterfaceTimecardDto.getLocationId());
-			timecardGrossDto.setStartOfWeek(venueInterfaceTimecardDto.getWeekStartDate());
-			timecardGrossDto.setGeoCode(venueInterfaceTimecardDto.getGeoCode());
-			timecardGrossDto.setProjectLocationId(venueInterfaceTimecardDto.getProjectLocationId());
-			timecardGrossDto.setUserId(venueInterfaceTimecardDto.getUpdateUser());
+		timecardGrossDto.setActualWorkHours(BigDecimal.ZERO);
+		timecardGrossDto.setScale(venueInterfaceTimecardDto.getScaleRate());
+		timecardGrossDto.setPayRate(venueInterfaceTimecardDto.getPaidRate());
+		timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
+		timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
+		timecardGrossDto.setContractId(venueInterfaceTimecardDto.getContractId());
+		timecardGrossDto.setUnionLocalId(venueInterfaceTimecardDto.getUnionLocalId());
+		timecardGrossDto.setUnionId(venueInterfaceTimecardDto.getContractUnionId().toString());
+		timecardGrossDto.setContractUnionId(venueInterfaceTimecardDto.getContractUnionId());
+		timecardGrossDto.setContractUnionScheduleOccupationId(venueInterfaceTimecardDto.getContractUnionScheduleOccupationId());
+		timecardGrossDto.setContractUnionScheduleId(venueInterfaceTimecardDto.getContractUnionScheduleId());
+		timecardGrossDto.setClientProductionJobNumberId(venueInterfaceTimecardDto.getClientProdJobNumberId());
+		timecardGrossDto.setPayType(venueInterfaceTimecardDto.getEarningsCode());
+		timecardGrossDto.setWorkState(venueInterfaceTimecardDto.getWorkState());
+		timecardGrossDto.setWorkStartDate(venueInterfaceTimecardDto.getWorkStartDate());
+		timecardGrossDto.setWorkEndDate(venueInterfaceTimecardDto.getWorkEndDate());
+		timecardGrossDto.setDeleted(0);
+		timecardGrossDto.setEorEmployeeId(venueInterfaceTimecardDto.getEorEmployeeId());
+		timecardGrossDto.setSsn(venueInterfaceTimecardDto.getSsn());
+		timecardGrossDto.setFirstName(venueInterfaceTimecardDto.getFirstName());
+		timecardGrossDto.setLastName(venueInterfaceTimecardDto.getLastName());
+		timecardGrossDto.setIsHideRate(1);
+		timecardGrossDto.setIsMultiple(0);
+		timecardGrossDto.setSickTimeHours(BigDecimal.ZERO);
+		timecardGrossDto.setIsOverrideSickTimeHours(0);
+		timecardGrossDto.setSortOrder(0);
+		timecardGrossDto.setPayTypeId(payType.getPayTypeId());
+		timecardGrossDto.setPayTypeDescription(payType.getDescription());
+		timecardGrossDto.setIsUsage(payType.getIsUsage());
+		timecardGrossDto.setIsVacation(payType.getIsVacation());
+		timecardGrossDto.setIsHoliday(payType.getIsHoliday());
+		timecardGrossDto.setIsTaxable(payType.getIsTaxable());
+		timecardGrossDto.setIsMisc(payType.getIsMisc());
+		timecardGrossDto.setIsFringeable(payType.getIsFringeable());
+		timecardGrossDto.setIsCommissionable(payType.getIsCommissionable());
+		timecardGrossDto.setIsFeesable(payType.getIsFeesable());
+		timecardGrossDto.setIsExpense(payType.getIsExpense());
+		timecardGrossDto.setLocationId(venueInterfaceTimecardDto.getLocationId());
+		timecardGrossDto.setStartOfWeek(venueInterfaceTimecardDto.getWeekStartDate());
+		timecardGrossDto.setGeoCode(venueInterfaceTimecardDto.getGeoCode());
+		timecardGrossDto.setProjectLocationId(venueInterfaceTimecardDto.getProjectLocationId());
+		timecardGrossDto.setUserId(venueInterfaceTimecardDto.getUpdateUser());
 
-			BigDecimal payAmount = venueInterfaceTimecardDto.getScaleRate().multiply(venueInterfaceTimecardDto.getPaidRate().multiply(venueInterfaceTimecardDto.getWorkUnits()));
-			timecardGrossDto.setPayAmount(payAmount);
-			if (venueInterfaceTimecardDto.getIsCorpInd() != null && venueInterfaceTimecardDto.getIsCorpInd() == 1) {
-				timecardGrossDto.setRevMask(payType.getRevMaskCorp());
-				timecardGrossDto.setExpMask(payType.getExpMaskCorp());
-			} else {
-				timecardGrossDto.setRevMask(payType.getRevMask());
-				timecardGrossDto.setExpMask(payType.getExpMask());
-			}
-			if (payType.getIsFringeable() != null && payType.getIsFringeable() == 1)
-				timecardGrossDto.setPensionHours(venueInterfaceTimecardDto.getWorkUnits());
-			else
-				timecardGrossDto.setPensionHours(BigDecimal.ZERO);
+		BigDecimal payAmount = venueInterfaceTimecardDto.getScaleRate().multiply(venueInterfaceTimecardDto.getPaidRate().multiply(venueInterfaceTimecardDto.getWorkUnits()));
+		timecardGrossDto.setPayAmount(payAmount);
 			
+		if (venueInterfaceTimecardDto.getIsCorpInd() != null && venueInterfaceTimecardDto.getIsCorpInd() == 1) {
+			timecardGrossDto.setRevMask(payType.getRevMaskCorp());
+			timecardGrossDto.setExpMask(payType.getExpMaskCorp());
+		} else {
+			timecardGrossDto.setRevMask(payType.getRevMask());
+			timecardGrossDto.setExpMask(payType.getExpMask());
+		}
+		
+		if (payType.getIsFringeable() != null && payType.getIsFringeable() == 1) {
+			timecardGrossDto.setPensionHours(venueInterfaceTimecardDto.getWorkUnits());
+		}
+		else {
+			timecardGrossDto.setPensionHours(BigDecimal.ZERO);
+		}
+		
 			
-			
-			String tkName = trakingKeysDto.getTk1Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getCostCode());
-				else if (tkName.matches("AICP#"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getCostCode());
-			} else if (tkName != null && !tkName.isEmpty() && venueInterfaceTimecardDto.getCostCode() != null)
+		timecardGrossDto.setPayUnits(venueInterfaceTimecardDto.getWorkUnits());
+		
+		String tkName = trakingKeysDto.getTk1Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
 				timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getCostCode());
-			
-			tkName = trakingKeysDto.getTk2Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getCostCode());
-				else if (tkName.matches("AICP#"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getCostCode());
 			}
-			
-			tkName = trakingKeysDto.getTk3Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getCostCode());
-				else if (tkName.matches("AICP#"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getCostCode());
-			}
-			
-			tkName = trakingKeysDto.getTk4Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getCostCode());
-				else if (tkName.matches("AICP#"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getCostCode());
-			}
-			
-			tkName = trakingKeysDto.getTk5Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getCostCode());
-				else if (tkName.matches("AICP#"))
-					timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getCostCode());
-			}
-			
-			tkName = trakingKeysDto.getTk6Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getCostCode());
-			}
-			
-			tkName = trakingKeysDto.getTk7Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getCostCode());
-			}
-			
-			tkName = trakingKeysDto.getTk8Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getCostCode());
-			}
-			
-			tkName = trakingKeysDto.getTk9Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getCostCode());
-			}
-			
-			tkName = trakingKeysDto.getTk10Name();
-			if (tkName != null && !tkName.isEmpty() && pattern.matcher(tkName).matches()) {
-				if (tkName.matches("WORK-DIV"))
-					timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getWorkDivision());
-				else if (tkName.matches("WORK-DEPT"))
-					timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getWorkDepartment());
-				else if (tkName.matches("JOB-GL"))
-					timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getJobGl());
-				else if (tkName.matches("PROJ-GL"))
-					timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getProjectGl());
-				else if (tkName.matches("COSTCODE"))
-					timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getCostCode());
-			}
-			// timecardGrossList.add(timecardGrossDto);
-			return timecardGrossDto;
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk1Value(venueInterfaceTimecardDto.getCostCode());
 		}
-
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	private HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) {
-
-		try {
-			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
-		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			
+		tkName = trakingKeysDto.getTk2Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
+				timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getCostCode());
+			}
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk2Value(venueInterfaceTimecardDto.getCostCode());
 		}
-		return hourTimecardDto;
+		
+		tkName = trakingKeysDto.getTk3Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
+				timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getCostCode());
+			}
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk3Value(venueInterfaceTimecardDto.getCostCode());
+		}
+		
+		tkName = trakingKeysDto.getTk4Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
+				timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getCostCode());
+			}
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk4Value(venueInterfaceTimecardDto.getCostCode());
+		}
+		
+		tkName = trakingKeysDto.getTk5Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
+				timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getCostCode());
+			}
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk5Value(venueInterfaceTimecardDto.getCostCode());
+		}
+		
+		tkName = trakingKeysDto.getTk6Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
+				timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getCostCode());
+			}
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk6Value(venueInterfaceTimecardDto.getCostCode());
+		}
+		
+		tkName = trakingKeysDto.getTk7Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
+				timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getCostCode());
+			}
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk7Value(venueInterfaceTimecardDto.getCostCode());
+		}
+		
+		tkName = trakingKeysDto.getTk8Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
+				timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getCostCode());
+			}
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk8Value(venueInterfaceTimecardDto.getCostCode());
+		}
+		
+		tkName = trakingKeysDto.getTk9Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
+				timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getCostCode());
+			}
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk9Value(venueInterfaceTimecardDto.getCostCode());
+		}
+		
+		tkName = trakingKeysDto.getTk10Name();
+		if (StringUtils.isNotBlank(tkName) && pattern.matcher(tkName).matches()) {
+			if (tkName.matches("WORK-DIV")) {
+				timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getWorkDivision());
+			} else if (tkName.matches("WORK-DEPT")) {
+				timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getWorkDepartment());
+			} else if (tkName.matches("JOB-GL")) {
+				timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getJobGl());
+			} else if (tkName.matches("PROJ-GL")) {
+				timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getProjectGl());
+			} else if (tkName.matches("COSTCODE")) {
+				timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getCostCode());
+			} else if (tkName.matches("AICP#")) {
+				timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getCostCode());
+			}
+		} else if (StringUtils.isNotBlank(tkName) && venueInterfaceTimecardDto.getCostCode() != null) {
+			timecardGrossDto.setTk10Value(venueInterfaceTimecardDto.getCostCode());
+		}
+		
+		return timecardGrossDto;
 	}
 
 	private static String returnEarliestDate(List<VenueInterfaceTimecardDto> timecards){

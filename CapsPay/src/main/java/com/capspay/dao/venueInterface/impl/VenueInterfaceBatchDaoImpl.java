@@ -30,7 +30,7 @@ public class VenueInterfaceBatchDaoImpl implements VenueInterfaceBatchDao {
 	public VenueInterfaceBatchDto getVenueInterfaceBatch(Long interfaceBatchId) {
 		VenueInterfaceBatchDto venueInterfaceBatchDto = new VenueInterfaceBatchDto();
 		try{
-		venueInterfaceBatchDto = sessionTemplate.selectOne("venueInterfaceBatchSqlMap.getVenueInterfaceBatchById", interfaceBatchId);
+			venueInterfaceBatchDto = sessionTemplate.selectOne("venueInterfaceBatchSqlMap.getVenueInterfaceBatchById", interfaceBatchId);
 		}
 		catch(Exception e){
 			e.printStackTrace();
