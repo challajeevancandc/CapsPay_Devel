@@ -357187,7 +357187,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         } else {
             me.lookupReference('trackingKeysFieldSet').show();
         }
-        if (Helper.getCurrentProjectData().contractType.toUpperCase() == "COMMERCIAL") {
+        if (Helper.getClientType() == "COMMERCIAL") {
             //me.lookupReference('walkingMeal1Column').hide();
             me.lookupReference('hireLocationCombo').hide();
             me.lookupReference('jobTitleCombo').show();
@@ -358725,7 +358725,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             if (timecardHeaderRecord.get('clientProductionJobNumberId') > 0) {
                 me.lookupReference('clientProdJobNumberCombo').setValue(timecardHeaderRecord.get('clientProductionJobNumberId'));
             }
-            if (timecardHeaderRecord.get('contractType') == "COMMERCIAL") {
+            if (timecardHeaderRecord.get('clientType') == "COMMERCIAL") {
                 me.lookupReference('unionLocalCombo').show();
                 me.lookupReference('unionLocalCombo').setReadOnly(false);
                 //show();
@@ -371808,5 +371808,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
