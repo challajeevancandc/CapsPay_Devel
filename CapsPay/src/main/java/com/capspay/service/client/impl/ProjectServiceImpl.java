@@ -401,10 +401,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			for (Filter filter : filterList) {
 				if ("projectName".equals(filter.getProperty())) {
 					filterParams.append(" AND projectName LIKE '%" + filter.getValue() + "%'");	
-				} else if (" AND description".equals(filter.getProperty())) {
-					filterParams.append(" description LIKE '%" + filter.getValue() + "%'");	
-				} else if (" AND contractType".equals(filter.getProperty())) {
-					filterParams.append(" contractType LIKE '%" + filter.getValue() + "%'");	
+				} else if ("description".equals(filter.getProperty())) {
+					filterParams.append(" AND description LIKE '%" + filter.getValue() + "%'");	
+				} else if ("contractType".equals(filter.getProperty())) {
+					filterParams.append(" AND contractType LIKE '%" + filter.getValue() + "%'");	
 				}
 			}
 		} else {
