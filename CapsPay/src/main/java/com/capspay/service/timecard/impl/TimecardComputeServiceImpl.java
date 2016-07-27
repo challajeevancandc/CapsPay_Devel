@@ -1745,7 +1745,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				dayType = TC_STATUS_HOL;
 			}
 
-			if (tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0) {
+			if ((dayType == null || dayType.compareTo(EMPTY_STRING) <= 0) && tcd.getTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO) == 0) {
 				if (tcd.getIsHoliday() == 1) {
 					dayType = TC_STATUS_HOL;
 				} else {
