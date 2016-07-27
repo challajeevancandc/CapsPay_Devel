@@ -31,8 +31,8 @@ public class VenueInterfaceAuditServiceImpl implements VenueInterfaceAuditServic
 		}
 		VenueInterfaceAudit venueInterfaceAudit = new VenueInterfaceAudit();
 		venueInterfaceAuditDto.setCreatedDatetime(new Date());
-		venueInterfaceAuditDto.setInterfaceAuditId(1L);
 		BeanUtils.copyProperties(venueInterfaceAuditDto, venueInterfaceAudit);
+		
 		venueInterfaceAudit = venueInterfaceAuditDao.saveOrUpdateVenueInterfaceAudit(venueInterfaceAudit);
 		BeanUtils.copyProperties(venueInterfaceAudit, venueInterfaceAuditDto);
 	
