@@ -521,12 +521,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonPeriodFee().add(gtnTimecardBillingDto.getFeesable()))));
 			}
 		}
-		if (gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
+		if (gtnTimecardBillingDto.getPreviousCapPersonPeriodInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
 			
-			if (gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee()) <= 0) {
+			if (gtnTimecardBillingDto.getPreviousCapPersonPeriodInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee()) <= 0) {
 				gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
-			} else if (gtnTimecardBillingDto.getPreviousMinimumPersonPeriodInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee().add(gtnTimecardBillingDto.getFeesable())) < 0) {
-				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonPeriodFee()));
+			} else if (gtnTimecardBillingDto.getPreviousCapPersonPeriodInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonFee().add(gtnTimecardBillingDto.getFeesable())) < 0) {
+				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getPreviousCapPersonPeriodInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonPeriodFee()));
 				gtnTimecardBillingDto.setFeeTypePersonPeriodFee(gtnTimecardBillingDto.getPreviousCapPersonInvoiceAmount());
 			} else {
 				gtnTimecardBillingDto.setFeeTypePersonPeriodFee(gtnTimecardBillingDto.getFeeTypePersonPeriodFee().add(gtnTimecardBillingDto.getFeesable()));
@@ -547,12 +547,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getFeesable().add(gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeeTypePersonDayFee()))));
 			}
 		}
-		if (gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
+		if (gtnTimecardBillingDto.getPreviousCapPersonDayInvoiceAmount().compareTo(BigDecimal.ZERO) > 0) {
 			if (gtnTimecardBillingDto.getPreviousCapPersonDayInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonDayFee()) <= 0) {
 				gtnTimecardBillingDto.setFeesable(BigDecimal.ZERO);
-			} else if (gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeesable())) < 0) {
+			} else if (gtnTimecardBillingDto.getPreviousCapPersonDayInvoiceAmount().compareTo(gtnTimecardBillingDto.getFeeTypePersonDayFee().add(gtnTimecardBillingDto.getFeesable())) < 0) {
 				
-				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getPreviousMinimumPersonDayInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonDayFee()));
+				gtnTimecardBillingDto.setFeesable(gtnTimecardBillingDto.getPreviousCapPersonDayInvoiceAmount().subtract(gtnTimecardBillingDto.getFeeTypePersonDayFee()));
 				gtnTimecardBillingDto.setFeeTypePersonDayFee(gtnTimecardBillingDto.getPreviousCapPersonDayInvoiceAmount());
 				
 			} else {
