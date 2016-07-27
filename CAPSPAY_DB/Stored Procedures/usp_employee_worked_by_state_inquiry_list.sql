@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_employee_worked_by_state_inquiry_list] @P_Eor_Employee_Id INT,
+ALTER PROCEDURE [CapsPay].[usp_employee_worked_by_state_inquiry_list] @P_Eor_Employee_Id INT,
                                                                        @P_Office_Id       INT,
                                                                        @P_Work_State      VARCHAR(5),
                                                                        @P_All_Chk_Dates   BIT,
@@ -17,7 +17,7 @@ CREATE PROCEDURE [CapsPay].[usp_employee_worked_by_state_inquiry_list] @P_Eor_Em
                                                                        @P_Work_Date_To    DATE,
                                                                        @P_Order_By        VARCHAR(100),
                                                                        @P_Consolidated_By VARCHAR(2),--1 Show Daily Totals, 2 Show Weekly totals
-                                                                       @P_Week_Start_Day  INT,
+                                                                       @P_Week_Start_Day  INT,--1 Saturday, 2 Sunday
                                                                        @P_Pageoffset      SMALLINT,
                                                                        @P_Pagelimit       SMALLINT
 AS
@@ -49,8 +49,8 @@ AS
            grossamount          DECIMAL(20, 6),
            taxablegross         DECIMAL(20, 6),
            nontaxablegross      DECIMAL(20, 6),
-           checknumbersassigned BIT,
-           isadjustment         BIT
+           checknumbersassigned TINYINT,
+           isadjustment         TINYINT
         )
 
       CREATE TABLE #tmp_result
@@ -64,8 +64,8 @@ AS
            grossamount          DECIMAL(20, 2),
            taxablegross         DECIMAL(20, 2),
            nontaxablegross      DECIMAL(20, 2),
-           checknumbersassigned BIT,
-           isadjustment         BIT,
+           checknumbersassigned TINYINT,
+           isadjustment         TINYINT,
            offsetrecordscount   INT,
            detail_type          VARCHAR(15),
            id                   INT IDENTITY
@@ -97,8 +97,8 @@ AS
              ROUND(SUM(grossamount), 2) AS grossAmount,
              ROUND(SUM(taxablegross), 2) AS taxableGross,
              ROUND(SUM(nontaxablegross), 2) AS nonTaxableGross,
-             checknumbersassigned,
-             isadjustment
+             MAX(checknumbersassigned),
+             MAX(isadjustment)
       FROM   (SELECT          COALESCE(emp_m.ssn, 0) AS ssn,
                               CASE
                                 WHEN DATEPART(Dw, tcg.work_start_date) >= @P_Week_Start_Day THEN
@@ -207,7 +207,7 @@ AS
                               tce.expense_date AS workEndDate,
                               1 AS workDays,
                               loc.loc_state AS workState,
-                              SUM(tce.expense_quantity) AS payUnits,
+                              SUM(IIF(tce.is_expense=0,tce.expense_quantity,0)) AS payUnits,
                               SUM(tce.expense_amount) AS grossAmount,
                               SUM(CASE
                                     WHEN tce.is_taxable = 1 THEN
@@ -288,7 +288,7 @@ AS
                               tco.other_pay_date AS workEndDate,
                               1 AS workDays,
                               loc.loc_state AS workState,
-                              SUM(tco.other_pay_quantity) AS payUnits,
+                              SUM(IIF(tco.is_expense=0,tco.other_pay_quantity,0)) AS payUnits,
                               SUM(tco.other_pay_total_gross) AS grossAmount,
                               SUM(CASE
                                     WHEN tco.is_taxable = 1 THEN
@@ -356,9 +356,7 @@ AS
         endofweek,
         workstartdate,
         workenddate,
-        workstate,
-        checknumbersassigned,
-        isadjustment
+        workstate
 
       SET @P_Order_By = isnull(@P_Order_By, 'workStartDate')
       SET @Sql = 'Insert Into #tmp_result Select ssn,IIF('
@@ -366,7 +364,7 @@ AS
                  + '=1,workstartdate,startofweek) AS workstartdate,IIF('
                  + @P_Consolidated_By
                  +
-'=1,workenddate,endofweek) AS workenddate,Sum(workdays),workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,checkNumbersAssigned,isAdjustment,null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, checkNumbersAssigned,isAdjustment,IIF('
+'=1,workenddate,endofweek) AS workenddate,Sum(workdays),workstate,SUM(payunits) AS payUnits,SUM(grossamount) AS grossAmount,SUM(taxablegross) AS taxableGross,SUM(nontaxablegross) AS nonTaxableGross,max(checkNumbersAssigned),max(isAdjustment),null as offsetRecordsCount, ''01-details'' as detail_type From #tmp_pre_result GROUP  BY ssn, IIF('
            + @P_Consolidated_By
            + '=1,workstartdate,startofweek),IIF('
            + @P_Consolidated_By
