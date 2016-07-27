@@ -112,6 +112,7 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	//Added fields for processing
 	
 	private Integer employeeId;
+	private Integer eorEmployeeId;
 	private Integer isCorpInd;
 	private PayTypeDto payType;
 	
@@ -123,7 +124,10 @@ public class VenueInterfaceTimecardDto implements Serializable {
 	private String occupationDescription;
 	
 	private Integer locationId;
+	private Integer projectLocationId;
 	private String geoCode;
+	private String firstName;
+	private String lastName;
 
 	public Long getInterfaceTimecardId() {
 		return interfaceTimecardId;
@@ -604,6 +608,38 @@ public class VenueInterfaceTimecardDto implements Serializable {
 
 	public void setGeoCode(String geoCode) {
 		this.geoCode = geoCode;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public Integer getProjectLocationId() {
+		return projectLocationId;
+	}
+
+	public void setProjectLocationId(Integer projectLocationId) {
+		this.projectLocationId = projectLocationId;
 	}
 	
 }

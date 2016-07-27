@@ -53,7 +53,8 @@
 		           uc.union_contract_id as contractUnionId,
 		           ul.union_local_id as unionLocalId,
 		           hgso.description AS occupationDescription,
-		           t1.client_prod_job_num AS clientProductionJobNumberId
+		           t1.client_prod_job_num AS clientProductionJobNumberId,
+				   t1.updated_By AS updateUser
 		FROM       Capspay.Vi_Interface_Timecard t1
 		INNER JOIN Capspay.Ax_Union_Local ul ON ul.union_id = RTRIM(LTRIM(t1.union_code))
 		                                        AND ul.is_deleted = 0
