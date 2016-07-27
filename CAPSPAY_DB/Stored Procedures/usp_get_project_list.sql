@@ -244,8 +244,9 @@ AS
       INTO   #tmp_pre_results
       FROM   #project_list;
 
-      SET @Sql = 'INSERT INTO #tmp_pre_results Select * From #project_list Where '
+      SET @Sql = 'INSERT INTO #tmp_pre_results Select * From #project_list Where 1=1 '
                  + @P_Filter_Param
+
 
       EXEC sp_executesql
         @Sql;
