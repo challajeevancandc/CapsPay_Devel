@@ -2,7 +2,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-ALTER PROCEDURE [CapsPay].[rp_check_register_aeg] @P_Office            VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_check_register_aeg] @P_Office            VARCHAR(50),
                                               @P_Client_From       VARCHAR(50),
                                               @P_Client_To         VARCHAR(50),
                                               @P_Project_From      VARCHAR(50),

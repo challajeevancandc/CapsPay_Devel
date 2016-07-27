@@ -1,12 +1,9 @@
-SET Quoted_identifier ON
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
-Go
-
-SET Ansi_nulls ON
-
-Go
-
-ALTER PROCEDURE [CapsPay].[usp_gtn_get_compable_gross_list] @P_Invoice_Group_Id BIGINT
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_compable_gross_list] @P_Invoice_Group_Id BIGINT
 AS
   BEGIN
       SET Nocount ON;
@@ -360,7 +357,7 @@ AS
             Include(Work_state, Work_start_date, Geocode, Pay_type, Pay_rate, Multiplier, Schedule_occupation_id, Client_prod_job_num_id, Actual_work_hours, Pay_units, Pay_amount, Hourly_pay_rate,
           Scale
           ,
-          Is_expense, Tk1_val, Tk2_val, Tk3_val, Tk4_val, Tk5_val, Tk6_val, Tk7_val, Tk8_val, Tk9_val, Tk10_val, Location_id, Project_location_id)
+          Is_expense, Tk1_val, Tk2_val, Tk3_val, Tk4_val, Tk5_val, Tk6_val, Tk7_val, Tk8_val, Tk9_val, Tk10_val, Location_id)
 
           CREATE INDEX Ix_#tmp_gross_lines_schedule_occupation_id
             ON #tmp_gross_lines(schedule_occupation_id)
@@ -373,103 +370,6 @@ AS
 
           CREATE INDEX Ix_#tmp_gross_lines_geocode
             ON #tmp_gross_lines(geocode)
-
-          SELECT wc_state_id
-          INTO   #tmp_wc_state_id
-          FROM   (SELECT          DISTINCT
-                                  wcstate.wc_state_id,
-                                  dense_rank()
-                                    OVER(
-                                      ORDER BY COALESCE(wcstate.effective_date, '2099-12-31') DESC, wcstate.updated_on DESC) AS latest
-                  FROM            Capspay.Pr_Invoice_Group ig
-                  INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
-                                                            AND inv.is_deleted = 0
-                  INNER JOIN      Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
-                                                         AND pb.is_deleted = 0
-                  INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
-                                                             AND ps.is_deleted = 0
-                                                             AND ig.invoice_group_id = @P_Invoice_Group_Id
-                  INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
-                                                                  AND ivs.eor_employee_id = ps.eor_employee_id
-                                                                  AND ivs.is_deleted = 0
-                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                                    AND tch.is_deleted = 0
-                                                                    AND pb.batch_id = tch.batch_id
-                  INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
-                  INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
-                                                             AND proj.is_deleted = 0
-                  INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
-                                                          AND cl.is_deleted = 0
-                  INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
-                                                                 AND ig.eor_id = emp.eor_id
-                                                                 AND emp.is_deleted = 0
-                  INNER JOIN      Capspay.Eo_Eor_Employee_Address perm_addr ON ps.eor_employee_id = perm_addr.eor_employee_id
-                                                                               AND perm_addr.is_deleted = 0
-                                                                               AND perm_addr.eor_employee_address_id = ps.eor_employee_address_res_id
-                  LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4fed ON ps.eor_employee_id = w4fed.eor_employee_id
-                                                                          AND w4fed.is_deleted = 0
-                                                                          AND w4fed.eor_employee_w4_fed_id = ps.eor_employee_w4_fed_id
-                  INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
-                                                                       AND emp_type.is_deleted = 0
-                  /*below join to check whether work state exists in tax_state, if not exist, should check with resident state*/
-                  LEFT JOIN       Capspay.Pr_Tax_States st1 ON st1.state_code = tcg.work_state
-                                                               AND st1.is_deleted = 0
-                  INNER JOIN      Capspay.Pr_Tax_States st ON st.[state_code] = CASE
-                                                                                  WHEN tcg.work_state = 'WA' THEN
-                                                                                    'WA' -- Can't opt out or in of WA
-                                                                                  WHEN cl.is_force_wc_on_res = 1
-                                                                                       AND COALESCE(w4fed.is_specify_sui_state, 0) = 1
-                                                                                       AND w4fed.sui_state != 'WA' THEN
-                                                                                    w4fed.sui_state
-                                                                                  WHEN cl.is_force_wc_on_res = 1
-                                                                                       AND perm_addr.country = 'US'
-                                                                                       AND perm_addr.[state] != 'WA' THEN
-                                                                                    perm_addr.[state]
-                                                                                  WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                                       AND COALESCE(w4fed.is_specify_sui_state, 0) = 1
-                                                                                       AND w4fed.sui_state != 'WA' THEN
-                                                                                    w4fed.sui_state
-                                                                                  WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                                       AND perm_addr.country = 'US'
-                                                                                       AND perm_addr.[state] != 'WA' THEN
-                                                                                    perm_addr.[state]
-                                                                                  WHEN COALESCE(tcg.geocode, '') <= ' '
-                                                                                       AND perm_addr.country != 'US' THEN
-                                                                                    'XX'
-                                                                                  /*if work state doesn't exist in tax states, check with resident state*/
-                                                                                  WHEN st1.state_code IS NULL THEN
-                                                                                    perm_addr.state
-                                                                                  ELSE
-                                                                                    tcg.work_state
-                                                                                END
-                  INNER JOIN      Capspay.Hg_Schedule_Occupation sched_occ ON tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
-                                                                              AND sched_occ.is_deleted = 0
-                  INNER JOIN      Capspay.Ax_Work_Comp_Def wcdef ON proj.contract_type_id = wcdef.contract_type_id
-                                                                    AND sched_occ.wcomp_type_code = wcdef.work_comp_type
-                                                                    AND wcdef.is_deleted = 0
-                  INNER JOIN      Capspay.Ax_Work_Comp_Mapping wcmap ON wcdef.ax_work_comp_def_id = wcmap.ax_work_comp_def_id
-                                                                        AND st.[state_code] = wcmap.[state]
-                                                                        AND wcmap.is_deleted = 0
-                  INNER JOIN      Capspay.Cf_Wc_Group wcg ON wcg.wc_group_id = COALESCE(proj.wc_group_id, cl.wc_group_id)
-                                                             AND (emp_type.employee_type_id != 2
-                                                                   OR wcg.is_exclude_corp = 0)
-                                                             AND wcg.is_active = 1
-                                                             AND wcg.is_deleted = 0
-                  INNER JOIN      Capspay.Cf_Wc_State wcstate ON wcg.wc_group_id = wcstate.wc_group_id
-                                                                 AND st.[state_code] = wcstate.[state]
-                                                                 AND wcstate.is_deleted = 0
-                                                                 AND CONVERT(DATE, COALESCE(wcstate.effective_date, '2099-12-31')) <= CONVERT(DATE, COALESCE(ig.pay_date, GETDATE()))
-                  INNER JOIN      Capspay.Cf_Wc_Code wccode ON wccode.wc_code_id = wcstate.wc_code_id
-                                                               AND wccode.is_deleted = 0
-                                                               AND wcstate.[state] = wcmap.[state]
-                                                               AND wcmap.am_wcomp_code = concat(wccode.wc_code, isnull(wcstate.sub_wc_code, ''))
-                  WHERE           ig.is_sent_to_accounting = 0
-                                  AND ig.is_deleted = 0
-                                  AND ig.invoice_group_id = @P_Invoice_Group_Id) AS a
-          WHERE  a.latest = 1
-
-          CREATE INDEX Ix_#tmp_wc_state_id
-            ON #tmp_wc_state_id(wc_state_id)
 
           IF OBJECT_ID('tempdb..#tmp_compable_gross_list') IS NOT NULL
             DROP TABLE #tmp_compable_gross_list
@@ -582,9 +482,6 @@ AS
           INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
                                                      AND loc.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
-                                                                        AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
-                                                                              OR tcha.is_adjust_billing = 1)
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
@@ -651,10 +548,30 @@ AS
                                                          AND st.[state_code] = wcstate.[state]
                                                          AND wcstate.is_deleted = 0
                                                          AND COALESCE(wcstate.is_employee_workers_comp, 0) = 0
-          INNER JOIN      #tmp_wc_state_id ON #tmp_Wc_State_Id.wc_state_id = wcstate.wc_state_id
           WHERE           ig.is_sent_to_accounting = 0
                           AND ig.is_deleted = 0
+						  AND tcha.Is_Negative_Adjustment IS NULL 
                           AND ig.invoice_group_id = @P_Invoice_Group_Id
+                          AND wcstate.wc_state_id = (SELECT     TOP(1) wcstate2.wc_state_id
+                                                     FROM       Capspay.Cf_Wc_State wcstate2
+                                                     INNER JOIN Capspay.Cf_Wc_Code wccode ON wccode.wc_code_id = wcstate2.wc_code_id
+                                                                                             AND wccode.is_deleted = 0
+                                                     INNER JOIN Capspay.Ax_Work_Comp_Mapping wcmap2 ON wcstate2.[state] = wcmap2.[state]
+                                                                                                       AND wcmap2.am_wcomp_code = concat(wccode.wc_code, isnull(wcstate2.sub_wc_code, ''))
+                                                                                                       AND wcmap2.is_deleted = 0
+                                                     INNER JOIN Capspay.Ax_Work_Comp_Def wcdef2 ON wcdef2.ax_work_comp_def_id = wcmap2.ax_work_comp_def_id
+                                                                                                   AND wcdef2.is_deleted = 0
+                                                     WHERE      COALESCE(wcstate2.is_employee_workers_comp, 0) = 0
+                                                                AND wcstate2.wc_group_id = wcstate.wc_group_id
+                                                                AND wcstate2.[state] = wcstate.[state]
+                                                                AND wcstate2.[state] = st.[state_code]
+                                                                AND wcstate2.is_deleted = 0
+                                                                AND CONVERT(DATE, COALESCE(wcstate2.effective_date, '2099-12-31')) <= CONVERT(DATE, COALESCE(ig.pay_date, GETDATE()))
+                                                                AND wcdef2.contract_type_id = proj.contract_type_id
+                                                                AND wcdef2.work_comp_type = sched_occ.wcomp_type_code
+                                                     ORDER      BY
+                                                      COALESCE(wcstate2.effective_date, '2099-12-31') DESC,
+                                                      wcstate2.updated_on DESC)
           GROUP           BY
             ig.client_id,
             emp.eor_employee_id,
@@ -799,11 +716,7 @@ AS
                                                      AND loc.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project_Location proj_loc ON tcg.project_location_id = proj_loc.project_location_id
                                                                   AND proj_loc.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
-                                                                        AND (COALESCE(tch.timecard_header_adjusted_from_id, 0) = 0
-                                                                              OR tcha.is_adjust_billing = 1)
-                                                                        AND tch.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id                                                               AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
@@ -869,10 +782,30 @@ AS
                                                          AND st.state_code = wcstate.state
                                                          AND wcstate.is_deleted = 0
                                                          AND COALESCE(wcstate.is_employee_workers_comp, 0) = 1
-          INNER JOIN      #tmp_wc_state_id ON #tmp_Wc_State_Id.wc_state_id = wcstate.wc_state_id
           WHERE           ig.is_sent_to_accounting = 0
                           AND ig.is_deleted = 0
+						  AND tcha.Is_Negative_Adjustment IS NULL 
                           AND ig.invoice_group_id = @P_Invoice_Group_Id
+                          AND wcstate.wc_state_id = (SELECT     TOP(1) wcstate2.wc_state_id
+                                                     FROM       Capspay.Cf_Wc_State wcstate2
+                                                     INNER JOIN Capspay.Cf_Wc_Code wccode ON wccode.wc_code_id = wcstate2.wc_code_id
+                                                                                             AND wccode.is_deleted = 0
+                                                     INNER JOIN Capspay.Ax_Work_Comp_Mapping wcmap2 ON wcstate2.state = wcmap2.state
+                                                                                                       AND wcmap2.am_wcomp_code = concat(wccode.wc_code, isnull(wcstate2.sub_wc_code, ''))
+                                                                                                       AND wcmap2.is_deleted = 0
+                                                     INNER JOIN Capspay.Ax_Work_Comp_Def wcdef2 ON wcdef2.ax_work_comp_def_id = wcmap2.ax_work_comp_def_id
+                                                                                                   AND wcdef2.is_deleted = 0
+                                                     WHERE      COALESCE(wcstate2.is_employee_workers_comp, 0) = 1
+                                                                AND wcstate2.wc_group_id = wcstate.wc_group_id
+                                                                AND wcstate2.state = wcstate.state
+                                                                AND wcstate2.state = st.state_code
+                                                                AND wcstate2.is_deleted = 0
+                                                                AND CONVERT(DATE, COALESCE(wcstate2.effective_date, '2099-12-31')) <= CONVERT(DATE, COALESCE(ig.pay_date, GETDATE()))
+                                                                AND wcdef2.contract_type_id = proj.contract_type_id
+                                                                AND wcdef2.work_comp_type = sched_occ.wcomp_type_code
+                                                     ORDER      BY
+                                                      COALESCE(wcstate2.effective_date, '2099-12-31') DESC,
+                                                      wcstate2.updated_on DESC)
           GROUP           BY
             ig.client_id,
             emp.eor_employee_id,
@@ -997,5 +930,3 @@ AS
           THROW;
       END Catch
   END
-
-Go 
