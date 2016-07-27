@@ -4,9 +4,12 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
@@ -62,13 +65,19 @@ public class VenueInterfaceController extends ErrorHandlingController {
 	
 	private static final String LS = System.getProperty("line.separator");
 	
-	@SuppressWarnings("unused")
-	@RequestMapping(value = "/venueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST)
-	public String venueInterfaceProcess(Long interfaceBatchId ) throws Exception {
+	@RequestMapping(value = "/venueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String venueInterfaceProcess(@RequestBody String batchId ) throws Exception {
 		
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
 		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
 		ClientDto clientDto = null;
+		
+		if (StringUtils.isBlank(batchId)) {
+			return "Error - Batch Id is null";
+		} 
+		Long interfaceBatchId = new Long(batchId.trim());
+		
 		try {
 			venueInterfaceBatchDto = VenueInterfaceBatchService.getVenueInterfaceBatch(interfaceBatchId);
 		} catch (Exception e) {
