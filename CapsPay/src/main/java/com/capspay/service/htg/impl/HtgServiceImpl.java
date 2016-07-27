@@ -2269,7 +2269,7 @@ public class HtgServiceImpl implements HtgService
 			
 			// Un paid travel hours 
 			if (tcd.getUnPaidTravelHoursTo().compareTo(BigDecimal.ZERO) > 0) {
-				if (unpaidTravel.compareTo(BigDecimal.ZERO) == 0) {
+				if (otRule.getDailyUnPaidTravel().compareTo(BigDecimal.ZERO) == 0) {
 					MessageDto errorMessage = new MessageDto(1, "Hotel to Set Time not allowed (OT Rule set to zero) on " + tcd.getGridDate());
 					tch.getMessageList().add(errorMessage);
 				} else {
@@ -2286,7 +2286,7 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 			if (tcd.getUnPaidTravelHoursFrom().compareTo(BigDecimal.ZERO) > 0) {
-				if (unpaidTravel.compareTo(BigDecimal.ZERO) == 0) {
+				if (otRule.getDailyUnPaidTravel().compareTo(BigDecimal.ZERO) == 0) {
 					MessageDto errorMessage = new MessageDto(1, "Set to Hotel Time not allowed (OT Rule set to zero) on " + tcd.getGridDate());
 					tch.getMessageList().add(errorMessage);
 				} else {
