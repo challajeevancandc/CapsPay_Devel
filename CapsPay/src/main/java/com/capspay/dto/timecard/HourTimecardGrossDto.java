@@ -102,6 +102,12 @@ public class HourTimecardGrossDto implements Serializable {
 	private String locationCode;
 	private Integer isShowLocation;
 	
+	private Integer eorEmployeeId;
+	private String ssn;
+	private String firstName;
+	private String lastName;
+	private Integer userId;
+	
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}
@@ -845,6 +851,46 @@ public class HourTimecardGrossDto implements Serializable {
 	public void setIsShowLocation(Integer isShowLocation) {
 		this.isShowLocation = isShowLocation;
 	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public Integer getUserId() {
+		return userId;
+	}
+
+	public void setUserId(Integer userId) {
+		this.userId = userId;
+	}	
 	
 }
 

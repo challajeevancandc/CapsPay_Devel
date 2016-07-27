@@ -110,15 +110,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			clientDto = new ClientDto();
 			clientHeaderComboDto = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId()).get(0);
 			BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
-			
-			if(clientDto==null) {
-				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
-				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
-				venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.ERRORED.name());
-				venueInterfaceAuditDto.setMessage("Client Name "+venueInterfaceBatchDto.getClientName()+" cannot be validated.");
-				venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
-				//returnResponse(venueInterfaceAuditDto, res);
-			}
 		} catch (Exception e1) {
 			e1.printStackTrace();
 		}
@@ -127,14 +118,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			projectDto = new ProjectDto();
 			projectHeaderComboDto = projectService.getCurrentProjectDetailByProjectId(venueInterfaceBatchDto.getProjectId()).get(0);
 			BeanUtils.copyProperties(projectDto, projectHeaderComboDto);
-			if (projectDto == null) {
-				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
-				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
-				venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.ERRORED.name());
-				venueInterfaceAuditDto.setMessage("Project Name "+ venueInterfaceBatchDto.getProjectName() + " cannot be validated.");
-				venueInterfaceAuditService.saveOrUpdateVenueInterfaceAudit(venueInterfaceAuditDto);
-				// returnResponse(venueInterfaceAuditDto, res);
-			}
 		} catch (Exception e1) {
 			e1.printStackTrace();
 		}
