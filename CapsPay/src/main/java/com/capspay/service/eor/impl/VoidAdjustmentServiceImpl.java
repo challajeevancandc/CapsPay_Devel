@@ -12,6 +12,7 @@ import com.capspay.dao.eor.VoidAdjustmentDao;
 import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
 import com.capspay.service.eor.VoidAdjustmentService;
+import com.capspay.utils.ApplicationConstants;
 
 @Transactional
 @Service(value = "voidAdjustmentService")
@@ -76,6 +77,9 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 			Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund,
 			Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue,
 			Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes) throws Exception {
+		if (customerNotes.equals(ApplicationConstants.EMPTY_STRING)) {
+			customerNotes = null;
+		}
 		if (isCheckReissue == 1) {
 			return voidAdjustmentDao.performReissueCheck(paySheetIds, batchId, userId, isNegativeOnly,
 					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
