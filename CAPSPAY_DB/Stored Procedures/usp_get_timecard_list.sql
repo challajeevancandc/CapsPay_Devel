@@ -22,6 +22,37 @@ AS
   BEGIN
       DECLARE @Sql NVARCHAR(4000);
 
+      --scale rate check for schedule occupation based on effective date
+      SELECT     timecard_header_id,
+                 MAX(scale_rate.effective_date) AS effective_date
+      INTO       #tmp_scale_rate_exists
+      FROM       Capspay.Hg_Scale_Rate scale_rate
+      INNER JOIN (SELECT     DISTINCT
+                             Tch.timecard_header_id,
+                             isnull(Tcg.schedule_occupation_id, Tcd.schedule_occupation_id) AS Schedule_occupation_id
+                  FROM       Capspay.Tc_Timecard_Header tch
+                  INNER JOIN Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
+                                                            AND Tcd.is_deleted = 0
+                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_day_id = Tcd.timecard_day_id
+                                                              AND Tcg.is_deleted = 0
+                  WHERE      Tch.batch_id = @P_Batch_Id
+                             AND Tch.is_deleted = 0
+                             AND isnull(Tcg.schedule_occupation_id, Tcd.schedule_occupation_id) IS NOT NULL
+                  UNION
+                  SELECT     DISTINCT
+                             Tch.timecard_header_id,
+                             Tcg.schedule_occupation_id
+                  FROM       Capspay.Tc_Timecard_Header tch
+                  INNER JOIN Capspay.Tc_Timecard_Gross tcg ON Tch.timecard_header_id = Tcg.timecard_header_id
+                                                              AND Tcg.is_deleted = 0
+                  WHERE      Tch.timecard_header_id = @P_Batch_Id
+                             AND Tch.is_deleted = 0
+                             AND Tcg.schedule_occupation_id IS NOT NULL) AS Sched_occ ON Sched_occ.schedule_occupation_id = Scale_rate.schedule_occupation_id
+                                                                                         AND Scale_rate.is_deleted = 0
+      WHERE      Scale_rate.effective_date <= GETDATE()
+      GROUP      BY
+        Sched_occ.timecard_header_id;
+
       WITH Tcd_union_id(timecard_header_id, union_local_id)
            AS (SELECT    DISTINCT
                          itch.timecard_header_id,
@@ -99,8 +130,8 @@ AS
                       emp_keys.cl_first_name AS firstName,
                       emp_keys.cl_ssn AS ssn,
                       isnull(tch.start_of_week, pb.work_start_date) AS startOfWeek,
-                      isnull(Tc_occ_code.occ_code, '***') AS occupationCode,
-                      isnull(Tc_occ_desc.occ_desc, '***') AS jobTitle,
+                      isnull(Tc_Occ_Code.occ_code, '***') AS occupationCode,
+                      isnull(Tc_Occ_Desc.occ_desc, '***') AS jobTitle,
                       isnull(tch.total_gross, 0)
                       + isnull(tch.total_expenses, 0)
                       + isnull(tch.total_otherpay, 0) AS totalGross,
@@ -166,6 +197,7 @@ AS
                           ig.status
                       END AS batchStatus,
                       ig.invoice_group_id AS invoiceGroupId,
+                      iif(#tmp_Scale_Rate_Exists.timecard_header_id IS NULL, 0, 1) is_scale_rate_exists,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
@@ -174,7 +206,7 @@ AS
                                              AND pb.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjusted_from_id
                                                                  AND tch_adj_from.is_deleted = 0
-      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.Timecard_Header_Id = tch.timecard_header_id
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.timecard_header_id = tch.timecard_header_id
                                                                        AND tch_adj.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
                                                      AND emp.is_deleted = 0
@@ -187,10 +219,11 @@ AS
                                                           AND tc_type.is_deleted = 0
       LEFT OUTER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = Inv.invoice_group_id
                                                      AND ig.is_deleted = 0
-      LEFT OUTER JOIN Tc_notes tc_n ON tc_n.timecard_header_id = tch.timecard_header_id
-      LEFT OUTER JOIN Tc_unions tc_u ON tc_u.timecard_header_id = tch.timecard_header_id
-      LEFT OUTER JOIN Tc_occ_code ON Tc_occ_code.timecard_header_id = tch.timecard_header_id
-      LEFT OUTER JOIN Tc_occ_desc ON Tc_occ_desc.timecard_header_id = tch.timecard_header_id
+      LEFT OUTER JOIN Tc_Notes tc_n ON tc_n.timecard_header_id = tch.timecard_header_id
+      LEFT OUTER JOIN Tc_Unions tc_u ON tc_u.timecard_header_id = tch.timecard_header_id
+      LEFT OUTER JOIN Tc_Occ_Code ON Tc_Occ_Code.timecard_header_id = tch.timecard_header_id
+      LEFT OUTER JOIN Tc_Occ_Desc ON Tc_Occ_Desc.timecard_header_id = tch.timecard_header_id
+      LEFT OUTER JOIN #tmp_scale_rate_exists ON #tmp_Scale_Rate_Exists.timecard_header_id = tch.timecard_header_id
       WHERE           tch.batch_id = @P_Batch_Id
                       AND (@P_Last_Name IS NULL
                             OR emp_keys.cl_last_name LIKE '%' + @P_Last_Name + '%')
@@ -257,6 +290,7 @@ AS
              0 AS isChecksPrinted,
              '' AS batchStatus,
              '' AS invoiceGroupId,
+             0 AS is_scale_rate_exists,
              '02-Totals' AS detail_type
       FROM   #tc_list
 
