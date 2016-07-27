@@ -731,6 +731,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
 					}
 					me.loadEorEmployeeI9(eorEmployeeDataRecord.get('eorEmployeeId'));
+					var currentEmployee = eorEmployeeDataRecord.get('lastName') +', ' +eorEmployeeDataRecord.get('firstName') +' : ' + eorEmployeeDataRecord.get('ssn').substring(0, 3) + '-' + eorEmployeeDataRecord.get('ssn').substring(3, 5) + '-' + eorEmployeeDataRecord.get('ssn').substring(5,9);
+					me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 					me.lookupReference('onReloadEmployeeBtn').setDisabled(false);
 					me.lookupReference('tbDeleteBtn').setDisabled(false);
 				} catch (ex) {

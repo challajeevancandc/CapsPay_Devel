@@ -22,6 +22,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		margin : '0 0 0 10'
 	},
 	items : [ {
+		xtype : 'hiddenfield',
+		reference : 'txtEorEmployeeId',
+		name :'eorEmployeeId'
+	},{
 		fieldLabel : 'Last Name',
 		maxLength : 45,
 		maxWidth : 150,
