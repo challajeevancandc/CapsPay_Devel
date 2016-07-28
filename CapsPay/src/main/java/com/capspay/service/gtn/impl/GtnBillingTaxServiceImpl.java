@@ -336,7 +336,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							
 							System.out.println(gtnData.getLastName());
 							gtnData.setIsBilling(1);
-							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData, false));
+							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
 							
 							// Calculate non symmetry taxes
 							calculateNonSymmetryTaxes(gtnData);

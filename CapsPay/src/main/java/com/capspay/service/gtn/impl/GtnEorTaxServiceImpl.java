@@ -243,8 +243,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							gtnData.setSutaStateCode(gtnData.getResStateCode());
 						}
 						
-						boolean isAlreadyTaken = false;
-					
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 							
 							prevWorkPeriod = grossRow.getWorkPeriod();
@@ -317,7 +315,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							updateFederalandStateWages(gtnData);
 							// START STE Process
 							
-							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData, isAlreadyTaken));
+							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
 							
 							// Calculate Non Symmetry Taxes
 							calculateNonSymmetryTaxes(gtnData);
@@ -329,7 +327,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							BigDecimal canadaFitWages = BigDecimal.ZERO;
 							BigDecimal canadaStateWages = BigDecimal.ZERO;
 							
-							isAlreadyTaken = true;
 							int fitPosition = -1;
 							int sitPosition = -1 ;
 							

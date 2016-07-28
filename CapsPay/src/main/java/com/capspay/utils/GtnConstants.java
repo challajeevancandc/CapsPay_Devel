@@ -75,4 +75,9 @@ public class GtnConstants {
 	
 	public static final String PAYMENT_TYPE_DD = "D";
 	public static final String PAYMENT_TYPE_CHECK = "C";
+	
+	public static final String PROCESSED = "Processed";
+	public static final String RUNNING = "Running";
+	public static final String ERRORED = "Errored"; 
+		
 }
