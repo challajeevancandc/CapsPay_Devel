@@ -5,7 +5,6 @@ import static com.capspay.utils.ApplicationConstants.HYPHEN;
 import static com.capspay.utils.GtnConstants.DEFAULT_TAX_CODE;
 import static com.capspay.utils.GtnConstants.FLAT_CALCULATION;
 import static com.capspay.utils.GtnConstants.HOURLY_CALCULATION;
-import static com.capspay.utils.GtnConstants.NUMBER_100;
 import static com.capspay.utils.GtnConstants.PERCENTAGE_CALCULATION;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
@@ -16,6 +15,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -64,7 +65,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	STEObjectPool steObjectPool;
 	
 	@Override
-	public List<GtnCalculatedTaxData> calculateTaxes(STEPayrollCalculator ste, GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
+	public List<GtnCalculatedTaxData> calculateTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 		
@@ -190,7 +191,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			// Load pre tax deductions
 			if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
-				loadPreTaxDeductions(ste, gtnData, isAlreadyTaken);
+				loadPreTaxDeductions(ste, gtnData);
 			}
 			
 			/*ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
@@ -402,7 +403,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		// Load pre tax deductions
 		if (gtnData.getDeductionList() != null && !gtnData.getDeductionList().isEmpty()) {
-			loadPreTaxDeductions(ste, gtnData, false);
+			loadPreTaxDeductions(ste, gtnData);
 		}
 					
 		// Calculated taxes
@@ -478,33 +479,39 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		caclulatedTaxes.add(taxData);
 	}
 	
-	private void loadPreTaxDeductions(STEPayrollCalculator ste, GtnGrossData gtnData, boolean isAlreadyTaken) throws STEException {
+	private void loadPreTaxDeductions(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		
+		Map<com.symmetry.ste.BenefitType, BigDecimal> preTaxDeductions = new HashMap<com.symmetry.ste.BenefitType, BigDecimal>(); 
+		
+		// Get unique pre tax deductions
 		for (GtnDeductionDto deductionDto : gtnData.getDeductionList()) {
 			
-			if (deductionDto.getPayPeriod().equals(EMPTY_STRING + gtnData.getWorkPeriod()) && deductionDto.getIsNotTaken() == 0 && deductionDto.getCalcRate().compareTo(BigDecimal.ZERO) != 0 && deductionDto.getIsPreTax() == 1) {
-				
-				if (FLAT_CALCULATION.equals(deductionDto.getCalcBy())
-						&& deductionDto.getEorEmployeeDeductionId() != null
-						&& !"AP".equals(deductionDto.getPayCycle())) {
-					continue;
-				}
+			if (deductionDto.getPayPeriod().equals(EMPTY_STRING + gtnData.getWorkPeriod()) && deductionDto.getIsNotTaken() == 0 && deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) != 0 && deductionDto.getIsPreTax() == 1) {
 				
 				// Always calculate dollar amount and enter as Flat, always set Percentage to zero 
 				BigDecimal flat = BigDecimal.ZERO;
 				
-				if ("P".equals(deductionDto.getCalcBy())) {
-					flat = gtnData.getFedWages().multiply(deductionDto.getCalcRate()).divide(NUMBER_100, 2, RoundingMode.HALF_UP);							
+				if (preTaxDeductions.containsKey(deductionDto.getDeductionType())) {
+					flat = preTaxDeductions.get(deductionDto.getDeductionType());
 				}
-				else {
-					flat = deductionDto.getCalculatedDeduction();							
-				}
+				flat = flat.add(deductionDto.getCalculatedDeduction());
+				preTaxDeductions.put(deductionDto.getDeductionType(), flat);
+			}
+		}
+		
+		
+		// Apply pre tax deduction if any
+		if (!preTaxDeductions.isEmpty()) {
+			Iterator<com.symmetry.ste.BenefitType> list = preTaxDeductions.keySet().iterator();
+			
+			while (list.hasNext()) {
+				com.symmetry.ste.BenefitType deductionType = list.next();
 				
-				ste.setV2Benefits(deductionDto.getDescription(), // benefitReferenceCode 
-						deductionDto.getDeductionType(), //  benefitType
+				ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode 
+						deductionType, //  benefitType
 						true, // allowSupplementalElection 
 						false, // prorateUsingStateWages
-						new Money(flat), // Current amount
+						new Money(preTaxDeductions.get(deductionType)), // Current amount
 						Money.zero(),  // YTD
 						Money.zero(),  // limit
 						Money.zero(), // percent
