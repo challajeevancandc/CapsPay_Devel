@@ -186,10 +186,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					process : 'unConsolidate'
 			};
 
-			Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.setTimeout(600000);
 			Ext.Ajax.request({
 				url : 'preInvoiceAuditController/unconsolidateInvoiceGroup',
-				timeout: 360000,
+				timeout: 600000,
 				method : 'POST',
 				params : paramsObject,
 				success : function(response) {
@@ -282,10 +282,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
 			
 //						me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
-			Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.setTimeout(600000);
 			Ext.Ajax.request({
 				url : 'preInvoiceAuditController/rerunInvoiceGroup',
-				timeout: 360000,
+				timeout: 600000,
 				method : 'POST',
 				jsonData : paramsObject,
 				success : function(response) {
@@ -634,7 +634,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'preInvoiceAuditController/finalizeInvoiceGroup',
-			timeout: 600000, //120 seconds
+			timeout: 600000, //10  min
 			method : 'POST',
 			jsonData : paramsObject,
 			//jsonData : formValues,
