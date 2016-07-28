@@ -1638,7 +1638,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 														
 				}  else {
 					//set default work status as 'HOL' if holidayColumn is checked
-					for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
+					/*for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
 						var record = crewTimecardData.timecardDayList[i];
 						if (record.timecardDayId == null) {
 							if (record.isContractUnionHoliday == 1 && record.isHoliday == 1) {
@@ -1646,7 +1646,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL';
 							}
 						}
-					}
+					}*/
 					me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
 					for(var i = 0 ; i < me.getStore('timecardDayList').getCount(); i++) {
 						var record = me.getStore('timecardDayList').getAt(i);
@@ -3157,6 +3157,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		 //If any Holidays found in Grid, then un-hide columns
         if (holidayFound) {
         	me.lookupReference('holidayColumn').show();
+        	me.lookupReference('holidayColumn').disable();
         	return true;
         }
         else {
