@@ -81,6 +81,11 @@ public class VenueInterfaceTimecardDaoImpl implements VenueInterfaceTimecardDao 
 	}
 	
 	@Override
+	public void updateTimecardHeaderTotals(Long timecardHeaderId) {
+		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderTotals", timecardHeaderId);
+	}
+	
+	@Override
 	public  OfficeDto getOffceByAbrev(String abrev) {
 		return sessionTemplate.selectOne("venueInterfaceTimecardSqlMap.getOfficeByAbrev", abrev);
 	}

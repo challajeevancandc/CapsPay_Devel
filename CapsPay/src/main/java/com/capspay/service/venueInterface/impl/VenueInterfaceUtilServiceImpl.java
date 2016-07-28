@@ -104,15 +104,16 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList()) {
 			ssns.add(employee.getSsn());
 		}
+		
 		if (ssns.size() > 0) {
 			List<ClientEmployeeDto> emEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssns);
-	
 			// Create a SSN,EmEmployee map
 			Map<String, ClientEmployeeDto> emEmployeeMap = new HashMap<String, ClientEmployeeDto>();
-			for (ClientEmployeeDto employee : emEmployees)
+			for (ClientEmployeeDto employee : emEmployees) {
 				emEmployeeMap.put(employee.getSsn(), employee);
-	
-			// Get a list of VenueInterfaceEmployees that need to be created. newEmployeeList
+			}
+			// Get a list of VenueInterfaceEmployees that need to be created.
+			// newEmployeeList
 			List<VenueInterfaceEmployeeDto> newEmployeeList = new ArrayList<VenueInterfaceEmployeeDto>();
 			for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList()) {
 				if (emEmployeeMap.containsKey(employee.getSsn())) {
@@ -121,7 +122,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				// If the SSN cannot be found
 				newEmployeeList.add(employee);
 			}
-	
+
 			if (newEmployeeList != null && !newEmployeeList.isEmpty()) {
 				venueInterfaceEmployeeUtilService.processNewEmployees(newEmployeeList, job);
 			}
@@ -131,6 +132,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
+		
 		List<Long> timecardIds = new ArrayList<Long>();
 		List<VenueInterfaceTimecardDto> invalidTimecards = new ArrayList<VenueInterfaceTimecardDto>();
 		if (job.getVenueTimecardList() == null || job.getVenueTimecardList().isEmpty())
@@ -140,7 +142,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		for (VenueInterfaceTimecardDto employee : job.getVenueTimecardList()) {
 			ssns.add(employee.getSsn());
 		}
-		
 		
 		//Get a list of existing EmEmployees 		
 		List<ClientEmployeeDto>  clientEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssns);
@@ -207,7 +208,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				if (timecards.getEarningsCode().equals(payTypeDto.getPayType())) {
 					timecards.setPayType(payTypeDto);
 				}
-
 			}
 		}
 		
@@ -228,7 +228,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			return;
 		}
 		
-		// Construct a su_location.loc_code from State
+		// Construct locatiion from State
 		String batchState = job.getVenueTimecardList().get(0).getWorkState();
 		LocationDto batchLocation = venueInterfaceTimecardDao.getLocationByState(batchState);
 		// Default Office is LA
@@ -264,6 +264,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		List<HourTimecardGrossDto> hourTimecardGrossDto = null;
 		HourTimecardGrossDto timecardGrossDto = null;
 		String geoCode = null;
+		
 		for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : job.getVenueTimecardList()) {
 			geoCode = venueInterfaceTimecardDao.getGeocode(venueInterfaceTimecardDto.getWorkZip());
 			timecardGrossDto = new HourTimecardGrossDto();
@@ -272,7 +273,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			if (map.containsKey(Ssn)) {
 				timecardGrossDto = getHourcardGrossLines(venueInterfaceTimecardDto, trakingKeysDto);
 				map.get(Ssn).add(timecardGrossDto);
-				// timecardGrossList.add(timecardGrossDto);
 			} else {
 				hourTimecardGrossDto = new ArrayList<HourTimecardGrossDto>();
 				timecardGrossDto = getHourcardGrossLines(venueInterfaceTimecardDto, trakingKeysDto);
@@ -293,10 +293,11 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			hourTimecardDto.setBatchId(batchDto.getBatchId());
 			hourTimecardDto.setBatchType(batchDto.getBatchType());
 			hourTimecardDto.setUpdateUser(timecardGrossList.get(0).getUserId());
+			
 
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
-			
-			// timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
+			venueInterfaceTimecardDao.updateTimecardHeaderTotals(hourTimecardDto.getTimecardHeaderId());
+		    //timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 			
 			// Caclulate fringes
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
@@ -312,8 +313,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			}
 			
 			System.out.println("Processing for " + existingssn); 
+			
 			// Calculating Deductions
-			// this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			 this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 		}
 	}
 		
@@ -358,6 +360,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		timecardGrossDto.setIsFringeable(payType.getIsFringeable());
 		timecardGrossDto.setIsCommissionable(payType.getIsCommissionable());
 		timecardGrossDto.setIsFeesable(payType.getIsFeesable());
+		timecardGrossDto.setIsDeductionCalculated(venueInterfaceTimecardDto.getIsDeduction());
 		timecardGrossDto.setIsExpense(payType.getIsExpense());
 		timecardGrossDto.setLocationId(venueInterfaceTimecardDto.getLocationId());
 		timecardGrossDto.setStartOfWeek(venueInterfaceTimecardDto.getWeekStartDate());
@@ -579,16 +582,17 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		return timecardGrossDto;
 	}
 
-	private static String returnEarliestDate(List<VenueInterfaceTimecardDto> timecards){
+	private static String returnEarliestDate(List<VenueInterfaceTimecardDto> timecards) {
 		String earliestDate = null;
-		for(VenueInterfaceTimecardDto timecard : timecards){
-			if(earliestDate == null){
+		for (VenueInterfaceTimecardDto timecard : timecards) {
+			if (earliestDate == null) {
 				earliestDate = timecard.getWorkStartDate();
 				continue;
 			}
 			int comp = earliestDate.compareTo(timecard.getWorkStartDate());
-			if(comp==1)
+			if (comp == 1) {
 				earliestDate = timecard.getWorkStartDate();
+			}
 		}
 		return earliestDate;
 	}

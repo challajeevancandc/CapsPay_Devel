@@ -207,8 +207,9 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 		
 	private List<Integer> getInterfaceEmployeeIdList(List<VenueInterfaceEmployeeDto> emps) {
 		List<Integer> empIds = new ArrayList<Integer>();
-		for (VenueInterfaceEmployeeDto emp : emps)
+		for (VenueInterfaceEmployeeDto emp : emps) {
 			empIds.add(emp.getInterfaceEmployeeId());
+		}
 		return empIds;
 	}
 	
@@ -217,8 +218,9 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 
 		// Get a list of am_occ_code/performanceType
 		Set<String> codes = new HashSet<String>();
-		for (VenueInterfaceTimecardDto row : tcList)
-			codes.add(row.getPerformanceType());
+		for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : tcList) {
+			codes.add(venueInterfaceTimecardDto.getPerformanceType());
+		}
 
 		for (VenueInterfaceTimecardDto tcRow : tcList) {
 			// Check SSN
@@ -226,7 +228,6 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 				nonValid.put(tcRow, "SSN Invalid");
 				continue;
 			}
-
 		}
 		return nonValid;
 	}
