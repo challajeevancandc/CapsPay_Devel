@@ -46,12 +46,22 @@ AS
              SUM(isnull(colrv_units, 0)) AS colRV_units,
              SUM(isnull(colrv_gross, 0)) AS colRV_gross,
              MAX(isnull(coltr_hdr, 'Stunt Adjust.')) AS col_hdrSA,
-             SUM(CASE
-                   WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
-                     isnull(actual_unpaid_travel_hours, 0)
-                   ELSE
-                     isnull(coltr_units, 0)
-                 END) AS colTR_units,
+			 
+			 CASE WHEN MAX(isnull(actual_unpaid_travel_hours, 0)) > 0 THEN
+				MAX(CASE
+				   WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
+					isnull(actual_unpaid_travel_hours, 0)
+				   ELSE
+					ISNULL(coltr_units, 0)
+				END) 
+			 ELSE   
+				SUM(CASE
+				   WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
+					isnull(actual_unpaid_travel_hours, 0)
+				   ELSE
+					ISNULL(coltr_units, 0)
+				 END)  
+		     END AS colTR_units,
              MAX(CASE
                WHEN isnull(actual_unpaid_travel_hours, 0) > 0 THEN
                  'unpaid'
