@@ -303,6 +303,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeaderDto.setWorkPeriodA(yearOfStartOfweek);
 				}
 				timecardHeaderDto.setDeleted(0);
+				timecardHeaderDto.setUpdateDatetime(new Date());
 				BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
