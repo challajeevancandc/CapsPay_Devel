@@ -174,7 +174,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		job.setProjectRow(projectDto);
 		try {
 			venueInterfaceUtilService.processVenueInterfaceJob(job);
-			return "Timecards Imported Successfully";
+			return "Timecards Imported Successfully in batch # " + job.getVenueBatch().getBatchId();
 		} catch (Exception e) {
 			e.printStackTrace();
 			return "Timecards not imported because of Exceptions";
