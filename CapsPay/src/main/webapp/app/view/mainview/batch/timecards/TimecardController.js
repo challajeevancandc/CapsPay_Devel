@@ -11,7 +11,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			'CapsPay.view.mainview.batch.timecards.movetimecards.MoveTimecardWindow',
 			'CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow',
 			'CapsPay.view.mainview.batch.timecards.TimecardForm',
-			'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow'],
+			'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow',
+			'CapsPay.view.mainview.batch.timecards.ErrorWin',
+			'CapsPay.model.eor.GtnMessage'],
 			processStatus : null,
 			batchStatus : null,
 			myMask : null,
@@ -1235,19 +1237,36 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			
 	onShowErrorsBtnClick : function(btn) {
 		// write code for show errors
-		Ext.create('Ext.window.Window', {
-			width : 400,
-			height : 400,
-			autoShow : true,
-			scrollable : true,
-			modal : true,
-			title : 'Calc Billing Messages',
-			items : [ {
-				xtype : 'label',
-				reference : 'lblErrors'
-			} ]
-		});
+//		Ext.create('Ext.window.Window', {
+//			width : 400,
+//			height : 400,
+//			autoShow : true,
+//			scrollable : true,
+//			modal : true,
+//			title : 'Calc Billing Messages',
+//			items : [ {
+//				xtype : 'label',
+//				reference : 'lblErrors'
+//			} ]
+//		});
+		
+		var me = this;		
+		var errorGrid = Ext.create('CapsPay.view.mainview.batch.timecards.ErrorWin');
+		if (me.lookupReference('timecardGrid').getStore().getCount() > 0) {
+			if (me.lookupReference('timecardGrid').getSelectionModel().getSelection().length > 0) {
+				var selectedRecord  = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
+				var errorStore = Helper.getStoreObject('timecardController/getMessagesOrWarnings', 'CapsPay.model.eor.GtnMessage', {invoiceGroupId : selectedRecord.invoiceGroupId}, false);
+				errorStore.load(function(records,operation,success) {
+					if(success) {
+						var data = Ext.decode(operation._response.responseText);
+						errorGrid.down('grid').getStore().loadData(data);
+					}
+				});
+			}
+		}
+		
 	},
+	
 	closeTimecardScreenIfExists : function() {
 		//Get Tabpanel Object
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
@@ -1257,6 +1276,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			timecardView.destroy();
 		}
 	},
+	
 	onNewTimecardBtnClick : function(btn) {
 		//Write code for new timecard
 		var me = this;

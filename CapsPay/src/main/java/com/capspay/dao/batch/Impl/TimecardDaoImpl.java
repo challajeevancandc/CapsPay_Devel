@@ -21,6 +21,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
 
@@ -300,6 +301,12 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("updateUser", updateUser);
 		params.put("timecardHeaderId", timecardHeaderId);
 		sessionTemplate.update("timecardSqlMap.updateTchOccupation", params);
+	}
+	
+	@Override
+	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) {
+		logger.info("TimecardDaoImpl -> getMessagesOrWarnings");
+		return sessionTemplate.selectList("timecardSqlMap.getMessagesOrWarnings", invoiceGroupId);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

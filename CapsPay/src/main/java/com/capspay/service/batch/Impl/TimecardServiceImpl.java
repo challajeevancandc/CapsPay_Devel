@@ -36,6 +36,7 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -834,6 +835,17 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> updateBatchStatus");
 		try {
 			batchDao.updateBatchStatus(batchId, batchStatus, updateUserId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception {
+		logger.info("TimecardServiceImpl -> getMessagesOrWarnings");
+		try {
+			return this.timecardDao.getMessagesOrWarnings(invoiceGroupId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
