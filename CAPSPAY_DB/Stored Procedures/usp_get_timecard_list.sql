@@ -197,7 +197,7 @@ AS
                           ig.status
                       END AS batchStatus,
                       ig.invoice_group_id AS invoiceGroupId,
-                      iif(#tmp_Scale_Rate_Exists.timecard_header_id IS NULL, 0, 1) is_scale_rate_exists,
+                      iif(#tmp_Scale_Rate_Exists.timecard_header_id IS NULL, 0, 1) isScaleRateExists,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
@@ -290,7 +290,7 @@ AS
              0 AS isChecksPrinted,
              '' AS batchStatus,
              '' AS invoiceGroupId,
-             0 AS is_scale_rate_exists,
+             0 AS isScaleRateExists,
              '02-Totals' AS detail_type
       FROM   #tc_list
 
