@@ -533,4 +533,20 @@
                 AND Is_Deleted = 0;
      
      </update>
+     
+     <select id ="getMessagesOrWarnings" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
+     	SELECT concat('(', inv_msgs.severity, ') ', inv_msgs. Compute_Msg) AS computeMessage
+		FROM   Capspay.Tc_Timecard_Msgs inv_msgs
+		INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = inv_msgs.Batch_Id AND pb.Is_Deleted=0
+		INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id AND inv.Is_Deleted=0
+		WHERE  inv.invoice_group_id = #{invoiceGroupId}
+		       AND inv_msgs.Process_Type != 'HTG'
+		       AND inv_msgs.is_deleted = 0
+		UNION
+		SELECT concat('(', inv_msgs.severity, ') ', inv_msgs.message) AS computeMessage
+		FROM   Capspay.Pr_Invoice_Messages inv_msgs
+		WHERE  inv_msgs.invoice_group_id = #{invoiceGroupId}
+		       AND inv_msgs.message_type != 'HTG'
+		       AND inv_msgs.is_deleted = 0 
+     </select>
 </mapper>

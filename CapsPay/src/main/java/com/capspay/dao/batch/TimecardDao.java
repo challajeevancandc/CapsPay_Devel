@@ -8,6 +8,7 @@ import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.batch.TimecardHeaderDetailsDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.model.timecard.TimecardHeader;
 
 public interface TimecardDao {
@@ -60,4 +61,5 @@ public interface TimecardDao {
 	
 	void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId);
 	
+	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId);
 }

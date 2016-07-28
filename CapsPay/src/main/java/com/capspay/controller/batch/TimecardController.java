@@ -25,6 +25,7 @@ import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.service.batch.TimecardService;
@@ -326,6 +327,13 @@ public class TimecardController extends ErrorHandlingController {
 		timecardService.updateBatchStatus(batchId, userId, "Open");
 		
 		return getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize);
+	}
+	
+	@RequestMapping(value = "/timecardController/getMessagesOrWarnings", method = RequestMethod.GET)
+	@ResponseBody
+	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception {
+		logger.info("TimecardController -> getMessagesOrWarnings");
+		return timecardService.getMessagesOrWarnings(invoiceGroupId);
 	}
 	
 }

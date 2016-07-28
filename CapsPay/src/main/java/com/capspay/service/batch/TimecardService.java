@@ -9,6 +9,7 @@ import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 
 public interface TimecardService {
@@ -48,4 +49,5 @@ public interface TimecardService {
 	void processCrewTimecard(Integer userId, CrewTimecardHeaderDto crewTimecardDto)
 			throws Exception, ParseException, IllegalAccessException, InvocationTargetException;
 	
+	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception;
 }
