@@ -362510,14 +362510,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         if (record.get('isHoliday')) {
                             var workStatusList = me.getStore('workStatusComboList');
                             var workStatusRecord = workStatusList.findRecord('workStatus', 'HOL');
-                            if (workStatusRecord != null) {
-                                record.set('workStatusDescription', workStatusRecord.get('workStatusDescription'));
-                                record.commit();
-                                workStatus = "HOL";
-                            }
                         }
                     }
-                } else {
+                } else /*if (workStatusRecord != null) {
+								record.set('workStatusDescription', workStatusRecord.get('workStatusDescription'));
+								record.commit();
+								workStatus = "HOL";
+							}*/
+                {
                     // workStatus = "";
                     var workStatusList = me.getStore('workStatusComboList');
                     var workStatusRecord = workStatusList.findRecord('workStatusDescription', record.get('workStatusDescription'));
@@ -371889,5 +371889,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
