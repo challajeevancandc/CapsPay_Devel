@@ -55,6 +55,7 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		}
 		
 		sessionTemplate.update("timecardSqlMap.updateTimecardHeaderTotals", expenseDto.getTimecardHeaderId());
+		sessionTemplate.update("timecardSqlMap.updateExpensePayTypeFlags",expenseDto.getTimecardHeaderId());
 		return expenseDto;
 	}
 	
