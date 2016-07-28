@@ -291335,23 +291335,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                 //Close timecard window if exists
                 me.closeTimecardScreenIfExists();
                 //Open crewtimecard view
-                //			   if (record.get('isScaleRateExists') == 0) {
-                me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'), Helper.getBatchId(), "CREW", record.get('previousTimecardType'), 0);
-                // Get crewtimecard controller
-                var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
-                var crewTimecardController = crewTimecardView.getController();
-                //Load crewtimecard detail
-                Helper.showProgressWin('Loading...', 'Please wait...');
-                crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
-                crewTimecardController.loadExistingTimecard(record.get('timecardHeaderId'), record.get('timecardType').toUpperCase(), 'Read');
+                if (record.get('isScaleRateExists') == 1) {
+                    me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'), Helper.getBatchId(), "CREW", record.get('previousTimecardType'), 0);
+                    // Get crewtimecard controller
+                    var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
+                    var crewTimecardController = crewTimecardView.getController();
+                    //Load crewtimecard detail
+                    Helper.showProgressWin('Loading...', 'Please wait...');
+                    crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
+                    crewTimecardController.loadExistingTimecard(record.get('timecardHeaderId'), record.get('timecardType').toUpperCase(), 'Read');
+                } else {
+                    /*var msg = 'EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - CPA - AICP COMMERCIAL PROD AGREEMENT, UNION - 44, CONTRACT TYPE - COMMERCIAL, SCHEDULE - DEFAULT, OCC - TEST';*/
+                    var msg = record.get('effectiveScaleRateMessage');
+                    Helper.showMessage("Error", msg, null, Ext.MessageBox.ERROR);
+                    return;
+                }
             }
-            //			   } 
-            /*else {
-				   var msg = 'EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - CPA - AICP COMMERCIAL PROD AGREEMENT, UNION - 44, CONTRACT TYPE - COMMERCIAL, SCHEDULE - DEFAULT, OCC - TEST';
-				   
-				   Helper.showMessage("Error", msg, null, Ext.MessageBox.ERROR);
-				   return;
-			   }*/
             if (record.get('timecardType') == '1DSAG') {
                 //for sag and extra card
                 //Close timecard window if exists
