@@ -239,6 +239,12 @@
      	
      </update>
      
+     <update id="updateExpensePayTypeFlags" parameterType="java.lang.Long">
+     
+     	EXEC Capspay.usp_htg_update_expense_line_pay_type_flags #{timecardHeaderId}
+     	
+     </update>
+     
      <select id="getTotalGross" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
 		SELECT SUM(total_gross + total_expenses) AS toalGross
 		FROM   Capspay.Tc_Timecard_Header WITH (NOLOCK) 
