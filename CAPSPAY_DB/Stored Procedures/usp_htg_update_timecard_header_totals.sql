@@ -35,8 +35,6 @@ AS
                               END
           WHERE  timecard_header_id = @P_Timecard_Header_Id
 
-          EXEC Capspay.usp_htg_update_expense_line_pay_type_flags
-            @P_Timecard_Header_Id
       END Try
 
       BEGIN Catch
