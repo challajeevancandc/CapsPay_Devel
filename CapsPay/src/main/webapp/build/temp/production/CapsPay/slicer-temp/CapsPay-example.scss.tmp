@@ -664,6 +664,7 @@ $include-capspay-view-mainview-batch-batchotherpaycostcodes-batchotherpaycostcod
 $include-capspay-view-mainview-batch-batchotherpaycostcodes-batchotherpaycostcodecontroller: dynamic(true);;
 $include-capspay-view-mainview-batch-batchotherpaycostcodes-batchotherpaycostcodeform: dynamic(true);;
 $include-capspay-view-mainview-batch-batchotherpaycostcodes-batchotherpaycostcodemodel: dynamic(true);;
+$include-capspay-view-mainview-batch-timecards-errorwin: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-notewin: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-notewinmodel: dynamic(true);;
 $include-capspay-view-mainview-batch-timecards-popupwincontroller: dynamic(true);;
