@@ -179,6 +179,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					hourTimecardDto.setProjectEmployeeId(null);
 					BeanUtils.copyProperties(hourTimecardDto, projectEmployee);
 					projectEmployee.setDeleted(0);
+					projectEmployee.setUpdateDatetime(new Date());
 					projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 					hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 					
