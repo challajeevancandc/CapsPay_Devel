@@ -55,6 +55,7 @@ public class TimecardDto implements Serializable {
 	private Integer isEtcBatch;
 	private Integer isReviewed;
 	private Long invoiceGroupId;
+	private Integer isScaleRateExists;
 	private String errorMessage; 
 	private Integer offsetRecordCount;
 	
@@ -413,6 +414,14 @@ public class TimecardDto implements Serializable {
 
 	public void setInvoiceGroupId(Long invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
+	}
+
+	public Integer getIsScaleRateExists() {
+		return isScaleRateExists;
+	}
+
+	public void setIsScaleRateExists(Integer isScaleRateExists) {
+		this.isScaleRateExists = isScaleRateExists;
 	}
 
 	public String getErrorMessage() {
