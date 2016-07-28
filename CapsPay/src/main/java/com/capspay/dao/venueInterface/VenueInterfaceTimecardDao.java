@@ -28,5 +28,7 @@ public interface VenueInterfaceTimecardDao {
     OfficeDto getOffceByAbrev(String abrev);
     
     TrackingKeySetDto getTrackingKeySetByProject(Integer projectId);
-	
+    
+    void updateTimecardHeaderTotals(Long timecardHeaderId);
+    
 }

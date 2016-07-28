@@ -39,16 +39,12 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 	}
 	
 	public void updateEmployeeStatus(List<Integer> employeeIds, VenueInterfaceStatusEnum status, String message, Integer updateUser) {
-		if (message != null && message.length() > 255) {
-			message = message.substring(0, 255);
-		}
 		Map<String,Object> params = new HashMap<String,Object>();
 		params.put("status",status);
 		params.put("message",message);
 		params.put("updateUser",updateUser);
 		params.put("ids",employeeIds);
-		sessionTemplate.update("venueInterfaceBatchSqlMap.updateVenueInterfaceBatchStatus", params);
-		
+		sessionTemplate.update("venueInterfaceBatchSqlMap.updateVenueInterfaceBatchStatus", params);	
 	}
 	
 	public List<ClientEmployeeDto> getClientEmployeeBySsn(Integer clientId, List<String> ssns) {

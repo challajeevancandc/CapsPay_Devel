@@ -63,16 +63,19 @@ public class VenueInterfaceController extends ErrorHandlingController {
     @Autowired
     private VenueInterfaceEmployeeUtilService venueInterfaceEmployeeUtilService;
 	
-	private static final String LS = System.getProperty("line.separator");
+
 	
 	@RequestMapping(value = "/venueInterfaceController/venueInterfaceProcess", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String venueInterfaceProcess(@RequestBody String batchId ) throws Exception {
+	public String venueInterfaceProcess(@RequestBody String batchId) throws Exception {
 		
 		VenueInterfaceAuditDto venueInterfaceAuditDto = null;
 		VenueInterfaceBatchDto venueInterfaceBatchDto = null;
 		ClientDto clientDto = null;
-		
+		ClientHeaderComboDto clientHeaderComboDto = null;
+		ProjectHeaderComboDto projectHeaderComboDto = null;		
+		ProjectDto projectDto = null;
+
 		if (StringUtils.isBlank(batchId)) {
 			return "Error - Batch Id is null";
 		} 
@@ -102,47 +105,41 @@ public class VenueInterfaceController extends ErrorHandlingController {
 		venueInterfaceBatchDto.setMessage(null);
 		venueInterfaceBatchDto.setStatus(null);
 		
-		ClientHeaderComboDto clientHeaderComboDto = null;
-		ProjectHeaderComboDto projectHeaderComboDto = null;
-		
-		ProjectDto projectDto = null;
 		try {
 			clientDto = new ClientDto();
 			clientHeaderComboDto = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId()).get(0);
 			BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
-		} catch (Exception e1) {
-			e1.printStackTrace();
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		
 		try {
 			projectDto = new ProjectDto();
 			projectHeaderComboDto = projectService.getCurrentProjectDetailByProjectId(venueInterfaceBatchDto.getProjectId()).get(0);
 			BeanUtils.copyProperties(projectDto, projectHeaderComboDto);
-		} catch (Exception e1) {
-			e1.printStackTrace();
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		// Retrieve and initially validate the employees
 		List<VenueInterfaceEmployeeDto> viEmpList = null;
 		try {
 			viEmpList = venueInterfaceEmployeeService.getVenueInterfaceEmployee(interfaceBatchId);
 		} catch (Exception e) {
-
-			// This an exception not intentionally thrown!
 			venueInterfaceAuditDto = new VenueInterfaceAuditDto();
+			venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
 			venueInterfaceAuditDto.setStatus(ReturnStatus.FAIL_SUBMISSION.name());
 			venueInterfaceAuditDto.setMessage("Employees for interface_batch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.");
 			return "Employees for interface_batch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.";
 		}
 		
 		if (viEmpList.size() > 0) {
-
 			Map<VenueInterfaceEmployeeDto, String> invalidatedViEmpList = venueInterfaceEmployeeUtilService.validateEmployeeList(viEmpList);
 			if (!invalidatedViEmpList.isEmpty()) {
 				// Put together a list of invalid employees and the reason they were rejected
 				StringBuffer reasons = new StringBuffer();
-				reasons.append(invalidatedViEmpList.size()+ " Employees have been invalidated.").append(LS);
+				reasons.append(invalidatedViEmpList.size()+ " Employees have been invalidated.");
 				for (VenueInterfaceEmployeeDto empRow : invalidatedViEmpList.keySet()) {
-					reasons.append(empRow.getSsn()).append(" ").append(empRow.getLastName()).append(",") .append(empRow.getFirstName()).append(" - ").append(invalidatedViEmpList.get(empRow)).append(LS);
+					reasons.append(empRow.getSsn()).append(" ").append(empRow.getLastName()).append(",") .append(empRow.getFirstName()).append(" - ").append(invalidatedViEmpList.get(empRow));
 				}
 				venueInterfaceAuditDto = new VenueInterfaceAuditDto();
 				venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
@@ -164,9 +161,8 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			venueInterfaceAuditDto.setMessage("Timecards for interfaceBatch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.");
 			return "Timecards for interfaceBatch " + venueInterfaceBatchDto.getInterfaceBatchId() + " cannot be processed. Please check to make sure all parameters are correct.";
 		}
-       //code
+
 		venueInterfaceAuditDto = new VenueInterfaceAuditDto();
-		venueInterfaceAuditDto.setInterfaceAuditId((long) 1);
 		venueInterfaceAuditDto.setInterfaceBatchId(interfaceBatchId);
 		venueInterfaceAuditDto.setStatus(VenueInterfaceStatusEnum.VALIDATED.name());
 
@@ -183,7 +179,6 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			e.printStackTrace();
 			return "Timecards not imported because of Exceptions";
 		}
-
 		
 	}
 	
