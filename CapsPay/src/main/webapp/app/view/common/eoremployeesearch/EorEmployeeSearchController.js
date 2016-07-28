@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 	alias : 'controller.eoremployeesearch-viewctrl',
 	
 	parentViewController : null,
+	isTargetSsn : false,
 	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
@@ -92,7 +93,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				me.parentViewController.loadEorEmployeeData(selectedRecord);
 				me.parentViewController.loadEorEmployeeDataNoteTabList(selectedRecord);
 			} else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') { // Eor Employee
-				if (me.lookupReference('targetSSN').getValue() != undefined && me.lookupReference('targetSSN').getValue() == true) {
+				if (me.isTargetSsn == true) {
 					//var eorEmployeeId = selectedRecord.get('eorEmployeeId');
 					me.parentViewController.lookupReference('txtTargetssn').setValue(selectedRecord.get('ssn'));
 					if (me.parentViewController.lookupReference('txtTargetEorEmployeeId') != null) {
