@@ -56,6 +56,7 @@ public class TimecardDto implements Serializable {
 	private Integer isReviewed;
 	private Long invoiceGroupId;
 	private Integer isScaleRateExists;
+	private String effectiveScaleRateMessage;
 	private String errorMessage; 
 	private Integer offsetRecordCount;
 	
@@ -422,6 +423,14 @@ public class TimecardDto implements Serializable {
 
 	public void setIsScaleRateExists(Integer isScaleRateExists) {
 		this.isScaleRateExists = isScaleRateExists;
+	}
+
+	public String getEffectiveScaleRateMessage() {
+		return effectiveScaleRateMessage;
+	}
+
+	public void setEffectiveScaleRateMessage(String effectiveScaleRateMessage) {
+		this.effectiveScaleRateMessage = effectiveScaleRateMessage;
 	}
 
 	public String getErrorMessage() {
