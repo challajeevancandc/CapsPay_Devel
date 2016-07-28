@@ -5778,11 +5778,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						if (record.get('isHoliday')) {
 							var workStatusList = me.getStore('workStatusComboList');
 							var workStatusRecord = workStatusList.findRecord('workStatus', 'HOL');
-							if (workStatusRecord != null) {
+							/*if (workStatusRecord != null) {
 								record.set('workStatusDescription', workStatusRecord.get('workStatusDescription'));
 								record.commit();
 								workStatus = "HOL";
-							}
+							}*/
 						}
 						
 					}
