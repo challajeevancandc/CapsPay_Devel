@@ -294,10 +294,8 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			hourTimecardDto.setBatchType(batchDto.getBatchType());
 			hourTimecardDto.setUpdateUser(timecardGrossList.get(0).getUserId());
 			
-
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			venueInterfaceTimecardDao.updateTimecardHeaderTotals(hourTimecardDto.getTimecardHeaderId());
-		    //timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 			
 			// Caclulate fringes
 			if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
@@ -315,7 +313,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 			System.out.println("Processing for " + existingssn); 
 			
 			// Calculating Deductions
-			 this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+			 //this.htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 		}
 	}
 		
