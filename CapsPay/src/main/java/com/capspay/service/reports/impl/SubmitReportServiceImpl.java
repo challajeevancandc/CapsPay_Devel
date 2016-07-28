@@ -1501,21 +1501,20 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								continue;
 							}*/
 							
+							if (invoiceGroup.getIsFinalized() == 0  && report.getReportName().contains("Batch Entry")) {
+								batchEntryAuditReports.add(report);
+							}
+							
 							// If report is not for EDIT & IG status is pre-invoiced
 							// IF report is not for INVOICE & IT status is INVOICE 
 							// IF report is for CHECK PRINTING and checks are not assigned
-							if ((invoiceGroup.getIsFinalized() == 0 && report.getIsEditCopies() == 0) 
-									|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 0)
-									|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 1 && report.getIsCheck() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 0)) {
-								continue;
-							}
-
-							// IsRunByInvoice reports
-							invoiceGroupReports.add(report);
 							
-							if (report.getReportName().contains("Batch Entry")) {
-								batchEntryAuditReports.add(report);
-							}
+							if ((invoiceGroup.getIsFinalized() == 0 && report.getIsEditCopies() == 1) 
+									|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 1)
+									|| (report.getIsCheck() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1)) {
+								invoiceGroupReports.add(report);
+							} 						
+							
 						}
 						
 						if (batchEntryAuditReports.size() > 0) {
