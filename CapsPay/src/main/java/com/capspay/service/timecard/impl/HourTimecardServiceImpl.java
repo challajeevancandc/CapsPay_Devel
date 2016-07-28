@@ -123,7 +123,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public HourTimecardDto saveOrUpdateHourTimecard(HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardServiceImpl -> saveOrUpdateHourTimecard");
 		
-//		HourTimecardDto hourTimecardParamDto = new HourTimecardDto();
+		HourTimecardDto hourTimecardParamDto = new HourTimecardDto();
 		if (hourTimecardDto.getTimecardTypeId() == null) {
 			hourTimecardDto.setTimecardTypeId(5); // Hour card
 		}
@@ -147,6 +147,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			
 			if (hourTimecardDto.getHourTimecardGrossList() != null && hourTimecardDto.getHourTimecardGrossList().size() > 0) {
+				BeanUtils.copyProperties(hourTimecardDto, hourTimecardParamDto);
 				
 				hourTimecardGrossDto = hourTimecardDto.getHourTimecardGrossList().get(0);
 				hourTimecardGrossDto.setBatchId(hourTimecardDto.getBatchId());
@@ -158,10 +159,14 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				
 				// Insert Or Update ClientEmployee - Assign clientEmployeeId
 				if ((hourTimecardDto.getClientEmployeeId() == null || hourTimecardDto.getClientEmployeeId() < 1)) {
-					BeanUtils.copyProperties(hourTimecardDto, clientEmployee);
+					BeanUtils.copyProperties(hourTimecardParamDto, clientEmployee);
+					
 					clientEmployee.setDeleted(0);
-					clientEmployee.setAmEmployeeNumber(hourTimecardDto.getSsn());
+					clientEmployee.setUpdateDatetime(new Date());
+					clientEmployee.setAmEmployeeNumber(hourTimecardParamDto.getSsn());
 					clientEmployee.setIsCorpInd(0);
+					clientEmployee.setUpdateCount(0);
+					
 					clientEmployee = hourTimecardDao.saveOrUpdateClientEmployee(clientEmployee);
 					hourTimecardDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
 				}
