@@ -291211,6 +291211,89 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
     ]
 });
 
+/**
+ * Main -> Eor - Error/Warning window view
+ * 
+ * @author kshahu
+ */
+Ext.define('CapsPay.view.mainview.batch.timecards.ErrorWin', {
+    extend: Ext.window.Window,
+    layout: 'border',
+    modal: true,
+    autoShow: true,
+    width: 800,
+    height: 500,
+    title: 'Calc Billing Messages',
+    layout: {
+        type: 'vbox',
+        align: 'stretch',
+        pack: 'start'
+    },
+    dynamicStore: null,
+    items: [
+        {
+            xtype: 'grid',
+            flex: 1,
+            autoScroll: true,
+            columns: [
+                {
+                    xtype: 'rownumberer'
+                },
+                {
+                    text: 'Messages',
+                    dataIndex: 'computeMessage',
+                    minWidth: 100,
+                    flex: 1,
+                    hidden: false
+                }
+            ],
+            store: {
+                fields: [
+                    {
+                        name: 'computeMessage'
+                    }
+                ]
+            }
+        }
+    ]
+});
+
+/**
+ * Main->Eor-GtnMessage model
+ * 
+ * @author kshahu
+ */
+Ext.define('CapsPay.model.eor.GtnMessage', {
+    extend: Ext.data.Model,
+    idProperty: 'messageId',
+    fields: [
+        {
+            name: 'messageId',
+            type: 'int'
+        },
+        {
+            name: 'processType',
+            type: 'string'
+        },
+        {
+            name: 'severity',
+            type: 'string'
+        },
+        {
+            name: 'timecardHeaderId',
+            type: 'int'
+        },
+        {
+            name: 'batchId',
+            type: 'int'
+        },
+        {
+            name: 'computeMessage',
+            type: 'string'
+        }
+    ]
+});
+
 /*
  * Batch - Timecards detail viewcontroller
  * @author kshahu
@@ -291252,6 +291335,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                 //Close timecard window if exists
                 me.closeTimecardScreenIfExists();
                 //Open crewtimecard view
+                //			   if (record.get('isScaleRateExists') == 0) {
                 me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'), Helper.getBatchId(), "CREW", record.get('previousTimecardType'), 0);
                 // Get crewtimecard controller
                 var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
@@ -291261,6 +291345,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                 crewTimecardController.timecardType = record.get('timecardType').toUpperCase();
                 crewTimecardController.loadExistingTimecard(record.get('timecardHeaderId'), record.get('timecardType').toUpperCase(), 'Read');
             }
+            //			   } 
+            /*else {
+				   var msg = 'EFFECTIVE SCALE RATE NOT FOUND FOR CONTRACT - CPA - AICP COMMERCIAL PROD AGREEMENT, UNION - 44, CONTRACT TYPE - COMMERCIAL, SCHEDULE - DEFAULT, OCC - TEST';
+				   
+				   Helper.showMessage("Error", msg, null, Ext.MessageBox.ERROR);
+				   return;
+			   }*/
             if (record.get('timecardType') == '1DSAG') {
                 //for sag and extra card
                 //Close timecard window if exists
@@ -292375,20 +292466,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     },
     onShowErrorsBtnClick: function(btn) {
         // write code for show errors
-        Ext.create('Ext.window.Window', {
-            width: 400,
-            height: 400,
-            autoShow: true,
-            scrollable: true,
-            modal: true,
-            title: 'Calc Billing Messages',
-            items: [
-                {
-                    xtype: 'label',
-                    reference: 'lblErrors'
-                }
-            ]
-        });
+        //		Ext.create('Ext.window.Window', {
+        //			width : 400,
+        //			height : 400,
+        //			autoShow : true,
+        //			scrollable : true,
+        //			modal : true,
+        //			title : 'Calc Billing Messages',
+        //			items : [ {
+        //				xtype : 'label',
+        //				reference : 'lblErrors'
+        //			} ]
+        //		});
+        var me = this;
+        var errorGrid = Ext.create('CapsPay.view.mainview.batch.timecards.ErrorWin');
+        if (me.lookupReference('timecardGrid').getStore().getCount() > 0) {
+            if (me.lookupReference('timecardGrid').getSelectionModel().getSelection().length > 0) {
+                var selectedRecord = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].data;
+                var errorStore = Helper.getStoreObject('timecardController/getMessagesOrWarnings', 'CapsPay.model.eor.GtnMessage', {
+                        invoiceGroupId: selectedRecord.invoiceGroupId
+                    }, false);
+                errorStore.load(function(records, operation, success) {
+                    if (success) {
+                        var data = Ext.decode(operation._response.responseText);
+                        errorGrid.down('grid').getStore().loadData(data);
+                    }
+                });
+            }
+        }
     },
     closeTimecardScreenIfExists: function() {
         //Get Tabpanel Object
@@ -313652,6 +313757,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
     extend: Ext.app.ViewController,
     alias: 'controller.eoremployeesearch-viewctrl',
     parentViewController: null,
+    isTargetSsn: false,
     onEmpSearchComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var empSerch = cmb.getValue();
@@ -313739,7 +313845,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
                 me.parentViewController.loadEorEmployeeDataNoteTabList(selectedRecord);
             } else if (me.parentViewController.type == 'eor-voidadjustment-viewctrl') {
                 // Eor Employee
-                if (me.lookupReference('targetSSN').getValue() != undefined && me.lookupReference('targetSSN').getValue() == true) {
+                if (me.isTargetSsn == true) {
                     //var eorEmployeeId = selectedRecord.get('eorEmployeeId');
                     me.parentViewController.lookupReference('txtTargetssn').setValue(selectedRecord.get('ssn'));
                     if (me.parentViewController.lookupReference('txtTargetEorEmployeeId') != null) {
@@ -338836,42 +338942,6 @@ Ext.define('CapsPay.view.mainview.eor.errorwin.ErrorWin', {
 });
 
 /**
- * Main->Eor-GtnMessage model
- * 
- * @author kshahu
- */
-Ext.define('CapsPay.model.eor.GtnMessage', {
-    extend: Ext.data.Model,
-    idProperty: 'messageId',
-    fields: [
-        {
-            name: 'messageId',
-            type: 'int'
-        },
-        {
-            name: 'processType',
-            type: 'string'
-        },
-        {
-            name: 'severity',
-            type: 'string'
-        },
-        {
-            name: 'timecardHeaderId',
-            type: 'int'
-        },
-        {
-            name: 'batchId',
-            type: 'int'
-        },
-        {
-            name: 'computeMessage',
-            type: 'string'
-        }
-    ]
-});
-
-/**
  * Main -> EOR - PreInvoice/audit detail viewcontroller.
  * 
  * @author kshahu
@@ -344021,6 +344091,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         var employeeSearchCombo = me.lookupReference('empSearchCombo');
         var searchType = employeeSearchCombo.getValue();
         eorEmployeeCheckSearchViewController.lookupReference('empSearchCombo').setValue(params.searchType);
+        eorEmployeeCheckSearchViewController.isTargetSsn = isTargetssn;
         if (params.searchType == "SSN") {
             eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
         }
@@ -344051,24 +344122,34 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                             } else if (searchType == "CorpFedId") {
                                 Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
                             }
+                        } else {
+                            Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtTargetssn').getValue() + '.', null, Ext.MessageBox.ERROR);
                         }
                     } else if (eorEmployeeCheckSearchStore.getCount() == 1) {
-                        var ssn = me.lookupReference('txtSSN').getValue();
-                        ssn = ssn.replace(/-/g, "");
-                        if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
-                            Ext.MessageBox.hide();
-                            eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
-                            eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
-                        } else {
-                            if (isTargetssn) {
+                        if (isTargetssn) {
+                            var ssn = me.lookupReference('txtTargetssn').getValue();
+                            ssn = ssn.replace(/-/g, "");
+                            if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+                                Ext.MessageBox.hide();
+                                eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+                                eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
+                            } else {
                                 Ext.MessageBox.hide();
                                 var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
-                                me.lookupReference('targetssn').setValue(selectedRecord.get('ssn'));
+                                me.lookupReference('txtTargetssn').setValue(selectedRecord.get('ssn'));
                                 me.lookupReference('txtTargetEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
                                 me.lookupReference('dspTargetEmployee').setValue(currentEmployee);
                                 me.lookupReference('dspTargetCorporation').setValue(selectedRecord.get('corporationName'));
                                 // close the window
                                 eorEmployeeCheckSearchWindow.destroy();
+                            }
+                        } else {
+                            var ssn = me.lookupReference('txtSSN').getValue();
+                            ssn = ssn.replace(/-/g, "");
+                            if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+                                Ext.MessageBox.hide();
+                                eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+                                eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
                             } else {
                                 var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
                                 me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
@@ -344076,7 +344157,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                                 me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
                                 me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
                                 // close the window
-                                //												eorEmployeeCheckSearchWindow.destroy();
+                                //													eorEmployeeCheckSearchWindow.destroy();
                                 me.getVoidAdjustmentList();
                             }
                         }
@@ -358513,15 +358594,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
                 } else {
                     //set default work status as 'HOL' if holidayColumn is checked
-                    for (var i = 0; i < crewTimecardData.timecardDayList.length; i++) {
-                        var record = crewTimecardData.timecardDayList[i];
-                        if (record.timecardDayId == null) {
-                            if (record.isContractUnionHoliday == 1 && record.isHoliday == 1) {
-                                crewTimecardData.timecardDayList[i].workStatus = 'HOL';
-                                crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL';
-                            }
-                        }
-                    }
+                    /*for(var i = 0 ; i < crewTimecardData.timecardDayList.length; i++) {
+						var record = crewTimecardData.timecardDayList[i];
+						if (record.timecardDayId == null) {
+							if (record.isContractUnionHoliday == 1 && record.isHoliday == 1) {
+								crewTimecardData.timecardDayList[i].workStatus = 'HOL';
+								crewTimecardData.timecardDayList[i].workStatusDescription = 'HOL';
+							}
+						}
+					}*/
                     me.getStore('timecardDayList').loadData(crewTimecardData.timecardDayList);
                     for (var i = 0; i < me.getStore('timecardDayList').getCount(); i++) {
                         var record = me.getStore('timecardDayList').getAt(i);
@@ -359959,6 +360040,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         //If any Holidays found in Grid, then un-hide columns
         if (holidayFound) {
             me.lookupReference('holidayColumn').show();
+            me.lookupReference('holidayColumn').disable();
             return true;
         } else {
             me.lookupReference('holidayColumn').hide();
@@ -371808,5 +371890,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
