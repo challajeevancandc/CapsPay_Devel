@@ -368,6 +368,7 @@ AS
                      Tcg.prev_timecard_type AS previousTimecardType,
                      Tcg.tchupdatecount AS timecardHeaderUpdateCount,
                      Tcg.timecard_day_id AS timecardDayId,
+					 Tcg.timecard_gross_id AS timecardGrossId,
                      Tcg.dateworkstartdate AS dateWorkStartDate,
                      Tcg.shortworkstartdate AS shortWorkStartDate,
                      Tcg.schedule_occupation_id AS scheduleOccupationId,
