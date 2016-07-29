@@ -277171,7 +277171,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
             // setting the contract name and contract scale rate
-            if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
+            if (selectedRecord.get('otherPayScaleRateList').length > 0) {
                 this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
             } else //this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
             //this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
@@ -295304,8 +295304,11 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
                     me.lookupReference('tk10Column').hide();
                 }
             } else {
-                if (me.lookupReference('trackingKeysFieldSet')) {
-                    me.lookupReference('trackingKeysFieldSet').hide();
+                if (me.lookupReference('trackingKeysFieldSet1')) {
+                    me.lookupReference('trackingKeysFieldSet1').hide();
+                }
+                if (me.lookupReference('trackingKeysFieldSet2')) {
+                    me.lookupReference('trackingKeysFieldSet2').hide();
                 }
             }
         }
@@ -295423,6 +295426,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
                         },
                         {
                             xtype: 'fieldcontainer',
+                            reference: 'trackingKeysFieldSet1',
                             width: '100%',
                             layout: {
                                 type: 'hbox',
@@ -295486,6 +295490,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
                         },
                         {
                             xtype: 'fieldcontainer',
+                            reference: 'trackingKeysFieldSet2',
                             width: '100%',
                             layout: {
                                 type: 'hbox',
@@ -301127,8 +301132,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN,
-                'isInternalUser': Helper.isInternalUser ? 1 : 0
+                'ssn': txtSSN
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303154,8 +303158,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN,
-            'isInternalUser': Helper.isInternalUser ? 1 : 0
+            'ssn': txtSSN
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303170,6 +303173,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
+        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -317081,6 +317085,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
+        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -351151,6 +351156,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             me.lookupReference('deleteButton').disable();
             me.lookupReference('saveAsNewButton').disable();
             me.lookupReference('recalculateFringeButton').disable();
+        } else {
+            if (hourcardDetail.batchStatus == 'Open') {
+                me.isNegativeTimeCard = false;
+                me.lookupReference('saveHourcardButton').enable();
+                /*me.lookupReference('updateButton').enable();
+				me.lookupReference('deleteButton').enable();*/
+                me.lookupReference('saveAsNewButton').enable();
+                me.lookupReference('recalculateFringeButton').enable();
+            }
         }
     },
     loadDetail: function(hourcardDetail) {
@@ -352202,6 +352216,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         if (me.hourcardHeaderDetail != null && me.hourcardHeaderDetail.data.timecardHeaderId != null && me.hourcardHeaderDetail.data.timecardHeaderId > 0) {
             var fringeView = Ext.create('CapsPay.view.timecard.fringe.Fringe');
             fringeView.getController().timecardHeaderId = me.hourcardHeaderDetail.data.timecardHeaderId;
+            fringeView.getController().isShowEmployeeFringes = 1;
             fringeView.getController().getFringeList(1);
             //if batch type is accrual payout or batch is not open then hide edit fringes button
             var fringeEditButton = Ext.ComponentQuery.query('#fringeEditBtnItemId', fringeView)[0];
@@ -371889,5 +371904,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
