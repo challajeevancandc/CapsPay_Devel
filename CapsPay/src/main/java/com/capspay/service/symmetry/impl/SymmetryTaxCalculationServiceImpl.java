@@ -223,7 +223,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			// Calculate MEDICARE 2 taxes.
 			if (gtnData.getIsExemptMedi() == 0 & gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0 && gtnData.getIsBilling() == 0) {
 				// Calculated MEDICARE and MEDICARE 2 taxes separately
-				ste.clearPayrollCalculations();
+				// ste.clearPayrollCalculations();
 				if (gtnData.getIsSupplementalPay() == 0) {
 					ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
 							new Hours(gtnData.getFedHours()),			                                    //Hours
