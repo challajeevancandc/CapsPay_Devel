@@ -289,6 +289,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('deleteButton').disable();
 			me.lookupReference('saveAsNewButton').disable();
 			me.lookupReference('recalculateFringeButton').disable();
+		} else {
+			if(hourcardDetail.batchStatus == 'Open') {
+				me.isNegativeTimeCard = false;
+				me.lookupReference('saveHourcardButton').enable();
+				/*me.lookupReference('updateButton').enable();
+				me.lookupReference('deleteButton').enable();*/
+				me.lookupReference('saveAsNewButton').enable();
+				me.lookupReference('recalculateFringeButton').enable();
+			}
 		}
 	},
 	
