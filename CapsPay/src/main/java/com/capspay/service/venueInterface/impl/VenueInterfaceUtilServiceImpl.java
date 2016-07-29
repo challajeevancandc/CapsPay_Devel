@@ -1,6 +1,7 @@
 package com.capspay.service.venueInterface.impl;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -373,7 +374,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		timecardGrossDto.setUserId(venueInterfaceTimecardDto.getUpdateUser());
 
 		BigDecimal payAmount = venueInterfaceTimecardDto.getScaleRate().multiply(venueInterfaceTimecardDto.getPaidRate().multiply(venueInterfaceTimecardDto.getWorkUnits()));
-		timecardGrossDto.setPayAmount(payAmount);
+		timecardGrossDto.setPayAmount(payAmount.setScale(2, RoundingMode.HALF_UP));
 			
 		if (venueInterfaceTimecardDto.getIsCorpInd() != null && venueInterfaceTimecardDto.getIsCorpInd() == 1) {
 			timecardGrossDto.setRevMask(payType.getRevMaskCorp());
