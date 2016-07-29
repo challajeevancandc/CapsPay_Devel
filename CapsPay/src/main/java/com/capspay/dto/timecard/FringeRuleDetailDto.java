@@ -40,6 +40,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private int calculationError;
 	private int timecardHeaderUpdateCount;
 	private Long timecardDayId;
+	private Long timecardGrossId;
 
 	private String workStartDate;
 	private Date dateWorkStartDate;
@@ -1198,4 +1199,13 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setGeocode(String geocode) {
 		this.geocode = geocode;
 	}
+
+	public Long getTimecardGrossId() {
+		return timecardGrossId;
+	}
+
+	public void setTimecardGrossId(Long timecardGrossId) {
+		this.timecardGrossId = timecardGrossId;
+	}
+	
 }

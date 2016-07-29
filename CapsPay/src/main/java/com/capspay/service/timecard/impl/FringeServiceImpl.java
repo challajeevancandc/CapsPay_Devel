@@ -781,6 +781,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setGeocode(fringeDetails.getGeocode());
 		//previousFringeDetails.setTotalGross(fringeDetails.getTotalGross());
 		previousFringeDetails.setTimecardDayId(fringeDetails.getTimecardDayId());
+		previousFringeDetails.setTimecardGrossId(fringeDetails.getTimecardGrossId());
 		previousFringeDetails.setTimecardType(fringeDetails.getTimecardType());
 		previousFringeDetails.setIsAllowPartialWorkWeek(fringeDetails.getIsAllowPartialWorkWeek());
 		previousFringeDetails.setPreviousTimecardType(fringeDetails.getPreviousTimecardType());
