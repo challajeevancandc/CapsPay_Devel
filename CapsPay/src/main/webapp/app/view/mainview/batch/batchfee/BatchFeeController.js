@@ -252,8 +252,11 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 					me.lookupReference('tk10Column').hide();
 				}
 			} else {
-				if(me.lookupReference('trackingKeysFieldSet')){
-					me.lookupReference('trackingKeysFieldSet').hide();
+				if(me.lookupReference('trackingKeysFieldSet1')){
+					me.lookupReference('trackingKeysFieldSet1').hide();
+				}
+				if(me.lookupReference('trackingKeysFieldSet2')){
+					me.lookupReference('trackingKeysFieldSet2').hide();
 				}
 			}
 			
