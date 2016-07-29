@@ -1,28 +1,31 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
 
-CREATE PROCEDURE [CapsPay].[rp_invoice_details] @P_Invoice_Id    BIGINT,
-                                             @P_Is_feeDetail SMALLINT,
-                                             @P_is_BMP       SMALLINT
+Go
+
+SET Ansi_nulls ON
+
+Go
+
+CREATE PROCEDURE [CapsPay].[rp_invoice_details] @P_Invoice_Id   BIGINT,
+                                               @P_Is_Feedetail SMALLINT,
+                                               @P_Is_Bmp       SMALLINT
 AS
   BEGIN
-      SET NOCOUNT ON;
-      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+      SET Nocount ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
-      IF Object_id('tempdb..#tmpTx') IS NOT NULL
-        DROP TABLE #tmpTx;
+      IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL
+        DROP TABLE #tmptx;
 
-      IF Object_id('tempdb..#tmpPenGross') IS NOT NULL
-        DROP TABLE #tmpPenGross;
+      IF OBJECT_ID('tempdb..#tmpPenGross') IS NOT NULL
+        DROP TABLE #tmppengross;
 
-      IF Object_id('tempdb..#sub1') IS NOT NULL
+      IF OBJECT_ID('tempdb..#sub1') IS NOT NULL
         DROP TABLE #sub1;
 
-      CREATE TABLE #tmpTx
+      CREATE TABLE #tmptx
         (
-           idInvoice          BIGINT,
+           idinvoice          BIGINT,
            category_name      VARCHAR(60),
            category           SMALLINT,
            category_order     SMALLINT,
@@ -43,55 +46,52 @@ AS
            effective_rate     DECIMAL(18, 4)
         );
 
-      CREATE INDEX ix_tmpTx_idInvoice
-        ON #tmpTx( idInvoice );
+      CREATE INDEX Ix_tmptx_idinvoice
+        ON #tmptx( idinvoice );
 
       --
       -- Salary Advance
       --
-      INSERT INTO #tmpTx
-      SELECT batch.Invoice_Id,
-             'Miscellaneous & Advances'          AS category_name,
-             1                                   AS category,
-             1                                   AS category_order,
-             NULL                                AS fee_type,
-             Isnull(( dedType.description ), '') AS item_description,
-             NULL                                AS state,
-             NULL                                AS union_id,
-             NULL                                AS union_name,
-             NULL                                AS contract_type,
-             NULL                                AS contract_name,
-             deduct.Deduction_Type_Id            AS sort_order,
-             NULL                                AS pen_gross,
-             NULL                                AS billed_on,
-             NULL                                AS actual_rate,
-             NULL                                AS rate_type,
-             0                                   AS is_single_pct_rate,
-             Sum(Isnull(deduct.amount, 0))       AS amount,
-             NULL                                AS effective_rate
-      FROM   CapsPay.Pa_Batch batch
-             INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                     ON batch.Batch_Id = tcHed.Batch_Id
-                        AND tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Ps_Pay_Sheet sheet
-                     ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                        AND sheet.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Timecard_Billing_Deduction deduct
-                     ON tcHed.Timecard_Header_Id = deduct.Timecard_Header_Id
-                        AND deduct.Is_Deleted = 0
-             INNER JOIN CapsPay.Pr_Deduction_Type dedType
-                     ON deduct.Deduction_Type_Id = dedType.Deduction_Type_Id
-                        AND dedType.Is_Deleted = 0
-      WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND deduct.Is_Deleted = 0
-      GROUP  BY batch.Invoice_Id,
-                Isnull(( dedType.description ), ''),
-                deduct.Deduction_Type_Id
+      INSERT INTO #tmptx
+      SELECT     batch.invoice_id,
+                 'Miscellaneous & Advances' AS category_name,
+                 1 AS category,
+                 1 AS category_order,
+                 NULL AS fee_type,
+                 isnull((dedType.description), '') AS item_description,
+                 NULL AS state,
+                 NULL AS union_id,
+                 NULL AS union_name,
+                 NULL AS contract_type,
+                 NULL AS contract_name,
+                 deduct.deduction_type_id AS sort_order,
+                 NULL AS pen_gross,
+                 NULL AS billed_on,
+                 NULL AS actual_rate,
+                 NULL AS rate_type,
+                 0 AS is_single_pct_rate,
+                 SUM(isnull(deduct.amount, 0)) AS amount,
+                 NULL AS effective_rate
+      FROM       Capspay.Pa_Batch batch
+      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                     AND tcHed.is_deleted = 0
+      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
+                                               AND sheet.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Billing_Deduction deduct ON tcHed.timecard_header_id = deduct.timecard_header_id
+                                                                 AND deduct.is_deleted = 0
+      INNER JOIN Capspay.Pr_Deduction_Type dedType ON deduct.deduction_type_id = dedType.deduction_type_id
+                                                      AND dedType.is_deleted = 0
+      WHERE      batch.invoice_id = @P_Invoice_Id
+                 AND deduct.is_deleted = 0
+      GROUP      BY
+        batch.invoice_id,
+        isnull((dedType.description), ''),
+        deduct.deduction_type_id
 
       --
       -- 	Gross Non-Taxable
       --
-      INSERT INTO #tmpTx
+      INSERT INTO #tmptx
                   (idinvoice,
                    category_name,
                    category,
@@ -100,35 +100,33 @@ AS
                    state,
                    sort_order,
                    amount)
-      SELECT batch.Invoice_Id,
-             'Miscellaneous & Advances'      AS category_name,
-             1                               AS category,
-             2                               AS category_order,
-             payType.Description             AS item_description,
-             NULL                            AS state,
-             payType.Sort_Order              AS sort_order,
-             Sum(Isnull(tcGross.G_Gross, 0)) AS amount
-      FROM   CapsPay.Pa_Batch batch
-             INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                     ON batch.Batch_Id = tcHed.Batch_id
-                        AND tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Timecard_Gross tcGross
-                     ON tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
-                        AND tcGross.Is_Deleted = 0
-             INNER JOIN CapsPay.Pr_Pay_Type payType
-                     ON tcGross.Pay_Type_Id = payType.Pay_Type_Id
-      WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND (payType.Is_Misc = 1
-             OR payType.Is_Taxable = 0)
-             AND batch.Is_Deleted = 0
-      GROUP  BY batch.Invoice_Id,
-                payType.Description,
-                payType.Sort_Order
+      SELECT     batch.invoice_id,
+                 'Miscellaneous & Advances' AS category_name,
+                 1 AS category,
+                 2 AS category_order,
+                 payType.description AS item_description,
+                 NULL AS state,
+                 payType.sort_order AS sort_order,
+                 SUM(isnull(tcGross.g_gross, 0)) AS amount
+      FROM       Capspay.Pa_Batch batch
+      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                     AND tcHed.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
+                                                      AND tcGross.is_deleted = 0
+      INNER JOIN Capspay.Pr_Pay_Type payType ON tcGross.pay_type_id = payType.pay_type_id
+      WHERE      batch.invoice_id = @P_Invoice_Id
+                 AND (payType.is_misc = 1
+                       OR payType.is_taxable = 0)
+                 AND batch.is_deleted = 0
+      GROUP      BY
+        batch.invoice_id,
+        payType.description,
+        payType.sort_order
 
       --
       -- 	Expense Non-Taxable
       --
-      INSERT INTO #tmpTx
+      INSERT INTO #tmptx
                   (idinvoice,
                    category_name,
                    category,
@@ -137,35 +135,33 @@ AS
                    state,
                    sort_order,
                    amount)
-      SELECT batch.Invoice_Id,
-             'Miscellaneous & Advances'               AS category_name,
-             1                                        AS category,
-             2                                        AS category_order,
-             expense.Expense_Description              AS item_description,
-             NULL                                     AS state,
-             tcExpense.Sort_Order                     AS sort_order,
-             Sum(Isnull(tcExpense.Expense_Amount, 0)) AS amount
-      FROM   CapsPay.Pa_Batch batch
-             INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                     ON batch.Batch_Id = tcHed.Batch_id
-                        AND tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Expense tcExpense
-                     ON tcHed.Timecard_Header_Id = tcExpense.Timecard_Header_Id
-                        AND tcExpense.Is_Deleted = 0
-             INNER JOIN CapsPay.As_Expense_Definition expense
-                     ON tcExpense.Expense_Definition_Id = expense.Expense_Definition_Id
-      WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND (tcExpense.is_misc = 1
-             or tcExpense.is_taxable = 0)
-             AND batch.Is_Deleted = 0
-      GROUP  BY batch.Invoice_Id,
-                expense.Expense_Description,
-                tcExpense.Sort_Order
+      SELECT     batch.invoice_id,
+                 'Miscellaneous & Advances' AS category_name,
+                 1 AS category,
+                 2 AS category_order,
+                 expense.expense_description AS item_description,
+                 NULL AS state,
+                 tcExpense.sort_order AS sort_order,
+                 SUM(isnull(tcExpense.expense_amount, 0)) AS amount
+      FROM       Capspay.Pa_Batch batch
+      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                     AND tcHed.is_deleted = 0
+      INNER JOIN Capspay.Tc_Expense tcExpense ON tcHed.timecard_header_id = tcExpense.timecard_header_id
+                                                 AND tcExpense.is_deleted = 0
+      INNER JOIN Capspay.As_Expense_Definition expense ON tcExpense.expense_definition_id = expense.expense_definition_id
+      WHERE      batch.invoice_id = @P_Invoice_Id
+                 AND (tcExpense.is_misc = 1
+                       OR tcExpense.is_taxable = 0)
+                 AND batch.is_deleted = 0
+      GROUP      BY
+        batch.invoice_id,
+        expense.expense_description,
+        tcExpense.sort_order
 
       --
       -- 	Other Pay Non-Taxable
       --
-      INSERT INTO #tmpTx
+      INSERT INTO #tmptx
                   (idinvoice,
                    category_name,
                    category,
@@ -174,35 +170,33 @@ AS
                    state,
                    sort_order,
                    amount)
-      SELECT batch.Invoice_Id,
-             'Miscellaneous & Advances'                  AS category_name,
-             1                                           AS category,
-             2                                           AS category_order,
-             other_pay.Description                       AS item_description,
-             NULL                                        AS state,
-             other.Sort_Order                            AS sort_order,
-             Sum(Isnull(other.Other_Pay_Total_Gross, 0)) AS amount
-      FROM   CapsPay.Pa_Batch batch
-             INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                     ON batch.Batch_Id = tcHed.Batch_id
-                        AND tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Other_Pay other
-                     ON tcHed.Timecard_Header_Id = other.Timecard_Header_Id
-                        AND other.Is_Deleted = 0
-             INNER JOIN CapsPay.As_Other_Pay_Definition other_pay
-                     ON other.Other_Pay_Definition_Id = other_pay.Other_Pay_Definition_Id
-      WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND (other.is_misc = 1
-             or other.is_taxable = 0)
-             AND batch.Is_Deleted = 0
-      GROUP  BY batch.Invoice_Id,
-                other_pay.Description,
-                other.Sort_Order
+      SELECT     batch.invoice_id,
+                 'Miscellaneous & Advances' AS category_name,
+                 1 AS category,
+                 2 AS category_order,
+                 other_pay.description AS item_description,
+                 NULL AS state,
+                 other.sort_order AS sort_order,
+                 SUM(isnull(other.other_pay_total_gross, 0)) AS amount
+      FROM       Capspay.Pa_Batch batch
+      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                     AND tcHed.is_deleted = 0
+      INNER JOIN Capspay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
+                                               AND other.is_deleted = 0
+      INNER JOIN Capspay.As_Other_Pay_Definition other_pay ON other.other_pay_definition_id = other_pay.other_pay_definition_id
+      WHERE      batch.invoice_id = @P_Invoice_Id
+                 AND (other.is_misc = 1
+                       OR other.is_taxable = 0)
+                 AND batch.is_deleted = 0
+      GROUP      BY
+        batch.invoice_id,
+        other_pay.description,
+        other.sort_order
 
       -- 
       --  Union Fringes
       -- 
-      INSERT INTO #tmpTx
+      INSERT INTO #tmptx
                   (idinvoice,
                    category_name,
                    category,
@@ -218,174 +212,150 @@ AS
                    actual_rate,
                    rate_type,
                    amount)
-      SELECT batch.Invoice_Id,
-             'Union Fringes'                                                                                          AS category_name,
-             2                                                                                                        AS category,
-             1                                                                                                        AS category_order,
-             Concat(Isnull(CONVERT(VARCHAR, unLocal.Description), ''), ' - ', Isnull(( frType.Fringe_Sub_Type ), '')) AS item_description,
-             unLocal.Union_Id                                                                                         AS union_id,
-             unLocal.Description                                                                                      AS union_name,
-             contType.Contract_Type,
-             cont.Contract_Name,
-             '0'                                                                                                      AS sort_order,
-             --    frType.print_order AS sort_order,
-             --    MAX(IF(IFNULL(lu.description,'') = '--',IFNULL(billing.fringe_quantity,0),0)) AS billed_on,
-             (SELECT Sum(pay_amount)
-              FROM   (SELECT Sum(tcG.G_Gross) AS pay_amount
-                      FROM   CapsPay.Tc_Timecard_Gross tcG
-                             INNER JOIN CapsPay.Pr_Pay_Type payType
-                                     ON tcG.Pay_Type_Id = payType.Pay_type_Id
-                      WHERE  tcG.Timecard_Header_Id = Max(tcHed.Timecard_Header_Id)
-                             AND PayType.Is_Fringeable = 1
-                             AND tcG.Is_Deleted = 0
-                      UNION ALL
-                      SELECT Sum(expense_Amount) AS pay_amount
-                      FROM   CapsPay.Tc_Expense
-                      WHERE  Timecard_Header_Id = Max(tcHed.Timecard_Header_Id)
-                             AND is_fringeable = 1
-                             AND Is_Deleted = 0
-                      UNION ALL
-                      SELECT Sum(Other_Pay_Total_Gross) AS pay_amount
-                      FROM   CapsPay.Tc_Other_Pay
-                      WHERE  Timecard_Header_Id = Max(tcHed.Timecard_Header_Id)
-                             AND is_fringeable = 1)zz)                                                                AS pen_gross,
-             Sum(Isnull(fringe.Fringe_Quantity, 0))                                                                   AS billed_on,
-             ( fringe.Fringe_Rate * 100 )                                                                             AS actual_rate,
-             fringe.calc_by                                                                                           AS rate_type,
-             Sum(Isnull(fringe.Fringe_Amount, 0))                                                                     AS bill_amount
-      FROM   CapsPay.Pa_Batch batch
-             INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                     ON batch.Batch_Id = tcHed.Batch_id
-                        AND tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Ps_Pay_Sheet sheet
-                     ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                        AND sheet.is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Fringe fringe
-                     ON tcHed.Timecard_Header_Id = fringe.Timecard_Header_Id
-                        AND fringe.Is_Deleted = 0
-             INNER JOIN CapsPay.Fr_Fringe_Line frLine
-                     ON fringe.Fr_Fringe_Line_Id = frLine.Fr_Fringe_Line_Id
-             INNER JOIN CapsPay.Fr_Fringe_Type frType
-                     ON frLine.Fr_Fringe_Type_Id = frType.Fr_Fringe_Type_Id
-             INNER JOIN CapsPay.Tc_Timecard_Day tcDay
-                     ON fringe.Timecard_Day_Id = tcDay.Timecard_Day_Id
-                        AND tcDay.Is_Deleted = 0
-             INNER JOIN CapsPay.Hg_Schedule_Occupation hso
-                     ON COALESCE(fringe.Schedule_Occupation_Id, tcDay.Schedule_Occupation_Id) = hso.Schedule_Occupation_Id
-             INNER JOIN CapsPay.Hg_Schedule hg
-                     ON hso.Schedule_Id = hg.Schedule_Id
-             INNER JOIN CapsPay.Hg_Union_Contract unCont
-                     ON hg.Union_Contract_Id = unCont.Union_Contract_Id
-             INNER JOIN CapsPay.Hg_Contract cont
-                     ON unCont.Contract_Id = cont.Contract_Id
-             INNER JOIN CapsPay.Hg_Contract_Type contType
-                     ON cont.Contract_Type_Id = contType.Contract_Type_Id
-             INNER JOIN CapsPay.Ax_Union_Local unLocal
-                     ON unCont.Union_Local_Id = unLocal.Union_Local_Id
-             LEFT JOIN CapsPay.Su_Lookup lu
-                    ON lu.lookup_name = 'RATE_TYPE'
-                       AND lu.value = fringe.calc_by
-      WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND frType.Is_Holiday = 0
-             AND frType.Is_Vacation = 0
-             AND batch.Is_Deleted = 0
-      GROUP  BY batch.Invoice_Id,
-                unLocal.Union_Id,
-                unLocal.Description,
-                contType.Contract_Type,
-                cont.Contract_Name,
-                fringe.calc_by,
-                Concat(Isnull(CONVERT(VARCHAR, unLocal.Description), ''), ' - ', Isnull(( frType.Fringe_Sub_Type ), '')),
-                ( fringe.Fringe_Rate * 100 )
+      SELECT     batch.invoice_id,
+                 'Union Fringes' AS category_name,
+                 2 AS category,
+                 1 AS category_order,
+                 concat(isnull(CONVERT(VARCHAR, unLocal.description), ''), ' - ', isnull((frType.fringe_sub_type), '')) AS item_description,
+                 unLocal.union_id AS union_id,
+                 unLocal.description AS union_name,
+                 contType.contract_type,
+                 cont.contract_name,
+                 '0' AS sort_order,
+                 --    frType.print_order AS sort_order,
+                 --    MAX(IF(IFNULL(lu.description,'') = '--',IFNULL(billing.fringe_quantity,0),0)) AS billed_on,
+                 (SELECT SUM(pay_amount)
+                  FROM   (SELECT     SUM(tcG.g_gross) AS pay_amount
+                          FROM       Capspay.Tc_Timecard_Gross tcG
+                          INNER JOIN Capspay.Pr_Pay_Type payType ON tcG.pay_type_id = payType.pay_type_id
+                          WHERE      tcG.timecard_header_id = MAX(tcHed.timecard_header_id)
+                                     AND PayType.is_fringeable = 1
+                                     AND tcG.is_deleted = 0
+                          UNION ALL
+                          SELECT SUM(expense_amount) AS pay_amount
+                          FROM   Capspay.Tc_Expense
+                          WHERE  timecard_header_id = MAX(tcHed.timecard_header_id)
+                                 AND is_fringeable = 1
+                                 AND is_deleted = 0
+                          UNION ALL
+                          SELECT SUM(other_pay_total_gross) AS pay_amount
+                          FROM   Capspay.Tc_Other_Pay
+                          WHERE  timecard_header_id = MAX(tcHed.timecard_header_id)
+                                 AND is_fringeable = 1)zz) AS pen_gross,
+                 SUM(isnull(fringe.fringe_quantity, 0)) AS billed_on,
+                 (fringe.fringe_rate * 100) AS actual_rate,
+                 fringe.calc_by AS rate_type,
+                 SUM(isnull(fringe.fringe_amount, 0)) AS bill_amount
+      FROM       Capspay.Pa_Batch batch
+      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                     AND tcHed.is_deleted = 0
+      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
+                                               AND sheet.is_deleted = 0
+      INNER JOIN Capspay.Tc_Fringe fringe ON tcHed.timecard_header_id = fringe.timecard_header_id
+                                             AND fringe.is_deleted = 0
+      INNER JOIN Capspay.Fr_Fringe_Line frLine ON fringe.fr_fringe_line_id = frLine.fr_fringe_line_id
+      INNER JOIN Capspay.Fr_Fringe_Type frType ON frLine.fr_fringe_type_id = frType.fr_fringe_type_id
+      INNER JOIN Capspay.Tc_Timecard_Day tcDay ON fringe.timecard_day_id = tcDay.timecard_day_id
+                                                  AND tcDay.is_deleted = 0
+      INNER JOIN Capspay.Hg_Schedule_Occupation hso ON COALESCE(fringe.schedule_occupation_id, tcDay.schedule_occupation_id) = hso.schedule_occupation_id
+      INNER JOIN Capspay.Hg_Schedule hg ON hso.schedule_id = hg.schedule_id
+      INNER JOIN Capspay.Hg_Union_Contract unCont ON hg.union_contract_id = unCont.union_contract_id
+      INNER JOIN Capspay.Hg_Contract cont ON unCont.contract_id = cont.contract_id
+      INNER JOIN Capspay.Hg_Contract_Type contType ON cont.contract_type_id = contType.contract_type_id
+      INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
+      LEFT JOIN  Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
+                                         AND lu.value = fringe.calc_by
+      WHERE      batch.invoice_id = @P_Invoice_Id
+                 AND frType.is_holiday = 0
+                 AND frType.is_vacation = 0
+                 AND batch.is_deleted = 0
+      GROUP      BY
+        batch.invoice_id,
+        unLocal.union_id,
+        unLocal.description,
+        contType.contract_type,
+        cont.contract_name,
+        fringe.calc_by,
+        concat(isnull(CONVERT(VARCHAR, unLocal.description), ''), ' - ', isnull((frType.fringe_sub_type), '')),
+        (fringe.fringe_rate * 100)
 
       --
       -- Union Pensionable Gross
       --
-      SELECT Invoice_Id,
-             Union_id    AS union_id,
-             Description AS union_name,
-             Sum(pay_amount)  AS pen_gross
-      INTO   #tmpPenGross
-      FROM   (SELECT batch.Invoice_Id,
-                     unLocal.Union_Id,
-                     unLocal.Description,
-                     Sum(Isnull(tcGross.G_Gross, 0)) AS pay_amount
-              FROM   CapsPay.Pa_Batch batch
-                     INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                             ON batch.Batch_Id = tcHed.Batch_Id
-                                AND tcHed.Is_Deleted = 0
-                     INNER JOIN CapsPay.Tc_Timecard_Gross tcGross
-                             ON tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
-                                AND tcGross.Is_Deleted = 0
-                     INNER JOIN CapsPay.Ps_Pay_Sheet sheet
-                             ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                                AND sheet.Is_Deleted = 0
-                     INNER JOIN CapsPay.Tc_Timecard_Day tcDay
-                             ON tcGross.Timecard_Day_Id = tcDay.Timecard_Day_Id
-                                AND tcDay.Is_Deleted = 0
-                     INNER JOIN CapsPay.Pr_Pay_type payType
-                             ON tcGross.Pay_Type_Id = payType.Pay_Type_Id
-                     INNER JOIN CapsPay.Hg_Schedule_Occupation hso
-                             ON COALESCE(tcGross.Schedule_Occupation_Id, tcDay.Schedule_Occupation_Id) = hso.Schedule_Occupation_Id
-                     INNER JOIN CapsPay.Hg_Schedule hg
-                             ON hso.Schedule_Id = hg.Schedule_Id
-                     INNER JOIN CapsPay.Hg_Union_Contract unCont
-                             ON hg.Union_Contract_Id = unCont.Union_Contract_Id
-                     INNER JOIN CapsPay.Ax_Union_Local unLocal
-                             ON unCont.Union_Local_Id = unLocal.Union_Local_Id
-              WHERE  batch.Invoice_Id = @P_Invoice_Id
-                     AND batch.Is_Deleted = 0
-                     AND payType.Is_Fringeable = 1
-              GROUP  BY batch.Invoice_Id,
-                        unLocal.Union_Id,
-                        unLocal.Description
+      SELECT invoice_id,
+             union_id AS union_id,
+             description AS union_name,
+             SUM(pay_amount) AS pen_gross
+      INTO   #tmppengross
+      FROM   (SELECT     batch.invoice_id,
+                         unLocal.union_id,
+                         unLocal.description,
+                         SUM(isnull(tcGross.g_gross, 0)) AS pay_amount
+              FROM       Capspay.Pa_Batch batch
+              INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                             AND tcHed.is_deleted = 0
+              INNER JOIN Capspay.Tc_Timecard_Gross tcGross ON tcHed.timecard_header_id = tcGross.timecard_header_id
+                                                              AND tcGross.is_deleted = 0
+              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
+                                                       AND sheet.is_deleted = 0
+              INNER JOIN Capspay.Tc_Timecard_Day tcDay ON tcGross.timecard_day_id = tcDay.timecard_day_id
+                                                          AND tcDay.is_deleted = 0
+              INNER JOIN Capspay.Pr_Pay_Type payType ON tcGross.pay_type_id = payType.pay_type_id
+              INNER JOIN Capspay.Hg_Schedule_Occupation hso ON COALESCE(tcGross.schedule_occupation_id, tcDay.schedule_occupation_id) = hso.schedule_occupation_id
+              INNER JOIN Capspay.Hg_Schedule hg ON hso.schedule_id = hg.schedule_id
+              INNER JOIN Capspay.Hg_Union_Contract unCont ON hg.union_contract_id = unCont.union_contract_id
+              INNER JOIN Capspay.Ax_Union_Local unLocal ON unCont.union_local_id = unLocal.union_local_id
+              WHERE      batch.invoice_id = @P_Invoice_Id
+                         AND batch.is_deleted = 0
+                         AND payType.is_fringeable = 1
+              GROUP      BY
+                batch.invoice_id,
+                unLocal.union_id,
+                unLocal.description
               UNION ALL
-              SELECT batch.Invoice_Id,
-                     ''                                     AS Union_Id,
-                     ''                                     AS Description,
-                     Sum(Isnull(expense.Expense_Amount, 0)) AS pay_amount
-              FROM   CapsPay.Pa_Batch batch
-                     INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                             ON batch.Batch_Id = tcHed.Batch_Id
-                                AND tcHed.Is_Deleted = 0
-                     INNER JOIN CapsPay.Tc_Expense expense
-                             ON tcHed.Timecard_Header_Id = expense.Timecard_Header_Id
-                                AND expense.Is_Deleted = 0
-                     INNER JOIN CapsPay.Ps_Pay_Sheet sheet
-                             ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                                AND sheet.Is_Deleted = 0
-              WHERE  batch.Invoice_Id = @P_Invoice_Id
-                     AND batch.Is_Deleted = 0
-                     AND expense.Is_Fringeable = 1
-              GROUP  BY batch.Invoice_Id
+              SELECT     batch.invoice_id,
+                         '' AS Union_Id,
+                         '' AS Description,
+                         SUM(isnull(expense.expense_amount, 0)) AS pay_amount
+              FROM       Capspay.Pa_Batch batch
+              INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                             AND tcHed.is_deleted = 0
+              INNER JOIN Capspay.Tc_Expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
+                                                       AND expense.is_deleted = 0
+              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
+                                                       AND sheet.is_deleted = 0
+              WHERE      batch.invoice_id = @P_Invoice_Id
+                         AND batch.is_deleted = 0
+                         AND expense.is_fringeable = 1
+              GROUP      BY
+                batch.invoice_id
               UNION ALL
-              SELECT batch.Invoice_Id,
-                     ''                                          AS Union_Id,
-                     ''                                          AS Description,
-                     Sum(Isnull(other.Other_Pay_Total_Gross, 0)) AS pay_amount
-              FROM   CapsPay.Pa_Batch batch
-                     INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                             ON batch.Batch_Id = tcHed.Batch_Id
-                                AND tcHed.Is_Deleted = 0
-                     INNER JOIN CapsPay.Tc_Other_Pay other
-                             ON tcHed.Timecard_Header_Id = other.Timecard_Header_Id
-                                AND other.Is_Deleted = 0
-                     INNER JOIN CapsPay.Ps_Pay_Sheet sheet
-                             ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                                AND sheet.Is_Deleted = 0
-              WHERE  batch.Invoice_Id = @P_Invoice_Id
-                     AND batch.Is_Deleted = 0
-                     AND other.Is_Fringeable = 1
-              GROUP  BY batch.Invoice_Id)zz
-      GROUP  BY Invoice_Id,
-			 Union_id,    
-			 Description 
+              SELECT     batch.invoice_id,
+                         '' AS Union_Id,
+                         '' AS Description,
+                         SUM(isnull(other.other_pay_total_gross, 0)) AS pay_amount
+              FROM       Capspay.Pa_Batch batch
+              INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                             AND tcHed.is_deleted = 0
+              INNER JOIN Capspay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
+                                                       AND other.is_deleted = 0
+              INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
+                                                       AND sheet.is_deleted = 0
+              WHERE      batch.invoice_id = @P_Invoice_Id
+                         AND batch.is_deleted = 0
+                         AND other.is_fringeable = 1
+              GROUP      BY
+                batch.invoice_id)zz
+      GROUP  BY
+        invoice_id,
+        union_id,
+        description
 
       --
       -- Taxes
       --
-      INSERT INTO #tmpTx
-                  (idInvoice,
+      INSERT INTO #tmptx
+                  (idinvoice,
                    category_name,
                    category,
                    category_order,
@@ -396,43 +366,40 @@ AS
                    actual_rate,
                    rate_type,
                    amount)
-      SELECT batch.Invoice_Id,
-             'Employer Taxes'                       AS category_name,
-             3                                      AS category,
-             1                                      AS category_order,
-             taxType.Description                    AS item_description,
-             taxes.Work_State,
-             taxType.Sort_Order                     AS sort_order,
-             Sum(Isnull(taxes.Amount_Billed_On, 0)) AS billed_on,
-             Isnull(taxes.Tax_Rate, 0.0000)    AS actual_rate,
-             COALESCE(taxes.Calc_By, '%')           AS rate_type,
-             Sum(Isnull(taxes.Amount, 0))           AS amount
-      FROM   CapsPay.Pa_Batch batch
-             INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                     ON batch.Batch_Id = tcHed.Batch_Id
-                        AND tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Timecard_Billing_Tax taxes
-                     ON tcHed.Timecard_Header_Id = taxes.Timecard_Header_Id
-                        AND taxes.Is_Deleted = 0
-             INNER JOIN CapsPay.Ps_Pay_Sheet sheet
-                     ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                        AND sheet.Is_Deleted = 0
-             INNER JOIN CapsPay.Pr_Tax_Type taxType
-                     ON taxes.Tax_Type_Id = taxType.Tax_Type_Id
-      WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND batch.is_Deleted = 0
-      GROUP  BY batch.Invoice_Id,
-                taxType.Description,
-                taxes.Work_State,
-                taxType.Sort_Order,
-                COALESCE(taxes.Calc_By, '%'),
-				Isnull(taxes.Tax_Rate, 0.0000) 
+      SELECT     batch.invoice_id,
+                 'Employer Taxes' AS category_name,
+                 3 AS category,
+                 1 AS category_order,
+                 taxType.description AS item_description,
+                 taxes.work_state,
+                 taxType.sort_order AS sort_order,
+                 SUM(isnull(taxes.amount_billed_on, 0)) AS billed_on,
+                 isnull(taxes.tax_rate, 0.0000) AS actual_rate,
+                 COALESCE(taxes.calc_by, '%') AS rate_type,
+                 SUM(isnull(taxes.amount, 0)) AS amount
+      FROM       Capspay.Pa_Batch batch
+      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                     AND tcHed.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Billing_Tax taxes ON tcHed.timecard_header_id = taxes.timecard_header_id
+                                                          AND taxes.is_deleted = 0
+      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
+                                               AND sheet.is_deleted = 0
+      INNER JOIN Capspay.Pr_Tax_Type taxType ON taxes.tax_type_id = taxType.tax_type_id
+      WHERE      batch.invoice_id = @P_Invoice_Id
+                 AND batch.is_deleted = 0
+      GROUP      BY
+        batch.invoice_id,
+        taxType.description,
+        taxes.work_state,
+        taxType.sort_order,
+        COALESCE(taxes.calc_by, '%'),
+        isnull(taxes.tax_rate, 0.0000)
 
       --
       -- FEES
       --
-      INSERT INTO #tmpTx
-                  (idInvoice,
+      INSERT INTO #tmptx
+                  (idinvoice,
                    category_name,
                    category,
                    category_order,
@@ -443,50 +410,44 @@ AS
                    actual_rate,
                    rate_type,
                    amount)
-      SELECT batch.Invoice_Id,
-             'Handling Fees'                       AS category_name,
-             5                                     AS category,
-             3                                     AS category_order,
-             feeType.Description                   AS item_description,
-             fees.Work_State,
-             0                                     AS sort_order,
-             Sum(Isnull(fees.Amount_Billed_On, 0)) AS billed_on,
-             IIF(clientfee.rate != 0, ISNULL(clientfee.rate, feeType.Rate), feeType.Rate)    AS actual_rate,
-             feeType.Rate_Type                     AS rate_type,
-             Sum(Isnull(fees.Amount, 0))           AS amount
-      FROM   CapsPay.Pa_Batch batch
-             INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                     ON batch.Batch_Id = tcHed.Batch_Id
-                        AND tcHed.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Timecard_Billing_Fee fees
-                     ON tcHed.Timecard_Header_Id = fees.Timecard_Header_Id
-                        AND fees.Is_Deleted = 0
-             INNER JOIN CapsPay.Ps_Pay_Sheet sheet
-                     ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                        AND sheet.Is_Deleted = 0
-             INNER JOIN CapsPay.Cf_Fee_Type feeType
-                     ON fees.Fee_Type_Id = feeType.Fee_Type_Id
-				    AND feeType.Status = 'A'
-			 INNER JOIN CapsPay.Cl_Project clp	
-					ON batch.Project_Id = clp.Project_Id
-					and clp.Is_Deleted = 0
-			 INNER JOIN CapsPay.Cl_Client clc	
-					ON clp.Client_Id = clc.Client_Id
-					and clc.Is_Deleted = 0
-			 LEFT JOIN CapsPay.Cl_Client_Fee clientfee	
-					ON fees.Fee_Type_Id = clientfee.Fee_Type_Id
-					and clc.Client_id = clientfee.Client_Id
-					AND clientfee.Is_Deleted = 0
-      WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND batch.is_Deleted = 0
-      GROUP  BY batch.Invoice_Id,
-                feeType.Description,
-                fees.Work_State,
-                feeType.Rate_Type,
-			 IIF(clientfee.rate != 0, ISNULL(clientfee.rate, feeType.Rate), feeType.Rate)
+      SELECT     batch.invoice_id,
+                 'Handling Fees' AS category_name,
+                 5 AS category,
+                 3 AS category_order,
+                 feeType.description AS item_description,
+                 fees.work_state,
+                 0 AS sort_order,
+                 SUM(isnull(fees.amount_billed_on, 0)) AS billed_on,
+                 iif(clientfee.rate != 0, isnull(clientfee.rate, feeType.rate), feeType.rate) AS actual_rate,
+                 feeType.rate_type AS rate_type,
+                 SUM(isnull(fees.amount, 0)) AS amount
+      FROM       Capspay.Pa_Batch batch
+      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                     AND tcHed.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Billing_Fee fees ON tcHed.timecard_header_id = fees.timecard_header_id
+                                                         AND fees.is_deleted = 0
+      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
+                                               AND sheet.is_deleted = 0
+      INNER JOIN Capspay.Cf_Fee_Type feeType ON fees.fee_type_id = feeType.fee_type_id
+                                                AND feeType.status = 'A'
+      INNER JOIN Capspay.Cl_Project clp ON batch.project_id = clp.project_id
+                                           AND clp.is_deleted = 0
+      INNER JOIN Capspay.Cl_Client clc ON clp.client_id = clc.client_id
+                                          AND clc.is_deleted = 0
+      LEFT JOIN  Capspay.Cl_Client_Fee clientfee ON fees.fee_type_id = clientfee.fee_type_id
+                                                    AND clc.client_id = clientfee.client_id
+                                                    AND clientfee.is_deleted = 0
+      WHERE      batch.invoice_id = @P_Invoice_Id
+                 AND batch.is_deleted = 0
+      GROUP      BY
+        batch.invoice_id,
+        feeType.description,
+        fees.work_state,
+        feeType.rate_type,
+        iif(clientfee.rate != 0, isnull(clientfee.rate, feeType.rate), feeType.rate)
 
-      INSERT INTO #tmpTx
-                  (idInvoice,
+      INSERT INTO #tmptx
+                  (idinvoice,
                    category_name,
                    category,
                    category_order,
@@ -497,56 +458,48 @@ AS
                    actual_rate,
                    rate_type,
                    amount)
-      SELECT batch.Invoice_Id,
-             'Workers Compensation'                                                                           AS category_name,
-             4                                                                                                AS category,
-             2                                                                                                AS category_order,
-             Iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation') AS item_description,
-             comp.work_state,
-             1                                                                                                AS sort_order,
-             Sum(Isnull(comp.Amount_Billed_On, 0))                                                            AS billed_on,
-             Max(wcState.rate)                                                                                AS actual_rate,
-             comp.calc_by                                                                                     AS rate_type,
-             Sum(Isnull(comp.amount, 0))                                                                      AS amount
-      FROM   CapsPay.Pa_Batch batch
-             INNER JOIN CapsPay.Pr_Invoice inv
-                     ON batch.Invoice_Id = inv.Invoice_Id
-                        AND inv.Is_Deleted = 0
-             INNER JOIN CapsPay.Pr_Invoice_Group inv_grp
-                     ON inv.Invoice_Group_Id = inv_grp.Invoice_Group_Id
-                        AND inv_grp.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Timecard_Header tcHed
-                     ON batch.Batch_id = tcHed.Batch_id
-                        AND batch.Is_Deleted = 0
-             INNER JOIN CapsPay.Cl_Client clc
-                     ON inv_grp.Client_id = clc.Client_Id
-             INNER JOIN CapsPay.Cl_Project proj
-                     ON inv_grp.Project_id = proj.Project_Id
-             INNER JOIN CapsPay.Ps_Pay_Sheet sheet
-                     ON tcHed.Pay_Sheet_Id = sheet.Pay_Sheet_Id
-                        AND sheet.Is_Deleted = 0
-             INNER JOIN CapsPay.Tc_Timecard_Billing_Workers_Comp comp
-                     ON tcHed.Timecard_Header_Id = comp.Timecard_Header_Id
-                        AND comp.Is_Deleted = 0
-             INNER JOIN CapsPay.Cf_Wc_Code wcType
-                     ON comp.Wc_Code_Id = wcType.Wc_Code_Id
-                        AND wcType.Is_Deleted = 0
-             LEFT JOIN CapsPay.Cf_Wc_State wcState
-                    ON wcstate.Wc_State_Id=comp.Wc_State_Id
-                       AND wcState.Is_Deleted = 0
-                       AND ISNULL(wcState.Is_Employee_Workers_Comp,0) = 0
-      WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND batch.Is_Deleted = 0
-      GROUP  BY batch.Invoice_Id,
-                Iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),
-                comp.work_state,
-                comp.calc_by
+      SELECT     batch.invoice_id,
+                 'Workers Compensation' AS category_name,
+                 4 AS category,
+                 2 AS category_order,
+                 iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation') AS item_description,
+                 comp.work_state,
+                 1 AS sort_order,
+                 SUM(isnull(comp.amount_billed_on, 0)) AS billed_on,
+                 MAX(wcState.rate) AS actual_rate,
+                 comp.calc_by AS rate_type,
+                 SUM(isnull(comp.amount, 0)) AS amount
+      FROM       Capspay.Pa_Batch batch
+      INNER JOIN Capspay.Pr_Invoice inv ON batch.invoice_id = inv.invoice_id
+                                           AND inv.is_deleted = 0
+      INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
+                                                     AND inv_grp.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
+                                                     AND batch.is_deleted = 0
+      INNER JOIN Capspay.Cl_Client clc ON inv_grp.client_id = clc.client_id
+      INNER JOIN Capspay.Cl_Project proj ON inv_grp.project_id = proj.project_id
+      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON tcHed.pay_sheet_id = sheet.pay_sheet_id
+                                               AND sheet.is_deleted = 0
+      INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp comp ON tcHed.timecard_header_id = comp.timecard_header_id
+                                                                  AND comp.is_deleted = 0
+      INNER JOIN Capspay.Cf_Wc_Code wcType ON comp.wc_code_id = wcType.wc_code_id
+                                              AND wcType.is_deleted = 0
+      LEFT JOIN  Capspay.Cf_Wc_State wcState ON wcstate.wc_state_id = comp.wc_state_id
+                                                AND wcState.is_deleted = 0
+                                                AND isnull(wcState.is_employee_workers_comp, 0) = 0
+      WHERE      batch.invoice_id = @P_Invoice_Id
+                 AND batch.is_deleted = 0
+      GROUP      BY
+        batch.invoice_id,
+        iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),
+        comp.work_state,
+        comp.calc_by
 
       --
       -- Batch Fees
       --
-      INSERT INTO #tmpTx
-                  (idInvoice,
+      INSERT INTO #tmptx
+                  (idinvoice,
                    category_name,
                    category,
                    category_order,
@@ -556,331 +509,360 @@ AS
                    actual_rate,
                    rate_type,
                    amount)
-      SELECT batch.Invoice_Id,
-             CASE
-               WHEN ohType.overhead_type IN ( 'PEN', 'PW' ) THEN 'Union Fringes'
-               ELSE 'Handling Fees'
-             END                                                                AS category_name,
-             CASE
-               WHEN ohType.overhead_type IN ( 'PEN', 'PW' ) THEN 2
-               ELSE 5
-             END                                                                AS category,
-             CASE
-               WHEN ohType.overhead_type IN ( 'PEN', 'PW' ) THEN 1
-               ELSE 4
-             END                                                                AS category_order,
-             feeType.fee_type                                                   AS fee_type,
-             COALESCE(billing.description, Isnull(( feeType.description ), '')) AS item_description,
-             2                                                                  AS sort_order,
-             COALESCE(clientfee.rate, feeType.rate)                             AS actual_rate,
-             COALESCE(feeType.Rate_Type, billing.calc_by)                       AS rate_type,
-             Sum(Isnull(billing.amount, 0))                                     AS amount
-      FROM   CapsPay.Pa_Batch batch
-             INNER JOIN CapsPay.Pa_Batch_Billing billing
-                     ON batch.Batch_Id = billing.Batch_Id
-                        AND billing.Is_Deleted = 0
-             LEFT JOIN CapsPay.Cf_Fee_type feeType
-                    ON billing.Fee_Type_Id = feeType.fee_type_id
-             LEFT JOIN CapsPay.Cc_Overhead_Type ohType
-                    ON feeType.Overhead_Type_Id = ohType.Overhead_Type_Id
-             INNER JOIN CapsPay.Cl_Project proj
-                     ON batch.Project_Id = proj.Project_Id
-                        AND proj.is_Deleted = 0
-             LEFT JOIN CapsPay.Cl_Client_Fee clientFee
-                    ON billing.Fee_type_Id = clientFee.Fee_Type_Id
-                       AND clientFee.Is_Deleted = 0
-      WHERE  batch.Invoice_Id = @P_Invoice_Id
-             AND batch.Is_Deleted = 0
-      GROUP  BY batch.Invoice_Id,
-                CASE
-                  WHEN ohType.overhead_type IN ( 'PEN', 'PW' ) THEN 'Union Fringes'
-                  ELSE 'Handling Fees'
-                END,
-                CASE
-                  WHEN ohType.overhead_type IN ( 'PEN', 'PW' ) THEN 2
-                  ELSE 5
-                END,
-                CASE
-                  WHEN ohType.overhead_type IN ( 'PEN', 'PW' ) THEN 1
-                  ELSE 4
-                END,
-                feeType.fee_type,
-                COALESCE(billing.description, Isnull(( feeType.description ), '')),
-                COALESCE(clientfee.rate, feeType.rate),
-                COALESCE(feeType.Rate_Type, billing.calc_by);
+      SELECT     batch.invoice_id,
+                 CASE
+                   WHEN ohType.overhead_type IN ('PEN', 'PW') THEN
+                     'Union Fringes'
+                   ELSE
+                     'Handling Fees'
+                 END AS category_name,
+                 CASE
+                   WHEN ohType.overhead_type IN ('PEN', 'PW') THEN
+                     2
+                   ELSE
+                     5
+                 END AS category,
+                 CASE
+                   WHEN ohType.overhead_type IN ('PEN', 'PW') THEN
+                     1
+                   ELSE
+                     4
+                 END AS category_order,
+                 feeType.fee_type AS fee_type,
+                 COALESCE(billing.description, isnull((feeType.description), '')) AS item_description,
+                 2 AS sort_order,
+                 COALESCE(clientfee.rate, feeType.rate) AS actual_rate,
+                 COALESCE(feeType.rate_type, billing.calc_by) AS rate_type,
+                 SUM(isnull(billing.amount, 0)) AS amount
+      FROM       Capspay.Pa_Batch batch
+      INNER JOIN Capspay.Pa_Batch_Billing billing ON batch.batch_id = billing.batch_id
+                                                     AND billing.is_deleted = 0
+      LEFT JOIN  Capspay.Cf_Fee_Type feeType ON billing.fee_type_id = feeType.fee_type_id
+      LEFT JOIN  Capspay.Cc_Overhead_Type ohType ON feeType.overhead_type_id = ohType.overhead_type_id
+      INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
+                                            AND proj.is_deleted = 0
+      LEFT JOIN  Capspay.Cl_Client_Fee clientFee ON billing.fee_type_id = clientFee.fee_type_id
+                                                    AND clientFee.is_deleted = 0
+      WHERE      batch.invoice_id = @P_Invoice_Id
+                 AND batch.is_deleted = 0
+      GROUP      BY
+        batch.invoice_id,
+        CASE
+          WHEN ohType.overhead_type IN ('PEN', 'PW') THEN
+            'Union Fringes'
+          ELSE
+            'Handling Fees'
+        END,
+        CASE
+          WHEN ohType.overhead_type IN ('PEN', 'PW') THEN
+            2
+          ELSE
+            5
+        END,
+        CASE
+          WHEN ohType.overhead_type IN ('PEN', 'PW') THEN
+            1
+          ELSE
+            4
+        END,
+        feeType.fee_type,
+        COALESCE(billing.description, isnull((feeType.description), '')),
+        COALESCE(clientfee.rate, feeType.rate),
+        COALESCE(feeType.rate_type, billing.calc_by);
 
       -- Count of rate types (Used to determine if actual/effective rates should show)
-      UPDATE #tmpTx
-      SET    IS_SINGLE_PCT_RATE = RC.RATE_COUNT
-      FROM   #tmpTx
-             INNER JOIN(SELECT Category,
-                               Item_Description,
-                               Count(DISTINCT Isnull(sul.Description, '')) AS Rate_Count
-                        FROM   #tmpTx
-                               LEFT JOIN CapsPay.Su_Lookup sul
-                                      ON sul.Lookup_Name = 'RATE_TYPE'
-                                         AND sul.Value = #tmptx.Rate_Type
-                        WHERE  Category != 2
-                        GROUP  BY Category,
-                                  Item_Description) RC
-                     ON #tmpTx.Category = RC.Category
-                        AND #tmpTx.item_description = rc.item_description;
+      UPDATE #tmptx
+      SET    is_single_pct_rate = RC.rate_count
+      FROM   #tmptx
+             INNER JOIN(SELECT    category,
+                                  item_description,
+                                  COUNT(DISTINCT isnull(sul.description, '')) AS Rate_Count
+                        FROM      #tmptx
+                        LEFT JOIN Capspay.Su_Lookup sul ON sul.lookup_name = 'RATE_TYPE'
+                                                           AND sul.value = #tmptx.rate_type
+                        WHERE     category != 2
+                        GROUP     BY
+                         category,
+                         item_description) RC ON #tmptx.category = RC.category
+                                                 AND #tmptx.item_description = rc.item_description;
 
       --  and special case for Union fringes
-      UPDATE #tmpTx
-      SET    IS_SINGLE_PCT_RATE = RC.RATE_COUNT
-      FROM   #tmpTx
-             INNER JOIN(SELECT CATEGORY,
-                               UNION_ID,
-                               Count(DISTINCT Isnull(LU.DESCRIPTION, ''))                                AS RATE_COUNT,
-                               Stuff((SELECT DISTINCT Concat(',', sul.DESCRIPTION)
-                                      FROM   CapsPay.Su_Lookup sul
-                                      WHERE  sul.LOOKUP_NAME = 'RATE_TYPE'
-                                             AND sul.VALUE = Max(#tmpTx.RATE_TYPE)
-                                      FOR XML PATH( '' ), TYPE).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS RATE_TYPES
-                        FROM   #tmpTx
-                               LEFT JOIN CapsPay.Su_Lookup LU
-                                      ON LU.LOOKUP_NAME = 'RATE_TYPE'
-                                         AND LU.VALUE = #tmpTx.RATE_TYPE
-                        WHERE  CATEGORY = 2
-                        GROUP  BY CATEGORY,
-                                  UNION_ID) RC
-                     ON #tmpTx.CATEGORY = RC.CATEGORY
-                        AND #tmpTx.UNION_ID = RC.UNION_ID
-                        AND RATE_TYPES = '%';
+      UPDATE #tmptx
+      SET    is_single_pct_rate = RC.rate_count
+      FROM   #tmptx
+             INNER JOIN(SELECT    category,
+                                  union_id,
+                                  COUNT(DISTINCT isnull(LU.description, '')) AS RATE_COUNT,
+                                  STUFF((SELECT DISTINCT
+                                                concat(',', sul.description)
+                                         FROM   Capspay.Su_Lookup sul
+                                         WHERE  sul.lookup_name = 'RATE_TYPE'
+                                                AND sul.value = MAX(#tmptx.rate_type)
+                                         FOR Xml Path( '' ), Type).value( '.', 'NVARCHAR(MAX)' ), 1, 1, '') AS RATE_TYPES
+                        FROM      #tmptx
+                        LEFT JOIN Capspay.Su_Lookup LU ON LU.lookup_name = 'RATE_TYPE'
+                                                          AND LU.value = #tmptx.rate_type
+                        WHERE     category = 2
+                        GROUP     BY
+                         category,
+                         union_id) RC ON #tmptx.category = RC.category
+                                         AND #tmptx.union_id = RC.union_id
+                                         AND rate_types = '%';
 
       --
       --	casting commission gets it's own category for the Invoice
       --
-      IF @P_Is_FeeDetail = 0 -- Invoice level
-        UPDATE #tmpTx
+      IF @P_Is_Feedetail = 0 -- Invoice level
+        UPDATE #tmptx
         SET    category_name = 'Casting Commission',
                category = 6
-        WHERE  Upper(fee_type) = 'CST'
-                OR Upper(Rtrim(Ltrim(item_description))) = 'CASTING COMMISSION';
+        WHERE  UPPER(fee_type) = 'CST'
+                OR UPPER(RTRIM(LTRIM(item_description))) = 'CASTING COMMISSION';
 
       -- Invoice level
       -- Invoice Fee Summary aggregated at the Union level
       -- Invoice Fee Summary aggregated at the Union fringe level with actual rates
-      IF @P_Is_feeDetail = 0
-        SELECT #tmpTx.idInvoice,
-               #tmpTx.category_name,
-               Max(category)   AS category,
-               category_order,
-               CASE
-                 WHEN Max(category) = 2 THEN
-                   CASE
-                     WHEN Max(union_name) IS NULL THEN Max(item_description)
-                     ELSE Max(union_name)
-                   END
-                 ELSE
-                   CASE
-                     WHEN Isnull(( Max(state) ), '') = '' THEN Max(item_description)
-                     ELSE Concat(Max(item_description), ' - ', Isnull(( Max(state) ), ''))
-                   END
-               END             AS item_description,
-               Max(sort_order) AS sort_order,
-               Sum(amount)     AS amount
-        FROM   #tmpTx
-               INNER JOIN(SELECT DISTINCT Invoice_Id,
-                                          Batch_Type
-                          FROM   CapsPay.Pa_Batch
-                          WHERE  Is_Deleted = 0) pb
-                       ON pb.Invoice_Id = #tmpTx.idInvoice
-        --  AND pb.Deleted = 0
-        WHERE  1 = CASE
-                     WHEN @P_Is_BMP = 0 THEN
-                       CASE
-                         WHEN amount != 0 THEN 1
-                         ELSE 0
-                       END
-                     ELSE
-                       CASE
-                         WHEN( category != 1
-                               AND amount != 0 )
-                              OR ( pb.Invoice_Id IN ( 177644, 189436 )
-                                   AND amount != 0 )
-                              OR amount < 0
-                              OR ( amount > 0
-                                   AND pb.Batch_Type = 'Adjustment' ) THEN 1
-                         ELSE 0
-                       END
-                   END
-        GROUP  BY #tmpTx.category_name,
-                  category_order,
-                  CASE
-                    WHEN category = 2 THEN
-                      CASE
-                        WHEN union_name IS NULL THEN item_description
-                        ELSE union_name
-                      END
-                    ELSE
-                      CASE
-                        WHEN Isnull(( state ), '') = '' THEN item_description
-                        ELSE Concat(item_description, ' - ', Isnull(( state ), ''))
-                      END
-                  END,
-                  CASE
-                    WHEN category = 1
-                         AND category_order = 1 THEN sort_order
-                    ELSE 0
-                  END,
-                  #tmpTx.idInvoice
-        ORDER  BY idInvoice,
-                  Max(category),
-                  category_order,
-                  CASE
-                    WHEN Max(category) = 1
-                         AND category_order = 1 THEN 0
-                    ELSE Max(sort_order)
-                  END,
-                  CASE
-                    WHEN Max(category) = 2 THEN
-                      CASE
-                        WHEN Max(union_name) IS NULL THEN Max(item_description)
-                        ELSE Max(union_name)
-                      END
-                    ELSE
-                      CASE
-                        WHEN Isnull(( Max(state) ), '') = '' THEN Max(item_description)
-                        ELSE Concat(Max(item_description), ' - ', Isnull(( Max(state) ), ''))
-                      END
-                  END,
-                  CASE
-                    WHEN Max(category) = 1
-                         AND category_order = 1 THEN Max(sort_order)
-                    ELSE 0
-                  END;
-      ELSE IF @P_Is_feeDetail = 1
-        BEGIN
-            SELECT *
-            INTO   #sub1
-            FROM   (SELECT #tmpTx.idInvoice,
-                           Max(category_name)                  AS category_name,
-                           category,
+      IF @P_Is_Feedetail = 0
+        SELECT     *
+        FROM       (SELECT #tmptx.idinvoice,
+                           #tmptx.category_name,
+                           MAX(category) AS category,
                            category_order,
-                           item_description,
-                           state,
-                           union_id,
-                           contract_type,
-                           contract_name,
-                           sort_order,
-                           Sum(Isnull(billed_on, 0))           AS billed_on,
                            CASE
-                             WHEN is_single_pct_rate = 1
-                                  AND Max(category_name) != 'Workers Compensation' THEN
+                             WHEN MAX(category) = 2 THEN
                                CASE
-                                 WHEN( Sum(actual_rate) = 0 ) THEN NULL
-                                 ELSE Sum(actual_rate)
+                                 WHEN MAX(union_name) IS NULL THEN
+                                   MAX(item_description)
+                                 ELSE
+                                   MAX(union_name)
                                END
                              ELSE
                                CASE
-                                 WHEN Sum(actual_rate) = 0 THEN NULL
-                                 ELSE Sum(actual_rate)
-                               END
-                           END                                 AS actual_rate,
-                           is_single_pct_rate,
-                           Isnull(( Max(lu.description) ), '') AS rate_type,
-                           Count(DISTINCT( actual_rate ))      AS rate_count,
-                           Sum(Isnull(amount, 0))              AS amount
-                    FROM   #tmpTx
-                           INNER JOIN(SELECT DISTINCT Invoice_Id,
-                                                      Batch_Type
-                                      FROM   CapsPay.Pa_Batch
-                                      WHERE  Is_Deleted = 0) pb
-                                   ON pb.Invoice_Id = #tmpTx.idInvoice --   AND pb.Deleted = 0
-                           LEFT JOIN CapsPay.Su_Lookup lu
-                                  ON lu.lookup_name = 'RATE_TYPE'
-                                     AND lu.value = #tmpTx.rate_type
-                    WHERE  1 = CASE
-                                 WHEN @P_Is_BMP = 0 THEN
-                                   CASE
-                                     WHEN amount != 0 THEN 1
-                                     ELSE 0
-                                   END
+                                 WHEN isnull((MAX(state)), '') = '' THEN
+                                   MAX(item_description)
                                  ELSE
-                                   CASE
-                                     WHEN( category != 1
-                                           AND amount != 0 )
-                                          OR ( pb.Invoice_Id IN ( 177644, 189436 )
-                                               AND amount != 0 )
-                                          OR amount < 0
-                                          OR ( amount > 0
-                                               AND pb.Batch_Type = 'Adjustment' ) THEN 1
-                                     ELSE 0
-                                   END
+                                   concat(MAX(item_description), ' - ', isnull((MAX(state)), ''))
                                END
-                           AND category != 2
-                    GROUP  BY category,
-                              category_order,
-                              sort_order,
-                              item_description,
-                              state,
-                              CASE
-                                WHEN #tmpTx.category_name = 'Workers Compensation' THEN actual_rate
-                                ELSE 0
-                              END,
-                              #tmpTx.idInvoice,
-                              union_id,
-                              contract_type,
-                              contract_name,
-                              is_single_pct_rate
+                           END AS item_description,
+                           MAX(sort_order) AS sort_order,
+                           SUM(amount) AS amount
+                    FROM   #tmptx
+                    GROUP  BY
+                     #tmptx.idinvoice,
+                     #tmptx.category_name,
+                     category_order,
+                     CASE
+                       WHEN category = 2 THEN
+                         CASE
+                           WHEN union_name IS NULL THEN
+                             item_description
+                           ELSE
+                             union_name
+                         END
+                       ELSE
+                         CASE
+                           WHEN isnull((state), '') = '' THEN
+                             item_description
+                           ELSE
+                             concat(item_description, ' - ', isnull((state), ''))
+                         END
+                     END,
+                     CASE
+                       WHEN category = 1
+                            AND category_order = 1 THEN
+                         sort_order
+                       ELSE
+                         0
+                     END,
+                     #tmptx.idinvoice) AS a
+        INNER JOIN(SELECT DISTINCT
+                          invoice_id,
+                          batch_type
+                   FROM   Capspay.Pa_Batch
+                   WHERE  is_deleted = 0) pb ON pb.invoice_id = a.idinvoice
+        WHERE      1 = CASE
+                         WHEN @P_Is_Bmp = 0 THEN
+                           CASE
+                             WHEN amount != 0 THEN
+                               1
+                             ELSE
+                               0
+                           END
+                         ELSE
+                           CASE
+                             WHEN(category != 1
+                                  AND amount != 0)
+                                  OR (pb.invoice_id IN (177644, 189436)
+                                      AND amount != 0)
+                                  OR amount < 0
+                                  OR (amount > 0
+                                      AND pb.batch_type = 'Adjustment') THEN
+                               1
+                             ELSE
+                               0
+                           END
+                       END
+        ORDER      BY
+          idinvoice,
+          category,
+          category_order,
+          CASE
+            WHEN category = 1
+                 AND category_order = 1 THEN
+              0
+            ELSE
+              sort_order
+          END,
+          item_description,
+          CASE
+            WHEN category = 1
+                 AND category_order = 1 THEN
+              sort_order
+            ELSE
+              0
+          END;
+      ELSE IF @P_Is_Feedetail = 1
+        BEGIN
+            SELECT *
+            INTO   #sub1
+            FROM   (SELECT     a.*
+                    FROM       (SELECT    #tmptx.idinvoice,
+                                          MAX(category_name) AS category_name,
+                                          category,
+                                          category_order,
+                                          item_description,
+                                          state,
+                                          union_id,
+                                          contract_type,
+                                          contract_name,
+                                          sort_order,
+                                          SUM(isnull(billed_on, 0)) AS billed_on,
+                                          CASE
+                                            WHEN is_single_pct_rate = 1
+                                                 AND MAX(category_name) != 'Workers Compensation' THEN
+                                              CASE
+                                                WHEN(SUM(actual_rate) = 0) THEN
+                                                  NULL
+                                                ELSE
+                                                  SUM(actual_rate)
+                                              END
+                                            ELSE
+                                              CASE
+                                                WHEN SUM(actual_rate) = 0 THEN
+                                                  NULL
+                                                ELSE
+                                                  SUM(actual_rate)
+                                              END
+                                          END AS actual_rate,
+                                          is_single_pct_rate,
+                                          isnull((MAX(lu.description)), '') AS rate_type,
+                                          COUNT(DISTINCT(actual_rate)) AS rate_count,
+                                          SUM(isnull(amount, 0)) AS amount
+                                FROM      #tmptx
+                                LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
+                                                                  AND lu.value = #tmptx.rate_type
+                                GROUP     BY
+                                 category,
+                                 category_order,
+                                 sort_order,
+                                 item_description,
+                                 state,
+                                 CASE
+                                   WHEN #tmptx.category_name = 'Workers Compensation' THEN
+                                     actual_rate
+                                   ELSE
+                                     0
+                                 END,
+                                 #tmptx.idinvoice,
+                                 union_id,
+                                 contract_type,
+                                 contract_name,
+                                 is_single_pct_rate) AS a
+                    INNER JOIN(SELECT DISTINCT
+                                      invoice_id,
+                                      batch_type
+                               FROM   Capspay.Pa_Batch
+                               WHERE  is_deleted = 0) pb ON pb.invoice_id = a.idinvoice --   AND pb.Deleted = 0
+                    WHERE      1 = CASE
+                                     WHEN @P_Is_Bmp = 0 THEN
+                                       CASE
+                                         WHEN amount != 0 THEN
+                                           1
+                                         ELSE
+                                           0
+                                       END
+                                     ELSE
+                                       CASE
+                                         WHEN(category != 1
+                                              AND amount != 0)
+                                              OR (pb.invoice_id IN (177644, 189436)
+                                                  AND amount != 0)
+                                              OR amount < 0
+                                              OR (amount > 0
+                                                  AND pb.batch_type = 'Adjustment') THEN
+                                           1
+                                         ELSE
+                                           0
+                                       END
+                                   END
+                               AND category != 2
                     --  can't SUM(billed_on) for Union Fringes
                     UNION
-                    SELECT idInvoice,
-                           Max(category_name)                  AS category_name,
-                           category,
-                           category_order,
-                           CASE
-                             WHEN #tmpTx.union_name IS NULL THEN #tmpTx.item_description
-                             ELSE #tmpTx.union_name
-                           END                                 AS new_item_description,
-                           state,
-                           Max(#tmpTx.union_id)                AS union_id,
-                           Max(contract_type)                  AS contract_type,
-                           Max(contract_name)                  AS contract_name,
-                           sort_order,
-                           Isnull(Max(pen_gross.pen_gross), 0) AS billed_on,
-                           CASE
-                             WHEN Max(is_single_pct_rate) = 1 THEN Sum(actual_rate)
-                             ELSE Sum(actual_rate)
-                           END                                 AS actual_rate,
-                           Max(is_single_pct_rate)             AS is_single_pct_rate,
-                           Isnull(( Max(lu.description) ), '') AS rate_type,
-                           Count(DISTINCT( actual_rate ))      AS rate_count,
-                           Sum(Isnull(amount, 0))              AS amount
-                    FROM   #tmpTx
-                           LEFT JOIN CapsPay.Su_Lookup lu
-                                  ON lu.lookup_name = 'RATE_TYPE'
-                                     AND lu.value = #tmpTx.rate_type
-                           LEFT JOIN(SELECT union_id,
-                                            union_name,
-                                            Max(pen_gross) AS pen_gross
-                                     FROM   #tmpPenGross
-                                     GROUP  BY union_id,
-                                               union_name) pen_gross
-                                  ON #tmpTx.union_id = pen_gross.union_id
-                                     AND #tmpTx.union_name = pen_gross.union_name
-                    WHERE  amount != 0
-                           AND category = 2
-                    GROUP  BY idInvoice,
+                    SELECT    idinvoice,
+                              MAX(category_name) AS category_name,
                               category,
                               category_order,
-                              sort_order,
                               CASE
-                                WHEN #tmpTx.union_name IS NULL THEN #tmpTx.item_description
-                                ELSE #tmpTx.union_name
-                              END,
-                              state
-                   --category_name,
-                   --#tmpTx3.union_id,
-                   --contract_type,
-                   --contract_name,
-                   --is_single_pct_rate
-                   ) sub1;
+                                WHEN #tmptx.union_name IS NULL THEN
+                                  #tmptx.item_description
+                                ELSE
+                                  #tmptx.union_name
+                              END AS new_item_description,
+                              state,
+                              MAX(#tmptx.union_id) AS union_id,
+                              MAX(contract_type) AS contract_type,
+                              MAX(contract_name) AS contract_name,
+                              sort_order,
+                              isnull(MAX(pen_gross.pen_gross), 0) AS billed_on,
+                              CASE
+                                WHEN MAX(is_single_pct_rate) = 1 THEN
+                                  SUM(actual_rate)
+                                ELSE
+                                  SUM(actual_rate)
+                              END AS actual_rate,
+                              MAX(is_single_pct_rate) AS is_single_pct_rate,
+                              isnull((MAX(lu.description)), '') AS rate_type,
+                              COUNT(DISTINCT(actual_rate)) AS rate_count,
+                              SUM(isnull(amount, 0)) AS amount
+                    FROM      #tmptx
+                    LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
+                                                      AND lu.value = #tmptx.rate_type
+                    LEFT JOIN(SELECT union_id,
+                                     union_name,
+                                     MAX(pen_gross) AS pen_gross
+                              FROM   #tmppengross
+                              GROUP  BY
+                               union_id,
+                               union_name) pen_gross ON #tmptx.union_id = pen_gross.union_id
+                                                        AND #tmptx.union_name = pen_gross.union_name
+                    WHERE     category = 2
+                    GROUP     BY
+                      idinvoice,
+                      category,
+                      category_order,
+                      sort_order,
+                      CASE
+                        WHEN #tmptx.union_name IS NULL THEN
+                          #tmptx.item_description
+                        ELSE
+                          #tmptx.union_name
+                      END,
+                      state
+                    HAVING
+                      SUM(isnull(amount, 0)) != 0) sub1;
 
             -- else
-            SELECT idInvoice,
+            SELECT idinvoice,
                    category_name,
                    category,
                    category_order,
@@ -897,60 +879,40 @@ AS
                    rate_count,
                    amount,
                    CASE
-                     WHEN billed_on = 0 THEN NULL
+                     WHEN billed_on = 0 THEN
+                       NULL
                      ELSE
                        CASE
-                         WHEN rate_type = '%' THEN Round(( amount / billed_on * 100 ), 2)
-                         ELSE( amount / billed_on )
+                         WHEN rate_type = '%' THEN
+                           ROUND((amount / billed_on * 100), 2)
+                         ELSE
+                           (amount / billed_on)
                        END
                    END AS effective_rate
             FROM   #sub1
-            ORDER  BY idInvoice,
-                      category,
-                      category_order,
-                      CASE
-                        WHEN category = 1
-                             AND category_order = 1 THEN 0
-                        ELSE sort_order
-                      END,
-                      item_description,
-                      state,
-                      CASE
-                        WHEN category = 1
-                             AND category_order = 1 THEN sort_order
-                        ELSE 0
-                      END;
+            ORDER  BY
+              idinvoice,
+              category,
+              category_order,
+              CASE
+                WHEN category = 1
+                     AND category_order = 1 THEN
+                  0
+                ELSE
+                  sort_order
+              END,
+              item_description,
+              state,
+              CASE
+                WHEN category = 1
+                     AND category_order = 1 THEN
+                  sort_order
+                ELSE
+                  0
+              END;
         END;
-      ELSE IF @P_Is_feeDetail = 2
-        SELECT idInvoice,
-               category_name,
-               category,
-               category_order,
-               item_description,
-               state,
-               union_id,
-               contract_type,
-               contract_name,
-               sort_order,
-               Sum(billed_on)                      AS billed_on,
-               actual_rate,
-               is_single_pct_rate,
-               CASE
-                 WHEN Sum(billed_on) = 0 THEN NULL
-                 ELSE
-                   CASE
-                     WHEN Isnull(( Max(lu.description) ), '') = '%' THEN Round(( Sum(amount) / Sum(billed_on) * 100 ), 2)
-                     ELSE( Sum(amount) / Sum(billed_on) )
-                   END
-               END                                 AS effective_rate,
-               Isnull(( Max(lu.description) ), '') AS rate_type,
-               Sum(amount)                         AS amount
-        FROM   #tmpTx
-               LEFT JOIN CapsPay.Su_Lookup lu
-                      ON lu.lookup_name = 'RATE_TYPE'
-                         AND lu.value = #tmpTx.rate_type
-        WHERE  amount != 0
-        GROUP  BY idInvoice,
+      ELSE IF @P_Is_Feedetail = 2
+        SELECT    idinvoice,
                   category_name,
                   category,
                   category_order,
@@ -960,28 +922,62 @@ AS
                   contract_type,
                   contract_name,
                   sort_order,
+                  SUM(billed_on) AS billed_on,
                   actual_rate,
-                  is_single_pct_rate
-        ORDER  BY idInvoice,
-                  category,
-                  category_order,
-                  sort_order,
-                  item_description,
-                  state,
-                  actual_rate,
-                  rate_type;
+                  is_single_pct_rate,
+                  CASE
+                    WHEN SUM(billed_on) = 0 THEN
+                      NULL
+                    ELSE
+                      CASE
+                        WHEN isnull((MAX(lu.description)), '') = '%' THEN
+                          ROUND((SUM(amount) / SUM(billed_on) * 100), 2)
+                        ELSE
+                          (SUM(amount) / SUM(billed_on))
+                      END
+                  END AS effective_rate,
+                  isnull((MAX(lu.description)), '') AS rate_type,
+                  SUM(amount) AS amount
+        FROM      #tmptx
+        LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
+                                          AND lu.value = #tmptx.rate_type
+        GROUP     BY
+          idinvoice,
+          category_name,
+          category,
+          category_order,
+          item_description,
+          state,
+          union_id,
+          contract_type,
+          contract_name,
+          sort_order,
+          actual_rate,
+          is_single_pct_rate
+        HAVING
+          SUM(amount) != 0
+        ORDER     BY
+          idinvoice,
+          category,
+          category_order,
+          sort_order,
+          item_description,
+          state,
+          actual_rate,
+          rate_type;
 
   ;
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
-      IF Object_id('tempdb..#tmpTx') IS NOT NULL
-        DROP TABLE #tmpTx;
+      IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL
+        DROP TABLE #tmptx;
 
-      IF Object_id('tempdb..#tmpPenGross') IS NOT NULL
-        DROP TABLE #tmpPenGross;
+      IF OBJECT_ID('tempdb..#tmpPenGross') IS NOT NULL
+        DROP TABLE #tmppengross;
 
-      IF Object_id('tempdb..#sub1') IS NOT NULL
+      IF OBJECT_ID('tempdb..#sub1') IS NOT NULL
         DROP TABLE #sub1;
   ----------------------------------------------------------------------------------------------------
-  END; 
-GO
+  END;
+
+Go 
