@@ -240,7 +240,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							getMoney(gtnData.getYtdMediWages()));											//YTD
 				}
 				
-				ste.setMedicareParameters(false, getMoney(gtnData.getYtdMediWages()));
+				ste.setMedicareParameters(false, getMoney(gtnData.getYtdMediTaxes()));
+				
 				ste.calculateTaxes();
 				
 				for (GtnCalculatedTaxData calcualtedTax : calculatedTaxes) {
@@ -845,7 +846,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 					taxDescription = gtnData.getApplicableTaxList().get(taxId);
 				} else {
-					if (gtnData.getIsBilling() == 0) {
+					if (gtnData.getIsBilling() == 1) {
 						continue;
 					}
 					taxDescription = "Medicare";
