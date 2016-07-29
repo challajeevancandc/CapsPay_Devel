@@ -924,8 +924,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			
 			while (taxBillingListDto != null) {
 				
-				taxBillingListDto = new GtnTimecardBillingDto();
-				
 				logger.info("===================================================");
 				logger.info("Tax Fees - Fee Type ID: " + taxBillingListDto.getFeeTypeId() + " Employee #: " + taxBillingListDto.getSsn());
 				logger.info("===================================================");
