@@ -70,6 +70,7 @@ import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.htg.HtgTimecardDayDto;
 import com.capspay.dto.htg.HtgTimecardHeaderDto;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
@@ -1151,16 +1152,42 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				//return;
 			}
-		}
-		
-		if (originalTch.getLocationId() != null) {
 			
-			List<String> messages = new ArrayList<String>();
-			/*messages = htgCalculationDao.getStateMinimumWage(originalTch.getTimecardHeaderId(), originalTch.getStartOfWeek());
-			for (String message : messages) {
-				originalTch.getMessageList().add(new MessageDto(0, message));
-			}*/
-
+			// Load Minimum Wages
+			if ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0) || StringUtils.isNotBlank(timecardDay.getWorkStatus())) {
+				
+				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(originalTch.getLocationId(), timecardDay.getGridDate(), originalTch.getWorkState());
+				
+				BigDecimal minimumFederalHourlyRate = new BigDecimal("0.00");
+				
+				BigDecimal minimumStateRate = new BigDecimal("0.00");
+				Integer locationId = 0;
+				
+				if (minimumWages != null && minimumWages.isEmpty()) {
+					for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
+						
+						if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
+							minimumFederalHourlyRate = htgStateMinimumWage.getMinimumWage();
+						} else {
+							minimumStateRate = htgStateMinimumWage.getMinimumWage();
+							if (htgStateMinimumWage.getLocationId() > 0) {
+								locationId = htgStateMinimumWage.getLocationId();
+								break;
+							}
+						}
+					}
+					
+					if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getHourlyPayRate().compareTo(minimumFederalHourlyRate) < 0)) {
+						originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate + "Rate"));
+					} else if (timecardDay.getHourlyPayRate().compareTo(minimumStateRate) < 0) {
+						if (locationId > 0) {
+							originalTch.getMessageList().add(new MessageDto(0, "Rate is less than Location Minimum Wage of " + minimumStateRate + "Rate"));
+						} else {
+							originalTch.getMessageList().add(new MessageDto(0, "Rate is less than State Minimum Wage of " + minimumStateRate + "Rate"));
+						}
+					}
+				}
+			}
 		}
 	}
 	
