@@ -102,6 +102,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 				reference : 'defaultCheckBoxField'
 			}, {
 				xtype : 'fieldcontainer',
+				reference : 'trackingKeysFieldSet1',
 				width : '100%',
 				layout : {
 					type : 'hbox',
@@ -158,6 +159,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
+				reference : 'trackingKeysFieldSet2',
 				width : '100%',
 				layout : {
 					type : 'hbox',
