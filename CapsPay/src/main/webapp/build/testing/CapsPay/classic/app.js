@@ -195979,10 +195979,10 @@ Ext.define('CapsPay.util.Helper', {
         });
     },
     sendAjaxRequest: function(viewController, serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, message) {
-        Ext.Ajax.setTimeout(360000);
+        Ext.Ajax.setTimeout(600000);
         Ext.Ajax.request({
             url: serviceUrl,
-            timeout: 360000,
+            timeout: 600000,
             //120 seconds
             method: 'POST',
             params: paramsObject,
@@ -277171,7 +277171,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
             // setting the contract name and contract scale rate
-            if (selectedRecord.get('otherPayScaleRateList').length > 0) {
+            if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
                 this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
             } else //this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
             //this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
@@ -291665,10 +291665,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         });
         me.myMask.show();
         var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-        Ext.Ajax.setTimeout(600000);
+        Ext.Ajax.setTimeout(1500000);
         Ext.Ajax.request({
             url: serviceUrl,
-            timeout: 600000,
+            timeout: 1500000,
             method: 'POST',
             params: paramsObject,
             success: function(response) {
@@ -301127,7 +301127,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN
+                'ssn': txtSSN,
+                'isInternalUser': Helper.isInternalUser ? 1 : 0
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303153,7 +303154,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN
+            'ssn': txtSSN,
+            'isInternalUser': Helper.isInternalUser ? 1 : 0
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303168,7 +303170,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
-        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -317080,7 +317081,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -339117,10 +339117,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                     procedureReturnCode: 0,
                     process: 'unConsolidate'
                 };
-            Ext.Ajax.setTimeout(360000);
+            Ext.Ajax.setTimeout(600000);
             Ext.Ajax.request({
                 url: 'preInvoiceAuditController/unconsolidateInvoiceGroup',
-                timeout: 360000,
+                timeout: 600000,
                 method: 'POST',
                 params: paramsObject,
                 success: function(response) {
@@ -339205,10 +339205,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
             me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
             me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
             //						me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
-            Ext.Ajax.setTimeout(360000);
+            Ext.Ajax.setTimeout(600000);
             Ext.Ajax.request({
                 url: 'preInvoiceAuditController/rerunInvoiceGroup',
-                timeout: 360000,
+                timeout: 600000,
                 method: 'POST',
                 jsonData: paramsObject,
                 success: function(response) {
@@ -339550,7 +339550,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         Ext.Ajax.request({
             url: 'preInvoiceAuditController/finalizeInvoiceGroup',
             timeout: 600000,
-            //120 seconds
+            //10  min
             method: 'POST',
             jsonData: paramsObject,
             //jsonData : formValues,
@@ -371889,5 +371889,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
