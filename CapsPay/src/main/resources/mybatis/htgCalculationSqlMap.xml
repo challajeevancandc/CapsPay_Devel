@@ -1164,8 +1164,40 @@
 		]]>         
 	</select>	
 	
-	<select id="getStateMinimumWage" parameterType="java.util.Map" resultType="java.lang.String">
-		EXEC Capspay.usp_state_min_wage_limit #{timecardHeaderId}, #{effectiveDate};
+	<select id="getStateMinimumWage" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgStateMinimumWage">
+	
+			SELECT  st1.State_Code AS stateCode,
+			        COALESCE(st1.Location_Id, 0) AS locationId,
+			        st1.Min_Wage AS minimumWage,
+			        st1.Effective_Date AS effectiveDate
+			FROM    CapsPay.Hg_State_Min_Wage st1
+			WHERE   st1.State_Code = 'FED'
+			        AND st1.Is_Deleted = 0
+			        AND st1.Effective_Date = ( SELECT   MAX(st2.effective_date)
+			                                   FROM     CapsPay.Hg_State_Min_Wage st2
+			                                   WHERE    st2.state_code = 'FED'
+			                                            AND st2.Is_Deleted = 0
+			                                            <![CDATA[ AND st2.effective_date <= #{effectiveDate} ]]> 
+			                                 )
+			UNION
+			SELECT  st1.State_Code AS stateCode,
+			        COALESCE(st1.Location_Id, 0) AS locationId,
+			        st1.Min_Wage AS minimumWage,
+			        st1.Effective_Date AS effectiveDate
+			FROM    CapsPay.Hg_State_Min_Wage st1
+			WHERE   st1.State_Code = #{workState}
+			        AND ( COALESCE(st1.Location_Id, '') = #{locationId} OR COALESCE(st1.Location_Id, '') = '' )
+			        AND st1.Is_Deleted = 0
+			        AND st1.effective_date = ( SELECT   MAX(st2.effective_date)
+			                                   FROM     CapsPay.Hg_State_Min_Wage st2
+			                                   WHERE    st2.State_Code = st1.State_Code
+			                                            AND COALESCE(st2.Location_Id, '') = COALESCE(st1.Location_Id,
+			                                                              '')
+			                                            AND st2.Is_Deleted = 0
+			                                            <![CDATA[ AND st2.effective_date <= #{effectiveDate} ]]> 
+			                                 )
+			ORDER BY stateCode,
+			        locationId DESC;
 	</select> 
 	
 	<select id="getPreviousDayMultiplier" parameterType="java.lang.Long" resultType="com.capspay.dto.htg.HtgPreviousTcDayDetails">

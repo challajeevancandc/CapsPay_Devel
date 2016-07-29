@@ -24,6 +24,7 @@ import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
+import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
@@ -196,13 +197,14 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	public HtgPreviousTcDayDetails getPreviousDayMultiplier(Long timecardDayId) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getPreviousDayMultiplier", timecardDayId);
 	}
-	
+
 	@Override
-	public List<String> getStateMinimumWage(Long timecardHeaderId, String effectiveDate) {
+	public List<HtgStateMinimumWage> getStateMinimumWage(Integer locationId, String effectiveDate, String workState) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("effectiveDate", effectiveDate);
-		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("Message", null);
+		params.put("locationId", locationId);
+		params.put("workState", workState);
 		return sessionTemplate.selectList("htgCalculationSqlMap.getStateMinimumWage", params);
 	}
+	
 }

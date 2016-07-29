@@ -18,6 +18,7 @@ import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
+import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 
@@ -83,7 +84,7 @@ public interface HtgCalculationDao {
 
 	List<OtRuleMultiplierDetailDto> getOtRuleMultiplierByDayTypeCode(Integer otRuleHeaderId, String dayTypeCode);
 	
-	List<String> getStateMinimumWage(Long timecardHeaderId, String effectiveDate);
+	List<HtgStateMinimumWage> getStateMinimumWage(Integer locationId, String effectiveDate, String workState);
 	
 	
 }
