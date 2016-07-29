@@ -94,6 +94,7 @@ public class ProjectEmployeeDto implements Serializable {
 	private Long timecardHeaderId;
 	private Integer timecardTypeId;
 	private BigDecimal totalGross;
+	private Integer isTimecardFound = 0;
 	
 	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
 	
@@ -751,6 +752,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setTotalGross(BigDecimal totalGross) {
 		this.totalGross = totalGross;
+	}
+
+	public Integer getIsTimecardFound() {
+		return isTimecardFound;
+	}
+
+	public void setIsTimecardFound(Integer isTimecardFound) {
+		this.isTimecardFound = isTimecardFound;
 	}
 
 	public List<ProjectEmployeeOccupationDto> getProjectEmployeeOccupationDtoList() {

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -17,16 +18,19 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
+import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeExpense;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.setup.ContractUnion;
+import com.capspay.model.timecard.Expense;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.client.ClientEmployeeService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -56,6 +60,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	TimecardDao timecardDao;
+	
+	@Autowired
+	private ExpenseDao expenseDao;
 	
 	@Override
 	public List<ProjectEmployeeDto> getProjectEmployeeList(Integer projectId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
@@ -367,7 +374,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				timecardHeaderIdsList = projectEmployeeDao.getTimecardsWithProjectEmployeeId(projectEmployeeDto.getBatchId(), projectEmployeeDto.getProjectEmployeeId());
 				
 				if (timecardHeaderIdsList != null && !timecardHeaderIdsList.isEmpty()) {
-					
+					projectEmployeeDto.setIsTimecardFound(1);
 					for (Long timecardHeaderId : timecardHeaderIdsList) {
 						
 						TimecardHeader existingTimecard = new TimecardHeader();
@@ -442,13 +449,54 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setUpdateCount(0);
 					timecardHeader.setDeleted(0);
 					timecardHeader.setIsFlagged(0);
-					timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
+					
+					// save TC expenses from project Employee
+					if (timecardHeader.getTimecardHeaderId() != null && timecardHeader.getTimecardHeaderId() > 0 && projectEmployeeDto.getIsTimecardFound() == 0) {
+						
+						List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeDto.getProjectEmployeeId());
+						
+						if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty()) {
+							
+							for (ProjectEmployeeExpenseDto projectEmployeeExpenseDto : projectEmployeeExpenseList) {
+								
+								ExpenseDto timecardExpenseDto = new ExpenseDto();
+								BeanUtils.copyProperties(projectEmployeeExpenseDto, timecardExpenseDto);
+								timecardExpenseDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
+								timecardExpenseDto.setExpenseDate(timecardHeader.getStartOfWeek());
+								timecardExpenseDto.setUpdateCount(0);
+								timecardExpenseDto.setUpdateUser(timecardHeader.getUpdateUser());
+								
+								saveNewTimecardExpense(timecardExpenseDto);
+							}
+						}
+					}
 				}
-				// do nothing
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+	}
+
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	private void saveNewTimecardExpense(ExpenseDto timecardExpenseDto) {
+		logger.info("ProjectEmployeeServiceImpl -> saveNewTimecardExpense");
+		Expense timecardExpense = new Expense();
+		BeanUtils.copyProperties(timecardExpenseDto, timecardExpense);
+		timecardExpense.setUpdateDatetime(new Date());
+		
+		timecardExpense.setTk1Value(StringUtils.isBlank(timecardExpenseDto.getTk1Value()) ? null : timecardExpenseDto.getTk1Value());
+		timecardExpense.setTk2Value(StringUtils.isBlank(timecardExpenseDto.getTk2Value()) ? null : timecardExpenseDto.getTk2Value());
+		timecardExpense.setTk3Value(StringUtils.isBlank(timecardExpenseDto.getTk3Value()) ? null : timecardExpenseDto.getTk3Value());
+		timecardExpense.setTk4Value(StringUtils.isBlank(timecardExpenseDto.getTk4Value()) ? null : timecardExpenseDto.getTk4Value());
+		timecardExpense.setTk5Value(StringUtils.isBlank(timecardExpenseDto.getTk5Value()) ? null : timecardExpenseDto.getTk5Value());
+		timecardExpense.setTk6Value(StringUtils.isBlank(timecardExpenseDto.getTk6Value()) ? null : timecardExpenseDto.getTk6Value());
+		timecardExpense.setTk7Value(StringUtils.isBlank(timecardExpenseDto.getTk7Value()) ? null : timecardExpenseDto.getTk7Value());
+		timecardExpense.setTk8Value(StringUtils.isBlank(timecardExpenseDto.getTk8Value()) ? null : timecardExpenseDto.getTk8Value());
+		timecardExpense.setTk9Value(StringUtils.isBlank(timecardExpenseDto.getTk9Value()) ? null : timecardExpenseDto.getTk9Value());
+		timecardExpense.setTk10Value(StringUtils.isBlank(timecardExpenseDto.getTk10Value()) ? null : timecardExpenseDto.getTk10Value());
+		
+		expenseDao.saveOrUpdateExpense(timecardExpense);
 	}
 
 	public void setProjectEmployeeDao(ProjectEmployeeDao projectEmployeeDao) {
