@@ -24,7 +24,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.TimecardMessageDao;
@@ -35,6 +34,7 @@ import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.projects.BatchDefaultDto;
+import com.capspay.dto.setup.ContractDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -42,6 +42,8 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.model.client.ClientBenefitGroup;
+import com.capspay.model.setup.Contract;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
@@ -384,7 +386,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	
 	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard");
 		crewTimecardDto.setIsSucces(1);
@@ -1392,6 +1393,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) {
+		
+    try {
+		Contract contract = new Contract();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", tch.getProjectId());
 		params.put("clientId", tch.getClientId());
@@ -1418,6 +1422,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 		}
 		
+		contract = getEntityById(Contract.class, contractIds.get(0));
+		
 		//
 		if (contractIds == null || contractIds.isEmpty()) {
 			// No Contract Found
@@ -1436,6 +1442,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			params.put("hireLocationId", tch.getHireLocationId());
 			contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
 			
+			
 			if (contractIds == null || contractIds.isEmpty()) {
 				// No Contract Found with hire location
 				tch.setIsSucces(0);
@@ -1444,7 +1451,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			} else if (contractIds.size() > 1) {
 				// More than one contract found for same hire location
 				tch.setIsSucces(0);
-				tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract found for selected Union/Job, check the Work / Hire Location / Union Id / Job combination - Compute cancelled."));
+				tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract found (" + contract.getContractName() + ") for selected Union/Job, check the Work / Hire Location / Union Id / Job combination - Compute cancelled."));
 				return crewTimeCardHtgDetails;
 			}
 		} 
@@ -1523,7 +1530,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for (CrewTimecardDayDto tcd : tch.getTimecardDayList()) {
 				if (StringUtils.isNotBlank(tcd.getWorkStatus())) {
 					tcd.setContractId(contractIds.get(0));
-					
 					if (StringUtils.isNotBlank(tcd.getOccupationCode()) || (tcd.getLocationId() != null && tcd.getLocationId() > 0 )) {
 						// check for the occupation - contract information and validate against the header contract. get the occupation level scale rates.
 						
@@ -1575,7 +1581,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
-		
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		return crewTimeCardHtgDetails;
 	}
 	
