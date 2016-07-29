@@ -40,6 +40,7 @@ import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 
 @Service(value = "VenueInterfaceUtilService")
@@ -252,6 +253,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(batch, batchDto);
 		batch.setInvoiceId(null);
+		batch.setUpdateUser(job.getVenueBatch().getUpdateUser());
+		batch.setCreateDatetime(DateUtil.getFullDate());
+		batch.setUpdateDatetime(DateUtil.getFullDate());
 		batch = batchDao.saveOrUpdateBatch(batch);
 		BeanUtils.copyProperties(batchDto, batch);
 		job.getVenueBatch().setBatchId(batchDto.getBatchId());
