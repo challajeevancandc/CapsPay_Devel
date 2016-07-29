@@ -1163,7 +1163,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				BigDecimal minimumStateRate = new BigDecimal("0.00");
 				Integer locationId = 0;
 				
-				if (minimumWages != null && minimumWages.isEmpty()) {
+				if (minimumWages != null && !minimumWages.isEmpty()) {
 					for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
 						
 						if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
