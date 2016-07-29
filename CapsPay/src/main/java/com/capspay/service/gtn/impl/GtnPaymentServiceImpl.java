@@ -283,7 +283,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 						} else if (paymentData.getRowType() == 6) {
 							// FWT Only
 							
-							totalFwt = totalFwt.add(paymentData.getEmployeeTaxes());
+							totalSwt = totalSwt.add(paymentData.getEmployeeTaxes());
 							
 							GtnPaymentTaxDto sitTax = new GtnPaymentTaxDto();
 							
