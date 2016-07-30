@@ -242,7 +242,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeaderDto.setUpdateCount(hourTimecardDto.getUpdateCount() + 1);
 				}
 				
-				timecardHeaderDto.setRateUnit(hourTimecardDto.getRateUnits());
+				timecardHeaderDto.setRateUnit(hourTimecardDto.getRateUnit());
 				timecardHeaderDto.setPayRate(hourTimecardGrossDto.getPayRate());
 				timecardHeaderDto.setStartOfWeek(hourTimecardDto.getHourTimecardGrossList().get(0).getWorkStartDate());
 				timecardHeaderDto.setTimecardTypeId(5); // 5-HRC
