@@ -358688,6 +358688,13 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         me.lookupReference('jobTitleCombo').setRawValue('');
                     }
                 }
+                var jobTitleIndex = jobTitleStore.findExact('occupationCode', crewTimecardData.occupationCode);
+                if (jobTitleIndex < 0) {
+                    var jobDescriptionIndex = jobTitleStore.findExact('description', crewTimecardData.jobTitle);
+                    if (jobDescriptionIndex < 0) {
+                        me.lookupReference('jobTitleCombo').setRawValue('');
+                    }
+                }
                 //set Unoin if not found in  Unoin combo
                 var unoinStore = me.getStore('unionLocalComboList');
                 var unoinExists = unoinStore.findRecord('unionId', crewTimecardData.unionId);
@@ -361333,8 +361340,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     }
                     //Job Title
                     var jobTitleList = me.getStore('jobTitleComboList');
-                    var jobTitleRecord = jobTitleList.findRecord('occupationCode', timecardDay.occupationCode);
-                    if (jobTitleRecord != null) {
+                    var jobTitleIndex = jobTitleList.findExact('occupationCode', timecardDay.occupationCode);
+                    if (jobTitleIndex >= 0) {
+                        var jobTitleRecord = jobTitleList.getAt(jobTitleIndex);
                         timecardDay.occupationCode = jobTitleRecord.get('occupationCode');
                         timecardDay.occupationId = jobTitleRecord.get('occupationId');
                         timecardDay.jobTitle = jobTitleRecord.get('jobTitle');
@@ -363060,35 +363068,26 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         var workIndex = workLocationList.findExact('projectLocationId', value);
         if (workIndex >= 0) {
             return workLocationList.getAt(workIndex).get('locationCode');
-        } else {
-            return "";
         }
+        return "";
     },
     jobTitleRenderer: function(value, metaData, record, rowIndex, colIndex, store, view) {
         var me = this;
         var jobTitleList = me.getStore('jobTitleComboList');
-        var jobTitleRecord = jobTitleList.findRecord('occupationCode', value);
-        if (jobTitleRecord != null) {
-            return jobTitleRecord.get('jobTitle');
-        } else {
+        var jobTitleIndex = jobTitleList.findExact('occupationCode', value);
+        if (jobTitleIndex < 0) {
             return "";
         }
+        return jobTitleList.getAt(jobTitleIndex).get('jobTitle');
     },
-    /*jobTitleRecord = jobTitleList.findRecord('jobTitle', record.get('jobTitle'));
-			if (jobTitleRecord != null) {
-				return jobTitleRecord.get('jobTitle');
-			} else {
-				return "";
-			}*/
     comboValueRenderer: function(value, metaData, record, rowIndex, colIndex, store, view) {
         var editor = metaData.column.getEditor();
         var comboStore = editor.getStore();
-        var selectedRecord = comboStore.findRecord(metaData.column.dataIndex, value);
-        if (selectedRecord != null) {
-            return selectedRecord.get(editor.displayField);
-        } else {
+        var index = comboStore.findExact(metaData.column.dataIndex, value);
+        if (index < 0) {
             return "";
         }
+        return comboStore.getAt(index).get(editor.displayField);
     },
     renderFloatValue: function(value, metaData, record, rowIndex, colIndex, store, view) {
         return (value == null || value == 0) ? "" : Ext.util.Format.number(value, "0.00");
