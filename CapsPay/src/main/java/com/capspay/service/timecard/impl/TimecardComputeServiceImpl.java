@@ -961,6 +961,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		// Now check for any days with overridden rates and/or hours
 		for (int j = i; j < tch.getTimecardDayList().size(); j++) {
+			
 			HtgTimecardDayDto timecardDay = tch.getTimecardDayList().get(j);
 			String dayGridDate = timecardDay.getGridDate();
 			HtgCdRule dayCdRule = htgDetails.getCdRules().get(dayGridDate);
@@ -1089,7 +1090,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							} else {
 								// Weekly
 								timecardDay.setHourlyPayRate(tch.getHourlyPayRate());
-								timecardDay.setGuaranteeHours(tcd.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
+								timecardDay.setGuaranteeHours(tch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
 							}
 							
 							if (originalTch.getIsPayPremiumOt() == 1 && htgDetails.getPayPremiumOtType() == 0) {
@@ -1128,10 +1129,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				if (tch.getRateUnit().equals(RATE_UNIT_HOUR) || tch.getRateUnit().equals(RATE_UNIT_DAY)) {
 					// Daily and hourly
-					tcd.setGuaranteeHours(tch.getGuaranteeHours());
+					timecardDay.setGuaranteeHours(tch.getGuaranteeHours());
 				} else {
-					
-					tcd.setGuaranteeHours(originalTch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
+					timecardDay.setGuaranteeHours(originalTch.getGuaranteeHours().divide(new BigDecimal(tch.getGuaranteeDays()), 2, RoundingMode.HALF_UP));
 				}
 			}
 
