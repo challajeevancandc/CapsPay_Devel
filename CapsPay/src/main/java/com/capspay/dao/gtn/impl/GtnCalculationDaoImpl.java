@@ -24,10 +24,13 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
+import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
+import com.capspay.dto.gtn.GtnPsDeductionDto;
+import com.capspay.dto.gtn.GtnPsPaymentDto;
 import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.GtnSutaRateDto;
 import com.capspay.dto.gtn.GtnTaxTypeDto;
@@ -38,6 +41,7 @@ import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.Payment;
+import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
 
 @Repository
@@ -504,7 +508,40 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.getAdjustmentType", invoiceGroupId);
 	}
 	
+	@Override
+	public List<GtnGarnishmentDto> getGarnishmentList(final Long invoiceGroupId, final String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getGarnishmentList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getGarnishmentList", params);
+	}
 	
+	
+	@Override
+	public List<GtnPsPaymentDto> getGtnPaymentList(final Long paySheetId) {
+		logger.info("GtnCalculationDaoImpl -> getGtnPaymentList");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getGtnPaymentList", paySheetId);
+	}
+	
+	@Override
+	public void savePsDeduction(PsDeduction psDeduction) {
+		logger.info("GtnCalculationDaoImpl -> savePsDeduction");
+		entityManager.persist(psDeduction);
+		entityManager.flush();
+	}
+	
+	@Override
+	public void updatePsPaySheetForGarnishment(List<GtnPsDeductionDto> employeeGarnishments) {
+		logger.info("GtnCalculationDaoImpl -> updatePsPaySheetForGarnishment");
+		sessionTemplate.update("gtnCalculationSqlMap.updatePsPaySheetForGarnishment", employeeGarnishments);
+	}
+	
+	@Override
+	public void updatePsPaymentForGarnishment(List<GtnPsPaymentDto> savedPsPayments) {
+		logger.info("GtnCalculationDaoImpl -> updatePsPaySheetForGarnishment");
+		sessionTemplate.update("gtnCalculationSqlMap.updatePsPaymentForGarnishment", savedPsPayments);
+	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;

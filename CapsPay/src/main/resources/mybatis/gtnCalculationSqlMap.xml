@@ -371,4 +371,35 @@
 		    WHERE  ps_eor_tax_id = #{tax.taxId}
 		</foreach>
 	 </update>
+	 
+	 <select id="getGarnishmentList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnGarnishmentDto">
+	 	EXEC CapsPay.usp_gtn_get_garnishment_list #{invoiceGroupId}, #{payDate}
+	 </select>
+	 
+	 <select id="getGtnPaymentList" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnPsPaymentDto">
+	 	SELECT 
+		 Ps_Payment_Id AS psPaymentId, 
+		 Pay_Sheet_Id AS paySheetId, 
+		 Amount AS amount
+		FROM CapsPay.Ps_Payment WITH (NOLOCK)
+		WHERE Is_Deleted = 0 AND Pay_Sheet_Id = #{paySheetId}
+		AND (COALESCE(Payment_Status, '') = '' OR  Payment_Status != 'V')
+		ORDER BY payment_number DESC
+	 </select>
+	 
+	 <update id="updatePsPaySheetForGarnishment" parameterType="java.util.List">
+	 	<foreach collection="list" item="sheet"  separator=";">
+			UPDATE CapsPay.Ps_Pay_Sheet
+			SET Net_Amount = Net_Amount - #{sheet.deductionAmount}
+			WHERE Pay_Sheet_Id = #{sheet.paySheetId}
+		</foreach>
+	 </update>
+	 
+	 <update id="updatePsPaymentForGarnishment" parameterType="java.util.List">
+	 	<foreach collection="list" item="sheet"  separator=";">
+			UPDATE CapsPay.Ps_Payment
+			SET Amount = #{sheet.amount}
+			WHERE Ps_Payment_Id = #{sheet.psPaymentId}
+		</foreach>
+	 </update>
 </mapper>
