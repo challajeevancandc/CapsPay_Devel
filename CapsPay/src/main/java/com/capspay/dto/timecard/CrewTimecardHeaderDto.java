@@ -429,6 +429,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String geocode;
 	
 	private Integer textId;
+	
+	private Integer isStartOfWeekChanged = 0;
 
 	private List<CrewTimecardDayDto> timecardDayList;
 
@@ -2063,6 +2065,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setTextId(Integer textId) {
 		this.textId = textId;
+	}
+
+	public Integer getIsStartOfWeekChanged() {
+		return isStartOfWeekChanged;
+	}
+
+	public void setIsStartOfWeekChanged(Integer isStartOfWeekChanged) {
+		this.isStartOfWeekChanged = isStartOfWeekChanged;
 	}
 
 	public List<CrewTimecardDayDto> getTimecardDayList() {
