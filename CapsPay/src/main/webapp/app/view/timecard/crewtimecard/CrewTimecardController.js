@@ -4310,7 +4310,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	
 	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
-		var me = this;
+		//var me = this;
 		window.open(serviceUrl+"?reportName="+paramsObject.reportName+"&userId="+paramsObject.userId,"_blank");
 		return;
 		var win = Ext.create('Ext.window.Window', {
@@ -4529,6 +4529,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						timecardDay.workState = "";
 						timecardDay.projectLocationId = "";
 						timecardDay.geocode = '';
+						timecardDay.locationId = '';
 					}
 					
 					//Job Title
@@ -4536,7 +4537,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var jobTitleIndex = jobTitleList.findExact('occupationCode', timecardDay.occupationCode);
 					
 					if (jobTitleIndex >= 0) {
-						var jobTitleRecord = jobTitleList.getAt(jobTitleIndex)
+						var jobTitleRecord = jobTitleList.getAt(jobTitleIndex);
 						timecardDay.occupationCode = jobTitleRecord.get('occupationCode');
 						timecardDay.occupationId = jobTitleRecord.get('occupationId');
 						timecardDay.jobTitle = jobTitleRecord.get('jobTitle');
