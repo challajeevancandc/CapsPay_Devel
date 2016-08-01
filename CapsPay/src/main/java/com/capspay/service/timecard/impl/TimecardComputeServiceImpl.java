@@ -1193,8 +1193,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					
 				}
 				String workState = StringUtils.isBlank(timecardDay.getWorkState()) ? originalTch.getWorkState() : timecardDay.getWorkState();
+				Integer workLocationId = timecardDay.getLocationId() == null || timecardDay.getLocationId() < 1 ? originalTch.getLocationId() : timecardDay.getLocationId();
 				
-				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(timecardDay.getLocationId(), timecardDay.getGridDate(), workState);
+				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(workLocationId, timecardDay.getGridDate(), workState);
 				
 				BigDecimal minimumFederalHourlyRate = new BigDecimal("0.00");
 				

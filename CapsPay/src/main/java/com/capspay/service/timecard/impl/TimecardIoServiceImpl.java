@@ -66,14 +66,16 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		noteDto.setNote(crewTimecardDto.getNotes());
 		TimecardHeaderTrackingKeys timecardHeaderTrackingKeys = new TimecardHeaderTrackingKeys();
         TimecardHeaderTrackingKeysDto timecardHeaderTrackingKeysDto = new TimecardHeaderTrackingKeysDto(); 
-        
+        BigDecimal totalExpenses = BigDecimal.ZERO;
 		if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
 			// Load stored time card header
 			timecardHeader = getEntityById(TimecardHeader.class, crewTimecardDto.getTimecardHeaderId());
 			// checkConcurrencyControl(crewTimecardDto.getUpdateCount(),
 			// timecardHeader.getUpdateCount());
 			crewTimecardDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
+			totalExpenses = timecardHeader.getTotalExpenses();
 		}
+		
 
 		BeanUtils.copyProperties(timecardHeader, crewTimecardDto);
 		timecardHeader.setPayRate(crewTimecardDto.getNegotiationRate());
@@ -454,12 +456,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
 			}
 		}
-		
 		//save expense 
 		if (crewTimecardDto.getExpenseList() != null) {
-
+			Expense expense = new Expense();
 			for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
-				Expense expense = new Expense();
+				expense = new Expense();
 				if (expenseDto.getProjectLocationId() != null) {
 					expenseDto.setLocationId(expenseDao.getLocationId(expenseDto.getProjectLocationId()));
 				}
@@ -479,7 +480,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 				expense.setUpdateDatetime(new Date());
 				expense.setUpdateUser(crewTimecardDto.getUpdateUser());
-				this.expenseDao.saveOrUpdateExpense(expense);
+				expense = expenseDao.saveOrUpdateExpense(expense);
+				totalExpenses = totalExpenses.add(expense.getExpenseTaxable());
 			}
 		}
 		// insert notes
@@ -491,17 +493,16 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			noteDto.setDeleted(timecardHeader.getDeleted());
 			saveOrUpdateTimecardNotes(noteDto);
 		}
+		System.out.println(totalExpenses);
 		
 		timecardHeader.setTotalGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 		
-		if (crewTimecardDto.getEstimatedGross().compareTo(BigDecimal.ZERO) > 0 && crewTimecardDto.getEstimatedGross().compareTo(totalEmployeeGross) != 0) {
+		if (crewTimecardDto.getEstimatedGross().compareTo(BigDecimal.ZERO) > 0 && crewTimecardDto.getEstimatedGross().compareTo(totalEmployeeGross.add(totalExpenses)) != 0) {
 			timecardHeader.setIsFlagged(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(0, "Estimated Gross does not match Calculated Gross, Time Card Flag has been set"));
 		} else {
 			timecardHeader.setIsFlagged(0);
 		}
-			
-		
 		crewTimecardDto.setTotalEmployeeGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 	}
 
