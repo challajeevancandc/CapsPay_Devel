@@ -141,5 +141,14 @@ AS
       FROM   Capspay.Pr_Invoice_Messages inv_msgs
       WHERE  inv_msgs.invoice_group_id = @P_Invoice_Group_Id
              AND inv_msgs.is_deleted = 0
+			 
+	  UPDATE CapsPay.Ps_Deduction
+	  SET Is_Deleted = 1
+	  FROM CapsPay.Ps_Deduction pd
+	  INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
+	  WHERE pd.Is_Deleted = 0 AND sheet.Is_Deleted = 0 
+		   AND pd.Amount > 0
+		   AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
+			 
   END
 

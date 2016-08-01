@@ -34,7 +34,7 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      -- This procedure was converted on Wed Feb 18 14:34:34 2015 using Ispirer SQLWays 6.0 Build 2631 64bit Licensed to CAPS Payroll - David Lee - US (Professional License, Ispirer SQLWays 6.0 MySQL to MSSQLServer Database Migration Tool, 200 GB, 3000 Tables, 175000 LOC, 12 Months, 20150815).
+  
       -- --------------------------------------------------------------------------------
       -- Target DB:   CAPS_PAY_PAYROLL
       --
