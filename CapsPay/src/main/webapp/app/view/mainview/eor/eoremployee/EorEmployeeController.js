@@ -653,6 +653,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		me.lookupReference('eorEmployeeI9Form').reset();
 		me.lookupReference('eorEmployeeStateW4Form').reset();
 		me.lookupReference('eorEmployeeGarnishmentsForm').reset();
+		me.onClearEorEmployeeGarnishmentBtnClick();
 		me.lookupReference('eorEmployeeDeductionForm').reset();
 		me.lookupReference('eorEmployeeDirectDepositForm').reset();
 		me.getStore('eorEmployeeClientListTab').removeAll();
@@ -2213,6 +2214,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeStateW4Form').reset();
 					me.lookupReference('eorEmployeeGarnishmentsForm').reset();
+					me.onClearEorEmployeeGarnishmentBtnClick();
 					me.lookupReference('eorEmployeeDeductionForm').reset();
 					me.lookupReference('eorEmployeeDirectDepositForm').reset();
 					me.getStore('eorEmployeeClientListTab').removeAll();
@@ -3394,6 +3396,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	loadEorEmployeeGarnishmentTabList : function() {
 		var me = this;
+		me.getStore('eorEmployeeGarnishmentListTab').removeAll();
 		var eorEmployeeGarnishmentStore = me.getStore('eorEmployeeGarnishmentListTab');
 		if (me.lookupReference('eorEmployeeId').getValue()) {
 			eorEmployeeGarnishmentStore.getProxy().setExtraParams({
@@ -3544,6 +3547,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	//To get note list in Garnishment tab
 	loadEorEmployeeGarnishmentNoteTabList : function() {
 		var me = this;
+		me.getStore('eorEmployeeGarnishmentNoteList').removeAll();
 		var EorEmployeeGarnishmentNoteStore = me.getStore('eorEmployeeGarnishmentNoteList');
 		EorEmployeeGarnishmentNoteStore.getProxy().setExtraParams({
 			'parentKey' : me.lookupReference('eorEmployeeId').getValue(),
