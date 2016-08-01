@@ -430,9 +430,19 @@ AS
                 GROUP  BY
                   Tig.invoice_group_id
 
+
                 CREATE INDEX Ix_tmp_ig_batch_invoice
                   ON #tmp_ig_batch_invoice(invoice_group_id)
                   Include(Batchlist, Invoicelist, Clientname, Projectname)
+
+			 --Batch type by invoice group(always same batch types are consolidated, hence picking max of batch_type)
+			 SELECT     Tig.invoice_group_id,
+                           MAX(pb.batch_type) AS batch_type
+                INTO       #tmp_ig_batch_type
+                FROM       #tmp_ig_list tig
+			 INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = tig.invoice_group_id AND inv.Is_Deleted=0
+			 INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+			 GROUP BY Tig.invoice_group_id
 
                 --Result
                 SELECT          DISTINCT
@@ -479,7 +489,8 @@ AS
                                              + isnull(Igf.fringe_amount, 0)
                                              + isnull(Igg.pay_amount, 0)
                                              + isnull(Fee_only_batches.bill_amount, 0), 2), 'N') AS Invoicetotal,
-                                Ig.is_executive_pay AS Isexecutivepay
+                                Ig.is_executive_pay AS Isexecutivepay,
+						  batch_type.batch_type AS batchType
                 FROM            #tmp_ig_list tig
                 INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                                AND Ig.is_deleted = 0
@@ -505,6 +516,7 @@ AS
                 LEFT OUTER JOIN #tmp_ig_fringes igf ON Igf.invoice_group_id = Tig.invoice_group_id
                 LEFT OUTER JOIN #tmp_ig_batch_invoice igbi ON Igbi.invoice_group_id = Tig.invoice_group_id
                 LEFT OUTER JOIN #tmp_ig_fee fee_only_batches ON Fee_only_batches.invoice_group_id = Tig.invoice_group_id
+			 LEFT OUTER JOIN #tmp_ig_batch_type batch_type ON batch_type.invoice_group_id = Tig.Invoice_Group_Id
                 WHERE           Ig.is_deleted = 0
                 ORDER           BY
                   Ig.invoice_group_id,
