@@ -128,6 +128,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setCreatedDate(timecardHeaderDetailsDto.getCreatedDate());
 				timecardDto.setBatchType(timecardHeaderDetailsDto.getBatchType());
 				timecardDto.setIsChecksPrinted(timecardHeaderDetailsDto.getIsChecksPrinted());
+				timecardDto.setBatchAdjustedFrom(timecardHeaderDetailsDto.getBatchAdjustedFrom());
+				timecardDto.setBatchAdjustedTo(timecardHeaderDetailsDto.getBatchAdjustedTo());
 				if (timecardHeaderDetailsDto.getReportAuditId() != null) {
 					timecardDto.setReportAuditId(timecardHeaderDetailsDto.getReportAuditId());
 				}
