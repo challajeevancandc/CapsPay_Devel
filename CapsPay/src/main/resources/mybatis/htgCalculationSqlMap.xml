@@ -21,7 +21,7 @@
 		WHERE           tch.is_deleted = 0
 		                AND tch.project_employee_id = #{projectEmployeeId}
 		                <![CDATA[ 
-		                AND tch.timecard_header_id != #{timecardHeaderId}  
+		                AND (COALESCE(#{timecardHeaderId}, '')  = '' OR tch.timecard_header_id != #{timecardHeaderId})  
 		                AND tcd.g_date < #{startOfWeek}
 		                ]]>     
 		; 
@@ -80,7 +80,7 @@
 		
 		WHERE           tch.is_deleted = 0
 		                AND tch.project_employee_id = #{projectEmployeeId}
-		                AND tch.timecard_header_id != #{timecardHeaderId}  
+		                AND (COALESCE(#{timecardHeaderId}, '')  = '' OR tch.timecard_header_id != #{timecardHeaderId})  
 		                AND DATEDIFF(Day, '2014-01-01', #{startOfWeek}) - DATEDIFF(Day, '2014-01-01', tcd.g_date) BETWEEN 1 AND 7
 		                 <![CDATA[
 		                AND  #{startOfWeek2} <= tcd.g_date
