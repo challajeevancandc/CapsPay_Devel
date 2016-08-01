@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
                                                     @P_Last_Name      VARCHAR(45),
                                                     @P_Show_Flagged   BIT,
                                                     @P_Show_Errors    BIT,
