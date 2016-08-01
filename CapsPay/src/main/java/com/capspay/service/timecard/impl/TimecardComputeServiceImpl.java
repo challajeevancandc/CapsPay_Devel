@@ -1153,9 +1153,18 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				//return;
 			}
 			
-			// Load Minimum Wages
+			
 			if ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0) || StringUtils.isNotBlank(timecardDay.getWorkStatus())) {
 				
+				if (originalTch.getIsNdbAllowed() == 0 && (timecardDay.getIsNdb() == 1 || timecardDay.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 || timecardDay.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0)) {
+					//Contract does not allow NDBs
+					timecardDay.setNdbTimeIn(BigDecimal.ZERO);
+					timecardDay.setNdbTimeOut(BigDecimal.ZERO);
+					timecardDay.setIsNdb(0);
+					originalTch.getMessageList().add(new MessageDto(0, "NDB not allowed for this Contract and has been removed on " + timecardDay.getGridDate()));
+					
+				}
+				// Load Minimum Wages
 				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(originalTch.getLocationId(), timecardDay.getGridDate(), originalTch.getWorkState());
 				
 				BigDecimal minimumFederalHourlyRate = new BigDecimal("0.00");
@@ -1178,12 +1187,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 					
 					if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getHourlyPayRate().compareTo(minimumFederalHourlyRate) < 0)) {
-						originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate + "Rate"));
+						originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
 					} else if (timecardDay.getHourlyPayRate().compareTo(minimumStateRate) < 0) {
 						if (locationId > 0) {
-							originalTch.getMessageList().add(new MessageDto(0, "Rate is less than Location Minimum Wage of " + minimumStateRate + "Rate"));
+							originalTch.getMessageList().add(new MessageDto(0, "Rate is less than Location Minimum Wage of " + minimumStateRate));
 						} else {
-							originalTch.getMessageList().add(new MessageDto(0, "Rate is less than State Minimum Wage of " + minimumStateRate + "Rate"));
+							originalTch.getMessageList().add(new MessageDto(0, "Rate is less than State Minimum Wage of " + minimumStateRate));
 						}
 					}
 				}
