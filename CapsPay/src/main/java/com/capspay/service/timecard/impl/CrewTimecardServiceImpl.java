@@ -1,8 +1,8 @@
 package com.capspay.service.timecard.impl;
 
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.DATE_FORMAT;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
@@ -34,7 +34,6 @@ import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.projects.BatchDefaultDto;
-import com.capspay.dto.setup.ContractDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -42,12 +41,11 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
-import com.capspay.model.client.ClientBenefitGroup;
 import com.capspay.model.setup.Contract;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
-import com.capspay.service.timecard.TimecardIoService;;
+import com.capspay.service.timecard.TimecardIoService;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -1422,7 +1420,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 		}
 		
-		contract = getEntityById(Contract.class, contractIds.get(0));
+		
 		
 		//
 		if (contractIds == null || contractIds.isEmpty()) {
@@ -1450,6 +1448,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				return crewTimeCardHtgDetails;
 			} else if (contractIds.size() > 1) {
 				// More than one contract found for same hire location
+				contract = getEntityById(Contract.class, contractIds.get(0));
 				tch.setIsSucces(0);
 				tch.getMessageList().add(new MessageDto(0, "Error - More than 1 Contract found (" + contract.getContractName() + ") for selected Union/Job, check the Work / Hire Location / Union Id / Job combination - Compute cancelled."));
 				return crewTimeCardHtgDetails;
@@ -1489,6 +1488,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tch.setHourlyScaleRate(crewTimeCardHtgDetails.getHourlyScaleRate());
 		tch.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
 		tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
+		tch.setIsNdbAllowed(crewTimeCardHtgDetails.getIsNdbAllowed());
 		
 		if (tch.getTimecardType() == null || !tch.getTimecardType().equals("1DSAG")) {
 			tch.setTimecardType(crewTimeCardHtgDetails.getTimecardType());
