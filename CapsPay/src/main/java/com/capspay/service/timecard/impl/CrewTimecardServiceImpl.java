@@ -1401,6 +1401,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		params.put("unionLocalId", tch.getUnionLocalId());
 		params.put("scheduleOccCode", tch.getOccupationCode());
 		params.put("contractType", tch.getContractType());
+		params.put("hireLocationId", tch.getHireLocationId());
 		
 		if (tch.getMessageList() == null) {
 			tch.setMessageList(new ArrayList<MessageDto>());
@@ -1411,11 +1412,15 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		if ("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) {
 			
-			contractIds = htgCalculationDao.getUniqueContractId(params);	
-			
-			if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
-				contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
-			}
+				if (tch.getHireLocationId() != null) {
+					contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
+				} else {
+					contractIds = htgCalculationDao.getUniqueContractId(params);
+				}
+
+				if ((contractIds == null || contractIds.isEmpty()) && "EXTRAS".equalsIgnoreCase(tch.getBatchType()) && tch.getProjectEmployeeId() > 0) {
+					contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
+				}
 		} else {
 			contractIds = htgCalculationDao.getUniqueFeatureContractId(tch.getProjectEmployeeId());
 		}
