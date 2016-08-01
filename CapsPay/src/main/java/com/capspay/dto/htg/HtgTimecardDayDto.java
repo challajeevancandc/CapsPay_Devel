@@ -129,6 +129,8 @@ public class HtgTimecardDayDto implements Serializable {
 
 	private BigDecimal paid1xHours = BigDecimal.ZERO;
 	private BigDecimal paidAllHours = BigDecimal.ZERO;
+	private Integer deleted;
+	private Integer locationId;
 
 	private List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
 	
@@ -836,6 +838,22 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setPaidAllHours(BigDecimal paidAllHours) {
 		this.paidAllHours = paidAllHours;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getLocationId() {
+		return locationId;
+	}
+
+	public void setLocationId(Integer locationId) {
+		this.locationId = locationId;
 	}
 
 	public List<TimecardGrossDto> getTimecardGrossList() {
