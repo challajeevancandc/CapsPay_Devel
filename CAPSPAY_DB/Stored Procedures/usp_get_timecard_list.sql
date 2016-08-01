@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
+ALTER PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
                                                     @P_Last_Name      VARCHAR(45),
                                                     @P_Show_Flagged   BIT,
                                                     @P_Show_Errors    BIT,
@@ -158,7 +158,7 @@ AS
                       tch.is_flagged AS isFlagged,
                       tch.check_memo AS checkMemo,
                       iif(@P_Is_Client_User = 1, NULL, isnull(tch_adj_from.batch_id, '')) AS batchAdjustedFrom,
-                      iif(@P_Is_Client_User = 1, NULL, isnull(tch.batch_id, '')) AS batchAdjustedTo,
+                      iif(@P_Is_Client_User = 1, NULL, isnull(tch_adj_to.batch_id, '')) AS batchAdjustedTo,
                       iif(@P_Is_Client_User = 1, NULL, isnull(tc_n.nt_count, 0)) AS notes,
                       iif(@P_Is_Client_User = 1, NULL, isnull(tch.eor_employee_id, '')) AS eorEmployeeId,
                       iif(@P_Is_Client_User = 1, NULL, isnull(emp.pay_frequency, '')) AS payFrequency,
@@ -217,6 +217,8 @@ AS
                                              AND pb.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_from ON tch_adj_from.timecard_header_id = tch.timecard_header_adjusted_from_id
                                                                  AND tch_adj_from.is_deleted = 0
+      LEFT OUTER JOIN Capspay.Tc_Timecard_Header tch_adj_to ON tch_adj_to.Timecard_Header_Adjusted_From_Id = tch.Timecard_Header_Id
+                                                                 AND tch_adj_to.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tch_adj ON tch_adj.timecard_header_id = tch.timecard_header_id
                                                                        AND tch_adj.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_keys.eor_employee_id
