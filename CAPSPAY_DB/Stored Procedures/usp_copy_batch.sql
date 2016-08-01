@@ -1264,7 +1264,7 @@ AS
                           g_calc_pay_rate,
                           g_mult,
                           g_hours,
-                          g_gross,
+                          ROUND(g_gross,2) AS g_gross,
                           is_actual_work,
                           is_pensionable,
                           is_compable,
