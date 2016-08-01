@@ -14,8 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import sun.security.action.GetLongAction;
-
 import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
@@ -296,6 +294,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (eorEmployeeDataDto.getPermanentAddressIsLatest() == 1) {
 					
 					EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
+					EorEmployeePermanentAddress defaultEorEmployeePermanentAddress = new EorEmployeePermanentAddress();
 					
 					if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
 						
@@ -374,14 +373,29 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeePermanentAddress.setpIsLatest(1);
 					eorEmployeePermanentAddress.setpIsMailingActive(0);
 					eorEmployeePermanentAddress.setpUpdateCount(eorEmployeeDataDto.getUpdateCount());
-					eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
+					BeanUtils.copyProperties(eorEmployeePermanentAddress, defaultEorEmployeePermanentAddress);
+					defaultEorEmployeePermanentAddress.setpEffectiveDate("2014-01-01");
+					
+					if (eorEmployeePermanentAddress.getpEorEmployeeAddressId() == null || eorEmployeePermanentAddress.getpEorEmployeeAddressId() == 0) {
+						List<EorEmployeePermanentAddress> eorEmployeePermanentAddressList = new ArrayList<EorEmployeePermanentAddress>();
+						eorEmployeePermanentAddressList.add(eorEmployeePermanentAddress);
+						eorEmployeePermanentAddressList.add(defaultEorEmployeePermanentAddress);
+						if (eorEmployeePermanentAddressList.size() > 0) {
+							for (EorEmployeePermanentAddress newEorEmployeePemanentAddress : eorEmployeePermanentAddressList) {
+								eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(newEorEmployeePemanentAddress);							}
+						}
+					} else {
+						eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
+					}					
 					BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
 
 				}
 
 				// Mailing Address
 				if (eorEmployeeDataDto.getMailingAddressIsLatest() == 1) {
-					EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();
+					EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();					
+					EorEmployeeMailingAddress defaultEorEmployeeMailingAddress = new EorEmployeeMailingAddress();
+
 					if (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(eorEmployeeDataDto.getMailingAddressLine1());
@@ -441,15 +455,30 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeMailingAddress.setMailingUpdateUser(eorEmployeeDataDto.getUpdateUser());
 					eorEmployeeMailingAddress.setMailingDeleted(0);
 					eorEmployeeMailingAddress.setMailingIsLatest(1);
+					eorEmployeeMailingAddress.setMailingUpdateCount(eorEmployeeDataDto.getUpdateCount());
 					//eorEmployeeMailingAddress.setMailingIsMailingActive(0);
-					eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
-
+					BeanUtils.copyProperties(eorEmployeeMailingAddress, defaultEorEmployeeMailingAddress);
+					defaultEorEmployeeMailingAddress.setMailingEffectiveDate("2014-01-01");
+					
+					if (eorEmployeeMailingAddress.getMailingEorEmployeeAddressId() == null || eorEmployeeMailingAddress.getMailingEorEmployeeAddressId() == 0) {
+						List<EorEmployeeMailingAddress> eorEmployeeMailingAddressList = new ArrayList<EorEmployeeMailingAddress>();
+						eorEmployeeMailingAddressList.add(eorEmployeeMailingAddress);
+						eorEmployeeMailingAddressList.add(defaultEorEmployeeMailingAddress);
+						if (eorEmployeeMailingAddressList.size() > 0) {
+							for (EorEmployeeMailingAddress newEorEmployeeMailingAddress : eorEmployeeMailingAddressList) {
+								eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(newEorEmployeeMailingAddress);
+							}
+						}
+					} else {
+						eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
+					}
 					BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
 				}
 
 				// W4 Federal
 				if (eorEmployeeDataDto.getW4FederalIsLatest() == 1) {
 					EorEmployeeW4Federal eorEmployeeW4Federal = new EorEmployeeW4Federal();
+					EorEmployeeW4Federal defaultEorEmployeeW4Federal = new EorEmployeeW4Federal();
 					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
@@ -473,7 +502,21 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeW4Federal.setW4FederalUpdateUser(eorEmployeeDataDto.getUpdateUser());
 					eorEmployeeW4Federal.setW4FederalDeleted(0);
 					eorEmployeeW4Federal.setW4FederalIsLatest(1);
-					eorEmployeeW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeW4Federal(eorEmployeeW4Federal);
+					BeanUtils.copyProperties(eorEmployeeW4Federal, defaultEorEmployeeW4Federal);
+					defaultEorEmployeeW4Federal.setW4FederalEffectiveDate("2014-01-01");
+					
+					if (eorEmployeeW4Federal.getEorEmployeeW4FederalId() == null || eorEmployeeW4Federal.getEorEmployeeW4FederalId() == 0) {
+						List<EorEmployeeW4Federal> eorEmployeeMailingAddressList = new ArrayList<EorEmployeeW4Federal>();
+						eorEmployeeMailingAddressList.add(eorEmployeeW4Federal);
+						eorEmployeeMailingAddressList.add(defaultEorEmployeeW4Federal);
+						if (eorEmployeeMailingAddressList.size() > 0) {
+							for (EorEmployeeW4Federal newEorEmployeeW4Federal : eorEmployeeMailingAddressList) {
+								eorEmployeeW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeW4Federal(newEorEmployeeW4Federal);
+							}
+						}
+					} else {
+						eorEmployeeW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeW4Federal(eorEmployeeW4Federal);
+					}
 					BeanUtils.copyProperties(eorEmployeeW4Federal, eorEmployeeDataDto);
 				}
 
