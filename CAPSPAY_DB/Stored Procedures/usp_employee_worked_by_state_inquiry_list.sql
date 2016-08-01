@@ -1,12 +1,10 @@
 SET Quoted_identifier ON
-
 Go
 
 SET Ansi_nulls ON
-
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_employee_worked_by_state_inquiry_list] @P_Eor_Employee_Id INT,
+CREATE PROCEDURE [CapsPay].[usp_employee_worked_by_state_inquiry_list] @P_Eor_Employee_Id INT,
                                                                        @P_Office_Id       INT,
                                                                        @P_Work_State      VARCHAR(5),
                                                                        @P_All_Chk_Dates   BIT,
