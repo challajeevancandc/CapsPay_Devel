@@ -94,14 +94,14 @@ AS
                     NULL AS Pr_Vendor_Id,
                     NULL AS Pr_Vendor2_Id,
                     iif(is_match_res_state = 1
-                        AND is_match_work_state = 1, resident_state, work_state) AS State,
+                        AND is_match_work_state = 1, work_state,resident_state ) AS State,
                     GETDATE() AS Effective_Date,
                     NULL AS Expiry_Date,
                     NULL AS Account_Number,
                     iif(is_match_res_state = 1
-                        AND is_match_work_state = 1, mt_res_state_percentage, mt_work_state_percentage) AS Withhold_Percent,
+                        AND is_match_work_state = 1, mt_work_state_percentage,mt_res_state_percentage ) AS Withhold_Percent,
                     iif(is_match_res_state = 1
-                        AND is_match_work_state = 1, mt_res_state_min_contract_amount, mt_work_state_min_contract_amount) AS Minimum_Contract,
+                        AND is_match_work_state = 1, mt_work_state_min_contract_amount,mt_res_state_min_contract_amount ) AS Minimum_Contract,
                     1 AS Is_Active,
                     0 AS Is_Deleted,
                     0 AS Update_Count,
