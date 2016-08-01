@@ -328731,6 +328731,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     },
     onReloadEmployeeBtnClick: function() {
         var me = this;
+        //Reset Granshinment form
+        me.onClearEorEmployeeGarnishmentBtnClick();
         me.loadEorEmployeeData();
         me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
     },
@@ -329385,6 +329387,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var formFieldValues = me.currentForm.getValues();
         formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.parentTable = 'EOREM';
+        formFieldValues.userId = Helper.getLoginData().userId;
+        formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
         if (me.currentForm.isValid()) {
             // update the record
             if (formFieldValues.textId != null && formFieldValues.textId != '') {
@@ -331064,6 +331068,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var formFieldValues = me.currentForm.getValues();
         formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.parentTable = 'EORDD';
+        formFieldValues.userId = Helper.getLoginData().userId;
+        formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
         if (me.currentForm.isValid()) {
             // update the record
             if (formFieldValues.textId != null && formFieldValues.textId != '') {
@@ -331241,6 +331247,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var formFieldValues = me.currentForm.getValues();
         formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.parentTable = 'EORPY';
+        formFieldValues.userId = Helper.getLoginData().userId;
+        formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
         if (me.currentForm.isValid()) {
             // update the record
             if (formFieldValues.textId != null && formFieldValues.textId != '') {
@@ -331501,6 +331509,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var formFieldValues = me.currentForm.getValues();
         formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.parentTable = 'EORGR';
+        formFieldValues.userId = Helper.getLoginData().userId;
+        formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
         if (me.currentForm.isValid()) {
             // update the record
             if (formFieldValues.textId != null && formFieldValues.textId != '') {
@@ -331750,6 +331760,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var formFieldValues = me.currentForm.getValues();
         formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.parentTable = 'EORTF';
+        formFieldValues.userId = Helper.getLoginData().userId;
+        formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
         if (me.currentForm.isValid()) {
             // update the record
             if (formFieldValues.textId != null && formFieldValues.textId != '') {
@@ -334173,7 +334185,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             valueField: 'inactive',
                                             displayField: 'inactiveDescription',
                                             queryMode: 'local',
-                                            forceSelection: true,
                                             maxWidth: 300,
                                             margin: '0 0 0 10',
                                             bind: {
@@ -334509,7 +334520,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             valueField: 'inactive',
                                             displayField: 'inactiveDescription',
                                             queryMode: 'local',
-                                            forceSelection: true,
                                             anchor: '30%',
                                             maxWidth: 300,
                                             margin: '0 0 0 10',
@@ -334775,7 +334785,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             valueField: 'inactive',
                                             displayField: 'inactiveDescription',
                                             queryMode: 'local',
-                                            forceSelection: true,
                                             anchor: '30%',
                                             maxWidth: 300,
                                             margin: '0 0 0 10',
@@ -335062,7 +335071,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             valueField: 'inactive',
                                             displayField: 'inactiveDescription',
                                             queryMode: 'local',
-                                            forceSelection: true,
                                             maxWidth: 300,
                                             margin: '5 0 0 10',
                                             bind: {
@@ -335344,7 +335352,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             valueField: 'inactive',
                                             displayField: 'inactiveDescription',
                                             queryMode: 'local',
-                                            forceSelection: true,
                                             maxWidth: 300,
                                             margin: '0 0 0 10',
                                             bind: {
@@ -335866,7 +335873,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             valueField: 'inactive',
                                             displayField: 'inactiveDescription',
                                             queryMode: 'local',
-                                            forceSelection: true,
                                             maxWidth: 300,
                                             margin: '0 0 0 10',
                                             bind: {
@@ -341427,6 +341433,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             var jobs = {};
             jobs = currentForm;
             jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+            jobs.batchType = selectedRecord[i].get('batchType');
             printJobs.push(jobs);
             if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED')) && (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'SENT TO GL')) {
                 Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print checks.', null, Ext.MessageBox.ALERT);
@@ -371950,5 +371957,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
