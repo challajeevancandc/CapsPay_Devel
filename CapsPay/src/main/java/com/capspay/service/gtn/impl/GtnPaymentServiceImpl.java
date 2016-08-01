@@ -529,42 +529,49 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	private void checkForPayments(final Long invoiceGroupId, final Integer eorEmployeeId, 
 			final String ssn, final String employeeName, final Long paySheetId, int isPayExpenseSepCheck, BigDecimal totalNet, int updateUser) throws Exception {
 		logger.info("checkForPayments - Started");
-		List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationService.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
-		
-		BigDecimal net = totalNet;
 		
 		int paymentNumber = 1;
 		List<GtnEmployeePaymentDto> employeeCheckInfo = new ArrayList<GtnEmployeePaymentDto>();
 		
-		if (employeeBankAccounts != null && !employeeBankAccounts.isEmpty()) {
-			// Eor employee has Payment set up 
-			for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeBankAccounts) {
+		if (totalNet.compareTo(BigDecimal.ZERO) == 0) { 
+			employeeCheckInfo.add(saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
+		} else {
+			List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationService.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
+			
+			BigDecimal net = totalNet;
+			
+			
+			
+			if (employeeBankAccounts != null && !employeeBankAccounts.isEmpty()) {
+				// Eor employee has Payment set up 
+				for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeBankAccounts) {
+					
+					if (net.compareTo(BigDecimal.ZERO) > 0) {
+						
+						if (gtnEmployeePaymentDto.getLimitAmount().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getLimitAmount()) >= 0) {
+							employeeCheckInfo.add(saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getLimitAmount(), gtnEmployeePaymentDto.getLimitAmount(), 
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
+							
+							net = net.subtract(gtnEmployeePaymentDto.getLimitAmount());
+						} else {
+							employeeCheckInfo.add(saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, net, gtnEmployeePaymentDto.getLimitAmount(), 
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
+							net = BigDecimal.ZERO;
+						}
+						
+					} else {
+						break;
+					}
+				}
 				
 				if (net.compareTo(BigDecimal.ZERO) > 0) {
-					
-					if (gtnEmployeePaymentDto.getLimitAmount().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getLimitAmount()) >= 0) {
-						employeeCheckInfo.add(saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getLimitAmount(), gtnEmployeePaymentDto.getLimitAmount(), 
-								isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
-						
-						net = net.subtract(gtnEmployeePaymentDto.getLimitAmount());
-					} else {
-						employeeCheckInfo.add(saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, net, gtnEmployeePaymentDto.getLimitAmount(), 
-								isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser));
-						net = BigDecimal.ZERO;
-					}
-					
-				} else {
-					break;
+				 	// Insert any remaining amount or initial zero amount as a Check @ Work Week level
+					employeeCheckInfo.add(saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
 				}
-			}
-			
-			if (net.compareTo(BigDecimal.ZERO) > 0) {
-			 	// Insert any remaining amount or initial zero amount as a Check @ Work Week level
+			} else {
+				// No payment set up. Let print live check
 				employeeCheckInfo.add(saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
 			}
-		} else {
-			// No payment set up. Let print live check
-			employeeCheckInfo.add(saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser));
 		}
 		
 		if (!employeeCheckInfo.isEmpty()) {
@@ -654,7 +661,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			
 			recoupDeduction.setBankAccount(EMPTY_STRING);
 			recoupDeduction.setBankRoute(EMPTY_STRING);
-			recoupDeduction.setDeleted(0);
+			recoupDeduction.setDeleted(1);
 			recoupDeduction.setUpdateCount(0);
 			recoupDeduction.setInActiveReason("AWAITING");
 			
