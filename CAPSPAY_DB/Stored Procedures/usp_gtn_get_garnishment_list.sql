@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
                                                           @P_Pay_Date         DATE
@@ -25,15 +22,15 @@ AS
             DROP TABLE #temp_garn
 
           SELECT          DISTINCT
-                          emp.eor_employee_id AS eor_idEmployee,
+                          emp.eor_employee_id AS eorEmployeeId,
                           emp_m.ssn AS ssn,
                           emp.pay_frequency AS payFrequency,
                           emp_type.employee_type AS employeeType,
-                          emp_type.is_symmetry_nra AS symmetryNRA,
-                          ps.pay_sheet_id AS idPaySheet,
-                          pb.batch_id AS Batch_id,
-                          tch.start_of_week AS start_of_week,
-                          tch.timecard_header_id AS idTimecardHeader,
+                          emp_type.is_symmetry_nra AS isSymmetryNra,
+                          ps.pay_sheet_id AS paySheetId,
+                          pb.batch_id AS batchId,
+                          tch.start_of_week AS startOfWeek,
+                          tch.timecard_header_id AS timecardHeaderId,
                           CASE
                             WHEN emp.pay_frequency = 'D' THEN
                               work_period_d
@@ -78,7 +75,7 @@ AS
                           END AS payPeriod,
                           MONTH(ps.pay_date) AS payMonth,
                           DATEPART(Quarter, ps.pay_date) AS payQuarter,
-                          emp_garn.eor_employee_garnishment_id AS eor_idEmployeeGarnishment,
+                          emp_garn.eor_employee_garnishment_id AS eorEmployeeGarnishmentId,
                           emp_garn.priority AS priority,
                           garn_type.garnishment_type AS garnishmentType,
                           CASE
@@ -86,25 +83,25 @@ AS
                               concat(COALESCE(emp_garn.case_identifier, ''), ' ', COALESCE(emp_garn.order_identifier, ''))
                             ELSE
                               COALESCE(emp_garn.identifier, '')
-                          END AS garIdentifier,
-                          COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmt,
-                          COALESCE(emp_garn.amt_due, 0) AS amtDue,
-                          COALESCE(emp_garn.pay_period_exempt_amt, 0) AS payPeriodExemptAmt,
+                          END AS garnIdentifier,
+                          COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
+                          COALESCE(emp_garn.amt_due, 0) AS amountDue,
+                          COALESCE(emp_garn.pay_period_exempt_amt, 0) AS payPeriodExemptAmount,
                           COALESCE(emp_garn.pay_cycle, '') AS payCycle,
-                          emp_garn.received_668d AS received668D,
-                          COALESCE(emp_garn.final_amt, 0) AS finalAmt,
+                          emp_garn.received_668d AS isReceived668D,
+                          COALESCE(emp_garn.final_amt, 0) AS finalAmount,
                           COALESCE(emp_garn.state, '') AS state,
                           COALESCE(emp_garn.ccpa_max, 0) AS ccpaMax,
                           COALESCE(emp_garn.exempt_pct, 0) AS exemptPct,
-                          COALESCE(emp_garn.initial_amt, 0) AS initialAmt,
+                          COALESCE(emp_garn.initial_amt, 0) AS initialAmount,
                           COALESCE(emp_garn.multiple_orders, '') AS multipleOrders,
-                          COALESCE(emp_garn.lump_sum_pmt, 0) AS lump_sumPmt,
-                          COALESCE(emp_garn.exclude_s125, 0) AS excludeS125,
-                          COALESCE(emp_garn.is_exclude_401k, 0) AS exclude401K,
+                          COALESCE(emp_garn.lump_sum_pmt, 0) AS lumpSumAmount,
+                          COALESCE(emp_garn.exclude_s125, 0) AS isExcludeS125,
+                          COALESCE(emp_garn.is_exclude_401k, 0) AS isExclude401K,
                           COALESCE(emp_garn.max_period_pct, 0) AS maxPeriodPct,
                           COALESCE(emp_garn.max_order_pct, 0) AS maxOrderPct,
                           COALESCE(emp_garn.min_wage_multiplier, 0) AS minWageMultiplier,
-                          COALESCE(emp_garn.credit_amt, 0) AS creditAmt,
+                          COALESCE(emp_garn.credit_amt, 0) AS creditAmount,
                           COALESCE(credit_garn_type.garnishment_type, '') AS creditGarnishmentType,
                           CASE
                             WHEN COALESCE(emp_garn.pay_cycle, '') > ' ' THEN
@@ -143,7 +140,8 @@ AS
                                 ELSE
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                               END
-                          END AS fedMinWage
+                          END AS fedMinWage,
+					 ps.Net_Amount AS netAmount
           INTO            #temp_garn
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
@@ -187,6 +185,8 @@ AS
                                                                           AND emp_garn.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_State_Min_Wage min_wage ON min_wage.state_code = 'FED'
                                                                 AND min_wage.is_deleted = 0
+		
+
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
                           AND ig.is_deleted = 0
                           AND emp_garn.eor_employee_garnishment_id = (SELECT    TOP(1) emp_Garn2.eor_employee_garnishment_id
@@ -215,10 +215,21 @@ AS
             emp_garn.eor_employee_garnishment_id,
             ps.pay_sheet_id
 
-          SELECT garn.*
+          SELECT garn.*, COALESCE(ytd.ytdGarnishmentAmount, 0) AS ytdGarnishmentAmount
           FROM   #temp_garn garn
+		LEFT JOIN ( 
+				    SELECT sheet.Eor_Employee_Id, SUM(pd.Amount) AS ytdGarnishmentAmount FROM CapsPay.Ps_Deduction pd
+				    INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
+				    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+				    INNER JOIN #temp_garn t1 ON t1.eorEmployeeId = sheet.Eor_Employee_Id 
+				    WHERE pd.Is_Deleted = 0
+				    AND sheet.Is_Deleted = 0 
+				    AND ig.Is_Deleted = 0
+				    AND ig.Is_Sent_To_Accounting = 1				  
+				    GROUP BY sheet.Eor_Employee_Id
+				) ytd ON ytd.Eor_Employee_Id = garn.eorEmployeeId
           ORDER  BY
-            garn.eor_idemployee,
+            garn.eorEmployeeId,
             garn.garnishmenttype
       END Try
 
