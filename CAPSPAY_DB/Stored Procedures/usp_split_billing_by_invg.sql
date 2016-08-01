@@ -1,7 +1,10 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_split_billing_by_invg] @P_Invoice_Group_Id  BIGINT,
                                                        @P_Is_Recalc_Billing BIT,
@@ -94,7 +97,7 @@ AS
           INNER JOIN      Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         -- AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
@@ -105,7 +108,7 @@ AS
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4 ON ps.eor_employee_w4_fed_id = w4.eor_employee_w4_fed_id
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_address_id = ps.eor_employee_address_res_id
           WHERE           inv.invoice_group_id = @P_Invoice_Group_Id
-					 AND tcha.is_negative_adjustment IS NULL
+                          AND tcha.is_negative_adjustment IS NULL
                           AND inv.is_deleted = 0
 
           CREATE INDEX Ix_#tmp_work_billing1
@@ -289,7 +292,7 @@ AS
                 INNER JOIN      #tmp_work_billing1 zz ON tch.timecard_header_id = zz.timecard_header_id
                 INNER JOIN      #tmp_work_multi_tc_emp dup ON dup.eor_employee_id = zz.eor_employee_id
                                                               AND dup.work_period_w = tch.work_period_w
-                LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+                LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                 WHERE           tcha.is_negative_adjustment IS NULL
                                 AND tch.is_deleted = 0
 
@@ -817,11 +820,11 @@ AS
                                                                      AND bill.is_deleted = 0
                             INNER JOIN      Capspay.Tc_Timecard_Header tch ON bill.timecard_header_id = tch.timecard_header_id
                                                                               AND tch.is_deleted = 0
-                            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+                            LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                           -- AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                           AND tcha.is_deleted = 0
                             WHERE           bill.is_deleted = 0
-											AND tcha.is_negative_adjustment IS NULL
+                                            AND tcha.is_negative_adjustment IS NULL
                             GROUP           BY
                              bill.eor_employee_id,
                              bill.work_period_w,
@@ -1004,7 +1007,7 @@ AS
                                                        AND pb.is_deleted = 0
                 INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
                                                                   AND tch.is_deleted = 0
-                LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+                LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                               -- AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                               AND tcha.is_deleted = 0
                 INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
@@ -1015,7 +1018,7 @@ AS
                 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4 ON ps.eor_employee_w4_fed_id = w4.eor_employee_w4_fed_id
                 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_address_id = ps.eor_employee_address_res_id
                 WHERE           inv.invoice_group_id = @P_Invoice_Group_Id
-								AND tcha.is_negative_adjustment IS NULL
+                                AND tcha.is_negative_adjustment IS NULL
                                 AND inv.is_deleted = 0
             END
 
@@ -2459,11 +2462,11 @@ AS
                                                                AND bill.is_deleted = 0
                       INNER JOIN      Capspay.Tc_Timecard_Header tch ON bill.timecard_header_id = tch.timecard_header_id
                                                                         AND tch.is_deleted = 0
-                      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+                      LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                                     -- AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                     AND tcha.is_deleted = 0
                       WHERE           bill.is_deleted = 0
-									  AND tcha.is_negative_adjustment IS NULL
+                                      AND tcha.is_negative_adjustment IS NULL
                       GROUP           BY
                        bill.timecard_header_id,
                        bill.line_type,
@@ -2677,7 +2680,6 @@ AS
                        AND @P_Is_Recalc_Billing = 0
                        AND isnull(tcb.tk1_val, '') = ''
                        AND isnull(zz.tk1_val, '') > ''
-
 
                 UPDATE Capspay.Tc_Timecard_Billing_Fee
                 SET    tk1_val = zz.tk1_val
@@ -3042,8 +3044,8 @@ AS
           FROM            Capspay.Tc_Fringe bill
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON bill.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                       -- AND isnull(tcha.is_negative_adjustment, 0) = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                        -- AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
                                                  AND pb.is_deleted = 0
@@ -3051,7 +3053,7 @@ AS
                                                     AND inv.is_deleted = 0
                                                     AND inv.invoice_group_id = @P_Invoice_Group_Id
           WHERE           bill.is_deleted = 0
-					AND tcha.is_negative_adjustment IS NULL
+                          AND tcha.is_negative_adjustment IS NULL
           GROUP           BY
             bill.timecard_header_id,
             bill.timecard_day_id,
@@ -3205,9 +3207,31 @@ AS
 
                 --
                 SET @P_Return_Code = -1
-                SET @P_Error_Employees = @V_Error_Employees
+			 SET @P_Error_Employees = @V_Error_Employees
 
-                RETURN
+                INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,
+                             message,
+                             is_deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+                SELECT invoice_id,
+                       NULL AS Invoice_Sheet_Id,
+                       'GTN' AS Message_Type,
+                       concat('Error while Prorating Billing of Taxes for Employees ', @V_Error_Employees),
+                       0,
+                       GETDATE() AS Created_On,
+                       @P_User_Id AS Created_By,
+                       @P_Invoice_Group_Id,
+                       'E' AS Severity
+                FROM   Capspay.Pr_Invoice
+                WHERE  invoice_group_id = @P_Invoice_Group_Id
+
+                RETURN;
             END
 
           ----check that the new mapped Fee rows sum to the same amount as the original rows
@@ -3295,9 +3319,30 @@ AS
                        AND tcf.is_deleted IN(3, 4)
 
                 SET @P_Return_Code = -2
-                SET @P_Error_Employees = @V_Error_Employees
+			 SET @P_Error_Employees = @V_Error_Employees
 
-                RETURN
+                INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,
+                             message,
+                             is_deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+                SELECT invoice_id,
+                       NULL AS Invoice_Sheet_Id,
+                       'GTN' AS Message_Type,
+                       concat('Error while Prorating Billing of Fees for Employees ', @V_Error_Employees),
+                       0,
+                       GETDATE() AS Created_On,
+                       @P_User_Id AS Created_By,
+                       @P_Invoice_Group_Id,
+                       'E' AS Severity
+                FROM   Capspay.Pr_Invoice
+                WHERE  invoice_group_id = @P_Invoice_Group_Id
+                RETURN;
             END
 
           ----check that the new mapped Fringe rows sum to the same amount as the original rows
@@ -3323,8 +3368,7 @@ AS
                      AND fl.is_bill_to_client = 1
                      AND @P_Is_Recalc_Billing = 0
 
-          --PRINT @V_New_Amt;
-          --PRINT @V_Old_Amt;
+
           IF (isnull(@V_New_Amt, 0) != isnull(@V_Old_Amt, 0))
             BEGIN
                 SET @V_Error_Employees = ''
@@ -3386,11 +3430,31 @@ AS
                        AND tcf.is_deleted IN(3, 4)
                        AND @P_User_Id != 1
 
-                --
                 SET @P_Return_Code = -3
-                SET @P_Error_Employees = @V_Error_Employees
-
-                RETURN
+			 SET @P_Error_Employees = @V_Error_Employees
+                
+			 INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,
+                             message,
+                             is_deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+                SELECT invoice_id,
+                       NULL AS Invoice_Sheet_Id,
+                       'GTN' AS Message_Type,
+                       concat('Error while Prorating Billing of Union Fringes for Employees ', @V_Error_Employees),
+                       0,
+                       GETDATE() AS Created_On,
+                       @P_User_Id AS Created_By,
+                       @P_Invoice_Group_Id,
+                       'E' AS Severity
+                FROM   Capspay.Pr_Invoice
+                WHERE  invoice_group_id = @P_Invoice_Group_Id
+                RETURN;
             END
 
           ----
