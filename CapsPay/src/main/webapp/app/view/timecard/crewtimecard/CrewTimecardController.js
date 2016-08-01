@@ -3165,7 +3165,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		 //If any Holidays found in Grid, then un-hide columns
         if (holidayFound) {
         	me.lookupReference('holidayColumn').show();
-        	me.lookupReference('holidayColumn').disable();
+        	/*me.lookupReference('holidayColumn').disable();*/
         	return true;
         }
         else {
