@@ -207,8 +207,8 @@ AS
                           ig.status
                       END AS batchStatus,
                       ig.invoice_group_id AS invoiceGroupId,
-                      IIF(ISNULL(pb.Batch_Status,'') !='Open',1,IIF(#tmp_Scale_Rate_Exists.timecard_header_id IS NULL, 0, 1)) AS isScaleRateExists,
-				  IIF(ISNULL(pb.Batch_Status,'') !='Open',NULL,#tmp_eff_scale_rate_msg.eff_scale_rate_msg) AS effectiveScaleRateMessage,
+                      IIF(ISNULL(pb.Batch_Status,'') NOT IN ('Open','InReview','Submitted'),1,IIF(#tmp_Scale_Rate_Exists.timecard_header_id IS NULL, 0, 1)) AS isScaleRateExists,
+				  IIF(ISNULL(pb.Batch_Status,'') NOT IN ('Open','InReview','Submitted'),NULL,#tmp_eff_scale_rate_msg.eff_scale_rate_msg) AS effectiveScaleRateMessage,
                       '01-details' AS detail_type
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
