@@ -361,6 +361,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						margin : '0 0 0 10',
 						maxWidth : 300,
 						value : '$0',
+						reference : 'rfIRSOutstandingCredit',
 						name : 'outstandingCredit'
 					}, {
 						xtype : 'combo',
@@ -656,6 +657,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						margin : '0 0 0 10',
 						maxWidth : 300,
 						value : '$0',
+						reference : 'rfChildSupportOutstandingCredit',
 						name : 'outstandingCredit'
 					}, {
 						xtype : 'combo',
@@ -891,6 +893,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						margin : '0 0 0 10',
 						maxWidth : 300,
 						value : '$0',
+						reference : 'bankruptcyOutstandingCredit',
 						name : 'outstandingCredit'
 					}, {
 						xtype : 'combo',
@@ -1008,6 +1011,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						// margin : '0 0 0 10',
 						maxWidth : 300,
 						value : '$0',
+						reference : 'rfStateOutstandingCredit',
 						name : 'outstandingCredit'
 					}, {
 						xtype : 'checkbox',
@@ -1397,6 +1401,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						margin : '0 0 0 10',
 						maxWidth : 300,
 						value : '$0',
+						reference : 'rfOtherOutstandingCredit',
 						name : 'outstandingCredit'
 					}, {
 						xtype : 'combo',
@@ -1859,6 +1864,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						margin : '0 0 0 10',
 						maxWidth : 300,
 						value : '$0',
+						reference : 'spousalSupportOutstandingCredit',
 						name : 'outstandingCredit'
 					}, {
 						xtype : 'combo',
