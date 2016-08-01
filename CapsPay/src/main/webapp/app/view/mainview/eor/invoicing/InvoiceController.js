@@ -556,6 +556,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			var jobs = {};
 			jobs = currentForm;
 			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			jobs.batchType = selectedRecord[i].get('batchType');
 			printJobs.push(jobs);
 			
 			if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED'))

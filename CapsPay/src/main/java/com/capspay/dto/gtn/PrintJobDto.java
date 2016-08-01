@@ -41,6 +41,7 @@ public class PrintJobDto implements Serializable {
 	private String checkSortOrder = null;
 	private int isReprintChecks;
 	private int checkReissue;
+	private String batchType;
 
 	public long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -256,6 +257,14 @@ public class PrintJobDto implements Serializable {
 
 	public void setCheckReissue(int checkReissue) {
 		this.checkReissue = checkReissue;
+	}
+
+	public String getBatchType() {
+		return batchType;
+	}
+
+	public void setBatchType(String batchType) {
+		this.batchType = batchType;
 	}
 
 	
