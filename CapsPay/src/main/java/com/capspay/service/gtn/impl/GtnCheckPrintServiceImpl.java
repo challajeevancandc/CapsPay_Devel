@@ -259,10 +259,22 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		logger.info("printCheckJob - Started");
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
 		InvoiceGroup invoiceGroup = invoiceGroupMap.get(job.getInvoiceGroupId());
+		
 		if (job.getIsReprintChecks() != 1) {
 			if (skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y")) {
 				int updated = invoiceDao.updateInvoiceGroupPayDate(job.getInvoiceGroupId(), job.getPayDate(), job.getUserId());
-				if (updated < 1) {
+				
+				/*if (updated < 1) {
+					List<String> batchTypeList = invoiceDao.getBatchTypes(job.getInvoiceGroupId());
+					for (String batchType : batchTypeList) {
+						if (batchType.equalsIgnoreCase("FEEONLY")) {
+							updated = 1;
+							break;
+						}
+					}
+				}*/
+				
+				if (!job.getBatchType().equalsIgnoreCase("FEEONLY") && updated < 1) {
 					String errorMessage = "Error updating pay-date before check print";
 					logger.error(errorMessage);
 					job.setErrorMessage(errorMessage);
