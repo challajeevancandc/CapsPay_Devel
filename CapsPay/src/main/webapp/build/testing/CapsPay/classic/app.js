@@ -219696,7 +219696,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                     hideTrigger: true,
                                     minValue: 0,
                                     maxValue: 9999,
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
                                     padding: '45 0 0 0',
@@ -219708,7 +219709,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
                                     hideTrigger: true,
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     minValue: 0,
                                     maxValue: 9999,
                                     keyNavEnabled: false,
@@ -219721,7 +219723,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     minValue: 0,
                                     hideTrigger: true,
                                     keyNavEnabled: false,
@@ -219735,7 +219738,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
                                     minValue: 0,
@@ -219751,7 +219755,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
                                     minValue: 0,
@@ -219765,7 +219770,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
                                     minValue: 0,
@@ -219780,7 +219786,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
                                     minValue: 0,
@@ -219795,7 +219802,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
                                     minValue: 0,
@@ -219810,7 +219818,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
                                     minValue: 0,
@@ -219825,7 +219834,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
                                 {
                                     columnWidth: 0.04,
                                     xtype: 'numberfield',
-                                    allowDecimals: false,
+                                    decimalPrecision: 2,
+                                    allowDecimals: true,
                                     keyNavEnabled: false,
                                     mouseWheelEnabled: false,
                                     minValue: 0,
@@ -277171,7 +277181,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
             // setting the contract name and contract scale rate
-            if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
+            if (selectedRecord.get('otherPayScaleRateList').length > 0) {
                 this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
             } else //this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
             //this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
@@ -301132,8 +301142,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN,
-                'isInternalUser': Helper.isInternalUser ? 1 : 0
+                'ssn': txtSSN
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303159,8 +303168,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN,
-            'isInternalUser': Helper.isInternalUser ? 1 : 0
+            'ssn': txtSSN
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303175,6 +303183,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
+        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -317086,6 +317095,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
+        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -331388,6 +331398,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
         return me.currentForm;
     },
+    getOutStanding: function() {
+        var me = this;
+        var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
+        var outStanding = 0;
+        if (garnishment == '4') {
+            outStanding = me.lookupReference('rfIRSOutstandingCredit').getValue().substring(0, 1);
+        } else if (garnishment == '2') {
+            outStanding = me.lookupReference('rfChildSupportOutstandingCredit').getValue().substring(0, 1);
+        } else if (garnishment == '1') {
+            outStanding = me.lookupReference('bankruptcyOutstandingCredit').getValue().substring(0, 1);
+        } else if (garnishment == '8') {
+            outStanding = me.lookupReference('rfStateOutstandingCredit').getValue().substring(0, 1);
+        } else if (garnishment == '5' || garnishment == '6' || garnishment == '7') {
+            outStanding = me.lookupReference('rfOtherOutstandingCredit').getValue().substring(0, 1);
+        } else if (garnishment == '9') {
+            me.outStanding = me.lookupReference('spousalSupportOutstandingCredit').getValue().substring(0, 1);
+        }
+        return outStanding;
+    },
     validateGarnishmentTypeForm: function() {
         var me = this;
         var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
@@ -331414,6 +331443,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         me.currentForm = me.loadGarnishmentTypeForm();
         me.currentGrid = me.lookupReference('eorEmployeeGarnishmentGrid');
         var formFieldValues = me.currentForm.getValues();
+        formFieldValues.outstandingCredit = "0.00";
         formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.garnishmentTypeId = garnishment;
         formFieldValues.garnishmentType = me.lookupReference('garnishmentTypeCombo').getRawValue();
@@ -331503,7 +331533,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     isIRSLEVYValid: function() {
         var me = this;
         if (!me.lookupReference('rfIRSActive').getValue()) {
-            if (me.lookupReference('irsInActiveReason').getValue() == '') {
+            if (me.lookupReference('irsInActiveReason').getValue() == null) {
                 Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
                 me.lookupReference('irsInActiveReason').focus();
                 return false;
@@ -331521,7 +331551,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     isChildSupportValid: function() {
         var me = this;
         if (!me.lookupReference('rfChildSupportActive').getValue()) {
-            if (me.lookupReference('childSupportInActiveReason').getValue() == '') {
+            if (me.lookupReference('childSupportInActiveReason').getValue() == null) {
                 Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
                 me.lookupReference('childSupportInActiveReason').focus();
                 return false;
@@ -331537,7 +331567,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     isSpousalSupportValid: function() {
         var me = this;
         if (!me.lookupReference('rfSpousalSupportActive').getValue()) {
-            if (me.lookupReference('spousalSupportInActiveReason').getValue() == '') {
+            if (me.lookupReference('spousalSupportInActiveReason').getValue() == null) {
                 Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
                 me.lookupReference('spousalSupportInActiveReason').focus();
                 return false;
@@ -331553,7 +331583,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     isBankruptcyValid: function() {
         var me = this;
         if (!me.lookupReference('rfBankruptcyActive').getValue()) {
-            if (me.lookupReference('bankruptcyInActiveReason').getValue() == '') {
+            if (me.lookupReference('bankruptcyInActiveReason').getValue() == null) {
                 Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
                 me.lookupReference('bankruptcyInActiveReason').focus();
                 return false;
@@ -331569,7 +331599,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     isOtherValid: function() {
         var me = this;
         if (!me.lookupReference('rfOtherActive').getValue()) {
-            if (me.lookupReference('otherInActiveReason').getValue() == '') {
+            if (me.lookupReference('otherInActiveReason').getValue() == null) {
                 Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
                 me.lookupReference('otherInActiveReason').focus();
                 return false;
@@ -331580,7 +331610,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     isStateValid: function() {
         var me = this;
         if (!me.lookupReference('rfStateActive').getValue()) {
-            if (me.lookupReference('stateInActiveReason').getValue() == '') {
+            if (me.lookupReference('stateInActiveReason').getValue() == null) {
                 Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
                 me.lookupReference('stateInActiveReason').focus();
                 return false;
@@ -334129,6 +334159,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             margin: '0 0 0 10',
                                             maxWidth: 300,
                                             value: '$0',
+                                            reference: 'rfIRSOutstandingCredit',
                                             name: 'outstandingCredit'
                                         },
                                         {
@@ -334411,7 +334442,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                                     // margin : '0 0 0 10',
                                                     maxWidth: 220,
                                                     hidden: true,
-                                                    name: 'childVendorId',
+                                                    reference: 'childVendorId',
                                                     name: 'vendorId'
                                                 },
                                                 {
@@ -334464,6 +334495,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             margin: '0 0 0 10',
                                             maxWidth: 300,
                                             value: '$0',
+                                            reference: 'rfChildSupportOutstandingCredit',
                                             name: 'outstandingCredit'
                                         },
                                         {
@@ -334729,6 +334761,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             margin: '0 0 0 10',
                                             maxWidth: 300,
                                             value: '$0',
+                                            reference: 'bankruptcyOutstandingCredit',
                                             name: 'outstandingCredit'
                                         },
                                         {
@@ -334860,6 +334893,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             // margin : '0 0 0 10',
                                             maxWidth: 300,
                                             value: '$0',
+                                            reference: 'rfStateOutstandingCredit',
                                             name: 'outstandingCredit'
                                         },
                                         {
@@ -335296,6 +335330,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             margin: '0 0 0 10',
                                             maxWidth: 300,
                                             value: '$0',
+                                            reference: 'rfOtherOutstandingCredit',
                                             name: 'outstandingCredit'
                                         },
                                         {
@@ -335817,6 +335852,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             margin: '0 0 0 10',
                                             maxWidth: 300,
                                             value: '$0',
+                                            reference: 'spousalSupportOutstandingCredit',
                                             name: 'outstandingCredit'
                                         },
                                         {
@@ -360061,7 +360097,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         //If any Holidays found in Grid, then un-hide columns
         if (holidayFound) {
             me.lookupReference('holidayColumn').show();
-            me.lookupReference('holidayColumn').disable();
+            /*me.lookupReference('holidayColumn').disable();*/
             return true;
         } else {
             me.lookupReference('holidayColumn').hide();
@@ -371903,5 +371939,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
