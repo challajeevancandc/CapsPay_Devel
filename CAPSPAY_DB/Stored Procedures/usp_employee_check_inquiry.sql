@@ -210,7 +210,7 @@ AS
                    JOIN   #tmp_pay_sheets tps ON tps.pay_sheet_id = pp.pay_sheet_id
                    GROUP  BY
                     pp.pay_sheet_id)
-          SELECT          pp.ps_payment_id,
+          SELECT          --pp.ps_payment_id,
                           pp.check_number AS checkNumber,
                           bank.bank_no AS bankNumber,
                           ps.pay_date AS checkDate,
@@ -273,7 +273,7 @@ AS
           LEFT OUTER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
           WHERE           pp.is_deleted = 0
           GROUP           BY
-            pp.ps_payment_id,
+            --pp.ps_payment_id,
             pp.check_number,
             bank.bank_no,
             ps.pay_date,
@@ -321,7 +321,7 @@ AS
             @Sql
 
           INSERT INTO #tmp_results
-          SELECT 0 AS Ps_Payment_Id,
+          SELECT --0 AS Ps_Payment_Id,
                  0 AS checkNumber,
                  '' AS bankNumber,
                  GETDATE() AS checkDate,
