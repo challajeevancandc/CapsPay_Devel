@@ -321,7 +321,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if(holidayDateDto.getHolidayDate().equals(timecardDayDto.getGridDate())) {
 					timecardDayDto.setIsContractUnionHoliday(1);
 			 		timecardDayDto.setHolidayName(holidayDateDto.getHolidayName());
-			 		timecardDayDto.setIsHoliday(1);
+			 		if (timecardDayDto.getTimecardHeaderId() == null || timecardDayDto.getTimecardHeaderId() < 1) {
+			 			timecardDayDto.setIsHoliday(1);
+			 		}
 				}
 			}
 		}
@@ -610,7 +612,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			timecardDayDto.setGridDate(currentTimecardDay.getGridDate());
 			BeanUtils.copyProperties(currentTimecardDay, timecardDayDto);
-			currentTimecardDay.setIsHoliday(0);
+			//currentTimecardDay.setIsHoliday(0);
 			updatedTimecardDayList.set(timecardDayDto.getGridIndex(), currentTimecardDay);
 		}
 		return updatedTimecardDayList;
