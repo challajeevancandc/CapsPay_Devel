@@ -567,6 +567,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	onReloadEmployeeBtnClick : function() {
 		var me = this;
+		//Reset Granshinment form
+		me.onClearEorEmployeeGarnishmentBtnClick();
 		me.loadEorEmployeeData();
 		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
 	},
@@ -1266,6 +1268,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
 		formFieldValues.parentTable = 'EOREM';
+		formFieldValues.userId = Helper.getLoginData().userId;
+		formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {
@@ -3104,6 +3108,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
 		formFieldValues.parentTable = 'EORDD';
+		formFieldValues.userId = Helper.getLoginData().userId;
+		formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {
@@ -3294,6 +3300,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
 		formFieldValues.parentTable = 'EORPY';
+		formFieldValues.userId = Helper.getLoginData().userId;
+		formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {
@@ -3562,6 +3570,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
 		formFieldValues.parentTable = 'EORGR';
+		formFieldValues.userId = Helper.getLoginData().userId;
+		formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {
@@ -3828,6 +3838,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.parentKey = me.lookupReference('eorEmployeeId').getValue();
 		formFieldValues.parentTable = 'EORTF';
+		formFieldValues.userId = Helper.getLoginData().userId;
+		formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {
