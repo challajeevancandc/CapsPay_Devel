@@ -11,6 +11,7 @@ import com.capspay.dto.gtn.CompableGrossDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
+import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
@@ -92,4 +93,6 @@ public interface GtnCalculationService {
 	void updateAdjustedErTaxes(List<AdjustmentDto> erTaxes);
 
 	void updateAdjustedBillingTaxes(List<AdjustmentDto> billingTaxes);
+
+	List<GtnGarnishmentDto> getGarnishmentList(Long invoiceGroupId, String payDate) throws Exception;
 }

@@ -26,6 +26,7 @@ import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.gtn.GtnGarnishmentService;
 import com.capspay.service.gtn.GtnPaymentService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.reports.SubmitReportService;
@@ -49,6 +50,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	SubmitReportService submitReportService;
+	
+	@Autowired
+	GtnGarnishmentService garnishmentService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -386,6 +390,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Process Minor Trust Funds
 			gtnService.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
+			
+			// Process Garnishment 
+			if (!garnishmentService.processEmployeeGarnishments(invoiceGroupId, payDate, updateUser)) {
+				return ERRORED;
+			}
+			
 			
 			// RUN PRORATION BILLING / SPLIT GTN BILLING
 			postGtnDto = gtnService.runProrateBillingProcess(postGtnDto);

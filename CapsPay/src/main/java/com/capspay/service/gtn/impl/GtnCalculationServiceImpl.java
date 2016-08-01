@@ -40,6 +40,7 @@ import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
+import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
@@ -878,8 +879,14 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) throws Exception {
-		logger.info("GtnServiceImpl -> updateInvoiceGroupStatus");
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupStatus");
 		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupId, status);
+	}
+	
+	@Override
+	public List<GtnGarnishmentDto> getGarnishmentList(final Long invoiceGroupId, final String payDate) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> getGarnishmentList");
+		return gtnCalculationDao.getGarnishmentList(invoiceGroupId, payDate);
 	}
 }
 
