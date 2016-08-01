@@ -356243,7 +356243,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                 {
                     text: 'Amount',
                     minWidth: 100,
-                    renderer: Ext.util.Format.numberRenderer('0.0000'),
+                    renderer: Ext.util.Format.numberRenderer('0.00'),
                     dataIndex: 'expenseTaxable'
                 },
                 {
@@ -356501,7 +356501,7 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
                             xtype: 'customnumberfield',
                             fieldLabel: 'Amount',
                             margin: '0 0 0 10',
-                            decimalPrecision: 4,
+                            decimalPrecision: 2,
                             width: '25%',
                             maxWidth: 150,
                             maxValue: 999999999,
@@ -357105,6 +357105,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
     expenseList: [],
     tempDeductionList: [],
     isNegativeTimeCard: false,
+    isStartOfWeekChanged: 0,
     onEmpSearchComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var empSerch = cmb.getValue();
@@ -358217,6 +358218,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         }
                         me.crewTimecardData.endOfWeek = Ext.Date.add(new Date(me.lookupReference('startofWeekField').getValue()), Ext.Date.DAY, 7);
                         me.lookupReference('holidayColumn').hide();
+                        me.isStartOfWeekChanged = 1;
                     } else /*me.hideHolidayColumn();*/
                     {
                         isDateSet = false;
@@ -358583,6 +358585,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             me.expenseList = [];
             //to clear deduction list
             me.tempDeductionList = [];
+            me.isStartOfWeekChanged = 0;
             //setting totals
             if (me.showTotalFlag == 1) {
                 me.showTotalFlag = 0;
@@ -361306,6 +361309,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 }
                 crewTimecardData.deductions = me.tempDeductionList;
             }
+            //if Start of week is changed set as 1
+            crewTimecardData.isStartOfWeekChanged = me.isStartOfWeekChanged;
             if (me.validateFields(timecardDayList) && me.checkNoOfDay(crewTimecardData)) {
                 var timecardDayList = [];
                 // Check for manual delete 
@@ -361668,6 +361673,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         me.showTotalFlag = 1;
                         me.expenseList = [];
                         me.tempDeductionList = [];
+                        me.isStartOfWeekChanged = 0;
                         me.crewTimecardData = responseObj;
                         //load crew timecard
                         me.loadTimecard(responseObj, "Read");
@@ -371944,5 +371950,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
