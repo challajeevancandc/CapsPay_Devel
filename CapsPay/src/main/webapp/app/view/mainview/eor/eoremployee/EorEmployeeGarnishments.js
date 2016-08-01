@@ -610,7 +610,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							// margin : '0 0 0 10',
 							maxWidth : 220,
 							hidden : true,
-							name : 'childVendorId',
+							reference : 'childVendorId',
 							name : 'vendorId'
 						},{
 							xtype : 'customtextfield',
