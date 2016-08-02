@@ -4,7 +4,7 @@
 
 <mapper namespace="reportSqlMap">
     <select id="getReportById" parameterType ="java.lang.Integer" resultType="com.capspay.dto.combo.ReportComboDto">		
- 		SELECT
+ 		SELECT TOP(1)
  			report_id AS reportId,
 			report_code AS reportCode,
 			report_name AS reportName,
@@ -22,13 +22,13 @@
 			updated_by AS updateUser,
 			updated_on AS updateDatetime,
 			is_deleted AS deleted
- 		FROM capspay.rp_report 
+ 		FROM capspay.rp_report WITH (NOLOCK)
  		WHERE is_deleted = 0 
  		AND report_id = #{reportId}
     </select>
 
 	<select id="getChildReportById" parameterType ="java.lang.Integer" resultType="com.capspay.dto.combo.ReportComboDto">		
- 		SELECT
+ 		SELECT TOP(1)
  			chRpt.report_id AS reportId,
 			chRpt.report_code AS reportCode,
 			chRpt.report_name AS reportName,
@@ -46,8 +46,8 @@
 			chRpt.updated_by AS updateUser,
 			chRpt.updated_on AS updateDatetime,
 			chRpt.is_deleted AS deleted
- 		FROM capspay.rp_report chRpt
- 		INNER JOIN capspay.rp_report rpt ON chRpt.report_code = rpt.child_report_code 
+ 		FROM capspay.rp_report chRpt WITH (NOLOCK)
+ 		INNER JOIN capspay.rp_report rpt WITH (NOLOCK) ON chRpt.report_code = rpt.child_report_code 
  		WHERE chRpt.is_deleted = 0 
  		AND rpt.report_id = #{reportId}
     </select>
@@ -74,8 +74,8 @@
 		        COALESCE(t1.updated_by, '') AS updateUser ,
 		        COALESCE(t1.updated_on, GETDATE()) AS updateDatetime ,
 		        t2.user_id AS updateUserId
-		 FROM   CapsPay.Rp_Report t1 WITH ( NOLOCK )
-		        LEFT JOIN CapsPay.Sys_Security_User t2 WITH ( NOLOCK ) ON t2.security_user_id = t1.updated_by
+		 FROM   CapsPay.Rp_Report t1 WITH (NOLOCK)
+		        LEFT JOIN CapsPay.Sys_Security_User t2 WITH (NOLOCK) ON t2.security_user_id = t1.updated_by
 		 WHERE  t1.is_deleted = 0
 		 ORDER BY t1.report_name;
     </select>
@@ -97,9 +97,9 @@
 		        p.is_fixed_dependent AS isFixedDependent ,
 		        COALESCE(rp.Is_Ignore_If_Empty, p.Is_Ignore_If_Empty) AS isIgnoreIfEmpty ,
 		        COALESCE(rp.default_sql, p.default_sql) AS defaultSql
-		FROM    Capspay.rp_report_param rp WITH ( NOLOCK )
-		        INNER JOIN Capspay.rp_param p WITH ( NOLOCK ) ON rp.param_id = p.Param_Id AND p.is_deleted = 0
-		        INNER JOIN Capspay.rp_report r WITH ( NOLOCK ) ON rp.report_id = r.Report_Id AND r.is_deleted = 0
+		FROM    Capspay.rp_report_param rp WITH (NOLOCK)
+		        INNER JOIN Capspay.rp_param p WITH (NOLOCK) ON rp.param_id = p.Param_Id AND p.is_deleted = 0
+		        INNER JOIN Capspay.rp_report r WITH (NOLOCK) ON rp.report_id = r.Report_Id AND r.is_deleted = 0
 		WHERE   r.report_code = #{reportCode}
 		        AND rp.is_deleted = 0
 		ORDER BY r.report_code ,
@@ -130,8 +130,8 @@
 	  SELECT DISTINCT
 	            ${sourceReportValue} as sourceReportValue,
           		${sourceDisplayValue} as sourceDisplayValue
-	  FROM      ${sourceTable} t1
-	  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = t1.Client_Id AND cl.Is_Deleted = 0
+	  FROM      ${sourceTable} t1 
+	  INNER JOIN CapsPay.Cl_Client cl  WITH (NOLOCK) ON cl.Client_Id = t1.Client_Id AND cl.Is_Deleted = 0
 	  WHERE     t1.Is_Deleted = 0
 	            ${searchValue}
 	  ORDER BY ${orderBy}
@@ -148,9 +148,9 @@
     
     <select id="getCheckStubReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT  Rp.Report_Id
-		FROM    Capspay.Rp_report rp
-		        INNER JOIN Capspay.Rp_report_group_detail rpd ON Rpd.Report_id = Rp.Report_id
-		        INNER JOIN Capspay.Cl_client cl ON Cl.Report_group_id = Rpd.Report_group_id
+		FROM    Capspay.Rp_report rp WITH (NOLOCK) 
+		        INNER JOIN Capspay.Rp_report_group_detail rpd WITH (NOLOCK) ON Rpd.Report_id = Rp.Report_id
+		        INNER JOIN Capspay.Cl_client cl WITH (NOLOCK) ON Cl.Report_group_id = Rpd.Report_group_id
 		WHERE   Cl.Client_id = #{clientId}
 		        AND Rp.Is_check = 1;     
     </select>
@@ -163,7 +163,7 @@
 	               report.is_check AS isCheck,
 	               report.child_report_code AS childReportCode,
 	               report.is_generic_disk_export AS isGenericDiskExport
-	    FROM       Capspay.Rp_Report report
+	    FROM       Capspay.Rp_Report report WITH (NOLOCK) 
 	    WHERE      report.report_name = #{automatedReportName}
 	               AND report.is_deleted = 0 
 	 </select>

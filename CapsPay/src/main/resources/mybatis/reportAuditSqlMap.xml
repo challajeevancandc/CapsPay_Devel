@@ -20,8 +20,9 @@
  			AND file_ext = #{fileExt}
     </select>
     
-    <select id="getAuditRowById" parameterType ="java.lang.Integer" resultType="com.capspay.model.reports.ReportAudit">		
- 		SELECT  report_audit_id AS reportAuditId,
+    <select id="getAuditRowById" parameterType ="java.lang.Integer" resultType="com.capspay.dto.reports.SubmitReportAuditDto">		
+ 		SELECT  TOP(1)
+ 				report_audit_id AS reportAuditId,
                 file_name AS fileName,
                 file_ext AS fileExt,
                 report_id AS reportId,
@@ -46,7 +47,38 @@
                 batch_id AS batchId,
                 is_error AS isError
         FROM    capspay.rp_report_audit
-        WHERE   report_audit_id = #{reportId}
+        WHERE   report_audit_id = #{auditReportId}
+                AND remove_datetime IS NULL;
+    </select>
+    
+     <select id="getSubmitAuditRowById" parameterType ="java.lang.Integer" resultType="com.capspay.dto.reports.SubmitReportAuditDto">		
+ 		SELECT  TOP(1)
+ 				report_audit_id AS reportAuditId,
+                file_name AS fileName,
+                file_ext AS fileExt,
+                report_id AS reportId,
+                report_name_id AS reportNameId,
+                security_user_id AS securityUserId,
+                eor_id AS eorId,
+                invoice_group_id AS invoiceGroupId,
+                report_params AS reportParams,
+                created_on AS createdOn,
+                report_complete_datetime AS reportCompleteDatetime,
+                build_elap_time AS buildElapTime,
+                report_submit_type AS reportSubmitType,
+                is_crystal AS isCrystal,
+                is_pdf_only AS isPdfOnly,
+                is_user_viewable AS isUserViewable,
+                viewed_datetime AS viewedDatetime,
+                viewer_id AS viewerId,
+                viewed_count AS viewedCount,
+                remove_datetime AS removeDatetime,
+                report_group_id AS reportGroupId,
+                project_id AS projectId,
+                batch_id AS batchId,
+                is_error AS isError
+        FROM    capspay.Rp_Submit_Report_Audit
+        WHERE   report_audit_id = #{auditReportId}
                 AND remove_datetime IS NULL;
     </select>
     
