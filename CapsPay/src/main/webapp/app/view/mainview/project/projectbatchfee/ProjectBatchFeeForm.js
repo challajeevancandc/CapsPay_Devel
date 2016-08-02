@@ -112,6 +112,7 @@ Ext.define(
 													},
 													{
 														xtype : 'fieldcontainer',
+														reference : 'trackingKeysFieldSet1',
 														width : '100%',
 														layout : {
 															type : 'hbox',
@@ -174,6 +175,7 @@ Ext.define(
 													},
 													{
 														xtype : 'fieldcontainer',
+														reference : 'trackingKeysFieldSet2',
 														width : '100%',
 														layout : {
 															type : 'hbox',
