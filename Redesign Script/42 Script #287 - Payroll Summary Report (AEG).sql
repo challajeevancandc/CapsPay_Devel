@@ -1,0 +1,1 @@
+UPDATE CapsPay.Rp_Report SET Is_Crystal = 0, File_Name = 'payroll_summary_aeg.jasper', Updated_On = GETDATE(), Update_Count = Update_Count + 1 WHERE Report_Code = 'TJ_PAYSUMAEG'
