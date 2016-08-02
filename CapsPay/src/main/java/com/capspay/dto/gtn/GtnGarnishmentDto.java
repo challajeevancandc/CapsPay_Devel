@@ -89,6 +89,8 @@ public class GtnGarnishmentDto implements Serializable {
 	
 	private BigDecimal ytdGarnishmentAmount;
 	
+	private BigDecimal disposibleIncome;
+	
 	public Long getEorEmployeeId() {
 		return eorEmployeeId;
 	}
@@ -415,6 +417,14 @@ public class GtnGarnishmentDto implements Serializable {
 
 	public void setYtdGarnishmentAmount(BigDecimal ytdGarnishmentAmount) {
 		this.ytdGarnishmentAmount = ytdGarnishmentAmount;
+	}
+
+	public BigDecimal getDisposibleIncome() {
+		return disposibleIncome;
+	}
+
+	public void setDisposibleIncome(BigDecimal disposibleIncome) {
+		this.disposibleIncome = disposibleIncome;
 	}
 
 }
