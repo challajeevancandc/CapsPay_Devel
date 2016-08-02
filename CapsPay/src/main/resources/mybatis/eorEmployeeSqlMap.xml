@@ -442,6 +442,7 @@
 		          COALESCE(t2.zip, '') AS zip,
 		          COALESCE(t2.country, '') AS country,
 		          t3.user_id AS userId,
+		          t1.employee_ganishment_description AS employeeGanishmentDescription,
 		          COALESCE((SELECT     SUM(eegc.amount)
 		                    FROM       Capspay.Eo_Eor_Employee_Garnishment_Credit eegc
 		                    INNER JOIN Capspay.Pr_Invoice_Group igp ON eegc.invoice_group_id = igp.invoice_group_id

@@ -51,6 +51,7 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 	private Date updateDatetime;
 	private Date createDatetime;
 	private Integer updateUser;
+	private String employeeGanishmentDescription;
 
 	private String userId;
 	private String garnishmentType;
@@ -405,6 +406,14 @@ public class EorEmployeeGarnishmentDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getEmployeeGanishmentDescription() {
+		return employeeGanishmentDescription;
+	}
+
+	public void setEmployeeGanishmentDescription(String employeeGanishmentDescription) {
+		this.employeeGanishmentDescription = employeeGanishmentDescription;
 	}
 
 	public String getUserId() {

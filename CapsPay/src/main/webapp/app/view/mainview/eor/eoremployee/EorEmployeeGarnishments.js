@@ -125,7 +125,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				forceSelection : true,
 				anchor : '30%',
 				maxWidth : 300,
-				value : '4',
+				value : '2',
 				margin : '5 0 0 0',
 				bind : {
 					store : '{garnishmentTypeComboList}'
@@ -343,6 +343,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						maxWidth : 300,
 						// margin : '0 0 0 10',
 						name : 'userId'
+					},{
+						xtype : 'textareafield',
+						fieldLabel : 'Description',
+						// margin : '5 0 0 10',
+						maxWidth : 350,
+						name : 'employeeGanishmentDescription'
 					} ]
 				}, {
 					xtype : 'fieldcontainer',
@@ -389,7 +395,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'datefield',
 						fieldLabel : 'Expiry Date',
-						margin : '9 0 0 10',
+						margin : '10 0 0 10',
 						format : Helper.getDefaultDateFormat(),
 						maxWidth : 250,
 						name : 'expiryDate'
@@ -421,7 +427,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Final Amount',
-						margin : '5 0 0 10',
+						margin : '20 0 0 10',
 						maxWidth : 250,
 						reference : 'irsFinalAmount',
 						name : 'finalAmount'
@@ -436,7 +442,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
 						maxWidth : 300,
-						margin : '0 0 0 10',
+						margin : '5 0 0 10',
 						name : 'updateDatetime'
 					} ]
 				} ]
@@ -449,7 +455,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 		{
 			// Fieldset in Child Support
 			xtype : 'fieldset',
-			title : 'Child Support',
+			title : 'Support',
 			reference : 'rfChildSupport',
 			hidden : true,
 			margin : '0 0 0 50',
@@ -638,6 +644,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						maxWidth : 300,
 						// margin : '0 0 0 10',
 						name : 'userId'
+					},{
+						xtype : 'textareafield',
+						fieldLabel : 'Description',
+						// margin : '5 0 0 10',
+						maxWidth : 350,
+						name : 'employeeGanishmentDescription'
 					} ]
 				}, {
 					xtype : 'fieldcontainer',
@@ -692,7 +704,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Order Identifier',
-						margin : '7 0 0 10',
+						margin : '12 0 0 10',
 						maxWidth : 300,
 						reference : 'childSupportOrderIdentifier',
 						name : 'orderIdentifier'
@@ -704,7 +716,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Amount',
-						margin : '10 0 0 10',
+						margin : '12 0 0 10',
 						maxWidth : 250,
 						allowBlank : false,
 						name : 'payPeriodAmount'
@@ -722,14 +734,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
-						margin : '6 0 0 10',
+						margin : '15 0 0 10',
 						reference : 'childVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
 						maxWidth : 300,
-						margin : '5 0 0 10',
+						margin : '6 0 0 10',
 						name : 'updateDatetime'
 					} ]
 				} ]
@@ -873,6 +885,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						maxWidth : 300,
 						// margin : '0 0 0 10',
 						name : 'userId'
+					},{
+						xtype : 'textareafield',
+						fieldLabel : 'Description',
+						// margin : '5 0 0 10',
+						maxWidth : 350,
+						name : 'employeeGanishmentDescription'
 					} ]
 				}, {
 					xtype : 'fieldcontainer',
@@ -933,7 +951,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
-						margin : '7 0 0 10',
+						margin : '5 0 0 10',
 						reference : 'bankruptcyVendorName',
 						name : 'vendorName'
 					}, {
@@ -1112,6 +1130,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						maxWidth : 300,
 						// margin : '0 0 0 10',
 						name : 'userId'
+					},{
+						xtype : 'textareafield',
+						fieldLabel : 'Description',
+						// margin : '5 0 0 10',
+						maxWidth : 350,
+						name : 'employeeGanishmentDescription'
 					} ]
 				}, {
 					xtype : 'fieldcontainer',
@@ -1171,19 +1195,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'datefield',
 						fieldLabel : 'Expiry Date',
 						format : Helper.getDefaultDateFormat(),
-						margin : '7 0 0 10',
+						margin : '5 0 0 10',
 						maxWidth : 260,
 						name : 'expiryDate'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Exempt Amount',
-						margin : '6 0 0 10',
+						margin : '5 0 0 10',
 						maxWidth : 260,
 						name : 'payPeriodExemptAmount'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Amount',
-						margin : '6 0 0 10',
+						margin : '5 0 0 10',
 						maxWidth : 260,
 						allowBlank : false,
 						name : 'payPeriodAmount'
@@ -1201,14 +1225,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
-						margin : '6 0 0 10',
+						margin : '15 0 0 10',
 						reference : 'stateVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
 						maxWidth : 300,
-						margin : '0 0 0 10',
+						margin : '5 0 0 10',
 						name : 'updateDatetime'
 					} ]
 				} ]
@@ -1379,6 +1403,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						maxWidth : 300,
 						// margin : '0 0 0 10',
 						name : 'userId'
+					},{
+						xtype : 'textareafield',
+						fieldLabel : 'Description',
+						// margin : '5 0 0 10',
+						maxWidth : 350,
+						name : 'employeeGanishmentDescription'
 					} ]
 				}, {
 					xtype : 'fieldcontainer',
@@ -1426,19 +1456,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'datefield',
 						fieldLabel : 'Expiry Date',
 						format : Helper.getDefaultDateFormat(),
-						margin : '7 0 0 10',
+						margin : '10 0 0 10',
 						maxWidth : 260,
 						name : 'expiryDate'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Exempt Amount',
-						margin : '6 0 0 10',
+						margin : '5 0 0 10',
 						maxWidth : 260,
 						name : 'payPeriodExemptAmount'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Amount',
-						margin : '6 0 0 10',
+						margin : '5 0 0 10',
 						maxWidth : 260,
 						allowBlank : false,
 						name : 'payPeriodAmount'
@@ -1456,24 +1486,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
 						maxWidth : 300,
-						margin : '7 0 0 10',
+						margin : '20 0 0 10',
 						reference : 'otherVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
 						maxWidth : 300,
-						margin : '0 0 0 10',
+						margin : '5 0 0 10',
 						name : 'updateDatetime'
 					} ]
 				} ]
 			} ]
 		},
 		// Fieldset in Other, OTHER_IRS, OTHER_STATE - end
-
+		
 		/*------------------------------------------*/
 		// Fieldset in Credit - Start
-		{
+		/*{
 			// Fieldset in Credit
 			xtype : 'fieldset',
 			title : 'Credit',
@@ -1642,12 +1672,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					} ]
 				} ]
 			} ]
-		},
+		},*/
 		// Fieldset in Credit - end
 
 		/*------------------------------------------*/
 		// Fieldset in Spousal Support - Start
-		{
+		/*{
 			// Fieldset in Spousal Support
 			xtype : 'fieldset',
 			title : 'Spousal Support',
@@ -1936,7 +1966,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					} ]
 				} ]
 			} ]
-		},
+		},*/
 		// Fieldset in Spousal Support - end
 		//]},
 		{

@@ -149,6 +149,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 			return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 		}
 	}, {
+		name : 'employeeGanishmentDescription',
+		type : 'string'
+	}, {
 		name : 'userId',
 		type : 'string'
 	}, {
