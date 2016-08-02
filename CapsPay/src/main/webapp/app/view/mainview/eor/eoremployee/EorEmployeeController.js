@@ -2269,6 +2269,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	// to display Trust Fund Tab based on birth date age less than 18
 	onBirthDateSelect : function(cmb, record, eOpts) {
 		var me = this;
+		var re = /^[0-9]{8}$/;
 		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
 		
 		var nowDate = new Date();
@@ -2283,9 +2284,34 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    	dayCount++;
 	    	past.setDate(past.getDate()+1);
 	    }
-	    if (me.lookupReference('dtEmployeeBirthDate').getRawValue().length >= 10) {
+	    
+		if (me.lookupReference('dtEmployeeBirthDate').getRawValue().length >= 10) {    
 		    if(age <= 18 && dayCount < 6575) {
-		    	Ext.Msg.alert('Info', 'This person is a minor!');
+		    	Helper.showMessage('Info', 'This person is a minor!', null, null);
+		    	if (me.lookupReference('eorEmployeeTrustFund') == undefined){
+		    		if(me.lookupReference('eorEmployeeCorporation') == undefined) {
+			    		me.lookupReference('eorEmployeeTabPanel').insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
+			    			title : 'Trust Fund',
+							reference : 'eorEmployeeTrustFund'
+						}));
+		    		}
+		    		else {
+		    			me.lookupReference('eorEmployeeTabPanel').insert(4,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
+							title : 'Trust Fund',
+							reference : 'eorEmployeeTrustFund'
+						}));
+		    		}
+		    	}
+		    }
+		    else {
+		    	if (me.lookupReference('eorEmployeeTrustFund') != undefined) {
+					me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeTrustFund'),true);
+				}
+		    }
+	    } else if (re.test(me.lookupReference('dtEmployeeBirthDate').getRawValue()) && me.lookupReference('dtEmployeeBirthDate').getRawValue().length == 8) {
+	    	if(age <= 18 && dayCount < 6575) {
+	    		me.lookupReference('dtEmployeeBirthDate').focus();
+	    		Helper.showMessage('Info', 'This person is a minor!', null, null);
 		    	if (me.lookupReference('eorEmployeeTrustFund') == undefined){
 		    		if(me.lookupReference('eorEmployeeCorporation') == undefined) {
 			    		me.lookupReference('eorEmployeeTabPanel').insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
