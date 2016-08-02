@@ -84,10 +84,12 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 					} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 						// Check whether he got paid during this work period.
 						
-						BigDecimal garnishmentAmount = garnishmentDto.getDisposibleIncome()
-								.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
-								.setScale(2, RoundingMode.HALF_UP);
+						BigDecimal garnishmentAmount = garnishmentDto.getNetAmount().add(garnishmentDto.getPeriodNetAmount()).subtract(garnishmentDto.getAmountDue());
 						
+						// Still under IRS pay
+						if (garnishmentAmount.compareTo(BigDecimal.ZERO) < 0) {
+							continue;
+						}
 						
 						GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
 						employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
