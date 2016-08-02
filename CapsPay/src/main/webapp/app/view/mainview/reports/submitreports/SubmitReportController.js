@@ -734,7 +734,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											disabled : true,
 											//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 											value : defaultValues.from == null ? ''	: defaultValues.from,
-											reference : 'searchFrom'+ i
+											reference : 'searchFrom'+ i,
+											listeners : {
+												blur : 'updateTextFromToValue'
+											}
 										} ]
 
 									},
@@ -779,6 +782,19 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				}
 				this.lookupReference(searchFrom).disable();
 				this.lookupReference(searchTo).disable();
+			}
+		}
+	},
+	updateTextFromToValue : function(field, newValue, oldValue, eOpts) {
+		var currentTextRef = field.getReference();
+		if (field.getRawValue() != '') {
+			if (currentTextRef != undefined && currentTextRef != null) {
+				var num = currentTextRef.replace('searchFrom','');
+				var fromTextRef = 'searchFrom' + num;
+				var toTextRef = 'searchTo' + num;
+				if (field.getRawValue() != '') {
+					this.lookupReference(toTextRef).setValue(field.getRawValue());
+				}
 			}
 		}
 	},
