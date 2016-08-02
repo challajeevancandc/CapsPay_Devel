@@ -18,6 +18,23 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
+	     DECLARE @V_Period_W varchar(10) = DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Wk, @P_Pay_Date);
+		DECLARE @V_Period_M varchar(10) = concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(Month, @P_Pay_Date), '00'));
+		DECLARE @V_Period_BW varchar(10) = DATEPART(Yyyy, @P_Pay_Date) * 100 + FLOOR(DATEPART(Wk, @P_Pay_Date) / 2) + DATEPART(Wk, @P_Pay_Date) % 2;
+		DECLARE @V_Period_SM VARCHAR(10) = DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
+                                                       WHEN DATEPART(Dd, @P_Pay_Date) <= 15 THEN
+                                                         ((DATEPART(Mm, @P_Pay_Date) * 2) - 1)
+                                                       ELSE
+                                                         (DATEPART(Mm, @P_Pay_Date) * 2)
+                                                     END;
+		DECLARE @V_Period_SA varchar(10) = DATEPART(Yyyy, @P_Pay_Date) * 100 + CASE
+                                                       WHEN DATEPART(Mm, @P_Pay_Date) < 7 THEN
+                                                         1
+                                                       ELSE
+                                                         2
+                                                     END;
+	   DECLARE @V_Period_Q varchar(10) =  DATEPART(Yyyy, @P_Pay_Date) * 100 + DATEPART(Qq, @P_Pay_Date);
+
           IF OBJECT_ID('tempdb..#temp_garn') IS NOT NULL
             DROP TABLE #temp_garn
 
@@ -215,7 +232,8 @@ AS
             emp_garn.eor_employee_garnishment_id,
             ps.pay_sheet_id
 
-          SELECT garn.*, COALESCE(ytd.ytdGarnishmentAmount, 0) AS ytdGarnishmentAmount, (grs.totalGross - tax.totalTax) AS disposibleIncome
+          SELECT garn.*, COALESCE(ytd.ytdGarnishmentAmount, 0) AS ytdGarnishmentAmount, (grs.totalGross - tax.totalTax) AS disposibleIncome,
+			 COALESCE(periodNet.periodNetAmount, 0) AS periodNetAmount
           FROM   #temp_garn garn
 		INNER JOIN (
 				SELECT sheet.Eor_Employee_Id, SUM(tcg.G_Gross) AS totalGross FROM CapsPay.Tc_Timecard_Gross tcg
@@ -246,6 +264,29 @@ AS
 				    AND ig.Is_Sent_To_Accounting = 1				  
 				    GROUP BY sheet.Eor_Employee_Id
 				) ytd ON ytd.Eor_Employee_Id = garn.eorEmployeeId
+		  LEFT JOIN ( 
+				    SELECT sheet.Eor_Employee_Id, SUM(sheet.Net_Amount) AS periodNetAmount FROM CapsPay.Ps_Pay_Sheet sheet
+				    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
+				    INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
+				    INNER JOIN #temp_garn t1 ON t1.eorEmployeeId = sheet.Eor_Employee_Id 
+				    AND (t1.workPeriod = sheet.Pay_Period_W 
+						  OR t1.workPeriod = sheet.Pay_Period_M 
+						  OR t1.workPeriod = sheet.Pay_Period_Bw 
+						  OR t1.workPeriod = sheet.Pay_Period_Sm
+						  OR t1.workPeriod = sheet.Pay_Period_Q 
+						  OR t1.workPeriod = sheet.Pay_Period_Sa)
+				    WHERE sheet.Is_Deleted = 0 AND eo.Is_Deleted = 0
+				    AND ig.Is_Deleted = 0
+				    AND ig.Is_Sent_To_Accounting = 1			
+				    AND ((eo.Pay_Frequency = 'W' AND sheet.Pay_Period_W = @V_Period_W) 
+						  OR (eo.Pay_Frequency = 'M' AND sheet.Pay_Period_W = @V_Period_M)
+						  OR (eo.Pay_Frequency = 'BW' AND sheet.Pay_Period_W = @V_Period_BW)
+						  OR (eo.Pay_Frequency = 'SM' AND sheet.Pay_Period_W = @V_Period_SM)
+						  OR (eo.Pay_Frequency = 'SA' AND sheet.Pay_Period_W = @V_Period_SA)						  
+					   )
+
+				    GROUP BY sheet.Eor_Employee_Id
+				) periodNet ON periodNet.Eor_Employee_Id = garn.eorEmployeeId
           ORDER  BY
             garn.eorEmployeeId,
             garn.garnishmenttype
