@@ -277181,7 +277181,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
             // setting the contract name and contract scale rate
-            if (selectedRecord.get('otherPayScaleRateList').length > 0) {
+            if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
                 this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
             } else //this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
             //this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
@@ -291797,10 +291797,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                 var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
                 var batchType = batchInformation.get('batchType');
                 var reportName = "caps_tc_batch";
-                var timecardHeaderId = null;
-                if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
-                    timecardHeaderId = selectedTimecard.get('timecardHeaderId');
-                }
+                //var timecardHeaderId = null;
+                /*if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
+					timecardHeaderId = selectedTimecard.get('timecardHeaderId');
+				}*/
                 if (batchType.toUpperCase() == "Extras".toUpperCase()) {
                     reportName = "caps_tc_1day";
                 } else {
@@ -291816,7 +291816,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                         }
                     }
                 }
-                me.showBatchReport(reportName, Helper.getBatchId(), (me.lookupReference('cbFlagged').getValue() ? 1 : 0), (me.lookupReference('cbNotes').getValue() ? 1 : 0), timecardHeaderId);
+                me.showBatchReport(reportName, Helper.getBatchId(), (me.lookupReference('cbFlagged').getValue() ? 1 : 0), (me.lookupReference('cbNotes').getValue() ? 1 : 0), null);
             }
         }
     },
@@ -301142,7 +301142,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN
+                'ssn': txtSSN,
+                'isInternalUser': Helper.isInternalUser ? 1 : 0
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303168,7 +303169,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN
+            'ssn': txtSSN,
+            'isInternalUser': Helper.isInternalUser ? 1 : 0
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303183,7 +303185,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
-        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -311611,9 +311612,9 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeModel',
 Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeController', {
     extend: Ext.app.ViewController,
     /*
-					 * this mixin provides the save/delete/update/clear/refresh
-					 * functionality on respective button click
-					 */
+	 * this mixin provides the save/delete/update/clear/refresh
+	 * functionality on respective button click
+	 */
     mixins: [
         CapsPay.util.CommonToolbarFunction
     ],
@@ -311807,8 +311808,11 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeControl
                     me.lookupReference('tk10Column').hide();
                 }
             } else {
-                if (me.lookupReference('trackingKeysFieldSet')) {
-                    me.lookupReference('trackingKeysFieldSet').hide();
+                if (me.lookupReference('trackingKeysFieldSet1')) {
+                    me.lookupReference('trackingKeysFieldSet1').hide();
+                }
+                if (me.lookupReference('trackingKeysFieldSet2')) {
+                    me.lookupReference('trackingKeysFieldSet2').hide();
                 }
             }
         }
@@ -311926,6 +311930,7 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
                         },
                         {
                             xtype: 'fieldcontainer',
+                            reference: 'trackingKeysFieldSet1',
                             width: '100%',
                             layout: {
                                 type: 'hbox',
@@ -311988,6 +311993,7 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm', 
                         },
                         {
                             xtype: 'fieldcontainer',
+                            reference: 'trackingKeysFieldSet2',
                             width: '100%',
                             layout: {
                                 type: 'hbox',
@@ -317095,7 +317101,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
-        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -371957,5 +371962,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
