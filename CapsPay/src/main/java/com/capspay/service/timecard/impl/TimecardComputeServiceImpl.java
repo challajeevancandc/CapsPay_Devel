@@ -1197,9 +1197,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(workLocationId, timecardDay.getGridDate(), workState);
 				
-				BigDecimal minimumFederalHourlyRate = new BigDecimal("0.00");
-				
-				BigDecimal minimumStateRate = new BigDecimal("0.00");
+				BigDecimal minimumFederalHourlyRate = BigDecimal.ZERO;
+				BigDecimal minimumStateRate = BigDecimal.ZERO;
+				BigDecimal dailyPayRate = BigDecimal.ZERO;
 				Integer locationId = 0;
 				
 				if (minimumWages != null && !minimumWages.isEmpty()) {
@@ -1215,12 +1215,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 						}
 					}
-					
+					dailyPayRate = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getHourlyPayRate() : originalTch.getHourlyPayRate();
 					if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getHourlyPayRate().compareTo(minimumFederalHourlyRate) < 0)) {
 						originalTch.setIsCalcError(1);
 						//timecardDay.setIsRateLessThanScale(1);
 						originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
-					} else if (timecardDay.getHourlyPayRate().compareTo(minimumStateRate) < 0) {
+					} else if (dailyPayRate.compareTo(minimumStateRate) < 0) {
 						originalTch.setIsCalcError(1);
 						//timecardDay.setIsRateLessThanScale(1);
 						if (locationId > 0) {
