@@ -82,7 +82,27 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 						
 						employeeGarnishments.add(employeeGarnishment);
 					} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-						// Check whether he got paid during this work period
+						// Check whether he got paid during this work period.
+						
+						BigDecimal garnishmentAmount = garnishmentDto.getDisposibleIncome()
+								.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
+								.setScale(2, RoundingMode.HALF_UP);
+						
+						
+						GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
+						employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
+						employeeGarnishment.setAmountCalculatedOn(garnishmentDto.getNetAmount());
+						employeeGarnishment.setCalcBy("FLAT");
+						employeeGarnishment.setDeductionAmount(garnishmentAmount);
+						employeeGarnishment.setEorEmployeeMtfId(null);
+						employeeGarnishment.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
+						employeeGarnishment.setIsNotTaken(0);
+						employeeGarnishment.setDeductionDate(DateUtil.getCurrentDate());
+						employeeGarnishment.setUpdatedBy(updateUser);
+						employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
+						employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
+						
+						employeeGarnishments.add(employeeGarnishment);
 						
 					}
 				}

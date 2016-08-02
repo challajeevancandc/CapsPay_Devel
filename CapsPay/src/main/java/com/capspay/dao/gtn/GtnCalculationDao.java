@@ -30,6 +30,7 @@ import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
+import com.capspay.model.reports.SubmitReportAudit;
 
 public interface GtnCalculationDao {
 
@@ -144,5 +145,7 @@ public interface GtnCalculationDao {
 	void updatePsPaySheetForGarnishment(List<GtnPsDeductionDto> employeeGarnishments);
 
 	void updatePsPaymentForGarnishment(List<GtnPsPaymentDto> savedPsPayments);
+
+	SubmitReportAudit saveSubmitReportAuditRow(SubmitReportAudit auditRow);
 	
 }

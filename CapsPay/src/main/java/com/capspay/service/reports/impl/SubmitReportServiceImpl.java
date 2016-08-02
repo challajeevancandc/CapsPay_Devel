@@ -10,7 +10,6 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.InvocationTargetException;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -26,7 +25,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -34,20 +32,6 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
-
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExporterParameter;
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
-import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
-import net.sf.jasperreports.engine.util.JRLoader;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
@@ -77,8 +61,7 @@ import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
-import com.capspay.model.reports.ReportAudit;
-import com.capspay.model.reports.SubmitReportAudit;
+import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
@@ -96,6 +79,20 @@ import com.lowagie.text.pdf.PdfName;
 import com.lowagie.text.pdf.PdfNumber;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
+
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -118,6 +115,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+
+	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
 
 	@Override
 	public List<ReportComboDto> getSubmitReportComboList() throws Exception {
@@ -207,11 +206,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return reports;
 	}
 
+	@Override
 	public Map<String, String> buildReport(Map<String, String> parameters) throws Exception {
 		
-		if (logger.isDebugEnabled()) {
-			logger.debug("*********\n\t Received request for report '" + parameters.get("reportName") + "'");
-		}
+		logger.debug("*********\n\t Received request for report '" + parameters.get("reportName") + "'");
 
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -291,9 +289,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			Map<String, String> reportResults;
-			if (report.getIsCrystal() == 1) {
-				reportResults = buildCrystalReport(parametersCopy, report, baseDir, useOutPath);
-			} else if (report.getStoreProcedureName() != null && !report.getStoreProcedureName().isEmpty()) {
+			
+			if (report.getStoreProcedureName() != null && !report.getStoreProcedureName().isEmpty()) {
 				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
 			} else {
 				reportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath);
@@ -333,9 +330,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 
 				Map<String, String> outPathReportResults;
-				if (report.getIsCrystal() == 1) {
-					outPathReportResults = buildCrystalReport(parametersCopy, report, baseDir, useOutPath);
-				} else if (report.getStoreProcedureName() != null && !report.getStoreProcedureName().isEmpty()) {
+				
+				if (report.getStoreProcedureName() != null && !report.getStoreProcedureName().isEmpty()) {
 					outPathReportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
 				} else {
 					outPathReportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath);
@@ -372,11 +368,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(parameters);
 		if (useOutPath && auditRow != null) {
-			SubmitReportAudit reportAudit = new SubmitReportAudit();
+			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
-			//auditRow = this.gtnCalculationService.saveReportAuditRow(auditRow);
-			reportAudit = submitReportDao.saveSubmitReportAuditRow(reportAudit);
+			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 			auditRow.setReportAuditId(reportAudit.getReportAuditId());
 		}
 		// Update params with the newly created id
@@ -526,15 +521,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 
 			buildStartEvent.setEndTime();
-			SubmitReportAudit submitReportAudit= new SubmitReportAudit();
+			SubmitReportAuditDto SubmitReportAuditDto= new SubmitReportAuditDto();
 			if (auditRow != null) {
 				auditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
 				auditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
 
 				if (useOutPath && auditRow.getReportAuditId() != null) {
 					//this.gtnCalculationService.saveReportAuditRow(auditRow);
-					BeanUtils.copyProperties(submitReportAudit, auditRow);
-					submitReportDao.saveSubmitReportAuditRow(submitReportAudit);
+					BeanUtils.copyProperties(SubmitReportAuditDto, auditRow);
+					gtnCalculationService.saveSubmitReportAuditRow(SubmitReportAuditDto);
 				}
 
 				// TODO: will need to handle user viewerable options.
@@ -587,9 +582,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	}
 
-		// TODO Auto-generated method stub
-
-		public  Map<String,String> buildStoredProcedureReport(Map<String,String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean usingOutPath) throws IllegalAccessException, InvocationTargetException{
+	public  Map<String,String> buildStoredProcedureReport(Map<String,String> paramsCopy, ReportComboDto report, File baseDir, String eorExportDir, boolean usingOutPath) throws Exception{
 
 		Map<String, String> results = new HashMap<String, String>();
 
@@ -622,10 +615,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		// Insert initial row in the database
 		ReportAuditDto auditRow = AuditReportUtil.buildInitialAuditRow(paramsCopy);
 		if (usingOutPath && auditRow != null) {
-			SubmitReportAudit reportAudit = new SubmitReportAudit();
+			SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
 			BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 			BeanUtils.copyProperties(reportAudit, auditRow);
-			reportAudit = submitReportDao.saveSubmitReportAuditRow(reportAudit);
+			reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
 			auditRow.setReportAuditId(reportAudit.getReportAuditId());
 		}
 		// Update params with the newly created id
@@ -757,417 +750,25 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 	 }
 
-	private static String buildParamsToSV(Map<String, String> params,
-			Set<String> keys) {
-		StringBuilder sb = new StringBuilder();
-		for (String key : keys) {
-			sb.append("|").append(key).append("=").append(params.get(key));
-		}
-		return sb.toString().substring(1);
-	}
-
-	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
-
 	private static String removeTrailingSpaces(String input) {
 		Matcher matcher = trailingSpaces.matcher(input);
 		String output = matcher.replaceAll(",");
 		return output;
-	}
-	private Map<String, String> buildCrystalReport(Map<String, String> params, ReportComboDto report, File baseDir, boolean usingOutPath) {
-		return null;
-		/*
-		 * Map<String,String> results = new HashMap<String,String>();
-		 * 
-		 * String fileName = report.getFileName(); //file system name xxxx.yyy
-		 * String rptName =
-		 * report.getReportName().replaceAll("[^\\d|^\\w]","_"); String
-		 * uniqFilename = ReportUtil.getUniqFilename(rptName);
-		 * params.put("uniqFilename",uniqFilename);
-		 * params.put("reportName",rptName);//name of the report
-		 * "Invoice / Tax Wage Statement"
-		 * 
-		 * String reportFormat = params.remove("reportFormat");
-		 * results.put("fileExt",reportFormat.toLowerCase());
-		 * params.put("fileExt",reportFormat.toLowerCase());
-		 * 
-		 * 
-		 * //Insert initial row in the database ReportAudit auditRow =
-		 * AuditReportUtil.buildInitialAuditRow(params); if (usingOutPath &&
-		 * auditRow != null) {
-		 * this.submitReportDao.insertReportAuditRow(auditRow); } //Update
-		 * params with the newly created id
-		 * params.put("reportAuditId",auditRow.getReportAuditId()+"");
-		 * 
-		 * 
-		 * Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
-		 * ReportEvent buildStart = new
-		 * ReportEvent("'"+rptName+"' Build Start");
-		 * reportEvents.add(buildStart);
-		 * 
-		 * File sourceFile = new
-		 * File(environment.getProperty("FILESERVER_RPTPATH"),fileName);
-		 * if(!sourceFile.exists()){ String msg =
-		 * "Report "+rptName+" cannot be found on the server. "+
-		 * "Please be sure it has been compiled and placed on the server.";
-		 * results.put("ERROR",msg); return results; }
-		 * 
-		 * Connection con = null; ResultSet rs = null; ReportClientDocument
-		 * reportClientDocument = null; BufferedInputStream bufIS = null;
-		 * FileOutputStream fos = null; try{ //Should only be called once for
-		 * each application start if(schema==null){ Context context = new
-		 * InitialContext();
-		 * 
-		 * int dbConnectorNum = report.getIsDatabaseConnection(); Object
-		 * contextConn = null; if (dbConnectorNum > 0) { try { contextConn =
-		 * context.lookup("java:comp/env/jdbc/capspayReport"+dbConnectorNum); }
-		 * catch(Exception e) { dbConnectorNum = 0; } } if ((dbConnectorNum ==
-		 * 0) || (contextConn == null)) { contextConn =
-		 * context.lookup("java:comp/env/jdbc/capspayReport"); }
-		 * 
-		 * DataSource dataSource = (DataSource) contextConn; con =
-		 * dataSource.getConnection();
-		 * con.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
-		 * con.setReadOnly(true); schema = con.getMetaData().getURL(); //This is
-		 * a bit hacky using the connection url but unless a query is returned
-		 * database metadata //can't be used. // schema =
-		 * schema.substring(schema.lastIndexOf("/")+1,schema.indexOf("?")); }
-		 * 
-		 * ReportEvent fileRead = new ReportEvent("'"+rptName+"' file load");
-		 * reportEvents.add(fileRead); reportClientDocument = new
-		 * ReportClientDocument();
-		 * reportClientDocument.setReportAppServer(ReportClientDocument
-		 * .inprocConnectionString);
-		 * reportClientDocument.open(sourceFile.getAbsolutePath(),
-		 * OpenReportOptions._openAsReadOnly); //
-		 * reportClientDocument.getDatabaseController
-		 * ().logon(BWReports.CRYSTAL_DB_USERNAME,
-		 * BWReports.CRYSTAL_DB_PASSWORD); fileRead.setEnd();
-		 * 
-		 * DatabaseController databaseController =
-		 * reportClientDocument.getDatabaseController();
-		 * 
-		 * Tables tables = databaseController.getDatabase().getTables();
-		 */
-		/**
-		 * For debugging
-		 */
-		/*
-		 * // tables =
-		 * reportClientDocument.getDatabaseController().getDatabase()
-		 * .getTables(); // System.out.println(
-		 * "\n\n************************** CRYSTAL DATASOURCE INFO"); // for
-		 * (int i=0; i < tables.size(); i++) { // ITable originalTable =
-		 * tables.getTable(i); // IConnectionInfo tInfo =
-		 * originalTable.getConnectionInfo(); // PropertyBag pBag =
-		 * tInfo.getAttributes(); // IStrings iStrings = pBag.getPropertyIDs();
-		 * // System.out.println("//// TABLE "+i); // for(int j=0;
-		 * j<iStrings.size(); j++){ // String key = iStrings.get(j); //
-		 * System.out.println("\t"+key+" = "+pBag.getStringValue(key)); // } //
-		 * } //
-		 * System.out.println("EOF ******************* CRYSTAL DATASOURCE INFO\n\n"
-		 * ); // System.out.println(
-		 * "\n\n************************** CRYSTAL DATADEFINITION INFO"); //
-		 * IDataDefinition dataDefinition = //
-		 * reportClientDocument.getDataDefController().getDataDefinition(); //
-		 * for(IField field : dataDefinition.getFormulaFields()){ // if(field
-		 * instanceof FormulaField) //
-		 * System.out.println(((FormulaField)field).getText()); // } //
-		 * System.out
-		 * .println("EOF ******************* CRYSTAL DATADEFINITION INFO\n\n");
-		 * // System.out.println(
-		 * "\n\n************************** CRYSTAL CUSTOMFUNCTIONS INFO"); // //
-		 * IDataDefinition dataDefinition = // //
-		 * reportClientDocument.getDataDefController().getDataDefinition(); //
-		 * for(ICustomFunction field : dataDefinition.getCustomFunctions()){ //
-		 * System.out.println(field.getText()); // } // System.out.println(
-		 * "EOF ******************* CRYSTAL CUSTOMFUNCTIONS INFO\n\n");
-		 * 
-		 * for (int i=0; i < tables.size(); i++) { ITable originalTable =
-		 * tables.getTable(i); IConnectionInfo tInfo =
-		 * originalTable.getConnectionInfo();
-		 * 
-		 * PropertyBag nuBag = new PropertyBag();
-		 * nuBag.put("JNDI Datasource Name", "capspayReport");
-		 * nuBag.put("JNDI Initial Context", "java:/comp/env/jdbc");
-		 * //nuBag.put("Connection String", schema);
-		 * nuBag.put("Trusted_Connection", "b(true)");
-		 * nuBag.put("Integrated Security", false); nuBag.put("URI",
-		 * "net.sourceforge.jtds.jdbc.Driver");
-		 * 
-		 * //nuBag.put("Connection URL", schema);
-		 * nuBag.put("Database Class Name", "net.sourceforge.jtds.jdbc.Driver");
-		 * nuBag.put("Use JDBC", "false"); nuBag.put("Server Type",
-		 * "JDBC (JNDI)"); nuBag.put("Database DLL","crdb_jdbc.dll");
-		 * 
-		 * tInfo.setKind(ConnectionInfoKind.SQL); tInfo.setAttributes(nuBag);
-		 * 
-		 * originalTable.setConnectionInfo(tInfo);
-		 * 
-		 * // System.out.println(tInfo.getUserName() + "-- " +
-		 * tInfo.getPassword());
-		 * 
-		 * String qName = originalTable.getQualifiedName(); qName =
-		 * schema.substring(schema.lastIndexOf("=") + 1, schema.length()) +
-		 * qName.substring(qName.indexOf("."), qName.length());
-		 * 
-		 * System.out.println(schema); originalTable.setQualifiedName(qName);
-		 * 
-		 * System.out.println("starting setTableLocation "+(new
-		 * Date()).toString());
-		 * databaseController.setTableLocation(originalTable,
-		 * tables.getTable(i));
-		 * System.out.println("finished setTableLocation "+(new
-		 * Date()).toString());
-		 * 
-		 * } //Do the subreports SubreportController subReportController =
-		 * reportClientDocument.getSubreportController(); IStrings
-		 * subreportNames = subReportController.getSubreportNames(); for(int
-		 * j=0; j<subreportNames.size(); j++){ String subreportName =
-		 * subreportNames.get(j); ISubreportClientDocument subreport =
-		 * subReportController.getSubreport(subreportName);
-		 * 
-		 * DatabaseController subdatabaseController =
-		 * subreport.getDatabaseController(); Tables subtables =
-		 * subdatabaseController.getDatabase().getTables(); for (int i=0; i <
-		 * subtables.size(); i++) { ITable originalTable =
-		 * subtables.getTable(i); IConnectionInfo tInfo =
-		 * originalTable.getConnectionInfo();
-		 * 
-		 * PropertyBag nuBag = new PropertyBag();
-		 * nuBag.put("JNDI Datasource Name", "report-submit");
-		 * nuBag.put("JNDI Initial Context", "java:/comp/env/jdbc");
-		 * nuBag.put("Database Name",schema); nuBag.put("Database",schema);
-		 * nuBag.put("Trusted_Connection", "b(true)");
-		 * nuBag.put("Database Class Name", "net.sourceforge.jtds.jdbc.Driver");
-		 * nuBag.put("Server Type", "JDBC (JNDI)");
-		 * nuBag.put("Database DLL","crdb_jdbc.dll");
-		 * 
-		 * tInfo.setAttributes(nuBag); originalTable.setConnectionInfo(tInfo);
-		 * 
-		 * String qName = originalTable.getQualifiedName(); qName =
-		 * schema.substring(schema.lastIndexOf("=") + 1, schema.length()) +
-		 * qName.substring(qName.indexOf("."), qName.length());
-		 * originalTable.setQualifiedName(qName);
-		 * 
-		 * subdatabaseController.setTableLocation(subtables.getTable(i),
-		 * originalTable); } }
-		 * 
-		 * // System.out.println("starting verifyDatabase "+(new
-		 * Date()).toString()); // reportClientDocument.verifyDatabase(); //
-		 * System.out.println("finished verifyDatabase "+(new
-		 * Date()).toString());
-		 * 
-		 * 
-		 * 
-		 * 
-		 * ReportEvent paramFill = new
-		 * ReportEvent("'"+rptName+"' read and build params");
-		 * reportEvents.add(paramFill); ITable table =
-		 * reportClientDocument.getDatabase().getTables().get(0);
-		 * ParameterFieldController parameterFieldController =
-		 * reportClientDocument
-		 * .getDataDefController().getParameterFieldController();
-		 * for(IParameterField param : ((IProcedure)table).getParameters()){
-		 * String pName = param.getName(); //All params are String at the
-		 * moment... no need to coerce.
-		 * log.debug("Crystal report: '"+rptName+"'");
-		 * 
-		 * String val = ""; if (pName.startsWith("@")) { val =
-		 * params.get(pName.substring(1)); } else { val = params.get(pName); }
-		 * 
-		 * if(val != null ) { val =
-		 * val.equalsIgnoreCase("true")?"1":val.equalsIgnoreCase
-		 * ("false")?"0":val; logger.debug(val+", -- "+pName); } else {
-		 * logger.debug("null, -- "+pName); }
-		 *//**
-		 * NOTE: see xi4_rasjava_apiRef_en/index.html. If setting the value
-		 * for a subreport then the first parameter is the name of the
-		 * subreport.
-		 */
-		/*
-		 * try { System.out.println(pName+" --- " + val);
-		 * parameterFieldController.setCurrentValue("",pName,val); }
-		 * catch(Exception e){ logger.error("CRYSTAL REPORT PARAMETER ERROR:");
-		 * logger.error("\t Report: \t"+reportClientDocument.displayName());
-		 * logger.error("\t Param Name: \t"+pName);
-		 * logger.error("\t Param Value: \t"+val);
-		 * logger.error("\t Param Type: \t"+param.getType()); throw new
-		 * Exception(e); } } paramFill.setEnd();
-		 * 
-		 * 
-		 * ReportEvent buildPdf = new
-		 * ReportEvent("'"+rptName+"' build image to memory");
-		 * reportEvents.add(buildPdf); ReportExportFormat reportExportFormat =
-		 * ReportExportFormat.PDF;//Default
-		 *//***
-		 * | Excel Format - XLS
-		 */
-		/*
-		 * ExcelExportFormatOptions excelOptions = null;
-		 * if(reportFormat.equalsIgnoreCase("XLS")){ reportExportFormat =
-		 * ReportExportFormat.MSExcel;
-		 * 
-		 * //Get Excel pagination options excelOptions = new
-		 * ExcelExportFormatOptions();
-		 * if(params.containsKey("ExportPageBreaks")){
-		 * excelOptions.setExportPageBreaks
-		 * (Boolean.valueOf(params.get("ExportPageBreaks")));
-		 * params.remove("ExportPageBreaks"); }
-		 * if(params.containsKey("ConvertDatesToStrings")){
-		 * excelOptions.setConvertDatesToStrings
-		 * (Boolean.valueOf(params.get("ConvertDatesToStrings")));
-		 * params.remove("ConvertDatesToStrings"); }
-		 * if(params.containsKey("ShowGridlines")){
-		 * excelOptions.setShowGridlines
-		 * (Boolean.valueOf(params.get("ShowGridlines")));
-		 * params.remove("ShowGridlines"); }
-		 * 
-		 * //Sets up the column width based on the indicated object
-		 * if(params.containsKey("BaseAreaType")){
-		 * if(ExcelColumnWidthMeasures.WHOLE_REPORT
-		 * .name().equals(params.get("BaseAreaType")))
-		 * excelOptions.setBaseAreaType(AreaSectionKind.wholeReport); else
-		 * if(ExcelColumnWidthMeasures
-		 * .PAGE_HEADER.name().equals(params.get("BaseAreaType")))
-		 * excelOptions.setBaseAreaType(AreaSectionKind.pageHeader); else
-		 * if(ExcelColumnWidthMeasures
-		 * .DETAILS.name().equals(params.get("BaseAreaType")))
-		 * excelOptions.setBaseAreaType(AreaSectionKind.detail); else
-		 * if(ExcelColumnWidthMeasures
-		 * .GROUP_FOOTER.name().equals(params.get("BaseAreaType")))
-		 * excelOptions.setBaseAreaType(AreaSectionKind.groupFooter); else
-		 * if(ExcelColumnWidthMeasures
-		 * .REPORT_FOOTER.name().equals(params.get("BaseAreaType")))
-		 * excelOptions.setBaseAreaType(AreaSectionKind.reportFooter);
-		 * params.remove("BaseAreaType"); } else
-		 * if(params.containsKey("ConstantColWidth")){ try{ //Set up the column
-		 * width based on an points measure Double val =
-		 * Double.valueOf(params.get("ConstantColWidth"));
-		 * excelOptions.setConstantColWidth((int)(val*96/72)); //1 Inch = 72
-		 * Points and 1 Inch = 96 Pixels. Pixels? or x = y * (96/72)
-		 * excelOptions.setUseConstantColWidth(true); } catch(Exception e){
-		 * e.printStackTrace(); } params.remove("ConstantColWidth"); }
-		 * 
-		 * //Export page header and footers
-		 * if(params.containsKey("ExportPageAreaPairType")){
-		 * if(ExcelHdrFtrOptionsEnum
-		 * .ONCE_PER_REPORT.name().equals(params.get("ExportPageAreaPairType")))
-		 * excelOptions
-		 * .setExportPageAreaPairType(ExportPageAreaPairKind.oncePerReport);
-		 * else if(ExcelHdrFtrOptionsEnum.NONE.name().equals(params.get(
-		 * "ExportPageAreaPairType")))
-		 * excelOptions.setExportPageAreaPairType(ExportPageAreaPairKind
-		 * .noPageAreaPair); else
-		 * if(ExcelHdrFtrOptionsEnum.ON_EACH_PAGE.name().equals
-		 * (params.get("ExportPageAreaPairType")))
-		 * excelOptions.setExportPageAreaPairType
-		 * (ExportPageAreaPairKind.forEachPage);
-		 * params.remove("ExportPageAreaPairType"); } }
-		 *//***
-		 * | CSV Format
-		 */
-		/*
-		 * CharacterSeparatedValuesExportFormatOptions csvOptions = null;
-		 * if(reportFormat.equalsIgnoreCase("CSV")){ reportExportFormat =
-		 * ReportExportFormat.characterSeparatedValues; csvOptions = new
-		 * CharacterSeparatedValuesExportFormatOptions();
-		 * csvOptions.setSeparator(","); csvOptions.setDelimiter("\"");
-		 * //csvOptions
-		 * .setExportMode(ICharacterSeparatedValuesExportFormatOptions
-		 * .ExportMode.legacyMode);
-		 * csvOptions.setReportSectionsOption(ExportSectionsOption
-		 * .exportIsolated);
-		 * csvOptions.setGroupSectionsOption(ExportSectionsOption
-		 * .exportIsolated); }
-		 * 
-		 * 
-		 * ExportOptions options = new ExportOptions();
-		 * options.setExportFormatType(reportExportFormat);
-		 * 
-		 * if(excelOptions != null) options.setFormatOptions(excelOptions); else
-		 * if(csvOptions != null ) options.setFormatOptions(csvOptions);
-		 * 
-		 * bufIS = new
-		 * BufferedInputStream(reportClientDocument.getPrintOutputController
-		 * ().export(options),2048); reportClientDocument.close();
-		 * buildPdf.setEnd();
-		 * 
-		 * ReportEvent outputPdf = new
-		 * ReportEvent("'"+rptName+"' output image to file");
-		 * reportEvents.add(outputPdf); String printFile =
-		 * uniqFilename+"."+reportFormat.toLowerCase();
-		 *//**
-		 * If we have an export dir create a base directory using the
-		 * eorExport directory
-		 */
-		/*
-		 * fos = new FileOutputStream(new File(baseDir,printFile)); byte[] bytes
-		 * = new byte[1024]; int bytesRead; while((bytesRead =
-		 * bufIS.read(bytes)) != -1) { fos.write(bytes, 0, bytesRead); }
-		 * fos.flush(); outputPdf.setEnd(); buildStart.setEnd();
-		 * 
-		 * if(logger.isDebugEnabled()){
-		 * logger.debug("Saved Crystal Reports file "+printFile); }
-		 * 
-		 * if (usingOutPath) { auditRow =
-		 * AuditReportUtil.buildParamsToAuditRow(params); if(auditRow != null){
-		 * auditRow
-		 * .setReportCompleteDatetime(reportEvents.peekFirst().getEnd().toDate
-		 * ()); auditRow.setBuildElapTime(new
-		 * Time(Long.parseLong(reportEvents.peekFirst().elapsed())));
-		 * if(auditRow.getReportAuditId() != null){
-		 * this.submitReportDao.updateReportAuditRow(auditRow); } auditRow =
-		 * AuditReportUtil.buildParamsToAuditRow(params); } } //TODO: will need
-		 * to handle user viewerable options.
-		 * results.put("reportAuditId",auditRow.getReportAuditId()+"");
-		 * results.put("reportFormat",reportFormat); } catch(Exception e){
-		 * buildStart.setEnd(); ReportEvent reportError = new
-		 * ReportEvent("'"+rptName+"' BUILD ERROR",new DateTime(),new
-		 * DateTime()); reportEvents.add(reportError); String msg =
-		 * e.getMessage()==null?"Error caused by "+e.toString():e.getMessage();
-		 * if(auditRow != null && auditRow.getReportAuditId() != null){ //
-		 * BWAuditReport.persistAuditRowError(msg, auditRow); }
-		 * logger.error(msg, e); results.put("ERROR",msg); } finally{ if (rs !=
-		 * null) { try { rs.close(); } catch (Exception e) {
-		 * logger.error(e.getMessage());
-		 * logger.error(ExceptionUtils.getStackTrace(e)); //e.printStackTrace();
-		 * } } if (con != null) { try { con.close(); } catch (Exception e) {
-		 * logger.error(e.getMessage());
-		 * logger.error(ExceptionUtils.getStackTrace(e)); e.printStackTrace(); }
-		 * } if (reportClientDocument != null) { try {
-		 * reportClientDocument.close(); } catch (Exception e) {
-		 * logger.error(e.getMessage());
-		 * logger.error(ExceptionUtils.getStackTrace(e)); e.printStackTrace(); }
-		 * } IOUtils.closeQuietly(fos); IOUtils.closeQuietly(bufIS);
-		 * if(logger.isDebugEnabled()){
-		 * logger.debug("******************* BWCrystalReport.buildReport EVENTS"
-		 * ); for(ReportEvent event : reportEvents){
-		 * logger.debug(event.getEventDesc
-		 * ()+" elapsed time = "+event.elapsed()); }
-		 * logger.debug("******************* END BWCrystalReport.buildReport EVENTS"
-		 * ); } }
-		 * 
-		 * return results;
-		 */
 	}
 
 	@Override
 	public File displayReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response) {
 		
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
-		ReportAudit auditRow = new ReportAudit();
+		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
 		String inputFilename = null;
-		boolean isCrystal = false;
-		boolean isTcReport = false;
 		
 		try {
 			if (auditReportId != null) {
 				auditRow = submitReportDao.getAuditRowById(auditReportId);
-				isCrystal = auditRow.isCrystal();
 			} else {
 				// for TC report
-				isTcReport = true;
 				auditRow.setFileName(tcReportName.substring(0, tcReportName.indexOf(ApplicationConstants.STR_PERIOD)));
 				auditRow.setFileExt("jprint");
 			}
@@ -1175,42 +776,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			inputFilename = auditRow.getFileName() + ApplicationConstants.STR_PERIOD + auditRow.getFileExt();
 
 			// Streams the export directly to the client.
-			ReportEvent startEvent = new ReportEvent("'" + inputFilename + "' Client Stream start isCrystal = " + isCrystal);
-			reportEvents.add(startEvent);
 
 			// Export all .jprint files to PDF if they don't already exist
 			if (auditRow.getFileExt().equals("jprint")) {
 				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
 				if (jprintFile.exists() && jprintFile.canRead() && jprintFile.length() != 0) {
-					/**
-					 * This will create a new report in the format of PDF so it
-					 * is logged as a new report and not an update to the
-					 * intermediate .jprint
-					 */
-					if (!isTcReport) {
-						auditRow.setFileExt("pdf");
-						auditRow.setReportSubmitType("User Submitted");
-						auditRow.setUserViewable(true);
-						auditRow.setViewerId(userId); // who viewed the report
-						submitReportDao.insertReportAuditRow(auditRow);
-					}
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
 					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
 					response.setContentType("application/pdf");
 					response.setHeader("Content-Disposition", "inline; filename=\"" + auditRow.getFileName() + ".pdf\"");
-					startEvent.setEndTime();
-					/**
-					 * Update the database
-					 */
-					if (!isTcReport) {
-						auditRow.setReportCompleteDatetime(startEvent.getEndTime().toDate());
-						auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
-						auditRow.setBuildElapTime(new Time(startEvent.elapsedMilliSeconds()));
-						auditRow.setViewerId(userId); // who viewed the report this is a new report so it can only have been viewed once, now.
-						auditRow.setViewedCount(1);
-
-						submitReportDao.updateReportAuditRow(auditRow);
-					}
 				} else {
 					// Jprint file not found
 					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
@@ -1232,14 +806,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						response.setContentType("text/plain");
 					}
 					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + auditRow.getFileName() + ApplicationConstants.STR_PERIOD + fileExt + "\"");
-
-					if (isTcReport) {
-						startEvent.setEndTime();
-						auditRow.setViewedCount(auditRow.getViewedCount() + 1);
-						auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
-						auditRow.setViewerId(userId); // who viewed the report
-						submitReportDao.updateReportAuditRow(auditRow);
-					}
 				} else {
 					// File not found
 					response.setContentType("application/text");
@@ -1273,7 +839,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response) {
 		
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
-		SubmitReportAudit auditRow = new SubmitReportAudit();
+		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
 		String inputFilename = null;
 		boolean isCrystal = false;
@@ -1281,7 +847,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		try {
 			if (auditReportId != null) {
-				auditRow = submitReportDao.getAuditRowByIdForSubmitReports(auditReportId);
+				auditRow = submitReportDao.getSubmitAuditRowById(auditReportId);
 				isCrystal = auditRow.isCrystal();
 			} else {
 				// for TC report
@@ -1310,7 +876,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						auditRow.setReportSubmitType("User Submitted");
 						auditRow.setUserViewable(true);
 						auditRow.setViewerId(userId); // who viewed the report
-						submitReportDao.insertSubmitReportAuditRow(auditRow);
+						gtnCalculationService.saveSubmitReportAuditRow(auditRow);
 					}
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
 					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
@@ -1327,7 +893,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						auditRow.setViewerId(userId); // who viewed the report this is a new report so it can only have been viewed once, now.
 						auditRow.setViewedCount(1);
 
-						submitReportDao.saveSubmitReportAuditRow(auditRow);
+						gtnCalculationService.saveSubmitReportAuditRow(auditRow);
 					}
 				} else {
 					// Jprint file not found
@@ -1356,7 +922,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						auditRow.setViewedCount(auditRow.getViewedCount() + 1);
 						auditRow.setViewedDatetime(startEvent.getEndTime().toDate());
 						auditRow.setViewerId(userId); // who viewed the report
-						submitReportDao.saveSubmitReportAuditRow(auditRow);
+						gtnCalculationService.saveSubmitReportAuditRow(auditRow);
 					}
 				} else {
 					// File not found
@@ -1947,7 +1513,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			// Delete the intermediate .jprint
 			FileUtils.deleteQuietly(jprintFile);
-			submitReportDao.removeAuditRowById(deleteParams);
+			gtnCalculationService.removeAuditRowById(deleteParams);
 
 			// Log the new PDF file
 			auditRowDto.setCreatedOn(startPdf.getEndTime().toDate());

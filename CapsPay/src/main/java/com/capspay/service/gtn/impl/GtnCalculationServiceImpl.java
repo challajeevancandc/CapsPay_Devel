@@ -30,6 +30,7 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.gtn.AdjustmentDto;
@@ -53,10 +54,12 @@ import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
+import com.capspay.dto.reports.SubmitReportAuditDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.model.reports.ReportAudit;
+import com.capspay.model.reports.SubmitReportAudit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
@@ -85,6 +88,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Autowired
 	InvoiceDao invoiceDao;
+	
+	@Autowired
+	SubmitReportDao submitReportDao;
 	
 	@Override
 	public GtnBatchInfoDto getBatchInfo(Long batchId) {
@@ -858,20 +864,21 @@ import com.symmetry.ste.FederalFilingStatus;
 		ReportAudit reportAudit = new ReportAudit();
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
-		
-		/*if (reportAudit.getReportAuditId() == null || reportAudit.getReportAuditId() == 0) {
-			Integer reportAuditId = gtnCalculationDao.getAuditRowIdByName(auditRowDto.getFileName(), auditRowDto.getFileExt());
-		
-			if (reportAuditId != null && reportAuditId != 0) {
-				reportAudit.setReportAuditId(reportAuditId);
-			}
-		} else {
-			reportAudit = getEntityById(ReportAudit.class, reportAudit.getReportAuditId());
-		}*/
-		
-		BeanUtils.copyProperties(reportAudit, auditRowDto);
 		logger.info("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
 		reportAudit = gtnCalculationDao.insertReportAuditRow(reportAudit);
+		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
+		return auditRowDto;
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public SubmitReportAuditDto saveSubmitReportAuditRow(SubmitReportAuditDto auditRowDto) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> saveSubmitReportAuditRow");
+
+		SubmitReportAudit reportAudit = new SubmitReportAudit();
+		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
+		BeanUtils.copyProperties(reportAudit, auditRowDto);
+		reportAudit = gtnCalculationDao.saveSubmitReportAuditRow(reportAudit);
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 		return auditRowDto;
 	}
@@ -887,6 +894,13 @@ import com.symmetry.ste.FederalFilingStatus;
 	public List<GtnGarnishmentDto> getGarnishmentList(final Long invoiceGroupId, final String payDate) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> getGarnishmentList");
 		return gtnCalculationDao.getGarnishmentList(invoiceGroupId, payDate);
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void removeAuditRowById(Map<String, String> deleteParams) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> removeAuditRowById");
+		submitReportDao.removeAuditRowById(deleteParams);
 	}
 }
 

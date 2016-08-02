@@ -19,6 +19,8 @@ import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
+import com.capspay.dto.reports.SubmitReportAuditDto;
+import com.capspay.model.reports.SubmitReportAudit;
 
 public interface GtnCalculationService {
 
@@ -95,4 +97,8 @@ public interface GtnCalculationService {
 	void updateAdjustedBillingTaxes(List<AdjustmentDto> billingTaxes);
 
 	List<GtnGarnishmentDto> getGarnishmentList(Long invoiceGroupId, String payDate) throws Exception;
+
+	SubmitReportAuditDto saveSubmitReportAuditRow(SubmitReportAuditDto auditRowDto) throws Exception;
+
+	void removeAuditRowById(Map<String, String> deleteParams) throws Exception;
 }

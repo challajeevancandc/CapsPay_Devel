@@ -43,6 +43,7 @@ import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.Payment;
 import com.capspay.model.gtn.PsDeduction;
 import com.capspay.model.reports.ReportAudit;
+import com.capspay.model.reports.SubmitReportAudit;
 
 @Repository
 public class GtnCalculationDaoImpl implements GtnCalculationDao {
@@ -541,6 +542,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void updatePsPaymentForGarnishment(List<GtnPsPaymentDto> savedPsPayments) {
 		logger.info("GtnCalculationDaoImpl -> updatePsPaySheetForGarnishment");
 		sessionTemplate.update("gtnCalculationSqlMap.updatePsPaymentForGarnishment", savedPsPayments);
+	}
+	
+	@Override
+	public SubmitReportAudit saveSubmitReportAuditRow(SubmitReportAudit auditRow) {
+		auditRow = entityManager.merge(auditRow);
+		entityManager.flush();
+		return auditRow;
 	}
 	
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {

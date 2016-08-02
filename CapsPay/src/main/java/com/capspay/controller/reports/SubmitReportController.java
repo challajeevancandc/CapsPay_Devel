@@ -1,5 +1,7 @@
 package com.capspay.controller.reports;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.io.File;
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +31,6 @@ import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 /**
  * Reports - Submit Reports Controller
