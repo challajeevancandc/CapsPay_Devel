@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
+import com.capspay.dto.projects.CoordinatorDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.model.projects.ProjectLocation;
 
@@ -94,6 +95,11 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		return sessionTemplate.selectOne("projectLocationSqlMap.getGeoCodeByProjectLocationId", projectLocationId);
 	}
 	
+	
+	public  List<CoordinatorDataDto> getClientCoOrdinatorEmailsByProjectId(Integer projectId) {
+		logger.info("ProjectLocationDaoImpl -> getClientCoOrdinatorEmailsByProjectId");
+		return sessionTemplate.selectList("projectLocationSqlMap.getClientCoOrdinatorEmailsByProjectId", projectId);
+	}
 	
 	@Override
 	public String getSymmetryGeoCode(final String zipCode) {

@@ -161,6 +161,21 @@
 			   AND projectLocation.is_deleted = 0		
 	</select>
 	
+	<select id="getClientCoOrdinatorEmailsByProjectId" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.CoordinatorDataDto">
+		SELECT     su.email AS clientCoOrdinaterEmail,
+		           cl.am_customer_num AS customerNumber,
+		           proj.proj_name AS projectName
+		FROM       Capspay.Cl_Project proj
+		INNER JOIN Capspay.Cl_Client cl WITH ( Nolock ) ON proj.client_id = cl.client_id
+		INNER JOIN Capspay.Cl_Client_Coordinators co WITH ( Nolock ) ON co.client_id = cl.client_id
+		INNER JOIN Capspay.Sys_Security_User su WITH ( Nolock ) ON su.security_user_id = co.coordinator_user_id
+		WHERE      proj.project_id = #{projectId}
+		           AND proj.is_deleted = 0
+		           AND cl.is_deleted = 0
+		           AND co.is_deleted = 0
+		           AND su.is_deleted = 0 
+	</select>
+	
 	<select id="getSymmetryGeoCode" parameterType="java.lang.String" resultType="java.lang.String">
 		SELECT CapsPay.fn_zip_to_geocode(#{zipCode}) as geocode
 	</select>

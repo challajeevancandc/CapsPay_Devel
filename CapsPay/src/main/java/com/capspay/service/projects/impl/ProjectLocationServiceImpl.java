@@ -1,5 +1,6 @@
 package com.capspay.service.projects.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
+import com.capspay.dto.projects.CoordinatorDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.model.projects.ProjectLocation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -22,6 +24,7 @@ import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.EmailService;
 
 @Service(value = "projectLocationService")
 @Transactional
@@ -32,6 +35,9 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	SymmetryAddressVerificationService addressVerificationService;
+	
+	@Autowired
+	EmailService emailService;
 
 	@Override
 	public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
@@ -149,6 +155,25 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				projectLocation.setUpdateDatetime(new Date());
 				projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
 				BeanUtils.copyProperties(projectLocation, projectLocationDto);
+				
+				//mail code for Louisiana, Georgia locations
+				if (projectLocationDto.getState() != null && (projectLocationDto.getState().equals("GA") || projectLocationDto.getState().equals("LA"))) {
+					List<String> coordinatorsEmails = new ArrayList<String>();
+					String ccmails = null;
+					List<CoordinatorDataDto> coordinatorDataDto = new ArrayList<CoordinatorDataDto>();
+					coordinatorDataDto = projectLocationDao.getClientCoOrdinatorEmailsByProjectId(projectLocationDto.getProjectId());
+					String subject = "Client:" + coordinatorDataDto.get(0).getCustomerNumber() + " & Project: " + coordinatorDataDto.get(0).getProjectName() + "";
+					String message = "The project noted above has been set up with a work location of Georgia or Louisiana. Following tax incentive protocols, contact client to determine if they are filing for the incentive.";
+					for (CoordinatorDataDto coordinatorData : coordinatorDataDto) {
+						coordinatorsEmails.add(coordinatorData.getClientCoOrdinaterEmail());
+					}
+					
+					if (coordinatorsEmails.size() > 0) {
+						ccmails = StringUtils.join(coordinatorsEmails, ',');
+						emailService.sendEmail(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
+					}
+				}
+				
 			}
 			
 			//Checking Duplicates

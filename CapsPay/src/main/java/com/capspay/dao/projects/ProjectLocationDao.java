@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
+import com.capspay.dto.projects.CoordinatorDataDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.model.projects.ProjectLocation;
 
@@ -26,4 +27,7 @@ public interface ProjectLocationDao {
 	String getGeoCodeByProjectLocationId(int projectLocationId);
 
 	String getSymmetryGeoCode(String zipCode);
+	
+	List<CoordinatorDataDto> getClientCoOrdinatorEmailsByProjectId(Integer projectId); 
+	
 }
