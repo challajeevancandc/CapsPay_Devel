@@ -91,6 +91,8 @@ public class GtnGarnishmentDto implements Serializable {
 	
 	private BigDecimal disposibleIncome;
 	
+	private BigDecimal periodNetAmount;
+	
 	public Long getEorEmployeeId() {
 		return eorEmployeeId;
 	}
@@ -425,6 +427,14 @@ public class GtnGarnishmentDto implements Serializable {
 
 	public void setDisposibleIncome(BigDecimal disposibleIncome) {
 		this.disposibleIncome = disposibleIncome;
+	}
+
+	public BigDecimal getPeriodNetAmount() {
+		return periodNetAmount;
+	}
+
+	public void setPeriodNetAmount(BigDecimal periodNetAmount) {
+		this.periodNetAmount = periodNetAmount;
 	}
 
 }
