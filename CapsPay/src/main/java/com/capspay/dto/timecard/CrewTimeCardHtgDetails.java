@@ -37,6 +37,7 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isNonUnion;
 	private int isForcePremOtBasedOn10;
 	private int isSameBumpOnPremiumDays;
+	private int isHideDriveTime;
 
 	// Schedule
 	private int unionContractId;
@@ -1073,6 +1074,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setCodNextDayRules(Map<String, HtgCodRule> codNextDayRules) {
 		this.codNextDayRules = codNextDayRules;
+	}
+
+	public int getIsHideDriveTime() {
+		return isHideDriveTime;
+	}
+
+	public void setIsHideDriveTime(int isHideDriveTime) {
+		this.isHideDriveTime = isHideDriveTime;
 	}
 
 }

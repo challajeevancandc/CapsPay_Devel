@@ -544,7 +544,7 @@ public class HtgServiceImpl implements HtgService
 		
 		
 		// Check for drive time
-		if (timecardDay.getTravelHours().compareTo(BigDecimal.ZERO) > 0) {
+		if (htgDetails.getIsHideDriveTime() == 0 && timecardDay.getTravelHours().compareTo(BigDecimal.ZERO) > 0) {
 			// Add drive time/ travel hours for 1X
 			
 			TimecardGrossDto tcg = new TimecardGrossDto();
