@@ -414,7 +414,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				} else if (parameter.getValueClass().equals(String.class)) {
 					filledParametersMap.put(parameter.getName(), parameterValue);
 					logger.debug(parameterValue + ", -- " + parameter.getName());
-				} else {
+				} else { 
+					if (parameter.getValueClass().toString().contains("java.util.Date") && parameter.getValueClass().toString().length() < 23) {
+						parameterValue = parameterValue + " 00:00:00.000";
+					}
 					filledParametersMap.put(parameter.getName(), ReportUtil.typeParameter(parameter.getValueClass(), parameter.getName(), parameterValue));
 				}
 			}
