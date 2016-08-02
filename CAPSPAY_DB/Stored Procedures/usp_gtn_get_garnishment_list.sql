@@ -215,8 +215,26 @@ AS
             emp_garn.eor_employee_garnishment_id,
             ps.pay_sheet_id
 
-          SELECT garn.*, COALESCE(ytd.ytdGarnishmentAmount, 0) AS ytdGarnishmentAmount
+          SELECT garn.*, COALESCE(ytd.ytdGarnishmentAmount, 0) AS ytdGarnishmentAmount, (grs.totalGross - tax.totalTax) AS disposibleIncome
           FROM   #temp_garn garn
+		INNER JOIN (
+				SELECT sheet.Eor_Employee_Id, SUM(tcg.G_Gross) AS totalGross FROM CapsPay.Tc_Timecard_Gross tcg
+				INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
+				INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
+				WHERE tcg.Is_Deleted = 0 AND tch.Is_Deleted = 0
+				      AND sheet.Is_Deleted = 0 AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id
+					 AND tcg.Is_Taxable = 1
+				GROUP BY sheet.Eor_Employee_Id 
+		) grs ON grs.Eor_Employee_Id = garn.eorEmployeeId
+		INNER JOIN (
+			 SELECT sheet.Eor_Employee_Id, SUM(tax.Amount) AS totalTax FROM CapsPay.Ps_Eor_Tax tax
+				INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tax.Timecard_Header_Id
+				INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
+				WHERE tax.Is_Deleted = 0 AND tch.Is_Deleted = 0
+				      AND sheet.Is_Deleted = 0 AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id
+					 AND tax.Is_Employee_Tax = 1
+				GROUP BY sheet.Eor_Employee_Id 
+		) tax ON tax.Eor_Employee_Id = garn.eorEmployeeId
 		LEFT JOIN ( 
 				    SELECT sheet.Eor_Employee_Id, SUM(pd.Amount) AS ytdGarnishmentAmount FROM CapsPay.Ps_Deduction pd
 				    INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
