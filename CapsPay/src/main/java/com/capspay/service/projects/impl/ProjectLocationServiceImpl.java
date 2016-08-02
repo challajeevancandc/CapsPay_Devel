@@ -157,21 +157,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				BeanUtils.copyProperties(projectLocation, projectLocationDto);
 				
 				//mail code for Louisiana, Georgia locations
-				if (projectLocationDto.getState() != null && (projectLocationDto.getState().equals("GA") || projectLocationDto.getState().equals("LA"))) {
-					List<String> coordinatorsEmails = new ArrayList<String>();
-					String ccmails = null;
-					List<CoordinatorDataDto> coordinatorDataDto = new ArrayList<CoordinatorDataDto>();
-					coordinatorDataDto = projectLocationDao.getClientCoOrdinatorEmailsByProjectId(projectLocationDto.getProjectId());
-					String subject = "Client:" + coordinatorDataDto.get(0).getCustomerNumber() + " & Project: " + coordinatorDataDto.get(0).getProjectName() + "";
-					String message = "The project noted above has been set up with a work location of Georgia or Louisiana. Following tax incentive protocols, contact client to determine if they are filing for the incentive.";
-					for (CoordinatorDataDto coordinatorData : coordinatorDataDto) {
-						coordinatorsEmails.add(coordinatorData.getClientCoOrdinaterEmail());
-					}
-					
-					if (coordinatorsEmails.size() > 0) {
-						ccmails = StringUtils.join(coordinatorsEmails, ',');
-						emailService.sendEmail(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
-					}
+				if (projectLocationDto.getState() != null && (projectLocationDto.getState().equals("GA") || projectLocationDto.getState().equals("LA")) && projectLocationDto.getDeleted() == 0) {
+					sendMails(projectLocationDto);
 				}
 				
 			}
@@ -193,6 +180,26 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			e.printStackTrace();
 			throw e;
 		}		
+	}
+	
+	private void sendMails(ProjectLocationDto projectLocationDto) {
+
+		List<String> coordinatorsEmails = new ArrayList<String>();
+		String ccmails = null;
+		List<CoordinatorDataDto> coordinatorDataDto = new ArrayList<CoordinatorDataDto>();
+		coordinatorDataDto = projectLocationDao.getClientCoOrdinatorEmailsByProjectId(projectLocationDto.getProjectId());
+		String subject = "Client:" + coordinatorDataDto.get(0).getCustomerNumber() + " & Project: " + coordinatorDataDto.get(0).getProjectName() + "";
+		String message = "The project noted above has been set up with a work location of Georgia or Louisiana. Following tax incentive protocols, contact client to determine if they are filing for the incentive.";
+		for (CoordinatorDataDto coordinatorData : coordinatorDataDto) {
+			coordinatorsEmails.add(coordinatorData.getClientCoOrdinaterEmail());
+		}
+		
+		if (coordinatorsEmails.size() > 0) {
+			ccmails = StringUtils.join(coordinatorsEmails, ',');
+			System.out.println("the mails are :"+ccmails);
+			emailService.sendEmail(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
+		}
+		
 	}
 	
 	@Override
@@ -231,6 +238,8 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			throw e;
 		}
 	}
+	
+	
 	
 	public void setProjectLocationDao(ProjectLocationDao projectLocationDao) {
 		this.projectLocationDao = projectLocationDao;
