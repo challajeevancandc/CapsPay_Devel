@@ -1217,8 +1217,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 					
 					if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getHourlyPayRate().compareTo(minimumFederalHourlyRate) < 0)) {
+						originalTch.setIsCalcError(1);
+						//timecardDay.setIsRateLessThanScale(1);
 						originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
 					} else if (timecardDay.getHourlyPayRate().compareTo(minimumStateRate) < 0) {
+						originalTch.setIsCalcError(1);
+						//timecardDay.setIsRateLessThanScale(1);
 						if (locationId > 0) {
 							originalTch.getMessageList().add(new MessageDto(0, "Rate is less than Location Minimum Wage of " + minimumStateRate));
 						} else {
