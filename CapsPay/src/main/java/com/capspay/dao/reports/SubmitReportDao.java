@@ -9,7 +9,6 @@ import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
-import com.capspay.model.reports.ReportAudit;
 import com.capspay.model.reports.SubmitReportAudit;
 
 public interface SubmitReportDao {
