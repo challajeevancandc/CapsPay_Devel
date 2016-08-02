@@ -45,8 +45,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 			
 			if (garnishmentList != null && !garnishmentList.isEmpty()) {
 				for (GtnGarnishmentDto garnishmentDto : garnishmentList) {
-					if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-						BigDecimal garnishmentAmount = garnishmentDto.getNetAmount()
+					if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+						BigDecimal garnishmentAmount = garnishmentDto.getDisposibleIncome()
 								.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
 								.setScale(2, RoundingMode.HALF_UP);
 						
@@ -55,8 +55,9 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 						
 						// Check whether YTD crossed
 						
-						if (amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount()) <= 0) {
+						if (amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount()) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0) {
 							// Already met the limit, no need to process this garnishment
+							// If disposible income is less than the federal minimum wage
 							continue;
 						}
 						
@@ -80,6 +81,9 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 						employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
 						
 						employeeGarnishments.add(employeeGarnishment);
+					} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+						// Check whether he got paid during this work period
+						
 					}
 				}
 			}
