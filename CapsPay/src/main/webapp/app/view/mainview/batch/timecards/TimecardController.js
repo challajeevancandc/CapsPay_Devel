@@ -526,11 +526,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
 				var batchType = batchInformation.get('batchType');
 				var reportName = "caps_tc_batch";
-				var timecardHeaderId = null;
+				//var timecardHeaderId = null;
 				
-				if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
+				/*if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
 					timecardHeaderId = selectedTimecard.get('timecardHeaderId');
-				}
+				}*/
 				
 				if(batchType.toUpperCase() == "Extras".toUpperCase()) {
 					reportName = "caps_tc_1day";
@@ -547,7 +547,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					}
 				}
-				me.showBatchReport(reportName, Helper.getBatchId(), (me.lookupReference('cbFlagged').getValue() ? 1 : 0) , (me.lookupReference('cbNotes').getValue() ? 1 : 0), timecardHeaderId);
+				me.showBatchReport(reportName, Helper.getBatchId(), (me.lookupReference('cbFlagged').getValue() ? 1 : 0) , (me.lookupReference('cbNotes').getValue() ? 1 : 0), null);
 			}
 		}
 	},
