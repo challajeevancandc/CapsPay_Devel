@@ -296,7 +296,8 @@ AS
       --  ---------------------------
       SELECT *
       INTO   #tmpkeys
-      FROM   (SELECT     inv.invoice_id AS idInvoice,
+      FROM   (SELECT     DISTINCT
+                         inv.invoice_id AS idInvoice,
                          tch.batch_id AS idbatch,
                          tcg.timecard_header_id AS idtimecard_header,
                          isnull(cliProd.client_prod_job_num_id, 0) AS idclient_prod_job_num,
@@ -373,18 +374,9 @@ AS
                                 OR (batch.batch_id >= @P_Batch_From
                                     AND batch.batch_id <= @P_Batch_To)))
                          AND inv_grp.is_deleted = 0
-              GROUP      BY
-                tcg.timecard_header_id,
-                inv.invoice_id,
-                tch.batch_id,
-                isnull(cliProd.client_prod_job_num_id, 0),
-                tcg.project_employee_id,
-                tch.eor_employee_id,
-                sheet.ssn,
-                concat(isnull(concat(sheet.last_name, ', '), ''), isnull(sheet.first_name, ''), isnull(concat(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id
               UNION ALL
-              SELECT     inv.invoice_id AS idInvoice,
+              SELECT     DISTINCT
+                         inv.invoice_id AS idInvoice,
                          tch.batch_id AS idbatch,
                          tcg.timecard_header_id AS idtimecard_header,
                          isnull(cliProd.client_prod_job_num_id, 0) AS idclient_prod_job_num,
@@ -407,9 +399,7 @@ AS
               INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = sheet.pay_sheet_id
                                                            AND tch.batch_id = batch.batch_id
                                                            AND tch.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
-                                                        AND tcd.is_deleted = 0
-              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_day_id = tcd.timecard_day_id
+              INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                           AND 0 = tcg.is_deleted
               INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
                                                      AND office.is_deleted = 0
@@ -462,18 +452,9 @@ AS
                                 OR (batch.batch_id >= @P_Batch_From
                                     AND batch.batch_id <= @P_Batch_To)))
                          AND inv_grp.is_deleted = 0
-              GROUP      BY
-                tcg.timecard_header_id,
-                inv.invoice_id,
-                tch.batch_id,
-                isnull(cliProd.client_prod_job_num_id, 0),
-                tcg.project_employee_id,
-                tch.eor_employee_id,
-                sheet.ssn,
-                concat(isnull(concat(sheet.last_name, ', '), ''), isnull(sheet.first_name, ''), isnull(concat(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id
               UNION ALL
-              SELECT     inv.invoice_id AS idInvoice,
+              SELECT     DISTINCT
+                         inv.invoice_id AS idInvoice,
                          tch.batch_id AS idbatch,
                          tce.timecard_header_id AS idtimecard_header,
                          isnull(cliProd.client_prod_job_num_id, 0) AS idclient_prod_job_num,
@@ -549,18 +530,9 @@ AS
                                 OR (batch.batch_id >= @P_Batch_From
                                     AND batch.batch_id <= @P_Batch_To)))
                          AND inv_grp.is_deleted = 0
-              GROUP      BY
-                tce.timecard_header_id,
-                inv.invoice_id,
-                tch.batch_id,
-                isnull(cliProd.client_prod_job_num_id, 0),
-                tch.project_employee_id,
-                tch.eor_employee_id,
-                sheet.ssn,
-                concat(isnull(concat(sheet.last_name, ', '), ''), isnull(sheet.first_name, ''), isnull(concat(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id
               UNION ALL
-              SELECT     inv.invoice_id AS idInvoice,
+              SELECT     DISTINCT
+                         inv.invoice_id AS idInvoice,
                          tch.batch_id AS idbatch,
                          tco.timecard_header_id AS idtimecard_header,
                          isnull(cliProd.client_prod_job_num_id, 0) AS idclient_prod_job_num,
@@ -635,17 +607,7 @@ AS
                                     AND inv.invoice_num <= @P_Invoice_To)
                                 OR (batch.batch_id >= @P_Batch_From
                                     AND batch.batch_id <= @P_Batch_To)))
-                         AND inv_grp.is_deleted = 0
-              GROUP      BY
-                tco.timecard_header_id,
-                inv.invoice_id,
-                tch.batch_id,
-                isnull(cliProd.client_prod_job_num_id, 0),
-                tch.project_employee_id,
-                tch.eor_employee_id,
-                sheet.ssn,
-                concat(isnull(concat(sheet.last_name, ', '), ''), isnull(sheet.first_name, ''), isnull(concat(' ', sheet.middle_initial), '')),
-                sheet.eor_loan_out_corp_id) AS TabAl;
+                         AND inv_grp.is_deleted = 0) AS TabAl;
 
       --  batch keys
       SELECT DISTINCT
@@ -1365,7 +1327,7 @@ AS
              inv_min_work_date,
              inv_max_work_date,
              payee AS employee_name,
-             SSN_masked AS cssn,
+             ssn_masked AS cssn,
              '' AS cdescript,
              corp_number,
              corp_name,
