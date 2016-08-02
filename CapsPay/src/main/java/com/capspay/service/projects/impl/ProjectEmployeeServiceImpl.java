@@ -1,6 +1,7 @@
 
 package com.capspay.service.projects.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -389,6 +390,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				} else {
 					saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 				}
+				
 			}
 			return projectEmployeeDto;
 		} catch (Exception e) {
@@ -408,6 +410,16 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				
 				if (batch != null && batch.getBatchStatus().equalsIgnoreCase("Open")) {
 					
+					List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeDto.getProjectEmployeeId());
+					BigDecimal totalExpenses = BigDecimal.ZERO;
+					
+					if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty()) {
+						// get expense total
+						for (ProjectEmployeeExpenseDto projectEmployeeExpenseDto : projectEmployeeExpenseList) {
+							totalExpenses = totalExpenses.add(projectEmployeeExpenseDto.getExpenseTaxable());
+						}
+					}
+					
 					TimecardHeader timecardHeader = new TimecardHeader();
 					timecardHeader.setBatchId(projectEmployeeDto.getBatchId());
 					timecardHeader.setCreatedBy(projectEmployeeDto.getUpdateUser());
@@ -423,6 +435,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setIsPayPremiumOT(projectEmployeeDto.getIsPayPremiumOT());
 					timecardHeader.setStartOfWeek(batch.getWorkStartDate());
 					timecardHeader.setContractId(projectEmployeeDto.getContractId());
+					timecardHeader.setTotalExpenses(totalExpenses);
 					
 					if (projectEmployeeDto.getTimecardHeaderId() != null) {
 						timecardHeader.setTimecardHeaderId(projectEmployeeDto.getTimecardHeaderId());
@@ -453,8 +466,6 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					
 					// save TC expenses from project Employee
 					if (timecardHeader.getTimecardHeaderId() != null && timecardHeader.getTimecardHeaderId() > 0 && projectEmployeeDto.getIsTimecardFound() == 0) {
-						
-						List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeDto.getProjectEmployeeId());
 						
 						if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty()) {
 							
