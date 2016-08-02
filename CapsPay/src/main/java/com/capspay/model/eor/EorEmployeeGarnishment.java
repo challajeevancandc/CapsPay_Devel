@@ -145,6 +145,9 @@ public class EorEmployeeGarnishment implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 
+	@Column(name = "Employee_Ganishment_Description")
+	private String employeeGanishmentDescription;
+	
 	public Integer getEorEmployeeGarnishmentId() {
 		return eorEmployeeGarnishmentId;
 	}
@@ -479,6 +482,14 @@ public class EorEmployeeGarnishment implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getEmployeeGanishmentDescription() {
+		return employeeGanishmentDescription;
+	}
+
+	public void setEmployeeGanishmentDescription(String employeeGanishmentDescription) {
+		this.employeeGanishmentDescription = employeeGanishmentDescription;
 	}
 
 }
