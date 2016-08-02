@@ -330,6 +330,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var toRange = 'toRange' + num;
 			if (field.getValue()) {
 				this.lookupReference(fromRange).enable();
+				this.lookupReference(fromRange).focus();
 				// this.lookupReference(toRange).enable();
 			} else {
 				if(this.lookupReference(fromRange).getValue()) {
@@ -421,6 +422,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var cmbLookup = 'cmbLookup' + num;
 			if (field.getValue()) {
 				this.lookupReference(cmbLookup).enable();
+				this.lookupReference(cmbLookup).focus();
 			} else {
 				if(this.lookupReference(cmbLookup).getValue()) {
 					this.lookupReference(cmbLookup).setValue('');
@@ -521,6 +523,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var toDateRef = 'toDate' + num;
 			if (field.getValue()) {
 				this.lookupReference(fromDateRef).enable();
+				this.lookupReference(fromDateRef).focus();
 				this.lookupReference(toDateRef).enable();
 			} else {
 				if(this.lookupReference(fromDateRef).getValue()) {
@@ -678,6 +681,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var txtGeneric = 'txtGeneric' + num;
 			if (field.getValue()) {
 				this.lookupReference(txtGeneric).enable();
+				this.lookupReference(txtGeneric).focus();
 			} else {
 				if(this.lookupReference(txtGeneric).getValue()) {
 					this.lookupReference(txtGeneric).setValue('');
@@ -772,6 +776,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			var searchTo = 'searchTo' + num;
 			if (field.getValue()) {
 				this.lookupReference(searchFrom).enable();
+				this.lookupReference(searchFrom).focus();
 				this.lookupReference(searchTo).enable();
 			} else {
 				if(this.lookupReference(searchFrom).getValue()) {
