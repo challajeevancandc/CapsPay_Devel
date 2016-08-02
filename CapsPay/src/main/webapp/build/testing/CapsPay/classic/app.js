@@ -277181,7 +277181,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
             // setting the contract name and contract scale rate
-            if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
+            if (selectedRecord.get('otherPayScaleRateList').length > 0) {
                 this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
             } else //this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
             //this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
@@ -301142,8 +301142,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowCo
                 'projectId': projectCmb.getValue(),
                 'lastName': txtLastName,
                 'firstName': txtFirstName,
-                'ssn': txtSSN,
-                'isInternalUser': Helper.isInternalUser ? 1 : 0
+                'ssn': txtSSN
             });
             lookupEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
@@ -303169,8 +303168,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             'projectId': projectCmb.getValue(),
             'lastName': txtLastName,
             'firstName': txtFirstName,
-            'ssn': txtSSN,
-            'isInternalUser': Helper.isInternalUser ? 1 : 0
+            'ssn': txtSSN
         });
         lookupEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
@@ -303185,6 +303183,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
                 }
             }
         });
+        //					lookupEmployeeSearchWindow.destroy();
         //			}
         //		}
         // pass parent controller to pop up window
@@ -317101,6 +317100,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
         });
     },
     sendAjaxRequestforDisplayReport: function(serviceUrl, paramsObject) {
+        var me = this;
         window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
         return;
         var win = Ext.create('Ext.window.Window', {
@@ -324546,6 +324546,10 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
             }
         },
         {
+            name: 'employeeGanishmentDescription',
+            type: 'string'
+        },
+        {
             name: 'userId',
             type: 'string'
         },
@@ -330862,6 +330866,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             formFieldValues.clientId = null;
             formFieldValues.clientName = '';
         }
+        formFieldValues.userId = Helper.getLoginData().userId;
         if (me.currentForm.isValid() && me.isEorEmployeeDeductionClientCheck()) {
             // update the record
             if (formFieldValues.eorEmployeeDeductionId != null && formFieldValues.eorEmployeeDeductionId != '') {
@@ -331160,6 +331165,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var formFieldValues = me.currentForm.getValues();
         formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
+        formFieldValues.userId = Helper.getLoginData().userId;
         if (me.currentForm.isValid() && me.isDDValid() && me.isDirectDepositValidContent(formFieldValues)) {
             // update the record
             if (formFieldValues.eorEmployeePaymentId != null && formFieldValues.eorEmployeePaymentId != '') {
@@ -331321,56 +331327,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             me.lookupReference('rfBankruptcy').hide();
             me.lookupReference('rfState').hide();
             me.lookupReference('rfOther').hide();
-            me.lookupReference('rfCredit').hide();
-            me.lookupReference('rfSpousalSupport').hide();
-        } else if (garnishType == 'CHILD_SUPPORT') {
+        } else if (garnishType == 'SUPPORT') {
             me.lookupReference('rfIRSLevy').hide();
             me.lookupReference('rfChildSupport').show();
             me.lookupReference('rfBankruptcy').hide();
             me.lookupReference('rfState').hide();
             me.lookupReference('rfOther').hide();
-            me.lookupReference('rfCredit').hide();
-            me.lookupReference('rfSpousalSupport').hide();
         } else if (garnishType == 'BANKRUPTCY') {
             me.lookupReference('rfIRSLevy').hide();
             me.lookupReference('rfChildSupport').hide();
             me.lookupReference('rfBankruptcy').show();
             me.lookupReference('rfState').hide();
             me.lookupReference('rfOther').hide();
-            me.lookupReference('rfCredit').hide();
-            me.lookupReference('rfSpousalSupport').hide();
         } else if (garnishType == 'STATE') {
             me.lookupReference('rfIRSLevy').hide();
             me.lookupReference('rfChildSupport').hide();
             me.lookupReference('rfBankruptcy').hide();
             me.lookupReference('rfState').show();
             me.lookupReference('rfOther').hide();
-            me.lookupReference('rfCredit').hide();
-            me.lookupReference('rfSpousalSupport').hide();
-        } else if (garnishType == 'OTHER' || garnishType == 'OTHER_IRS' || garnishType == 'OTHER_STATE') {
+        } else if (garnishType == 'OTHERS') {
             me.lookupReference('rfIRSLevy').hide();
             me.lookupReference('rfChildSupport').hide();
             me.lookupReference('rfBankruptcy').hide();
             me.lookupReference('rfState').hide();
             me.lookupReference('rfOther').show();
-            me.lookupReference('rfCredit').hide();
-            me.lookupReference('rfSpousalSupport').hide();
-        } else if (garnishType == 'CREDIT') {
-            me.lookupReference('rfIRSLevy').hide();
-            me.lookupReference('rfChildSupport').hide();
-            me.lookupReference('rfBankruptcy').hide();
-            me.lookupReference('rfState').hide();
-            me.lookupReference('rfOther').hide();
-            me.lookupReference('rfCredit').show();
-            me.lookupReference('rfSpousalSupport').hide();
-        } else if (garnishType == 'SPOUSAL_SUPPORT') {
-            me.lookupReference('rfIRSLevy').hide();
-            me.lookupReference('rfChildSupport').hide();
-            me.lookupReference('rfBankruptcy').hide();
-            me.lookupReference('rfState').hide();
-            me.lookupReference('rfOther').hide();
-            me.lookupReference('rfCredit').hide();
-            me.lookupReference('rfSpousalSupport').show();
         }
     },
     loadEorEmployeeGarnishmentTabList: function() {
@@ -331388,27 +331368,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var me = this;
         if (selectedRecord != undefined) {
             //Getting the current form object
-            if (selectedRecord.get('garnishmentTypeId') == '4') {
+            if (selectedRecord.get('garnishmentTypeId') == '2') {
                 //IRS_LEVY
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsIRSLevyForm');
-            } else if (selectedRecord.get('garnishmentTypeId') == '2') {
+            } else if (selectedRecord.get('garnishmentTypeId') == '5') {
                 //CHILD_SUPPORT
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsChildSupportForm');
             } else if (selectedRecord.get('garnishmentTypeId') == '1') {
                 //BANKRUPTCY
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm');
-            } else if (selectedRecord.get('garnishmentTypeId') == '8') {
+            } else if (selectedRecord.get('garnishmentTypeId') == '4') {
                 //STATE
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsStateForm');
-            } else if (selectedRecord.get('garnishmentTypeId') == '5' || selectedRecord.get('garnishmentTypeId') == '6' || selectedRecord.get('garnishmentTypeId') == '7') {
+            } else if (selectedRecord.get('garnishmentTypeId') == '3') {
                 //OTHER
                 me.currentForm = me.lookupReference('eorEmployeeGarnishmentsOtherForm');
-            } else if (selectedRecord.get('garnishmentTypeId') == '3') {
-                //CREDIT
-                me.currentForm = me.lookupReference('eorEmployeeGarnishmentsCreditForm');
-            } else if (selectedRecord.get('garnishmentTypeId') == '9') {
-                //SPOUSAL_SUPPORT
-                me.currentForm = me.lookupReference('eorEmployeeGarnishmentsSpousalSupportForm');
             }
             // load record in form
             me.lookupReference('garnishmentTypeCombo').select(selectedRecord.get('garnishmentTypeId'));
@@ -331420,20 +331394,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     loadGarnishmentTypeForm: function() {
         var me = this;
         var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
-        if (garnishment == '4') {
+        if (garnishment == '2') {
             me.currentForm = me.lookupReference('eorEmployeeGarnishmentsIRSLevyForm');
-        } else if (garnishment == '2') {
+        } else if (garnishment == '5') {
             me.currentForm = me.lookupReference('eorEmployeeGarnishmentsChildSupportForm');
         } else if (garnishment == '1') {
             me.currentForm = me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm');
-        } else if (garnishment == '8') {
+        } else if (garnishment == '4') {
             me.currentForm = me.lookupReference('eorEmployeeGarnishmentsStateForm');
-        } else if (garnishment == '5' || garnishment == '6' || garnishment == '7') {
-            me.currentForm = me.lookupReference('eorEmployeeGarnishmentsOtherForm');
         } else if (garnishment == '3') {
-            me.currentForm = me.lookupReference('eorEmployeeGarnishmentsCreditForm');
-        } else if (garnishment == '9') {
-            me.currentForm = me.lookupReference('eorEmployeeGarnishmentsSpousalSupportForm');
+            me.currentForm = me.lookupReference('eorEmployeeGarnishmentsOtherForm');
         }
         return me.currentForm;
     },
@@ -331441,38 +331411,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var me = this;
         var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
         var outStanding = 0;
-        if (garnishment == '4') {
+        if (garnishment == '2') {
             outStanding = me.lookupReference('rfIRSOutstandingCredit').getValue().substring(0, 1);
-        } else if (garnishment == '2') {
+        } else if (garnishment == '5') {
             outStanding = me.lookupReference('rfChildSupportOutstandingCredit').getValue().substring(0, 1);
         } else if (garnishment == '1') {
             outStanding = me.lookupReference('bankruptcyOutstandingCredit').getValue().substring(0, 1);
-        } else if (garnishment == '8') {
+        } else if (garnishment == '4') {
             outStanding = me.lookupReference('rfStateOutstandingCredit').getValue().substring(0, 1);
-        } else if (garnishment == '5' || garnishment == '6' || garnishment == '7') {
+        } else if (garnishment == '3') {
             outStanding = me.lookupReference('rfOtherOutstandingCredit').getValue().substring(0, 1);
-        } else if (garnishment == '9') {
-            me.outStanding = me.lookupReference('spousalSupportOutstandingCredit').getValue().substring(0, 1);
         }
         return outStanding;
     },
     validateGarnishmentTypeForm: function() {
         var me = this;
         var garnishment = me.lookupReference('garnishmentTypeCombo').getValue();
-        if (garnishment == '4') {
+        if (garnishment == '2') {
             me.validate = me.isIRSLEVYValid();
-        } else if (garnishment == '2') {
+        } else if (garnishment == '5') {
             me.validate = me.isChildSupportValid();
         } else if (garnishment == '1') {
             me.validate = me.isBankruptcyValid();
-        } else if (garnishment == '8') {
+        } else if (garnishment == '4') {
             me.validate = me.isStateValid();
-        } else if (garnishment == '5' || garnishment == '6' || garnishment == '7') {
-            me.validate = me.isOtherValid();
         } else if (garnishment == '3') {
-            me.validate = true;
-        } else if (garnishment == '9') {
-            me.validate = me.isSpousalSupportValid();
+            me.validate = me.isOtherValid();
         }
         return me.validate;
     },
@@ -331486,6 +331450,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.garnishmentTypeId = garnishment;
         formFieldValues.garnishmentType = me.lookupReference('garnishmentTypeCombo').getRawValue();
+        formFieldValues.userId = Helper.getLoginData().userId;
         if (me.currentForm.isValid() & me.validateGarnishmentTypeForm()) {
             // update the record
             if (formFieldValues.eorEmployeeGarnishmentId != null && formFieldValues.eorEmployeeGarnishmentId != '') {
@@ -331506,8 +331471,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         me.lookupReference('eorEmployeeGarnishmentsBankruptcyForm').reset();
         me.lookupReference('eorEmployeeGarnishmentsStateForm').reset();
         me.lookupReference('eorEmployeeGarnishmentsOtherForm').reset();
-        me.lookupReference('eorEmployeeGarnishmentsCreditForm').reset();
-        me.lookupReference('eorEmployeeGarnishmentsSpousalSupportForm').reset();
     },
     onDeleteEorEmployeeGarnishmentBtnClick: function(btn) {
         var me = this;
@@ -331606,22 +331569,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         }
         return true;
     },
-    isSpousalSupportValid: function() {
-        var me = this;
-        if (!me.lookupReference('rfSpousalSupportActive').getValue()) {
-            if (me.lookupReference('spousalSupportInActiveReason').getValue() == null) {
-                Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
-                me.lookupReference('spousalSupportInActiveReason').focus();
-                return false;
-            }
-        }
-        if (me.lookupReference('spousalSupportCaseIdentifier').getValue() == '' && me.lookupReference('spousalSupportOrderIdentifier').getValue() == '') {
-            Helper.showMessage('Garnishment Error', "Either Order Identifier OR Case Identifier must have a value.", null, Ext.MessageBox.INFO);
-            me.lookupReference('spousalSupportCaseIdentifier').focus();
-            return false;
-        }
-        return true;
-    },
+    /*isSpousalSupportValid : function() {
+		var me = this;
+		if (!me.lookupReference('rfSpousalSupportActive').getValue()) {
+			if (me.lookupReference('spousalSupportInActiveReason').getValue() == null) {
+				Helper.showMessage('Garnishment Error', "An Inactive Reason needs to be selected if Is Active is not checked!", null, Ext.MessageBox.INFO);
+				me.lookupReference('spousalSupportInActiveReason').focus();
+				return false;
+			}
+		}
+		if (me.lookupReference('spousalSupportCaseIdentifier').getValue() == '' && me.lookupReference('spousalSupportOrderIdentifier').getValue() == '') {
+			Helper.showMessage('Garnishment Error', "Either Order Identifier OR Case Identifier must have a value.", null, Ext.MessageBox.INFO);
+			me.lookupReference('spousalSupportCaseIdentifier').focus();
+			return false;
+		}
+		return true;
+	},*/
     isBankruptcyValid: function() {
         var me = this;
         if (!me.lookupReference('rfBankruptcyActive').getValue()) {
@@ -331702,6 +331665,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
         formFieldValues.expiryDate = me.lookupReference('expiryDateMinorTrustFund').getValue();
         formFieldValues.minimumContract = me.lookupReference('minimumContractMTF').getValue();
+        formFieldValues.userId = Helper.getLoginData().userId;
         if (me.currentForm.isValid() && me.isMinorTrustFundValidate()) {
             // update the record
             if (formFieldValues.eorEmployeeMinorTrustFundId != null && formFieldValues.eorEmployeeMinorTrustFundId != '') {
@@ -333938,7 +333902,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                             forceSelection: true,
                             anchor: '30%',
                             maxWidth: 300,
-                            value: '4',
+                            value: '2',
                             margin: '5 0 0 0',
                             bind: {
                                 store: '{garnishmentTypeComboList}'
@@ -334182,6 +334146,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             maxWidth: 300,
                                             // margin : '0 0 0 10',
                                             name: 'userId'
+                                        },
+                                        {
+                                            xtype: 'textareafield',
+                                            fieldLabel: 'Description',
+                                            // margin : '5 0 0 10',
+                                            maxWidth: 350,
+                                            name: 'employeeGanishmentDescription'
                                         }
                                     ]
                                 },
@@ -334234,7 +334205,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                         {
                                             xtype: 'datefield',
                                             fieldLabel: 'Expiry Date',
-                                            margin: '9 0 0 10',
+                                            margin: '10 0 0 10',
                                             format: Helper.getDefaultDateFormat(),
                                             maxWidth: 250,
                                             name: 'expiryDate'
@@ -334272,7 +334243,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                         {
                                             xtype: 'customnumberfield',
                                             fieldLabel: 'Final Amount',
-                                            margin: '5 0 0 10',
+                                            margin: '20 0 0 10',
                                             maxWidth: 250,
                                             reference: 'irsFinalAmount',
                                             name: 'finalAmount'
@@ -334289,7 +334260,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Update Date',
                                             maxWidth: 300,
-                                            margin: '0 0 0 10',
+                                            margin: '5 0 0 10',
                                             name: 'updateDatetime'
                                         }
                                     ]
@@ -334304,7 +334275,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                 {
                     // Fieldset in Child Support
                     xtype: 'fieldset',
-                    title: 'Child Support',
+                    title: 'Support',
                     reference: 'rfChildSupport',
                     hidden: true,
                     margin: '0 0 0 50',
@@ -334517,6 +334488,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             maxWidth: 300,
                                             // margin : '0 0 0 10',
                                             name: 'userId'
+                                        },
+                                        {
+                                            xtype: 'textareafield',
+                                            fieldLabel: 'Description',
+                                            // margin : '5 0 0 10',
+                                            maxWidth: 350,
+                                            name: 'employeeGanishmentDescription'
                                         }
                                     ]
                                 },
@@ -334578,7 +334556,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                         {
                                             xtype: 'customtextfield',
                                             fieldLabel: 'Order Identifier',
-                                            margin: '7 0 0 10',
+                                            margin: '12 0 0 10',
                                             maxWidth: 300,
                                             reference: 'childSupportOrderIdentifier',
                                             name: 'orderIdentifier'
@@ -334592,7 +334570,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                         {
                                             xtype: 'customnumberfield',
                                             fieldLabel: 'Period Amount',
-                                            margin: '10 0 0 10',
+                                            margin: '12 0 0 10',
                                             maxWidth: 250,
                                             allowBlank: false,
                                             name: 'payPeriodAmount'
@@ -334613,7 +334591,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Vendor Name',
                                             maxWidth: 300,
-                                            margin: '6 0 0 10',
+                                            margin: '15 0 0 10',
                                             reference: 'childVendorName',
                                             name: 'vendorName'
                                         },
@@ -334621,7 +334599,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Update Date',
                                             maxWidth: 300,
-                                            margin: '5 0 0 10',
+                                            margin: '6 0 0 10',
                                             name: 'updateDatetime'
                                         }
                                     ]
@@ -334782,6 +334760,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             maxWidth: 300,
                                             // margin : '0 0 0 10',
                                             name: 'userId'
+                                        },
+                                        {
+                                            xtype: 'textareafield',
+                                            fieldLabel: 'Description',
+                                            // margin : '5 0 0 10',
+                                            maxWidth: 350,
+                                            name: 'employeeGanishmentDescription'
                                         }
                                     ]
                                 },
@@ -334850,7 +334835,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Vendor Name',
                                             maxWidth: 300,
-                                            margin: '7 0 0 10',
+                                            margin: '5 0 0 10',
                                             reference: 'bankruptcyVendorName',
                                             name: 'vendorName'
                                         },
@@ -335050,6 +335035,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             maxWidth: 300,
                                             // margin : '0 0 0 10',
                                             name: 'userId'
+                                        },
+                                        {
+                                            xtype: 'textareafield',
+                                            fieldLabel: 'Description',
+                                            // margin : '5 0 0 10',
+                                            maxWidth: 350,
+                                            name: 'employeeGanishmentDescription'
                                         }
                                     ]
                                 },
@@ -335115,21 +335107,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'datefield',
                                             fieldLabel: 'Expiry Date',
                                             format: Helper.getDefaultDateFormat(),
-                                            margin: '7 0 0 10',
+                                            margin: '5 0 0 10',
                                             maxWidth: 260,
                                             name: 'expiryDate'
                                         },
                                         {
                                             xtype: 'customnumberfield',
                                             fieldLabel: 'Period Exempt Amount',
-                                            margin: '6 0 0 10',
+                                            margin: '5 0 0 10',
                                             maxWidth: 260,
                                             name: 'payPeriodExemptAmount'
                                         },
                                         {
                                             xtype: 'customnumberfield',
                                             fieldLabel: 'Period Amount',
-                                            margin: '6 0 0 10',
+                                            margin: '5 0 0 10',
                                             maxWidth: 260,
                                             allowBlank: false,
                                             name: 'payPeriodAmount'
@@ -335150,7 +335142,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Vendor Name',
                                             maxWidth: 300,
-                                            margin: '6 0 0 10',
+                                            margin: '15 0 0 10',
                                             reference: 'stateVendorName',
                                             name: 'vendorName'
                                         },
@@ -335158,7 +335150,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Update Date',
                                             maxWidth: 300,
-                                            margin: '0 0 0 10',
+                                            margin: '5 0 0 10',
                                             name: 'updateDatetime'
                                         }
                                     ]
@@ -335349,6 +335341,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             maxWidth: 300,
                                             // margin : '0 0 0 10',
                                             name: 'userId'
+                                        },
+                                        {
+                                            xtype: 'textareafield',
+                                            fieldLabel: 'Description',
+                                            // margin : '5 0 0 10',
+                                            maxWidth: 350,
+                                            name: 'employeeGanishmentDescription'
                                         }
                                     ]
                                 },
@@ -335402,21 +335401,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'datefield',
                                             fieldLabel: 'Expiry Date',
                                             format: Helper.getDefaultDateFormat(),
-                                            margin: '7 0 0 10',
+                                            margin: '10 0 0 10',
                                             maxWidth: 260,
                                             name: 'expiryDate'
                                         },
                                         {
                                             xtype: 'customnumberfield',
                                             fieldLabel: 'Period Exempt Amount',
-                                            margin: '6 0 0 10',
+                                            margin: '5 0 0 10',
                                             maxWidth: 260,
                                             name: 'payPeriodExemptAmount'
                                         },
                                         {
                                             xtype: 'customnumberfield',
                                             fieldLabel: 'Period Amount',
-                                            margin: '6 0 0 10',
+                                            margin: '5 0 0 10',
                                             maxWidth: 260,
                                             allowBlank: false,
                                             name: 'payPeriodAmount'
@@ -335437,7 +335436,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Vendor Name',
                                             maxWidth: 300,
-                                            margin: '7 0 0 10',
+                                            margin: '20 0 0 10',
                                             reference: 'otherVendorName',
                                             name: 'vendorName'
                                         },
@@ -335445,7 +335444,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             xtype: 'displayfield',
                                             fieldLabel: 'Update Date',
                                             maxWidth: 300,
-                                            margin: '0 0 0 10',
+                                            margin: '5 0 0 10',
                                             name: 'updateDatetime'
                                         }
                                     ]
@@ -335457,531 +335456,469 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                 // Fieldset in Other, OTHER_IRS, OTHER_STATE - end
                 /*------------------------------------------*/
                 // Fieldset in Credit - Start
-                {
-                    // Fieldset in Credit
-                    xtype: 'fieldset',
-                    title: 'Credit',
-                    reference: 'rfCredit',
-                    hidden: true,
-                    margin: '0 0 0 50',
-                    collapsible: false,
-                    cls: 'garnishmentTab',
-                    width: '70%',
-                    items: [
-                        {
-                            xtype: 'form',
-                            border: false,
-                            reference: 'eorEmployeeGarnishmentsCreditForm',
-                            url: 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment',
-                            layout: {
-                                type: 'column',
-                                pack: 'start'
-                            },
-                            items: [
-                                {
-                                    xtype: 'fieldcontainer',
-                                    anchor: '100%',
-                                    layout: {
-                                        type: 'vbox',
-                                        pack: 'start'
-                                    },
-                                    defaults: {
-                                        labelWidth: 130,
-                                        labelSeparator: ''
-                                    },
-                                    items: [
-                                        {
-                                            xtype: 'customtextfield',
-                                            fieldLabel: 'eorEmployeeGarnishment Id',
-                                            hidden: true,
-                                            name: 'eorEmployeeGarnishmentId',
-                                            anchor: '70%'
-                                        },
-                                        {
-                                            xtype: 'customtextfield',
-                                            fieldLabel: 'UpdateCount',
-                                            hidden: true,
-                                            name: 'updateCount',
-                                            anchor: '70%'
-                                        },
-                                        {
-                                            xtype: 'checkbox',
-                                            fieldLabel: 'Active',
-                                            inputValue: 1,
-                                            uncheckedValue: 0,
-                                            // margin : '5 0 0 0',
-                                            maxWidth: 300,
-                                            checked: true,
-                                            reference: 'rfCreditActive',
-                                            name: 'isActive'
-                                        },
-                                        {
-                                            xtype: 'customtextfield',
-                                            fieldLabel: 'Identifier',
-                                            // margin : '5 0 0 0',
-                                            maxWidth: 300,
-                                            allowBlank: false,
-                                            name: 'identifier'
-                                        },
-                                        {
-                                            xtype: 'customnumberfield',
-                                            fieldLabel: 'Credit',
-                                            // margin : '5 0 0 0',
-                                            maxWidth: 250,
-                                            allowBlank: false,
-                                            name: 'creditAmount'
-                                        },
-                                        {
-                                            xtype: 'fieldcontainer',
-                                            anchor: '100%',
-                                            layout: {
-                                                type: 'hbox',
-                                                pack: 'start'
-                                            },
-                                            defaults: {
-                                                labelSeparator: ''
-                                            },
-                                            items: [
-                                                {
-                                                    xtype: 'customtextfield',
-                                                    fieldLabel: 'Vendor Id',
-                                                    labelWidth: 130,
-                                                    // margin : '0 0 0 10',
-                                                    maxWidth: 220,
-                                                    hidden: true,
-                                                    reference: 'creditVendorId',
-                                                    name: 'vendorId'
-                                                },
-                                                {
-                                                    xtype: 'customtextfield',
-                                                    fieldLabel: 'Vendor Number',
-                                                    labelWidth: 130,
-                                                    hideTrigger: true,
-                                                    // margin : '0 0 0 10',
-                                                    maxWidth: 230,
-                                                    reference: 'creditVendorNumber',
-                                                    name: 'vendorNumber',
-                                                    listeners: {
-                                                        change: 'onVendorNumberChange',
-                                                        specialkey: 'onVendorNumberEnterClick'
-                                                    }
-                                                },
-                                                {
-                                                    xtype: 'button',
-                                                    iconCls: 'magnifier-icon',
-                                                    tooltip: 'Find Vendor',
-                                                    listeners: {
-                                                        click: 'onFindVendorBtnClick'
-                                                    }
-                                                }
-                                            ]
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Update User',
-                                            maxWidth: 300,
-                                            // margin : '0 0 0 10',
-                                            name: 'userId'
-                                        }
-                                    ]
-                                },
-                                {
-                                    xtype: 'fieldcontainer',
-                                    anchor: '100%',
-                                    layout: {
-                                        type: 'vbox',
-                                        pack: 'start'
-                                    },
-                                    defaults: {
-                                        labelWidth: 130,
-                                        labelSeparator: ''
-                                    },
-                                    items: [
-                                        {
-                                            xtype: 'datefield',
-                                            fieldLabel: 'Effective Date',
-                                            margin: '0 0 0 10',
-                                            maxWidth: 250,
-                                            format: Helper.getDefaultDateFormat(),
-                                            value: new Date(),
-                                            allowBlank: false,
-                                            name: 'effectiveDate'
-                                        },
-                                        {
-                                            xtype: 'combo',
-                                            selectOnFocus: true,
-                                            fieldLabel: 'Garnishment Type',
-                                            valueField: 'garnishmentTypeId',
-                                            displayField: 'garnishmentType',
-                                            queryMode: 'local',
-                                            forceSelection: true,
-                                            allowBlank: false,
-                                            maxWidth: 300,
-                                            margin: '5 0 0 10',
-                                            bind: {
-                                                store: '{creditGarnishmentTypeComboList}'
-                                            },
-                                            name: 'creditGarnishmentTypeId'
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Blank',
-                                            labelStyle: 'visibility:hidden',
-                                            margin: '0 0 0 10'
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Vendor Name',
-                                            maxWidth: 300,
-                                            margin: '5 0 0 10',
-                                            reference: 'creditVendorName',
-                                            name: 'vendorName'
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Update Date',
-                                            maxWidth: 300,
-                                            margin: '0 0 0 10',
-                                            name: 'updateDatetime'
-                                        }
-                                    ]
-                                }
-                            ]
-                        }
-                    ]
-                },
+                /*{
+			// Fieldset in Credit
+			xtype : 'fieldset',
+			title : 'Credit',
+			reference : 'rfCredit',
+			hidden : true,
+			margin : '0 0 0 50',
+			collapsible : false,
+			cls : 'garnishmentTab',
+			width : '70%',
+			items : [ {
+				xtype : 'form',
+				border : false,
+				reference : 'eorEmployeeGarnishmentsCreditForm',
+				url : 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment',
+				layout : {
+					type : 'column',
+					pack : 'start'
+				},
+				items : [ {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 130,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'customtextfield',
+						fieldLabel : 'eorEmployeeGarnishment Id',
+						hidden : true,
+						name : 'eorEmployeeGarnishmentId',
+						anchor : '70%'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'UpdateCount',
+						hidden : true,
+						name : 'updateCount',
+						anchor : '70%'
+					},{
+						xtype : 'checkbox',
+						fieldLabel : 'Active',
+						inputValue : 1,
+						uncheckedValue : 0,
+						// margin : '5 0 0 0',
+						maxWidth : 300,
+						checked : true,
+						reference : 'rfCreditActive',
+						name : 'isActive'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Identifier',
+						// margin : '5 0 0 0',
+						maxWidth : 300,
+						allowBlank : false,
+						name : 'identifier'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Credit',
+						// margin : '5 0 0 0',
+						maxWidth : 250,
+						allowBlank : false,
+						name : 'creditAmount'
+					}, {
+						xtype : 'fieldcontainer',
+						anchor : '100%',
+						layout : {
+							type : 'hbox',
+							pack : 'start'
+						},
+						defaults : {
+							labelSeparator : ''
+						},
+						items : [{
+							xtype : 'customtextfield',
+							fieldLabel : 'Vendor Id',
+							labelWidth : 130,
+							// margin : '0 0 0 10',
+							maxWidth : 220,
+							hidden : true,
+							reference : 'creditVendorId',
+							name : 'vendorId'
+						}, {
+							xtype : 'customtextfield',
+							fieldLabel : 'Vendor Number',
+							labelWidth : 130,
+							hideTrigger : true,
+							// margin : '0 0 0 10',
+							maxWidth : 230,
+							reference : 'creditVendorNumber',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
+						}, {
+							xtype : 'button',
+							iconCls : 'magnifier-icon',
+							tooltip : 'Find Vendor',
+							listeners : {
+								click : 'onFindVendorBtnClick'
+							}
+						} ]
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Update User',
+						maxWidth : 300,
+						// margin : '0 0 0 10',
+						name : 'userId'
+					} ]
+				}, {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 130,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'datefield',
+						fieldLabel : 'Effective Date',
+						margin : '0 0 0 10',
+						maxWidth : 250,
+						format : Helper.getDefaultDateFormat(),
+						value : new Date(),
+						allowBlank : false,
+						name : 'effectiveDate'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Garnishment Type',
+						valueField : 'garnishmentTypeId',
+						displayField : 'garnishmentType',
+						queryMode : 'local',
+						forceSelection : true,
+						allowBlank : false,
+						maxWidth : 300,
+						margin : '5 0 0 10',
+						bind : {
+							store : '{creditGarnishmentTypeComboList}'
+						},
+						name : 'creditGarnishmentTypeId'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						labelStyle : 'visibility:hidden',
+						margin : '0 0 0 10'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Vendor Name',
+						maxWidth : 300,
+						margin : '5 0 0 10',
+						reference : 'creditVendorName',
+						name : 'vendorName'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Update Date',
+						maxWidth : 300,
+						margin : '0 0 0 10',
+						name : 'updateDatetime'
+					} ]
+				} ]
+			} ]
+		},*/
                 // Fieldset in Credit - end
                 /*------------------------------------------*/
                 // Fieldset in Spousal Support - Start
-                {
-                    // Fieldset in Spousal Support
-                    xtype: 'fieldset',
-                    title: 'Spousal Support',
-                    reference: 'rfSpousalSupport',
-                    hidden: true,
-                    margin: '0 0 0 50',
-                    collapsible: false,
-                    cls: 'garnishmentTab',
-                    width: '70%',
-                    items: [
-                        {
-                            xtype: 'form',
-                            border: false,
-                            reference: 'eorEmployeeGarnishmentsSpousalSupportForm',
-                            url: 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment',
-                            layout: {
-                                type: 'hbox',
-                                pack: 'start'
-                            },
-                            items: [
-                                {
-                                    xtype: 'fieldcontainer',
-                                    anchor: '100%',
-                                    layout: {
-                                        type: 'vbox',
-                                        pack: 'start'
-                                    },
-                                    defaults: {
-                                        labelWidth: 150,
-                                        labelSeparator: ''
-                                    },
-                                    items: [
-                                        {
-                                            xtype: 'customtextfield',
-                                            fieldLabel: 'eorEmployeeGarnishment Id',
-                                            hidden: true,
-                                            name: 'eorEmployeeGarnishmentId',
-                                            anchor: '70%'
-                                        },
-                                        {
-                                            xtype: 'customtextfield',
-                                            fieldLabel: 'UpdateCount',
-                                            hidden: true,
-                                            name: 'updateCount',
-                                            anchor: '70%'
-                                        },
-                                        {
-                                            xtype: 'customnumberfield',
-                                            fieldLabel: 'Priority',
-                                            hideTrigger: true,
-                                            // margin : '5 0 0 0',
-                                            maxWidth: 200,
-                                            decimalPrecision: 0,
-                                            minValue: 1,
-                                            maxValue: 100,
-                                            name: 'priority'
-                                        },
-                                        {
-                                            xtype: 'checkbox',
-                                            fieldLabel: 'Active',
-                                            inputValue: 1,
-                                            uncheckedValue: 0,
-                                            // margin : '5 0 0 0',
-                                            maxWidth: 300,
-                                            checked: true,
-                                            reference: 'rfSpousalSupportActive',
-                                            name: 'isActive'
-                                        },
-                                        {
-                                            xtype: 'datefield',
-                                            fieldLabel: 'Effective Date',
-                                            // margin : '5 0 0 0',
-                                            maxWidth: 260,
-                                            format: Helper.getDefaultDateFormat(),
-                                            value: new Date(),
-                                            allowBlank: false,
-                                            name: 'effectiveDate'
-                                        },
-                                        {
-                                            xtype: 'combo',
-                                            selectOnFocus: true,
-                                            fieldLabel: 'State',
-                                            valueField: 'state',
-                                            displayField: 'name',
-                                            queryMode: 'local',
-                                            forceSelection: true,
-                                            allowBlank: false,
-                                            maxWidth: 260,
-                                            // margin : '5 0 0 0',
-                                            bind: {
-                                                store: '{stateList}'
-                                            },
-                                            listConfig: {
-                                                minWidth: 200
-                                            },
-                                            name: 'state'
-                                        },
-                                        {
-                                            xtype: 'customtextfield',
-                                            fieldLabel: 'Case Identifier',
-                                            // margin : '5 0 0 0',
-                                            maxWidth: 300,
-                                            reference: 'spousalSupportCaseIdentifier',
-                                            name: 'caseIdentifier'
-                                        },
-                                        {
-                                            xtype: 'customtextfield',
-                                            fieldLabel: 'Doc Tracking Id',
-                                            // margin : '5 0 0 0',
-                                            maxWidth: 300,
-                                            name: 'docId'
-                                        },
-                                        {
-                                            xtype: 'combo',
-                                            selectOnFocus: true,
-                                            fieldLabel: 'Pay Cycle',
-                                            valueField: 'payFrequencyId',
-                                            displayField: 'payFrequencyValue',
-                                            queryMode: 'local',
-                                            forceSelection: true,
-                                            allowBlank: false,
-                                            maxWidth: 260,
-                                            // margin : '5 0 0 0',
-                                            bind: {
-                                                store: '{garnishmentPayCycleList}'
-                                            },
-                                            value: 'W',
-                                            name: 'payCycle'
-                                        },
-                                        {
-                                            xtype: 'customnumberfield',
-                                            fieldLabel: 'CCPA Max %',
-                                            // margin : '5 0 0 0',
-                                            decimalPrecision: 4,
-                                            maxWidth: 260,
-                                            allowBlank: false,
-                                            name: 'ccpaMax'
-                                        },
-                                        {
-                                            xtype: 'fieldcontainer',
-                                            fieldLabel: 'Exclude From Disposable',
-                                            labelWidth: 150,
-                                            layout: 'hbox',
-                                            items: [
-                                                {
-                                                    xtype: 'fieldcontainer',
-                                                    defaultType: 'checkbox',
-                                                    layout: 'hbox',
-                                                    items: [
-                                                        {
-                                                            boxLabel: 'S125',
-                                                            name: 'excludeS125',
-                                                            inputValue: 1,
-                                                            uncheckedValue: 0
-                                                        },
-                                                        {
-                                                            boxLabel: '401K',
-                                                            margin: '0 0 0 10',
-                                                            name: 'isExclude401K',
-                                                            inputValue: 1,
-                                                            uncheckedValue: 0
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        },
-                                        {
-                                            xtype: 'fieldcontainer',
-                                            anchor: '100%',
-                                            layout: {
-                                                type: 'hbox',
-                                                pack: 'start'
-                                            },
-                                            defaults: {
-                                                labelSeparator: ''
-                                            },
-                                            items: [
-                                                {
-                                                    xtype: 'customtextfield',
-                                                    fieldLabel: 'Vendor Id',
-                                                    labelWidth: 130,
-                                                    // margin : '0 0 0 10',
-                                                    maxWidth: 220,
-                                                    hidden: true,
-                                                    reference: 'spousalVendorId',
-                                                    name: 'vendorId'
-                                                },
-                                                {
-                                                    xtype: 'customtextfield',
-                                                    fieldLabel: 'Vendor Number',
-                                                    labelWidth: 150,
-                                                    // margin : '0 0 0 10',
-                                                    maxWidth: 240,
-                                                    reference: 'spousalVendorNumber',
-                                                    name: 'vendorNumber',
-                                                    listeners: {
-                                                        change: 'onVendorNumberChange',
-                                                        specialkey: 'onVendorNumberEnterClick'
-                                                    }
-                                                },
-                                                {
-                                                    xtype: 'button',
-                                                    iconCls: 'magnifier-icon',
-                                                    tooltip: 'Find Vendor',
-                                                    listeners: {
-                                                        click: 'onFindVendorBtnClick'
-                                                    }
-                                                }
-                                            ]
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Update User',
-                                            maxWidth: 300,
-                                            // margin : '0 0 0 10',
-                                            name: 'userId'
-                                        }
-                                    ]
-                                },
-                                {
-                                    xtype: 'fieldcontainer',
-                                    anchor: '100%',
-                                    layout: {
-                                        type: 'vbox',
-                                        pack: 'start'
-                                    },
-                                    defaults: {
-                                        labelWidth: 130,
-                                        labelSeparator: ''
-                                    },
-                                    items: [
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Outstanding Credit',
-                                            margin: '0 0 0 10',
-                                            maxWidth: 300,
-                                            value: '$0',
-                                            reference: 'spousalSupportOutstandingCredit',
-                                            name: 'outstandingCredit'
-                                        },
-                                        {
-                                            xtype: 'combo',
-                                            selectOnFocus: true,
-                                            fieldLabel: 'Inactive Reason',
-                                            valueField: 'inactive',
-                                            displayField: 'inactiveDescription',
-                                            queryMode: 'local',
-                                            maxWidth: 300,
-                                            margin: '0 0 0 10',
-                                            bind: {
-                                                store: '{garnishmentInactiveReasonList}',
-                                                disabled: '{rfSpousalSupportActive.checked}'
-                                            },
-                                            listConfig: {
-                                                minWidth: 200
-                                            },
-                                            reference: 'spousalSupportInActiveReason',
-                                            name: 'inactiveReason'
-                                        },
-                                        {
-                                            xtype: 'datefield',
-                                            fieldLabel: 'Expiry Date',
-                                            format: Helper.getDefaultDateFormat(),
-                                            margin: '5 0 0 10',
-                                            maxWidth: 240,
-                                            name: 'expiryDate'
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Blank',
-                                            labelStyle: 'visibility:hidden',
-                                            margin: '0 0 0 10'
-                                        },
-                                        {
-                                            xtype: 'customtextfield',
-                                            fieldLabel: 'Order Identifier',
-                                            margin: '6 0 0 10',
-                                            maxWidth: 300,
-                                            reference: 'spousalSupportOrderIdentifier',
-                                            name: 'orderIdentifier'
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Blank',
-                                            labelStyle: 'visibility:hidden',
-                                            margin: '0 0 0 10'
-                                        },
-                                        {
-                                            xtype: 'customnumberfield',
-                                            fieldLabel: 'Period Amount',
-                                            margin: '7 0 0 10',
-                                            maxWidth: 240,
-                                            allowBlank: false,
-                                            name: 'payPeriodAmount'
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Blank',
-                                            labelStyle: 'visibility:hidden',
-                                            margin: '0 0 0 10'
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Blank',
-                                            labelStyle: 'visibility:hidden',
-                                            margin: '0 0 0 10'
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Vendor Name',
-                                            maxWidth: 300,
-                                            margin: '10 0 0 10',
-                                            reference: 'spousalVendorName',
-                                            name: 'vendorName'
-                                        },
-                                        {
-                                            xtype: 'displayfield',
-                                            fieldLabel: 'Update Date',
-                                            maxWidth: 300,
-                                            margin: '0 0 0 10',
-                                            name: 'updateDatetime'
-                                        }
-                                    ]
-                                }
-                            ]
-                        }
-                    ]
-                },
+                /*{
+			// Fieldset in Spousal Support
+			xtype : 'fieldset',
+			title : 'Spousal Support',
+			reference : 'rfSpousalSupport',
+			hidden : true,
+			margin : '0 0 0 50',
+			collapsible : false,
+			cls : 'garnishmentTab',
+			width : '70%',
+			items : [ {
+				xtype : 'form',
+				border : false,
+				reference : 'eorEmployeeGarnishmentsSpousalSupportForm',
+				url : 'eorEmployeeController/saveOrUpdateEorEmployeeGarnishment',
+				
+				layout : {
+					type : 'hbox',
+					pack : 'start'
+				},
+				items : [ {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 150,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'customtextfield',
+						fieldLabel : 'eorEmployeeGarnishment Id',
+						hidden : true,
+						name : 'eorEmployeeGarnishmentId',
+						anchor : '70%'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'UpdateCount',
+						hidden : true,
+						name : 'updateCount',
+						anchor : '70%'
+					},{
+						xtype : 'customnumberfield',
+						fieldLabel : 'Priority',
+						hideTrigger : true,
+						// margin : '5 0 0 0',
+						maxWidth : 200,
+						decimalPrecision : 0,
+						minValue : 1,
+						maxValue : 100,
+						name : 'priority'
+					}, {
+						xtype : 'checkbox',
+						fieldLabel : 'Active',
+						inputValue : 1,
+						uncheckedValue : 0,
+						// margin : '5 0 0 0',
+						maxWidth : 300,
+						checked : true,
+						reference : 'rfSpousalSupportActive',
+						name : 'isActive'
+					}, {
+						xtype : 'datefield',
+						fieldLabel : 'Effective Date',
+						// margin : '5 0 0 0',
+						maxWidth : 260,
+						format : Helper.getDefaultDateFormat(),
+						value : new Date(),
+						allowBlank : false,
+						name : 'effectiveDate'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'State',
+						valueField : 'state',
+						displayField : 'name',
+						queryMode : 'local',
+						forceSelection : true,
+						allowBlank : false,
+						maxWidth : 260,
+						// margin : '5 0 0 0',
+						bind : {
+							store : '{stateList}'
+						},
+						listConfig : {
+							minWidth : 200
+						},
+						name : 'state'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Case Identifier',
+						// margin : '5 0 0 0',
+						maxWidth : 300,
+						reference : 'spousalSupportCaseIdentifier',
+						name : 'caseIdentifier'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Doc Tracking Id',
+						// margin : '5 0 0 0',
+						maxWidth : 300,
+						name : 'docId'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Pay Cycle',
+						valueField : 'payFrequencyId',
+						displayField : 'payFrequencyValue',
+						queryMode : 'local',
+						forceSelection : true,
+						allowBlank : false,
+						maxWidth : 260,
+						// margin : '5 0 0 0',
+						bind : {
+							store : '{garnishmentPayCycleList}'
+						},
+						value : 'W',
+						name : 'payCycle'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'CCPA Max %',
+						// margin : '5 0 0 0',
+						decimalPrecision : 4,
+						maxWidth : 260,
+						allowBlank : false,
+						name : 'ccpaMax'
+					}, {
+						xtype : 'fieldcontainer',
+						fieldLabel : 'Exclude From Disposable',
+						labelWidth : 150,
+						layout : 'hbox',
+						items : [ {
+							xtype : 'fieldcontainer',
+							defaultType : 'checkbox',
+							layout : 'hbox',
+							items : [ {
+								boxLabel : 'S125',
+								name : 'excludeS125',
+								inputValue : 1,
+								uncheckedValue : 0
+							}, {
+								boxLabel : '401K',
+								margin : '0 0 0 10',
+								name : 'isExclude401K',
+								inputValue : 1,
+								uncheckedValue : 0
+							} ]
+						} ]
+					}, {
+						xtype : 'fieldcontainer',
+						anchor : '100%',
+						layout : {
+							type : 'hbox',
+							pack : 'start'
+						},
+						defaults : {
+							labelSeparator : ''
+						},
+						items : [ {
+							xtype : 'customtextfield',
+							fieldLabel : 'Vendor Id',
+							labelWidth : 130,
+							// margin : '0 0 0 10',
+							maxWidth : 220,
+							hidden : true,
+							reference : 'spousalVendorId',
+							name : 'vendorId'
+						}, {
+							xtype : 'customtextfield',
+							fieldLabel : 'Vendor Number',
+							labelWidth : 150,
+							// margin : '0 0 0 10',
+							maxWidth : 240,
+							reference : 'spousalVendorNumber',
+							name : 'vendorNumber',
+							listeners : {
+								change : 'onVendorNumberChange',
+								specialkey : 'onVendorNumberEnterClick'
+							}
+						}, {
+							xtype : 'button',
+							iconCls : 'magnifier-icon',
+							tooltip : 'Find Vendor',
+							listeners : {
+								click : 'onFindVendorBtnClick'
+							}
+						} ]
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Update User',
+						maxWidth : 300,
+						// margin : '0 0 0 10',
+						name : 'userId'
+					} ]
+				}, {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 130,
+						labelSeparator : ''
+					},
+					items : [ {
+						xtype : 'displayfield',
+						fieldLabel : 'Outstanding Credit',
+						margin : '0 0 0 10',
+						maxWidth : 300,
+						value : '$0',
+						reference : 'spousalSupportOutstandingCredit',
+						name : 'outstandingCredit'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Inactive Reason',
+						valueField : 'inactive',
+						displayField : 'inactiveDescription',
+						queryMode : 'local',
+						maxWidth : 300,
+						margin : '0 0 0 10',
+						bind : {
+							store : '{garnishmentInactiveReasonList}',
+							disabled : '{rfSpousalSupportActive.checked}'
+						},
+						listConfig : {
+							minWidth : 200
+						},
+						reference : 'spousalSupportInActiveReason',
+						name : 'inactiveReason'
+					}, {
+						xtype : 'datefield',
+						fieldLabel : 'Expiry Date',
+						format : Helper.getDefaultDateFormat(),
+						margin : '5 0 0 10',
+						maxWidth : 240,
+						name : 'expiryDate'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						labelStyle : 'visibility:hidden',
+						margin : '0 0 0 10'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Order Identifier',
+						margin : '6 0 0 10',
+						maxWidth : 300,
+						reference : 'spousalSupportOrderIdentifier',
+						name : 'orderIdentifier'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						labelStyle : 'visibility:hidden',
+						margin : '0 0 0 10'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Period Amount',
+						margin : '7 0 0 10',
+						maxWidth : 240,
+						allowBlank : false,
+						name : 'payPeriodAmount'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						labelStyle : 'visibility:hidden',
+						margin : '0 0 0 10'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						labelStyle : 'visibility:hidden',
+						margin : '0 0 0 10'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Vendor Name',
+						maxWidth : 300,
+						margin : '10 0 0 10',
+						reference : 'spousalVendorName',
+						name : 'vendorName'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Update Date',
+						maxWidth : 300,
+						margin : '0 0 0 10',
+						name : 'updateDatetime'
+					} ]
+				} ]
+			} ]
+		},*/
                 // Fieldset in Spousal Support - end
                 //]},
                 {
@@ -347440,7 +347377,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 margin: '0 0 0 10',
                                 maxWidth: 100,
                                 name: name + '_from',
-                                format: 'm/d/Y',
+                                format: Helper.getDefaultDateFormat(),
                                 disabled: true,
                                 //value : defaultValues.fromDate == null ? new Date() : new Date(defaultValues.fromDate),
                                 //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
@@ -347464,7 +347401,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 xtype: 'datefield',
                                 margin: '0 0 0 20',
                                 maxWidth: 100,
-                                format: 'm/d/Y',
+                                format: Helper.getDefaultDateFormat(),
                                 name: name + '_to',
                                 disabled: true,
                                 //value : defaultValues.toDate == null ? new Date(): new Date(defaultValues.toDate),
@@ -347824,7 +347761,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         var me = this;
         Ext.Ajax.request({
             url: serviceUrl,
-            timeout: 360000,
+            timeout: 600000,
             method: 'POST',
             headers: {
                 "Accept": "application/json"
@@ -371985,5 +371922,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
