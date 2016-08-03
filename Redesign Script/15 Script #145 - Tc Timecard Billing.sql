@@ -125,7 +125,7 @@ GO
 CREATE TABLE dbo.[Tc_Timecard_Billing_Workers_Comp](
 	[Timecard_Billing_Workers_Comp_Id] [BIGINT] IDENTITY(1,1) PRIMARY KEY,
 	[Timecard_Header_Id] [BIGINT] NULL,
-	[Wc_Code_Id] [INT] SPARSE  NULL,
+	[Wc_Code_Id] [SMALLINT] SPARSE  NULL,
 	 Wc_State_Id INT SPARSE NULL,
 	[Schedule_Occupation_Id] [INT] NULL,
 	[Work_Date] [DATE] NULL,
@@ -186,7 +186,7 @@ CREATE TABLE dbo.[Tc_Timecard_Billing_Fee](
 	[Timecard_Billing_Fee_Id] [BIGINT] IDENTITY(1,1) PRIMARY KEY,
 	[Timecard_Header_Id] [BIGINT] NULL,
 	[Fee_Type_Id] [INT] SPARSE  NULL,
-     Wc_Code_Id INT NULL,
+     Wc_Code_Id SMALLINT NULL,
      Wc_State_Id INT NULL,
      Fr_Fringe_Line_Id INT NULL,
      Line_Type VARCHAR(1),

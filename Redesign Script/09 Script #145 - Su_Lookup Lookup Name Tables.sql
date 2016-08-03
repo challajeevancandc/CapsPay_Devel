@@ -124,9 +124,10 @@ CREATE TABLE dbo.Pr_Garnishment_Type
  GO
 
 INSERT INTO dbo.Pr_Garnishment_Type
-SELECT Garnishment_Type,Garnishment_Type,NULL,Gl_Acct,0,1,GETDATE(),1 FROM dbo.Drop_Pr_Garnishment_Type
+SELECT Replace(Garnishment_Type,'Other','OTHERS'),Replace(Garnishment_Type,'Other','OTHERS'),NULL,Gl_Acct,0,1,GETDATE(),1 FROM dbo.Drop_Pr_Garnishment_Type
+WHERE garnishment_type NOT IN ('CREDIT','OTHER_IRS','OTHER_STATE','CHILD_SUPPORT')
 UNION ALL
-SELECT 'SPOUSAL_SUPPORT','SPOUSAL_SUPPORT',NULL,NULL,0,1,GETDATE(),1
+SELECT 'SUPPORT','SUPPORT',NULL,NULL,0,1,GETDATE(),1
 GO
 
 

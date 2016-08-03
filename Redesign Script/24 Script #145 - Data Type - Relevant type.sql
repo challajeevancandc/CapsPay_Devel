@@ -1024,11 +1024,11 @@ Alter table Cf_Fee_Type Alter Column Not_Before_Client_Total_Gross decimal(16,2)
 GO
 Alter table Cf_Fee_Type Alter Column Not_Before_Pay_Date date
 GO
-Alter table Cf_Fee_Type Alter Column Overhead_Type_Cc_Id int
+Alter table Cf_Fee_Type Alter Column Overhead_Type_Cc_Id SMALLINT
 GO
 Alter table Cf_Fee_Type Alter Column Overhead_Type_Id smallint
 GO
-Alter table Cf_Fee_Type Alter Column Overhead_Type_Uf_Id int
+Alter table Cf_Fee_Type Alter Column Overhead_Type_Uf_Id SMALLINT
 GO
 Alter table Cf_Fee_Type Alter Column Rate decimal(16,6)
 GO
@@ -6830,7 +6830,7 @@ Alter table Sys_System_Status Alter Column Updated_By int
 GO
 Alter table Sys_System_Status Alter Column Updated_On datetime
 GO
-Alter table Tc_Expense Alter Column Client_Prod_Job_Num_Id bigint
+Alter table Tc_Expense Alter Column Client_Prod_Job_Num_Id int
 GO
 Alter table Tc_Expense Alter Column Expense_Amount decimal(13,4)
 GO
@@ -7446,7 +7446,7 @@ Alter table Tc_Timecard_Header Alter Column Work_Period_Sm int
 GO
 Alter table Tc_Timecard_Header Alter Column Work_Period_W int
 GO
-Alter table Tc_Timecard_Msgs Alter Column Batch_Id int
+Alter table Tc_Timecard_Msgs Alter Column Batch_Id bigint
 GO
 Alter table Tc_Timecard_Msgs Alter Column Compute_Msg varchar(255)
 GO
@@ -7468,13 +7468,13 @@ Alter table Tc_Timecard_Msgs Alter Column Updated_By INT
 GO
 Alter table Tc_Timecard_Punch Alter Column Card_Number varchar(25)
 GO
-Alter table Tc_Timecard_Punch Alter Column Client_Id bigint
+Alter table Tc_Timecard_Punch Alter Column Client_Id int
 GO
 Alter table Tc_Timecard_Punch Alter Column Is_Deleted smallint
 GO
 Alter table Tc_Timecard_Punch Alter Column Is_Processed bit
 GO
-Alter table Tc_Timecard_Punch Alter Column Project_Employee_Id bigint
+Alter table Tc_Timecard_Punch Alter Column Project_Employee_Id int
 GO
 Alter table Tc_Timecard_Punch Alter Column Punch_Date date
 GO
