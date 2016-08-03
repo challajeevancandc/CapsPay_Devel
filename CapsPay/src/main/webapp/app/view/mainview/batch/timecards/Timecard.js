@@ -605,7 +605,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				reference : 'reviewBatchBtn'
 			}, {
 				text : 'Batch Entry Audit',
-				disabled : true,
 				handler : 'onBatchEntryAuditBtnClick',
 				reference : 'batchEntryAuditBtn'
 			} ]

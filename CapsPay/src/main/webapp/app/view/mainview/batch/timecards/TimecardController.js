@@ -1354,9 +1354,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if(me.lookupReference('lookupEmployeeBtn')) {
 						me.lookupReference('lookupEmployeeBtn').disable();
 					}
-					if (me.lookupReference('batchEntryAuditBtn')) {
-						me.lookupReference('batchEntryAuditBtn').enable();
-					}
+					
 					me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
 					
 					if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) 
