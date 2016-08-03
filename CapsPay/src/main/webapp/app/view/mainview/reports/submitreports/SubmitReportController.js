@@ -235,21 +235,22 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                 selectedClients += "'" + clientId[i] + "'";
             }
         }
-		
-		me.lookupReference('fromRange' + num1).getStore().removeAll();
-    	me.lookupReference('fromRange' + num1).clearValue();
-    	var projectStore = me.lookupReference('fromRange' + num1);
-    	if (clientId != null) {
-    		projectStore.getStore().getProxy().setExtraParams({
-				sourceTable : me.tempParamList[num1].get('sourceTable'),
-				sourceDisplayValue : me.tempParamList[num1].get('sourceDisplayValue'),
-				sourceReportValue : me.tempParamList[num1].get('sourceReportValue'),
-				sourceSql : me.tempParamList[num1].get('sourceSql'),
-				filter : me.tempParamList[num1].get('filter'),
-				searchValue : selectedClients
-			});
-    		projectStore.getStore().load();
-    	}
+		if (num1 != null) {
+			me.lookupReference('fromRange' + num1).getStore().removeAll();
+	    	me.lookupReference('fromRange' + num1).clearValue();
+	    	var projectStore = me.lookupReference('fromRange' + num1);
+	    	if (clientId != null) {
+	    		projectStore.getStore().getProxy().setExtraParams({
+					sourceTable : me.tempParamList[num1].get('sourceTable'),
+					sourceDisplayValue : me.tempParamList[num1].get('sourceDisplayValue'),
+					sourceReportValue : me.tempParamList[num1].get('sourceReportValue'),
+					sourceSql : me.tempParamList[num1].get('sourceSql'),
+					filter : me.tempParamList[num1].get('filter'),
+					searchValue : selectedClients
+				});
+	    		projectStore.getStore().load();
+	    	}
+		}
 //		return store;
 	},
 	
