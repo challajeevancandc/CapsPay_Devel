@@ -1152,11 +1152,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	onBatchEntryAuditBtnClick : function(btn) {
 		var me = this;
 		if(me.checkBatchSelectedOrNot()) {
-			var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
-			/*var batchId = null;			
-			if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
-				batchId = selectedTimecard.get('batchId');
-			}*/
 			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 			var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 			var paramsObject = {
@@ -1172,6 +1167,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				success : function(response) {
 					try {
 						var result = Ext.decode(response.responseText);
+						if (result.reportAuditId) {
+							var param = {
+									auditReportId : result.reportAuditId,
+									userId : Helper.getLoginUserId()
+							};
+							me.sendAjaxRequestforBatchEntryAuditDisplayReport('submitReportController/displaySubmitReport', param);
+							Ext.MessageBox.hide();
+						}
 					} catch (ex) {
 						//Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
@@ -1189,6 +1192,26 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		
 			
 		}
+	},
+
+	sendAjaxRequestforBatchEntryAuditDisplayReport : function(serviceUrl, paramsObject) {
+		var me = this;
+		window.open(serviceUrl+"?auditReportId="+paramsObject.auditReportId+"&userId="+paramsObject.userId,"_blank");
+		return;
+		var win = Ext.create('Ext.window.Window', {
+            title: 'Reports',
+            items: [{
+                xtype: 'panel',
+                layout: 'fit',
+                id: 'reportPanel',
+                height: '100%',
+                width: '100%',
+                html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'			                   
+            }]
+        });
+        win.show();
+        me.PostToTarget(paramsObject, "pdfiframe", serviceUrl); 
+		return;
 	},
 	
 	onLookupEmployeeEnterClick : function(button, e, options) {
