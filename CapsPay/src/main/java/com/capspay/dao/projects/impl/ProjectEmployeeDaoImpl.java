@@ -17,6 +17,7 @@ import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.projects.TimecardExpenseDataDto;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeExpense;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
@@ -201,7 +202,7 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	}
 
 	@Override
-	public List<Long> getTimecardsWithProjectEmployeeId(Long batchId, Integer projectEmployeeId) {
+	public List<TimecardExpenseDataDto> getTimecardsWithProjectEmployeeId(Long batchId, Integer projectEmployeeId) {
 		logger.info("ProjectEmployeeDaoImpl -> getTimecardsWithProjectEmployeeId");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
