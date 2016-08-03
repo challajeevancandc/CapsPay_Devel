@@ -582,6 +582,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 					if (success) {
 						var radiogrpItems = [];
 						for (var i = 0; i < records.length; i++) {
+							var sourceReportValue = 0;
+							if (records[i].get('sourceReportValue') == 'true') {
+								sourceReportValue = 1;
+							} else if (records[i].get('sourceReportValue') == 1) {
+								sourceReportValue = 1;
+							}
 							radiogrpItems.push({
 										// xtype :'radio',
 										margin : '0 0 0 20',
@@ -590,7 +596,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 										inputValue : records[i].get('sourceReportValue'),
 										/*inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1,*/
 										uncheckedValue : 0,
-										checked : records[i].get('sourceReportValue') == 'true' ? true : false
+										checked : sourceReportValue == 1 ? true : false
 
 									});
 						}
