@@ -35,7 +35,8 @@ AS
                                                                  AND 0 = Tcd.is_deleted
                   INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tcd.timecard_day_id = Tcg.timecard_day_id
                                                                    AND Tcg.is_deleted = 0
-                  INNER JOIN      Capspay.Em_Project_Employee proj_emp ON Tch.project_employee_id = Proj_emp.project_employee_id
+													  /*added project_employee_id*/
+                  INNER JOIN      Capspay.Em_Project_Employee proj_emp ON ISNULL(tcg.Project_Employee_Id,Tch.project_employee_id) = Proj_emp.project_employee_id
                                                                           AND 0 = Proj_emp.is_deleted
                   INNER JOIN      Capspay.Hg_Schedule sched ON Proj_emp.schedule_id = Sched.schedule_id
                                                                AND 0 = Sched.is_deleted
