@@ -1417,8 +1417,8 @@ AS
                  Ded_type.deduction_type + ' - '
                  + Ded_type.[description] AS Payment_type,
                  SUM(isnull(ded.amount, 0)) AS Pay_amount,
-                 hol.holiday_accrued,
-                 hol.vac_hol_paid
+                 ISNULL(hol.holiday_accrued,0),
+                 ISNULL(hol.vac_hol_paid,0)
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
@@ -1431,8 +1431,8 @@ AS
       GROUP      BY
         #beakeys.project_employee_id,
         #beakeys.timecard_header_id,
-        hol.holiday_accrued,
-        hol.vac_hol_paid,
+        ISNULL(hol.holiday_accrued,0),
+        ISNULL(hol.vac_hol_paid,0),
         isnull(Ded_type.is_billable_deduction, 0),
         concat(CASE
                  WHEN ded.tk1_val = '' THEN
