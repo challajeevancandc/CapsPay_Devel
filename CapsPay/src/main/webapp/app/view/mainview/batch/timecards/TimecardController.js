@@ -1149,6 +1149,48 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 	},
 	
+	onBatchEntryAuditBtnClick : function(btn) {
+		var me = this;
+		if(me.checkBatchSelectedOrNot()) {
+			var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
+			/*var batchId = null;			
+			if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
+				batchId = selectedTimecard.get('batchId');
+			}*/
+			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+			var paramsObject = {
+					batchId : batchId,
+					updateUser : Helper.getLoginUserId()
+			};
+			Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.request({
+				url : 'submitReportController/batchEntryAuditReport',
+				timeout: 360000,
+				method : 'POST',
+				params : paramsObject,
+				success : function(response) {
+					try {
+						var result = Ext.decode(response.responseText);
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
+			});
+		
+			
+		}
+	},
+	
 	onLookupEmployeeEnterClick : function(button, e, options) {
     	if(e.getKey() == e.ENTER) { 
     		this.onLookupEmployeeBtnClick(button, e, options);
@@ -1312,7 +1354,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if(me.lookupReference('lookupEmployeeBtn')) {
 						me.lookupReference('lookupEmployeeBtn').disable();
 					}
-					
+					if (me.lookupReference('batchEntryAuditBtn')) {
+						me.lookupReference('batchEntryAuditBtn').enable();
+					}
 					me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
 					
 					if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) 
