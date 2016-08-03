@@ -371,7 +371,7 @@ AS
                  3 AS category,
                  1 AS category_order,
                  taxType.description AS item_description,
-                 taxes.work_state,
+                 ISNULL(taxes.work_state,''),
                  taxType.sort_order AS sort_order,
                  SUM(isnull(taxes.amount_billed_on, 0)) AS billed_on,
                  isnull(taxes.tax_rate, 0.0000) AS actual_rate,
@@ -390,7 +390,7 @@ AS
       GROUP      BY
         batch.invoice_id,
         taxType.description,
-        taxes.work_state,
+        ISNULL(taxes.work_state,''),
         taxType.sort_order,
         COALESCE(taxes.calc_by, '%'),
         isnull(taxes.tax_rate, 0.0000)
@@ -415,7 +415,7 @@ AS
                  5 AS category,
                  3 AS category_order,
                  feeType.description AS item_description,
-                 fees.work_state,
+                 ISNULL(fees.work_state,''),
                  0 AS sort_order,
                  SUM(isnull(fees.amount_billed_on, 0)) AS billed_on,
                  iif(clientfee.rate != 0, isnull(clientfee.rate, feeType.rate), feeType.rate) AS actual_rate,
@@ -442,7 +442,7 @@ AS
       GROUP      BY
         batch.invoice_id,
         feeType.description,
-        fees.work_state,
+        ISNULL(fees.work_state,''),
         feeType.rate_type,
         iif(clientfee.rate != 0, isnull(clientfee.rate, feeType.rate), feeType.rate)
 
@@ -463,7 +463,7 @@ AS
                  4 AS category,
                  2 AS category_order,
                  iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation') AS item_description,
-                 comp.work_state,
+                 ISNULL(comp.work_state,''),
                  1 AS sort_order,
                  SUM(isnull(comp.amount_billed_on, 0)) AS billed_on,
                  MAX(wcState.rate) AS actual_rate,
@@ -492,7 +492,7 @@ AS
       GROUP      BY
         batch.invoice_id,
         iif(comp.work_state = 'WA', 'Washington Industrial Insurance- Employer', 'Workers Compensation'),
-        comp.work_state,
+        ISNULL(comp.work_state,''),
         comp.calc_by
 
       --
