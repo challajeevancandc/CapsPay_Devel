@@ -46,6 +46,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 			if (garnishmentList != null && !garnishmentList.isEmpty()) {
 				for (GtnGarnishmentDto garnishmentDto : garnishmentList) {
 					if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+						// It is calculated based on check date
 						BigDecimal garnishmentAmount = garnishmentDto.getDisposibleIncome()
 								.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
 								.setScale(2, RoundingMode.HALF_UP);
@@ -82,11 +83,12 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 						
 						employeeGarnishments.add(employeeGarnishment);
 					} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-						// Check whether he got paid during this work period.
+						// It is calculated based on check date
 						
+						// get garnishment amount based on his net amount and period net amount
 						BigDecimal garnishmentAmount = garnishmentDto.getNetAmount().add(garnishmentDto.getPeriodNetAmount()).subtract(garnishmentDto.getAmountDue());
 						
-						// Still under IRS pay
+						// Still has not met the exempt amount. dont deduction IRS LEVY
 						if (garnishmentAmount.compareTo(BigDecimal.ZERO) < 0) {
 							continue;
 						}
@@ -106,6 +108,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 						
 						employeeGarnishments.add(employeeGarnishment);
 						
+					} else if ("SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+						// It will be calculated based on work period 
 					}
 				}
 			}
