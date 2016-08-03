@@ -972,9 +972,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			 } else {
 				 hourcardGross.set('pensionHours', "0.00");
 			 }
-			 
-			 //
-			 hourcardGross.set('isEnableFringes', me.isEnableFringes == true ? 0 : 1);
 			/* if(form.getValues().timecardGrossId != '' && form.getValues().timecardGrossId != 0) {
 				 Ext.apply(hourcardGross.data, form.getValues());
 			 } else {
@@ -1350,6 +1347,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourTimecardDto.rateUnits = me.rateUnits;
 		}		
 		delete hourTimecardDto['id'];
+		hourTimecardDto.set('isEnableFringes', me.isEnableFringes == true ? 0 : 1);
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
 //						hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
 		//reseting the modified records on save
