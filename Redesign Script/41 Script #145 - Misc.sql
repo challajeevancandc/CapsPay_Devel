@@ -317,7 +317,7 @@ CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
 [Earnings_Code] [varchar] (40)  NOT NULL,
 [Performance_Type] [varchar] (20)  NOT NULL,
 [Contract_Name] [varchar] (128)  NOT NULL,
-[Contract_Id] [bigint] NOT NULL,
+[Contract_Id] [int] NOT NULL,
 [Worker_Comp_Type] [varchar] (10)  NOT NULL,
 [Paid_Rate] [decimal] (20, 6) NOT NULL CONSTRAINT [DF__vi_interf__paid___0BF1ACC7] DEFAULT ((0.0000)),
 [Scale_Rate] [decimal] (20, 6) NOT NULL CONSTRAINT [DF__vi_interf__scale__0CE5D100] DEFAULT ((0.0000)),
@@ -775,3 +775,117 @@ SET IDENTITY_INSERT Capspay.Vi_interface_employee OFF
 
 UPDATE CapsPay.Rp_Report SET Is_Crystal = 0, File_Name='fringe_recap_report_aeg.jasper' WHERE report_code = 'TJ_AEGFRRCPJ'
 GO
+
+
+--Batches Delete Before 2014
+SELECT batch_id
+INTO   #tmp_batch_id
+FROM   Capspay.Pa_Batch
+WHERE  is_deleted = 0
+       AND YEAR(created_on) < 2014
+
+CREATE INDEX Ix_pa_batch_batch_id
+  ON #tmp_batch_id(batch_id)
+
+UPDATE Capspay.Pa_Batch
+SET    is_deleted = 1
+WHERE  is_deleted = 0
+       AND YEAR(created_on) < 2014
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Timecard_Gross tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Timecard_Day tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Timecard_Deduction tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Expense tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Other_Pay tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Fringe tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Timecard_Header_Adjustment tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Timecard_Header_Tk tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Timecard_Billing_Deduction tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Timecard_Billing_Fee tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Timecard_Billing_Tax tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+UPDATE tcg
+SET    Is_Deleted = 1
+FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcg
+       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                                                    AND tch.is_deleted = 0
+       INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
+WHERE  tcg.is_deleted = 0
+
+ALTER TABLE CapsPay.Pr_Tax_Limits ALTER COLUMN Tax_Type_Id INT
