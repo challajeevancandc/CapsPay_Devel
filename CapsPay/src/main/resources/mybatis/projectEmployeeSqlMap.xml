@@ -153,12 +153,15 @@
 	 	 WHERE      projectEmployee.project_employee_id = #{projectEmployeeId}
     </select>
     
-    <select id="getTimecardsWithProjectEmployeeId" parameterType="java.util.Map" resultType="java.lang.Long">
+    <select id="getTimecardsWithProjectEmployeeId" parameterType="java.util.Map" resultType="com.capspay.dto.projects.TimecardExpenseDataDto">
     
-		SELECT Timecard_Header_Id AS timecardHeaderId
+		SELECT  Timecard_Header_Id AS timecardHeaderId,
+		        Total_Gross AS totalGross,
+		        Total_Expenses AS totalExpenses,
+		        Timecard_Type_Id AS timecardTypeId
 		FROM    CapsPay.Tc_Timecard_Header
 		WHERE   Project_Employee_Id = #{projectEmployeeId}
 		        AND Batch_Id = #{batchId}
-		        AND Is_Deleted = 0;    
+		        AND Is_Deleted = 0;  
     </select>
 </mapper>

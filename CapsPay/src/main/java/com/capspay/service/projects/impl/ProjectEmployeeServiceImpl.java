@@ -1,7 +1,6 @@
 
 package com.capspay.service.projects.impl;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -24,6 +23,7 @@ import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.projects.TimecardExpenseDataDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.projects.Batch;
@@ -371,19 +371,17 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Create new / Update timecard
 			if (projectEmployeeDto.getBatchId() != null && projectEmployeeDto.getBatchId() > 0 && projectEmployeeDto.getDeleted() == 0) {
-				List<Long> timecardHeaderIdsList = new ArrayList<Long>();
-				timecardHeaderIdsList = projectEmployeeDao.getTimecardsWithProjectEmployeeId(projectEmployeeDto.getBatchId(), projectEmployeeDto.getProjectEmployeeId());
+				List<TimecardExpenseDataDto> timecardDataList = new ArrayList<TimecardExpenseDataDto>();
+				timecardDataList = projectEmployeeDao.getTimecardsWithProjectEmployeeId(projectEmployeeDto.getBatchId(), projectEmployeeDto.getProjectEmployeeId());
 				
-				if (timecardHeaderIdsList != null && !timecardHeaderIdsList.isEmpty()) {
+				if (timecardDataList != null && !timecardDataList.isEmpty()) {
 					projectEmployeeDto.setIsTimecardFound(1);
-					for (Long timecardHeaderId : timecardHeaderIdsList) {
+					for (TimecardExpenseDataDto timecardExpenseData : timecardDataList) {
 						
-						TimecardHeader existingTimecard = new TimecardHeader();
-						existingTimecard = getEntityById(TimecardHeader.class, timecardHeaderId);
-						
-						if (existingTimecard.getTimecardTypeId() == projectEmployeeDto.getTimecardTypeId()) {
-							projectEmployeeDto.setTimecardHeaderId(timecardHeaderId);
-							projectEmployeeDto.setTotalGross(existingTimecard.getTotalGross());
+						if (timecardExpenseData.getTimecardTypeId() == projectEmployeeDto.getTimecardTypeId()) {
+							projectEmployeeDto.setTimecardHeaderId(timecardExpenseData.getTimecardHeaderId());
+							projectEmployeeDto.setTotalGross(timecardExpenseData.getTotalGross());
+							projectEmployeeDto.setTotalExpenses(timecardExpenseData.getTotalExpenses());
 							saveOrUpdateExternalTimecardHeader(projectEmployeeDto);
 						}
 					}
@@ -411,12 +409,14 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				if (batch != null && batch.getBatchStatus().equalsIgnoreCase("Open")) {
 					
 					List<ProjectEmployeeExpenseDto> projectEmployeeExpenseList = projectEmployeeDao.getProjectEmployeeExpenseList(projectEmployeeDto.getProjectEmployeeId());
-					BigDecimal totalExpenses = BigDecimal.ZERO;
+					//BigDecimal totalExpenses = BigDecimal.ZERO;
 					
-					if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty()) {
+					if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty() && projectEmployeeDto.getIsTimecardFound() == 0) {
 						// get expense total
 						for (ProjectEmployeeExpenseDto projectEmployeeExpenseDto : projectEmployeeExpenseList) {
-							totalExpenses = totalExpenses.add(projectEmployeeExpenseDto.getExpenseTaxable());
+							
+							projectEmployeeDto.setTotalExpenses(projectEmployeeDto.getTotalExpenses().add(projectEmployeeExpenseDto.getExpenseTaxable()));
+							//totalExpenses = totalExpenses.add(projectEmployeeExpenseDto.getExpenseTaxable());
 						}
 					}
 					
@@ -430,12 +430,12 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setTimecardTypeId(projectEmployeeDto.getTimecardTypeId()); 
 					timecardHeader.setLocationId(batch.getLocationId());
 					timecardHeader.setProjectLocationId(batch.getProjectLocationId());
-					timecardHeader.setClientProductionJobNumberId(batch.getClientProductionJobNumberId());
+					timecardHeader.setClientProductionJobNumberId(batch.getClientProductionJobNumberId() == null || batch.getClientProductionJobNumberId() == 0 ? null : batch.getClientProductionJobNumberId());
 					timecardHeader.setIsCfwtExempt(batch.getIsCfwtExempt());
 					timecardHeader.setIsPayPremiumOT(projectEmployeeDto.getIsPayPremiumOT());
 					timecardHeader.setStartOfWeek(batch.getWorkStartDate());
 					timecardHeader.setContractId(projectEmployeeDto.getContractId());
-					timecardHeader.setTotalExpenses(totalExpenses);
+					timecardHeader.setTotalExpenses(projectEmployeeDto.getTotalExpenses());
 					
 					if (projectEmployeeDto.getTimecardHeaderId() != null) {
 						timecardHeader.setTimecardHeaderId(projectEmployeeDto.getTimecardHeaderId());
@@ -475,6 +475,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								BeanUtils.copyProperties(projectEmployeeExpenseDto, timecardExpenseDto);
 								timecardExpenseDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 								timecardExpenseDto.setExpenseDate(timecardHeader.getStartOfWeek());
+								timecardExpenseDto.setLocationId(batch.getLocationId());
 								timecardExpenseDto.setUpdateCount(0);
 								timecardExpenseDto.setUpdateUser(timecardHeader.getUpdateUser());
 								

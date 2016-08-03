@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
+import com.capspay.dto.projects.TimecardExpenseDataDto;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeExpense;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
@@ -43,6 +44,8 @@ public interface ProjectEmployeeDao {
 
 	ProjectEmployeeDto getProjectEmployeeById(Integer projectEmployeeId);
 	
-	List<Long> getTimecardsWithProjectEmployeeId(Long batchId, Integer projectEmployeeId);
+//	List<Long> getTimecardsWithProjectEmployeeId(Long batchId, Integer projectEmployeeId);
+	
+	List<TimecardExpenseDataDto> getTimecardsWithProjectEmployeeId(Long batchId, Integer projectEmployeeId);
 	
 }
