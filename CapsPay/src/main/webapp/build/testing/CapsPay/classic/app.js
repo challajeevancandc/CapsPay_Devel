@@ -289894,7 +289894,10 @@ Ext.define('CapsPay.model.batch.Timecard', {
         },
         {
             name: 'notes',
-            type: 'int'
+            type: 'int',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : value;
+            }
         },
         {
             name: 'checkMemo',
@@ -289906,11 +289909,17 @@ Ext.define('CapsPay.model.batch.Timecard', {
         },
         {
             name: 'batchAdjustedFrom',
-            type: 'int'
+            type: 'int',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : value;
+            }
         },
         {
             name: 'batchAdjustedTo',
-            type: 'int'
+            type: 'int',
+            convert: function(value) {
+                return (value == null || value == 0) ? "" : value;
+            }
         },
         {
             name: 'adjustmentType',
@@ -346965,7 +346974,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                     fields = this.createGenericTextField(paramsList[i], i);
                     break;
                 case 'SEARCHRANGE':
-                    fields = this.createTextFieldRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
+                    if (paramsList[i].get('parameterName') == 'pSSN') {
+                        fields = this.createSSNTextFieldRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
+                    } else {
+                        fields = this.createTextFieldRange(paramsList[i], i, '', paramsList[i].get('parameterName'));
+                    };
                     break;
                 default:
                     console.log('REPORT PARAMETER NOT FOUND!');
@@ -347130,19 +347143,21 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                 selectedClients += "'" + clientId[i] + "'";
             }
         }
-        me.lookupReference('fromRange' + num1).getStore().removeAll();
-        me.lookupReference('fromRange' + num1).clearValue();
-        var projectStore = me.lookupReference('fromRange' + num1);
-        if (clientId != null) {
-            projectStore.getStore().getProxy().setExtraParams({
-                sourceTable: me.tempParamList[num1].get('sourceTable'),
-                sourceDisplayValue: me.tempParamList[num1].get('sourceDisplayValue'),
-                sourceReportValue: me.tempParamList[num1].get('sourceReportValue'),
-                sourceSql: me.tempParamList[num1].get('sourceSql'),
-                filter: me.tempParamList[num1].get('filter'),
-                searchValue: selectedClients
-            });
-            projectStore.getStore().load();
+        if (num1 != null) {
+            me.lookupReference('fromRange' + num1).getStore().removeAll();
+            me.lookupReference('fromRange' + num1).clearValue();
+            var projectStore = me.lookupReference('fromRange' + num1);
+            if (clientId != null) {
+                projectStore.getStore().getProxy().setExtraParams({
+                    sourceTable: me.tempParamList[num1].get('sourceTable'),
+                    sourceDisplayValue: me.tempParamList[num1].get('sourceDisplayValue'),
+                    sourceReportValue: me.tempParamList[num1].get('sourceReportValue'),
+                    sourceSql: me.tempParamList[num1].get('sourceSql'),
+                    filter: me.tempParamList[num1].get('filter'),
+                    searchValue: selectedClients
+                });
+                projectStore.getStore().load();
+            }
         }
     },
     //		return store;
@@ -347225,6 +347240,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             var toRange = 'toRange' + num;
             if (field.getValue()) {
                 this.lookupReference(fromRange).enable();
+                this.lookupReference(fromRange).focus();
             } else // this.lookupReference(toRange).enable();
             {
                 if (this.lookupReference(fromRange).getValue()) {
@@ -347320,6 +347336,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             var cmbLookup = 'cmbLookup' + num;
             if (field.getValue()) {
                 this.lookupReference(cmbLookup).enable();
+                this.lookupReference(cmbLookup).focus();
             } else {
                 if (this.lookupReference(cmbLookup).getValue()) {
                     this.lookupReference(cmbLookup).setValue('');
@@ -347422,6 +347439,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             var toDateRef = 'toDate' + num;
             if (field.getValue()) {
                 this.lookupReference(fromDateRef).enable();
+                this.lookupReference(fromDateRef).focus();
                 this.lookupReference(toDateRef).enable();
             } else {
                 if (this.lookupReference(fromDateRef).getValue()) {
@@ -347477,6 +347495,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             if (success) {
                 var radiogrpItems = [];
                 for (var i = 0; i < records.length; i++) {
+                    var sourceReportValue = 0;
+                    if (records[i].get('sourceReportValue') == 'true') {
+                        sourceReportValue = 1;
+                    } else if (records[i].get('sourceReportValue') == 1) {
+                        sourceReportValue = 1;
+                    }
                     radiogrpItems.push({
                         // xtype :'radio',
                         margin: '0 0 0 20',
@@ -347485,7 +347509,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         inputValue: records[i].get('sourceReportValue'),
                         /*inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1,*/
                         uncheckedValue: 0,
-                        checked: records[i].get('sourceReportValue') == 'true' ? true : false
+                        checked: sourceReportValue == 1 ? true : false
                     });
                 }
                 if (radiogrpItems.length > 0) {
@@ -347580,6 +347604,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             var txtGeneric = 'txtGeneric' + num;
             if (field.getValue()) {
                 this.lookupReference(txtGeneric).enable();
+                this.lookupReference(txtGeneric).focus();
             } else {
                 if (this.lookupReference(txtGeneric).getValue()) {
                     this.lookupReference(txtGeneric).setValue('');
@@ -347587,6 +347612,86 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                 this.lookupReference(txtGeneric).disable();
             }
         }
+    },
+    createSSNTextFieldRange: function(record, i, defaultValues, name) {
+        defaultValues = {};
+        defaultValues.to = null;
+        defaultValues.from = null;
+        var genericTextFieldRange = Ext.create('Ext.container.Container', {
+                layout: {
+                    type: 'column',
+                    pack: 'start'
+                },
+                margin: '5 0 0 0',
+                items: [
+                    {
+                        columnWidth: 0.2,
+                        maxWidth: 100,
+                        xtype: 'displayfield',
+                        labelSeparator: '',
+                        fieldLabel: record.get('parameterPrompt')
+                    },
+                    {
+                        columnWidth: 0.1,
+                        maxWidth: 15,
+                        xtype: 'checkbox',
+                        //checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+                        margin: '1 0 0 10',
+                        inputValue: 1,
+                        uncheckedValue: 0,
+                        //checked : defaultValues.to == null ? false : true,
+                        reference: 'cbTextFieldRange' + i,
+                        listeners: {
+                            change: 'onGenericTextFieldRangeCheckBoxClick'
+                        }
+                    },
+                    {
+                        columnWidth: 0.35,
+                        maxWidth: 350,
+                        xtype: 'container',
+                        layout: {
+                            type: 'vbox',
+                            align: 'stretch'
+                        },
+                        items: [
+                            {
+                                xtype: 'textfield',
+                                margin: '0 0 0 10',
+                                name: name + '_from',
+                                maskType: 'ssn',
+                                maskRe: /[+0-9]/,
+                                disabled: true,
+                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                value: defaultValues.from == null ? '' : defaultValues.from,
+                                reference: 'searchFrom' + i
+                            }
+                        ]
+                    },
+                    {
+                        columnWidth: 0.35,
+                        maxWidth: 350,
+                        xtype: 'container',
+                        layout: {
+                            type: 'vbox',
+                            align: 'stretch'
+                        },
+                        items: [
+                            {
+                                xtype: 'textfield',
+                                margin: '0 0 0 20',
+                                name: name + '_to',
+                                maskType: 'ssn',
+                                maskRe: /[+0-9]/,
+                                disabled: true,
+                                //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+                                value: defaultValues.to == null ? '' : defaultValues.to,
+                                reference: 'searchTo' + i
+                            }
+                        ]
+                    }
+                ]
+            });
+        return genericTextFieldRange;
     },
     createTextFieldRange: function(record, i, defaultValues, name) {
         defaultValues = {};
@@ -347636,10 +347741,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                                 disabled: true,
                                 //disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
                                 value: defaultValues.from == null ? '' : defaultValues.from,
-                                reference: 'searchFrom' + i,
-                                listeners: {
-                                    blur: 'updateTextFromToValue'
-                                }
+                                reference: 'searchFrom' + i
                             }
                         ]
                     },
@@ -347675,6 +347777,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
             var searchTo = 'searchTo' + num;
             if (field.getValue()) {
                 this.lookupReference(searchFrom).enable();
+                this.lookupReference(searchFrom).focus();
                 this.lookupReference(searchTo).enable();
             } else {
                 if (this.lookupReference(searchFrom).getValue()) {
@@ -347685,19 +347788,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                 }
                 this.lookupReference(searchFrom).disable();
                 this.lookupReference(searchTo).disable();
-            }
-        }
-    },
-    updateTextFromToValue: function(field, newValue, oldValue, eOpts) {
-        var currentTextRef = field.getReference();
-        if (field.getRawValue() != '') {
-            if (currentTextRef != undefined && currentTextRef != null) {
-                var num = currentTextRef.replace('searchFrom', '');
-                var fromTextRef = 'searchFrom' + num;
-                var toTextRef = 'searchTo' + num;
-                if (field.getRawValue() != '') {
-                    this.lookupReference(toTextRef).setValue(field.getRawValue());
-                }
             }
         }
     },
@@ -352173,6 +352263,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             hourTimecardDto.rateUnits = me.rateUnits;
         }
         delete hourTimecardDto['id'];
+        hourTimecardDto.set('isEnableFringes', me.isEnableFringes == true ? 0 : 1);
         hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
         //						hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
         //reseting the modified records on save
@@ -355944,11 +356035,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
             params: paramsObject,
             success: function(response) {
                 try {
-                    var result = Ext.decode(response.responseText);
-                    Ext.MessageBox.hide();
-                    var crewTimecardView = Ext.ComponentQuery.query('crewtimecard')[0];
-                    var crewTimecardViewController = crewTimecardView.getController();
-                    crewTimecardViewController.lookupReference('employeeGrossField').setValue(result);
+                    if (response.responseText != "") {
+                        var result = Ext.decode(response.responseText);
+                        Ext.MessageBox.hide();
+                        var crewTimecardView = Ext.ComponentQuery.query('crewtimecard')[0];
+                        var crewTimecardViewController = crewTimecardView.getController();
+                        crewTimecardViewController.lookupReference('employeeGrossField').setValue(result);
+                    }
                 } catch (ex) {
                     //Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
@@ -358060,9 +358153,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         var occupationCode = me.crewTimecardData.occupationCode;
         if (me.lookupReference('unionLocalCombo')) {
             me.lookupReference('unionLocalCombo').reset();
+            me.lookupReference('unionLocalComboDspField').reset();
         }
         if (me.lookupReference('jobTitleCombo')) {
             me.lookupReference('jobTitleCombo').reset();
+            me.lookupReference('jobTitleComboDspField').reset();
         }
         /*if (me.lookupReference('hireLocationCombo')) {
 			me.lookupReference('hireLocationCombo').reset();
@@ -358084,6 +358179,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     var unionLocalCombo = me.lookupReference('unionLocalCombo');
                     unionLocalCombo.select(selectedRecord);
                     unionLocalCombo.fireEvent('select', unionLocalCombo, selectedRecord);
+                    me.lookupReference('unionLocalComboDspField').setValue(me.lookupReference('unionLocalCombo').getRawValue());
                     me.loadJobTitlesBasedOnUnion(locationId, selectedRecord.get('unionId'), occupationCode);
                 } else {
                     var workIndex = unionLocalStore.findExact('unionId', unionId);
@@ -358092,6 +358188,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         var unionLocalCombo = me.lookupReference('unionLocalCombo');
                         unionLocalCombo.select(selectedRecord);
                         unionLocalCombo.fireEvent('select', unionLocalCombo, selectedRecord);
+                        me.lookupReference('unionLocalComboDspField').setValue(me.lookupReference('unionLocalCombo').getRawValue());
                         me.loadJobTitlesBasedOnUnion(locationId, selectedRecord.get('unionId'), occupationCode);
                     }
                 }
@@ -358119,6 +358216,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     var jobTitleCombo = me.lookupReference('jobTitleCombo');
                     jobTitleCombo.select(selectedRecord);
                     jobTitleCombo.fireEvent('select', jobTitleCombo, selectedRecord);
+                    me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
                 } else {
                     var workIndex = jobTitleStore.findExact('occupationCode', occupationCode);
                     if (workIndex >= 0) {
@@ -358126,15 +358224,36 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         var jobTitleCombo = me.lookupReference('jobTitleCombo');
                         jobTitleCombo.select(selectedRecord);
                         jobTitleCombo.fireEvent('select', jobTitleCombo, selectedRecord);
+                        me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
                     }
                 }
             }
         });
     },
+    /*if (me.crewTimecardData.clientType == "COMMERCIAL") {
+						var workIndex = jobTitleStore.findExact('occupationCode', occupationCode);
+						if (workIndex >= 0) {
+							var selectedRecord = jobTitleStore.getAt(workIndex);
+							var jobTitleCombo = me.lookupReference('jobTitleCombo');
+							jobTitleCombo.select(selectedRecord);
+							jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord);
+							me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
+						}	
+					} else {
+						var workIndex = jobTitleStore.findExact('jobTitle', me.crewTimecardData.jobTitle);
+						if (workIndex >= 0) {
+							var selectedRecord = jobTitleStore.getAt(workIndex);
+							var jobTitleCombo = me.lookupReference('jobTitleCombo');
+							jobTitleCombo.select(selectedRecord);
+							jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord);
+							me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
+						}
+					}*/
     loadJobTitles: function(locationId, unionId) {
         var me = this;
         if (me.lookupReference('jobTitleCombo')) {
             me.lookupReference('jobTitleCombo').reset();
+            me.lookupReference('jobTitleComboDspField').reset();
         }
         var jobTitleStore = me.getStore('jobTitleComboList');
         jobTitleStore.getProxy().setExtraParams({
@@ -360439,10 +360558,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
             me.lookupReference('rateUnitCombo').setValue(me.crewTimecardData.rateUnit);
             me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);
+            me.lookupReference('negotiatedRateDspField').setValue(me.crewTimecardData.negotiationRate);
+            me.lookupReference('rateUnitComboDspField').setValue(me.crewTimecardData.rateUnit);
+            me.lookupReference('guaranteedHoursDspField').setValue(me.crewTimecardData.guaranteeHours);
         } else {
-            me.lookupReference('negotiatedRateField').setValue();
-            me.lookupReference('rateUnitCombo').setValue();
-            me.lookupReference('guaranteedHoursField').setValue();
+            if (me.crewTimecardData.clientType == "COMMERCIAL") {
+                me.lookupReference('negotiatedRateField').setValue();
+                me.lookupReference('rateUnitCombo').setValue();
+                me.lookupReference('guaranteedHoursField').setValue();
+                me.lookupReference('negotiatedRateDspField').setValue();
+                me.lookupReference('rateUnitComboDspField').setValue();
+                me.lookupReference('guaranteedHoursDspField').setValue();
+            }
         }
         if (Helper.isCommercialClient()) {
             if (record.get('isHideDriveTime') == 1) {
@@ -364791,7 +364918,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                         },
                         {
                             xtype: 'fieldcontainer',
-                            margin: '5 5 5 5',
+                            margin: '0 5 0 5',
                             layout: {
                                 type: 'hbox'
                             },
@@ -371938,5 +372065,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
