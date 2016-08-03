@@ -522,11 +522,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			params : paramsObject,
 			success : function(response) {
 				try {
-					var result = Ext.decode(response.responseText);
-					Ext.MessageBox.hide();
-					var crewTimecardView = Ext.ComponentQuery.query('crewtimecard')[0];
-					var crewTimecardViewController = crewTimecardView.getController();
-					crewTimecardViewController.lookupReference('employeeGrossField').setValue(result);
+					if (response.responseText != "") {
+						var result = Ext.decode(response.responseText);
+						Ext.MessageBox.hide();
+						var crewTimecardView = Ext.ComponentQuery.query('crewtimecard')[0];
+						var crewTimecardViewController = crewTimecardView.getController();
+						crewTimecardViewController.lookupReference('employeeGrossField').setValue(result);
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
