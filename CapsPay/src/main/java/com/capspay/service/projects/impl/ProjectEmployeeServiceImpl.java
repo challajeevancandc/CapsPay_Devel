@@ -475,10 +475,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 								BeanUtils.copyProperties(projectEmployeeExpenseDto, timecardExpenseDto);
 								timecardExpenseDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
 								timecardExpenseDto.setExpenseDate(timecardHeader.getStartOfWeek());
-								timecardExpenseDto.setLocationId(batch.getLocationId());
+								timecardExpenseDto.setLocationId(timecardHeader.getLocationId());
 								timecardExpenseDto.setUpdateCount(0);
 								timecardExpenseDto.setUpdateUser(timecardHeader.getUpdateUser());
-								
+								timecardExpenseDto.setProjectLocationId(timecardHeader.getProjectLocationId());
 								saveNewTimecardExpense(timecardExpenseDto);
 							}
 						}
