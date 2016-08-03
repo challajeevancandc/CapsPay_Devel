@@ -292404,6 +292404,69 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					}
 				});*/
+    onBatchEntryAuditBtnClick: function(btn) {
+        var me = this;
+        if (me.checkBatchSelectedOrNot()) {
+            var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+            var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+            var paramsObject = {
+                    batchId: batchId,
+                    updateUser: Helper.getLoginUserId()
+                };
+            Ext.Ajax.setTimeout(360000);
+            Ext.Ajax.request({
+                url: 'submitReportController/batchEntryAuditReport',
+                timeout: 360000,
+                method: 'POST',
+                params: paramsObject,
+                success: function(response) {
+                    try {
+                        var result = Ext.decode(response.responseText);
+                        if (result.reportAuditId) {
+                            var param = {
+                                    auditReportId: result.reportAuditId,
+                                    userId: Helper.getLoginUserId()
+                                };
+                            me.sendAjaxRequestforBatchEntryAuditDisplayReport('submitReportController/displaySubmitReport', param);
+                            Ext.MessageBox.hide();
+                        }
+                    } catch (ex) {
+                        //Hide the progress bar upon success of operation
+                        Ext.MessageBox.hide();
+                        Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+                    }
+                },
+                failure: function(response) {
+                    if (response.responseText) {
+                        Ext.Msg.alert('Error', response.responseText);
+                    } else {
+                        Ext.Msg.alert('Whoops', 'Something wrong happened!');
+                    }
+                }
+            });
+        }
+    },
+    sendAjaxRequestforBatchEntryAuditDisplayReport: function(serviceUrl, paramsObject) {
+        var me = this;
+        window.open(serviceUrl + "?auditReportId=" + paramsObject.auditReportId + "&userId=" + paramsObject.userId, "_blank");
+        return;
+        var win = Ext.create('Ext.window.Window', {
+                title: 'Reports',
+                items: [
+                    {
+                        xtype: 'panel',
+                        layout: 'fit',
+                        id: 'reportPanel',
+                        height: '100%',
+                        width: '100%',
+                        html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'
+                    }
+                ]
+            });
+        win.show();
+        me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
+        return;
+    },
     onLookupEmployeeEnterClick: function(button, e, options) {
         if (e.getKey() == e.ENTER) {
             this.onLookupEmployeeBtnClick(button, e, options);
@@ -294857,6 +294920,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
                             hidden: true,
                             handler: 'onReviewBatchBtnClick',
                             reference: 'reviewBatchBtn'
+                        },
+                        {
+                            text: 'Batch Entry Audit',
+                            handler: 'onBatchEntryAuditBtnClick',
+                            reference: 'batchEntryAuditBtn'
                         }
                     ]
                 }
@@ -352263,7 +352331,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             hourTimecardDto.rateUnits = me.rateUnits;
         }
         delete hourTimecardDto['id'];
-        hourTimecardDto.set('isEnableFringes', me.isEnableFringes == true ? 0 : 1);
+        hourTimecardDto.isEnableFringes = me.isEnableFringes == true ? 0 : 1;
+        //hourTimecardDto.set('isEnableFringes', me.isEnableFringes == true ? 0 : 1);
         hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
         //						hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
         //reseting the modified records on save
@@ -372065,5 +372134,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
