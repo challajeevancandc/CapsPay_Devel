@@ -72,7 +72,12 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				fields = this.createGenericTextField(paramsList[i], i);
 				break;
 			case 'SEARCHRANGE':
-				fields = this.createTextFieldRange(paramsList[i], i , '' ,paramsList[i].get('parameterName'));
+				if (paramsList[i].get('parameterName') == 'pSSN') {
+					fields = this.createSSNTextFieldRange(paramsList[i], i , '' ,paramsList[i].get('parameterName'));
+				} else {
+					fields = this.createTextFieldRange(paramsList[i], i , '' ,paramsList[i].get('parameterName'));
+				}
+				
 				break;
 			default:
 				console.log('REPORT PARAMETER NOT FOUND!');
@@ -698,6 +703,86 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 		}
 	},
 
+	createSSNTextFieldRange : function(record, i, defaultValues, name) {
+		defaultValues = {};
+		defaultValues.to = null;
+		defaultValues.from = null;
+		var genericTextFieldRange = Ext.create('Ext.container.Container', {
+							layout : {
+								type : 'column',
+								pack : 'start'
+							},
+							margin : '5 0 0 0',
+							items : [
+									{
+										columnWidth : 0.20,
+										maxWidth : 100,
+										xtype : 'displayfield',
+										labelSeparator : '',
+										fieldLabel : record.get('parameterPrompt')
+									},
+									{
+										columnWidth : 0.10,
+										maxWidth : 15,
+										xtype : 'checkbox',
+										//checked : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? false : true,
+										margin : '1 0 0 10',
+										inputValue : 1,
+										uncheckedValue : 0,
+										//checked : defaultValues.to == null ? false : true,
+										reference : 'cbTextFieldRange' + i,
+										listeners : {
+											change : 'onGenericTextFieldRangeCheckBoxClick'
+										}
+									},
+									{
+										columnWidth : 0.35,
+										maxWidth : 350,
+										xtype : 'container',
+										layout : {
+											type : 'vbox',
+											align : 'stretch'
+										},
+										items : [ {
+											xtype : 'textfield',
+											margin : '0 0 0 10',
+											name : name + '_from',
+											maskType: 'ssn',
+											maskRe: /[+0-9]/,
+											disabled : true,
+											//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+											value : defaultValues.from == null ? ''	: defaultValues.from,
+											reference : 'searchFrom'+ i
+										} ]
+
+									},
+									{
+										columnWidth : 0.35,
+										maxWidth : 350,
+										xtype : 'container',
+										layout : {
+											type : 'vbox',
+											align : 'stretch'
+										},
+										items : [ {
+											xtype : 'textfield',
+											margin : '0 0 0 20',
+											name : name + '_to',
+											maskType: 'ssn',
+											maskRe: /[+0-9]/,
+											disabled : true,
+											//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
+											value : defaultValues.to == null ? '' : defaultValues.to,
+											reference : 'searchTo' + i
+										} ]
+
+									} ]
+						});
+
+		return genericTextFieldRange;
+	},
+	
+	
 	createTextFieldRange : function(record, i, defaultValues, name) {
 		defaultValues = {};
 		defaultValues.to = null;
