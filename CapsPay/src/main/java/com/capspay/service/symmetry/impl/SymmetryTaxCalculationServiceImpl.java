@@ -194,7 +194,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadPreTaxDeductions(ste, gtnData);
 			}
 			
-			/*ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
+			ArrayList<TaxItem> l = (ArrayList<TaxItem>) ste.getTaxList();
 			System.out.println("Number in tax list: " + l.size());
 			
 			Iterator<TaxItem> iter = l.iterator();
@@ -203,7 +203,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			{
 				TaxItem tx = (TaxItem) iter.next();
 				System.out.println(tx.getUniqueTaxID());
-			}*/
+			}
 			
 			// calculate taxes
 			ste.calculateTaxes(); //Calculate SUI Related Taxes based on Total (Federal) Gross when "Force SUI" in effect 	
@@ -1417,8 +1417,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					} else if (localTaxCode.contains("CITY")) {
 						// City Taxes
 						if (!fullLocation.substring(0, 2).equals("08")) {
-							boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());
-							ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResidentLocal, 0, new Money(0.0));
+							
+							if (fullLocation.substring(0, 2).equals("36")) {
+								ste.setCityParameters(gtnData.getResLocationCode(), false, true, 0, new Money(0.0));
+							} else {
+								boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());
+								ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResidentLocal, 0, new Money(0.0));
+							}
 						}
 						
 					} else if (localTaxCode.contains("CNTY")) {
