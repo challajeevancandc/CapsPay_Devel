@@ -168,14 +168,14 @@ $P{pUserId}]]>
 	</variable>
 	<variable name="aggregate_by_header" class="java.lang.String" resetType="Group" resetGroup="Aggregate By">
 		<variableExpression><![CDATA[($P{pAggregateBy}.compareTo("Job") == 0 ?
-    ("CLIENT PROD./JOB #" + ": " + $F{ccustprdno} + " : " + $F{cprddesc}) : (($P{pAggregateBy}.compareTo("Invoice") == 0 ? ("Invoice: " + $F{cinvno}) : ($P{pAggregateBy} + " : " + $F{caggregate}))+
+    ("CLIENT PROD./JOB #" + ": " + ($F{ccustprdno} != null ? $F{ccustprdno} : "") + " : " + ($F{cprddesc} != null ? $F{cprddesc} : "")) : (($P{pAggregateBy}.compareTo("Invoice") == 0 ? ("Invoice: " + $F{cinvno}) : ($P{pAggregateBy} + " : " + $F{caggregate}))+
     "     Batch: " + $F{cinvtrans}     + "     Pay Date: " + (new SimpleDateFormat("yyyy-MM-dd")).format($F{dinvoice}) + "     "))
 + ($V{dworkstart} != null ?
     "    Work Dates: " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkstart}) + " - " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkend})
     :
     "")]]></variableExpression>
 		<initialValueExpression><![CDATA[($P{pAggregateBy}.compareTo("Job") == 0 ?
-    ("CLIENT PROD./JOB #" + ": " + $F{ccustprdno} + " : " + $F{cprddesc}) : (($P{pAggregateBy}.compareTo("Invoice") == 0 ? ("Invoice: " + $F{cinvno}) : ($P{pAggregateBy} + " : " + $F{caggregate}))+
+    ("CLIENT PROD./JOB #" + ": " + ($F{ccustprdno} != null ? $F{ccustprdno} : "") + " : " + ($F{cprddesc} != null ? $F{cprddesc} : "")) : (($P{pAggregateBy}.compareTo("Invoice") == 0 ? ("Invoice: " + $F{cinvno}) : ($P{pAggregateBy} + " : " + $F{caggregate}))+
     "     Batch: " + $F{cinvtrans}     + "     Pay Date: " + (new SimpleDateFormat("yyyy-MM-dd")).format($F{dinvoice}) + "     "))
 + ($V{dworkstart} != null ?
     "    Work Dates: " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkstart}) + " - " + (new SimpleDateFormat("yyyy-MM-dd")).format($V{dworkend})
@@ -228,14 +228,14 @@ $P{pUserId}]]>
         :
         ($P{pAggregateBy}.compareTo("Job") == 0 ? "CLIENT PROD./JOB #" : $P{pAggregateBy})
 )
-+ ($P{pAggregateBy}.compareTo("Job") == 0 ? ($F{ccustprdno} + " : " + $F{cprddesc}) : $F{caggregate})]]></variableExpression>
++ ($P{pAggregateBy}.compareTo("Job") == 0 ? (($F{ccustprdno} != null ? $F{ccustprdno} : "") + " : " + ($F{cprddesc} != null ? $F{cprddesc} : "")) : $F{caggregate})]]></variableExpression>
 		<initialValueExpression><![CDATA["Totals: " + (
     $P{pAggregateBy}.compareTo("Invoice") == 0 ?
         "Invoice"
         :
         ($P{pAggregateBy}.compareTo("Job") == 0 ? "CLIENT PROD./JOB #" : $P{pAggregateBy})
 )
-+ ($P{pAggregateBy}.compareTo("Job") == 0 ? ($F{ccustprdno} + " : " + $F{cprddesc}) : $F{caggregate})]]></initialValueExpression>
++ ($P{pAggregateBy}.compareTo("Job") == 0 ? (($F{ccustprdno} != null ? $F{ccustprdno} : "") + " : " + ($F{cprddesc} != null ? $F{cprddesc} : "")) : $F{caggregate})]]></initialValueExpression>
 	</variable>
 	<variable name="Total1" class="java.math.BigDecimal" resetType="Group" resetGroup="Report" calculation="Sum">
 		<variableExpression><![CDATA[$F{np001paid}]]></variableExpression>
@@ -279,7 +279,7 @@ $P{pUserId}]]>
 	<variable name="report_footer_user_date" class="java.lang.String">
 		<variableExpression><![CDATA[(
     $P{pPrintParams} == null ? "" :
-        ($P{pPrintParams}.compareTo(new Boolean(true)) == 0 ? "User: " + $F{am_creportuser} : "")
+        ($P{pPrintParams}.compareTo(new Boolean(true)) == 0 ? "User: " + ($F{am_creportuser} != null ? $F{am_creportuser} : "") : "")
 )
 + "<br>"
 + (new SimpleDateFormat("yyyy-MM-dd hh:mm a").format(new java.util.Date()))]]></variableExpression>
@@ -450,7 +450,7 @@ $P{pUserId}]]>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{ccustprdno} + " : " + $F{cprddesc}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[($F{ccustprdno} != null ? $F{ccustprdno} : "") + " : " + ($F{cprddesc} != null ? $F{cprddesc} : "")]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="15">
