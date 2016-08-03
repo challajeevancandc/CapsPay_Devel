@@ -1042,9 +1042,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		
 		if (me.lookupReference('unionLocalCombo')) {
 			me.lookupReference('unionLocalCombo').reset();
+			me.lookupReference('unionLocalComboDspField').reset();
 		}
 		if (me.lookupReference('jobTitleCombo')) {
 			me.lookupReference('jobTitleCombo').reset();
+			me.lookupReference('jobTitleComboDspField').reset();
 		}
 		/*if (me.lookupReference('hireLocationCombo')) {
 			me.lookupReference('hireLocationCombo').reset();
@@ -1065,6 +1067,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var unionLocalCombo = me.lookupReference('unionLocalCombo');
 					unionLocalCombo.select(selectedRecord);
 					unionLocalCombo.fireEvent('select',unionLocalCombo,selectedRecord);
+					me.lookupReference('unionLocalComboDspField').setValue(me.lookupReference('unionLocalCombo').getRawValue());
 					me.loadJobTitlesBasedOnUnion(locationId, selectedRecord.get('unionId'), occupationCode);
 				} else {
 					var workIndex = unionLocalStore.findExact('unionId', unionId);
@@ -1073,6 +1076,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var unionLocalCombo = me.lookupReference('unionLocalCombo');
 						unionLocalCombo.select(selectedRecord);
 						unionLocalCombo.fireEvent('select',unionLocalCombo,selectedRecord);
+						me.lookupReference('unionLocalComboDspField').setValue(me.lookupReference('unionLocalCombo').getRawValue());
 						me.loadJobTitlesBasedOnUnion(locationId, selectedRecord.get('unionId'), occupationCode);
 					}
 				}
@@ -1099,6 +1103,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					var jobTitleCombo = me.lookupReference('jobTitleCombo');
 					jobTitleCombo.select(selectedRecord);
 					jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord);
+					me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
 				} else {
 					var workIndex = jobTitleStore.findExact('occupationCode', occupationCode);
 					if (workIndex >= 0) {
@@ -1106,7 +1111,28 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						var jobTitleCombo = me.lookupReference('jobTitleCombo');
 						jobTitleCombo.select(selectedRecord);
 						jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord);
+						me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
 					}
+					/*if (me.crewTimecardData.clientType == "COMMERCIAL") {
+						var workIndex = jobTitleStore.findExact('occupationCode', occupationCode);
+						if (workIndex >= 0) {
+							var selectedRecord = jobTitleStore.getAt(workIndex);
+							var jobTitleCombo = me.lookupReference('jobTitleCombo');
+							jobTitleCombo.select(selectedRecord);
+							jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord);
+							me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
+						}	
+					} else {
+						var workIndex = jobTitleStore.findExact('jobTitle', me.crewTimecardData.jobTitle);
+						if (workIndex >= 0) {
+							var selectedRecord = jobTitleStore.getAt(workIndex);
+							var jobTitleCombo = me.lookupReference('jobTitleCombo');
+							jobTitleCombo.select(selectedRecord);
+							jobTitleCombo.fireEvent('select',jobTitleCombo,selectedRecord);
+							me.lookupReference('jobTitleComboDspField').setValue(me.lookupReference('jobTitleCombo').getRawValue());
+						}
+					}*/
+					
 				}
 			}
 		});
@@ -1116,6 +1142,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		if (me.lookupReference('jobTitleCombo')) {
 			me.lookupReference('jobTitleCombo').reset();
+			me.lookupReference('jobTitleComboDspField').reset();
 		}
 		var jobTitleStore = me.getStore('jobTitleComboList');
 		jobTitleStore.getProxy().setExtraParams({
@@ -3538,10 +3565,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
 			me.lookupReference('rateUnitCombo').setValue(me.crewTimecardData.rateUnit);
 			me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);
+			
+			me.lookupReference('negotiatedRateDspField').setValue(me.crewTimecardData.negotiationRate);
+			me.lookupReference('rateUnitComboDspField').setValue(me.crewTimecardData.rateUnit);
+			me.lookupReference('guaranteedHoursDspField').setValue(me.crewTimecardData.guaranteeHours);
 		} else {
-			me.lookupReference('negotiatedRateField').setValue();
-			me.lookupReference('rateUnitCombo').setValue();
-			me.lookupReference('guaranteedHoursField').setValue();
+			if (me.crewTimecardData.clientType == "COMMERCIAL") {
+				me.lookupReference('negotiatedRateField').setValue();
+				me.lookupReference('rateUnitCombo').setValue();
+				me.lookupReference('guaranteedHoursField').setValue();
+				
+				me.lookupReference('negotiatedRateDspField').setValue();
+				me.lookupReference('rateUnitComboDspField').setValue();
+				me.lookupReference('guaranteedHoursDspField').setValue();
+			}
 		}
 		
 		if (Helper.isCommercialClient()) {
@@ -3555,6 +3592,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		}
 	},
+	
 	showHideHalfdayColumns : function(showHalfDay) {
 		var me = this;
 		if (showHalfDay) {
@@ -3567,6 +3605,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		}
 	},
+
 	showHideMeal2Columns : function(showDed2ndMeal) {
 		/*var me = this;
 		me.lookupReference('meal2TimeOutColumn').setHidden(!pressed);
@@ -3613,6 +3652,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 		}
 	},
+	
 	showHideTravelColumns : function(showTravel) {
 		var me = this;
 		if (showTravel) {
