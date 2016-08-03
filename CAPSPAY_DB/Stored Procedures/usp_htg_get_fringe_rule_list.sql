@@ -299,7 +299,7 @@ AS
           
 		--Deriving fr_fringe_rule_assignment_id when fringe_rule_id has more than one assignment
            
-	   SELECT    DISTINCT Fra.fr_fringe_rule_id
+	   SELECT    DISTINCT tcg.timecard_gross_id,Fra.fr_fringe_rule_id
 	   INTO   #tmp_fr_fringe_rules
         FROM       #tmp_tcg_cards Tcg
         INNER JOIN Capspay.Fr_Fringe_Rule_Assignment Fra ON Tcg.contract_id = Fra.contract_id
@@ -485,7 +485,7 @@ AS
                        Fr.fr_fringe_rule_id, Ft.calc_order, Fl.fr_fringe_line_id, Fl.pay_type_code, Tcg.schedule_occupation_id, Tcg.pay_type_code, Tcg.multiplier) AS rowNum
           INTO       #tmp_fringe_results
           FROM       #tmp_tcg_cards tcg
-          INNER JOIN #tmp_fr_fringe_rules derived_fra ON 1 = 1
+          INNER JOIN #tmp_fr_fringe_rules derived_fra ON derived_fra.timecard_gross_id = tcg.timecard_gross_id
           INNER JOIN Capspay.Fr_Fringe_Rule fr ON Fr.fr_fringe_rule_id = derived_fra.fr_fringe_rule_id
                                                   AND Fr.is_deleted = 0
           INNER JOIN Capspay.Fr_Fringe_Line fl ON Fr.fr_fringe_rule_id = Fl.fr_fringe_rule_id
