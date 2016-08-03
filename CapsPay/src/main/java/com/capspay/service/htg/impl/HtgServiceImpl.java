@@ -35,6 +35,9 @@ import static com.capspay.utils.HtgConstants.RATE_UNIT_DAY;
 import static com.capspay.utils.HtgConstants.RATE_UNIT_HOUR;
 import static com.capspay.utils.HtgConstants.RATE_UNIT_WEEK;
 import static com.capspay.utils.HtgConstants.STR_DAY1_TO_6;
+import static com.capspay.utils.HtgConstants.STR_DAY1_TO_5;
+import static com.capspay.utils.HtgConstants.ALL_WORKING_DAY;
+import static com.capspay.utils.HtgConstants.ALL;
 import static com.capspay.utils.HtgConstants.STR_X;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOA;
 import static com.capspay.utils.HtgConstants.TC_STATUS_HOL;
@@ -392,7 +395,7 @@ public class HtgServiceImpl implements HtgService
 						
 			}
 			
-			modifiedPunchList = applyOtRule(htgDetails, timecardDay, tempOtRule, mpRule, codRule, actualPunchList) ;
+			modifiedPunchList = applyOtRule(htgDetails, timecardDay, tempOtRule, mpRule, codRule, cdRule, actualPunchList) ;
 		}
 		
 		totalHours = htgDetails.getTotalHours();
@@ -991,6 +994,8 @@ public class HtgServiceImpl implements HtgService
 					tcg.setHours(tcg.getHours().add(punchData.getPunchTime()));
 					if (punchData.getIsTravel() == 1) {
 						tcg.setPayTypeCode(TC_STATUS_TRAVEL);
+					} else if ("IDLE".equalsIgnoreCase(timecardDay.getWorkStatus())) {
+						tcg.setPayTypeCode("IDLE");
 					} else {
 						tcg.setPayTypeCode(punchData.getPayType());
 					}
@@ -1461,7 +1466,7 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 			
-			punchList = applyOtRule(htgDetails, tcd, otRule, htgDetails.getMpRules().get(tcd.getGridDate()), htgDetails.getCodRules().get(tcd.getGridDate()), punchList);
+			punchList = applyOtRule(htgDetails, tcd, otRule, htgDetails.getMpRules().get(tcd.getGridDate()), htgDetails.getCodRules().get(tcd.getGridDate()),cdRule, punchList);
 			
 			if (payCode.equalsIgnoreCase(PAY_CODE_HALF) || tcd.getIsHalfDay() == 1) {
 				for (HtgDayPunchData htgDayPunchData : punchList) {
@@ -2791,7 +2796,7 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	
-	private List<HtgDayPunchData> applyOtRule(CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule, List<HtgDayPunchData> punchList) {
+	private List<HtgDayPunchData> applyOtRule(CrewTimeCardHtgDetails crewTimeCardHtgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule, HtgCdRule cdRule,  List<HtgDayPunchData> punchList) {
 		List<HtgDayPunchData> correctPunchList = new ArrayList<HtgDayPunchData>();
 		List<HtgDayPunchData> goldTimePunches = new ArrayList<HtgDayPunchData>();
 		OtRuleMultiplierDetailDto otRuleMultiplier = null;
@@ -3194,8 +3199,14 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// Check weekly OT Limit
-		if (otRule.getWeekOtAfter().compareTo(NINTY_NINE) < 0) {
-			correctPunchList = checkForWeeklyOt(crewTimeCardHtgDetails, tcd, otRule, mpRule, codRule, correctPunchList);
+		if (otRule.getWeekOtAfter().compareTo(NINTY_NINE) < 0 && cdRule.getIsIncludeInWeeklyOt() == 1) {
+			if (ALL.equalsIgnoreCase(otRule.getWorkTotalDaysToCount())
+					|| (STR_DAY1_TO_6.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && tcd.getGridConsecutiveDay() <= 6)
+					|| (STR_DAY1_TO_5.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && tcd.getGridConsecutiveDay() <= 5)
+					|| (ALL_WORKING_DAY.equalsIgnoreCase(otRule.getWorkTotalDaysToCount()) && (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()) || TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())))) {
+				correctPunchList = checkForWeeklyOt(crewTimeCardHtgDetails, tcd, otRule, mpRule, codRule, correctPunchList);	
+			}
+			
 		}
 		return correctPunchList;
 	}

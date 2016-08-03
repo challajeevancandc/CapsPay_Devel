@@ -58,6 +58,7 @@ public class HtgConstants {
 	public static int 	MAX_PRIOR_DAYS = 3;
 	
 	public static String STR_DAY1_TO_6 = "DY1-6";
+	public static String STR_DAY1_TO_5 = "DY1-5";
 	
 	public static String PAY_CODE_GUAR = "GUAR";
 	public static String PAY_CODE_GUAR_1X = "GUAR1";
