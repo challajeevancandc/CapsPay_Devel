@@ -78,6 +78,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	@Autowired
 	ProjectLocationDao projectLocationDao;
 	
+	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1800)
 	public void processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
 		
 		if (job.getVenueEmployeeList() != null && job.getVenueEmployeeList().size() > 0) {
@@ -93,7 +94,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		venueInterfaceBatchDao.updateBatchStatus(batch);
 	}
 	
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	
 	public void processVenueEmployees(VenueInterfaceJobDto job) throws Exception {
 
 		if (job.getVenueEmployeeList() == null || job.getVenueEmployeeList().isEmpty()) {
