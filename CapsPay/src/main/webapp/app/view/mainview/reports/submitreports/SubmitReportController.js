@@ -738,10 +738,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 											disabled : true,
 											//disabled : (record.get('defaultValue') == null || record.get('defaultValue') == "") ? true : false,
 											value : defaultValues.from == null ? ''	: defaultValues.from,
-											reference : 'searchFrom'+ i,
-											listeners : {
-												blur : 'updateTextFromToValue'
-											}
+											reference : 'searchFrom'+ i
 										} ]
 
 									},
@@ -790,19 +787,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 		}
 	},
-	updateTextFromToValue : function(field, newValue, oldValue, eOpts) {
-		var currentTextRef = field.getReference();
-		if (field.getRawValue() != '') {
-			if (currentTextRef != undefined && currentTextRef != null) {
-				var num = currentTextRef.replace('searchFrom','');
-				var fromTextRef = 'searchFrom' + num;
-				var toTextRef = 'searchTo' + num;
-				if (field.getRawValue() != '') {
-					this.lookupReference(toTextRef).setValue(field.getRawValue());
-				}
-			}
-		}
-	},
+	
 	populateStore : function(record) {
 		var store = Helper.getStoreObject('submitReportController/populateReportParamCombo','CapsPay.model.reports.ReportParams',
 						{
