@@ -1347,7 +1347,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			hourTimecardDto.rateUnits = me.rateUnits;
 		}		
 		delete hourTimecardDto['id'];
-		hourTimecardDto.set('isEnableFringes', me.isEnableFringes == true ? 0 : 1);
+		hourTimecardDto.isEnableFringes = me.isEnableFringes == true ? 0 : 1;
+		//hourTimecardDto.set('isEnableFringes', me.isEnableFringes == true ? 0 : 1);
 		hourTimecardDto.hourTimecardGrossList = hourcardGrossList;
 //						hourTimecardDto.projectLocationId = hourcardGrossList.projectLocationId;
 		//reseting the modified records on save

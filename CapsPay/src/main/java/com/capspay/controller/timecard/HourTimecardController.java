@@ -83,14 +83,16 @@ public class HourTimecardController extends ErrorHandlingController {
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
 			
 			if (hourTimecardDto != null) {
+				 //calculateEmployeeFringes = true;
+				 Boolean calculateEmployeeFringes = hourTimecardDto.getIsEnableFringes() == 1 ? false : true;
 				//Calculating Fringes
 				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-					Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, false);
+					Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, false);
 					if (!result) {
 						hourTimecardDto.setFringeStatus("fringeError");
 					}
 				} else {
-					Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), true, true);
+					Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true);
 					if (!result) {
 						hourTimecardDto.setFringeStatus("fringeError");
 					}
