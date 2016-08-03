@@ -62,7 +62,10 @@ Ext.define('CapsPay.model.batch.Timecard', {
 		type : 'string'
 	}, {
 		name : 'notes',
-		type : 'int'
+		type : 'int',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : value;
+		}
 	}, {
 		name : 'checkMemo',
 		type : 'string'
@@ -71,10 +74,16 @@ Ext.define('CapsPay.model.batch.Timecard', {
 		type : 'string'
 	}, {
 		name : 'batchAdjustedFrom',
-		type : 'int'
+		type : 'int',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : value;
+		}
 	}, {
 		name : 'batchAdjustedTo',
-		type : 'int'
+		type : 'int',
+		convert : function(value) {
+			return (value == null || value == 0) ? "" : value;
+		}
 	}, {
 		name : 'adjustmentType',
 		type : 'string'
