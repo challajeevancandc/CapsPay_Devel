@@ -603,6 +603,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				hidden : true,
 				handler : 'onReviewBatchBtnClick',
 				reference : 'reviewBatchBtn'
+			}, {
+				text : 'Batch Entry Audit',
+				disabled : true,
+				handler : 'onBatchEntryAuditBtnClick',
+				reference : 'batchEntryAuditBtn'
 			} ]
 		} ],
 		
