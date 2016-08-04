@@ -3,28 +3,27 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_401kaudit] @P_Office_From      VARCHAR(50),-- office 
-                                     @P_Office_To        VARCHAR(50),-- office 
-                                     @P_Client_From      VARCHAR(50),-- Customer or Client Number
-                                     @P_Client_To        VARCHAR(50),-- Customer or Client Number
-                                     @P_Invoice_From     BIGINT,-- Invoice number
-                                     @P_Invoice_To       BIGINT,-- Invoice number
-                                     @P_Job_From         VARCHAR(50),-- Job number
-                                     @P_Job_To           VARCHAR(50),-- Job number
-                                     @P_Batch_From       BIGINT,-- Transaction or Batch number
-                                     @P_Batch_To         BIGINT,-- Transaction or Batch number
-                                     @P_Invoice_Date_From DATE,-- invoice date
-                                     @P_Invoice_Date_To   DATE,-- invoice date
-                                     @P_Due_Date_From     DATE,-- Due Date
-                                     @P_Due_Date_To       DATE,-- Due Date
-                                     @P_Check_Date_From   DATE,-- Deposit Check date
-                                     @P_Check_Date_To     DATE,-- Deposit Check date    
-                                     @P_Year             VARCHAR(4),-- Tax year selection  
+										  @P_Office_To        VARCHAR(50),-- office 
+										  @P_Client_Id      VARCHAR(50),-- Customer or Client Number
+										  @P_Invoice_From     BIGINT,-- Invoice number
+										  @P_Invoice_To       BIGINT,-- Invoice number
+										  @P_Job_From         VARCHAR(50),-- Job number
+										  @P_Job_To           VARCHAR(50),-- Job number
+										  @P_Batch_From       BIGINT,-- Transaction or Batch number
+										  @P_Batch_To         BIGINT,-- Transaction or Batch number
+										  @P_Invoice_Date_From DATE,-- invoice date
+										  @P_Invoice_Date_To   DATE,-- invoice date
+										  @P_Due_Date_From     DATE,-- Due Date
+										  @P_Due_Date_To       DATE,-- Due Date
+										  @P_Check_Date_From   DATE,-- Deposit Check date
+										  @P_Check_Date_To     DATE,-- Deposit Check date    
+										  @P_Year             VARCHAR(4),-- Tax year selection  
 
                                      -- Regular parameters
-                                     @P_Sort_By           VARCHAR(50),-- Sort by
-                                     @P_Eor              BIGINT,-- peor
-                                     @P_User_Id           BIGINT,-- User running report
-                                     @P_Print_Params      SMALLINT -- Report parameters
+	                                      @P_Sort_By           VARCHAR(50),-- Sort by
+										  @P_Eor              BIGINT,-- peor
+										  @P_User_Id           BIGINT,-- User running report
+										  @P_Print_Params      SMALLINT -- Report parameters
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -32,13 +31,13 @@ AS
 
 
       DECLARE @ParamStr VARCHAR(8000)
+	  DECLARE @Sql NVARCHAR(Max)
 
       IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from CR, not Application
         BEGIN
             SET @P_Office_From = NULL
             SET @P_Office_To = NULL
-            SET @P_Client_From = 'RIPC01'
-            SET @P_Client_To = 'RIPC01'
+            SET @P_Client_Id = 'RIPC01'
             SET @P_Invoice_From = NULL
             SET @P_Invoice_To = NULL
             SET @P_Job_From = NULL
@@ -55,6 +54,7 @@ AS
             SET @P_Sort_By = 1
             SET @P_Eor = 1
             SET @P_User_Id = '1368'
+
         END
 
       --  -----------------------------------
@@ -78,16 +78,6 @@ AS
               SET @ParamStr = concat(@ParamStr, ';    ')
         END
 
-      IF @P_Client_From IS NOT NULL
-        BEGIN
-            SET @ParamStr = concat(@ParamStr, 'Client: ', @P_Client_From)
-
-            IF @P_Client_To IS NOT NULL
-               AND @P_Client_To != @P_Client_From
-              SET @ParamStr = concat(@ParamStr, ' to ', @P_Client_To, ';    ')
-            ELSE
-              SET @ParamStr = concat(@ParamStr, ';    ')
-        END
 
       IF @P_Invoice_From IS NOT NULL
         BEGIN
@@ -178,7 +168,25 @@ AS
       IF OBJECT_ID('tempdb..#tFinal') IS NOT NULL
         DROP TABLE #tFinal
 
-		
+	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+	  -- --------------------------------------
+	  -- Find Clients and projects
+	  -- --------------------------------------
+	  IF @P_Client_Id IS NOT NULL
+        BEGIN
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+		END
 
       -- amounts per project.
       CREATE TABLE #tYTD401K
@@ -437,7 +445,9 @@ AS
              LEFT JOIN CapsPay.Sys_Security_User ss_user ON ss_user.Security_User_Id = @P_User_Id
       WHERE  prig.Eor_Id = @P_Eor
              AND axo.Process_Center_Name BETWEEN isnull(@P_Office_To, axo.Process_Center_Name) AND isnull(@P_Office_To, axo.Process_Center_Name)
-             AND clc.am_customer_num BETWEEN isnull(@P_Client_From, clc.am_customer_num) AND isnull(@P_Client_To, clc.am_customer_num)
+             AND ( @P_Client_Id IS NULL
+                              OR (clc.Client_Id IN (SELECT *
+                                                       FROM   #tmp_client_id)) )
              AND pri.invoice_num BETWEEN isnull(@P_Invoice_From, pri.invoice_num) AND isnull(@P_Invoice_To, pri.invoice_num)
              AND clp.job_number BETWEEN isnull(@P_Job_From, clp.job_number) AND isnull(@P_Job_To, clp.job_number)
              AND pab.Batch_Id BETWEEN isnull(@P_Batch_From, pab.Batch_Id) AND isnull(@P_Batch_To, pab.Batch_Id)
