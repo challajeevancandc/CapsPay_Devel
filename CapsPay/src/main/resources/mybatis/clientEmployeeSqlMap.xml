@@ -21,8 +21,8 @@
 		        t1.eor_employee_id AS eorEmployeeId,
 		        t1.updated_on AS updateDatetime,
 			    ssu.user_id AS userId
-		FROM    capspay.em_employee t1
-				LEFT OUTER JOIN capspay.sys_security_user ssu ON ssu.security_user_id = t1.updated_by
+		FROM    capspay.em_employee t1 WITH (NOLOCK) 
+				LEFT OUTER JOIN capspay.sys_security_user ssu  WITH (NOLOCK) ON ssu.security_user_id = t1.updated_by
 		WHERE   t1.is_deleted = 0
 		        AND t1.client_id = #{clientId} 
 				AND	(#{lastName} IS NULL OR t1.last_name = #{lastName})
@@ -36,7 +36,7 @@
     <select id="getTotalClientEmployees" parameterType="java.util.Map" resultType="java.lang.Integer">
     	
     	SELECT  COUNT(t1.employee_id)
-		FROM    capspay.em_employee t1
+		FROM    capspay.em_employee t1 WITH (NOLOCK) 
 		WHERE   t1.is_deleted = 0
 		        AND t1.client_id = #{clientId}
 		        ${filterParam}
@@ -54,7 +54,7 @@
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 		        t1.Eor_Employee_Id AS eorEmployeeId
-		FROM    capspay.em_employee t1
+		FROM    capspay.em_employee t1 WITH (NOLOCK) 
 		WHERE   t1.is_deleted = 0
 		        AND t1.client_id = #{clientId}
 		        AND t1.last_Name LIKE #{lastName}
@@ -89,14 +89,14 @@
 		        COALESCE(t1.update_count, 0) AS updateCount,
 		        COALESCE(t1.updated_by, 0) AS updateUser,
 			   	t2.Eor_Employee_Id AS eorEmployeeId
-		FROM    capspay.em_employee t2
-		        LEFT OUTER JOIN capspay.em_project_employee t1 ON t1.employee_id = t2.employee_id
+		FROM    capspay.em_employee t2 WITH (NOLOCK) 
+		        LEFT OUTER JOIN capspay.em_project_employee t1  WITH (NOLOCK) ON t1.employee_id = t2.employee_id
 		                                                  AND t1.is_deleted = 0
-		        LEFT OUTER JOIN capspay.hg_union_contract t3 ON t1.union_contract_id = t3.union_contract_id
+		        LEFT OUTER JOIN capspay.hg_union_contract t3  WITH (NOLOCK) ON t1.union_contract_id = t3.union_contract_id
 		                                                AND t3.is_deleted = 0
-		        LEFT OUTER JOIN capspay.ax_union_local t4 ON t4.union_local_id = t3.union_local_id
+		        LEFT OUTER JOIN capspay.ax_union_local t4  WITH (NOLOCK) ON t4.union_local_id = t3.union_local_id
 		                                             AND t4.is_deleted = 0
-		        LEFT OUTER JOIN capspay.hg_schedule t5 ON t5.schedule_id = t1.schedule_id
+		        LEFT OUTER JOIN capspay.hg_schedule t5  WITH (NOLOCK) ON t5.schedule_id = t1.schedule_id
 		                                          AND t5.is_deleted = 0
 		WHERE   t2.is_deleted = 0
 		        AND t2.Last_Name LIKE #{lastName}
@@ -124,7 +124,7 @@
 		        t1.Is_Deleted AS deleted,
 		        t1.Update_Count AS updateCount,
 		        t1.Updated_By AS updateUser
-		FROM    CapsPay.Em_Employee t1
+		FROM    CapsPay.Em_Employee t1 WITH (NOLOCK) 
 		WHERE   Employee_Id = #{clientEmployeeId}
 		        AND Is_Deleted = 0;        
     </select>
@@ -143,7 +143,7 @@
 	 	        t1.update_count AS updateCount,
 	 	        t1.updated_by AS updateUser,
 	 	        t1.eor_employee_id AS eorEmployeeId
-	 	 FROM   Capspay.Em_Employee t1
+	 	 FROM   Capspay.Em_Employee t1 WITH (NOLOCK) 
 	 	 WHERE  eor_employee_id = #{eorEmployeeId}
 	 	        AND client_id = #{clientId}
 	 	        AND is_deleted = 0;     
@@ -151,7 +151,7 @@
     
     <select id="getEmployeeKey" parameterType="java.util.Map" resultType="java.lang.Long">
     	SELECT  MAX(Employee_Id)
-		FROM    CapsPay.Em_Employee
+		FROM    CapsPay.Em_Employee WITH (NOLOCK) 
 		WHERE   Client_Id = #{clientId}
 		        AND Am_Employee_Num = #{amEmployeeNumber}
 		        AND Is_Deleted = 0
@@ -159,17 +159,24 @@
 		        AND Last_Name = #{lastName};
     </select>
     
-    <select id="checkEmployeeNumber" parameterType="java.util.Map" resultType="java.lang.String">
-    	SELECT  MAX(CONCAT(First_Name, ' ', Last_Name))
-		FROM    CapsPay.Em_Employee
-		WHERE   Client_Id = #{clientId}
-		        AND Am_Employee_Num = #{amEmployeeNumber}
-		        AND Is_Deleted = 0;
+    <select id="checkForExistingEmployee" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
+        SELECT  
+          cl.Eor_Id AS eorId,
+		  Last_Name AS lastName, 
+		  First_Name AS firstName,
+		  Eor_Employee_Id AS eorEmployeeId,
+		  Employee_Id AS emEmployeeId
+
+		FROM    CapsPay.Em_Employee em WITH (NOLOCK) 
+		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = em.Client_Id
+		WHERE   em.Client_Id = #{clientId}
+		        AND em.Am_Employee_Num = #{amEmployeeNumber}
+		        AND em.Is_Deleted = 0 AND cl.Is_Deleted = 0;
     </select>
     
     <select id="checkClientEmployeeInUse" parameterType="java.lang.Integer" resultType="java.lang.Integer">
     	 SELECT COUNT(project_employee_id)
-	 	 FROM   Capspay.Em_Project_Employee
+	 	 FROM   Capspay.Em_Project_Employee WITH (NOLOCK) 
 	 	 WHERE  is_deleted = 0
 	 	        AND employee_id = #{clientEmployeeId} 
     </select>
@@ -179,4 +186,35 @@
         SET    is_deleted = 1
         WHERE  employee_id = #{clientEmployeeId} 
     </update>
+    
+    <select id="getEorEmployeeBySsn" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT eo.Eor_Employee_Id FROM CapsPay.Eo_Eor_Employee eo
+		INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = eo.Eor_Employee_Master_Id
+		WHERE eo.Is_Deleted = 0 AND em.Is_Deleted = 0
+			AND em.First_Name = #{firstName}
+			AND em.Last_Name = #{lastName}
+			AND em.SSN = #{ssn}
+			AND eo.Eor_Id = #{eorId}
+    </select>
+    
+    <select id="getClientEmployeeByNameAndSsn" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
+    	SELECT 
+    	   cl.Eor_Id AS eorId,
+		   em.Employee_Id AS clientEmployeeId,
+		   em.Eor_Employee_Id AS eorEmployeeId
+		FROM CapsPay.Em_Employee em WITH (NOLOCK) 
+		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = em.Client_Id
+		WHERE em.Is_Deleted = 0 AND cl.Is_Deleted = 0
+		    AND em.Client_Id = #{clientId}
+		    AND em.First_Name = #{firstName}
+		    AND em.Last_Name = #{lastName}
+		    AND em.Am_Employee_Num = #{ssn}
+    </select>
+    
+    <update id="updateClientEmployeeById" parameterType="java.util.Map">
+    	UPDATE CapsPay.Em_Employee
+    	SET Eor_Employee_Id = #{eorEmployeeId}
+    	WHERE Employee_Id = #{clientEmployeeId}
+    </update>
+    
 </mapper>

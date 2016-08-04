@@ -201,23 +201,20 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				projectEmployeeDto.setHireLocationId((projectEmployeeDto.getHireLocationId() == null || projectEmployeeDto.getHireLocationId() == 0) ? null : projectEmployeeDto.getHireLocationId());
 				BeanUtils.copyProperties(projectEmployeeDto, projectEmployee);
 
-				String employeeId = null;
+				Integer employeeId = null;
 				ClientEmployeeDto clientEmployeeDto = new ClientEmployeeDto();
 				if (projectEmployeeDto.getClientEmployeeId() != null) {
-					employeeId = Integer.toString(projectEmployeeDto.getClientEmployeeId());
+					employeeId = projectEmployeeDto.getClientEmployeeId();
 				}
 				/*----begin check for employee in different client----*/
 				if (projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1) {
-					if (employeeId != null && employeeId.length() > 0) {
+					if (employeeId != null && employeeId > 0) {
 						// if idEmployee is set, check that it is for the right client
-						clientEmployeeDto = (ClientEmployeeDto) this.clientEmployeeDao.getOneEmEmployee(Integer.parseInt(employeeId));
-						if (clientEmployeeDto == null) {
+						clientEmployeeDto = (ClientEmployeeDto) this.clientEmployeeDao.getOneEmEmployee(employeeId);
+						
+						if (clientEmployeeDto == null || clientEmployeeDto.getClientId() != projectEmployeeDto.getClientId()) {
 							// emp not found, insert new em_employee
-							employeeId = ApplicationConstants.EMPTY_STRING;
-						} else {
-							if (clientEmployeeDto.getClientId() != projectEmployeeDto.getClientId()) {
-								employeeId = ApplicationConstants.EMPTY_STRING;
-							}
+							employeeId = null;
 						}
 					}
 				}
@@ -225,18 +222,28 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 
 				if ((projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1)) {
 					// lookup client-emp key by name and SSN
-					Long key = (Long) this.clientEmployeeDao.getEmployeeKey(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getLastName(), projectEmployeeDto.getFirstName());
-					if (key == null) {
-						employeeId = ApplicationConstants.EMPTY_STRING;
-					} else {
-						employeeId = ApplicationConstants.EMPTY_STRING + key;
-					}
-					if ((employeeId != null) && (employeeId.length() > 1)) {
+					ClientEmployeeDto existingClientEmployee =  
+							clientEmployeeDao.getClientEmployeeByNameAndSsn(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getFirstName(), projectEmployeeDto.getLastName());
+			
+					if (existingClientEmployee != null && existingClientEmployee.getClientEmployeeId() > 0) {
 						// if we found an employee-id, use it
-						projectEmployee.setClientEmployeeId(Integer.parseInt(employeeId));
+						projectEmployee.setClientEmployeeId(existingClientEmployee.getClientEmployeeId());
+						employeeId = existingClientEmployee.getClientEmployeeId();
+						// check for eor employee
+						if (existingClientEmployee.getEorEmployeeId() == null || existingClientEmployee.getEorEmployeeId() == 0) {
+							// Find EOR Employee 
+							List<Integer> eorEmployeeList = clientEmployeeDao.getEorEmployeeBySsn(existingClientEmployee.getEorId(), projectEmployeeDto.getFirstName(), projectEmployeeDto.getLastName(), projectEmployeeDto.getSsn());
+							if (eorEmployeeList != null && eorEmployeeList.size() == 1) {
+								// Not multiple EOR Employee
+								clientEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
+								projectEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
+								
+								clientEmployeeDao.updateClientEmployeeById(existingClientEmployee.getClientEmployeeId(), eorEmployeeList.get(0));
+							}
+						}
 					} else {
 						// try to insert using name & SSN
-						employeeId = ApplicationConstants.EMPTY_STRING;
+						employeeId = null;
 						clientEmployeeDto.setLastName(projectEmployeeDto.getLastName());
 						clientEmployeeDto.setFirstName(projectEmployeeDto.getFirstName());
 						clientEmployeeDto.setSsn(projectEmployeeDto.getSsn());
@@ -247,24 +254,59 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 						clientEmployeeDto.setAmEmployeeNumber(projectEmployeeDto.getSsn());
 						clientEmployeeDto.setUpdateUser(projectEmployeeDto.getUpdateUser());
 						clientEmployeeDto.setDeleted(0);
-
-						String name = (String) this.clientEmployeeDao.checkEmployeeNumber(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn());
-						if ((name == null) || (name.length() == 0)) {
-							clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
-							if (clientEmployeeDto.getClientEmployeeId() > 0) {
-								employeeId = Integer.toString(clientEmployeeDto.getClientEmployeeId());
-								projectEmployee.setClientEmployeeId(Integer.parseInt(employeeId));
+						
+						ClientEmployeeDto duplicateClientEmployee = this.clientEmployeeDao.checkForExistingEmployee(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn());
+						
+						if (duplicateClientEmployee == null || StringUtils.isBlank(duplicateClientEmployee.getFirstName()) 
+								|| (duplicateClientEmployee.getFirstName().equalsIgnoreCase(clientEmployeeDto.getFirstName()))
+										&& duplicateClientEmployee.getLastName().equalsIgnoreCase(clientEmployeeDto.getLastName())) {
+							
+							if (duplicateClientEmployee != null && (duplicateClientEmployee.getEorEmployeeId() == null || duplicateClientEmployee.getEorEmployeeId() <= 0)) {
+								// Find EOR Employee 
+								List<Integer> eorEmployeeList = clientEmployeeDao.getEorEmployeeBySsn(duplicateClientEmployee.getEorId(), clientEmployeeDto.getFirstName(), clientEmployeeDto.getLastName(), projectEmployeeDto.getSsn());
+								
+								if (eorEmployeeList != null && eorEmployeeList.size() == 1) {
+									// Not multiple EOR Employee
+									clientEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
+									projectEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
+									
+									clientEmployeeDao.updateClientEmployeeById(duplicateClientEmployee.getClientEmployeeId(), eorEmployeeList.get(0));
+								}
 							}
+							
+							// Create client employee
+							if (duplicateClientEmployee == null || duplicateClientEmployee.getClientEmployeeId() == null || duplicateClientEmployee.getClientEmployeeId() == 0) {
+								
+								// Check whether EOR employee Exists
+								if (clientEmployeeDto.getEorEmployeeId() == null || clientEmployeeDto.getEorEmployeeId() <= 0) {
+									List<Integer> eorEmployeeList = clientEmployeeDao.getEorEmployeeBySsn(projectEmployeeDto.getEorId(), clientEmployeeDto.getFirstName(), clientEmployeeDto.getLastName(), projectEmployeeDto.getSsn());
+									
+									if (eorEmployeeList != null && eorEmployeeList.size() == 1) {
+										// Not multiple EOR Employee
+										clientEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
+										projectEmployeeDto.setEorEmployeeId(eorEmployeeList.get(0));
+									}
+								}
+								
+								clientEmployeeDto = this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
+								if (clientEmployeeDto.getClientEmployeeId() > 0) {
+									employeeId = clientEmployeeDto.getClientEmployeeId();
+									projectEmployee.setClientEmployeeId(employeeId);
+								}
+							} else {
+								projectEmployee.setClientEmployeeId(duplicateClientEmployee.getClientEmployeeId());
+							}
+							
 						} else {
 							projectEmployeeDto.setUpdateCount(-1);
-							projectEmployeeDto.setMessage("Error: That SSN is already assigned to " + name);
-							employeeId = ApplicationConstants.EMPTY_STRING;
+							projectEmployeeDto.setMessage("Error: That SSN is already assigned to " + duplicateClientEmployee.getLastName() + " " + duplicateClientEmployee.getFirstName());
+							employeeId = null;
 							return projectEmployeeDto;
 						}
 					}
 				}
 
-				if ((employeeId == null) || (employeeId.length() < 1)) {
+				if (employeeId == null || employeeId <= 0) {
 					projectEmployeeDto.setUpdateCount(-2);
 					projectEmployeeDto.setMessage("Employee not found");
 					return projectEmployeeDto;

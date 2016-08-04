@@ -97,6 +97,8 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer isTimecardFound = 0;
 	private BigDecimal totalExpenses = BigDecimal.ZERO;
 	
+	private int eorId;
+	
 	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
 	
 	public Integer getProjectEmployeeId() {
@@ -777,6 +779,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setProjectEmployeeOccupationDtoList(List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList) {
 		this.projectEmployeeOccupationDtoList = projectEmployeeOccupationDtoList;
+	}
+
+	public int getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(int eorId) {
+		this.eorId = eorId;
 	}
 
 }
