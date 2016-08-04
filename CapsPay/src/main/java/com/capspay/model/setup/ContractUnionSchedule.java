@@ -186,6 +186,9 @@ public class ContractUnionSchedule implements Serializable {
 
 	@Column(name = "Is_Hide_Drive_Time")
 	private Integer isHideDriveTime;
+	
+	@Column(name = "Is_Show_Daily_Rate")
+	private Integer isShowDailyRate;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -682,6 +685,14 @@ public class ContractUnionSchedule implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsShowDailyRate() {
+		return isShowDailyRate;
+	}
+
+	public void setIsShowDailyRate(Integer isShowDailyRate) {
+		this.isShowDailyRate = isShowDailyRate;
 	}
 
 }

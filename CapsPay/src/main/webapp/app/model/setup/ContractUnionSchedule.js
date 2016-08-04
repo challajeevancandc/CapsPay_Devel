@@ -235,7 +235,12 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 			{
 				name : 'isHideDriveTime',
 				type : 'int'
-			},{
+			},
+			{
+				name : 'isShowDailyRate',
+				type : 'int'
+			},
+			{
 				name : 'updateUser',
 				type : 'int'
 			},

@@ -59,7 +59,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt) throws Exception {
+	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate) throws Exception {
 
 		logger.info("TimecardIoServiceImpl -> getCrewTimecardDayList");
 		TimecardHeader timecardHeader = new TimecardHeader();
@@ -414,7 +414,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 							if (!"RESTV".equals(tcg.getPayTypeCode()) && !tcg.getPayTypeCode().equals("MP")) {
 								if (timecardDayDto.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) {
-									if (crewTimecardDto.getIsScaleOT() == 0) {
+									if (crewTimecardDto.getIsScaleOT() == 0 &&  !isShowDailyRate) {
 										tcg.setCalcPayRate(timecardDayDto.getHourlyPayRate());
 									}
 									tcg.setHourlyPayRate(timecardDayDto.getHourlyPayRate());

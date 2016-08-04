@@ -1063,13 +1063,36 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// combine by Day or week.
-		
 		if (StringUtils.isNotBlank(htgDetails.getSumToTotal())) {
 			if ("D".equals(htgDetails.getSumToTotal())) {
+				tcg = new TimecardGrossDto();
 				
+				tcg.setMultiplier(100);
+				tcg.setPayTypeCode("DAY");
+				tcg.setMp1Units(0);
+				tcg.setMp2Units(0);
+				tcg.setHours(BigDecimal.ONE);
+				tcg.setActualWorkHours(BigDecimal.ONE);
+				for (TimecardGrossDto timecardGrossDto : timecardGrossList) {
+					tcg.setPensionHours(tcg.getPensionHours().add(timecardGrossDto.getPensionHours()));
+					tcg.setGross(tcg.getGross().add(timecardGrossDto.getGross()));
+					tcg.setHours(tcg.getHours().add(timecardGrossDto.getHours()));
+				}
+				
+				if (htgDetails.getIsShowDailyRate() == 1) {
+					tcg.setCalcPayRate(tcg.getGross().setScale(2, RoundingMode.HALF_UP));
+					tcg.setHours(BigDecimal.ONE);
+					tcg.setActualWorkHours(BigDecimal.ONE);
+				} else {
+					tcg.setActualWorkHours(tcg.getHours());
+					tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
+				}
 			} else {
 				
 			}
+			
+			timecardGrossList.clear();
+			timecardGrossList.add(tcg);
 		}
 		
 		// Meal penalties if any

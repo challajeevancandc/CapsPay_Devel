@@ -64,6 +64,7 @@ public class ContractUnionScheduleDto implements Serializable {
 	private Integer isDisallowPayWeeklyOnTimeCard;
 	private Integer isDisallowPayHourlyGuaranteesOnTimeCard;
 	private Integer isHideDriveTime;
+	private Integer isShowDailyRate;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -574,6 +575,14 @@ public class ContractUnionScheduleDto implements Serializable {
 
 	public void setTimeCardTypeId(Integer timeCardTypeId) {
 		this.timeCardTypeId = timeCardTypeId;
+	}
+
+	public Integer getIsShowDailyRate() {
+		return isShowDailyRate;
+	}
+
+	public void setIsShowDailyRate(Integer isShowDailyRate) {
+		this.isShowDailyRate = isShowDailyRate;
 	}
 
 }
