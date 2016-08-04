@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_totals](@P_Timecard_Header_Id BIGINT)
 AS
@@ -27,7 +24,8 @@ AS
           SELECT     1 + CONVERT(DECIMAL(10, 2), row_number()
                                                    OVER (
                                                      ORDER BY ( tcg.g_mult / 100.00 ) )) / 100 AS sortOrder,
-                     concat(SUM(tcg.g_hours), iif(isnull(tcg.pay_type_code, '') LIKE '%Day%', ' Day(s) ', ' Hours X '), format((tcg.g_mult / 100.00), '0.00'), ' @ ', tcg.hourly_pay_rate, ' (',
+                     concat(SUM(tcg.g_hours), iif(isnull(tcg.pay_type_code, '') LIKE '%Day%', ' Day(s) ', ' Hours X '), format((tcg.g_mult / 100.00), '0.00'), ' @ ', 
+				    iif(isnull(tcg.pay_type_code, '') LIKE '%DAY%', tcg.G_Calc_Pay_Rate, tcg.hourly_pay_rate), ' (',
                      tcg.pay_type_code, ')') AS
                      keyField,
                      SUM(tcg.g_gross) AS valueField
@@ -44,14 +42,14 @@ AS
           GROUP      BY
             tcg.pay_type_code,
             tcg.g_mult,
-            tcg.hourly_pay_rate,
+            iif(isnull(tcg.pay_type_code, '') LIKE '%DAY%', tcg.G_Calc_Pay_Rate, tcg.hourly_pay_rate),
             tch.rate_units
           HAVING
             SUM(tcg.g_gross) > 0
           ORDER      BY
             tcg.g_mult,
             tcg.pay_type_code,
-            tcg.hourly_pay_rate
+            iif(isnull(tcg.pay_type_code, '') LIKE '%DAY%', tcg.G_Calc_Pay_Rate, tcg.hourly_pay_rate)
 
           INSERT INTO #tch_totals
           SELECT 2 AS sortOrder,
@@ -189,4 +187,4 @@ AS
       END Catch
   END
 
-Go 
+
