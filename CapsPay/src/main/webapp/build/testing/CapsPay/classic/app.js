@@ -277242,7 +277242,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
             // setting the contract name and contract scale rate
-            if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
+            if (selectedRecord.get('otherPayScaleRateList').length > 0) {
                 this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
             } else //this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
             //this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
@@ -347666,18 +347666,13 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                 sourceReportValue: record.get('sourceReportValue'),
                 sourceSql: record.get('sourceSql'),
                 filter: record.get('filter'),
-                searchValue: ''
+                searchValue: '',
+                defaultSql: record.get('defaultSql')
             }, false);
         store.load(function(records, operation, success) {
             if (success) {
                 var radiogrpItems = [];
                 for (var i = 0; i < records.length; i++) {
-                    var sourceReportValue = 0;
-                    if (records[i].get('sourceReportValue') == 'true') {
-                        sourceReportValue = 1;
-                    } else if (records[i].get('sourceReportValue') == 1) {
-                        sourceReportValue = 1;
-                    }
                     radiogrpItems.push({
                         // xtype :'radio',
                         margin: '0 0 0 20',
@@ -347686,7 +347681,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         inputValue: records[i].get('sourceReportValue'),
                         /*inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1,*/
                         uncheckedValue: 0,
-                        checked: sourceReportValue == 1 ? true : false
+                        checked: records[i].get('sourceReportValue') == records[i].get('defaultValue') ? true : false
                     });
                 }
                 if (radiogrpItems.length > 0) {
@@ -372243,5 +372238,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
