@@ -223,11 +223,18 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 				if ((projectEmployeeDto.getProjectEmployeeId() == null || projectEmployeeDto.getProjectEmployeeId() < 1)) {
 					// lookup client-emp key by name and SSN
 					ClientEmployeeDto existingClientEmployee =  
-							clientEmployeeDao.getClientEmployeeByNameAndSsn(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getFirstName(), projectEmployeeDto.getLastName());
+							clientEmployeeDao.getClientEmployeeByNameAndSsn(projectEmployeeDto.getClientId(), projectEmployeeDto.getSsn(), projectEmployeeDto.getFirstName(), projectEmployeeDto.getLastName(), projectEmployeeDto.getProjectId(), projectEmployeeDto.getContractId(), projectEmployeeDto.getContractUnionId(), projectEmployeeDto.getContractUnionScheduleId());
 			
 					if (existingClientEmployee != null && existingClientEmployee.getClientEmployeeId() > 0) {
 						// if we found an employee-id, use it
 						projectEmployee.setClientEmployeeId(existingClientEmployee.getClientEmployeeId());
+						if (existingClientEmployee.getProjectEmployeeId() != null) {
+							projectEmployeeDto.setProjectEmployeeId(existingClientEmployee.getProjectEmployeeId());
+							projectEmployeeDto.setMessage("Error: That project employee already exists as: " + projectEmployeeDto.getFirstName() + ApplicationConstants.EMPTY_STRING + projectEmployeeDto.getLastName());
+							projectEmployeeDto.setUpdateCount(-5);
+							return projectEmployeeDto;
+						}
+						
 						employeeId = existingClientEmployee.getClientEmployeeId();
 						// check for eor employee
 						if (existingClientEmployee.getEorEmployeeId() == null || existingClientEmployee.getEorEmployeeId() == 0) {

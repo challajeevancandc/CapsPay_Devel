@@ -170,13 +170,17 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	}
 	
 	@Override
-	public ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, final String ssn, final String firstName, final String lastName) {
+	public ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, final String ssn, final String firstName, final String lastName, final Integer projectId, final Integer contractId, final Integer contractUnionId, final Integer contractUnionScheduleId) {
 		logger.info("ClientEmployeeDaoImpl -> checkEmployeeNumber");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
 		params.put("ssn", ssn);
+		params.put("projectId", projectId);
+		params.put("contractId", contractId);
+		params.put("contractUnionId", contractUnionId);
+		params.put("contractUnionScheduleId", contractUnionScheduleId);
 		return sessionTemplate.selectOne("clientEmployeeSqlMap.getClientEmployeeByNameAndSsn", params);
 	}
 	

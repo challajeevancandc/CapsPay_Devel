@@ -29,7 +29,7 @@ public interface ClientEmployeeDao {
 
 	List<Integer> getEorEmployeeBySsn(Integer eorId, String firstName, String lastName, String ssn);
 
-	ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, String ssn, String firstName, String lastName);
+	ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, String ssn, String firstName, String lastName, Integer projectId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId);
 
 	void updateClientEmployeeById(Integer clientEmployeeId, Integer eorEmployeeId);
 }
