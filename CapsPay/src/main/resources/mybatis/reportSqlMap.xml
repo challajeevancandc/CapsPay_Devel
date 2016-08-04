@@ -155,6 +155,12 @@
 		        AND Rp.Is_check = 1;     
     </select>
     
+    <select id="getBatchEntryAuditReportId" parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT report_id
+		FROM   Capspay.Rp_Report
+		WHERE  report_name = #{reportName}    
+    </select>
+    
     <select id="getReportGroupAutomationDetailByName" parameterType="java.lang.String" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
 	    SELECT     report.report_id AS reportId,
 	               report.report_name AS reportName,

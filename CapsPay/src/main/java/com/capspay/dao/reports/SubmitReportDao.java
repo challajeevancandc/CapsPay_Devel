@@ -43,4 +43,6 @@ public interface SubmitReportDao {
 	SubmitReportAuditDto getSubmitAuditRowById(Integer auditReportId) throws Exception;
 
 	SubmitReportAuditDto getAuditRowById(Integer auditReportId);
+	
+	Integer getBatchEntryAuditReportId (String reportName);
 }
