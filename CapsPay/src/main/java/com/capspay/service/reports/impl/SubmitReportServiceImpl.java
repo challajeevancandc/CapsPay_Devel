@@ -18,6 +18,7 @@ import java.sql.Types;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -33,11 +34,26 @@ import javax.naming.InitialContext;
 import javax.servlet.http.HttpServletResponse;
 import javax.sql.DataSource;
 
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
+import net.sf.jasperreports.engine.JRParameter;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
+import net.sf.jasperreports.engine.util.JRLoader;
+
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
@@ -79,20 +95,6 @@ import com.lowagie.text.pdf.PdfName;
 import com.lowagie.text.pdf.PdfNumber;
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
-
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JRExporterParameter;
-import net.sf.jasperreports.engine.JRParameter;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
-import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
-import net.sf.jasperreports.engine.util.JRLoader;
 
 @Service(value = "submitReportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -402,16 +404,38 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			JRParameter[] inputParameters = jasperReport.getParameters();
 			Map<String, Object> filledParametersMap = new HashMap<String, Object>();
 			logger.debug("Jasper report: '" + reportName + "'");
+			
+			String paramValue1 = null;
+			String paramName1 = null;
+			
 			for (JRParameter parameter : inputParameters) {
+				
 				if (parameter.isSystemDefined()) {
 					continue;
 				}
 				String parameterValue = parameters.get(parameter.getName());
+				if ((paramName1 == null || paramValue1 == null) && (parameter.getName().endsWith("_from") || parameter.getName().endsWith("_to")) && parameterValue != null && !parameter.getValueClass().equals(Date.class)) {
+					paramName1 = parameter.getName();
+					paramValue1 = parameterValue;
+				} 
+				if (paramName1!= null && paramValue1 != null && (parameter.getName().endsWith("_from") || parameter.getName().endsWith("_to")) && StringUtils.isBlank(parameterValue) && !parameter.getValueClass().equals(Date.class)) {
+					if (parameter.getName().endsWith("_from") && paramName1.substring(0, paramName1.length() - 3).equals(parameter.getName().substring(0, parameter.getName().length() - 5))
+							|| paramName1!= null && paramValue1 != null && parameter.getName().endsWith("_to") && paramName1.substring(0, paramName1.length() - 5).equals(parameter.getName().substring(0, parameter.getName().length() - 3))) {
+						parameterValue = paramValue1;
+						paramValue1 = null;
+						paramName1 = null;
+					} /*else if (paramName1!= null && paramValue1 != null && parameter.getName().endsWith("_to") && paramName1.substring(0, paramName1.length() - 5).equals(parameter.getName().substring(0, parameter.getName().length() - 3))) {
+						parameterValue = paramValue1;
+						paramValue1 = null;
+						paramName1 = null;
+					}*/
+				}
 				if (parameterValue == null) {
 					// fillParams.put(param.getName(),null);
 					logger.debug("null, -- " + parameter.getName());
 					continue;
 				} else if (parameter.getValueClass().equals(String.class)) {
+					
 					filledParametersMap.put(parameter.getName(), parameterValue);
 					logger.debug(parameterValue + ", -- " + parameter.getName());
 				} else { 
