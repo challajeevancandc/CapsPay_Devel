@@ -209335,6 +209335,10 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
             type: 'int'
         },
         {
+            name: 'isShowDailyRate',
+            type: 'int'
+        },
+        {
             name: 'updateUser',
             type: 'int'
         },
@@ -251422,10 +251426,20 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
                     inputValue: 1,
                     uncheckedValue: 0,
                     labelWidth: 200,
-                    // maxWidth : 300,
                     fieldLabel: 'Pay Short Wk Studio',
                     width: '20%',
                     name: 'isPayShortWeekStudio'
+                },
+                {
+                    xtype: 'checkbox',
+                    inputValue: 1,
+                    uncheckedValue: 0,
+                    labelWidth: 165,
+                    width: '20%',
+                    margin: '0 0 0 10',
+                    fieldLabel: 'Show Daily Rate',
+                    width: '20%',
+                    name: 'isShowDailyRate'
                 }
             ]
         },
@@ -252096,6 +252110,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
                     dataIndex: 'isHideDriveTime',
                     minWidth: 200,
                     hidden: true,
+                    flex: 1
+                },
+                {
+                    text: 'Show Daily Rate',
+                    dataIndex: 'isShowDailyRate',
+                    minWidth: 100,
                     flex: 1
                 }
             ],
