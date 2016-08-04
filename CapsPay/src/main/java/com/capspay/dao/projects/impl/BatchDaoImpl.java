@@ -44,7 +44,7 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("isClientUser", isClientUser);
 		try {
 			if (batchStatus.isEmpty() && batchType.isEmpty()) {
-				if (isClientUser == 0) {
+				if (isClientUser == null || isClientUser == 0) {
 					batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchHeaderComboExternalList", params);
 				} else {
 					batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchHeaderComboList", projectId);
