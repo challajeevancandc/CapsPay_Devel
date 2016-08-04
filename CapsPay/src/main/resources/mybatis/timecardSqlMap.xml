@@ -257,9 +257,9 @@
      </update>
      
      <select id="getTotalGross" parameterType="java.lang.Long" resultType="java.math.BigDecimal">
-		SELECT SUM(total_gross + total_expenses) AS toalGross
+		SELECT ISNULL(SUM(total_gross + total_expenses), 0.00) AS toalGross
 		FROM   Capspay.Tc_Timecard_Header WITH (NOLOCK) 
-		WHERE  timecard_header_id = #{timecardHeaderId}
+		WHERE  timecard_header_id = #{timecardHeaderId};
 	</select>
 	
 	<update id="updateTimecardHeaderProjectEmployeeId" parameterType="java.util.Map">
