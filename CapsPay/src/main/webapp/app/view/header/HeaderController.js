@@ -567,7 +567,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
             	batchComboStore.getProxy().setExtraParams(
             			{'projectId' : projectId,
             			 'batchStatus' : batchStatus,
-            			 'batchType' : batchType
+            			 'batchType' : batchType,
+            			 'isClientUser' : Helper.isClientUser() == true ? 0 : 1
             			});
             	batchComboStore.load(function(records,operation,success) {
             		if (success) {
@@ -671,6 +672,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 				var eorCombo = me.lookupReference('headerEorCombo');
 				var headerClientCombo = me.lookupReference('headerClientCombo');
 				var headerProjectCombo = me.lookupReference('headerProjectCombo');
+				
 				clientComboStore.getProxy().setExtraParams({
 							'eorId' : eorCombo.getValue(),
 							'clientId' : (localStorage.getItem('clientId') == null ? 0 : localStorage.getItem('clientId'))
@@ -683,6 +685,17 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						if (recordIndex >= 0 ) {
 							//select header client
 							headerClientCombo.setValue(localStorage.getItem('clientId'));
+							//if external User 
+							if (Helper.getLoginData().clientId != 0) {
+								me.lookupReference('headerEorCombo').hide();
+								me.lookupReference('headerEorComboDspField').show();
+								me.lookupReference('headerEorComboDspField').setValue(me.lookupReference('headerEorCombo').getRawValue());
+								
+								me.lookupReference('headerClientCombo').hide();
+								me.lookupReference('headerClientComboDspField').show();
+								me.lookupReference('headerClientComboDspField').setValue(me.lookupReference('headerClientCombo').getRawValue());
+							}
+							
 							if (localStorage.getItem('projectId') == '0') {
 								//load current tracking key detail,current client data and current project data
 								me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), clientComboStore.getAt(recordIndex).get('trackingKeySetId') );
@@ -700,6 +713,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
 				            				//load current tracking key detail,current client data and current project data
 											me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), projectComboStore.getAt(recordIndex).get('trackingKeySetId'));if (recordIndex >= 0 ) {
 												headerProjectCombo.setValue(localStorage.getItem('projectId'));
+												
+												//if external User 
+												if (Helper.getLoginData().projectId != 0) {
+													me.lookupReference('headerProjectCombo').hide();
+													me.lookupReference('headerProjectComboDspField').show();
+													me.lookupReference('headerProjectComboDspField').setValue(me.lookupReference('headerProjectCombo').getRawValue());
+												}
 											}
 											//load batch list related to project
 											if (localStorage.getItem('batchId') != '0') {

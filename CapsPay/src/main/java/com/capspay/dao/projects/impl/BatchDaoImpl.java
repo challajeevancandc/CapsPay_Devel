@@ -34,16 +34,21 @@ public class BatchDaoImpl implements BatchDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType) {
+	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser) {
 		logger.info("BatchDaoImpl -> getBatchHeaderComboList");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("batchStatus", batchStatus);
 		params.put("batchType", batchType);
+		params.put("isClientUser", isClientUser);
 		try {
 			if (batchStatus.isEmpty() && batchType.isEmpty()) {
-				batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchHeaderComboList", projectId);
+				if (isClientUser == 0) {
+					batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchHeaderComboExternalList", params);
+				} else {
+					batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchHeaderComboList", projectId);
+				}
 			} else {
 				logger.info("BatchDaoImpl -> getOpenBatchHeaderComboList");
 				batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getOpenBatchHeaderComboList", params);

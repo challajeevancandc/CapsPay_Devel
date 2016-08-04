@@ -101,6 +101,18 @@ Ext.define('CapsPay.view.header.Header',{
 				}
 			},
 			{
+				xtype : 'displayfield',
+				fieldLabel : 'EOR',
+//				labelSeparator : '',
+				labelWidth : 30,
+				flex : 1,
+				maxWidth : 130,
+				hidden : true,
+				fieldCls : 'displayfield-headerCombos',
+				itemId : 'headerEorComboDspFieldItemId',
+				reference : 'headerEorComboDspField'
+			},
+			{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Client',
@@ -126,6 +138,18 @@ Ext.define('CapsPay.view.header.Header',{
 				}
 			},
 			{
+				xtype : 'displayfield',
+				fieldLabel : 'Client',
+//				labelSeparator : '',
+				labelWidth : 35,
+				margin : '0 0 0 10',
+				flex : 2,
+				hidden : true,
+				fieldCls : 'displayfield-headerCombos',
+				itemId : 'headerClientComboDspFieldItemId',
+				reference : 'headerClientComboDspField'
+			},
+			{
 				xtype : 'combo',
 				selectOnFocus : true,
 				labelSeparator : '',
@@ -148,6 +172,18 @@ Ext.define('CapsPay.view.header.Header',{
 					select : 'onProjectSelect'/*,
 					specialkey : 'onProjectEnter'*/
 				}
+			},
+			{
+				xtype : 'displayfield',
+//				labelSeparator : '',
+				fieldLabel : 'Project',
+				margin : '0 0 0 10',
+				labelWidth : 45,
+				flex : 1.5,
+				hidden : true,
+				fieldCls : 'displayfield-headerCombos',
+				itemId : 'headerProjectComboDspFieldItemId',
+				reference : 'headerProjectComboDspField'
 			},
 			{
 				xtype : 'combo',
