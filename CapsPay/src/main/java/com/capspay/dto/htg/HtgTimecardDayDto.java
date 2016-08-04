@@ -132,6 +132,9 @@ public class HtgTimecardDayDto implements Serializable {
 	private Integer deleted;
 	private Integer locationId;
 
+	private BigDecimal actualUnPaidTravelHours;
+
+	
 	private List<TimecardGrossDto> timecardGrossList = new ArrayList<TimecardGrossDto>();
 	
 	private int isRateLessThanScale;
@@ -870,5 +873,13 @@ public class HtgTimecardDayDto implements Serializable {
 
 	public void setIsRateLessThanScale(int isRateLessThanScale) {
 		this.isRateLessThanScale = isRateLessThanScale;
+	}
+
+	public BigDecimal getActualUnPaidTravelHours() {
+		return actualUnPaidTravelHours;
+	}
+
+	public void setActualUnPaidTravelHours(BigDecimal actualUnPaidTravelHours) {
+		this.actualUnPaidTravelHours = actualUnPaidTravelHours;
 	}
 }

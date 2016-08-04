@@ -248,6 +248,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setClientProductionJobNumberId(null);
 				}
 				
+				timecardDay.setActualUnPaidTravelHours(timecardDayDto.getActualUnPaidTravelHours());
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
