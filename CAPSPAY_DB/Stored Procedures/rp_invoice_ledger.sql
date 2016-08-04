@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 CREATE  PROCEDURE [CapsPay].[rp_invoice_ledger] @P_Corp              VARCHAR(50),
-												@P_Client_Id		 BIGINT,
+												@P_Client_Id		 VARCHAR(MAX),
 												@P_Project_Id		 BIGINT,
 												@P_Invoice_Date_From DATE,
 												@P_Invoice_Date_To   DATE,
