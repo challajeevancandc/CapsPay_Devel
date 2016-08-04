@@ -1215,8 +1215,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 						}
 					}
-					dailyPayRate = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getHourlyPayRate() : originalTch.getHourlyPayRate();
-					if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getHourlyPayRate().compareTo(minimumFederalHourlyRate) < 0)) {
+					dailyPayRate = (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getPayRate() : originalTch.getNegotiationRate();
+					if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getPayRate().compareTo(minimumFederalHourlyRate) < 0)) {
 						originalTch.setIsCalcError(1);
 						//timecardDay.setIsRateLessThanScale(1);
 						originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
@@ -1300,7 +1300,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				} else {
 					dayType = TC_STATUS_DOWN;
 				}
-
 			}
 		}
 
