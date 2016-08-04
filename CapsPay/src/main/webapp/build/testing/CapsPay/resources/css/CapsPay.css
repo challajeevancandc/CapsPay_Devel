@@ -584,6 +584,13 @@ img.logoImg {
 	padding-top : 5px;
 }
 
+.displayfield-headerCombos {
+	text-transform:uppercase; color:#0c3663;
+	font-weight: bold;
+	font-size: 14px;
+	padding-top : 5px;
+}
+
 .displayfield-AdjustBilling {
 	color:blue;
 }
