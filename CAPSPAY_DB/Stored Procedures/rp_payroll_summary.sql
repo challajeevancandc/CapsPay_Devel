@@ -1,9 +1,7 @@
 SET Ansi_nulls ON
-
 Go
 
 SET Quoted_identifier OFF
-
 Go
 
 CREATE PROCEDURE [CapsPay].[rp_payroll_summary] @P_Client_Ids         VARCHAR(Max),

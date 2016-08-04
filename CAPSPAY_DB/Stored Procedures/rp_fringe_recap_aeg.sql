@@ -1,9 +1,7 @@
 SET Ansi_nulls ON
-
 Go
 
 SET Quoted_identifier ON
-
 Go
 
 CREATE PROCEDURE [CapsPay].[rp_fringe_recap_aeg] @P_Office             VARCHAR(50),
