@@ -292,7 +292,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
     	                                	batchComboStore.getProxy().setExtraParams(
     	                                			{'projectId' : projectId,
     	                                			 'batchStatus' : null,
-    	                                			 'batchType' : null
+    	                                			 'batchType' : null,
+    	                                			 'isClientUser' : Helper.isClientUser() == true ? 0 : 1
     	                                			});
     	                                	batchComboStore.load(function(records,operation,success) {
     	                                		if (success) {
