@@ -4,7 +4,7 @@ SET QUOTED_IDENTIFIER ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_401kaudit] @P_Office_From      VARCHAR(50),-- office 
 										  @P_Office_To        VARCHAR(50),-- office 
-										  @P_Client_Id      VARCHAR(50),-- Customer or Client Number
+										  @P_Client_Id      VARCHAR(MAX),-- Customer or Client Number
 										  @P_Invoice_From     BIGINT,-- Invoice number
 										  @P_Invoice_To       BIGINT,-- Invoice number
 										  @P_Job_From         VARCHAR(50),-- Job number
