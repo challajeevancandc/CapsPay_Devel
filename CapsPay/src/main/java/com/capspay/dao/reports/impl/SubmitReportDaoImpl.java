@@ -10,6 +10,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -108,7 +109,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				ReportParamsDto params = new ReportParamsDto();
 				params.setSourceSql(sourceSql);
 				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceSqlData", params);
-				if (defaultSql != null || !defaultSql.trim().isEmpty()) {
+				if (StringUtils.isNotBlank(defaultSql)) {
 					ParamsComboDto paramsCombo = new ParamsComboDto();
 					for (ParamsComboDto paramsComboDto : paramsComboDtos) {
 						paramsCombo = new ParamsComboDto();
