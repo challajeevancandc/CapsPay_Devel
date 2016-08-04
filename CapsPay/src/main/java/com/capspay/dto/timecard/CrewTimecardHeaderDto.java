@@ -431,6 +431,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private Integer textId;
 	
 	private Integer isStartOfWeekChanged = 0;
+	
+	private int isOnCallIndicator = 0;
 
 	private List<CrewTimecardDayDto> timecardDayList;
 
@@ -2073,6 +2075,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsStartOfWeekChanged(Integer isStartOfWeekChanged) {
 		this.isStartOfWeekChanged = isStartOfWeekChanged;
+	}
+
+	public int getIsOnCallIndicator() {
+		return isOnCallIndicator;
+	}
+
+	public void setIsOnCallIndicator(int isOnCallIndicator) {
+		this.isOnCallIndicator = isOnCallIndicator;
 	}
 
 	public List<CrewTimecardDayDto> getTimecardDayList() {
