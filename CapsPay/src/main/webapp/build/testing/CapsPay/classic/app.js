@@ -194371,12 +194371,12 @@ Ext.define('CapsPay.view.login.LoginController', {
                         result.errorMessage = conn.responseText;
                     }
                     if (result.loginSuccess) {
+                        //						Helper.setLoginUserId(result.securityUserId);
+                        Helper.setLoginData(result);
                         //store secured token for timecard communications
                         localStorage.setItem('securedToken', result.securedToken);
                         // store user and header information in local storage
                         me.setLocalStorageValue(result);
-                        //						Helper.setLoginUserId(result.securityUserId);
-                        Helper.setLoginData(result);
                         // for permission
                         if (result.userSecurables) {
                             Permission.setUserSecurablesList(result.userSecurables);
@@ -194458,35 +194458,44 @@ Ext.define('CapsPay.view.login.LoginController', {
         localStorage.setItem('userId', result.userId);
         localStorage.setItem('securityUserId', result.securityUserId);
         Helper.setLoginUserId(result.securityUserId);
-        if (localStorage.getItem('eorId')) {
-            localStorage.setItem('eorId', localStorage.getItem('eorId'));
-        } else {
-            localStorage.setItem('eorId', 0);
-        }
-        if (localStorage.getItem('clientId')) {
-            localStorage.setItem('clientId', localStorage.getItem('clientId'));
-        } else {
-            localStorage.setItem('clientId', 0);
-        }
-        if (localStorage.getItem('clientName')) {
-            localStorage.setItem('clientName', localStorage.getItem('clientName'));
-        } else {
-            localStorage.setItem('clientName', '');
-        }
-        if (localStorage.getItem('projectId')) {
-            localStorage.setItem('projectId', localStorage.getItem('projectId'));
-        } else {
-            localStorage.setItem('projectId', 0);
-        }
-        if (localStorage.getItem('batchId')) {
-            localStorage.setItem('batchId', localStorage.getItem('batchId'));
-        } else {
+        if (result.eorId != 0 || result.clientId != 0) {
+            localStorage.setItem('eorId', result.eorId);
+            localStorage.setItem('clientId', result.clientId);
+            localStorage.setItem('clientName', result.clientName);
+            localStorage.setItem('projectId', result.projectId);
             localStorage.setItem('batchId', 0);
-        }
-        if (localStorage.getItem('batchType')) {
-            localStorage.setItem('batchType', localStorage.getItem('batchType'));
-        } else {
             localStorage.setItem('batchType', '');
+        } else {
+            if (localStorage.getItem('eorId')) {
+                localStorage.setItem('eorId', localStorage.getItem('eorId'));
+            } else {
+                localStorage.setItem('eorId', 0);
+            }
+            if (localStorage.getItem('clientId')) {
+                localStorage.setItem('clientId', localStorage.getItem('clientId'));
+            } else {
+                localStorage.setItem('clientId', 0);
+            }
+            if (localStorage.getItem('clientName')) {
+                localStorage.setItem('clientName', localStorage.getItem('clientName'));
+            } else {
+                localStorage.setItem('clientName', '');
+            }
+            if (localStorage.getItem('projectId')) {
+                localStorage.setItem('projectId', localStorage.getItem('projectId'));
+            } else {
+                localStorage.setItem('projectId', 0);
+            }
+            if (localStorage.getItem('batchId')) {
+                localStorage.setItem('batchId', localStorage.getItem('batchId'));
+            } else {
+                localStorage.setItem('batchId', 0);
+            }
+            if (localStorage.getItem('batchType')) {
+                localStorage.setItem('batchType', localStorage.getItem('batchType'));
+            } else {
+                localStorage.setItem('batchType', '');
+            }
         }
     },
     onChangePasswordButtonClick: function() {
@@ -197846,7 +197855,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
         batchComboStore.getProxy().setExtraParams({
             'projectId': projectId,
             'batchStatus': batchStatus,
-            'batchType': batchType
+            'batchType': batchType,
+            'isClientUser': Helper.isClientUser() == true ? 0 : 1
         });
         batchComboStore.load(function(records, operation, success) {
             if (success) {
@@ -197958,6 +197968,15 @@ Ext.define('CapsPay.view.header.HeaderController', {
                 if (recordIndex >= 0) {
                     //select header client
                     headerClientCombo.setValue(localStorage.getItem('clientId'));
+                    //if external User 
+                    if (Helper.getLoginData().clientId != 0) {
+                        me.lookupReference('headerEorCombo').hide();
+                        me.lookupReference('headerEorComboDspField').show();
+                        me.lookupReference('headerEorComboDspField').setValue(me.lookupReference('headerEorCombo').getRawValue());
+                        me.lookupReference('headerClientCombo').hide();
+                        me.lookupReference('headerClientComboDspField').show();
+                        me.lookupReference('headerClientComboDspField').setValue(me.lookupReference('headerClientCombo').getRawValue());
+                    }
                     if (localStorage.getItem('projectId') == '0') {
                         //load current tracking key detail,current client data and current project data
                         me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), clientComboStore.getAt(recordIndex).get('trackingKeySetId'));
@@ -197978,6 +197997,12 @@ Ext.define('CapsPay.view.header.HeaderController', {
                                     me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), projectComboStore.getAt(recordIndex).get('trackingKeySetId'));
                                     if (recordIndex >= 0) {
                                         headerProjectCombo.setValue(localStorage.getItem('projectId'));
+                                        //if external User 
+                                        if (Helper.getLoginData().projectId != 0) {
+                                            me.lookupReference('headerProjectCombo').hide();
+                                            me.lookupReference('headerProjectComboDspField').show();
+                                            me.lookupReference('headerProjectComboDspField').setValue(me.lookupReference('headerProjectCombo').getRawValue());
+                                        }
                                     }
                                     //load batch list related to project
                                     if (localStorage.getItem('batchId') != '0') {
@@ -199404,6 +199429,18 @@ Ext.define('CapsPay.view.header.Header', {
                     }
                 },
                 {
+                    xtype: 'displayfield',
+                    fieldLabel: 'EOR',
+                    //				labelSeparator : '',
+                    labelWidth: 30,
+                    flex: 1,
+                    maxWidth: 130,
+                    hidden: true,
+                    fieldCls: 'displayfield-headerCombos',
+                    itemId: 'headerEorComboDspFieldItemId',
+                    reference: 'headerEorComboDspField'
+                },
+                {
                     xtype: 'combo',
                     selectOnFocus: true,
                     fieldLabel: 'Client',
@@ -199427,6 +199464,18 @@ Ext.define('CapsPay.view.header.Header', {
                         select: 'onClientSelect',
                         specialkey: 'onClientEnter'
                     }
+                },
+                {
+                    xtype: 'displayfield',
+                    fieldLabel: 'Client',
+                    //				labelSeparator : '',
+                    labelWidth: 35,
+                    margin: '0 0 0 10',
+                    flex: 2,
+                    hidden: true,
+                    fieldCls: 'displayfield-headerCombos',
+                    itemId: 'headerClientComboDspFieldItemId',
+                    reference: 'headerClientComboDspField'
                 },
                 {
                     xtype: 'combo',
@@ -199453,6 +199502,18 @@ Ext.define('CapsPay.view.header.Header', {
                 },
                 /*,
 					specialkey : 'onProjectEnter'*/
+                {
+                    xtype: 'displayfield',
+                    //				labelSeparator : '',
+                    fieldLabel: 'Project',
+                    margin: '0 0 0 10',
+                    labelWidth: 45,
+                    flex: 1.5,
+                    hidden: true,
+                    fieldCls: 'displayfield-headerCombos',
+                    itemId: 'headerProjectComboDspFieldItemId',
+                    reference: 'headerProjectComboDspField'
+                },
                 {
                     xtype: 'combo',
                     selectOnFocus: true,
@@ -307772,6 +307833,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
         var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
         var clientUser = Helper.isClientUser() ? 1 : 0;
+        if (Helper.isClientUser()) {
+            me.lookupReference('showBatchesCb').hide();
+        }
         var batchStore = me.getStore('batchesList');
         var projectLocationStore = me.getStore('projectLocationComboList');
         var workZoneStore = me.getStore('workZoneComboList');
