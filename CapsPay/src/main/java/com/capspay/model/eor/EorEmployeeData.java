@@ -34,6 +34,9 @@ public class EorEmployeeData implements Serializable {
 	@Column(name = "Employee_Type_Id")
 	private Integer employeeTypeId;
 	
+	@Column(name = "Nra_Expiry_Date")
+	private String nraExpiryDate;
+	
 	@Column(name = "Eor_Loan_Out_Corp_Id")
 	private Integer eorEmployeeCorporationId;
 	
@@ -125,6 +128,14 @@ public class EorEmployeeData implements Serializable {
 		this.employeeTypeId = employeeTypeId;
 	}
 
+	public String getNraExpiryDate() {
+		return nraExpiryDate;
+	}
+
+	public void setNraExpiryDate(String nraExpiryDate) {
+		this.nraExpiryDate = nraExpiryDate;
+	}
+	
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
 	}

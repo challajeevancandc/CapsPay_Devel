@@ -29,7 +29,7 @@ AS
                       Emp_type.employee_type_id AS employeeTypeId,
                       Emp_type.employee_type AS employeeType,
                       Emp_type.is_allow_fed_w4_override AS isAllowFedW4Override,
-                      Emp_m.nra_expiry_date AS nraExpiryDate,
+                      Emp.nra_expiry_date AS nraExpiryDate,
                       Emp_m.birth_date AS birthDate,
                       Emp.eor_hire_date AS eorHireDate,
                       Emp_m.ethnicity AS ethnicity,
