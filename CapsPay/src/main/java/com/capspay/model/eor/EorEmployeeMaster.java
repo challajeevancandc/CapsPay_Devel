@@ -66,9 +66,6 @@ public class EorEmployeeMaster implements Serializable {
 	@Column(name = "Is_Ssn_Verified")
 	private Integer isSsnVerified;
 	
-	@Column(name = "Nra_Expiry_Date")
-	private String nraExpiryDate;
-	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
@@ -210,14 +207,6 @@ public class EorEmployeeMaster implements Serializable {
 
 	public void setIsSsnVerified(Integer isSsnVerified) {
 		this.isSsnVerified = isSsnVerified;
-	}
-
-	public String getNraExpiryDate() {
-		return nraExpiryDate;
-	}
-
-	public void setNraExpiryDate(String nraExpiryDate) {
-		this.nraExpiryDate = nraExpiryDate;
 	}
 
 	public Integer getDeleted() {
