@@ -29,11 +29,11 @@ public class BatchController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType) {
+	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser) {
 		logger.info("BatchController -> getBatchHeaderComboList");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
 		try {
-			batchHeaderComboDtoList = this.batchService.getBatchHeaderComboList(projectId, batchStatus, batchType);
+			batchHeaderComboDtoList = this.batchService.getBatchHeaderComboList(projectId, batchStatus, batchType, isClientUser);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

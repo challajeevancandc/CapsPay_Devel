@@ -33,10 +33,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	BatchDao batchDao;
 
 	@Override
-	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType) throws Exception {
+	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
 		try {
-			List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getBatchHeaderComboList(projectId, batchStatus, batchType);
+			List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getBatchHeaderComboList(projectId, batchStatus, batchType, isClientUser);
 			return batchDefaultsComboDtoList;
 		} catch(Exception e) {
 			e.printStackTrace();

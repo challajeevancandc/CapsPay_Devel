@@ -9,7 +9,7 @@ import com.capspay.dto.projects.BatchDto;
 
 public interface BatchService {
 
-	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType) throws Exception;
+	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser) throws Exception;
 
 	List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Integer clientId) throws Exception;
 	

@@ -10,6 +10,7 @@ public class UserDto implements Serializable {
 
 	private Integer securityUserId;// userId
 	private Integer officeId;
+	private Integer eorId;
 	private Integer clientId;
 	private Integer projectId;
 	private String userId; // userName
@@ -79,6 +80,14 @@ public class UserDto implements Serializable {
 
 	public void setOfficeId(Integer officeId) {
 		this.officeId = officeId;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
 	}
 
 	public Integer getClientId() {

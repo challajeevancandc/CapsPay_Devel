@@ -32,12 +32,12 @@ Ext.define('CapsPay.view.login.LoginController', {
 					}
 
 					if (result.loginSuccess) {
+//						Helper.setLoginUserId(result.securityUserId);
+						Helper.setLoginData(result);
 						//store secured token for timecard communications
 						localStorage.setItem('securedToken' , result.securedToken);
 						// store user and header information in local storage
 						me.setLocalStorageValue(result);
-//						Helper.setLoginUserId(result.securityUserId);
-						Helper.setLoginData(result);
 						// for permission
 						if(result.userSecurables) {
 							Permission.setUserSecurablesList(result.userSecurables);
@@ -129,35 +129,44 @@ Ext.define('CapsPay.view.login.LoginController', {
 		localStorage.setItem('userId', result.userId);
 		localStorage.setItem('securityUserId', result.securityUserId);
 		Helper.setLoginUserId(result.securityUserId);
-		if(localStorage.getItem('eorId')) {
-			localStorage.setItem('eorId', localStorage.getItem('eorId'));
+		if (result.eorId != 0 || result.clientId != 0) {
+			localStorage.setItem('eorId', result.eorId);
+			localStorage.setItem('clientId', result.clientId);
+			localStorage.setItem('clientName', result.clientName);
+			localStorage.setItem('projectId', result.projectId);
+			localStorage.setItem('batchId', 0);
+			localStorage.setItem('batchType', '');
 		} else {
-			localStorage.setItem('eorId', 0);
-		}
-		if(localStorage.getItem('clientId')) {
-			 localStorage.setItem('clientId', localStorage.getItem('clientId'));
-		} else {
-			 localStorage.setItem('clientId', 0);
-		}
-		if(localStorage.getItem('clientName')) {
-			 localStorage.setItem('clientName', localStorage.getItem('clientName'));
-		} else {
-			 localStorage.setItem('clientName', '');
-		}
-		if(localStorage.getItem('projectId')) {
-			 localStorage.setItem('projectId', localStorage.getItem('projectId'));
-		} else {
-			 localStorage.setItem('projectId', 0);
-		}
-		if(localStorage.getItem('batchId')) {
-			 localStorage.setItem('batchId', localStorage.getItem('batchId'));
-		} else {
-			 localStorage.setItem('batchId', 0);
-		}
-		if(localStorage.getItem('batchType')) {
-			 localStorage.setItem('batchType', localStorage.getItem('batchType'));
-		} else {
-			 localStorage.setItem('batchType', '');
+			if(localStorage.getItem('eorId')) {
+				localStorage.setItem('eorId', localStorage.getItem('eorId'));
+			} else {
+				localStorage.setItem('eorId', 0);
+			}
+			if(localStorage.getItem('clientId')) {
+				 localStorage.setItem('clientId', localStorage.getItem('clientId'));
+			} else {
+				 localStorage.setItem('clientId', 0);
+			}
+			if(localStorage.getItem('clientName')) {
+				 localStorage.setItem('clientName', localStorage.getItem('clientName'));
+			} else {
+				 localStorage.setItem('clientName', '');
+			}
+			if(localStorage.getItem('projectId')) {
+				 localStorage.setItem('projectId', localStorage.getItem('projectId'));
+			} else {
+				 localStorage.setItem('projectId', 0);
+			}
+			if(localStorage.getItem('batchId')) {
+				 localStorage.setItem('batchId', localStorage.getItem('batchId'));
+			} else {
+				 localStorage.setItem('batchId', 0);
+			}
+			if(localStorage.getItem('batchType')) {
+				 localStorage.setItem('batchType', localStorage.getItem('batchType'));
+			} else {
+				 localStorage.setItem('batchType', '');
+			}
 		}
     },
     onChangePasswordButtonClick : function(){
