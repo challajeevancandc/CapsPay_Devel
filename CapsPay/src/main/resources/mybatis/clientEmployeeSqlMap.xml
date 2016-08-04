@@ -198,17 +198,25 @@
     </select>
     
     <select id="getClientEmployeeByNameAndSsn" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
-    	SELECT 
-    	   cl.Eor_Id AS eorId,
-		   em.Employee_Id AS clientEmployeeId,
-		   em.Eor_Employee_Id AS eorEmployeeId
-		FROM CapsPay.Em_Employee em WITH (NOLOCK) 
-		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = em.Client_Id
-		WHERE em.Is_Deleted = 0 AND cl.Is_Deleted = 0
-		    AND em.Client_Id = #{clientId}
-		    AND em.First_Name = #{firstName}
-		    AND em.Last_Name = #{lastName}
-		    AND em.Am_Employee_Num = #{ssn}
+		SELECT cl.eor_id AS eorId,
+		       em.employee_id AS clientEmployeeId,
+		       em.eor_employee_id AS eorEmployeeId,
+		       proj.project_employee_id AS projectEmployeeId,
+		       proj.Update_Count AS updateCount
+		FROM   Capspay.Em_Employee em WITH ( Nolock )
+		INNER JOIN Capspay.Cl_Client cl WITH ( Nolock ) ON cl.client_id = em.client_id
+		LEFT JOIN  Capspay.Em_Project_Employee proj WITH ( Nolock ) ON proj.employee_id = em.employee_id
+		                                                               AND proj.is_deleted = 0
+		                                                               AND proj.project_id = #{projectId}
+		                                                               AND proj.Contract_Id = #{contractId}
+		                                                               AND proj.Union_Contract_Id = #{contractUnionId}
+                                                              		   AND proj.Schedule_Id = #{contractUnionScheduleId}
+		WHERE em.is_deleted = 0
+		      AND cl.is_deleted = 0
+		      AND em.client_id = #{clientId}
+		      AND em.first_name = #{firstName}
+		      AND em.last_name = #{lastName}
+		      AND em.am_employee_num = #{ssn};
     </select>
     
     <update id="updateClientEmployeeById" parameterType="java.util.Map">

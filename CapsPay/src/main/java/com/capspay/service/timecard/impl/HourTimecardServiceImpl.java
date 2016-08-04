@@ -194,7 +194,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					// Create EmOccupation
 					BeanUtils.copyProperties(hourTimecardDto, projectEmployeeOccupation);
 					projectEmployeeOccupation.setOccupationId(null);
-					projectEmployeeOccupation.setRateUnits(hourTimecardDto.getRateUnit());
+					projectEmployeeOccupation.setRateUnits("H");
 					projectEmployeeOccupation.setPayRate(hourTimecardDto.getPayRate());
 					projectEmployeeOccupation.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
 					projectEmployeeOccupation.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
@@ -223,7 +223,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								projectEmployeeOccupation.setUpdateCount(hourTimecardDto.getUpdateCount() + 1);
 							}
 							projectEmployeeOccupation.setUpdateDatetime(new Date());
-							projectEmployeeOccupation.setRateUnits(hourTimecardDto.getRateUnit());
+							projectEmployeeOccupation.setRateUnits("H");
 							projectEmployeeOccupation.setPayRate(hourTimecardDto.getPayRate());
 							projectEmployeeOccupation.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
 							projectEmployeeOccupation.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
