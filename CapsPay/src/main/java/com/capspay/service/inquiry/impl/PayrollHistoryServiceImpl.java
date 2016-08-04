@@ -60,7 +60,7 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 			payrollHistoryLocal = this.payrollHistoryDao.getPayrollHistoryLocalDetailList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 			payrollHistoryState = this.payrollHistoryDao.getPayrollHistoryStateDetailList(eorEmployeeId, paySheetId, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 
-			payrollHistoryW4InformationList = this.payrollHistoryDao.getPayrollHistoryW4InformationDetail(eorEmployeeId, checkNumber);
+			payrollHistoryW4InformationList = this.payrollHistoryDao.getPayrollHistoryW4InformationDetail(eorEmployeeId);
 
 			if (payrollHistoryDeductionsList.size() > 0) {
 				payrollHistoryDeductionsDto = payrollHistoryDeductionsList.get(0);
