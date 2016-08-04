@@ -446,7 +446,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					minWidth : 200,
 					hidden : true,
 					flex : 1
-				} ],
+				},
+				{
+					text : 'Show Daily Rate',
+					dataIndex : 'isShowDailyRate',
+					minWidth : 100,
+					flex : 1
+				}
+				],
 				region : 'center',
 				bind : {
 					store : '{setupContractUnionSchedules}'

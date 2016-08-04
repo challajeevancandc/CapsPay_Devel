@@ -50,8 +50,10 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private int isDisAllowPayDaily;
 	private int isDisAllowPayWeekly;
 	private int isDisAllowPayHourlyGuarantee;
+	private int isShowDailyRate;
 	private BigDecimal hourlyOtCap;
 	private BigDecimal hourlyOtRate;
+	
 
 	private int isAllowBelowScaleRate;
 
@@ -1082,6 +1084,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsHideDriveTime(int isHideDriveTime) {
 		this.isHideDriveTime = isHideDriveTime;
+	}
+
+	public int getIsShowDailyRate() {
+		return isShowDailyRate;
+	}
+
+	public void setIsShowDailyRate(int isShowDailyRate) {
+		this.isShowDailyRate = isShowDailyRate;
 	}
 
 }
