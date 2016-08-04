@@ -2097,18 +2097,13 @@ public class HtgServiceImpl implements HtgService
 					tempOut = tempIn.add(timecardDay.getUnPaidTravelHoursFrom());
 				}
 			}
-			
-			// TODO: Verify the functionality
-			/*if (timecardDay.getUnPaidTravelHoursTo().add(timecardDay.getUnPaidTravelHoursFrom()).compareTo(otRule.getDailyUnPaidTravel()) > 0) {
-				
-				timecardDay.setActualUnpaidTravelHours(otRule.getDailyUnPaidTravel());
-				
-			}
-			else {
-				
-				timecardDay.setActualUnpaidTravelHours(timecardDay.getUnPaidTravelHoursTo().add(timecardDay.getUnPaidTravelHoursFrom()));
-				
-			}*/
+		}
+		
+		if (timecardDay.getUnPaidTravelHoursTo().add(timecardDay.getUnPaidTravelHoursFrom()).compareTo(otRule.getDailyUnPaidTravel()) > 0) {
+			timecardDay.setActualUnPaidTravelHours(otRule.getDailyUnPaidTravel());
+		}
+		else {
+			timecardDay.setActualUnPaidTravelHours(timecardDay.getUnPaidTravelHoursTo().add(timecardDay.getUnPaidTravelHoursFrom()));
 		}
 		
 		if (crewTimeCardHtgDetails.getTimeRoundingPunchMinutes() > 0 

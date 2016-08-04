@@ -892,6 +892,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				tcd.setRvCalculatedHours(htgTcd.getRvCalculatedHours());
 				tcd.setCodRuleName(htgTcd.getCodRuleName());
 				tcd.setCodRuleId(htgTcd.getCodRuleId());
+				tcd.setActualUnPaidTravelHours(htgTcd.getActualUnPaidTravelHours());
 				
 				if (tcd.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
 					tcd.setHourlyScaleRate(originalTch.getHourlyScaleRate());
