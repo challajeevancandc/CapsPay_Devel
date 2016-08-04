@@ -1215,7 +1215,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 						}
 					}
-					dailyPayRate = (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getPayRate() : originalTch.getNegotiationRate();
+					if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_DAY) || originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_WEEK)) {
+						dailyPayRate = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getHourlyPayRate() : originalTch.getHourlyPayRate();
+					} else if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_HOUR)) {
+						dailyPayRate = (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getPayRate() : originalTch.getNegotiationRate();
+					}
+					
 					if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getPayRate().compareTo(minimumFederalHourlyRate) < 0)) {
 						originalTch.setIsCalcError(1);
 						//timecardDay.setIsRateLessThanScale(1);
