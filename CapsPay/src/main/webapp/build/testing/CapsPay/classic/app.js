@@ -277181,7 +277181,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
             // setting the contract name and contract scale rate
-            if (selectedRecord.get('otherPayScaleRateList').length > 0) {
+            if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
                 this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
             } else //this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
             //this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
@@ -326797,7 +326797,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
                                             reference: 'dtEmployeeBirthDate',
                                             name: 'birthDate',
                                             listeners: {
-                                                change: 'onBirthDateSelect'
+                                                change: 'onBirthDateSelect',
+                                                specialkey: 'onBirthDateEnterKeyPressed'
                                             },
                                             tabIndex: 4
                                         },
@@ -330403,6 +330404,49 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                 }
             }
         } else if (re.test(me.lookupReference('dtEmployeeBirthDate').getRawValue()) && me.lookupReference('dtEmployeeBirthDate').getRawValue().length == 8) {
+            if (age <= 18 && dayCount < 6575) {
+                me.lookupReference('dtEmployeeBirthDate').focus();
+                Helper.showMessage('Info', 'This person is a minor!', null, null);
+                if (me.lookupReference('eorEmployeeTrustFund') == undefined) {
+                    if (me.lookupReference('eorEmployeeCorporation') == undefined) {
+                        me.lookupReference('eorEmployeeTabPanel').insert(3, Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
+                            title: 'Trust Fund',
+                            reference: 'eorEmployeeTrustFund'
+                        }));
+                    } else {
+                        me.lookupReference('eorEmployeeTabPanel').insert(4, Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
+                            title: 'Trust Fund',
+                            reference: 'eorEmployeeTrustFund'
+                        }));
+                    }
+                }
+            } else {
+                if (me.lookupReference('eorEmployeeTrustFund') != undefined) {
+                    me.lookupReference('eorEmployeeTabPanel').remove(me.lookupReference('eorEmployeeTrustFund'), true);
+                }
+            }
+        }
+    },
+    onBirthDateEnterKeyPressed: function(field, e) {
+        var me = this;
+        if (e.getKey() == e.TAB) {
+            me.onBirthDateEnter(field);
+        }
+    },
+    onBirthDateEnter: function(field) {
+        var me = this;
+        var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
+        var nowDate = new Date();
+        var past = new Date(birthDate);
+        var nowYear = nowDate.getFullYear();
+        var pastYear = past.getFullYear();
+        var age = nowYear - pastYear;
+        var dayCount = 0;
+        while (nowDate >= past) {
+            dayCount++;
+            past.setDate(past.getDate() + 1);
+        }
+        if (me.lookupReference('dtEmployeeBirthDate').getRawValue().length == 6) {
             if (age <= 18 && dayCount < 6575) {
                 me.lookupReference('dtEmployeeBirthDate').focus();
                 Helper.showMessage('Info', 'This person is a minor!', null, null);
@@ -372135,5 +372179,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 

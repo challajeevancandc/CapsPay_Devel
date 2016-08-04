@@ -41,6 +41,7 @@ import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.HtgConstants;
 
 @Service
 public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility implements TimecardIoService {
@@ -67,6 +68,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		TimecardHeaderTrackingKeys timecardHeaderTrackingKeys = new TimecardHeaderTrackingKeys();
         TimecardHeaderTrackingKeysDto timecardHeaderTrackingKeysDto = new TimecardHeaderTrackingKeysDto(); 
         BigDecimal totalExpenses = BigDecimal.ZERO;
+        BigDecimal totalHours = BigDecimal.ZERO;
 		if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
 			// Load stored time card header
 			timecardHeader = getEntityById(TimecardHeader.class, crewTimecardDto.getTimecardHeaderId());
@@ -86,6 +88,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		if (crewTimecardDto.getTimecardHeaderId() == null || crewTimecardDto.getTimecardHeaderId() == 0) {
 			timecardHeader.setTimecardHeaderId(null);
 		}
+		
+		if (crewTimecardDto.getHireLocationId() == null || crewTimecardDto.getHireLocationId() == 0) {
+			timecardHeader.setHireLocationId(null);
+		}
 
 		if (timecardHeader.getClientProductionJobNumberId() == null || timecardHeader.getClientProductionJobNumberId() == 0) {
 			timecardHeader.setClientProductionJobNumberId(null);
@@ -94,7 +100,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		if (timecardHeader.getTimecardHeaderAdjustedFromId() == null || timecardHeader.getTimecardHeaderAdjustedFromId() == 0) {
 			timecardHeader.setTimecardHeaderAdjustedFromId(null);
 		}
-
+		
 //		timecardHeader.setIsOverrideConsecDays(crewTimecardDto.getDayOverride());
 		timecardHeader.setPriorPeriodWorkDays(crewTimecardDto.getDayOverride());
 
@@ -238,10 +244,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					}
 				}
 				
+				if (timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0) {
+					timecardDay.setClientProductionJobNumberId(null);
+				}
+				
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
-
+				
 				if (timecardDayDto.getTimecardGrossList() != null) {
 					for (TimecardGrossDto tcgDto : timecardDayDto.getTimecardGrossList()) {
 
@@ -442,10 +452,20 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
 
 						totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
+						if (!tcg.getPayTypeCode().equals("MP")) {
+							totalHours = totalHours.add(tcg.getHours());
+						}
 					}
 				}
 			}
 
+		}
+		System.out.println("totalHours :: "+totalHours);
+		if (crewTimecardDto.getIsOnCallIndicator() == 0 
+				&& !crewTimecardDto.getTimecardType().equalsIgnoreCase("CREW2") 
+				&& crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK) 
+				&& crewTimecardDto.getGuaranteeHours().compareTo(totalHours) > 0) {
+			crewTimecardDto.getMessageList().add(new MessageDto(0, "TOTAL HOURS ("+totalHours+") ARE LESS THAN GUARANTEED WEEKLY HOURS ("+crewTimecardDto.getGuaranteeHours()+")"));
 		}
 		// save One time deductions
 		if (crewTimecardDto.getDeductions() != null && !crewTimecardDto.getDeductions().isEmpty()) {
@@ -493,7 +513,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			noteDto.setDeleted(timecardHeader.getDeleted());
 			saveOrUpdateTimecardNotes(noteDto);
 		}
-		System.out.println(totalExpenses);
 		
 		timecardHeader.setTotalGross(totalEmployeeGross.setScale(2, RoundingMode.HALF_UP));
 		
