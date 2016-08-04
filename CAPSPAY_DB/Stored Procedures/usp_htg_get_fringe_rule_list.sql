@@ -332,7 +332,7 @@ AS
           BEGIN
           
 		    INSERT INTO #tmp_fr_fringe_rules		        
-		    SELECT    DISTINCT Fra.fr_fringe_rule_id
+		    SELECT    DISTINCT tcg.timecard_gross_id, Fra.fr_fringe_rule_id
 		    FROM       #tmp_tcg_cards Tcg
 		    INNER JOIN Capspay.Fr_Fringe_Rule_Assignment fra ON Tcg.contract_id = Fra.contract_id   
 		    WHERE fra.Union_Contract_Id IS NULL AND fra.Is_Deleted = 0
