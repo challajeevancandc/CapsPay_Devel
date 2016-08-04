@@ -2737,7 +2737,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 				
-				if (me.lookupReference('trackingKeysButton').isHidden()){
+				if (me.lookupReference('trackingKeysButton') && me.lookupReference('trackingKeysButton').isHidden()){
 					//Don't show Tracking Keys in Grid
 					me.showHideTrackingKeysColumns(false);
 				} else {
