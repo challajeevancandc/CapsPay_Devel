@@ -580,19 +580,15 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 							sourceReportValue : record.get('sourceReportValue'),
 							sourceSql : record.get('sourceSql'),
 							filter : record.get('filter'),
-							searchValue : ''
+							searchValue : '',
+							defaultSql : record.get('defaultSql')
 						}, false);
 
 		store.load(function(records, operation, success) {
 					if (success) {
 						var radiogrpItems = [];
 						for (var i = 0; i < records.length; i++) {
-							var sourceReportValue = 0;
-							if (records[i].get('sourceReportValue') == 'true') {
-								sourceReportValue = 1;
-							} else if (records[i].get('sourceReportValue') == 1) {
-								sourceReportValue = 1;
-							}
+							
 							radiogrpItems.push({
 										// xtype :'radio',
 										margin : '0 0 0 20',
@@ -601,7 +597,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 										inputValue : records[i].get('sourceReportValue'),
 										/*inputValue : records[i].get('sourceReportValue') == 'true' ? 1 : 1,*/
 										uncheckedValue : 0,
-										checked : sourceReportValue == 1 ? true : false
+										checked : records[i].get('sourceReportValue') == records[i].get('defaultValue') ? true : false
 
 									});
 						}

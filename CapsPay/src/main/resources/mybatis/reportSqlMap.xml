@@ -142,6 +142,10 @@
 	 	${sourceSql};
     </select>
     
+    <select id="getDefaultSqlData" parameterType="com.capspay.dto.reports.ReportParamsDto" resultType="java.lang.String">	
+	 	${defaultSql};
+    </select>
+    
      <select id="getParamDefaultSqlData" parameterType="java.lang.String" resultType="java.lang.String">
       ${value};
     </select>

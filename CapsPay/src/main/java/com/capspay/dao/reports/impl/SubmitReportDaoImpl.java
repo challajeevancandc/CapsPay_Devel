@@ -1,5 +1,6 @@
 package com.capspay.dao.reports.impl;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,6 +9,7 @@ import java.util.Map;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.apache.commons.beanutils.BeanUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,43 +68,64 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue) {
+	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql) {
 		List<ParamsComboDto> paramsComboDtos = new ArrayList<ParamsComboDto>();
-		if (sourceSql == null || sourceSql.trim().isEmpty()) {
-			String[] displayCols = sourceDisplayValue.split(",");
-			StringBuffer sourceDisplayValueParam = new StringBuffer(" coalesce(t1.").append(displayCols[0]).append(",'') ");
-			StringBuffer searchValueParam = new StringBuffer("AND ( t1.").append(displayCols[0]).append(" LIKE '%").append(searchValue).append("%' ");
-			StringBuffer orderBy = new StringBuffer(" t1.").append(displayCols[0]);
+		List<ParamsComboDto> detailParamsComboDtos = new ArrayList<ParamsComboDto>();
+		String defaultValue = null; 
+		try {
+			if (sourceSql == null || sourceSql.trim().isEmpty()) {
+				String[] displayCols = sourceDisplayValue.split(",");
+				StringBuffer sourceDisplayValueParam = new StringBuffer(" coalesce(t1.").append(displayCols[0]).append(",'') ");
+				StringBuffer searchValueParam = new StringBuffer("AND ( t1.").append(displayCols[0]).append(" LIKE '%").append(searchValue).append("%' ");
+				StringBuffer orderBy = new StringBuffer(" t1.").append(displayCols[0]);
 
-			if (displayCols.length > 1) {
-				sourceDisplayValueParam.insert(0, "CONCAT(");
-				for (int i = 1; i < displayCols.length; i++) {
-					sourceDisplayValueParam.append(", ' - ', coalesce(t1.").append(displayCols[i]).append(",'') ");
-					searchValueParam.append(" OR t1.").append(displayCols[i]).append(" LIKE '%").append(searchValue).append("%' ");
-					orderBy.append(", t1.").append(displayCols[i]);
+				if (displayCols.length > 1) {
+					sourceDisplayValueParam.insert(0, "CONCAT(");
+					for (int i = 1; i < displayCols.length; i++) {
+						sourceDisplayValueParam.append(", ' - ', coalesce(t1.").append(displayCols[i]).append(",'') ");
+						searchValueParam.append(" OR t1.").append(displayCols[i]).append(" LIKE '%").append(searchValue).append("%' ");
+						orderBy.append(", t1.").append(displayCols[i]);
+					}
+					sourceDisplayValueParam.append(" ) ");
 				}
-				sourceDisplayValueParam.append(" ) ");
-			}
-			searchValueParam.append(" ) ");
-			Map<String, Object> params = new HashMap<String, Object>();
-			params.put("sourceReportValue", sourceReportValue);
-			params.put("sourceDisplayValue", sourceDisplayValueParam);
-			params.put("searchValue", searchValueParam);
-			params.put("orderBy", sourceDisplayValueParam);
-			params.put("sourceTable", "CapsPay." + sourceTable);
-			
-			if (searchValue == null || searchValue.trim().isEmpty()) {
-				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlData", params);
-			} else {
-				searchValueParam = new StringBuffer("AND cl.client_id").append(" IN (").append(searchValue).append(") ");
+				searchValueParam.append(" ) ");
+				Map<String, Object> params = new HashMap<String, Object>();
+				params.put("sourceReportValue", sourceReportValue);
+				params.put("sourceDisplayValue", sourceDisplayValueParam);
 				params.put("searchValue", searchValueParam);
-				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getProjectDataBasedOnClient", params);
+				params.put("orderBy", sourceDisplayValueParam);
+				params.put("sourceTable", "CapsPay." + sourceTable);
+				
+				if (searchValue == null || searchValue.trim().isEmpty()) {
+					paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSqlData", params);
+				} else {
+					searchValueParam = new StringBuffer("AND cl.client_id").append(" IN (").append(searchValue).append(") ");
+					params.put("searchValue", searchValueParam);
+					paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getProjectDataBasedOnClient", params);
+				}
+				
+			} else {
+				ReportParamsDto params = new ReportParamsDto();
+				params.setSourceSql(sourceSql);
+				paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceSqlData", params);
+				if (defaultSql != null || !defaultSql.trim().isEmpty()) {
+					ParamsComboDto paramsCombo = new ParamsComboDto();
+					for (ParamsComboDto paramsComboDto : paramsComboDtos) {
+						paramsCombo = new ParamsComboDto();
+						BeanUtils.copyProperties(paramsCombo, paramsComboDto);
+						ReportParamsDto defaultParam = new ReportParamsDto();
+						defaultParam.setDefaultSql(defaultSql);
+						defaultValue = sessionTemplate.selectOne("reportSqlMap.getDefaultSqlData", defaultParam);
+						paramsCombo.setDefaultValue(defaultValue);
+						detailParamsComboDtos.add(paramsCombo);
+					}
+					paramsComboDtos.removeAll(paramsComboDtos);
+					paramsComboDtos.addAll(detailParamsComboDtos);
+				}
+				
 			}
-			
-		} else {
-			ReportParamsDto params = new ReportParamsDto();
-			params.setSourceSql(sourceSql);
-			paramsComboDtos = sessionTemplate.selectList("reportSqlMap.getSourceSqlData", params);
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 
 		return paramsComboDtos;
