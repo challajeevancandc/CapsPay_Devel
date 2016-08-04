@@ -1,3 +1,8 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_details_list] @P_Timecard_Header_Id BIGINT,
                                                            @P_Is_Client_User     BIT
 AS
@@ -232,16 +237,16 @@ AS
                                       AND is_deleted = 0) AS A) AS A)
       -- Results
       SELECT [date],
-             iif(paytypecode LIKE 'MP%', concat(CONVERT(VARCHAR, Result.mp1_units), '/', CONVERT(VARCHAR, Result.mp2_units)), CONVERT(VARCHAR, [hours])) AS [Hours],
+             iif(paytypecode LIKE 'MP%', concat(CONVERT(VARCHAR, Result.mp1_units), '/', CONVERT(VARCHAR, Result.mp2_units)), CONVERT(VARCHAR, [hours])) AS [hours],
              multiplier,
-             hourlypayrate,
-             paytypecode,
-             costcode,
+             hourlyPayRate,
+             payTypeCode,
+             costCode,
              gross,
-             workstate,
-             jobtitle,
-             sortorder,
-             iscolor
+             workState,
+             jobTitle,
+             sortOrder,
+             isColor
       FROM   (SELECT     concat(format(Pay.g_date, 'MM/dd'), ' - (', Pay.g_work_day_num, ')') AS Date,
                          SUM(mp1_units) AS Mp1_units,
                          SUM(mp2_units) AS Mp2_units,
@@ -290,3 +295,5 @@ AS
         paytypecode DESC,
         aicp_code;
   END 
+
+
