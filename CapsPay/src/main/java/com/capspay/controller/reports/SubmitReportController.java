@@ -99,6 +99,32 @@ public class SubmitReportController extends ErrorHandlingController {
 		return this.submitReportService.buildReport(parameterMap);
 	}
 
+	@RequestMapping(value = "/submitReportController/batchEntryAuditReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, String> batchEntryAuditReport(String batchId, String updateUser) throws Exception {
+		logger.info("SubmitReportController -> batchEntryAuditReport");
+		String reportName = "Batch Entry Audit";
+		Integer reportId = submitReportService.getBatchEntryAuditReportId(reportName);
+		Map<String, String> parameters = new HashMap<String, String>();
+		parameters.put("pBatch_from", batchId);
+		parameters.put("pBatch_to", batchId);
+		parameters.put("reportId", reportId + EMPTY_STRING);
+		parameters.put("rptFmt", "PDF");
+		parameters.put("pUserId", updateUser);
+		parameters.put("pAggregateBy", "Paycard");
+		parameters.put("pPrintParams", "true");
+		parameters.put("pRadioButton", "Contract Type");
+		parameters.put("isCrystal", "0");
+		parameters.put("pdfOnly", "0");
+		parameters.put("userViewable", "1");
+		parameters.put("peor", "1");
+		parameters.put("reportSubmitType", "UserSubmitted");
+		parameters.put("exportDirectory", "/var/export_dir");
+		parameters.put("pReportId", "1");
+		parameters.put("pIsGtnProcess", "0");
+		return this.submitReportService.buildReport(parameters);
+	}
+	
 	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displayReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {

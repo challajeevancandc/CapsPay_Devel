@@ -231,7 +231,11 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("SubmitReportDaoImpl -> getCheckStubReportId");
 		return sessionTemplate.selectOne("reportSqlMap.getCheckStubReportId", clientId);
 	}
-	
+	@Override
+	public Integer getBatchEntryAuditReportId (String reportName) {
+		logger.info("SubmitReportDaoImpl -> getBatchEntryAuditReportId");
+		return sessionTemplate.selectOne("reportSqlMap.getBatchEntryAuditReportId", reportName);
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
