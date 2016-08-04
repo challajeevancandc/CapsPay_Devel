@@ -126,21 +126,14 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	}
 	
 	@Override
-	public String checkEmployeeNumber(Integer clientId, String amEmployeeNumber) {
+	public ClientEmployeeDto checkForExistingEmployee(Integer clientId, String amEmployeeNumber) {
 		logger.info("ClientEmployeeDaoImpl -> checkEmployeeNumber");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("amEmployeeNumber", amEmployeeNumber);
-		return sessionTemplate.selectOne("clientEmployeeSqlMap.checkEmployeeNumber", params);
+		return sessionTemplate.selectOne("clientEmployeeSqlMap.checkForExistingEmployee", params);
 	}
 	
-	public void setEntityManager(EntityManager entityManager) {
-		this.entityManager = entityManager;
-	}
-
-	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
-		this.sessionTemplate = sessionTemplate;
-	}
 
 	@Override
 	public ClientEmployeeDto getClientEmployeeByClientIdAndEorEmployeeId(Integer clientId, Integer eorEmployeeId) {
@@ -163,6 +156,45 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		logger.info("ClientEmployeeDaoImpl -> deleteClientEmployeeById");
 		sessionTemplate.update("clientEmployeeSqlMap.deleteClientEmployeeById", clientEmployeeId);
 		return;
+	}
+	
+	@Override
+	public List<Integer> getEorEmployeeBySsn(final Integer eorId, final String firstName, final String lastName, final String ssn) {
+		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeByClientIdAndEorEmployeeId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("firstName", firstName);
+		params.put("lastName", lastName);
+		params.put("ssn", ssn);
+		return sessionTemplate.selectList("clientEmployeeSqlMap.getEorEmployeeBySsn", params);
+	}
+	
+	@Override
+	public ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, final String ssn, final String firstName, final String lastName) {
+		logger.info("ClientEmployeeDaoImpl -> checkEmployeeNumber");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("firstName", firstName);
+		params.put("lastName", lastName);
+		params.put("ssn", ssn);
+		return sessionTemplate.selectOne("clientEmployeeSqlMap.getClientEmployeeByNameAndSsn", params);
+	}
+	
+	@Override
+	public void updateClientEmployeeById(Integer clientEmployeeId, Integer eorEmployeeId) {
+		logger.info("ClientEmployeeDaoImpl -> checkEmployeeNumber");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("clientEmployeeId", clientEmployeeId);
+		sessionTemplate.update("clientEmployeeSqlMap.updateClientEmployeeById", params);
+	}
+	
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

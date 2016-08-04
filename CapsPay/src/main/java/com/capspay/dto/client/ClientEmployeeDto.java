@@ -3,11 +3,6 @@ package com.capspay.dto.client;
 import java.io.Serializable;
 import java.util.Date;
 
-/**
- * @author apuppala
- *
- */
-
 public class ClientEmployeeDto implements Serializable {
 
 	private static final long serialVersionUID = -743099722557039445L;
@@ -28,6 +23,7 @@ public class ClientEmployeeDto implements Serializable {
 	private Integer updateUser;
 	private Integer eorEmployeeId;
 	private String userId;
+	private int eorId = 0;
 
 	public Integer getClientEmployeeId() {
 		return clientEmployeeId;
@@ -155,6 +151,14 @@ public class ClientEmployeeDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public int getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(int eorId) {
+		this.eorId = eorId;
 	}
 
 }

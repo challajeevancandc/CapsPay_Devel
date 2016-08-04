@@ -1612,6 +1612,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
+		formValues.eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue(); 
 		var me = this;
 		//Validating form data
 		if (!currentForm.isValid()) {
