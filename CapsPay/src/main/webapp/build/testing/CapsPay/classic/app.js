@@ -197590,7 +197590,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
                                     batchComboStore.getProxy().setExtraParams({
                                         'projectId': projectId,
                                         'batchStatus': null,
-                                        'batchType': null
+                                        'batchType': null,
+                                        'isClientUser': Helper.isClientUser() == true ? 0 : 1
                                     });
                                     batchComboStore.load(function(records, operation, success) {
                                         if (success) {
@@ -346957,7 +346958,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
                     text: '',
                     dataIndex: '',
                     renderer: function(value, metaTd) {
-                        return "<img id='trash' alt = 'Delete' src='images/trash.jpg' width=16 height=16 />";
+                        return "<img id='trash' alt = 'Delete' src='resources/images/trash.jpg' width=16 height=16 />";
                     },
                     width: 40
                 }
@@ -359963,7 +359964,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         }
                     }
                 }
-                if (me.lookupReference('trackingKeysButton').isHidden()) {
+                if (me.lookupReference('trackingKeysButton') && me.lookupReference('trackingKeysButton').isHidden()) {
                     //Don't show Tracking Keys in Grid
                     me.showHideTrackingKeysColumns(false);
                 } else {
@@ -372238,5 +372239,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
