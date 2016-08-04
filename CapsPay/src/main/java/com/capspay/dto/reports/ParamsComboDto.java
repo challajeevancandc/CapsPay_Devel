@@ -9,6 +9,8 @@ public class ParamsComboDto implements Serializable {
 	private String sourceReportValue;
 	
 	private String sourceDisplayValue;
+	
+	private String defaultValue;
 
 	public String getSourceReportValue() {
 		return sourceReportValue;
@@ -24,6 +26,14 @@ public class ParamsComboDto implements Serializable {
 
 	public void setSourceDisplayValue(String sourceDisplayValue) {
 		this.sourceDisplayValue = sourceDisplayValue;
+	}
+
+	public String getDefaultValue() {
+		return defaultValue;
+	}
+
+	public void setDefaultValue(String defaultValue) {
+		this.defaultValue = defaultValue;
 	}
 	
 	
