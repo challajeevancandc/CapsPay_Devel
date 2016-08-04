@@ -200,7 +200,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			text : '',
 			dataIndex : '',
 			renderer: function(value,metaTd){
-				return "<img id='trash' alt = 'Delete' src='images/trash.jpg' width=16 height=16 />";
+				return "<img id='trash' alt = 'Delete' src='resources/images/trash.jpg' width=16 height=16 />";
 			},
 			width : 40
 		}],
