@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		}
 		if (!isChecked) {
 			me.lookupReference('refreshBtn').enable();
-			Helper.showMessage("Information", "At least one parameter must be selected and its value cannot be blank.", me.getView(), Ext.MessageBox.INFO);
+			Helper.showMessage("Information", "At least one parameter must be selected and its value cannot be blank.", me, Ext.MessageBox.INFO);
 			return;
 		}
 		
@@ -53,9 +53,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			'eorId' : eorCmb.getValue()
 		});
 		eorEmployeeSearchStore.load(function(records,operation,success){
-			if(success){
-				if(eorEmployeeSearchStore.getCount() == 0){
-					Helper.showMessage('EorEmployee Match Error','No matches found for this criteria.',me.getView(),Ext.MessageBox.ERROR);
+			if (success) {
+				if (eorEmployeeSearchStore.getCount() == 0) {
+					Helper.showMessage('EorEmployee Match Error','No matches found for this criteria.', me, Ext.MessageBox.ERROR);
 				}
 			}
 		});
