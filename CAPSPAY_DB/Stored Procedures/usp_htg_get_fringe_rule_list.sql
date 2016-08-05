@@ -373,7 +373,23 @@ AS
                      Tcg.shortworkstartdate AS shortWorkStartDate,
                      Tcg.schedule_occupation_id AS scheduleOccupationId,
                      Tcg.pay_type_code AS payTypeCode,
-                     frd.amount AS payTypeFringeAmount,
+                     COALESCE((
+						SELECT     TOP 1 frd.amount
+						  FROM       #tmp_tcg_cards itcg
+						  INNER JOIN #tmp_fr_fringe_rules fra ON fra.timecard_gross_id = itcg.timecard_gross_id
+						  INNER JOIN Capspay.Fr_Fringe_Rule fr ON fr.fr_fringe_rule_id = fra.fr_fringe_rule_id
+														  AND fr.is_deleted = 0
+						  INNER JOIN Capspay.Fr_Fringe_Line fl ON fr.fr_fringe_rule_id = fl.fr_fringe_rule_id
+														  AND fl.is_deleted = 0
+						  INNER JOIN Capspay.Fr_Fringe_Line_Detail frd ON fl.fr_fringe_line_id = frd.fr_fringe_line_id
+																AND frd.is_deleted = 0
+																AND (frd.[expiry_date] IS NULL
+																    OR frd.[expiry_date] <= GETDATE())
+						  WHERE      fl.pay_type_code = itcg.pay_type_code
+								    AND tcg.timecard_gross_id = itcg.timecard_gross_id
+						  ORDER      BY
+						  frd.[expiry_date] DESC
+					 ), 0) AS payTypeFringeAmount,
                      Tcg.multiplier AS multiplier,
                      Tcg.rateunits AS rateUnits,
                      Tcg.pay_rate AS payRate,
