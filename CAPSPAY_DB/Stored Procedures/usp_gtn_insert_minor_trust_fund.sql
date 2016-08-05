@@ -6,9 +6,9 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT,
-                                                             @P_Pay_Date         DATE,
-                                                             @P_User_Id          INT
+ALTER PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT,
+                                                            @P_Pay_Date         DATE,
+                                                            @P_User_Id          INT
 AS
   BEGIN
       SET Nocount ON;
@@ -19,19 +19,18 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
-          --Delete Existing records for the invoice group
-          UPDATE Capspay.Ps_Deduction
-          SET    is_deleted = 1
-          FROM   Capspay.Ps_Deduction ded
-                 JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_id
-                                                 AND ps.is_deleted = 0
-          WHERE  ded.is_deleted = 0
-                 AND eor_employee_minor_trust_fund_id IS NOT NULL
-                 AND amount >= 0
-                 AND ps.invoice_group_id = @P_Invoice_Group_Id
+          DECLARE @I INT=0
+          DECLARE @J INT=0
+          DECLARE @V_Count_Of_Paysheets INT
 
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
             DROP TABLE #tmp_gross_lines
+
+          IF OBJECT_ID('tempdb..#tmp_mtf_deductions') IS NOT NULL
+            DROP TABLE #tmp_mtf_deductions
+
+          IF OBJECT_ID('tempdb..#tmp_payments') IS NOT NULL
+            DROP TABLE #tmp_payments
 
           SELECT *
           INTO   #tmp_gross_lines
@@ -52,91 +51,9 @@ AS
           CREATE INDEX Ix_#tmp_gross_lines_work_start_date
             ON #tmp_gross_lines(work_start_date)
 
-          IF OBJECT_ID('tempdb..#tmp_minor_trust') IS NOT NULL
-            DROP TABLE #tmp_minor_trust
-
-          SELECT    DISTINCT
-                    tcg.eor_employee_id,
-                    res_addr.state AS resident_state,
-                    work_state,
-                    iif(mt_res_state.state IS NOT NULL, 1, 0) AS is_match_res_state,
-                    iif(mt_work_state.state IS NOT NULL, 1, 0) AS is_match_work_state,
-                    mt_res_state.percentage AS mt_res_state_Percentage,
-                    mt_work_state.percentage AS mt_work_state_Percentage,
-                    mt_res_state.minimum_contract_amount AS mt_res_state_Min_Contract_Amount,
-                    mt_work_state.minimum_contract_amount AS mt_work_state_Min_Contract_Amount
-          INTO      #tmp_minor_trust
-          FROM      #tmp_gross_lines tcg
-          JOIN      Capspay.Eo_Eor_Employee_Address res_addr ON res_addr.eor_employee_id = tcg.eor_employee_id
-                                                                AND res_addr.is_deleted = 0
-                                                                AND res_addr.addr_type = 'P'
-                                                                AND res_addr.is_latest = 1
-          LEFT JOIN Capspay.Su_Minor_Trust mt_res_state ON mt_res_state.state = res_addr.state
-          LEFT JOIN Capspay.Su_Minor_Trust mt_work_state ON mt_work_state.state = tcg.work_state
-
-          INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
-                      (eor_employee_id,
-                       pr_vendor_id,
-                       pr_vendor2_id,
-                       state,
-                       effective_date,
-                       expiry_date,
-                       account_number,
-                       withhold_percent,
-                       minimum_contract,
-                       is_active,
-                       is_deleted,
-                       update_count,
-                       created_on,
-                       updated_on,
-                       updated_by)
-          SELECT    mt.eor_employee_id AS Eor_Employee_Id,
-                    NULL AS Pr_Vendor_Id,
-                    NULL AS Pr_Vendor2_Id,
-                    iif(is_match_res_state = 1
-                        AND is_match_work_state = 1, work_state,resident_state ) AS State,
-                    GETDATE() AS Effective_Date,
-                    NULL AS Expiry_Date,
-                    NULL AS Account_Number,
-                    iif(is_match_res_state = 1
-                        AND is_match_work_state = 1, mt_work_state_percentage,mt_res_state_percentage ) AS Withhold_Percent,
-                    iif(is_match_res_state = 1
-                        AND is_match_work_state = 1, mt_work_state_min_contract_amount,mt_res_state_min_contract_amount ) AS Minimum_Contract,
-                    1 AS Is_Active,
-                    0 AS Is_Deleted,
-                    0 AS Update_Count,
-                    GETDATE() AS Created_On,
-                    GETDATE() AS Updated_On,
-                    @P_User_Id AS Updated_By
-          FROM      #tmp_minor_trust mt
-          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_res_mtf ON emp_res_mtf.eor_employee_id = mt.eor_employee_id
-                                                                            AND emp_res_mtf.state = mt.resident_state
-                                                                            AND emp_res_mtf.is_deleted = 0
-          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_work_mtf ON emp_work_mtf.eor_employee_id = mt.eor_employee_id
-                                                                             AND emp_work_mtf.state = mt.work_state
-                                                                             AND emp_work_mtf.is_deleted = 0
-          WHERE     (is_match_res_state = 1
-                      OR is_match_work_state = 1)
-                    AND emp_res_mtf.eor_employee_id IS NULL
-                    AND emp_work_mtf.eor_employee_id IS NULL
-
           IF OBJECT_ID('tempdb..#tmp_mtf') IS NOT NULL
             DROP TABLE #tmp_mtf
 
-          INSERT INTO Capspay.Ps_Deduction
-                      (pay_sheet_id,
-                       eor_employee_garnishment_id,
-                       eor_employee_minor_trust_fund_id,
-                       deduction_date,
-                       amount,
-                       calc_by,
-                       amount_calculated_on,
-                       is_not_taken,
-                       is_deleted,
-                       update_count,
-                       created_on,
-                       updated_on,
-                       updated_by)
           SELECT mtf.pay_sheet_id,
                  NULL AS Eor_Employee_Garnishment_Id,
                  mtf.eor_employee_minor_trust_fund_id,
@@ -150,6 +67,7 @@ AS
                  GETDATE() AS Created_On,
                  GETDATE() AS Updated_On,
                  @P_User_Id AS Updated_By
+          INTO   #tmp_mtf_deductions
           FROM   (SELECT          ps.pay_sheet_id AS Pay_Sheet_id,
                                   emp_mtf.eor_employee_minor_trust_fund_id AS eor_employee_minor_trust_fund_id,
                                   iif(COALESCE(emp_mtf.withhold_percent, -1.00) >= COALESCE(minor_work.percentage, minor_resident.percentage, 15.00), emp_mtf.withhold_percent,
@@ -223,6 +141,78 @@ AS
                    emp_mtf.eor_employee_minor_trust_fund_id,
                    iif(COALESCE(emp_mtf.withhold_percent, -1.00) >= COALESCE(minor_work.percentage, minor_resident.percentage, 15.00), emp_mtf.withhold_percent,
                    COALESCE(minor_work.percentage, minor_resident.percentage, 15.00))) AS mtf
+
+          INSERT INTO Capspay.Ps_Deduction
+                      (pay_sheet_id,
+                       eor_employee_garnishment_id,
+                       eor_employee_minor_trust_fund_id,
+                       deduction_date,
+                       amount,
+                       calc_by,
+                       amount_calculated_on,
+                       is_not_taken,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by)
+          SELECT *
+          FROM   #tmp_mtf_deductions
+
+          UPDATE ps
+          SET    Net_Amount = ps.net_amount - mtf.amount
+          FROM   Capspay.Ps_Pay_Sheet ps
+                 JOIN #tmp_mtf_deductions mtf ON mtf.pay_sheet_id = ps.pay_sheet_id
+
+          SELECT pp.ps_payment_id AS psPaymentId,
+                 pp.pay_sheet_id AS paySheetId,
+                 pp.amount AS amount,
+                 mtf.amount AS mtf,
+                 ps.net_amount,
+                 row_number()
+                   OVER(
+                     ORDER BY pp.payment_number DESC) AS rownum
+          INTO   #tmp_payments
+          FROM   Capspay.Ps_Payment pp
+          JOIN   #tmp_mtf_deductions mtf ON mtf.pay_sheet_id = pp.pay_sheet_id
+          JOIN   Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
+                                            AND ps.is_deleted = 0
+          WHERE  pp.is_deleted = 0
+                 AND (COALESCE(pp.payment_status, '') = ''
+                       OR pp.payment_status != 'V')
+
+          SET @V_Count_Of_Paysheets=(SELECT COUNT(DISTINCT paysheetid)
+                                     FROM   #tmp_payments)
+
+          WHILE @I <= @V_Count_Of_Paysheets
+            BEGIN
+                WHILE @J <= (SELECT MAX(rownum)
+                             FROM   #tmp_payments)
+                  BEGIN
+                      UPDATE pp
+                      SET    Amount = iif(pp.amount > mtf.mtf, pp.amount - mtf.mtf, -pp.amount)
+                      FROM   Capspay.Ps_Payment pp
+                             JOIN #tmp_payments mtf ON mtf.pspaymentid = pp.ps_payment_id
+                      WHERE  mtf.rownum = @J
+
+                      IF EXISTS(SELECT 1
+                                FROM   Capspay.Ps_Payment pp
+                                JOIN   #tmp_payments mtf ON pp.pay_sheet_id = mtf.paysheetid
+                                WHERE  mtf.rownum = @J
+                                HAVING
+                                 SUM(pp.amount) - MAX(mtf.net_amount) > 0)
+                        BEGIN
+                            SET @J=@J + 1
+                            SET @J=(SELECT MAX(rownum)
+                                    FROM   #tmp_payments)
+                            SET @I=@V_Count_Of_Paysheets
+                        END
+
+                      SET @J=@J + 1
+                  END
+
+                SET @I=@I + 1
+            END
       END Try
 
       BEGIN Catch
