@@ -323,11 +323,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			 		timecardDayDto.setHolidayName(holidayDateDto.getHolidayName());
 			 		if (timecardDayDto.getTimecardHeaderId() == null || timecardDayDto.getTimecardHeaderId() < 1 || crewTimecardHeader.getIsStartOfWeekChanged() == 1) {
 			 			timecardDayDto.setIsHoliday(1);
-			 		}
+			 		} 
+				} else {
+					timecardDayDto.setIsContractUnionHoliday(0);
+					timecardDayDto.setIsHoliday(0);
 				}
 			}
 		}
-		
 		return crewTimecardHeader;
 	}
 
@@ -401,7 +403,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			} else {
 				// Client employee is already exists. Verify project employee for this contract, union and schedule occupation
 				timecardIoService.verifyAndCreateProjectEmployee(crewTimecardDto);
-				
 			}
 			
 			// Delete existing Gross lines and TK values		
@@ -1497,6 +1498,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		tch.setScaleRate(crewTimeCardHtgDetails.getScaleRate());
 		tch.setScaleOtRate(crewTimeCardHtgDetails.getHourlyScaleOtRate());
 		tch.setIsNdbAllowed(crewTimeCardHtgDetails.getIsNdbAllowed());
+		tch.setIsOnCallIndicator(crewTimeCardHtgDetails.getIsOnCallIndicator());
 		
 		if (tch.getTimecardType() == null || !tch.getTimecardType().equals("1DSAG")) {
 			tch.setTimecardType(crewTimeCardHtgDetails.getTimecardType());
