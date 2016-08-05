@@ -35,6 +35,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			name : 'timecardHeaderId',
 			reference : 'tfTimecardHeaderId'
 		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'ProjectEmployeeId',
+			name : 'projectEmployeeId',
+			reference : 'tfProjectEmployeeId'
+		}, {
+			xtype : 'hiddenfield',
+			fieldLabel : 'ClientEmployeeId',
+			name : 'clientEmployeeId',
+			reference : 'tfClientEmployeeId'
+		}, {
 			xtype : 'checkbox',
 			width : 18,
 			name : 'eorEmployeeMatch',

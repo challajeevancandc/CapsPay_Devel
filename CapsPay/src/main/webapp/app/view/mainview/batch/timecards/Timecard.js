@@ -223,6 +223,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			hidden : true,
 			dataIndex : 'batchId'
 		}, {
+			text : 'clientEmployeeId',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'clientEmployeeId'
+		}, {
 			text : 'ProjectEmployeeId',
 			minWidth : 150,
 			hidden : true,

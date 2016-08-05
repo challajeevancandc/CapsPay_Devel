@@ -331,6 +331,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			matchViewController.lookupReference('tfFirstName').setValue(firstName);
 			matchViewController.lookupReference('tfLastName').setValue(lastName);
 			matchViewController.lookupReference('tfSsn').setValue(ssn);
+			matchViewController.lookupReference('tfProjectEmployeeId').setValue(selectedTimecard.get('projectEmployeeId'));
+			matchViewController.lookupReference('tfClientEmployeeId').setValue(selectedTimecard.get('clientEmployeeId'));
 			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 			
 			//write ajax request to get eor employee details

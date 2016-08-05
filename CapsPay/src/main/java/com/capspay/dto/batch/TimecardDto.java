@@ -21,6 +21,7 @@ public class TimecardDto implements Serializable {
 	private String timecardType;
 	private String previousTimecardType;
 	private Integer projectEmployeeId;
+	private Integer clientEmployeeId;
 	private Integer occupationId;
 	private Integer deleted;
 	private Long updateUser;
@@ -36,13 +37,13 @@ public class TimecardDto implements Serializable {
 	private String voidType;
 	private String unions;
 	private Integer updateCount;
-	
+
 	private Integer timecardCount;
 	private BigDecimal batchTotalGross;
 	private BigDecimal batchTotalEstimatedGross;
 	private Integer batchFlaggedCount;
 	private Integer batchErrorCount;
-	
+
 	private String batchStatus;
 	private String processStatus;
 	private Date dueDate;
@@ -57,13 +58,11 @@ public class TimecardDto implements Serializable {
 	private Long invoiceGroupId;
 	private Integer isScaleRateExists;
 	private String effectiveScaleRateMessage;
-	private String errorMessage; 
+	private String errorMessage;
 	private Integer offsetRecordCount;
-	
-	
+
 	private Integer isAutoTimeCardRefresh;
 	private Integer isUnlockCommonOccupationPayRates;
-	
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -167,6 +166,14 @@ public class TimecardDto implements Serializable {
 
 	public void setProjectEmployeeId(Integer projectEmployeeId) {
 		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public Integer getClientEmployeeId() {
+		return clientEmployeeId;
+	}
+
+	public void setClientEmployeeId(Integer clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
 	}
 
 	public Integer getOccupationId() {
@@ -279,6 +286,14 @@ public class TimecardDto implements Serializable {
 
 	public void setUnions(String unions) {
 		this.unions = unions;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
 	}
 
 	public Integer getTimecardCount() {
@@ -441,14 +456,6 @@ public class TimecardDto implements Serializable {
 		this.errorMessage = errorMessage;
 	}
 
-	public Integer getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
-	}
-
 	public Integer getOffsetRecordCount() {
 		return offsetRecordCount;
 	}
@@ -472,5 +479,5 @@ public class TimecardDto implements Serializable {
 	public void setIsUnlockCommonOccupationPayRates(Integer isUnlockCommonOccupationPayRates) {
 		this.isUnlockCommonOccupationPayRates = isUnlockCommonOccupationPayRates;
 	}
-	
+
 }
