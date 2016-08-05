@@ -362,7 +362,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<initialValueExpression><![CDATA[]]></initialValueExpression>
 	</variable>
 	<group name="aggregate_by" isStartNewPage="true" isReprintHeaderOnEachPage="true">
-		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0 || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
+		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
     $F{Proj_Name} + $F{batches}
     :
     $F{aggregate_by}]]></groupExpression>
@@ -403,10 +403,10 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 			</band>
 			<band height="13">
-				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 || $F{aggregate_by_header}.compareTo("CPJN") == 0? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 || $F{aggregate_by_header}.compareTo("CPJN") == 0? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 				<staticText>
 					<reportElement uuid="105732c2-44af-4b4c-8862-76237611f255" key="staticText-37" mode="Opaque" x="546" y="0" width="50" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -423,7 +423,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</staticText>
 				<textField>
 					<reportElement uuid="e0a6929a-2c26-4b67-a4ec-fd96e4d40da9" x="600" y="0" width="148" height="12">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -432,7 +432,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<staticText>
 					<reportElement uuid="a7791dd7-d5c5-4a8f-bfdf-445f1fb011e9" key="staticText-37" mode="Opaque" x="387" y="0" width="50" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -449,7 +449,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</staticText>
 				<textField evaluationTime="Group" evaluationGroup="aggregate_by">
 					<reportElement uuid="44106c4f-1c0c-41b6-a269-ce6df2ffc808" x="441" y="0" width="94" height="12">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -460,7 +460,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 					<reportElement uuid="fdb7afca-ecd7-48e1-b738-16dcc61fc1b0" x="219" y="1" width="165" height="12">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -469,7 +469,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<staticText>
 					<reportElement uuid="48e2fb31-4ba7-4df3-ac82-79c3e3475d85" key="staticText-37" mode="Opaque" x="165" y="0" width="50" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -512,7 +512,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 			</band>
 			<band height="15">
-				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ?     ($F{invoice_num} == null || $F{invoice_num}.compareTo("") == 0) ? new Boolean(false) : new Boolean(true)     :     new Boolean(false)]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ?     ($F{invoice_num} == null || $F{invoice_num}.compareTo("") == 0) ? new Boolean(false) : new Boolean(true)     :     new Boolean(false)]]></printWhenExpression>
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="a7431302-b408-4e2d-ac96-f95593956e62" x="219" y="1" width="55" height="12">
 						<printWhenExpression><![CDATA[$P{pAggregateBy} == "Employee" ? false : true]]></printWhenExpression>
@@ -704,7 +704,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<subreport>
 					<reportElement uuid="2c987ca7-c0b0-43fe-95c9-c2e8594c0add" isPrintRepeatedValues="false" x="63" y="5" width="689" height="18" isRemoveLineWhenBlank="true"/>
 					<subreportParameter name="pProject_from">
-						<subreportParameterExpression><![CDATA[($P{pAggregateBy}.equals("Project") ? $F{Proj_Name} : $P{pProject_from})]]></subreportParameterExpression>
+						<subreportParameterExpression><![CDATA[$P{pProject_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pInvoice_to">
 						<subreportParameterExpression><![CDATA[(
@@ -721,14 +721,14 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<subreportParameterExpression><![CDATA[$P{pSSN_to}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pCPJob_from">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ? $F{prod_job_num} : $P{pCPJob_from}]]></subreportParameterExpression>
+						<subreportParameterExpression><![CDATA[$P{pCPJob_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pInvoiceDate_to">
 						<subreportParameterExpression><![CDATA[$P{pInvoiceDate_to}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pBatch_from">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Paycard") || $P{pAggregateBy}.equals("Batch")?
+    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch")?
         $F{batches}
         :
         $P{pBatch_from}
@@ -756,7 +756,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pBatch_to">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Paycard") || $P{pAggregateBy}.equals("Batch")?
+    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch")?
         $F{batches}
         :
         $P{pBatch_to}
@@ -802,7 +802,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		</groupFooter>
 	</group>
 	<group name="tx_employee">
-		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0 ?
+		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 ?
     $F{aggregate_by}
     :
     $F{SSN} + $F{fed_id}]]></groupExpression>
