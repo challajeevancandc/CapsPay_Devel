@@ -1572,19 +1572,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 //			}
 		}
 		
-		//I9 Tab data
-		if (currentForm.eorEmployeeId != "") {
-			if (me.prevEorEmployeeI9 != null) {
-				var eorEmployeeI9Form = me.currentEorEmployeeI9List();
-			
-				if (!Ext.Object.equals(me.prevEorEmployeeI9, eorEmployeeI9Form)) {
-					currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
-				}
-			} else if (!me.listAIsEmpty() || !me.listBIsEmpty() || !me.listCIsEmpty()) {
+		//I9 Tab data		
+		if (me.prevEorEmployeeI9 != null) {
+			var eorEmployeeI9Form = me.currentEorEmployeeI9List();
+		
+			if (!Ext.Object.equals(me.prevEorEmployeeI9, eorEmployeeI9Form)) {
 				currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
 			}
+		} else if (!me.listAIsEmpty() || !me.listBIsEmpty() || !me.listCIsEmpty()) {
+			currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
 		}
-		 
 		
 		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid()) {
 			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
