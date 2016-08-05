@@ -88,11 +88,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var timecardHeaderId = me.lookupReference('tfTimecardHeaderId').getValue();
 		var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
-		
+		var clientEmployeeId = me.lookupReference('tfClientEmployeeId').getValue();
+		var projectEmployeeId = me.lookupReference('tfProjectEmployeeId').getValue();
 		var paramsObject = {
 			eorId : eorCmb.getValue(),
 			timecardHeaderId : timecardHeaderId,
-			eorEmployeeID : eorEmployeeId,
+			projectEmployeeId : projectEmployeeId,
+			clientEmployeeId : clientEmployeeId,
+			newEorEmployeeId : eorEmployeeId,
 			updateUser : Helper.getLoginUserId()
 		};
 		me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
