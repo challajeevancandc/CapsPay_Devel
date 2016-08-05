@@ -1,10 +1,7 @@
-SET Quoted_identifier ON
-
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_timecard_list] (@P_Batch_Id       BIGINT,
                                                     @P_Last_Name      VARCHAR(45),
@@ -209,7 +206,8 @@ AS
                       ig.invoice_group_id AS invoiceGroupId,
                       IIF(ISNULL(pb.Batch_Status,'') NOT IN ('Open','InReview','Submitted'),1,IIF(#tmp_Scale_Rate_Exists.timecard_header_id IS NULL, 0, 1)) AS isScaleRateExists,
 				  IIF(ISNULL(pb.Batch_Status,'') NOT IN ('Open','InReview','Submitted'),NULL,#tmp_eff_scale_rate_msg.eff_scale_rate_msg) AS effectiveScaleRateMessage,
-                      '01-details' AS detail_type
+                      '01-details' AS detail_type,
+				  emp_keys.Employee_Id AS clientEmployeeId
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
@@ -306,7 +304,8 @@ AS
              '' AS invoiceGroupId,
              0 AS isScaleRateExists,
 		   '' AS effectiveScaleRateMessage,
-             '02-Totals' AS detail_type
+             '02-Totals' AS detail_type,
+		   0 AS clientEmployeeId
       FROM   #tc_list
 
       SELECT *
@@ -315,4 +314,3 @@ AS
         id
   END
 
-Go 
