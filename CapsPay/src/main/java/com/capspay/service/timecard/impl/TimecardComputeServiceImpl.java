@@ -839,7 +839,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 										dailyPayRate = (tcd.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? tcd.getPayRate() : originalTch.getNegotiationRate();
 									}
 									
-									if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (tcd.getPayRate().compareTo(minimumFederalHourlyRate) < 0)) {
+									if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (dailyPayRate.compareTo(minimumFederalHourlyRate) < 0)) {
 										originalTch.setIsCalcError(1);
 										//tcd.setIsRateLessThanScale(1);
 										originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
