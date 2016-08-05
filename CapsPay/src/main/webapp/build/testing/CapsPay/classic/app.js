@@ -277263,7 +277263,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
             // load record in form
             this.currentForm.loadRecord(selectedRecord);
             // setting the contract name and contract scale rate
-            if (selectedRecord.get('otherPayScaleRateList').length > 0) {
+            if (selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0) {
                 this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
             } else //this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
             //this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
@@ -289680,7 +289680,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
         }
         if (!isChecked) {
             me.lookupReference('refreshBtn').enable();
-            Helper.showMessage("Information", "At least one parameter must be selected and its value cannot be blank.", me.getView(), Ext.MessageBox.INFO);
+            Helper.showMessage("Information", "At least one parameter must be selected and its value cannot be blank.", me, Ext.MessageBox.INFO);
             return;
         }
         var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -289696,7 +289696,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
         eorEmployeeSearchStore.load(function(records, operation, success) {
             if (success) {
                 if (eorEmployeeSearchStore.getCount() == 0) {
-                    Helper.showMessage('EorEmployee Match Error', 'No matches found for this criteria.', me.getView(), Ext.MessageBox.ERROR);
+                    Helper.showMessage('EorEmployee Match Error', 'No matches found for this criteria.', me, Ext.MessageBox.ERROR);
                 }
             }
         });
@@ -289725,10 +289725,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
         var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
         var timecardHeaderId = me.lookupReference('tfTimecardHeaderId').getValue();
         var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
+        var clientEmployeeId = me.lookupReference('tfClientEmployeeId').getValue();
+        var projectEmployeeId = me.lookupReference('tfProjectEmployeeId').getValue();
         var paramsObject = {
                 eorId: eorCmb.getValue(),
                 timecardHeaderId: timecardHeaderId,
-                eorEmployeeID: eorEmployeeId,
+                projectEmployeeId: projectEmployeeId,
+                clientEmployeeId: clientEmployeeId,
+                newEorEmployeeId: eorEmployeeId,
                 updateUser: Helper.getLoginUserId()
             };
         me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
@@ -289915,6 +289919,10 @@ Ext.define('CapsPay.model.batch.Timecard', {
             type: 'int'
         },
         {
+            name: 'clientEmployeeId',
+            type: 'int'
+        },
+        {
             name: 'contractUnionScheduleOccupationId',
             type: 'int'
         },
@@ -290089,6 +290097,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
                     fieldLabel: 'Timecard Header Id',
                     name: 'timecardHeaderId',
                     reference: 'tfTimecardHeaderId'
+                },
+                {
+                    xtype: 'hiddenfield',
+                    fieldLabel: 'ProjectEmployeeId',
+                    name: 'projectEmployeeId',
+                    reference: 'tfProjectEmployeeId'
+                },
+                {
+                    xtype: 'hiddenfield',
+                    fieldLabel: 'ClientEmployeeId',
+                    name: 'clientEmployeeId',
+                    reference: 'tfClientEmployeeId'
                 },
                 {
                     xtype: 'checkbox',
@@ -291708,6 +291728,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             matchViewController.lookupReference('tfFirstName').setValue(firstName);
             matchViewController.lookupReference('tfLastName').setValue(lastName);
             matchViewController.lookupReference('tfSsn').setValue(ssn);
+            matchViewController.lookupReference('tfProjectEmployeeId').setValue(selectedTimecard.get('projectEmployeeId'));
+            matchViewController.lookupReference('tfClientEmployeeId').setValue(selectedTimecard.get('clientEmployeeId'));
             var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
             //write ajax request to get eor employee details
             var eorEmployeeSearchStore = matchViewController.getStore('possibleEorEmployeeMatchList');
@@ -291720,7 +291742,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             eorEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
                     if (eorEmployeeSearchStore.getCount() == 0) {
-                        Helper.showMessage('Error', 'No Employee found for this criteria.', me.getView(), Ext.MessageBox.ERROR);
+                        Helper.showMessage('Error', 'No Employee found for this criteria.', me, Ext.MessageBox.ERROR);
                     }
                 }
             });
@@ -294624,6 +294646,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
                     minWidth: 150,
                     hidden: true,
                     dataIndex: 'batchId'
+                },
+                {
+                    text: 'clientEmployeeId',
+                    minWidth: 150,
+                    hidden: true,
+                    dataIndex: 'clientEmployeeId'
                 },
                 {
                     text: 'ProjectEmployeeId',
@@ -329842,16 +329870,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             currentForm.eorEmployeeCorporationDto = eorEmployeeCorp;
         }
         //			}
-        //I9 Tab data
-        if (currentForm.eorEmployeeId != "") {
-            if (me.prevEorEmployeeI9 != null) {
-                var eorEmployeeI9Form = me.currentEorEmployeeI9List();
-                if (!Ext.Object.equals(me.prevEorEmployeeI9, eorEmployeeI9Form)) {
-                    currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
-                }
-            } else if (!me.listAIsEmpty() || !me.listBIsEmpty() || !me.listCIsEmpty()) {
+        //I9 Tab data		
+        if (me.prevEorEmployeeI9 != null) {
+            var eorEmployeeI9Form = me.currentEorEmployeeI9List();
+            if (!Ext.Object.equals(me.prevEorEmployeeI9, eorEmployeeI9Form)) {
                 currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
             }
+        } else if (!me.listAIsEmpty() || !me.listBIsEmpty() || !me.listCIsEmpty()) {
+            currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
         }
         if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid()) {
             if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
@@ -372259,5 +372285,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 

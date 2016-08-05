@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
 			// load record in form
 			this.currentForm.loadRecord(selectedRecord);
 			// setting the contract name and contract scale rate
-			if(selectedRecord.get('otherPayScaleRateList').length > 0){
+			if(selectedRecord.get('otherPayScaleRateList') != null && selectedRecord.get('otherPayScaleRateList').length > 0){
 				this.otherPayScaleRateList = selectedRecord.get('otherPayScaleRateList');
 				//this.lookupReference('contractNameCombo').setValue(selectedRecord.get('otherPayScaleRateList')[0].contractId);
 				//this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('otherPayScaleRateList')[0].scaleRate);
