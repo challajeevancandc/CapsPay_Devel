@@ -2824,6 +2824,7 @@ public class HtgServiceImpl implements HtgService
 		// Check for Gold time
 		if (crewTimeCardHtgDetails.getIsGoldTimeSupported() == 1
 				&& otRule.getIsGoldOnElapsed() == 1
+				&& otRule.getGoldTimeAfterHours().compareTo(BigDecimal.ZERO) > 0
 				&& crewTimeCardHtgDetails.getTotalHours().compareTo(otRule.getGoldTimeAfterHours()) > 0) {
 			BigDecimal goldHours = crewTimeCardHtgDetails.getTotalHours().subtract(otRule.getGoldTimeAfterHours());
 			BigDecimal roundedGoldHours = goldHours; 
