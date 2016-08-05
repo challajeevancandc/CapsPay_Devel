@@ -346,7 +346,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			eorEmployeeSearchStore.load(function(records,operation,success){
 				if(success){
 					if(eorEmployeeSearchStore.getCount() == 0){
-						Helper.showMessage('Error','No Employee found for this criteria.',me.getView(),Ext.MessageBox.ERROR);
+						Helper.showMessage('Error','No Employee found for this criteria.', me, Ext.MessageBox.ERROR);
 					}
 				}
 			});
