@@ -3,10 +3,8 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 CREATE PROCEDURE [CapsPay].[rp_check_register_aeg] @P_Office            VARCHAR(50),
-                                              @P_Client_From       VARCHAR(50),
-                                              @P_Client_To         VARCHAR(50),
-                                              @P_Project_From      VARCHAR(50),
-                                              @P_Project_To        VARCHAR(50),
+                                              @P_Client_Id       VARCHAR(MAX),
+                                              @P_Project_Id      VARCHAR(MAX),
                                               @P_CPJob_From        VARCHAR(50),
                                               @P_CPJob_To          VARCHAR(50),
                                               @P_Job_From          VARCHAR(50),
@@ -84,14 +82,13 @@ AS
       DECLARE @ReportTitle VARCHAR(23);
       DECLARE @RowNumber VARCHAR(10);
       DECLARE @idPay_Sheet VARCHAR(10);
+	  DECLARE @Sql VARCHAR(MAX); 
 
       IF isnull(CONVERT(VARCHAR, @P_Eor), '') = '' -- running from CR, not Application
         BEGIN
             SET @P_Office = NULL;
-            SET @P_Client_From = NULL;
-            SET @P_Client_To = NULL;
-            SET @P_Project_From = NULL;
-            SET @P_Project_To = NULL;
+            SET @P_Client_Id = NULL;
+            SET @P_Project_Id = NULL;
             SET @P_CPJob_From = NULL;
             SET @P_CPJob_To = NULL;
             SET @P_Job_From = NULL;
@@ -180,6 +177,37 @@ AS
 
       IF OBJECT_ID('tempdb..#tmpCTab') IS NOT NULL
         DROP TABLE #tmpCTab;
+
+	  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE tmp_client_id;
+
+	  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id;
+
+	  -- --------------------------------------
+	  -- Find Clients and projects
+	  -- --------------------------------------
+	  CREATE TABLE #tmp_client_id
+	    (
+	       client_id INT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_client_id Select '
+	           + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
+
+	  CREATE TABLE #tmp_project_id
+	    (
+	       project_id INT
+	    )
+
+	  SET @Sql='INSERT INTO #tmp_project_id Select '
+	           + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+
+	  EXEC sp_executesql
+	    @Sql
 
       CREATE TABLE #tmpCTab
         (
@@ -276,12 +304,12 @@ AS
              AND (@P_SSN_From IS NULL
                    OR (mast.SSN >= @P_SSN_From
                        AND mast.SSN <= @P_SSN_To))
-             AND (@P_Client_From IS NULL
-                   OR (cli.am_customer_num >= @P_Client_From
-                       AND cli.am_customer_num <= @P_Client_To))
-             AND (@P_Project_From IS NULL
-                   OR (proj.proj_name >= @P_Project_From
-                       AND proj.proj_name <= @P_Project_To))
+             AND (@P_Client_Id IS NULL
+                                   OR (cli.client_id IN (SELECT *
+                                                       FROM   #tmp_client_id)))
+                             AND (@P_Project_Id IS NULL
+                                  OR (Proj.project_id IN (SELECT *
+                                                          FROM   #tmp_project_id)))
              AND (@P_CPJob_From IS NULL
                    OR (cliProd.prod_job_num >= @P_CPJob_From
                        AND cliProd.prod_job_num <= @P_CPJob_To))
