@@ -48,19 +48,19 @@ public class FringeRuleDetailDto implements Serializable {
 	private String workEndDate;
 
 	private String payTypeCode;
-	private BigDecimal payTypeFringeAmount;
+	private BigDecimal payTypeFringeAmount = BigDecimal.ZERO;
 	private BigDecimal multiplier = BigDecimal.ZERO;
 	private String rateUnits;
-	private BigDecimal payRate;
-	private BigDecimal hourlyPayRate;
-	private BigDecimal hourlyOTRate;
-	private BigDecimal hourlyScaleRate;
-	private BigDecimal payUnits;
-	private BigDecimal guaranteeHours;
-	private BigDecimal actualWorkHours;
-	private BigDecimal fringeableAmount;
-	private BigDecimal nonFringeableAmount;
-	private BigDecimal npAmount;
+	private BigDecimal payRate = BigDecimal.ZERO;
+	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
+	private BigDecimal hourlyOTRate = BigDecimal.ZERO;
+	private BigDecimal hourlyScaleRate = BigDecimal.ZERO;
+	private BigDecimal payUnits = BigDecimal.ZERO;
+	private BigDecimal guaranteeHours = BigDecimal.ZERO;
+	private BigDecimal actualWorkHours = BigDecimal.ZERO;
+	private BigDecimal fringeableAmount = BigDecimal.ZERO;
+	private BigDecimal nonFringeableAmount = BigDecimal.ZERO;
+	private BigDecimal npAmount = BigDecimal.ZERO;
 	private String description;
 	private String multiplierCode;
 	private int isHoliday;
@@ -76,53 +76,53 @@ public class FringeRuleDetailDto implements Serializable {
 	private int payToEmployee;
 	private int billToClient;
 	private String roundingCode;
-	private BigDecimal minimumUnits;
-	private BigDecimal maximumUnits;
-	private BigDecimal maximumUnitsDaily;
-	private BigDecimal capDaily;
-	private BigDecimal capEpisode;
-	private BigDecimal capProject;
-	private BigDecimal capAnnual;
-	private BigDecimal capAnnualPerClient;
+	private BigDecimal minimumUnits = BigDecimal.ZERO;
+	private BigDecimal maximumUnits = BigDecimal.ZERO;
+	private BigDecimal maximumUnitsDaily = BigDecimal.ZERO;
+	private BigDecimal capDaily = BigDecimal.ZERO;
+	private BigDecimal capEpisode = BigDecimal.ZERO;
+	private BigDecimal capProject = BigDecimal.ZERO;
+	private BigDecimal capAnnual = BigDecimal.ZERO;
+	private BigDecimal capAnnualPerClient = BigDecimal.ZERO;
 	private int isExpired;
 	private int isMultiDayError;
 	private String jobTitle;
-	private BigDecimal scaleMultiplier;
+	private BigDecimal scaleMultiplier = BigDecimal.ZERO;
 
 	// for clear fringes
 	private int fringeEpisodeLine;
-	private BigDecimal fringeEpisodeAmount;
+	private BigDecimal fringeEpisodeAmount = BigDecimal.ZERO;
 	private int currentEpisodeFringe;
 	private int fringeProjectLine;
-	private BigDecimal fringeProjectAmount;
+	private BigDecimal fringeProjectAmount = BigDecimal.ZERO;
 	private int currentProjectFringe;
 	private int fringeAnnualLine;
-	private BigDecimal fringeAnnualAmount;
+	private BigDecimal fringeAnnualAmount = BigDecimal.ZERO;
 	private int currentAnnualFringe;
-	private BigDecimal totalEmployerFringes;
-	private BigDecimal totalEmployeeFringes = new BigDecimal(0.00);
+	private BigDecimal totalEmployerFringes = BigDecimal.ZERO;
+	private BigDecimal totalEmployeeFringes = BigDecimal.ZERO;
 	private BigDecimal totalAccrueFringes;
 
 	// save fringes
 	private boolean weekProcessed;
 	private boolean dayProcessed;
-	private BigDecimal totalGross;
-	private BigDecimal paidWorkHours;
-	private BigDecimal pensionHours;
-	private BigDecimal holidayAmount;
-	private BigDecimal holidayRate;
-	private BigDecimal vacationAmount;
-	private BigDecimal vacationRate;
+	private BigDecimal totalGross = BigDecimal.ZERO;
+	private BigDecimal paidWorkHours = BigDecimal.ZERO;
+	private BigDecimal pensionHours = BigDecimal.ZERO;
+	private BigDecimal holidayAmount = BigDecimal.ZERO;
+	private BigDecimal holidayRate = BigDecimal.ZERO;
+	private BigDecimal vacationAmount = BigDecimal.ZERO;
+	private BigDecimal vacationRate = BigDecimal.ZERO;
 	private int updateUser;
 
 	// compute fringes
-	private BigDecimal fringeQuantity;
-	private BigDecimal fringeAmount;
-	private BigDecimal fringeRate;
+	private BigDecimal fringeQuantity = BigDecimal.ZERO;
+	private BigDecimal fringeAmount = BigDecimal.ZERO;
+	private BigDecimal fringeRate = BigDecimal.ZERO;
 	private String FringeMultiplier;
 	private String calculatedBy;
 	private int includeNP;
-	private BigDecimal multiplierAmount;
+	private BigDecimal multiplierAmount = BigDecimal.ZERO;
 
 	private String tk1Name;
 	private String tk1Value;
@@ -148,7 +148,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private String fringeEpisode;
 	private int currentDayFringe;
 	private int maximumSumFringes;
-	private BigDecimal fringeDayAmount;
+	private BigDecimal fringeDayAmount = BigDecimal.ZERO;
 	private Integer locationId;
 	private String geocode;
 

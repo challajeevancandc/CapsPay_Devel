@@ -465,7 +465,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		}
 
-		if ((pass == 1)&& (previousFringeRuleDetails != null) && (previousFringeRuleDetails.getClientType().equalsIgnoreCase("VENUE"))) {
+		if (pass == 1 && previousFringeRuleDetails != null
+				&& previousFringeRuleDetails.getClientType().equalsIgnoreCase("VENUE")) {
 
 			BigDecimal diff = employeeTotal.subtract(currentEmployeeFringeTotal);
 			if (diff.compareTo(BigDecimal.ZERO) != 0) {
@@ -847,25 +848,19 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setIncludeNP(fringeDetails.getIncludeNP());
 		previousFringeDetails.setNpAmount(fringeDetails.getNpAmount());
 
-		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
-		  || (previousFringeDetails.getHourlyPayRate() == null) || (previousFringeDetails.getHourlyPayRate() != null  && previousFringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) == 0)) 
-		&& (fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0)) {		
+		if ((!fringeDetails.getPayTypeCode().startsWith("FR-") || previousFringeDetails.getHourlyPayRate().compareTo(BigDecimal.ZERO) == 0)
+				&& fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0) {		
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
 			previousFringeDetails.setHourlyPayRate(fringeDetails.getHourlyPayRate());
-
 		}
 
-		if (((!fringeDetails.getFringePayTypeCode().startsWith("FR-"))
-		  || (previousFringeDetails.getHourlyOTRate() == null) || (previousFringeDetails.getHourlyOTRate() != null && previousFringeDetails.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0)) 
-		&& (fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0)) {		
+		if ((!fringeDetails.getPayTypeCode().startsWith("FR-") || previousFringeDetails.getHourlyOTRate().compareTo(BigDecimal.ZERO) == 0) 
+				&& fringeDetails.getFringeableAmount().compareTo(BigDecimal.ZERO) > 0) {		
 			//Don't save Fringe Hourly rate unless previously saved amount is zero and it's Fringeable
 			previousFringeDetails.setHourlyOTRate(fringeDetails.getHourlyOTRate());
 		}
 
-		if (!fringeDetails.getFringePayTypeCode().startsWith("FR-")
-		  || (previousFringeDetails.getHourlyScaleRate() == null) || (previousFringeDetails.getHourlyScaleRate() != null && previousFringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0)) { 
-		//&& (fringeDetails.getFringeableAmountBD().compareTo(BigDecimal.ZERO) > 0)) {						//Ticket #1943
-
+		if (!fringeDetails.getPayTypeCode().startsWith("FR-") ||  previousFringeDetails.getHourlyScaleRate().compareTo(BigDecimal.ZERO) == 0) {
 			//Don't save Fringe Hourly rate unless previously saved amount is zero
 			previousFringeDetails.setHourlyScaleRate(fringeDetails.getHourlyScaleRate());
 		}
@@ -885,16 +880,22 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		BigDecimal currentHours = fringeDetails.getActualWorkHours().multiply(fringeDetails.getScaleMultiplier().setScale(4, RoundingMode.UP));
 		previousFringeDetails.setPaidWorkHours(previousFringeDetails.getPaidWorkHours().add(currentHours));
 		
-		if(fringeDetails.getIsHoliday() == 1){
+		if (fringeDetails.getIsHoliday() == 1) {
 			previousFringeDetails.setIsHoliday(1);
 			previousFringeDetails.setHolidayAmount(previousFringeDetails.getHolidayAmount().add(fringeDetails.getFringeableAmount().add(fringeDetails.getNonFringeableAmount())));
 			previousFringeDetails.setHolidayRate(fringeDetails.getPayTypeFringeAmount());
+			//previousFringeDetails.setHolidayRate(new BigDecimal("0.032920"));
+			
 		}
-		if(fringeDetails.getIsVacation() == 1){
+		
+		if (fringeDetails.getIsVacation() == 1) {
 			previousFringeDetails.setIsVacation(1);
 			previousFringeDetails.setVacationAmount(previousFringeDetails.getVacationAmount().add(fringeDetails.getFringeableAmount().add(fringeDetails.getNonFringeableAmount())));
 			previousFringeDetails.setVacationRate(fringeDetails.getPayTypeFringeAmount());
+			// previousFringeDetails.setVacationRate(new BigDecimal("0.040000"));
+			
 		}
+		
 		previousFringeDetails.setFringeableAmount(previousFringeDetails.getFringeableAmount().add(fringeDetails.getFringeableAmount()));
 		previousFringeDetails.setNonFringeableAmount(previousFringeDetails.getNonFringeableAmount().add(fringeDetails.getNonFringeableAmount()));
 		previousFringeDetails.setTotalGross(previousFringeDetails.getFringeableAmount().add(previousFringeDetails.getNonFringeableAmount()));
