@@ -213,6 +213,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setCalcPayRate(dailyRate);
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
+				timecardGross.setPayTypeCode("DAY");
 			} else if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
 				guaranteeHours = guaranteeHours.compareTo(BigDecimal.ZERO) > 0 ? guaranteeHours : new BigDecimal(tch.getGuaranteeDays() * 8);
 				workedHours = guaranteeHours.divide(new BigDecimal(tch.getGuaranteeDays()), 6, RoundingMode.HALF_UP);
@@ -224,6 +225,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				timecardGross.setCalcPayRate(dailyRate);
 				timecardGross.setHours(new BigDecimal(1));
 				timecardGross.setGross(dailyRate);
+				timecardGross.setPayTypeCode("DAY");
 
 			} else {
 				// Assuming hourly rate
@@ -248,6 +250,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			timecardGross.setIsOverrideSickTimeHours(0);
 			timecardGross.setIsHideRate(0);
 			timecardGross.setDayNumber(1);
+			timecardDay.setGridDayNumber(1);
 			timecardDay.setGridConsecutiveDay(1);
 
 			ArrayList<TimecardGrossDto> timeCardGrossList = new ArrayList<TimecardGrossDto>();
