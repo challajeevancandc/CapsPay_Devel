@@ -339,7 +339,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			return false;
 		}
 		
-		if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0) {
+		/*if(parseFloat(me.lookupReference('expenseQuantityField').getValue()) > 0 && parseFloat(me.lookupReference('expenseRateField').getValue()) > 0 && parseFloat(me.lookupReference('expenseTaxableField').getValue()) > 0) {
 			//entered rate, qty, and total - check they make sense
 			var amount1 = parseInt(parseFloat(me.lookupReference('expenseTaxableField').getValue())*100.0000 +  0.5001);
 			var amount2 = parseInt(parseFloat(me.lookupReference('expenseQuantityField').getValue()) * parseFloat(me.lookupReference('expenseRateField').getValue()) *100.0000 +  0.5001); 
@@ -350,7 +350,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 				me.lookupReference('expenseTaxableField').focus();
 				return false;
 			}
-		}
+		}*/
 		
 		if(parseFloat(me.lookupReference('expenseTaxableField').getValue()) <= 0 ) {
 			Helper.showMessage("Error", "Expense Amount is required", me.getView(), Ext.MessageBox.ERROR);
