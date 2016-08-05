@@ -1934,6 +1934,45 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	isEorEmployeeW4FedValid : function(btn) {
 		var me = this;
+		
+		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
+		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
+		var cmbEorDataEmployeeType = me.lookupReference('cmbEorDataEmployeeType').getRawValue();
+		
+		var nowDate = new Date();
+		var past = new Date(birthDate);
+	    var nowYear = nowDate.getFullYear();
+	    var pastYear = past.getFullYear();
+	    var age = nowYear - pastYear;
+	    
+	    var dayCount = 0;
+	    
+	    while(nowDate >= past) {
+	    	dayCount++;
+	    	past.setDate(past.getDate()+1);
+	    }
+	    
+	    if(age <= 12 && dayCount < 4384) {
+	    	if(cmbFilingStatus.getRawValue() == 'Married') {
+	    		if((cmbEorDataEmployeeType != null) 
+	    				&& (cmbEorDataEmployeeType != 'NRA - FWT Exempt (8233 on file)') 
+	    				&& (cmbEorDataEmployeeType != 'NRA - FWT & SSEC/Medi Exempt (8233 & Totalization Agreement on file)') 
+	    				&& (cmbEorDataEmployeeType != 'NRA Student visa - FWT @ 14% SSEC/MEDI/FUTA/SUTA/SDI Exempt')
+	    				&& (cmbEorDataEmployeeType != 'Foreigner - Only allowed for work outside US')) {
+	    			Helper.showMessage('W4 Federal Data Error', "Age is less than 12 so status must be single.", null, Ext.MessageBox.INFO);
+	    			cmbFilingStatus.focus();
+	    			return false;
+	    		}
+	    		
+	    	}
+	    }
+	    else if(age <= 18 && dayCount < 6575) {
+	    	if(cmbFilingStatus.getRawValue() == 'Married') {
+	    		Helper.showMessage('Info', "Maritial status is Married and employee age is less than 18, Please verify.", null, Ext.MessageBox.INFO);
+	    		cmbFilingStatus.focus();
+	    		return false;
+	    	}
+	    }
 		if ((me.lookupReference('cbSpecifySuiState').getValue() == 1) && (me.lookupReference('cmbSuiState').getValue() == null)) {
 			Helper.showMessage('W4 Federal Data Error', "Sui State must be a valid state if Specify Sui State is checked.", null, Ext.MessageBox.INFO);
 			me.lookupReference('cbSpecifySuiState').focus();
