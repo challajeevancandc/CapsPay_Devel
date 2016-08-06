@@ -145,8 +145,12 @@ public class FringeCalculator {
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -172,8 +176,12 @@ public class FringeCalculator {
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Employer Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -191,8 +199,12 @@ public class FringeCalculator {
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -210,8 +222,12 @@ public class FringeCalculator {
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC_TIMECARD_GROSS for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);

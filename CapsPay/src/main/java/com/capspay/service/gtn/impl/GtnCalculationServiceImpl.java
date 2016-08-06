@@ -807,11 +807,18 @@ import com.symmetry.ste.FederalFilingStatus;
 					
 					tax.setState(gtnData.getResState());
 					
-					tax.setClientProductionJobNumberId(tax.getClientProductionJobNumberId() == null || tax.getClientProductionJobNumberId() == 0 ? null : tax.getClientProductionJobNumberId());
-					tax.setContractUnionScheduleOccupationId(tax.getContractUnionScheduleOccupationId() == null || tax.getContractUnionScheduleOccupationId() == 0 ? null : tax.getContractUnionScheduleOccupationId());
-					tax.setTimecardHeaderId(tax.getTimecardHeaderId() == null || tax.getTimecardHeaderId() == 0 ? null : tax.getTimecardHeaderId());
-					tax.setTaxTypeId(tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0 ? null : tax.getTaxTypeId());
-					
+					if (tax.getClientProductionJobNumberId() == null || tax.getClientProductionJobNumberId() == 0) {
+						tax.setClientProductionJobNumberId(null);
+					}
+					if (tax.getContractUnionScheduleOccupationId() == null || tax.getContractUnionScheduleOccupationId() == 0) {
+						tax.setContractUnionScheduleOccupationId(null);
+					}
+					if (tax.getTimecardHeaderId() == null || tax.getTimecardHeaderId() == 0) {
+						tax.setTimecardHeaderId(null);
+					}
+					if (tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0) {
+						tax.setTaxTypeId(tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0 ? null : tax.getTaxTypeId());
+					}
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
 				}
 			}

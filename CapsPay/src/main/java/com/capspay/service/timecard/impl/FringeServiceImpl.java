@@ -107,9 +107,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//Update fringe
 			fringe.setUpdateCount(fringeDto.getUpdateCount() + 1);
 			fringe.setUpdateDatetime(new Date());
-			
-			fringe.setClientProdJobNumId(fringe.getClientProdJobNumId() == null || fringe.getClientProdJobNumId() == 0 ? null : fringe.getClientProdJobNumId());
-	        fringe.setScheduleOccupationId(fringe.getScheduleOccupationId() == null || fringe.getScheduleOccupationId() == 0 ? null : fringe.getScheduleOccupationId());
+			if (fringe.getClientProdJobNumId() == null || fringe.getClientProdJobNumId() == 0) {
+				fringe.setClientProdJobNumId(null);
+			}
+			if (fringe.getScheduleOccupationId() == null || fringe.getScheduleOccupationId() == 0) {
+				fringe.setScheduleOccupationId(null);
+			}
 	        
 			fringeDao.saveOrUpdateFringes(fringe);
 		}
@@ -188,8 +191,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -214,8 +221,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Employer Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -233,8 +244,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -252,8 +267,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC_TIMECARD_GROSS for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -322,8 +341,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					timecardMessage.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 					timecardMessage.setComputeMessage("Fringe "+ fringeDetails.getFringeType() + " has expired");
 					timecardMessage.setProcessType("Fringe");
-					timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-					timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+					if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+						timecardMessage.setBatchId(null);
+					}
+					if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+						timecardMessage.setTimecardHeaderId(null);
+					}
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
 					result = false;
 				}
@@ -332,8 +355,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					timecardMessage.setSeverity("W");
 					timecardMessage.setBatchId(fringeDetails.getBatchId());
 					timecardMessage.setComputeMessage("Fringe " + fringeDetails.getFringeType() + " cannot be used with a date-range of more than one day");
-					timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-					timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+					if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+						timecardMessage.setBatchId(null);
+					}
+					if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+						timecardMessage.setTimecardHeaderId(null);
+					}
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
 				}
 
@@ -524,8 +551,13 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    	//Insert/Update Fringe Data
 	        BeanUtils.copyProperties(tcf, fringe);
 	        
-	        fringe.setClientProdJobNumberId(fringe.getClientProdJobNumberId() == null || fringe.getClientProdJobNumberId() == 0 ? null : fringe.getClientProdJobNumberId());
-	        fringe.setScheduleOccupationId(fringe.getScheduleOccupationId() == null || fringe.getScheduleOccupationId() == 0 ? null : fringe.getScheduleOccupationId());
+	        if (fringe.getClientProdJobNumberId() == null || fringe.getClientProdJobNumberId() == 0) {
+				fringe.setClientProdJobNumberId(null);
+			}
+			if (fringe.getScheduleOccupationId() == null || fringe.getScheduleOccupationId() == 0) {
+				fringe.setScheduleOccupationId(null);
+			}
+	        
 	        fringeDao.updateTimecardFringeData(fringe);
 	        isFringeWritten = true;
 	    	
@@ -545,8 +577,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	        	//Update/Insert failed
 	        	timecardMessage.setSeverity("E");
 				timecardMessage.setComputeMessage("aving TC_Fringe for TCH " + fringeDetails.getTimecardHeaderId() + ", contact System Support");
-				timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-				timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+				if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+					timecardMessage.setBatchId(null);
+				}
+				if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+					timecardMessage.setTimecardHeaderId(null);
+				}
 				timecardMessageDao.insertTimecardMessageData(timecardMessage);
 				result = false;
 	        }
@@ -720,8 +756,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				e.printStackTrace();
 				timecardMessage.setSeverity("E");
 				timecardMessage.setComputeMessage("Error with client costcode lookup for TCH " + fringeDetails.getTimecardHeaderId() + ", contact System Support");
-				timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-				timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+				if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+					timecardMessage.setBatchId(null);
+				}
+				if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+					timecardMessage.setTimecardHeaderId(null);
+				}
 				timecardMessageDao.insertTimecardMessageData(timecardMessage);
 				result = false;
 			}
@@ -733,19 +773,45 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    	TimecardGross timecardGross = new TimecardGross();
 	    	BeanUtils.copyProperties(tcg, timecardGross);
 	    	
-	    	timecardGross.setTimecardHeaderId(timecardGross.getTimecardHeaderId() == null || timecardGross.getTimecardHeaderId() == 0 ? null : timecardGross.getTimecardHeaderId());
-	    	timecardGross.setTimecardDayId(timecardGross.getTimecardDayId() == null || timecardGross.getTimecardDayId() == 0 ? null : timecardGross.getTimecardDayId());
-	    	timecardGross.setClientProductionJobNumberId(timecardGross.getClientProductionJobNumberId() == null || timecardGross.getClientProductionJobNumberId() == 0 ? null : timecardGross.getClientProductionJobNumberId());
-	    	timecardGross.setContractId(timecardGross.getContractId() == null || timecardGross.getContractId() == 0 ? null : timecardGross.getContractId());
-	    	timecardGross.setLocationId(timecardGross.getLocationId() == null || timecardGross.getLocationId() == 0 ? null : timecardGross.getLocationId());
-	    	timecardGross.setOccupationId(timecardGross.getOccupationId() == null || timecardGross.getOccupationId() == 0 ? null : timecardGross.getOccupationId());
-	    	timecardGross.setPayTypeId(timecardGross.getPayTypeId() == null || timecardGross.getPayTypeId() == 0 ? null : timecardGross.getPayTypeId());
-	    	timecardGross.setProjectEmployeeId(timecardGross.getProjectEmployeeId() == null || timecardGross.getProjectEmployeeId() == 0 ? null : timecardGross.getProjectEmployeeId());
-	    	timecardGross.setProjectLocationId(timecardGross.getProjectLocationId() == null || timecardGross.getProjectLocationId() == 0 ? null : timecardGross.getProjectLocationId());
-	    	timecardGross.setContractUnionScheduleOccupationId(timecardGross.getContractUnionScheduleOccupationId() == null || timecardGross.getContractUnionScheduleOccupationId() == 0 ? null : timecardGross.getContractUnionScheduleOccupationId());
-	    	timecardGross.setTimecardDayHnwPayoutId(timecardGross.getTimecardDayHnwPayoutId() == null || timecardGross.getTimecardDayHnwPayoutId() == 0 ? null : timecardGross.getTimecardDayHnwPayoutId());
-	    	timecardGross.setUnionLocalId(timecardGross.getUnionLocalId() == null || timecardGross.getUnionLocalId() == 0 ? null : timecardGross.getUnionLocalId());
-	    	timecardGross.setTcFringePayoutId(timecardGross.getTcFringePayoutId() == null || timecardGross.getTcFringePayoutId() == 0 ? null : timecardGross.getTcFringePayoutId());
+			if (timecardGross.getProjectLocationId() == null || timecardGross.getProjectLocationId() == 0) {
+				timecardGross.setProjectLocationId(null);
+			}
+			if (timecardGross.getContractUnionScheduleOccupationId() == null || timecardGross.getContractUnionScheduleOccupationId() == 0) {
+				timecardGross.setContractUnionScheduleOccupationId(null);
+			}
+			if (timecardGross.getTimecardHeaderId() == null || timecardGross.getTimecardHeaderId() == 0) {
+				timecardGross.setTimecardHeaderId(null);
+			}
+	    	if (timecardGross.getTimecardDayId() == null || timecardGross.getTimecardDayId() == 0) {
+	    		timecardGross.setTimecardDayId(null);
+	    	}
+	    	if (timecardGross.getClientProductionJobNumberId() == null || timecardGross.getClientProductionJobNumberId() == 0) {
+	    		timecardGross.setClientProductionJobNumberId(null);
+	    	}
+	    	if (timecardGross.getContractId() == null || timecardGross.getContractId() == 0) {
+	    		timecardGross.setContractId(null);
+	    	}
+	    	if (timecardGross.getLocationId() == null || timecardGross.getLocationId() == 0) {
+	    		timecardGross.setLocationId(null);
+	    	}
+	    	if (timecardGross.getOccupationId() == null || timecardGross.getOccupationId() == 0) {
+	    		timecardGross.setOccupationId(null);
+	    	}
+	    	if (timecardGross.getPayTypeId() == null || timecardGross.getPayTypeId() == 0) {
+	    		timecardGross.setPayTypeId(null);
+	    	}
+	    	if (timecardGross.getProjectEmployeeId() == null || timecardGross.getProjectEmployeeId() == 0) {
+	    		timecardGross.setProjectEmployeeId(null);
+	    	}
+	    	if (timecardGross.getTimecardDayHnwPayoutId() == null || timecardGross.getTimecardDayHnwPayoutId() == 0) {
+	    		timecardGross.setTimecardDayHnwPayoutId(null);
+	    	}
+	    	if (timecardGross.getUnionLocalId() == null || timecardGross.getUnionLocalId() == 0) {
+	    		timecardGross.setUnionLocalId(null);
+	    	}
+	    	if (timecardGross.getTcFringePayoutId() == null || timecardGross.getTcFringePayoutId() == 0) {
+	    		timecardGross.setTcFringePayoutId(null);
+	    	}
 	    	
 	    	hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 	    	hourTimecardDao.updatePayCodes(timecardGross.getTimecardHeaderId(),new Long(batchId));
@@ -756,8 +822,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	    	//Update/Insert failed
 	    	timecardMessage.setSeverity("E");
 	    	timecardMessage.setComputeMessage("Error saving Time Card Gross, changes have been discarded for TCH " + fringeDetails.getTimecardHeaderId() + ", contact System Support");
-	    	timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+	    	if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 	    	timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			return result;
 	    }
@@ -963,8 +1033,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Unsupported Fringe Multipler Code found for TCH " + fringeDetails.getTimecardHeaderId());
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			fringeDetails.setFringeQuantity(new BigDecimal("0.0000"));
 			fringeDetails.setFringeAmount(BigDecimal.ZERO);
@@ -1908,8 +1982,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -1934,8 +2012,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error updating Total Gross with Employee Fringes on TC_TIMECARD_HEADER for TCH " + timecardHeaderId + ", contact System Support");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(e.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
@@ -1964,8 +2046,12 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			ex.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error updating Error Flag on TC_TIMECARD_HEADER for TCH " + timecardHeaderId + ", contact System Support");
-			timecardMessage.setBatchId(timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0 ? null : timecardMessage.getBatchId());
-			timecardMessage.setTimecardHeaderId(timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0 ? null : timecardMessage.getTimecardHeaderId());
+			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
+				timecardMessage.setBatchId(null);
+			}
+			if (timecardMessage.getTimecardHeaderId() == null || timecardMessage.getTimecardHeaderId() == 0) {
+				timecardMessage.setTimecardHeaderId(null);
+			}
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);
 			timecardMessage.setComputeMessage(ex.toString());
 			timecardMessageDao.insertTimecardMessageData(timecardMessage);

@@ -431,13 +431,27 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 							billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
 							
-							billingFee.setClientProductionJobNumberId(billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0 ? null : billingFee.getClientProductionJobNumberId());
-							billingFee.setContractUnionScheduleOccupationId(billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0 ? null : billingFee.getContractUnionScheduleOccupationId());
-							billingFee.setFeeTypeId(billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0 ? null : billingFee.getFeeTypeId());
-							billingFee.setFringeLineId(billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0 ? null : billingFee.getFringeLineId());
-							billingFee.setWcCodeId(billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0 ? null : billingFee.getWcCodeId());
-							billingFee.setWcStateId(billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0 ? null : billingFee.getWcStateId());
-							billingFee.setTimecardHeaderId(billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0 ? null : billingFee.getTimecardHeaderId());
+							if (billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0) {
+								billingFee.setClientProductionJobNumberId(null);
+							}
+							if (billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0) {
+								billingFee.setContractUnionScheduleOccupationId(null);
+							}
+							if (billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0) {
+								billingFee.setFeeTypeId(null);
+							}
+							if (billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0) {
+								billingFee.setFringeLineId(null);
+							}
+							if (billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0) {
+								billingFee.setWcCodeId(null);
+							}
+							if (billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0) {
+								billingFee.setTimecardHeaderId(null);
+							}
+							if (billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0) {
+								billingFee.setWcStateId(null);
+							}
 							
 							billingDao.saveOrUpdateBillingFee(billingFee);
 							// UpdateYtdFees
@@ -485,7 +499,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	}
 	
 	private void adjustPersonTotalsWhenNecessary(GtnTimecardBillingDto gtnTimecardBillingDto) {
-		logger.info("adjustPersonTotalsWhenNecessary - Strted");
+		logger.info("adjustPersonTotalsWhenNecessary - Started");
 		adjustPersonPeriodTotalsWhenNecessary(gtnTimecardBillingDto);
 		
 		if (gtnTimecardBillingDto.getIsPersonChange()) {
@@ -884,13 +898,27 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
 						
-						billingFee.setClientProductionJobNumberId(billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0 ? null : billingFee.getClientProductionJobNumberId());
-						billingFee.setContractUnionScheduleOccupationId(billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0 ? null : billingFee.getContractUnionScheduleOccupationId());
-						billingFee.setFeeTypeId(billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0 ? null : billingFee.getFeeTypeId());
-						billingFee.setFringeLineId(billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0 ? null : billingFee.getFringeLineId());
-						billingFee.setWcCodeId(billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0 ? null : billingFee.getWcCodeId());
-						billingFee.setWcStateId(billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0 ? null : billingFee.getWcStateId());
-						billingFee.setTimecardHeaderId(billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0 ? null : billingFee.getTimecardHeaderId());
+						if (billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0) {
+							billingFee.setClientProductionJobNumberId(null);
+						}
+						if (billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0) {
+							billingFee.setContractUnionScheduleOccupationId(null);
+						}
+						if (billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0) {
+							billingFee.setFeeTypeId(null);
+						}
+						if (billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0) {
+							billingFee.setFringeLineId(null);
+						}
+						if (billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0) {
+							billingFee.setWcCodeId(null);
+						}
+						if (billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0) {
+							billingFee.setTimecardHeaderId(null);
+						}
+						if (billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0) {
+							billingFee.setWcStateId(null);
+						}
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
@@ -1198,13 +1226,27 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
 						
-						billingFee.setClientProductionJobNumberId(billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0 ? null : billingFee.getClientProductionJobNumberId());
-						billingFee.setContractUnionScheduleOccupationId(billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0 ? null : billingFee.getContractUnionScheduleOccupationId());
-						billingFee.setFeeTypeId(billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0 ? null : billingFee.getFeeTypeId());
-						billingFee.setFringeLineId(billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0 ? null : billingFee.getFringeLineId());
-						billingFee.setWcCodeId(billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0 ? null : billingFee.getWcCodeId());
-						billingFee.setWcStateId(billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0 ? null : billingFee.getWcStateId());
-						billingFee.setTimecardHeaderId(billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0 ? null : billingFee.getTimecardHeaderId());
+						if (billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0) {
+							billingFee.setClientProductionJobNumberId(null);
+						}
+						if (billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0) {
+							billingFee.setContractUnionScheduleOccupationId(null);
+						}
+						if (billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0) {
+							billingFee.setFeeTypeId(null);
+						}
+						if (billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0) {
+							billingFee.setFringeLineId(null);
+						}
+						if (billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0) {
+							billingFee.setWcCodeId(null);
+						}
+						if (billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0) {
+							billingFee.setTimecardHeaderId(null);
+						}
+						if (billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0) {
+							billingFee.setWcStateId(null);
+						}
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
@@ -1361,7 +1403,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						batchBillingFee.setTk2Value(StringUtils.isBlank(batchBillingFee.getTk2Value()) ? null : batchBillingFee.getTk2Value());
 						batchBillingFee.setTk3Value(StringUtils.isBlank(batchBillingFee.getTk3Value()) ? null : batchBillingFee.getTk3Value());
 						batchBillingFee.setTk4Value(StringUtils.isBlank(batchBillingFee.getTk4Value()) ? null : batchBillingFee.getTk4Value());
-						batchBillingFee.setTk5Value(StringUtils.isBlank(batchBillingFee.getTk5Value())? null : batchBillingFee.getTk5Value());
+						batchBillingFee.setTk5Value(StringUtils.isBlank(batchBillingFee.getTk5Value()) ? null : batchBillingFee.getTk5Value());
 						batchBillingFee.setTk6Value(StringUtils.isBlank(batchBillingFee.getTk6Value()) ? null : batchBillingFee.getTk6Value());
 						batchBillingFee.setTk7Value(StringUtils.isBlank(batchBillingFee.getTk7Value()) ? null : batchBillingFee.getTk7Value());
 						batchBillingFee.setTk8Value(StringUtils.isBlank(batchBillingFee.getTk8Value()) ? null : batchBillingFee.getTk8Value());
@@ -1669,13 +1711,27 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
 						
-						billingFee.setClientProductionJobNumberId(billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0 ? null : billingFee.getClientProductionJobNumberId());
-						billingFee.setContractUnionScheduleOccupationId(billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0 ? null : billingFee.getContractUnionScheduleOccupationId());
-						billingFee.setFeeTypeId(billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0 ? null : billingFee.getFeeTypeId());
-						billingFee.setFringeLineId(billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0 ? null : billingFee.getFringeLineId());
-						billingFee.setWcCodeId(billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0 ? null : billingFee.getWcCodeId());
-						billingFee.setWcStateId(billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0 ? null : billingFee.getWcStateId());
-						billingFee.setTimecardHeaderId(billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0 ? null : billingFee.getTimecardHeaderId());
+						if (billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0) {
+							billingFee.setClientProductionJobNumberId(null);
+						}
+						if (billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0) {
+							billingFee.setContractUnionScheduleOccupationId(null);
+						}
+						if (billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0) {
+							billingFee.setFeeTypeId(null);
+						}
+						if (billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0) {
+							billingFee.setFringeLineId(null);
+						}
+						if (billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0) {
+							billingFee.setWcCodeId(null);
+						}
+						if (billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0) {
+							billingFee.setTimecardHeaderId(null);
+						}
+						if (billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0) {
+							billingFee.setWcStateId(null);
+						}
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						

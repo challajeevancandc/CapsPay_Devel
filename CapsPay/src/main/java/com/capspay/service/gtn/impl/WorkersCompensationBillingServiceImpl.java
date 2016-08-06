@@ -155,11 +155,21 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						BeanUtils.copyProperties(billingDto, billingWorkersComp);
 						billingWorkersComp.setUpdateCount(0);
 						
-						billingWorkersComp.setClientProductionJobNumberId(billingWorkersComp.getClientProductionJobNumberId() == null || billingWorkersComp.getClientProductionJobNumberId() == 0 ? null : billingWorkersComp.getClientProductionJobNumberId());
-						billingWorkersComp.setContractUnionScheduleOccupationId(billingWorkersComp.getContractUnionScheduleOccupationId() == null || billingWorkersComp.getContractUnionScheduleOccupationId() == 0 ? null : billingWorkersComp.getContractUnionScheduleOccupationId());
-						billingWorkersComp.setWcCodeId(billingWorkersComp.getWcCodeId() == null || billingWorkersComp.getWcCodeId() == 0 ? null : billingWorkersComp.getWcCodeId());
-						billingWorkersComp.setWcStateId(billingWorkersComp.getWcStateId() == null || billingWorkersComp.getWcStateId() == 0 ? null : billingWorkersComp.getWcStateId());
-						billingWorkersComp.setTimecardHeaderId(billingWorkersComp.getTimecardHeaderId() == null || billingWorkersComp.getTimecardHeaderId() == 0 ? null : billingWorkersComp.getTimecardHeaderId());
+						if (billingWorkersComp.getClientProductionJobNumberId() == null || billingWorkersComp.getClientProductionJobNumberId() == 0) {
+							billingWorkersComp.setClientProductionJobNumberId(null);
+						}
+						if (billingWorkersComp.getContractUnionScheduleOccupationId() == null || billingWorkersComp.getContractUnionScheduleOccupationId() == 0) {
+							billingWorkersComp.setContractUnionScheduleOccupationId(null);
+						}
+						if (billingWorkersComp.getWcCodeId() == null || billingWorkersComp.getWcCodeId() == 0) {
+							billingWorkersComp.setWcCodeId(null);
+						}
+						if (billingWorkersComp.getTimecardHeaderId() == null || billingWorkersComp.getTimecardHeaderId() == 0) {
+							billingWorkersComp.setTimecardHeaderId(null);
+						}
+						if (billingWorkersComp.getWcStateId() == null || billingWorkersComp.getWcStateId() == 0) {
+							billingWorkersComp.setWcStateId(null);
+						}
 						
 						workersCompensationBillingDao.saveBillingWorkersCompensation(billingWorkersComp);
 					} else {

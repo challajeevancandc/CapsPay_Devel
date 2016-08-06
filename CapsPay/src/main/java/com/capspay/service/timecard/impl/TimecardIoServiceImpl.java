@@ -146,20 +146,45 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
 
-		timecardHeader.setTimecardHeaderId(timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0 ? null : timecardHeader.getTimecardHeaderId());
-    	timecardHeader.setClientProductionJobNumberId(timecardHeader.getClientProductionJobNumberId() == null || timecardHeader.getClientProductionJobNumberId() == 0 ? null : timecardHeader.getClientProductionJobNumberId());
-    	timecardHeader.setContractId(timecardHeader.getContractId() == null || timecardHeader.getContractId() == 0 ? null : timecardHeader.getContractId());
-    	timecardHeader.setLocationId(timecardHeader.getLocationId() == null || timecardHeader.getLocationId() == 0 ? null : timecardHeader.getLocationId());
-    	timecardHeader.setOccupationId(timecardHeader.getOccupationId() == null || timecardHeader.getOccupationId() == 0 ? null : timecardHeader.getOccupationId());
-    	timecardHeader.setProjectEmployeeId(timecardHeader.getProjectEmployeeId() == null || timecardHeader.getProjectEmployeeId() == 0 ? null : timecardHeader.getProjectEmployeeId());
-    	timecardHeader.setProjectLocationId(timecardHeader.getProjectLocationId() == null || timecardHeader.getProjectLocationId() == 0 ? null : timecardHeader.getProjectLocationId());
-    	timecardHeader.setUnionLocalId(timecardHeader.getUnionLocalId() == null || timecardHeader.getUnionLocalId() == 0 ? null : timecardHeader.getUnionLocalId());
-    	timecardHeader.setBatchId(timecardHeader.getBatchId() == null || timecardHeader.getBatchId() == 0 ? null : timecardHeader.getBatchId());
-    	timecardHeader.setEorEmployeeId(timecardHeader.getEorEmployeeId() == null || timecardHeader.getEorEmployeeId() == 0 ? null : timecardHeader.getEorEmployeeId());
-    	timecardHeader.setPrevTypeCardTypeId(timecardHeader.getPrevTypeCardTypeId() == null || timecardHeader.getPrevTypeCardTypeId() == 0 ? null : timecardHeader.getPrevTypeCardTypeId());
-    	timecardHeader.setTimecardHeaderAdjustedFromId(timecardHeader.getTimecardHeaderAdjustedFromId() == null || timecardHeader.getTimecardHeaderAdjustedFromId() == 0 ? null : timecardHeader.getTimecardHeaderAdjustedFromId());
-    	timecardHeader.setTimecardTypeId(timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0 ? null : timecardHeader.getTimecardTypeId());
-    	
+		if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
+			timecardHeader.setTimecardHeaderId(null);
+		}
+		if (timecardHeader.getClientProductionJobNumberId() == null || timecardHeader.getClientProductionJobNumberId() == 0) {
+			timecardHeader.setClientProductionJobNumberId(null);
+		}
+		if (timecardHeader.getContractId() == null || timecardHeader.getContractId() == 0) {
+			timecardHeader.setContractId(null);
+		}
+		if (timecardHeader.getLocationId() == null || timecardHeader.getLocationId() == 0) {
+			timecardHeader.setLocationId(null);
+		}
+		if (timecardHeader.getOccupationId() == null || timecardHeader.getOccupationId() == 0) {
+			timecardHeader.setOccupationId(null);
+		}
+		if (timecardHeader.getProjectEmployeeId() == null || timecardHeader.getProjectEmployeeId() == 0) {
+			timecardHeader.setProjectEmployeeId(null);
+		}
+		if (timecardHeader.getProjectLocationId() == null || timecardHeader.getProjectLocationId() == 0) {
+			timecardHeader.setProjectLocationId(null);
+		}
+		if (timecardHeader.getUnionLocalId() == null || timecardHeader.getUnionLocalId() == 0) {
+			timecardHeader.setUnionLocalId(null);
+		}
+		if (timecardHeader.getBatchId() == null || timecardHeader.getBatchId() == 0) {
+			timecardHeader.setBatchId(null);
+		}
+		if (timecardHeader.getEorEmployeeId() == null || timecardHeader.getEorEmployeeId() == 0) {
+			timecardHeader.setEorEmployeeId(null);
+		}
+		if (timecardHeader.getPrevTypeCardTypeId() == null || timecardHeader.getPrevTypeCardTypeId() == 0) {
+			timecardHeader.setPrevTypeCardTypeId(null);
+		}
+		if (timecardHeader.getTimecardHeaderAdjustedFromId() == null || timecardHeader.getTimecardHeaderAdjustedFromId() == 0) {
+			timecardHeader.setTimecardHeaderAdjustedFromId(null);
+		}
+		if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
+			timecardHeader.setTimecardTypeId(null);
+		}
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		if (crewTimecardDto.getClientType().equals("FEATURE")) {
@@ -181,7 +206,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			timecardHeaderTrackingKeysDto.setUpdateUser(crewTimecardDto.getUpdateUser());
 			BeanUtils.copyProperties(timecardHeaderTrackingKeys, timecardHeaderTrackingKeysDto);
 
-			timecardHeaderTrackingKeys.setTimecardHeaderId(timecardHeaderTrackingKeys.getTimecardHeaderId() == null || timecardHeaderTrackingKeys.getTimecardHeaderId() == 0 ? null : timecardHeaderTrackingKeys.getTimecardHeaderId());
+			if (timecardHeaderTrackingKeys.getTimecardHeaderId() == null || timecardHeaderTrackingKeys.getTimecardHeaderId() == 0) {
+				timecardHeaderTrackingKeys.setTimecardHeaderId(null);
+			}
+			
 			
 			timecardHeaderTrackingKeys = timecardDao.saveOrUpdateTimecardHeaderTrackingkeys(timecardHeaderTrackingKeys);
 
@@ -266,16 +294,34 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				
 				timecardDay.setActualUnPaidTravelHours(timecardDayDto.getActualUnPaidTravelHours());
 				
-				timecardDay.setClientProductionJobNumberId(timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0 ? null : timecardDay.getClientProductionJobNumberId());
-				timecardDay.setCodRuleId(timecardDay.getCodRuleId() == null || timecardDay.getCodRuleId() == 0 ? null : timecardDay.getCodRuleId());
-				timecardDay.setCdRuleId(timecardDay.getCdRuleId() == null || timecardDay.getCdRuleId() == 0 ? null : timecardDay.getCdRuleId());
-				timecardDay.setRvRuleId(timecardDay.getRvRuleId() == null || timecardDay.getRvRuleId() == 0 ? null : timecardDay.getRvRuleId());
-				timecardDay.setMpRuleId(timecardDay.getMpRuleId() == null || timecardDay.getMpRuleId() == 0 ? null : timecardDay.getMpRuleId());
-				timecardDay.setNpRuleId(timecardDay.getNpRuleId() == null || timecardDay.getNpRuleId() == 0 ? null : timecardDay.getNpRuleId());
-				timecardDay.setOtRuleId(timecardDay.getOtRuleId() == null || timecardDay.getOtRuleId() == 0 ? null : timecardDay.getOtRuleId());
-				timecardDay.setProjectLocationId(timecardDay.getProjectLocationId() == null || timecardDay.getProjectLocationId() == 0 ? null : timecardDay.getProjectLocationId());
-				timecardDay.setContractUnionScheduleOccupationId(timecardDay.getContractUnionScheduleOccupationId() == null || timecardDay.getContractUnionScheduleOccupationId() == 0 ? null : timecardDay.getContractUnionScheduleOccupationId());
-				
+
+				if (timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0) {
+					timecardDay.setClientProductionJobNumberId(null);
+				}
+				if (timecardDay.getCodRuleId() == null || timecardDay.getCodRuleId() == 0) {
+					timecardDay.setCodRuleId(null);
+				}
+				if (timecardDay.getCdRuleId() == null || timecardDay.getCdRuleId() == 0) {
+					timecardDay.setCdRuleId(null);
+				}
+				if (timecardDay.getRvRuleId() == null || timecardDay.getRvRuleId() == 0) {
+					timecardDay.setRvRuleId(null);
+				}
+				if (timecardDay.getMpRuleId() == null || timecardDay.getMpRuleId() == 0) {
+					timecardDay.setMpRuleId(null);
+				}
+				if (timecardDay.getNpRuleId() == null || timecardDay.getNpRuleId() == 0) {
+					timecardDay.setNpRuleId(null);
+				}
+				if (timecardDay.getOtRuleId() == null || timecardDay.getOtRuleId() == 0) {
+					timecardDay.setOtRuleId(null);
+				}
+				if (timecardDay.getProjectLocationId() == null || timecardDay.getProjectLocationId() == 0) {
+					timecardDay.setProjectLocationId(null);
+				}
+				if (timecardDay.getContractUnionScheduleOccupationId() == null || timecardDay.getContractUnionScheduleOccupationId() == 0) {
+					timecardDay.setContractUnionScheduleOccupationId(null);
+				}
 				
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 
@@ -477,19 +523,45 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						
 						tcg.setGross(tcg.getGross().setScale(2, RoundingMode.HALF_UP));
 						
-						tcg.setTimecardHeaderId(tcg.getTimecardHeaderId() == null || tcg.getTimecardHeaderId() == 0 ? null : tcg.getTimecardHeaderId());
-				    	tcg.setTimecardDayId(tcg.getTimecardDayId() == null || tcg.getTimecardDayId() == 0 ? null : tcg.getTimecardDayId());
-				    	tcg.setClientProductionJobNumberId(tcg.getClientProductionJobNumberId() == null || tcg.getClientProductionJobNumberId() == 0 ? null : tcg.getClientProductionJobNumberId());
-				    	tcg.setContractId(tcg.getContractId() == null || tcg.getContractId() == 0 ? null : tcg.getContractId());
-				    	tcg.setLocationId(tcg.getLocationId() == null || tcg.getLocationId() == 0 ? null : tcg.getLocationId());
-				    	tcg.setOccupationId(tcg.getOccupationId() == null || tcg.getOccupationId() == 0 ? null : tcg.getOccupationId());
-				    	tcg.setPayTypeId(tcg.getPayTypeId() == null || tcg.getPayTypeId() == 0 ? null : tcg.getPayTypeId());
-				    	tcg.setProjectEmployeeId(tcg.getProjectEmployeeId() == null || tcg.getProjectEmployeeId() == 0 ? null : tcg.getProjectEmployeeId());
-				    	tcg.setProjectLocationId(tcg.getProjectLocationId() == null || tcg.getProjectLocationId() == 0 ? null : tcg.getProjectLocationId());
-				    	tcg.setContractUnionScheduleOccupationId(tcg.getContractUnionScheduleOccupationId() == null || tcg.getContractUnionScheduleOccupationId() == 0 ? null : tcg.getContractUnionScheduleOccupationId());
-				    	tcg.setTimecardDayHnwPayoutId(tcg.getTimecardDayHnwPayoutId() == null || tcg.getTimecardDayHnwPayoutId() == 0 ? null : tcg.getTimecardDayHnwPayoutId());
-				    	tcg.setUnionLocalId(tcg.getUnionLocalId() == null || tcg.getUnionLocalId() == 0 ? null : tcg.getUnionLocalId());
-				    	tcg.setTcFringePayoutId(tcg.getTcFringePayoutId() == null || tcg.getTcFringePayoutId() == 0 ? null : tcg.getTcFringePayoutId());
+						if (tcg.getProjectLocationId() == null || tcg.getProjectLocationId() == 0) {
+							tcg.setProjectLocationId(null);
+						}
+						if (tcg.getContractUnionScheduleOccupationId() == null || tcg.getContractUnionScheduleOccupationId() == 0) {
+							tcg.setContractUnionScheduleOccupationId(null);
+						}
+						if (tcg.getTimecardHeaderId() == null || tcg.getTimecardHeaderId() == 0) {
+							tcg.setTimecardHeaderId(null);
+						}
+				    	if (tcg.getTimecardDayId() == null || tcg.getTimecardDayId() == 0) {
+				    		tcg.setTimecardDayId(null);
+				    	}
+				    	if (tcg.getClientProductionJobNumberId() == null || tcg.getClientProductionJobNumberId() == 0) {
+				    		tcg.setClientProductionJobNumberId(null);
+				    	}
+				    	if (tcg.getContractId() == null || tcg.getContractId() == 0) {
+				    		tcg.setContractId(null);
+				    	}
+				    	if (tcg.getLocationId() == null || tcg.getLocationId() == 0) {
+				    		tcg.setLocationId(null);
+				    	}
+				    	if (tcg.getOccupationId() == null || tcg.getOccupationId() == 0) {
+				    		tcg.setOccupationId(null);
+				    	}
+				    	if (tcg.getPayTypeId() == null || tcg.getPayTypeId() == 0) {
+				    		tcg.setPayTypeId(null);
+				    	}
+				    	if (tcg.getProjectEmployeeId() == null || tcg.getProjectEmployeeId() == 0) {
+				    		tcg.setProjectEmployeeId(null);
+				    	}
+				    	if (tcg.getTimecardDayHnwPayoutId() == null || tcg.getTimecardDayHnwPayoutId() == 0) {
+				    		tcg.setTimecardDayHnwPayoutId(null);
+				    	}
+				    	if (tcg.getUnionLocalId() == null || tcg.getUnionLocalId() == 0) {
+				    		tcg.setUnionLocalId(null);
+				    	}
+				    	if (tcg.getTcFringePayoutId() == null || tcg.getTcFringePayoutId() == 0) {
+				    		tcg.setTcFringePayoutId(null);
+				    	}
 						
 						tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
 
@@ -545,10 +617,18 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				expense.setUpdateDatetime(new Date());
 				expense.setUpdateUser(crewTimecardDto.getUpdateUser());
 				
-				expense.setClientProdJobNumberId(expense.getClientProdJobNumberId() == null || expense.getClientProdJobNumberId() == 0 ? null : expense.getClientProdJobNumberId());
-				expense.setLocationId(expense.getLocationId() == null || expense.getLocationId() == 0 ? null : expense.getLocationId());
-				expense.setProjectLocationId(expense.getProjectLocationId() == null || expense.getProjectLocationId() == 0 ? null : expense.getProjectLocationId());
-				expense.setPayTypeId(expense.getPayTypeId() == null || expense.getProjectLocationId() == 0 ? null : expense.getProjectLocationId());
+				if (expense.getClientProdJobNumberId() == null || expense.getClientProdJobNumberId() == 0) {
+					expense.setClientProdJobNumberId(null);
+				}
+				if (expense.getLocationId() == null || expense.getLocationId() == 0) {
+					expense.setLocationId(null);
+				}
+				if (expense.getProjectLocationId() == null || expense.getProjectLocationId() == 0) {
+					expense.setProjectLocationId(null);
+				}
+				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
+					expense.setPayTypeId(null);
+				}
 				
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				totalExpenses = totalExpenses.add(expense.getExpenseTaxable());
@@ -614,10 +694,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		projectEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
 		projectEmployee.setContractUnionScheduleId(crewTimecardDto.getScheduleId());
 
-		if (crewTimecardDto.getHireLocationId() == null || crewTimecardDto.getHireLocationId() == 0) {
+		if (projectEmployee.getHireLocationId() == null || projectEmployee.getHireLocationId() == 0) {
 			projectEmployee.setHireLocationId(null);
 		}
-		projectEmployee.setDepartmentId(projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0 ? null : projectEmployee.getDepartmentId());
+		if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
+			projectEmployee.setDepartmentId(null);
+		}
 		projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 		crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 		
@@ -677,10 +759,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			projectEmployee.setClientEmployeeId(crewTimecardDto.getEmployeeId());
 			projectEmployee.setContractUnionScheduleId(crewTimecardDto.getScheduleId());
 
-			if (crewTimecardDto.getHireLocationId() == null || crewTimecardDto.getHireLocationId() == 0) {
+			if (projectEmployee.getHireLocationId() == null || projectEmployee.getHireLocationId() == 0) {
 				projectEmployee.setHireLocationId(null);
 			}
-			projectEmployee.setDepartmentId(projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0 ? null : projectEmployee.getDepartmentId());
+			if (projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0) {
+				projectEmployee.setDepartmentId(null);
+			}
 			projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 			crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 
