@@ -121,10 +121,9 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 					fringeRuleLineDetail.setUpdateUser(fringeRuleLineDto.getUpdateUser());
 					fringeRuleLineDetail.setDeleted(fringeRuleLineDto.getDeleted());
 					fringeRuleLineDetail.setFringeLineId(fringeRuleLineDto.getFringeLineId());
-					if (fringeRuleLineDetail.getVendorId() == null || fringeRuleLineDetail.getVendorId() == 0) {
+					if (fringeRuleLineDetail.getVendorId() == null|| fringeRuleLineDetail.getVendorId() == 0) {
 						fringeRuleLineDetail.setVendorId(null);
 					}
-					fringeRuleLineDetail.setVendorId(fringeRuleLineDetail.getVendorId() == null || fringeRuleLineDetail.getVendorId() == 0 ? null : fringeRuleLineDetail.getVendorId());
 					fringeRuleLineDetail = this.fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
 					BeanUtils.copyProperties(fringeRuleLineDetail, fringeRuleLineDetailDto);
 				}
