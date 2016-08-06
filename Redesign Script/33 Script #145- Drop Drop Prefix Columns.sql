@@ -64,8 +64,8 @@ Alter table CapsPay.Eo_Eor_Employee DROP Column Drop_last_name
 GO
 Alter table CapsPay.Eo_Eor_Employee DROP Column Drop_middle_initial
 GO
-Alter table CapsPay.Eo_Eor_Employee DROP Column Drop_nra_expiry_date
-GO
+--Alter table CapsPay.Eo_Eor_Employee DROP Column Drop_nra_expiry_date
+--GO
 Alter table CapsPay.Eo_Eor_Employee DROP Column Drop_phone1
 GO
 Alter table CapsPay.Eo_Eor_Employee DROP Column Drop_phone2
