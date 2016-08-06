@@ -55,9 +55,15 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 				projectBenefitGroup.setUpdateCount(projectBenefitGroupDto.getUpdateCount() + 1);
 			}
 			projectBenefitGroup.setUpdateDatetime(new Date());
-			projectBenefitGroup.setBenefitGroupId(projectBenefitGroup.getBenefitGroupId() == null || projectBenefitGroup.getBenefitGroupId() == 0 ? null : projectBenefitGroup.getProjectBenefitGroupId());
-			projectBenefitGroup.setBenefitProjectId(projectBenefitGroup.getBenefitProjectId() == null || projectBenefitGroup.getBenefitProjectId() == 0 ? null : projectBenefitGroup.getBenefitProjectId());
-			projectBenefitGroup.setBenefitSubProjectId(projectBenefitGroup.getBenefitSubProjectId() == null || projectBenefitGroup.getBenefitSubProjectId() == 0 ? null : projectBenefitGroup.getBenefitSubProjectId());
+			if (projectBenefitGroup.getBenefitGroupId() == null || projectBenefitGroup.getBenefitGroupId() == 0) {
+				projectBenefitGroup.setBenefitGroupId(null);
+			}
+			if (projectBenefitGroup.getBenefitProjectId() == null || projectBenefitGroup.getBenefitProjectId() == 0) {
+				projectBenefitGroup.setBenefitProjectId(null);
+			}
+			if (projectBenefitGroup.getBenefitSubProjectId() == null || projectBenefitGroup.getBenefitSubProjectId() == 0) {
+				projectBenefitGroup.setBenefitSubProjectId(null);
+			}
 			projectBenefitGroup = this.projectBenefitGroupDao.saveOrUpdateProjectBenefitGroup(projectBenefitGroup);
 			BeanUtils.copyProperties(projectBenefitGroup, projectBenefitGroupDto);
 			return projectBenefitGroupDto;
