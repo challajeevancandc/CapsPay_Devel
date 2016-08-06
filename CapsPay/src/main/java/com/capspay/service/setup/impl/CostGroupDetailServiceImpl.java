@@ -79,6 +79,10 @@ public class CostGroupDetailServiceImpl extends
 		costGroupOverHead.setUpdateCount(costGroupOverHeadDto.getUpdateCount() + 1);
 	    }
 	    costGroupOverHead.setUpdateDatetime(new Date());
+	    costGroupOverHead.setCategoryTypeId(costGroupOverHead.getCategoryTypeId() == null || costGroupOverHead.getCategoryTypeId() == 0 ? null : costGroupOverHead.getCategoryTypeId());
+	    costGroupOverHead.setCostGroupId(costGroupOverHead.getCostGroupId() == null || costGroupOverHead.getCostGroupId() == 0 ? null : costGroupOverHead.getCostGroupId());
+	    costGroupOverHead.setEorId(costGroupOverHead.getEorId() == null || costGroupOverHead.getEorId() == 0 ? null : costGroupOverHead.getEorId());
+	    costGroupOverHead.setOverheadTypeId(costGroupOverHead.getOverheadTypeId() == null || costGroupOverHead.getOverheadTypeId() == 0  ? null : costGroupOverHead.getOverheadTypeId());
 	    costGroupOverHead = this.costGroupDetailDao.saveOrUpdateCostGroupOverHead(costGroupOverHead);
 	    BeanUtils.copyProperties(costGroupOverHead, costGroupOverHeadDto);
 	    return costGroupOverHeadDto;
@@ -107,7 +111,7 @@ public class CostGroupDetailServiceImpl extends
 		if (costCodeDto == null || costCodeDto.getCostCodeId() == 0) {
 		    CostCode code = new CostCode();
 		    code.setCostCodeId(null);
-		    code.setEorId(costGroupDetailDto.getEorId());
+		    code.setEorId(costGroupDetailDto.getEorId() == null || costGroupDetailDto.getEorId() == 0 ? null : costGroupDetailDto.getEorId());
 		    code.setTk1Value(costGroupDetailDto.getTk1Value());
 		    code.setAccountType(costGroupDetailDto.getAccountType());
 		    code.setDescription(costGroupDetailDto.getDescription());
@@ -131,6 +135,7 @@ public class CostGroupDetailServiceImpl extends
 		costGroupDetail.setUpdateCount(0);
 		costGroupDetail.setCostCodeId(costCodeId);
 		costGroupDetail.setUpdateDatetime(new Date());
+		costGroupDetail.setCategoryTypeId(costGroupDetail.getCategoryTypeId() == null || costGroupDetail.getCategoryTypeId() == 0 ? null : costGroupDetail.getCategoryTypeId());
 		cnt = costGroupDetailDao.checkCostGroupDetailAlternateKey(costGroupDetail.getCostCodeId(), costGroupDetail.getCostGroupId());
 		if (cnt != 0 && costGroupDetail.getDeleted() == 0) {
 		    costGroupDetailDto.setUpdateCount(-1);

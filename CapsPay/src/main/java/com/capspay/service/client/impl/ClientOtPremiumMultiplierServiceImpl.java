@@ -61,6 +61,7 @@ public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllSer
 				clientOtPremiumMultiplier.setUpdateCount(clientOtPremiumMultiplierDto.getUpdateCount() + 1);
 			}
 			clientOtPremiumMultiplier.setUpdateDatetime(new Date());
+			clientOtPremiumMultiplier.setClientId(clientOtPremiumMultiplier.getClientId() == null || clientOtPremiumMultiplier.getClientId() == 0 ? null : clientOtPremiumMultiplier.getClientId());
 			clientOtPremiumMultiplier = this.clientOtPremiumMultiplierDao.saveOrUpdateClientOtPremiumMultiplier(clientOtPremiumMultiplier);
 			BeanUtils.copyProperties(clientOtPremiumMultiplier, clientOtPremiumMultiplierDto);
 			return clientOtPremiumMultiplierDto;

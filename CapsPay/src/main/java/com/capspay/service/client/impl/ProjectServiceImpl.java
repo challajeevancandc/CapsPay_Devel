@@ -128,7 +128,18 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (projectDto.getPrincipalPhotoStartDate().equals(ApplicationConstants.EMPTY_STRING)) {
 				projectDto.setPrincipalPhotoStartDate(null);
 			}
-
+			projectDto.setBudgetTypeId(projectDto.getBudgetTypeId() == null || projectDto.getBudgetTypeId() == 0 ? null : projectDto.getBudgetTypeId());
+			projectDto.setClientBillingContactId(projectDto.getClientBillingContactId() == null ||  projectDto.getClientBillingContactId() == 0 ? null : projectDto.getClientBillingContactId());
+			projectDto.setClientProductionJobNumberId(projectDto.getClientProductionJobNumberId() == null || projectDto.getClientProductionJobNumberId() == 0 ?  null : projectDto.getClientProductionJobNumberId());
+			projectDto.setContractTypeId(projectDto.getContractTypeId() == null || projectDto.getContractTypeId() == 0 ? null : projectDto.getContractTypeId());
+			projectDto.setCostGroupId(projectDto.getCostGroupId() == null || projectDto.getCostGroupId() == 0 ? null : projectDto.getCostGroupId());
+			projectDto.setDepartmentId(projectDto.getDepartmentId() == null || projectDto.getDepartmentId() == 0 ? null : projectDto.getDepartmentId());
+			projectDto.setDiskFormatId(projectDto.getDiskFormatId() == null || projectDto.getDiskFormatId() == 0 ? null : projectDto.getDiskFormatId());
+			projectDto.setHireLocationId(projectDto.getHireLocationId() == null || projectDto.getHireLocationId() == 0 ? null : projectDto.getHireLocationId());
+			projectDto.setProjectCategoryId(projectDto.getProjectCategoryId() == null || projectDto.getProjectCategoryId() == 0 ? null : projectDto.getProjectCategoryId());
+			projectDto.setProjectSpecialRuleId(projectDto.getProjectSpecialRuleId() == null || projectDto.getProjectSpecialRuleId() == 0 ? null : projectDto.getProjectSpecialRuleId());
+			projectDto.setReportGroupId(projectDto.getReportGroupId() == null || projectDto.getReportGroupId() == 0 ? null : projectDto.getReportGroupId());
+			projectDto.setWcGroupId(projectDto.getWcGroupId() == null || projectDto.getWcGroupId() == 0 ? null : projectDto.getWcGroupId());
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
 			String checkProject = ApplicationConstants.EMPTY_STRING;
@@ -168,6 +179,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project.setProjectId(null);
 					project.setUpdateCount(0);
 					project.setUpdateDatetime(new Date());
+					
 					project = this.projectDao.saveOrUpdateProject(project);
 					if (projectDto.getIsExternalUser().equals(1)) {
 						if ((project.getProjectId() != null) && project.getProjectId() > 0) {

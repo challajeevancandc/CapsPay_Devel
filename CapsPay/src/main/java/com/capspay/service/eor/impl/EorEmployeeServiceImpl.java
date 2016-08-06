@@ -223,7 +223,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					BeanUtils.copyProperties(eorEmployeeMaster, eorEmployeeDataDto);
 					// an indicator that a new employee was created... for UI hints
 					eorEmployeeDataDto.setNewEorEmployee(true);
-
+                    if(eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() == 0) {
+                    	eorEmployeeDataDto.setEorEmployeeMasterId(null);
+                    }
+                    
+					if (eorEmployeeDataDto.getAgentId() == null || eorEmployeeDataDto.getAgentId() == 0) {
+						eorEmployeeDataDto.setAgentId(null);
+					}
 					// insert Eor Employee Data
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setEorEmployeeId(null);

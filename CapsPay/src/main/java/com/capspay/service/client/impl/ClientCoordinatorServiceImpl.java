@@ -61,6 +61,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				clientCoordinatorDto.setMessage("Cannot Save - Coordinator is already added to this Client");
 				clientCoordinatorDto.setUpdateCount(-1);
 			} else {
+				clientCoordinator.setSecurityUserId(clientCoordinator.getSecurityUserId() == null || clientCoordinator.getSecurityUserId() == 0 ? null : clientCoordinator.getSecurityUserId());
 				clientCoordinator = this.clientCoordinatorDao.saveOrUpdateClientCoordinator(clientCoordinator);
 				BeanUtils.copyProperties(clientCoordinator, clientCoordinatorDto);
 			}

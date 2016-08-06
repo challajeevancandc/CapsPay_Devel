@@ -60,6 +60,7 @@ public class ClientBenefitGroupServiceImpl extends ConcurrencyControllServiceUti
 				clientBenefitGroup.setUpdateCount(clientBenefitGroupDto.getUpdateCount() + 1);
 			}
 			clientBenefitGroup.setUpdateDatetime(new Date());
+			clientBenefitGroup.setBenefitGroupId(clientBenefitGroup.getBenefitGroupId() == null || clientBenefitGroup.getBenefitGroupId() == 0 ? null : clientBenefitGroup.getBenefitGroupId());
 			clientBenefitGroup = this.clientBenefitGroupDao.saveOrUpdateClientBenefitGroup(clientBenefitGroup);
 			BeanUtils.copyProperties(clientBenefitGroup, clientBenefitGroupDto);
 			// getting the benefit group based upon benefit group id
