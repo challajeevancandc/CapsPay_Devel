@@ -134,8 +134,8 @@ AS
                  first_name,
                  middle_initial,
                  payee,
-                 eor_employee_address_res_id,
-                 eor_employee_address_mail_id,
+                 res_address.Eor_Employee_Address_Id AS eor_employee_address_res_id,
+                 mail_address.Eor_Employee_Address_Id AS eor_employee_address_mail_id,
                  eor_employee_w4_fed_id,
                  net_amount,
                  NULL AS expense_check_number,
@@ -149,6 +149,8 @@ AS
                  NULL AS is_paper_less
           FROM   Capspay.Ps_Pay_Sheet ps
           JOIN   #tmp_keys ON #tmp_Keys.orig_pay_sheet_id = ps.pay_sheet_id
+		LEFT JOIN CapsPay.Eo_Eor_Employee_Address res_address ON res_address.Eor_Employee_Id = ps.Eor_Employee_Id AND res_address.Is_Deleted=0 AND res_address.Is_Latest=1
+		LEFT JOIN CapsPay.Eo_Eor_Employee_Address mail_address ON mail_address..Eor_Employee_Id = ps.Eor_Employee_Id AND mail_address.Is_Deleted = 0 AND mail_address.Is_Latest=1
           WHERE  ps.is_deleted = 0
 
           --Updating temp table with reissued pay_sheet_id
