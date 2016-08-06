@@ -72,12 +72,21 @@ public class OTRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 			if(otRuleAssignment.getContractUnionScheduleId() == null || otRuleAssignment.getContractUnionScheduleId() <= 0 ) {
 				otRuleAssignment.setContractUnionScheduleId(null);
 			}
-			
-			otRuleAssignment.setBudgetTypeId(otRuleAssignment.getBudgetTypeId() == null || otRuleAssignment.getBudgetTypeId() == 0 ? null : otRuleAssignment.getBudgetTypeId());
-			otRuleAssignment.setContractTypeId(otRuleAssignment.getContractTypeId() == null || otRuleAssignment.getContractTypeId() == 0 ? null : otRuleAssignment.getContractTypeId());
-			otRuleAssignment.setProjectCategoryId(otRuleAssignment.getProjectCategoryId() == null || otRuleAssignment.getProjectCategoryId() == 0 ? null : otRuleAssignment.getProjectCategoryId());
-			otRuleAssignment.setProjectSpecialRuleId(otRuleAssignment.getProjectSpecialRuleId() == null || otRuleAssignment.getProjectSpecialRuleId() == 0 ? null : otRuleAssignment.getProjectSpecialRuleId());
-			otRuleAssignment.setOtRuleId(otRuleAssignment.getOtRuleId() == null || otRuleAssignment.getOtRuleId() == 0 ? null : otRuleAssignment.getOtRuleId());
+			if (otRuleAssignment.getBudgetTypeId() == null || otRuleAssignment.getBudgetTypeId() == 0) {
+				otRuleAssignment.setBudgetTypeId(null);
+			}
+			if (otRuleAssignment.getContractTypeId() == null || otRuleAssignment.getContractTypeId() == 0) {
+				otRuleAssignment.setContractTypeId(null);
+			}
+			if (otRuleAssignment.getProjectCategoryId() == null || otRuleAssignment.getProjectCategoryId() == 0) {
+				otRuleAssignment.setProjectCategoryId(null);
+			}
+			if (otRuleAssignment.getProjectSpecialRuleId() == null || otRuleAssignment.getProjectSpecialRuleId() == 0) {
+				otRuleAssignment.setProjectSpecialRuleId(null);
+			}
+			if (otRuleAssignment.getOtRuleId() == null || otRuleAssignment.getOtRuleId() == 0) {
+				otRuleAssignment.setOtRuleId(null);
+			}
 			
 			otRuleAssignment.setUpdateDatetime(new Date());
 			otRuleAssignment.setEffectiveDate(effectiveDate);

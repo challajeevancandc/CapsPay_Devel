@@ -71,6 +71,12 @@ public class BatchDeductionServiceImpl extends ConcurrencyControllServiceUtility
 			} else {
 				batchDeduction.setUpdateCount(batchDeductionDto.getUpdateCount() + 1);
 			}
+			if (batchDeduction.getDeductionTypeId() == null || batchDeduction.getDeductionTypeId() == 0) {
+				batchDeduction.setDeductionTypeId(null);
+			}
+			if (batchDeduction.getVendorId() == null || batchDeduction.getVendorId() == 0) {
+				batchDeduction.setVendorId(null);
+			}
 			batchDeduction.setUpdateDatetime(new Date());
 			batchDeduction = this.batchDeductionDao.saveOrUpdateBatchDeduction(batchDeduction);
 

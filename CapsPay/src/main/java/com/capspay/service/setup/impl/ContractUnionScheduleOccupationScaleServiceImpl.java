@@ -84,7 +84,10 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			if (occupationScale.getScaleProdFeeUnits() == null) {
 				occupationScale.setScaleProdFeeUnits(ApplicationConstants.EMPTY_STRING);
 			}
-			occupationScale.setContractTypeId(occupationScale.getContractTypeId() == null || occupationScale.getContractTypeId() == 0 ? null : occupationScale.getContractTypeId());
+			if (occupationScale.getContractTypeId() == null || occupationScale.getContractTypeId() == 0) {
+				occupationScale.setContractTypeId(null);
+			}
+			
 			occupationScale = this.occupationScaleDao.saveOrUpdateContractUnionScheduleOccupationScale(occupationScale);
 			BeanUtils.copyProperties(occupationScale, occupationScaleDto);
 			return occupationScaleDto;

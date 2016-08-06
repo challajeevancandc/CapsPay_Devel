@@ -78,9 +78,15 @@ public class ChangeOfDayAssignmentServiceImpl extends ConcurrencyControllService
 			if (changeOfDayAssignment.getContractUnionScheduleOccupationId() == null || changeOfDayAssignment.getContractUnionScheduleOccupationId() == 0) {
 				changeOfDayAssignment.setContractUnionScheduleOccupationId(null);
 			}
-			changeOfDayAssignment.setBudgetTypeId(changeOfDayAssignment.getBudgetTypeId() == null || changeOfDayAssignment.getBudgetTypeId() == 0 ? null : changeOfDayAssignment.getBudgetTypeId());
-			changeOfDayAssignment.setProjectCategoryId(changeOfDayAssignment.getProjectCategoryId() == null || changeOfDayAssignment.getProjectCategoryId() == 0 ? null : changeOfDayAssignment.getProjectCategoryId());
-			changeOfDayAssignment.setProjectSpecialRuleId(changeOfDayAssignment.getProjectSpecialRuleId() == null || changeOfDayAssignment.getProjectSpecialRuleId() == 0 ? null : changeOfDayAssignment.getProjectSpecialRuleId());
+			if (changeOfDayAssignment.getBudgetTypeId() == null || changeOfDayAssignment.getBudgetTypeId() == 0) {
+				changeOfDayAssignment.setBudgetTypeId(null);
+			}
+			if (changeOfDayAssignment.getProjectCategoryId() == null || changeOfDayAssignment.getProjectCategoryId() == 0) {
+				changeOfDayAssignment.setProjectCategoryId(null);
+			}
+			if (changeOfDayAssignment.getProjectSpecialRuleId() == null || changeOfDayAssignment.getProjectSpecialRuleId() == 0) {
+				changeOfDayAssignment.setProjectSpecialRuleId(null);
+			}
 			
 			changeOfDayAssignment = this.changeOfDayAssignmentDao.saveOrUpdateChangeOfDayAssignment(changeOfDayAssignment);
 			BeanUtils.copyProperties(changeOfDayAssignment,changeOfDayAssignmentDto);

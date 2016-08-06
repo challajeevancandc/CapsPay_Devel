@@ -58,6 +58,18 @@ public class PayTypeMappingServiceImpl extends ConcurrencyControllServiceUtility
 				payTypeMapping.setUpdateCount(payTypeMappingDto.getUpdateCount() + 1);
 			}
 			payTypeMapping.setUpdateDatetime(new Date());
+			if (payTypeMapping.getContractId() == null || payTypeMapping.getContractId() == 0) {
+				payTypeMapping.setContractId(null);
+			}
+			if (payTypeMapping.getContractUnionScheduleId() == null || payTypeMapping.getContractUnionScheduleId() == 0) {
+				payTypeMapping.setContractUnionScheduleId(null);
+			}
+			if (payTypeMapping.getContractUnionScheduleOccupationId() == null || payTypeMapping.getContractUnionScheduleOccupationId() == 0) {
+				payTypeMapping.setContractUnionScheduleOccupationId(null);
+			}
+			if (payTypeMapping.getContractUnionId() == null || payTypeMapping.getContractUnionId() == 0) {
+				payTypeMapping.setContractUnionId(null);
+			}
 			if (payTypeMapping.getMealPenalty() == null) {
 				payTypeMapping.setMealPenalty(0);
 			}

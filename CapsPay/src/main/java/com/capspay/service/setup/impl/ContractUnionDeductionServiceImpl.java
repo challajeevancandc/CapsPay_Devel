@@ -63,6 +63,15 @@ public class ContractUnionDeductionServiceImpl extends ConcurrencyControllServic
 			} else {
 				contractUnionDeduction.setUpdateCount(contractUnionDeductionDto.getUpdateCount() + 1);
 			}
+			if (contractUnionDeduction.getDeductionTypeId() == null || contractUnionDeduction.getDeductionTypeId() == 0) {
+				contractUnionDeduction.setDeductionTypeId(null);
+			}
+			if (contractUnionDeduction.getVendorId() == null || contractUnionDeduction.getVendorId() == 0) {
+				contractUnionDeduction.setVendorId(null);
+			}
+			if (contractUnionDeduction.getContractUnionId() == null || contractUnionDeduction.getContractUnionId() == 0) {
+				contractUnionDeduction.setContractUnionId(null);
+			}
 			contractUnionDeduction.setUpdateDatetime(new Date());
 			if (contractUnionDeduction.getInActiveReason() == null) {
 				contractUnionDeduction.setInActiveReason(ApplicationConstants.EMPTY_STRING);

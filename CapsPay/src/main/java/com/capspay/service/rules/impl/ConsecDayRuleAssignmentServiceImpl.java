@@ -77,12 +77,19 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 			if (consecDayRuleAssignment.getContractUnionScheduleOccupationId() == null || consecDayRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
 				consecDayRuleAssignment.setContractUnionScheduleOccupationId(null);
 			}
+			if (consecDayRuleAssignment.getBudgetTypeId() == null || consecDayRuleAssignment.getBudgetTypeId() == 0) {
+				consecDayRuleAssignment.setBudgetTypeId(null);
+			}
+			if (consecDayRuleAssignment.getProjectCategoryId() == null || consecDayRuleAssignment.getProjectCategoryId() == 0) {
+				consecDayRuleAssignment.setProjectCategoryId(null);
+			}
+			if (consecDayRuleAssignment.getProjectSpecialRuleId() == null || consecDayRuleAssignment.getProjectSpecialRuleId() == 0) {
+				consecDayRuleAssignment.setProjectSpecialRuleId(null);
+			}
+			if (consecDayRuleAssignment.getContractTypeId() == null || consecDayRuleAssignment.getContractTypeId() == 0) {
+				consecDayRuleAssignment.setContractTypeId(null);
+			}
 			consecDayRuleAssignment.setUpdateDatetime(new Date());
-			
-			consecDayRuleAssignment.setBudgetTypeId(consecDayRuleAssignment.getBudgetTypeId() == null || consecDayRuleAssignment.getBudgetTypeId() == 0 ? null : consecDayRuleAssignment.getBudgetTypeId());
-			consecDayRuleAssignment.setContractTypeId(consecDayRuleAssignment.getContractTypeId() == null || consecDayRuleAssignment.getContractTypeId() == 0 ? null : consecDayRuleAssignment.getContractTypeId());
-			consecDayRuleAssignment.setProjectCategoryId(consecDayRuleAssignment.getProjectCategoryId() == null || consecDayRuleAssignment.getProjectCategoryId() == 0 ? null : consecDayRuleAssignment.getProjectCategoryId());
-			consecDayRuleAssignment.setProjectSpecialRuleId(consecDayRuleAssignment.getProjectSpecialRuleId() == null || consecDayRuleAssignment.getProjectSpecialRuleId() == 0 ? null : consecDayRuleAssignment.getProjectSpecialRuleId());
 			
 			consecDayRuleAssignment = consecDayRuleAssignmentDao.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignment);
 			BeanUtils.copyProperties(consecDayRuleAssignment, consecDayRuleAssignmentDto);

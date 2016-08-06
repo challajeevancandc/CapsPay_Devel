@@ -73,6 +73,9 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 				} else {
 					contract.setUpdateCount(contractDto.getUpdateCount() + 1);
 				}
+				if (contract.getContractTypeId() == null || contract.getContractTypeId() == 0) {
+					contract.setContractTypeId(null);
+				}
 				
 				contract.setUpdateDatetime(new Date());
 				contract = this.contractDao.saveOrUpdateContract(contract);

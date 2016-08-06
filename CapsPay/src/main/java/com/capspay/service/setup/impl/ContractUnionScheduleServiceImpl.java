@@ -74,33 +74,45 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 				} else {
 					contractUnionSchedule.setUpdateCount(contractUnionScheduleDto.getUpdateCount() + 1);
 				}
+				if (contractUnionSchedule.getTimeCardTypeId() == null || contractUnionSchedule.getTimeCardTypeId() == 0) {
+					contractUnionSchedule.setTimeCardTypeId(null);
+				}
 
-				if (contractUnionSchedule.getGuaranteeHours() == null)
+				if (contractUnionSchedule.getGuaranteeHours() == null) {
 					contractUnionSchedule.setGuaranteeHours(new BigDecimal(0.00));
-				if (contractUnionSchedule.getGuaranteeDays() == null)
+				}
+				if (contractUnionSchedule.getGuaranteeDays() == null) {
 					contractUnionSchedule.setGuaranteeDays(0);
-				if (contractUnionSchedule.getDistantGuaranteeHours() == null)
+				}
+				if (contractUnionSchedule.getDistantGuaranteeHours() == null) {
 					contractUnionSchedule.setDistantGuaranteeHours(new BigDecimal(0.00));
-				if (contractUnionSchedule.getDistantGuaranteeDays() == null)
+				}
+				if (contractUnionSchedule.getDistantGuaranteeDays() == null) {
 					contractUnionSchedule.setDistantGuaranteeDays(0);
-				if (contractUnionSchedule.getIsOnCallPaySameAsNonExempt() == null)
+				}
+				if (contractUnionSchedule.getIsOnCallPaySameAsNonExempt() == null) {
 					contractUnionSchedule.setIsOnCallPaySameAsNonExempt(0);
-				if (contractUnionSchedule.getIsPayGoldOTOnly() == null)
+				}
+				if (contractUnionSchedule.getIsPayGoldOTOnly() == null) {
 					contractUnionSchedule.setIsPayGoldOTOnly(0);
-				if (contractUnionSchedule.getIsOnCallPayMealPenalty() == null)
+				}
+				if (contractUnionSchedule.getIsOnCallPayMealPenalty() == null) {
 					contractUnionSchedule.setIsOnCallPayMealPenalty(0);
-				if (contractUnionSchedule.getIsOnCallPayNP() == null)
+				}
+				if (contractUnionSchedule.getIsOnCallPayNP() == null) {
 					contractUnionSchedule.setIsOnCallPayNP(0);
-				if (contractUnionSchedule.getIsOnCallPayRV() == null)
+				}
+				if (contractUnionSchedule.getIsOnCallPayRV() == null) {
 					contractUnionSchedule.setIsOnCallPayRV(0);
-				if (contractUnionSchedule.getIsOnCallPayLD() == null)
+				}
+				if (contractUnionSchedule.getIsOnCallPayLD() == null) {
 					contractUnionSchedule.setIsOnCallPayLD(0);
-				if (contractUnionSchedule.getMaximumMultiplierWhenOTCapReached() == null)
+				}
+				if (contractUnionSchedule.getMaximumMultiplierWhenOTCapReached() == null) {
 					contractUnionSchedule.setMaximumMultiplierWhenOTCapReached(new BigDecimal(0.00));
-
+				}
 				contractUnionSchedule.setUpdateDateTime(new Date());
 				contractUnionSchedule.setMinimumCallHours(new BigDecimal(0.00));
-				contractUnionSchedule.setTimeCardTypeId(contractUnionSchedule.getTimeCardTypeId() == null || contractUnionSchedule.getTimeCardTypeId() == 0 ? null : contractUnionSchedule.getTimeCardTypeId());
 				contractUnionSchedule = this.contractUnionScheduleDao.saveOrUpdateContractUnionSchedule(contractUnionSchedule);
 				BeanUtils.copyProperties(contractUnionSchedule, contractUnionScheduleDto);
 			}

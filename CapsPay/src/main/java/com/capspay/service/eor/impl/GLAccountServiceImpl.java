@@ -104,17 +104,23 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 
 	    // Concurrency Control
 	    if (glAccountDto.getGlAccountId() != null && glAccountDto.getGlAccountId() > 0) {
-		glAccount = getEntityById(GLAccount.class, glAccountDto.getGlAccountId());
-		checkConcurrencyControl(glAccount.getUpdateCount(), glAccountDto.getUpdateCount());
+	    	glAccount = getEntityById(GLAccount.class, glAccountDto.getGlAccountId());
+	    	checkConcurrencyControl(glAccount.getUpdateCount(), glAccountDto.getUpdateCount());
 	    }
 
 	    // Save/Update/Delete
 	    BeanUtils.copyProperties(glAccountDto, glAccount);
 	    if (glAccount.getGlAccountId() == null || glAccount.getGlAccountId() <= 0) {
-		glAccount.setGlAccountId(null);
-		glAccount.setUpdateCount(0);
+	    	glAccount.setGlAccountId(null);
+	    	glAccount.setUpdateCount(0);
 	    } else {
-		glAccount.setUpdateCount(glAccountDto.getUpdateCount() + 1);
+	    	glAccount.setUpdateCount(glAccountDto.getUpdateCount() + 1);
+	    }
+	    if (glAccount.getEorId() == null || glAccount.getEorId() == 0) {
+	    	glAccount.setEorId(null);
+	    }
+	    if (glAccount.getOverheadTypeId() == null || glAccount.getOverheadTypeId() == 0) {
+	    	glAccount.setOverheadTypeId(null);
 	    }
 	    glAccount.setUpdateDatetime(new Date());
 	    glAccount = this.glAccountDao.saveOrUpdateGLAccount(glAccount);

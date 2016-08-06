@@ -60,6 +60,9 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 			} else {
 				deductionType.setUpdateCount(deductionTypeDto.getUpdateCount() + 1);
 			}
+			if (deductionType.getDeductionClassId() == null || deductionType.getDeductionClassId() == 0) {
+				deductionType.setDeductionClassId(null);
+			}
 			deductionType.setUpdateDatetime(new Date());
 			if (deductionType.getIsAllowForBatch() == null) {
 				deductionType.setIsAllowForBatch(0);

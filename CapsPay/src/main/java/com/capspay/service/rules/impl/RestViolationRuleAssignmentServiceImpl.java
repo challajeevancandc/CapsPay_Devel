@@ -72,9 +72,15 @@ public class RestViolationRuleAssignmentServiceImpl extends ConcurrencyControllS
 			if (restViolationRuleAssignment.getContractUnionScheduleOccupationId() == null || restViolationRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
 				restViolationRuleAssignment.setContractUnionScheduleOccupationId(null);
 			}
-			restViolationRuleAssignment.setBudgetTypeId(restViolationRuleAssignment.getBudgetTypeId() == null || restViolationRuleAssignment.getBudgetTypeId() == 0 ? null : restViolationRuleAssignment.getBudgetTypeId());
-			restViolationRuleAssignment.setContractTypeId(restViolationRuleAssignment.getContractTypeId() == null || restViolationRuleAssignment.getContractTypeId() == 0 ? null : restViolationRuleAssignment.getContractTypeId());
-			restViolationRuleAssignment.setProjectCategoryId(restViolationRuleAssignment.getProjectCategoryId() == null || restViolationRuleAssignment.getProjectCategoryId() == 0 ? null : restViolationRuleAssignment.getProjectCategoryId());
+			if (restViolationRuleAssignment.getBudgetTypeId() == null || restViolationRuleAssignment.getBudgetTypeId() == 0) {
+				restViolationRuleAssignment.setBudgetTypeId(null);
+			}
+			if (restViolationRuleAssignment.getContractTypeId() == null || restViolationRuleAssignment.getContractTypeId() == 0) {
+				restViolationRuleAssignment.setContractTypeId(null);
+			}
+			if (restViolationRuleAssignment.getProjectCategoryId() == null || restViolationRuleAssignment.getProjectCategoryId() == 0) {
+				restViolationRuleAssignment.setProjectCategoryId(null);
+			}
 			
 			restViolationRuleAssignment = restViolationRuleAssignmentDao.saveOrUpdateRestViolationRuleAssignment(restViolationRuleAssignment);
 			BeanUtils.copyProperties(restViolationRuleAssignment, restViolationRuleAssignmentDto);
