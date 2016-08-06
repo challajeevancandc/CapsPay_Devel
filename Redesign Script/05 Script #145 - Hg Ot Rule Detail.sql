@@ -1,13 +1,17 @@
 
 CREATE TABLE dbo.Hg_Ot_Rule_Multiplier
   (
-     Ot_Rule_Multiplier_Id INT IDENTITY(1735, 1) PRIMARY KEY,
+     Ot_Rule_Multiplier_Id INT IDENTITY(1735, 1),
      [Rule_Sort_Index]        [INT] NULL,
      [Rule_Multiplier_Name]   [VARCHAR](128) NULL,
      Is_Deleted                  BIT,
      Created_On          DATETIME,
      Updated_On          DATETIME,
      Updated_By              INT
+ CONSTRAINT [PK_Hg_Ot_Rule_Multiplier] PRIMARY KEY CLUSTERED 
+(
+	[Ot_Rule_Multiplier_Id] ASC
+)
   )
 
 GO
@@ -148,7 +152,7 @@ GO
 
 CREATE TABLE [dbo].[Hg_Ot_Rule_Multiplier_Detail]
   (
-     [Ot_Rule_Multiplier_Detail_Id] [BIGINT] IDENTITY(1735, 1) PRIMARY KEY,
+     [Ot_Rule_Multiplier_Detail_Id] [BIGINT] IDENTITY(1735, 1),
      [Rule_Multiplier]              [INT] NULL,
      [Rule_Hours]                   [DECIMAL](5, 2) NULL,
      [Ot_Rule_Detail_Id]            [BIGINT],
@@ -157,6 +161,10 @@ CREATE TABLE [dbo].[Hg_Ot_Rule_Multiplier_Detail]
      Created_On                DATETIME,
      Updated_On                DATETIME,
      Updated_By                    INT
+ CONSTRAINT [PK_Hg_Ot_Rule_Multiplier_Detail] PRIMARY KEY CLUSTERED 
+(
+	[Ot_Rule_Multiplier_Detail_Id] ASC
+)
   )
 ON [PRIMARY]
 

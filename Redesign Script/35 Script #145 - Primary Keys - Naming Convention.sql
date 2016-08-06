@@ -402,3 +402,18 @@ alter table CapsPay.Tc_Timecard_Deduction ADD Constraint PK_Tc_Timecard_Deductio
 GO
 alter table CapsPay.Tc_Timecard_Header ADD Constraint PK_Tc_Timecard_Header PRIMARY KEY CLUSTERED(Timecard_Header_Id)
 GO
+
+alter table CapsPay.Hg_Ot_Rule_Header ADD Constraint PK_Hg_Ot_Rule_Header PRIMARY KEY CLUSTERED(Ot_Rule_Header_Id)
+GO
+alter table CapsPay.Hg_Ot_Rule ADD Constraint PK_Hg_Ot_Rule PRIMARY KEY CLUSTERED(Ot_Rule_Id)
+GO
+alter table CapsPay.Hg_Ot_Rule_Detail ADD Constraint PK_Hg_Ot_Rule_Detail PRIMARY KEY CLUSTERED(Ot_Rule_Detail_Id)
+GO
+alter table CapsPay.Cl_Project_Show ADD Constraint PK_Cl_Project_Show PRIMARY KEY CLUSTERED(Project_Show_Id)
+GO
+alter table CapsPay.Pr_Tax_Limits ADD Constraint PK_Pr_Tax_Limits PRIMARY KEY CLUSTERED(Tax_Limit_Id)
+GO
+alter table CapsPay.Hg_Ot_Rule_Assignment ADD Constraint PK_Hg_Ot_Rule_Assignment PRIMARY KEY CLUSTERED(Ot_Rule_Assignment_Id)
+GO
+alter table CapsPay.Tc_Timecard_Punch ADD Constraint PK_Tc_Timecard_Punch PRIMARY KEY CLUSTERED(Timecard_Punch_Id)
+GO
