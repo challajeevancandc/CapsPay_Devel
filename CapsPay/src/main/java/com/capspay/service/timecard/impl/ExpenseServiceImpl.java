@@ -113,10 +113,18 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 				
 				expense.setUpdateDatetime(new Date());
 				
-				expense.setClientProdJobNumberId(expense.getClientProdJobNumberId() == null || expense.getClientProdJobNumberId() == 0 ? null : expense.getClientProdJobNumberId());
-				expense.setLocationId(expense.getLocationId() == null || expense.getLocationId() == 0 ? null : expense.getLocationId());
-				expense.setProjectLocationId(expense.getProjectLocationId() == null || expense.getProjectLocationId() == 0 ? null : expense.getProjectLocationId());
-				expense.setPayTypeId(expense.getPayTypeId() == null || expense.getProjectLocationId() == 0 ? null : expense.getProjectLocationId());
+				if (expense.getClientProdJobNumberId() == null || expense.getClientProdJobNumberId() == 0) {
+					expense.setClientProdJobNumberId(null);
+				}
+				if (expense.getLocationId() == null || expense.getLocationId() == 0) {
+					expense.setLocationId(null);
+				}
+				if (expense.getProjectLocationId() == null || expense.getProjectLocationId() == 0) {
+					expense.setProjectLocationId(null);
+				}
+				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
+					expense.setPayTypeId(null);
+				}
 				
 				expense = this.expenseDao.saveOrUpdateExpense(expense);
 				BeanUtils.copyProperties(expense, expenseDto);

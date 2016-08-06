@@ -717,10 +717,8 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 				
 				billingDeduction.setCalculateBy(FLAT_CALCULATION);
 				
-//				billingDeduction.setDeductionTypeId(deductionTypeId);
-//				billingDeduction.setTimecardHeaderId(timecardHeaderId);
-				billingDeduction.setDeductionTypeId(deductionTypeId == null || deductionTypeId == 0 ? null :  deductionTypeId);
-				billingDeduction.setTimecardHeaderId(timecardHeaderId == null || timecardHeaderId == 0 ? null :  timecardHeaderId);
+				billingDeduction.setDeductionTypeId(deductionTypeId);
+				billingDeduction.setTimecardHeaderId(timecardHeaderId);
 				billingDeduction.setAmount(amount.multiply(new BigDecimal(-1)));
 				billingDeduction.setAmountBilledOn(amount.multiply(new BigDecimal(-1)));
 				billingDeduction.setUpdateUser(updateUser);
@@ -738,10 +736,18 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 				billingDeduction.setCountry("US");
 				billingDeduction.setState(EMPTY_STRING);
 				
-				billingDeduction.setClientProductionJobNumberId(billingDeduction.getClientProductionJobNumberId() == null || billingDeduction.getClientProductionJobNumberId() == 0 ? null :  billingDeduction.getClientProductionJobNumberId());
-				billingDeduction.setContractUnionScheduleOccupationId(billingDeduction.getContractUnionScheduleOccupationId() == null || billingDeduction.getContractUnionScheduleOccupationId() == 0 ? null :  billingDeduction.getContractUnionScheduleOccupationId());
-				
-				
+				if (deductionTypeId == null || deductionTypeId == 0) {
+					billingDeduction.setDeductionTypeId(null);
+				}
+				if (timecardHeaderId == null || timecardHeaderId == 0) {
+					billingDeduction.setTimecardHeaderId(null);
+				}
+				if (billingDeduction.getClientProductionJobNumberId() == null || billingDeduction.getClientProductionJobNumberId() == 0) {
+					billingDeduction.setClientProductionJobNumberId(null);
+				}
+				if (billingDeduction.getContractUnionScheduleOccupationId() == null || billingDeduction.getContractUnionScheduleOccupationId() == 0) {
+					billingDeduction.setContractUnionScheduleOccupationId(null);
+				}
 			}
 		} catch (Exception e) {
 			e.printStackTrace();

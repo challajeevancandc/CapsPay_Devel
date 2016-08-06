@@ -31,9 +31,16 @@ public class VenueInterfaceBatchServiceImpl implements VenueInterfaceBatchServic
 		VenueInterfaceBatch venueInterfaceBatch = new VenueInterfaceBatch();
 		BeanUtils.copyProperties(venueInterfaceBatchDto, venueInterfaceBatch);
 		
-		venueInterfaceBatch.setBatchId(venueInterfaceBatch.getBatchId() == null || venueInterfaceBatch.getBatchId() == 0 ? null : venueInterfaceBatch.getBatchId());
-		venueInterfaceBatch.setProjectId(venueInterfaceBatch.getProjectId() == null || venueInterfaceBatch.getProjectId() == 0 ? null : venueInterfaceBatch.getProjectId());
-		venueInterfaceBatch.setClientId(venueInterfaceBatch.getClientId() == null || venueInterfaceBatch.getClientId() == 0 ? null : venueInterfaceBatch.getClientId());
+		if (venueInterfaceBatch.getBatchId() == null || venueInterfaceBatch.getBatchId() == 0) {
+			venueInterfaceBatch.setBatchId(null);
+		}
+		if (venueInterfaceBatch.getProjectId() == null || venueInterfaceBatch.getProjectId() == 0) {
+			venueInterfaceBatch.setProjectId(null);
+		}
+		if (venueInterfaceBatch.getClientId() == null || venueInterfaceBatch.getClientId() == 0) {
+			venueInterfaceBatch.setClientId(null);
+		}
+		
 		
 		venueInterfaceBatch = venueInterfaceBatchDao.saveOrUpdateVenueInterfaceBatch(venueInterfaceBatch);
 		BeanUtils.copyProperties(venueInterfaceBatch, venueInterfaceBatchDto);
