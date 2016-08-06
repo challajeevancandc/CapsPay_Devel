@@ -511,6 +511,21 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					timecardHeader.setUpdateCount(0);
 					timecardHeader.setDeleted(0);
 					timecardHeader.setIsFlagged(0);
+					
+					timecardHeader.setTimecardHeaderId(timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0 ? null : timecardHeader.getTimecardHeaderId());
+			    	timecardHeader.setClientProductionJobNumberId(timecardHeader.getClientProductionJobNumberId() == null || timecardHeader.getClientProductionJobNumberId() == 0 ? null : timecardHeader.getClientProductionJobNumberId());
+			    	timecardHeader.setContractId(timecardHeader.getContractId() == null || timecardHeader.getContractId() == 0 ? null : timecardHeader.getContractId());
+			    	timecardHeader.setLocationId(timecardHeader.getLocationId() == null || timecardHeader.getLocationId() == 0 ? null : timecardHeader.getLocationId());
+			    	timecardHeader.setOccupationId(timecardHeader.getOccupationId() == null || timecardHeader.getOccupationId() == 0 ? null : timecardHeader.getOccupationId());
+			    	timecardHeader.setProjectEmployeeId(timecardHeader.getProjectEmployeeId() == null || timecardHeader.getProjectEmployeeId() == 0 ? null : timecardHeader.getProjectEmployeeId());
+			    	timecardHeader.setProjectLocationId(timecardHeader.getProjectLocationId() == null || timecardHeader.getProjectLocationId() == 0 ? null : timecardHeader.getProjectLocationId());
+			    	timecardHeader.setUnionLocalId(timecardHeader.getUnionLocalId() == null || timecardHeader.getUnionLocalId() == 0 ? null : timecardHeader.getUnionLocalId());
+			    	timecardHeader.setBatchId(timecardHeader.getBatchId() == null || timecardHeader.getBatchId() == 0 ? null : timecardHeader.getBatchId());
+			    	timecardHeader.setEorEmployeeId(timecardHeader.getEorEmployeeId() == null || timecardHeader.getEorEmployeeId() == 0 ? null : timecardHeader.getEorEmployeeId());
+			    	timecardHeader.setPrevTypeCardTypeId(timecardHeader.getPrevTypeCardTypeId() == null || timecardHeader.getPrevTypeCardTypeId() == 0 ? null : timecardHeader.getPrevTypeCardTypeId());
+			    	timecardHeader.setTimecardHeaderAdjustedFromId(timecardHeader.getTimecardHeaderAdjustedFromId() == null || timecardHeader.getTimecardHeaderAdjustedFromId() == 0 ? null : timecardHeader.getTimecardHeaderAdjustedFromId());
+			    	timecardHeader.setTimecardTypeId(timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0 ? null : timecardHeader.getTimecardTypeId());
+			    	
 					timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 					
 					// save TC expenses from project Employee

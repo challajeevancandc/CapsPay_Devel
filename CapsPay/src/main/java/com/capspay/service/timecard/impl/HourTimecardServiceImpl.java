@@ -320,6 +320,21 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setDeleted(0);
 				timecardHeaderDto.setUpdateDatetime(new Date());
 				BeanUtils.copyProperties(timecardHeaderDto, timecardHeader);
+				
+				timecardHeader.setTimecardHeaderId(timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0 ? null : timecardHeader.getTimecardHeaderId());
+		    	timecardHeader.setClientProductionJobNumberId(timecardHeader.getClientProductionJobNumberId() == null || timecardHeader.getClientProductionJobNumberId() == 0 ? null : timecardHeader.getClientProductionJobNumberId());
+		    	timecardHeader.setContractId(timecardHeader.getContractId() == null || timecardHeader.getContractId() == 0 ? null : timecardHeader.getContractId());
+		    	timecardHeader.setLocationId(timecardHeader.getLocationId() == null || timecardHeader.getLocationId() == 0 ? null : timecardHeader.getLocationId());
+		    	timecardHeader.setOccupationId(timecardHeader.getOccupationId() == null || timecardHeader.getOccupationId() == 0 ? null : timecardHeader.getOccupationId());
+		    	timecardHeader.setProjectEmployeeId(timecardHeader.getProjectEmployeeId() == null || timecardHeader.getProjectEmployeeId() == 0 ? null : timecardHeader.getProjectEmployeeId());
+		    	timecardHeader.setProjectLocationId(timecardHeader.getProjectLocationId() == null || timecardHeader.getProjectLocationId() == 0 ? null : timecardHeader.getProjectLocationId());
+		    	timecardHeader.setUnionLocalId(timecardHeader.getUnionLocalId() == null || timecardHeader.getUnionLocalId() == 0 ? null : timecardHeader.getUnionLocalId());
+		    	timecardHeader.setBatchId(timecardHeader.getBatchId() == null || timecardHeader.getBatchId() == 0 ? null : timecardHeader.getBatchId());
+		    	timecardHeader.setEorEmployeeId(timecardHeader.getEorEmployeeId() == null || timecardHeader.getEorEmployeeId() == 0 ? null : timecardHeader.getEorEmployeeId());
+		    	timecardHeader.setPrevTypeCardTypeId(timecardHeader.getPrevTypeCardTypeId() == null || timecardHeader.getPrevTypeCardTypeId() == 0 ? null : timecardHeader.getPrevTypeCardTypeId());
+		    	timecardHeader.setTimecardHeaderAdjustedFromId(timecardHeader.getTimecardHeaderAdjustedFromId() == null || timecardHeader.getTimecardHeaderAdjustedFromId() == 0 ? null : timecardHeader.getTimecardHeaderAdjustedFromId());
+		    	timecardHeader.setTimecardTypeId(timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0 ? null : timecardHeader.getTimecardTypeId());
+				
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
@@ -669,6 +684,21 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	private void saveOrUpdateTimecardGross(TimecardGross timecardGross) {
+		
+		timecardGross.setTimecardHeaderId(timecardGross.getTimecardHeaderId() == null || timecardGross.getTimecardHeaderId() == 0 ? null : timecardGross.getTimecardHeaderId());
+    	timecardGross.setTimecardDayId(timecardGross.getTimecardDayId() == null || timecardGross.getTimecardDayId() == 0 ? null : timecardGross.getTimecardDayId());
+    	timecardGross.setClientProductionJobNumberId(timecardGross.getClientProductionJobNumberId() == null || timecardGross.getClientProductionJobNumberId() == 0 ? null : timecardGross.getClientProductionJobNumberId());
+    	timecardGross.setContractId(timecardGross.getContractId() == null || timecardGross.getContractId() == 0 ? null : timecardGross.getContractId());
+    	timecardGross.setLocationId(timecardGross.getLocationId() == null || timecardGross.getLocationId() == 0 ? null : timecardGross.getLocationId());
+    	timecardGross.setOccupationId(timecardGross.getOccupationId() == null || timecardGross.getOccupationId() == 0 ? null : timecardGross.getOccupationId());
+    	timecardGross.setPayTypeId(timecardGross.getPayTypeId() == null || timecardGross.getPayTypeId() == 0 ? null : timecardGross.getPayTypeId());
+    	timecardGross.setProjectEmployeeId(timecardGross.getProjectEmployeeId() == null || timecardGross.getProjectEmployeeId() == 0 ? null : timecardGross.getProjectEmployeeId());
+    	timecardGross.setProjectLocationId(timecardGross.getProjectLocationId() == null || timecardGross.getProjectLocationId() == 0 ? null : timecardGross.getProjectLocationId());
+    	timecardGross.setContractUnionScheduleOccupationId(timecardGross.getContractUnionScheduleOccupationId() == null || timecardGross.getContractUnionScheduleOccupationId() == 0 ? null : timecardGross.getContractUnionScheduleOccupationId());
+    	timecardGross.setTimecardDayHnwPayoutId(timecardGross.getTimecardDayHnwPayoutId() == null || timecardGross.getTimecardDayHnwPayoutId() == 0 ? null : timecardGross.getTimecardDayHnwPayoutId());
+    	timecardGross.setUnionLocalId(timecardGross.getUnionLocalId() == null || timecardGross.getUnionLocalId() == 0 ? null : timecardGross.getUnionLocalId());
+    	timecardGross.setTcFringePayoutId(timecardGross.getTcFringePayoutId() == null || timecardGross.getTcFringePayoutId() == 0 ? null : timecardGross.getTcFringePayoutId());
+    	
 		hourTimecardDao.saveOrUpdateTimecardGross(timecardGross);
 	}
 

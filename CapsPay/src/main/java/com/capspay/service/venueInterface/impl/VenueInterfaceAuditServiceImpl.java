@@ -20,6 +20,7 @@ public class VenueInterfaceAuditServiceImpl implements VenueInterfaceAuditServic
 	VenueInterfaceAuditDao venueInterfaceAuditDao;
 	
 	public void updateBatchStatus(VenueInterfaceAuditDto venueInterfaceAuditDto) {
+		venueInterfaceAuditDto.setInterfaceBatchId(venueInterfaceAuditDto.getInterfaceBatchId() == null || venueInterfaceAuditDto.getInterfaceBatchId() == 0 ? null : venueInterfaceAuditDto.getInterfaceBatchId());
 		venueInterfaceAuditDao.updateBatchStatus(venueInterfaceAuditDto);
 	}
 	
@@ -32,6 +33,8 @@ public class VenueInterfaceAuditServiceImpl implements VenueInterfaceAuditServic
 		VenueInterfaceAudit venueInterfaceAudit = new VenueInterfaceAudit();
 		venueInterfaceAuditDto.setCreatedDatetime(new Date());
 		BeanUtils.copyProperties(venueInterfaceAuditDto, venueInterfaceAudit);
+		
+		venueInterfaceAudit.setInterfaceBatchId(venueInterfaceAudit.getInterfaceBatchId() == null || venueInterfaceAudit.getInterfaceBatchId() == 0 ? null : venueInterfaceAudit.getInterfaceBatchId());
 		
 		venueInterfaceAudit = venueInterfaceAuditDao.saveOrUpdateVenueInterfaceAudit(venueInterfaceAudit);
 		BeanUtils.copyProperties(venueInterfaceAudit, venueInterfaceAuditDto);

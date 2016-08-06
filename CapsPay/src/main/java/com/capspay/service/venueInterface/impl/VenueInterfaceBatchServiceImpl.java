@@ -30,6 +30,11 @@ public class VenueInterfaceBatchServiceImpl implements VenueInterfaceBatchServic
 	public VenueInterfaceBatchDto saveOrUpdateVenueInterfaceBatch(VenueInterfaceBatchDto venueInterfaceBatchDto) {
 		VenueInterfaceBatch venueInterfaceBatch = new VenueInterfaceBatch();
 		BeanUtils.copyProperties(venueInterfaceBatchDto, venueInterfaceBatch);
+		
+		venueInterfaceBatch.setBatchId(venueInterfaceBatch.getBatchId() == null || venueInterfaceBatch.getBatchId() == 0 ? null : venueInterfaceBatch.getBatchId());
+		venueInterfaceBatch.setProjectId(venueInterfaceBatch.getProjectId() == null || venueInterfaceBatch.getProjectId() == 0 ? null : venueInterfaceBatch.getProjectId());
+		venueInterfaceBatch.setClientId(venueInterfaceBatch.getClientId() == null || venueInterfaceBatch.getClientId() == 0 ? null : venueInterfaceBatch.getClientId());
+		
 		venueInterfaceBatch = venueInterfaceBatchDao.saveOrUpdateVenueInterfaceBatch(venueInterfaceBatch);
 		BeanUtils.copyProperties(venueInterfaceBatch, venueInterfaceBatchDto);
 		return venueInterfaceBatchDto;
