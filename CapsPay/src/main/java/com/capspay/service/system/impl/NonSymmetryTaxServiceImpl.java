@@ -77,6 +77,15 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 				nonSymmetryTax.setUpdateCount(nonSymmetryTaxDto.getUpdateCount() + 1);
 				nonSymmetryTaxDao.deleteNonSymmetryTaxClientListForTax(nonSymmetryTaxDto.getNonSymmetryTaxId(), nonSymmetryTaxDto.getUpdateUser());
 			}
+			if (nonSymmetryTax.getEorId() == null || nonSymmetryTax.getEorId() == 0) {
+				nonSymmetryTax.setEorId(null);
+			}
+			if (nonSymmetryTax.getTaxTypeId() == null || nonSymmetryTax.getTaxTypeId() == 0) {
+				nonSymmetryTax.setTaxTypeId(null);
+			}
+			if (nonSymmetryTax.getTaxTypeToReplaceId() == null || nonSymmetryTax.getTaxTypeToReplaceId() == 0) {
+				nonSymmetryTax.setTaxTypeToReplaceId(null);
+			}
 			nonSymmetryTax.setUpdateDatetime(new Date());
 			nonSymmetryTax.setIsFlat(0);
 			nonSymmetryTax = this.nonSymmetryTaxDao.saveOrUpdateNonSymmetryTax(nonSymmetryTax);

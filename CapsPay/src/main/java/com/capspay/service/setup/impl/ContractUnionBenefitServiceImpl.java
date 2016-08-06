@@ -71,9 +71,13 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 			} else {
 				contractUnionBenefit.setUpdateCount(contractUnionBenefitDto.getUpdateCount() + 1);
 			}
+			if (contractUnionBenefit.getBenefitGroupId() == null || contractUnionBenefit.getBenefitGroupId() == 0) {
+				contractUnionBenefit.setBenefitGroupId(null);
+			}
+			if (contractUnionBenefit.getContractUnionId() == null || contractUnionBenefit.getContractUnionId() == 0) {
+				contractUnionBenefit.setContractUnionId(null);
+			}
 			contractUnionBenefit.setUpdateDatetime(new Date());
-			contractUnionBenefit.setBenefitGroupId(contractUnionBenefit.getBenefitGroupId() == null || contractUnionBenefit.getBenefitGroupId() == 0 ? null : contractUnionBenefit.getBenefitGroupId());
-			contractUnionBenefit.setContractUnionId(contractUnionBenefit.getContractUnionId() == null || contractUnionBenefit.getContractUnionId() == 0 ? null : contractUnionBenefit.getContractUnionId());
 			contractUnionBenefit = this.contractUnionBenefitDao.saveOrUpdateContractUnionBenefit(contractUnionBenefit);
 			BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);
 			

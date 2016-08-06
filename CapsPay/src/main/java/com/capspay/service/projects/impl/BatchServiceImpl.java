@@ -123,8 +123,17 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					checkConcurrencyControl(batch.getUpdateCount(), batchDto.getUpdateCount());
 				}
 				
-				if (batchDto.getOfficeInvoiceId() == null) {
+				if (batchDto.getOfficeInvoiceId() == null || batchDto.getOfficeInvoiceId() == 0) {
 					batchDto.setOfficeInvoiceId(batchDto.getOfficeId());
+				}
+				if (batchDto.getClientProductionJobNumberId() == null || batchDto.getClientProductionJobNumberId() == 0) {
+					batchDto.setClientProductionJobNumberId(null);
+				}
+				if (batchDto.getProjectLocationId() == null || batchDto.getProjectLocationId() == 0) {
+					batchDto.setProjectLocationId(null);
+				}
+				if (batchDto.getProjectSpecialRuleId() == null || batchDto.getProjectSpecialRuleId() == 0) {
+					batchDto.setProjectSpecialRuleId(null);
 				}
 				
 				if (batchDto.getDueDate().equals(ApplicationConstants.EMPTY_STRING)) {
