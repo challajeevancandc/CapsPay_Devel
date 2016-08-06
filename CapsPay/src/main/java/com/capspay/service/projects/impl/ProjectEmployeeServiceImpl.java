@@ -557,6 +557,10 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 		timecardExpense.setTk9Value(StringUtils.isBlank(timecardExpenseDto.getTk9Value()) ? null : timecardExpenseDto.getTk9Value());
 		timecardExpense.setTk10Value(StringUtils.isBlank(timecardExpenseDto.getTk10Value()) ? null : timecardExpenseDto.getTk10Value());
 		
+		timecardExpense.setClientProdJobNumberId(timecardExpense.getClientProdJobNumberId() == null || timecardExpense.getClientProdJobNumberId() == 0 ? null : timecardExpense.getClientProdJobNumberId());
+		timecardExpense.setLocationId(timecardExpense.getLocationId() == null || timecardExpense.getLocationId() == 0 ? null : timecardExpense.getLocationId());
+		timecardExpense.setProjectLocationId(timecardExpense.getProjectLocationId() == null || timecardExpense.getProjectLocationId() == 0 ? null : timecardExpense.getProjectLocationId());
+		timecardExpense.setPayTypeId(timecardExpense.getPayTypeId() == null || timecardExpense.getProjectLocationId() == 0 ? null : timecardExpense.getProjectLocationId());
 		expenseDao.saveOrUpdateExpense(timecardExpense);
 	}
 
