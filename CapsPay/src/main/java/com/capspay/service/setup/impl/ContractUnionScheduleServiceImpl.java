@@ -100,7 +100,7 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 
 				contractUnionSchedule.setUpdateDateTime(new Date());
 				contractUnionSchedule.setMinimumCallHours(new BigDecimal(0.00));
-
+				contractUnionSchedule.setTimeCardTypeId(contractUnionSchedule.getTimeCardTypeId() == null || contractUnionSchedule.getTimeCardTypeId() == 0 ? null : contractUnionSchedule.getTimeCardTypeId());
 				contractUnionSchedule = this.contractUnionScheduleDao.saveOrUpdateContractUnionSchedule(contractUnionSchedule);
 				BeanUtils.copyProperties(contractUnionSchedule, contractUnionScheduleDto);
 			}

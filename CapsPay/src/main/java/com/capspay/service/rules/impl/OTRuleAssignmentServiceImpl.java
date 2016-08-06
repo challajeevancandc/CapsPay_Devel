@@ -72,6 +72,13 @@ public class OTRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 			if(otRuleAssignment.getContractUnionScheduleId() == null || otRuleAssignment.getContractUnionScheduleId() <= 0 ) {
 				otRuleAssignment.setContractUnionScheduleId(null);
 			}
+			
+			otRuleAssignment.setBudgetTypeId(otRuleAssignment.getBudgetTypeId() == null || otRuleAssignment.getBudgetTypeId() == 0 ? null : otRuleAssignment.getBudgetTypeId());
+			otRuleAssignment.setContractTypeId(otRuleAssignment.getContractTypeId() == null || otRuleAssignment.getContractTypeId() == 0 ? null : otRuleAssignment.getContractTypeId());
+			otRuleAssignment.setProjectCategoryId(otRuleAssignment.getProjectCategoryId() == null || otRuleAssignment.getProjectCategoryId() == 0 ? null : otRuleAssignment.getProjectCategoryId());
+			otRuleAssignment.setProjectSpecialRuleId(otRuleAssignment.getProjectSpecialRuleId() == null || otRuleAssignment.getProjectSpecialRuleId() == 0 ? null : otRuleAssignment.getProjectSpecialRuleId());
+			otRuleAssignment.setOtRuleId(otRuleAssignment.getOtRuleId() == null || otRuleAssignment.getOtRuleId() == 0 ? null : otRuleAssignment.getOtRuleId());
+			
 			otRuleAssignment.setUpdateDatetime(new Date());
 			otRuleAssignment.setEffectiveDate(effectiveDate);
 			otRuleAssignment = this.otRuleAssignmentDao.saveOrUpdateOTRuleAssignment(otRuleAssignment);

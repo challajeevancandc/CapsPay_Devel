@@ -79,6 +79,11 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 			}
 			consecDayRuleAssignment.setUpdateDatetime(new Date());
 			
+			consecDayRuleAssignment.setBudgetTypeId(consecDayRuleAssignment.getBudgetTypeId() == null || consecDayRuleAssignment.getBudgetTypeId() == 0 ? null : consecDayRuleAssignment.getBudgetTypeId());
+			consecDayRuleAssignment.setContractTypeId(consecDayRuleAssignment.getContractTypeId() == null || consecDayRuleAssignment.getContractTypeId() == 0 ? null : consecDayRuleAssignment.getContractTypeId());
+			consecDayRuleAssignment.setProjectCategoryId(consecDayRuleAssignment.getProjectCategoryId() == null || consecDayRuleAssignment.getProjectCategoryId() == 0 ? null : consecDayRuleAssignment.getProjectCategoryId());
+			consecDayRuleAssignment.setProjectSpecialRuleId(consecDayRuleAssignment.getProjectSpecialRuleId() == null || consecDayRuleAssignment.getProjectSpecialRuleId() == 0 ? null : consecDayRuleAssignment.getProjectSpecialRuleId());
+			
 			consecDayRuleAssignment = consecDayRuleAssignmentDao.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignment);
 			BeanUtils.copyProperties(consecDayRuleAssignment, consecDayRuleAssignmentDto);
 			return consecDayRuleAssignmentDto;
