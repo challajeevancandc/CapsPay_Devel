@@ -905,3 +905,5 @@ ADD CONSTRAINT FK_Cl_Client_Client_Type_Id FOREIGN KEY (Client_Type_Id)
 
 ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment ADD Employee_Ganishment_Description VARCHAR(255)
 GO
+
+UPDATE CapsPay.Rp_Report SET Is_Crystal = 0, File_Name = 'payroll_summary_aeg.jasper', Updated_On = GETDATE(), Update_Count = Update_Count + 1 WHERE Report_Code = 'TJ_PAYSUMAEG'
