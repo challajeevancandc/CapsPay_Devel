@@ -64,6 +64,7 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 				categoryType.setUpdateCount(categoryTypeDto.getUpdateCount() + 1);
 			}
 			categoryType.setUpdateDatetime(new Date());
+			categoryType.setEorId(categoryType.getEorId() == null || categoryType.getEorId() == 0 ? null : categoryType.getEorId());
 			categoryType = this.categoryTypeDao.saveOrUpdateCategoryType(categoryType);
 			BeanUtils.copyProperties(categoryType, categoryTypeDto);
 			return categoryTypeDto;

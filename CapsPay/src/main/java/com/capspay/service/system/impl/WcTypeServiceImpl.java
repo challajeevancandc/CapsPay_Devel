@@ -65,6 +65,7 @@ public class WcTypeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				wcType.setUpdateCount(wcTypeDto.getUpdateCount() + 1);
 			}
 			wcType.setUpdateDatetime(new Date());
+			wcType.setContractTypeId(wcType.getContractTypeId() == null || wcType.getContractTypeId() == 0 ? null : wcType.getContractTypeId());
 			wcType = this.wcTypeDao.saveOrUpdateWcType(wcType);
 			BeanUtils.copyProperties(wcType, wcTypeDto);
 			return wcTypeDto;

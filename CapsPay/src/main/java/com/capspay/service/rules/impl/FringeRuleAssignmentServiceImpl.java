@@ -72,7 +72,9 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 			if (fringeRuleAssignment.getContractUnionScheduleId() == null || fringeRuleAssignment.getContractUnionScheduleId() == 0) {
 				fringeRuleAssignment.setContractUnionScheduleId(null);
 			}
-		
+			fringeRuleAssignment.setBudgetTypeId(fringeRuleAssignment.getBudgetTypeId() == null || fringeRuleAssignment.getBudgetTypeId() == 0 ? null : fringeRuleAssignment.getBudgetTypeId());
+			fringeRuleAssignment.setProjectCategoryId(fringeRuleAssignment.getProjectCategoryId() == null || fringeRuleAssignment.getProjectCategoryId() == 0 ? null : fringeRuleAssignment.getProjectCategoryId());
+			fringeRuleAssignment.setProjectSpecialRuleId(fringeRuleAssignment.getProjectSpecialRuleId() == null || fringeRuleAssignment.getProjectSpecialRuleId() == 0 ? null : fringeRuleAssignment.getProjectSpecialRuleId());
 			fringeRuleAssignment = this.fringeRuleAssignmentDao.saveOrUpdateFringeRuleAssignment(fringeRuleAssignment);
 			BeanUtils.copyProperties(fringeRuleAssignment,fringeRuleAssignmentDto);
 			return fringeRuleAssignmentDto;

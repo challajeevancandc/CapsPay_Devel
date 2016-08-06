@@ -71,6 +71,7 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 				clientBillingContact.setUpdateCount(clientBillingContactDto.getUpdateCount() + 1);
 			}
 			clientBillingContact.setUpdateDatetime(new Date());
+			clientBillingContact.setClientId(clientBillingContact.getClientId() == null || clientBillingContact.getClientId() == 0 ? null : clientBillingContact.getClientId());
 			clientBillingContact = this.clientBillingContactDao.saveOrUpdateClientBillingContact(clientBillingContact);
 			BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);
 			return clientBillingContactDto;
