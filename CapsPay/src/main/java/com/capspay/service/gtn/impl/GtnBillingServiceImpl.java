@@ -88,9 +88,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			BillingFee billingFee = new BillingFee();
 			
 			//Load Client Payroll Weeks
-			clientPayrollWeeks =  gtnBillingDao.getClientPayrollWeeks(clientId); // all the time it is coming 0 in Existing
+			clientPayrollWeeks =  gtnBillingDao.getClientPayrollWeeks(clientId); 
 			
-			// Non Flat List
+			// get feesable Non Flat List 
 			feesableGrossNonFlatList = gtnBillingDao.getFeesableGrossNonFlatList(invoiceGroupId);
 			
 			if (feesableGrossNonFlatList != null && !feesableGrossNonFlatList.isEmpty()) {
@@ -102,6 +102,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				gtnTimecardBillingListDto = feesableGrossListIterator.next();
 				
 				while (gtnTimecardBillingListDto != null) {
+					
 					gtnTimecardBillingDto = new GtnTimecardBillingDto();
 					
 					BeanUtils.copyProperties(gtnTimecardBillingListDto, gtnTimecardBillingDto);
@@ -280,9 +281,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									/*gtnTimecardBillingListDto.setFeesable(BigDecimal.ZERO);
 									gtnTimecardBillingListDto.setCalculatedOn(BigDecimal.ZERO);*/
 									
-									//Fee changed
 									if (gtnTimecardBillingDto.getFeesable().compareTo(BigDecimal.ZERO) > 0) {
-										
+										//Fee changed
 										gtnTimecardBillingDto.setIsFeeChange(true);
 										gtnTimecardBillingDto.setIsPersonChange(true);
 										gtnTimecardBillingDto.setIsPeriodChange(true);
@@ -290,7 +290,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 										gtnTimecardBillingDto.setIsBatchFee(false);
 										gtnTimecardBillingDto.setPreviousFeeTypeId(previousFeeTypeId);
 										adjustInvoiceTotalsWhenNecessary(gtnTimecardBillingDto);
-										
 									}
 									
 									gtnTimecardBillingDto.setFeeTypePersonFee(BigDecimal.ZERO);
@@ -395,7 +394,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							} else {
 								rateType = "?";
 							} 
-							
 							
 							if (gtnTimecardBillingDto != null && gtnTimecardBillingDto.getPreviousDescription() != null) {
 								if (gtnTimecardBillingDto.getPreviousDescription().length() > 50) {

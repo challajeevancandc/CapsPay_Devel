@@ -56,6 +56,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		
 		Map<Integer, List<GtnDeductionDto>> employeeDeductions = new HashMap<Integer, List<GtnDeductionDto>>();
 		
+		// get All deductions for the Invoice
 		List<HtgDeductionDto> gtnDeductionList = gtnDeductionDao.getGtnDeductionList(invoiceGroupId, payDate);
 		HtgDeductionDto gtnDeductionDto = new HtgDeductionDto();
 		DeductionDto detailDeduction = new DeductionDto();
@@ -181,17 +182,17 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 							if ((deductionDto.getPayCycle().equals("AP") || deductionDto.getPayCycle().equals("PC") || deductionDto.getPayCycle().equals("OT") || deductionDto.getPayCycle().equals("BD")) 
 									&& (deductionDto.getCalculatedDeduction().compareTo(BigDecimal.ZERO) > 0)) {
 
-								//Month Limit
+								// if CAP Monthly limit Amount is specified check MTD
 								if ((deductionDto.getCapMonthAmount().compareTo(BigDecimal.ZERO) > 0)) {
 									checkMonthLimit(deductionDto);
 								}
 								
-								//YTD Limit
+								//if CAP Annual limit Amount is specified check YTD
 								if ((deductionDto.getCapYtdAmount().compareTo(BigDecimal.ZERO) > 0)) {
 									checkYtdLimit(deductionDto);
 								}
 								
-								//LTD Limit
+								//if CAP Life time limit Amount is specified check LTD
 								if (deductionDto.getCapLifetimeAmount().compareTo(BigDecimal.ZERO) > 0) {
 									checkLtdLimit(deductionDto);
 								}
@@ -206,11 +207,13 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 					detailDeduction = new DeductionDto();
 					BeanUtils.copyProperties(deductionDto, detailDeduction);
 					if (gtnDeductionDto.getIsPreTax() == 1) {
+						// Pre Tax Deductions
 						detailDeduction.setSequence(preTaxSequence);
 						deductionDto.preTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + preTaxSequence , detailDeduction);
 						preTaxSequence++;
 
 					} else {
+						//Post Tax deductions
 						detailDeduction.setSequence(postTaxSequence);
 						deductionDto.postTaxDeductions.put(gtnDeductionDto.getEorEmployeeId() + "-" + postTaxSequence , detailDeduction);
 						postTaxSequence++;
@@ -224,6 +227,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 				}
 				
 				if ((gtnDeductionDto == null && previousEorEmployeeId > 0) || !gtnDeductionDto.getEorEmployeeId().equals(previousEorEmployeeId)) {
+					// Save calculated Deductions
 					deductionDto.setIsGTN(true);
 					deductionDto.setDeductionDate(payDate);
 					deductionDto.setUpdateUser(updateUser);
@@ -243,6 +247,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		HtgCurrentPeriodDeductionDto htgCurrentPeriodDeductionDto = new HtgCurrentPeriodDeductionDto();
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		
+		// get Previous Deduction amount if it has LTD
 		BigDecimal periodDeduction = getPreviousDeductionAmount(deductionDto, "LTD");
 
 		if (periodDeduction.compareTo(deductionDto.getCapLifetimeAmount()) >= 0) {
@@ -294,7 +299,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			// Top up includes original YTD Cap
 			capYtd = deductionDto.getTopUpLimit();
 		}
-
+		// get Previous Deduction amount if it has YTD
 		BigDecimal periodDeduction = getPreviousDeductionAmount(deductionDto, "YTD");
 
 		if (periodDeduction.compareTo(capYtd) >= 0) {
@@ -349,6 +354,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		HtgCurrentPeriodDeductionDto htgCurrentPeriodDeductionDto = new HtgCurrentPeriodDeductionDto();
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		
+		// get Previous Deduction amount if it has MTD
 		BigDecimal periodDeduction = getPreviousDeductionAmount(deductionDto, "MTD");
 
 		if (periodDeduction.compareTo(deductionDto.getCapMonthAmount()) >= 0) {
@@ -398,6 +404,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		HtgCurrentPeriodDeductionDto htgCurrentPeriodDeductionDto = new HtgCurrentPeriodDeductionDto();
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		
+		// get Previous Deduction amount
 		BigDecimal periodDeduction = getPreviousDeductionAmount(deductionDto, "PERIOD");
 
 		if (periodDeduction.compareTo(deductionDto.getCapWorkPeriodAmount()) >= 0) {
@@ -449,6 +456,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
 		
 		if (deductionDto.getTimecardHeaderId() != null && deductionDto.getTimecardHeaderId() > 0) {
+			// if it is Vacation or Holiday get Vacation Holiday Gross
 			VacationHolidayGross vacationHolidayGross = gtnDeductionDao.getVacationHolidayGross(deductionDto.getTimecardHeaderId());
 			
 			if (vacationHolidayGross != null) {
@@ -462,22 +470,22 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 			deductionDto.setAmountCalculatedOn(BigDecimal.ZERO);
 			deductionDto.setCalculateRate(BigDecimal.ZERO);
 		} else {
-			if (deductionDto.getCalcOn().equalsIgnoreCase("F") || deductionDto.getCalcOn().equalsIgnoreCase("G")) {		   
+			if (deductionDto.getCalcOn().equalsIgnoreCase("F") || deductionDto.getCalcOn().equalsIgnoreCase("G")) {	// FLAT or Gross
 				deductionDto.setAmountCalculatedOn(deductionDto.getPeriodGross());
 				
-			} else if (deductionDto.getCalcOn().equalsIgnoreCase("TG")) { 
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("TG")) {  // Taxable Gross
 				deductionDto.setAmountCalculatedOn(deductionDto.getPeriodTaxableGross());
 				
-			} else if (deductionDto.getCalcOn().equalsIgnoreCase("PG")) { 
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("PG")) { // Pensionable Gross
 				deductionDto.setAmountCalculatedOn(deductionDto.getPeriodPensionableGross());
 				
-			} else if (deductionDto.getCalcOn().equalsIgnoreCase("SG")) { 
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("SG")) {  // Scale Gross
 				deductionDto.setAmountCalculatedOn(deductionDto.getPeriodScaleGross());
 				
-			} else if (deductionDto.getCalcOn().equalsIgnoreCase("STG")) { 
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("STG")) { // 1X gross
 				deductionDto.setAmountCalculatedOn(deductionDto.getPeriod1XGross());
 				
-			} else if (deductionDto.getCalcOn().equalsIgnoreCase("H")) {   
+			} else if (deductionDto.getCalcOn().equalsIgnoreCase("H")) {   //Hours
 				deductionDto.setAmountCalculatedOn(deductionDto.getPeriodHours());
 				
 			} else if (deductionDto.getCalcOn().equalsIgnoreCase("STH")) { 
@@ -555,7 +563,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 		BigDecimal periodDeduction = BigDecimal.ZERO;
 		int j = 1;
 		DeductionDto deduction;
-		
+		// Check whether deducted already based on Limits in previous Timecards
 		if (deductionDto.getIsPreTax() == 1) {
 			deduction = deductionDto.preTaxDeductions.get(ApplicationConstants.EMPTY_STRING + deductionDto.getEorEmployeeId() + "-" + j);
 		} else {
