@@ -1364,6 +1364,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		}
 	},
+
+	// This is added to stop the double firing of single click event on the grid item, when doing the dblClick.
+	// In this instance onGridRecordSelect fires twice causing a null pointer on the load of the Occupation codes.
+	onBeforeGridRecordSelect: function(view, selectedRecord, item, index, event) {
+		var me = this;
+		
+		if (!me.selectedRecordId) me.selectedRecordId = [];		
+		if (me.selectedRecordId.indexOf(selectedRecord.get('projectEmployeeId')) != -1) return false;
+		
+		me.selectedRecordId = [];
+		me.selectedRecordId.push(selectedRecord.get('projectEmployeeId'));
+	},
 	
 	onGridRecordSelect : function (view, selectedRecord, item, index, event, eOpts ) {
 		try {
@@ -1379,15 +1391,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if(me.lookupReference('lookupEmployeeBtn')) {
 						me.lookupReference('lookupEmployeeBtn').disable();
 					}
-					
-					me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
-					
-					if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) 
-					{
-						me.lookupReference('timecardForm').loadRecord(selectedRecord);
-						me.setButtonsEnabled();
-					}
-					
+					var task = new Ext.util.DelayedTask(function() {
+						me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
+						
+						if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) 
+						{
+							me.lookupReference('timecardForm').loadRecord(selectedRecord);
+							me.setButtonsEnabled();
+						}
+					});
+					task.delay(100);					
 				} else {
 					me.setButtonsDisabled();
 					if(me.lookupReference('lookupEmployeeBtn')) {
