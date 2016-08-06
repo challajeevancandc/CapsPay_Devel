@@ -76,6 +76,12 @@ public class NightPremiumAssignmentServiceImpl extends ConcurrencyControllServic
 			if (nightPremiumAssignment.getContractUnionScheduleId() == null || nightPremiumAssignment.getContractUnionScheduleId() == 0) {
 				nightPremiumAssignment.setContractUnionScheduleId(null);
 			}
+			
+			nightPremiumAssignment.setBudgetTypeId(nightPremiumAssignment.getBudgetTypeId() == null || nightPremiumAssignment.getBudgetTypeId() == 0 ? null : nightPremiumAssignment.getBudgetTypeId());
+			nightPremiumAssignment.setContractTypeId(nightPremiumAssignment.getContractTypeId() == null || nightPremiumAssignment.getContractTypeId() == 0 ? null : nightPremiumAssignment.getContractTypeId());
+			nightPremiumAssignment.setProjectCategoryId(nightPremiumAssignment.getProjectCategoryId() == null || nightPremiumAssignment.getProjectCategoryId() == 0 ? null : nightPremiumAssignment.getProjectCategoryId());
+			nightPremiumAssignment.setProjectSpecialRuleId(nightPremiumAssignment.getProjectSpecialRuleId() == null || nightPremiumAssignment.getProjectSpecialRuleId() == 0 ? null : nightPremiumAssignment.getProjectSpecialRuleId());
+			
 			nightPremiumAssignment.setEffectiveDate(effectiveDate);
 			nightPremiumAssignment.setWorkState(ApplicationConstants.EMPTY_STRING);
 			nightPremiumAssignment = this.nightPremiumAssignmentDao.saveOrUpdateNightPremiumAssignment(nightPremiumAssignment);

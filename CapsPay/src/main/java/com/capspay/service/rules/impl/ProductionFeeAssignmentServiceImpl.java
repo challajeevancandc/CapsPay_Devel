@@ -73,6 +73,10 @@ public class ProductionFeeAssignmentServiceImpl extends ConcurrencyControllServi
 			if (productionFeeAssignment.getContractUnionScheduleOccupationId() == null || productionFeeAssignment.getContractUnionScheduleOccupationId() == 0) {
 				productionFeeAssignment.setContractUnionScheduleOccupationId(null);
 			}
+			productionFeeAssignment.setBudgetTypeId(productionFeeAssignment.getBudgetTypeId() == null || productionFeeAssignment.getBudgetTypeId() == 0 ? null : productionFeeAssignment.getBudgetTypeId());
+			productionFeeAssignment.setProjectCategoryId(productionFeeAssignment.getProjectCategoryId() == null || productionFeeAssignment.getProjectCategoryId() == 0 ? null : productionFeeAssignment.getProjectCategoryId());
+			productionFeeAssignment.setProjectSpecialRuleId(productionFeeAssignment.getProjectSpecialRuleId() == null || productionFeeAssignment.getProjectSpecialRuleId() == 0 ? null : productionFeeAssignment.getProjectSpecialRuleId());
+			
 			productionFeeAssignment = this.productionFeeAssignmentDao.saveOrUpdateProductionFeeAssignment(productionFeeAssignment);
 			BeanUtils.copyProperties(productionFeeAssignment, productionFeeAssignmentDto);
 			return productionFeeAssignmentDto;

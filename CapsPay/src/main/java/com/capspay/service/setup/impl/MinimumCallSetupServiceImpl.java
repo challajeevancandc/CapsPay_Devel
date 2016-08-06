@@ -64,6 +64,11 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 			if (minimumCallSetup.getContractUnionId() == null || minimumCallSetup.getContractUnionId() == 0) {
 				minimumCallSetup.setContractUnionId(null);
 			}
+			
+			minimumCallSetup.setBudgetTypeId(minimumCallSetup.getBudgetTypeId() == null || minimumCallSetup.getBudgetTypeId() == 0 ? null : minimumCallSetup.getBudgetTypeId());
+			minimumCallSetup.setContractTypeId(minimumCallSetup.getContractTypeId() == null || minimumCallSetup.getContractTypeId() == 0 ? null : minimumCallSetup.getContractTypeId());
+			minimumCallSetup.setProjectCategoryId(minimumCallSetup.getProjectCategoryId() == null || minimumCallSetup.getProjectCategoryId() == 0 ? null : minimumCallSetup.getProjectCategoryId());
+			minimumCallSetup.setProjectSpecialRuleId(minimumCallSetup.getProjectSpecialRuleId() == null || minimumCallSetup.getProjectSpecialRuleId() == 0 ? null : minimumCallSetup.getProjectSpecialRuleId());
 
 			minimumCallSetup = this.minimumCallSetupDao.saveOrUpdateMinimumCallSetup(minimumCallSetup);
 
