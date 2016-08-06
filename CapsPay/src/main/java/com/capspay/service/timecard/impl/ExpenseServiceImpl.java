@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -113,6 +112,12 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 				
 				expense.setUpdateDatetime(new Date());
+				
+				expense.setClientProdJobNumberId(expense.getClientProdJobNumberId() == null || expense.getClientProdJobNumberId() == 0 ? null : expense.getClientProdJobNumberId());
+				expense.setLocationId(expense.getLocationId() == null || expense.getLocationId() == 0 ? null : expense.getLocationId());
+				expense.setProjectLocationId(expense.getProjectLocationId() == null || expense.getProjectLocationId() == 0 ? null : expense.getProjectLocationId());
+				expense.setPayTypeId(expense.getPayTypeId() == null || expense.getProjectLocationId() == 0 ? null : expense.getProjectLocationId());
+				
 				expense = this.expenseDao.saveOrUpdateExpense(expense);
 				BeanUtils.copyProperties(expense, expenseDto);
 			return expenseDto;
