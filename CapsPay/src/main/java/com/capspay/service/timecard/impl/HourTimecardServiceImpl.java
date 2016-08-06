@@ -188,6 +188,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					BeanUtils.copyProperties(hourTimecardDto, projectEmployee);
 					projectEmployee.setDeleted(0);
 					projectEmployee.setUpdateDatetime(new Date());
+					projectEmployee.setDepartmentId(projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0 ? null : projectEmployee.getDepartmentId());
 					projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 					hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 					
@@ -531,6 +532,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									detailPrjEmployee.setUpdateDatetime(new Date());
 									detailPrjEmployee.setUpdateCount(0);
 									detailPrjEmployee.setProjectId(hourTimecardDto.getProjectId());
+									detailPrjEmployee.setDepartmentId(detailPrjEmployee.getDepartmentId() == null || detailPrjEmployee.getDepartmentId() == 0 ? null : detailPrjEmployee.getDepartmentId());
 									detailPrjEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(detailPrjEmployee);
 									BeanUtils.copyProperties(detailPrjEmployee, timecardGrossDto);
 									
