@@ -187,6 +187,17 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			this.enableButtonsOnRecordSelection(this.currentForm);
 		}
 	},
+	
+	// On Before grid item is clicked. - Refer TimecardController.js for an implementation of the same.
+	// This is added to stop the double firing of single click event on the grid item, when doing the dblClick.
+	// In this instance onGridRecordSelect fires twice.
+	onBeforeGridRecordSelect: function(view, rec, item, index, event) {
+		var me = this;
+		
+		if (!me.selectedRecordId) {
+			me.selectedRecordId = []
+		};		 
+	},
 	/*common code is used to provide reset functionality in the any form*/
 	resetFormFields : function(currentForm) {
 		//reset the form field
