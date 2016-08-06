@@ -459,6 +459,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				projectEmployee.setDeleted(0);
 				projectEmployee.setUpdateDatetime(new Date());
 				projectEmployee.setClientEmployeeId(oneDaySagHeaderDto.getEmployeeId());
+				projectEmployee.setDepartmentId(projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0 ? null : projectEmployee.getDepartmentId());
 				projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 				oneDaySagHeaderDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 
@@ -545,7 +546,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				if (crewTimecardDto.getHireLocationId() == null || crewTimecardDto.getHireLocationId() == 0) {
 					projectEmployee.setHireLocationId(null);
 				}
-
+				projectEmployee.setDepartmentId(projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0 ? null : projectEmployee.getDepartmentId());
 				projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 				crewTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 
@@ -621,6 +622,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				hourTimecardDto.setProjectEmployeeId(null);
 				BeanUtils.copyProperties(projectEmployee, hourTimecardDto);
 				projectEmployee.setDeleted(0);
+				projectEmployee.setDepartmentId(projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0 ? null : projectEmployee.getDepartmentId());
 				projectEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 				hourTimecardDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 

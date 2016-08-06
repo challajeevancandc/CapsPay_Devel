@@ -292,6 +292,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				projectEmployee.setDeleted(0);
 				projectEmployee.setUpdateDatetime(new Date());
 				projectEmployee.setClientEmployeeId(oneDaySagHeaderDto.getEmployeeId());
+				projectEmployee.setDepartmentId(projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0 ? null : projectEmployee.getDepartmentId());
 				projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 				oneDaySagHeaderDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
 				

@@ -332,6 +332,8 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							projectEmployee.setDeleted(0);
 							projectEmployee.setUpdateDatetime(new Date());
 							projectEmployee.setHireLocationId(projectEmployee.getHireLocationId() == null || projectEmployee.getHireLocationId() == 0 ? null : projectEmployee.getHireLocationId());
+							projectEmployee.setDepartmentId(projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0 ? null : projectEmployee.getDepartmentId());
+							
 							projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
 							/*if (projectEmployee.getProjectEmployeeId() > 0) {
 								projectEmployeeDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
@@ -352,6 +354,7 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 							} else {
 								projectEmployee.setUpdateCount(projectEmployeeDto.getUpdateCount() + 1);
 								projectEmployee.setUpdateDatetime(new Date());
+								projectEmployee.setDepartmentId(projectEmployee.getDepartmentId() == null || projectEmployee.getDepartmentId() == 0 ? null : projectEmployee.getDepartmentId());
 								projectEmployee = this.projectEmployeeDao.saveOrUpdateProjectEmployee(projectEmployee);
 							}
 						}
