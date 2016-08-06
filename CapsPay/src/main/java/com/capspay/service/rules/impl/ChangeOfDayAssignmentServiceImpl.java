@@ -17,6 +17,7 @@ import com.capspay.dto.rules.ChangeOfDayAssignmentDto;
 import com.capspay.model.rules.ChangeOfDayAssignment;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.ChangeOfDayAssignmentService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "changeOfDayAssignmentService")
 @Transactional
@@ -77,7 +78,10 @@ public class ChangeOfDayAssignmentServiceImpl extends ConcurrencyControllService
 			if (changeOfDayAssignment.getContractUnionScheduleOccupationId() == null || changeOfDayAssignment.getContractUnionScheduleOccupationId() == 0) {
 				changeOfDayAssignment.setContractUnionScheduleOccupationId(null);
 			}
-		
+			changeOfDayAssignment.setBudgetTypeId(changeOfDayAssignment.getBudgetTypeId() == null || changeOfDayAssignment.getBudgetTypeId() == 0 ? null : changeOfDayAssignment.getBudgetTypeId());
+			changeOfDayAssignment.setProjectCategoryId(changeOfDayAssignment.getProjectCategoryId() == null || changeOfDayAssignment.getProjectCategoryId() == 0 ? null : changeOfDayAssignment.getProjectCategoryId());
+			changeOfDayAssignment.setProjectSpecialRuleId(changeOfDayAssignment.getProjectSpecialRuleId() == null || changeOfDayAssignment.getProjectSpecialRuleId() == 0 ? null : changeOfDayAssignment.getProjectSpecialRuleId());
+			
 			changeOfDayAssignment = this.changeOfDayAssignmentDao.saveOrUpdateChangeOfDayAssignment(changeOfDayAssignment);
 			BeanUtils.copyProperties(changeOfDayAssignment,changeOfDayAssignmentDto);
 			return changeOfDayAssignmentDto;
