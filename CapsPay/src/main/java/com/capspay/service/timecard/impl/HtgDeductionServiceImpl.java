@@ -176,7 +176,6 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			    			
 						} else {
 							//postTaxDeductions
-							
 							BeanUtils.copyProperties(deductionDto, deductionDataDto);
 							deductionDto.postTaxDeductions.put(EMPTY_STRING + htgDeductionDto.getEorEmployeeId() + HYPHEN + postTaxSequence, deductionDataDto);
 			    			postTaxSequence++;
@@ -212,6 +211,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		
 		HtgCurrentPeriodDeductionDto htgCurrentPeriodDeductionDto = new HtgCurrentPeriodDeductionDto();
 		
+		// get previous Deduction 
 		htgCurrentPeriodDeductionDto = htgDeductionDao.getTotalDeductionLTDLimit(deductionDto.getEorEmployeeDeductionId(), deductionDto.getContractUnionDeductionId(), 
 				deductionDto.getBatchDeductionId(), deductionDto.getEorEmployeeId());
 		
@@ -246,6 +246,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		
 		BigDecimal capYtdLimit = deductionDto.getCapYtdAmount().add(deductionDto.getTopUpLimit());
 		
+		// getprevious Deduction
 		htgCurrentPeriodDeductionDto = htgDeductionDao.getTotalDeductionYTDLimit(deductionDto.getEorEmployeeDeductionId(), deductionDto.getContractUnionDeductionId(), 
 				deductionDto.getBatchDeductionId(), deductionDto.getEorEmployeeId(), deductionDto.getPayDate());
 		
@@ -280,6 +281,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 		
 		HtgCurrentPeriodDeductionDto htgCurrentPeriodDeductionDto = new HtgCurrentPeriodDeductionDto();
 		
+		// getprevious Deduction
 		htgCurrentPeriodDeductionDto = htgDeductionDao.getTotalDeductionMTDLimit(deductionDto.getEorEmployeeDeductionId(), deductionDto.getContractUnionDeductionId(), 
 				deductionDto.getBatchDeductionId(), deductionDto.getEorEmployeeId(), deductionDto.getPayDate());
 		
@@ -389,7 +391,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			deductionDto.setAmountCalculatedOn(deductionDto.getPeriodDays());
 		} 
 		
-		//Reduce CalculatedOnAmount by Employee Fringes
+		//Reduce CalculatedOnAmount by Employee Fringes vacation / Holiday
 		if (deductionDto.getIsExcludeVacation() == 1 && deductionDto.getPeriodVac().compareTo(BigDecimal.ZERO) > 0) {
 			
 			if (deductionDto.getPeriodVac().compareTo(deductionDto.getAmountCalculatedOn()) <= 0) {
@@ -431,5 +433,4 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			deductionDto.postTaxDeductions.put(EMPTY_STRING + deductionDto.getEorEmployeeDeductionId() + HYPHEN , deductionDto);
 		}
 	}
-
 }
