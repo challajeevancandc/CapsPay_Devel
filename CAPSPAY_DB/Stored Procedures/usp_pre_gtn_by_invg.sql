@@ -840,8 +840,8 @@ AS
                                                        AND tch.is_deleted = 0
           INNER JOIN #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
           WHERE      emp_type.employee_type LIKE 'NRA%'
-                     AND ((emp_m.nra_expiry_date IS NULL)
-                           OR (emp_m.nra_expiry_date < tcg.work_start_date))
+                     AND ((emp.nra_expiry_date IS NULL)
+                           OR (emp.nra_expiry_date < tcg.work_start_date))
 
           -- Employee with payroll after Adjustment started
           INSERT INTO #tmp_invalid_timecards
