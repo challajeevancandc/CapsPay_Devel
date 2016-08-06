@@ -55,6 +55,9 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 				projectBenefitGroup.setUpdateCount(projectBenefitGroupDto.getUpdateCount() + 1);
 			}
 			projectBenefitGroup.setUpdateDatetime(new Date());
+			projectBenefitGroup.setBenefitGroupId(projectBenefitGroup.getBenefitGroupId() == null || projectBenefitGroup.getBenefitGroupId() == 0 ? null : projectBenefitGroup.getProjectBenefitGroupId());
+			projectBenefitGroup.setBenefitProjectId(projectBenefitGroup.getBenefitProjectId() == null || projectBenefitGroup.getBenefitProjectId() == 0 ? null : projectBenefitGroup.getBenefitProjectId());
+			projectBenefitGroup.setBenefitSubProjectId(projectBenefitGroup.getBenefitSubProjectId() == null || projectBenefitGroup.getBenefitSubProjectId() == 0 ? null : projectBenefitGroup.getBenefitSubProjectId());
 			projectBenefitGroup = this.projectBenefitGroupDao.saveOrUpdateProjectBenefitGroup(projectBenefitGroup);
 			BeanUtils.copyProperties(projectBenefitGroup, projectBenefitGroupDto);
 			return projectBenefitGroupDto;

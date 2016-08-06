@@ -25,6 +25,7 @@ public class FringeRuleAssignmentDto implements Serializable {
 	private String projectSpecialRule;
 	private Integer projectSpecialRuleId;
 	private String projectCategory;
+	private Integer hireLocationId;
 	private Integer projectCategoryId;
 	private String fringeRuleId;
 	private Integer deleted = 0;
@@ -271,4 +272,12 @@ public class FringeRuleAssignmentDto implements Serializable {
 		this.unionId = unionId;
 	}
 
+	public Integer getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Integer hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+	
 }
