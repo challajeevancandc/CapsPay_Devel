@@ -3720,7 +3720,7 @@ Alter table Hg_Ot_Rule Alter Column Is_Deleted bit
 GO
 Alter table Hg_Ot_Rule Alter Column Is_Standard_Rule bit
 GO
-Alter table Hg_Ot_Rule Alter Column Ot_Rule_Id bigint
+Alter table Hg_Ot_Rule Alter Column Ot_Rule_Id SMALLINT
 GO
 Alter table Hg_Ot_Rule Alter Column Rule_Name varchar(100)
 GO
@@ -3756,7 +3756,7 @@ Alter table Hg_Ot_Rule_Assignment Alter Column Number_Of_Days_Worked int
 GO
 Alter table Hg_Ot_Rule_Assignment Alter Column Ot_Rule_Assignment_Id bigint
 GO
-Alter table Hg_Ot_Rule_Assignment Alter Column Ot_Rule_Id bigint
+Alter table Hg_Ot_Rule_Assignment Alter Column Ot_Rule_Id SMALLINT
 GO
 Alter table Hg_Ot_Rule_Assignment Alter Column Project_Category_Id tinyint
 GO
@@ -3834,7 +3834,7 @@ Alter table Hg_Ot_Rule_Header Alter Column Is_Wk_Tot_Include_Travel bit
 GO
 Alter table Hg_Ot_Rule_Header Alter Column Ot_Rule_Header_Id bigint
 GO
-Alter table Hg_Ot_Rule_Header Alter Column Ot_Rule_Id bigint
+Alter table Hg_Ot_Rule_Header Alter Column Ot_Rule_Id SMALLINT
 GO
 Alter table Hg_Ot_Rule_Header Alter Column Rule_Calc_Method varchar(10)
 GO
@@ -7140,7 +7140,7 @@ Alter table Tc_Timecard_Day Alter Column Occupation_Id int
 GO
 Alter table Tc_Timecard_Day Alter Column Ot_Premium_Based_On decimal(6,4)
 GO
-Alter table Tc_Timecard_Day Alter Column Ot_Rule_Id int
+Alter table Tc_Timecard_Day Alter Column Ot_Rule_Id SMALLINT
 GO
 Alter table Tc_Timecard_Day Alter Column OT_rule_name varchar(100)
 GO

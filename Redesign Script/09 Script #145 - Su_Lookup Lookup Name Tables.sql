@@ -130,7 +130,6 @@ UNION ALL
 SELECT 'SUPPORT','SUPPORT',NULL,NULL,0,1,GETDATE(),1
 GO
 
-
 ALTER TABLE dbo.eo_eor_employee_garnishment ADD Credit_Garnishment_Type_Id INT
 GO
 

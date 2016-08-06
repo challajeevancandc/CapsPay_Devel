@@ -202,8 +202,8 @@ sp_rename 'dbo.Eo_Eor_Employee.last_name','Drop_last_name','Column'
 GO
 sp_rename 'dbo.Eo_Eor_Employee.middle_initial','Drop_middle_initial','Column'
 GO
-sp_rename 'dbo.Eo_Eor_Employee.nra_expiry_date','Drop_nra_expiry_date','Column'
-GO
+--sp_rename 'dbo.Eo_Eor_Employee.nra_expiry_date','Drop_nra_expiry_date','Column'
+--GO
 sp_rename 'dbo.Eo_Eor_Employee.phone1','Drop_phone1','Column'
 GO
 sp_rename 'dbo.Eo_Eor_Employee.phone2','Drop_phone2','Column'

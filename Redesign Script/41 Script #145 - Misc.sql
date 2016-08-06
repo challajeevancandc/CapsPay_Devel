@@ -782,6 +782,7 @@ SELECT batch_id
 INTO   #tmp_batch_id
 FROM   Capspay.Pa_Batch
 WHERE  is_deleted = 0
+AND ISNULL(Batch_Status,'')<>'Invoiced'
        AND YEAR(created_on) < 2014
 
 CREATE INDEX Ix_pa_batch_batch_id
@@ -888,4 +889,19 @@ FROM   Capspay.Tc_Timecard_Billing_Workers_Comp tcg
        INNER JOIN #tmp_batch_id ON #tmp_Batch_Id.batch_id = tch.batch_id
 WHERE  tcg.is_deleted = 0
 
-ALTER TABLE CapsPay.Pr_Tax_Limits ALTER COLUMN Tax_Type_Id INT
+ALTER TABLE [CapsPay].Tc_Timecard_Deduction_Alloc
+ADD CONSTRAINT PK_Tc_Timecard_Deduction_Alloc PRIMARY KEY (Timecard_Deduction_Alloc_Id);
+
+ALTER TABLE [CapsPay].Tc_Timecard_Expense_Alloc
+ADD CONSTRAINT PK_Tc_Timecard_Expense_Alloc PRIMARY KEY (Timecard_Expense_Alloc_Id);
+
+ALTER TABLE [CapsPay].Tc_Timecard_Gross_Alloc
+ADD CONSTRAINT PK_Tc_Timecard_Gross_Alloc PRIMARY KEY (Timecard_Gross_Alloc_Id);
+
+
+ALTER TABLE [CapsPay].Cl_Client
+ADD CONSTRAINT FK_Cl_Client_Client_Type_Id FOREIGN KEY (Client_Type_Id)
+    REFERENCES [CapsPay].Cl_Client_Type(Client_Type_Id) ON DELETE NO ACTION;
+
+ALTER TABLE CapsPay.Eo_Eor_Employee_Garnishment ADD Employee_Ganishment_Description VARCHAR(255)
+GO
