@@ -80,7 +80,14 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 			if (clientOtherPayCostCode.getContractUnionScheduleOccupationId() == null || clientOtherPayCostCode.getContractUnionScheduleOccupationId().toString() == ApplicationConstants.EMPTY_STRING || clientOtherPayCostCode.getContractUnionScheduleOccupationId() <= 0) {
 				clientOtherPayCostCode.setContractUnionScheduleOccupationId(null);
 			}
-
+			
+			if (clientOtherPayCostCode.getBudgetTypeId() == null || clientOtherPayCostCode.getBudgetTypeId() == 0) {
+				clientOtherPayCostCode.setBudgetTypeId(null);
+			}
+			
+			if (clientOtherPayCostCode.getHireLocationId() == null || clientOtherPayCostCode.getHireLocationId() == 0) {
+				clientOtherPayCostCode.setHireLocationId(null);
+			}
 			clientOtherPayCostCode.setUpdateDatetime(new Date());
 			clientOtherPayCostCode.setEffectiveDate(effectiveDate);
 			clientOtherPayCostCode = clientOtherPayCostCodeDao.saveOrUpdateClientExpenseCostCode(clientOtherPayCostCode);

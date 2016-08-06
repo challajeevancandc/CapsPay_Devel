@@ -79,6 +79,10 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			if (clientExpenseCostCode.getContractUnionScheduleOccupationId() == null || clientExpenseCostCode.getContractUnionScheduleOccupationId().toString() == ApplicationConstants.EMPTY_STRING || clientExpenseCostCode.getContractUnionScheduleOccupationId() <= 0) {
 				clientExpenseCostCode.setContractUnionScheduleOccupationId(null);
 			}
+			
+			if (clientExpenseCostCode.getBudgetTypeId() == null || clientExpenseCostCode.getBudgetTypeId() <= 0) {
+				clientExpenseCostCode.setBudgetTypeId(null);
+			}
 			clientExpenseCostCode.setEffectiveDate(effectiveDate);
 			clientExpenseCostCode = clientExpenseCostCodeDao.saveOrUpdateClientExpenseCostCode(clientExpenseCostCode);
 			
