@@ -112,16 +112,29 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 				feeType.setUpdateCount(feeTypeDto.getUpdateCount() + 1);
 				feeTypeDao.deleteAllFeeWorkersCompensations(feeTypeDto.getFeeTypeId());
 			}
+			if (feeType.getContractId() == null || feeType.getContractId() == 0) {
+				feeType.setContractId(null);
+			}
+			if (feeType.getAccountId() == null || feeType.getAccountId() == 0) {
+				feeType.setAccountId(null);
+			}
+			if (feeType.getCostCodeOverheadTypeId() == null || feeType.getCostCodeOverheadTypeId() == 0) {
+				feeType.setCostCodeOverheadTypeId(null);
+			}
+			if (feeType.getOverheadTypeId() == null || feeType.getOverheadTypeId() == 0) {
+				feeType.setOverheadTypeId(null);
+			}
+			if (feeType.getUploadFilesOverheadTypeId() == null || feeType.getUploadFilesOverheadTypeId() == 0) {
+				feeType.setUploadFilesOverheadTypeId(null);
+			}
+			if (feeType.getUnionLocalId() == null || feeType.getUnionLocalId() == 0) {
+				feeType.setUnionLocalId(null);
+			}
+
 			feeType.setIsBasedOnLocation(0);
 			feeType.setIsReplaceBillingTaxes(0);
 			feeType.setIsGlBreakdown(0);
 			feeType.setUpdateDatetime(new Date());
-			feeType.setContractId(feeType.getContractId() == null || feeType.getContractId() == 0 ? null : feeType.getContractId());
-			feeType.setAccountId(feeType.getAccountId() == null || feeType.getAccountId() == 0  ? null : feeType.getAccountId());
-			feeType.setCostCodeOverheadTypeId(feeType.getCostCodeOverheadTypeId() == null ||  feeType.getCostCodeOverheadTypeId() == 0 ? null : feeType.getCostCodeOverheadTypeId());
-			feeType.setOverheadTypeId(feeType.getOverheadTypeId() == null || feeType.getOverheadTypeId() == 0 ? null : feeType.getOverheadTypeId());
-			feeType.setUploadFilesOverheadTypeId(feeType.getUploadFilesOverheadTypeId() == null || feeType.getUploadFilesOverheadTypeId() == 0 ? null : feeType.getUploadFilesOverheadTypeId());
-			feeType.setUnionLocalId(feeType.getUnionLocalId() == null || feeType.getUnionLocalId() == 0 ? null : feeType.getUnionLocalId());
 			
 			feeType = this.feeTypeDao.saveOrUpdateFeeType(feeType);
 
@@ -137,13 +150,18 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 						if (workersCompensationDto.getFeeTypeId() == null || workersCompensationDto.getFeeTypeId() < 1) {
 							workersCompensationDto.setFeeTypeId(feeType.getFeeTypeId());
 						}
+						if (workersCompensationDto.getClientId() == null || workersCompensationDto.getClientId() == 0) {
+							workersCompensationDto.setClientId(null);
+						}
+						if (workersCompensationDto.getEorId() == null || workersCompensationDto.getEorId() == 0) {
+							workersCompensationDto.setEorId(null);
+						}
 						BeanUtils.copyProperties(workersCompensationDto, workersCompensation);
 						workersCompensation.setUpdateCount(0);
 						workersCompensation.setCreateDatetime(new Date());
 						workersCompensation.setUpdateDatetime(new Date());
 						workersCompensation.setUpdateUser(feeType.getUpdateUser());
-						workersCompensation.setClientId(workersCompensation.getClientId() == null || workersCompensation.getClientId() == 0 ? null : workersCompensation.getClientId());
-						workersCompensation.setEorId(workersCompensation.getEorId() == null || workersCompensation.getEorId() == 0 ? null : workersCompensation.getEorId());
+
 						workersCompensation = feeTypeDao.saveFeeWorkersCompensation(workersCompensation);
 						BeanUtils.copyProperties(workersCompensation, workersCompensationDto);
 						workersCompensationDtoList.add(workersCompensationDto);

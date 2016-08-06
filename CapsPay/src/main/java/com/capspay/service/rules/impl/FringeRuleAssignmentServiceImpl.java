@@ -72,10 +72,18 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 			if (fringeRuleAssignment.getContractUnionScheduleId() == null || fringeRuleAssignment.getContractUnionScheduleId() == 0) {
 				fringeRuleAssignment.setContractUnionScheduleId(null);
 			}
-			fringeRuleAssignment.setBudgetTypeId(fringeRuleAssignment.getBudgetTypeId() == null || fringeRuleAssignment.getBudgetTypeId() == 0 ? null : fringeRuleAssignment.getBudgetTypeId());
-			fringeRuleAssignment.setProjectCategoryId(fringeRuleAssignment.getProjectCategoryId() == null || fringeRuleAssignment.getProjectCategoryId() == 0 ? null : fringeRuleAssignment.getProjectCategoryId());
-			fringeRuleAssignment.setProjectSpecialRuleId(fringeRuleAssignment.getProjectSpecialRuleId() == null || fringeRuleAssignment.getProjectSpecialRuleId() == 0 ? null : fringeRuleAssignment.getProjectSpecialRuleId());
-			fringeRuleAssignment.setHireLocationId(fringeRuleAssignment.getHireLocationId() == null || fringeRuleAssignment.getHireLocationId() == 0 ? null : fringeRuleAssignment.getHireLocationId());
+			if (fringeRuleAssignment.getBudgetTypeId() == null || fringeRuleAssignment.getBudgetTypeId() == 0) {
+				fringeRuleAssignment.setBudgetTypeId(null);
+			}
+			if (fringeRuleAssignment.getProjectCategoryId() == null || fringeRuleAssignment.getProjectCategoryId() == 0) {
+				fringeRuleAssignment.setProjectCategoryId(null);
+			}
+			if (fringeRuleAssignment.getProjectSpecialRuleId() == null || fringeRuleAssignment.getProjectSpecialRuleId() == 0) {
+				fringeRuleAssignment.setProjectSpecialRuleId(null);
+			}
+			if (fringeRuleAssignment.getHireLocationId() == null || fringeRuleAssignment.getHireLocationId() == 0) {
+				fringeRuleAssignment.setHireLocationId(null);
+			}
 			fringeRuleAssignment = this.fringeRuleAssignmentDao.saveOrUpdateFringeRuleAssignment(fringeRuleAssignment);
 			BeanUtils.copyProperties(fringeRuleAssignment,fringeRuleAssignmentDto);
 			return fringeRuleAssignmentDto;

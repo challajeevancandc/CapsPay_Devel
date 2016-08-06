@@ -226,7 +226,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
                     if(eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() == 0) {
                     	eorEmployeeDataDto.setEorEmployeeMasterId(null);
                     }
-                    
 					if (eorEmployeeDataDto.getAgentId() == null || eorEmployeeDataDto.getAgentId() == 0) {
 						eorEmployeeDataDto.setAgentId(null);
 					}
@@ -703,13 +702,27 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeDeduction.setUpdateCount(eorEmployeeDeductionDto.getUpdateCount() + 1);
 			}
 			eorEmployeeDeduction.setUpdateDatetime(new Date());
-			eorEmployeeDeduction.setClientId(eorEmployeeDeduction.getClientId() == null || eorEmployeeDeduction.getClientId() == 0 ? null : eorEmployeeDeduction.getClientId());
-			eorEmployeeDeduction.setDeductionTypeId(eorEmployeeDeduction.getDeductionTypeId() == null || eorEmployeeDeduction.getDeductionTypeId() == 0 ? null : eorEmployeeDeduction.getDeductionTypeId());
-			eorEmployeeDeduction.setEorEmployeeId(eorEmployeeDeduction.getEorEmployeeId() == null || eorEmployeeDeduction.getEorEmployeeId() == 0 ? null : eorEmployeeDeduction.getEorEmployeeId());
-			eorEmployeeDeduction.setInvoiceGroupId(eorEmployeeDeduction.getInvoiceGroupId() ==  null || eorEmployeeDeduction.getInvoiceGroupId() == 0 ? null : eorEmployeeDeduction.getInvoiceGroupId());
-			eorEmployeeDeduction.setVendorId(eorEmployeeDeduction.getVendorId() == null || eorEmployeeDeduction.getVendorId() == 0 ? null : eorEmployeeDeduction.getVendorId());
-			eorEmployeeDeduction.setContractUnionId(eorEmployeeDeduction.getContractUnionId() == null || eorEmployeeDeduction.getContractUnionId() == 0 ? null : eorEmployeeDeduction.getContractUnionId());
-			eorEmployeeDeduction.setUnionLocalId(eorEmployeeDeduction.getUnionLocalId() == null || eorEmployeeDeduction.getUnionLocalId() == 0 ? null : eorEmployeeDeduction.getUnionLocalId());
+			if (eorEmployeeDeduction.getClientId() == null || eorEmployeeDeduction.getClientId() == 0) {
+				eorEmployeeDeduction.setClientId(null);
+			}
+			if (eorEmployeeDeduction.getDeductionTypeId() == null || eorEmployeeDeduction.getDeductionTypeId() == 0) {
+				eorEmployeeDeduction.setDeductionTypeId(null);
+			}
+			if (eorEmployeeDeduction.getEorEmployeeId() == null || eorEmployeeDeduction.getEorEmployeeId() == 0) {
+				eorEmployeeDeduction.setEorEmployeeId(null);
+			}
+			if (eorEmployeeDeduction.getInvoiceGroupId() == null || eorEmployeeDeduction.getInvoiceGroupId() == 0) {
+				eorEmployeeDeduction.setInvoiceGroupId(null);
+			}
+			if (eorEmployeeDeduction.getVendorId() == null || eorEmployeeDeduction.getVendorId() == 0) {
+				eorEmployeeDeduction.setVendorId(null);
+			}
+			if (eorEmployeeDeduction.getContractUnionId() == null || eorEmployeeDeduction.getContractUnionId() == 0) {
+				eorEmployeeDeduction.setContractUnionId(null);
+			}
+			if (eorEmployeeDeduction.getUnionLocalId() == null || eorEmployeeDeduction.getUnionLocalId() == 0) {
+				eorEmployeeDeduction.setUnionLocalId(null);
+			}
 			eorEmployeeDeduction = this.eorEmployeeDao.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeduction);
 			BeanUtils.copyProperties(eorEmployeeDeduction, eorEmployeeDeductionDto);
 
@@ -812,6 +825,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeGarnishmentDto.getVendorId() == null || eorEmployeeGarnishmentDto.getVendorId() == 0) {
 				eorEmployeeGarnishmentDto.setVendorId(null);
 			}
+			if (eorEmployeeGarnishmentDto.getCreditGarnishmentTypeId() == null || eorEmployeeGarnishmentDto.getCreditGarnishmentTypeId() == 0) {
+				eorEmployeeGarnishmentDto.setCreditGarnishmentTypeId(null);
+			}
+			if (eorEmployeeGarnishmentDto.getGarnishmentTypeId() == null || eorEmployeeGarnishmentDto.getGarnishmentTypeId() == 0) {
+				eorEmployeeGarnishmentDto.setGarnishmentTypeId(null);
+			}
 			BeanUtils.copyProperties(eorEmployeeGarnishmentDto, eorEmployeeGarnishment);
 			if (eorEmployeeGarnishment.getEorEmployeeGarnishmentId() == null || eorEmployeeGarnishment.getEorEmployeeGarnishmentId() <= 0) {
 				eorEmployeeGarnishment.setEorEmployeeGarnishmentId(null);
@@ -823,8 +842,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 
 			eorEmployeeGarnishment.setUpdateDatetime(new Date());
-			eorEmployeeGarnishment.setCreditGarnishmentTypeId(eorEmployeeGarnishment.getCreditGarnishmentTypeId() == null || eorEmployeeGarnishment.getCreditGarnishmentTypeId() == 0 ? null : eorEmployeeGarnishment.getCreditGarnishmentTypeId());
-			eorEmployeeGarnishment.setGarnishmentTypeId(eorEmployeeGarnishment.getGarnishmentTypeId() == null || eorEmployeeGarnishment.getGarnishmentTypeId() == 0 ? null : eorEmployeeGarnishment.getGarnishmentTypeId());
 			eorEmployeeGarnishment = this.eorEmployeeDao.saveOrUpdateEorEmployeeGarnishment(eorEmployeeGarnishment);
 			BeanUtils.copyProperties(eorEmployeeGarnishment, eorEmployeeGarnishmentDto);
 			return eorEmployeeGarnishmentDto;

@@ -59,12 +59,23 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 			} else {
 				clientGrossCostCode.setUpdateCount(clientGrossCostCodeDto.getUpdateCount() + 1);
 			}
+			if (clientGrossCostCode.getClientId() == null || clientGrossCostCode.getClientId() == 0) {
+				clientGrossCostCode.setClientId(null);
+			}
+			if (clientGrossCostCode.getContractId() == null || clientGrossCostCode.getContractId() == 0) {
+				clientGrossCostCode.setContractId(null);
+			}
+			if (clientGrossCostCode.getContractUnionScheduleId() == null || clientGrossCostCode.getContractUnionScheduleId() == 0) {
+				clientGrossCostCode.setContractUnionScheduleId(null);
+			}
+			if (clientGrossCostCode.getContractUnionScheduleOccupationId() == null || clientGrossCostCode.getContractUnionScheduleOccupationId() == 0) {
+				clientGrossCostCode.setContractUnionScheduleOccupationId(null);
+			}
+			if (clientGrossCostCode.getContractUnionId() == null || clientGrossCostCode.getContractUnionId() == 0) {
+				clientGrossCostCode.setContractUnionId(null);
+			}
+			
 			clientGrossCostCode.setUpdateDatetime(new Date());
-			clientGrossCostCode.setClientId(clientGrossCostCode.getClientId() == null || clientGrossCostCode.getClientId() == 0 ? null : clientGrossCostCode.getClientId());
-			clientGrossCostCode.setContractId(clientGrossCostCode.getContractId() == null ||  clientGrossCostCode.getContractId() == 0 ? null : clientGrossCostCode.getContractId());
-			clientGrossCostCode.setContractUnionScheduleId(clientGrossCostCode.getContractUnionScheduleId() == null || clientGrossCostCode.getContractUnionScheduleId() == 0 ? null : clientGrossCostCode.getContractUnionScheduleId());
-			clientGrossCostCode.setContractUnionScheduleOccupationId(clientGrossCostCode.getContractUnionScheduleOccupationId() == null || clientGrossCostCode.getContractUnionScheduleOccupationId() == 0 ? null : clientGrossCostCode.getContractUnionScheduleOccupationId());
-			clientGrossCostCode.setContractUnionId(clientGrossCostCode.getContractUnionId() == null || clientGrossCostCode.getContractUnionId() == 0 ? null : clientGrossCostCode.getContractUnionId());
 			clientGrossCostCode = clientGrossCostCodeDao.saveOrUpdateClientGrossCostCode(clientGrossCostCode);
 			BeanUtils.copyProperties(clientGrossCostCode, clientGrossCostCodeDto);
 			return clientGrossCostCodeDto;

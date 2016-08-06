@@ -119,12 +119,13 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			if (costGroup.getCostGroupId() == null || costGroup.getCostGroupId() <= 0) {
 				costGroup.setCostGroupId(null);
 				costGroup.setUpdateCount(0);
-				
 			} else {
 				costGroup.setUpdateCount(costGroupDto.getUpdateCount() + 1);
 			}
+			if (costGroup.getEorId() == null || costGroup.getEorId() <= 0) {
+				costGroup.setEorId(null);
+			}
 			costGroup.setUpdateDatetime(new Date());
-			costGroup.setEorId(costGroup.getEorId() == null || costGroup.getEorId() == 0 ? null : costGroup.getEorId());
 			costGroup = this.costGroupDao.saveOrUpdateCostGroup(costGroup);
 			
 			//Copy COst Group 

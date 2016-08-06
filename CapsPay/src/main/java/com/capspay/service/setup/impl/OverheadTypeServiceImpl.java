@@ -70,8 +70,10 @@ public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			} else {
 				overheadType.setUpdateCount(overheadTypeDto.getUpdateCount() + 1);
 			}
+			if (overheadType.getEorId() == null || overheadType.getEorId() == 0) {
+				overheadType.setEorId(null);
+			}
 			overheadType.setUpdateDatetime(new Date());
-			overheadType.setEorId(overheadType.getEorId() == null || overheadType.getEorId() == 0 ? null : overheadType.getEorId());
 			overheadType = this.overheadTypeDao.saveOrUpdateOverheadType(overheadType);
 			BeanUtils.copyProperties(overheadType, overheadTypeDto);
 			return overheadTypeDto;
