@@ -281,6 +281,12 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 			billingDeduction.setCalculateBy("?");
 		}
 		billingDeduction.setAmount(billingDeduction.getAmount() != null ? billingDeduction.getAmount().negate() : BigDecimal.ZERO);
+		
+		billingDeduction.setClientProductionJobNumberId(billingDeduction.getClientProductionJobNumberId() == null || billingDeduction.getClientProductionJobNumberId() == 0 ? null :  billingDeduction.getClientProductionJobNumberId());
+		billingDeduction.setDeductionTypeId(billingDeduction.getDeductionTypeId() == null || billingDeduction.getDeductionTypeId() == 0 ? null :  billingDeduction.getDeductionTypeId());
+		billingDeduction.setContractUnionScheduleOccupationId(billingDeduction.getContractUnionScheduleOccupationId() == null || billingDeduction.getContractUnionScheduleOccupationId() == 0 ? null :  billingDeduction.getContractUnionScheduleOccupationId());
+		billingDeduction.setTimecardHeaderId(billingDeduction.getTimecardHeaderId() == null || billingDeduction.getTimecardHeaderId() == 0 ? null :  billingDeduction.getTimecardHeaderId());
+		
 		adjustBillingDao.saveOrUpdateBillingDeduction(billingDeduction);
 	}
 

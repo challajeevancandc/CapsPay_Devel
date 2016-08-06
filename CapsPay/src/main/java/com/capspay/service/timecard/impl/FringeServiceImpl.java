@@ -107,6 +107,10 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//Update fringe
 			fringe.setUpdateCount(fringeDto.getUpdateCount() + 1);
 			fringe.setUpdateDatetime(new Date());
+			
+			fringe.setClientProdJobNumId(fringe.getClientProdJobNumId() == null || fringe.getClientProdJobNumId() == 0 ? null : fringe.getClientProdJobNumId());
+	        fringe.setScheduleOccupationId(fringe.getScheduleOccupationId() == null || fringe.getScheduleOccupationId() == 0 ? null : fringe.getScheduleOccupationId());
+	        
 			fringeDao.saveOrUpdateFringes(fringe);
 		}
 		//fringeDtoList = fringeDao.getTimecardFringeList(fringeList.get(0).getTimecardHeaderId(), 1, 0);
@@ -523,6 +527,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	        TimecardFringe fringe = new TimecardFringe();
 	    	//Insert/Update Fringe Data
 	        BeanUtils.copyProperties(tcf, fringe);
+	        
+	        fringe.setClientProdJobNumberId(fringe.getClientProdJobNumberId() == null || fringe.getClientProdJobNumberId() == 0 ? null : fringe.getClientProdJobNumberId());
+	        fringe.setScheduleOccupationId(fringe.getScheduleOccupationId() == null || fringe.getScheduleOccupationId() == 0 ? null : fringe.getScheduleOccupationId());
 	        fringeDao.updateTimecardFringeData(fringe);
 	        isFringeWritten = true;
 	    	

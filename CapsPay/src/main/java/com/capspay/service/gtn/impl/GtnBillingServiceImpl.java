@@ -433,6 +433,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 							billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
 							
+							billingFee.setClientProductionJobNumberId(billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0 ? null : billingFee.getClientProductionJobNumberId());
+							billingFee.setContractUnionScheduleOccupationId(billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0 ? null : billingFee.getContractUnionScheduleOccupationId());
+							billingFee.setFeeTypeId(billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0 ? null : billingFee.getFeeTypeId());
+							billingFee.setFringeLineId(billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0 ? null : billingFee.getFringeLineId());
+							billingFee.setWcCodeId(billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0 ? null : billingFee.getWcCodeId());
+							billingFee.setWcStateId(billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0 ? null : billingFee.getWcStateId());
+							billingFee.setTimecardHeaderId(billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0 ? null : billingFee.getTimecardHeaderId());
 							
 							billingDao.saveOrUpdateBillingFee(billingFee);
 							// UpdateYtdFees
@@ -879,6 +886,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
 						
+						billingFee.setClientProductionJobNumberId(billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0 ? null : billingFee.getClientProductionJobNumberId());
+						billingFee.setContractUnionScheduleOccupationId(billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0 ? null : billingFee.getContractUnionScheduleOccupationId());
+						billingFee.setFeeTypeId(billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0 ? null : billingFee.getFeeTypeId());
+						billingFee.setFringeLineId(billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0 ? null : billingFee.getFringeLineId());
+						billingFee.setWcCodeId(billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0 ? null : billingFee.getWcCodeId());
+						billingFee.setWcStateId(billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0 ? null : billingFee.getWcStateId());
+						billingFee.setTimecardHeaderId(billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0 ? null : billingFee.getTimecardHeaderId());
+						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
 						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, gtnBillingFringeDto.getFeesable(), gtnBillingFringeDto.getCalculatedOn());
@@ -1184,6 +1199,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
 						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
+						
+						billingFee.setClientProductionJobNumberId(billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0 ? null : billingFee.getClientProductionJobNumberId());
+						billingFee.setContractUnionScheduleOccupationId(billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0 ? null : billingFee.getContractUnionScheduleOccupationId());
+						billingFee.setFeeTypeId(billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0 ? null : billingFee.getFeeTypeId());
+						billingFee.setFringeLineId(billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0 ? null : billingFee.getFringeLineId());
+						billingFee.setWcCodeId(billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0 ? null : billingFee.getWcCodeId());
+						billingFee.setWcStateId(billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0 ? null : billingFee.getWcStateId());
+						billingFee.setTimecardHeaderId(billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0 ? null : billingFee.getTimecardHeaderId());
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
@@ -1647,6 +1670,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
 						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
+						
+						billingFee.setClientProductionJobNumberId(billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0 ? null : billingFee.getClientProductionJobNumberId());
+						billingFee.setContractUnionScheduleOccupationId(billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0 ? null : billingFee.getContractUnionScheduleOccupationId());
+						billingFee.setFeeTypeId(billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0 ? null : billingFee.getFeeTypeId());
+						billingFee.setFringeLineId(billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0 ? null : billingFee.getFringeLineId());
+						billingFee.setWcCodeId(billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0 ? null : billingFee.getWcCodeId());
+						billingFee.setWcStateId(billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0 ? null : billingFee.getWcStateId());
+						billingFee.setTimecardHeaderId(billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0 ? null : billingFee.getTimecardHeaderId());
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						

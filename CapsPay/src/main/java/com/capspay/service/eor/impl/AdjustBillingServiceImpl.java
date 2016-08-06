@@ -73,6 +73,15 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingFee.setUpdateDatetime(new Date());
 				billingFee.setUpdateUser(billingDto.getUpdateUser());
 				billingFee.setUpdateCount(billingDto.getUpdateCount());
+				
+				billingFee.setClientProductionJobNumberId(billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0 ? null : billingFee.getClientProductionJobNumberId());
+				billingFee.setContractUnionScheduleOccupationId(billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0 ? null : billingFee.getContractUnionScheduleOccupationId());
+				billingFee.setFeeTypeId(billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0 ? null : billingFee.getFeeTypeId());
+				billingFee.setFringeLineId(billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0 ? null : billingFee.getFringeLineId());
+				billingFee.setWcCodeId(billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0 ? null : billingFee.getWcCodeId());
+				billingFee.setWcStateId(billingFee.getWcStateId() == null || billingFee.getWcStateId() == 0 ? null : billingFee.getWcStateId());
+				billingFee.setTimecardHeaderId(billingFee.getTimecardHeaderId() == null || billingFee.getTimecardHeaderId() == 0 ? null : billingFee.getTimecardHeaderId());
+				
 				billingFee = this.adjustBillingDao.saveOrUpdateBillingFee(billingFee);
 				BeanUtils.copyProperties(billingFee, billingDto);
 			} /*else if (billingDto.getLineType().equalsIgnoreCase("R")) {
@@ -99,6 +108,12 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingDeduction.setUpdateDatetime(new Date());
 				billingDeduction.setUpdateUser(billingDto.getUpdateUser());
 				billingDeduction.setUpdateCount(billingDto.getUpdateCount());
+				
+				billingDeduction.setClientProductionJobNumberId(billingDeduction.getClientProductionJobNumberId() == null || billingDeduction.getClientProductionJobNumberId() == 0 ? null :  billingDeduction.getClientProductionJobNumberId());
+				billingDeduction.setDeductionTypeId(billingDeduction.getDeductionTypeId() == null || billingDeduction.getDeductionTypeId() == 0 ? null :  billingDeduction.getDeductionTypeId());
+				billingDeduction.setContractUnionScheduleOccupationId(billingDeduction.getContractUnionScheduleOccupationId() == null || billingDeduction.getContractUnionScheduleOccupationId() == 0 ? null :  billingDeduction.getContractUnionScheduleOccupationId());
+				billingDeduction.setTimecardHeaderId(billingDeduction.getTimecardHeaderId() == null || billingDeduction.getTimecardHeaderId() == 0 ? null :  billingDeduction.getTimecardHeaderId());
+				
 				billingDeduction = this.adjustBillingDao.saveOrUpdateBillingDeduction(billingDeduction);
 				BeanUtils.copyProperties(billingDeduction, billingDto);
 			} else if (billingDto.getLineType().equalsIgnoreCase("W")) {
