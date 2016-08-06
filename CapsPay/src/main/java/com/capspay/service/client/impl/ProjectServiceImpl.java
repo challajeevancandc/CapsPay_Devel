@@ -128,18 +128,42 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (projectDto.getPrincipalPhotoStartDate().equals(ApplicationConstants.EMPTY_STRING)) {
 				projectDto.setPrincipalPhotoStartDate(null);
 			}
-			projectDto.setBudgetTypeId(projectDto.getBudgetTypeId() == null || projectDto.getBudgetTypeId() == 0 ? null : projectDto.getBudgetTypeId());
-			projectDto.setClientBillingContactId(projectDto.getClientBillingContactId() == null ||  projectDto.getClientBillingContactId() == 0 ? null : projectDto.getClientBillingContactId());
-			projectDto.setClientProductionJobNumberId(projectDto.getClientProductionJobNumberId() == null || projectDto.getClientProductionJobNumberId() == 0 ?  null : projectDto.getClientProductionJobNumberId());
-			projectDto.setContractTypeId(projectDto.getContractTypeId() == null || projectDto.getContractTypeId() == 0 ? null : projectDto.getContractTypeId());
-			projectDto.setCostGroupId(projectDto.getCostGroupId() == null || projectDto.getCostGroupId() == 0 ? null : projectDto.getCostGroupId());
-			projectDto.setDepartmentId(projectDto.getDepartmentId() == null || projectDto.getDepartmentId() == 0 ? null : projectDto.getDepartmentId());
-			projectDto.setDiskFormatId(projectDto.getDiskFormatId() == null || projectDto.getDiskFormatId() == 0 ? null : projectDto.getDiskFormatId());
-			projectDto.setHireLocationId(projectDto.getHireLocationId() == null || projectDto.getHireLocationId() == 0 ? null : projectDto.getHireLocationId());
-			projectDto.setProjectCategoryId(projectDto.getProjectCategoryId() == null || projectDto.getProjectCategoryId() == 0 ? null : projectDto.getProjectCategoryId());
-			projectDto.setProjectSpecialRuleId(projectDto.getProjectSpecialRuleId() == null || projectDto.getProjectSpecialRuleId() == 0 ? null : projectDto.getProjectSpecialRuleId());
-			projectDto.setReportGroupId(projectDto.getReportGroupId() == null || projectDto.getReportGroupId() == 0 ? null : projectDto.getReportGroupId());
-			projectDto.setWcGroupId(projectDto.getWcGroupId() == null || projectDto.getWcGroupId() == 0 ? null : projectDto.getWcGroupId());
+			if (projectDto.getBudgetTypeId() == null || projectDto.getBudgetTypeId() == 0) {
+				projectDto.setBudgetTypeId(null);
+			}
+			if (projectDto.getClientBillingContactId() == null || projectDto.getClientBillingContactId() == 0) {
+				projectDto.setClientBillingContactId(null);
+			}
+			if (projectDto.getClientProductionJobNumberId() == null || projectDto.getClientProductionJobNumberId() == 0) {
+				projectDto.setClientProductionJobNumberId(null);
+			}
+			if (projectDto.getContractTypeId() == null || projectDto.getContractTypeId() == 0) {
+				projectDto.setContractTypeId(null);
+			}
+			if (projectDto.getCostGroupId() == null || projectDto.getCostGroupId() == 0) {
+				projectDto.setCostGroupId(null);
+			}
+			if (projectDto.getDepartmentId() == null || projectDto.getDepartmentId() == 0) {
+				projectDto.setDepartmentId(null);
+			}
+			if (projectDto.getDiskFormatId() == null || projectDto.getDiskFormatId() == 0) {
+				projectDto.setDiskFormatId(null);
+			}
+			if (projectDto.getHireLocationId() == null || projectDto.getHireLocationId() == 0) {
+				projectDto.setHireLocationId(null);
+			}
+			if (projectDto.getProjectCategoryId() == null || projectDto.getProjectCategoryId() == 0) {
+				projectDto.setProjectCategoryId(null);
+			}
+			if (projectDto.getProjectSpecialRuleId() == null || projectDto.getProjectSpecialRuleId() == 0) {
+				projectDto.setProjectSpecialRuleId(null);
+			}
+			if (projectDto.getReportGroupId() == null || projectDto.getReportGroupId() == 0) {
+				projectDto.setReportGroupId(null);
+			}
+			if (projectDto.getWcGroupId() == null || projectDto.getWcGroupId() == 0) {
+				projectDto.setWcGroupId(null);
+			}
 			// Checks for dulpicate projects
 			boolean duplicateProjectName = false;
 			String checkProject = ApplicationConstants.EMPTY_STRING;

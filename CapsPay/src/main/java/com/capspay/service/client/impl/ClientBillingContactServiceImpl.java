@@ -70,8 +70,10 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 			} else {
 				clientBillingContact.setUpdateCount(clientBillingContactDto.getUpdateCount() + 1);
 			}
+			if (clientBillingContact.getClientId() == null || clientBillingContact.getClientId() == 0) {
+				clientBillingContact.setClientId(null);
+			}
 			clientBillingContact.setUpdateDatetime(new Date());
-			clientBillingContact.setClientId(clientBillingContact.getClientId() == null || clientBillingContact.getClientId() == 0 ? null : clientBillingContact.getClientId());
 			clientBillingContact = this.clientBillingContactDao.saveOrUpdateClientBillingContact(clientBillingContact);
 			BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);
 			return clientBillingContactDto;

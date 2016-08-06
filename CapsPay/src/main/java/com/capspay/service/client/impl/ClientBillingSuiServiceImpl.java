@@ -63,7 +63,9 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 				clientBillingSui.setUpdateCount(clientBillingSuiDto.getUpdateCount() + 1);
 			}
 			clientBillingSui.setUpdateDatetime(new Date());
-			clientBillingSui.setEorId(clientBillingSui.getEorId() == null || clientBillingSui.getEorId() == 0 ? null : clientBillingSui.getEorId());
+			if (clientBillingSui.getEorId() == null || clientBillingSui.getEorId() == 0) {
+				clientBillingSui.setEorId(null);
+			}
 			clientBillingSui = this.clientBillingSuiDao.saveOrUpdateClientBillingSui(clientBillingSui);
 			BeanUtils.copyProperties(clientBillingSui, clientBillingSuiDto);
 			return clientBillingSuiDto;

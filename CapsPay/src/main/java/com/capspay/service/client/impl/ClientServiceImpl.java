@@ -178,19 +178,29 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (client.getStartOfWorkPeriod() == ApplicationConstants.EMPTY_STRING) {
 				client.setStartOfWorkPeriod(null);
 			}
-			
-			/*if (client.getIsUseShowMaint() == null) {
-				client.setIsUseShowMaint(0);
-			}*/
+			if (client.getClientParentId() == null || client.getClientParentId() == 0) {
+				client.setClientParentId(null);
+			}
+			if (client.getCostGroupId() == null || client.getCostGroupId() == 0) {
+				client.setCostGroupId(null);
+			}
+			if (client.getClientTypeId() == null || client.getClientTypeId() == 0) {
+				client.setClientTypeId(null);
+			}
+			if (client.getDepartmentId() == null || client.getDepartmentId() == 0) {
+				client.setDepartmentId(null);
+			}
+			if (client.getProjectSpecialRuleId() == null || client.getProjectSpecialRuleId() == 0) {
+				client.setProjectSpecialRuleId(null);
+			}
+			if (client.getReportGroupId() == null || client.getReportGroupId() == 0) {
+				client.setReportGroupId(null);
+			}
+			if (client.getTrackingKeySetId() == null || client.getTrackingKeySetId() == 0) {
+				client.setTrackingKeySetId(null);
+			}
+
 			client.setUpdateDatetime(new Date());
-			client.setClientParentId(client.getClientParentId() == null || client.getClientParentId() == 0 ? null : client.getClientParentId());
-			client.setCostGroupId(client.getCostGroupId() == null || client.getCostGroupId() == 0 ? null : client.getCostGroupId());
-			client.setClientTypeId(client.getClientTypeId() == null || client.getClientTypeId() == 0 ? null : client.getClientTypeId());
-			client.setDepartmentId(client.getDepartmentId() == null || client.getDepartmentId() == 0 ? null : client.getDepartmentId());
-			client.setProjectSpecialRuleId(client.getProjectSpecialRuleId() == null || client.getProjectSpecialRuleId() == 0 ? null : client.getProjectSpecialRuleId());
-			client.setReportGroupId(client.getReportGroupId() == null || client.getReportGroupId() == 0 ? null : client.getReportGroupId());
-			client.setTrackingKeySetId(client.getTrackingKeySetId() == null || client.getTrackingKeySetId() == 0 ? null : client.getTrackingKeySetId());
-			
 			client = this.clientDao.saveOrUpdateClient(client);
 			BeanUtils.copyProperties(client, clientDto);
 			return clientDto;
