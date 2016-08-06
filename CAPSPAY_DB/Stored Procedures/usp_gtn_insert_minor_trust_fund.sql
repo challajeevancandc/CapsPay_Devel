@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-ALTER PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT,
                                                             @P_Pay_Date         DATE,
                                                             @P_User_Id          INT
 AS
@@ -19,8 +19,10 @@ AS
               OR @P_Pay_Date IS NULL
             RETURN;
 
-          DECLARE @I INT=0
-          DECLARE @J INT=0
+          DECLARE @I INT=1
+          DECLARE @J INT=1
+          DECLARE @V_Prev_Pmt_Amt DECIMAL(18, 2)
+          DECLARE @V_Mtf_Amt DECIMAL(18, 2)
           DECLARE @V_Count_Of_Paysheets INT
 
           IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
@@ -162,55 +164,89 @@ AS
           UPDATE ps
           SET    Net_Amount = ps.net_amount - mtf.amount
           FROM   Capspay.Ps_Pay_Sheet ps
-                 JOIN #tmp_mtf_deductions mtf ON mtf.pay_sheet_id = ps.pay_sheet_id
+                 INNER JOIN #tmp_mtf_deductions mtf ON mtf.pay_sheet_id = ps.pay_sheet_id
+          WHERE  ps.is_deleted = 0
 
-          SELECT pp.ps_payment_id AS psPaymentId,
-                 pp.pay_sheet_id AS paySheetId,
-                 pp.amount AS amount,
-                 mtf.amount AS mtf,
-                 ps.net_amount,
-                 row_number()
+          SELECT *,
+                 dense_rank()
                    OVER(
-                     ORDER BY pp.payment_number DESC) AS rownum
+                     ORDER BY a.paysheetid) AS ps_rownum
           INTO   #tmp_payments
-          FROM   Capspay.Ps_Payment pp
-          JOIN   #tmp_mtf_deductions mtf ON mtf.pay_sheet_id = pp.pay_sheet_id
-          JOIN   Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
-                                            AND ps.is_deleted = 0
-          WHERE  pp.is_deleted = 0
-                 AND (COALESCE(pp.payment_status, '') = ''
-                       OR pp.payment_status != 'V')
+          FROM   (SELECT pp.ps_payment_id AS psPaymentId,
+                         pp.pay_sheet_id AS paySheetId,
+                         pp.amount AS amount,
+                         mtf.amount AS mtf,
+                         ps.net_amount,
+                         iif(pp.amount > mtf.amount, 0, SUM(pp.amount - mtf.amount)
+                                                          OVER(
+                                                            Partition BY ps.pay_sheet_id
+                                                            ORDER BY pp.payment_number DESC)) AS rm,
+                         row_number()
+                           OVER(
+                             Partition BY ps.pay_sheet_id
+                             ORDER BY pp.payment_number DESC) AS pp_rownum
+                  FROM   Capspay.Ps_Payment pp
+                  JOIN   #tmp_mtf_deductions mtf ON mtf.pay_sheet_id = pp.pay_sheet_id
+                  JOIN   Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = pp.pay_sheet_id
+                                                    AND ps.is_deleted = 0
+                  WHERE  pp.is_deleted = 0 --AND ps.Pay_Sheet_Id=2740824
+                         AND (COALESCE(pp.payment_status, '') = ''
+                               OR pp.payment_status != 'V')) AS a
 
           SET @V_Count_Of_Paysheets=(SELECT COUNT(DISTINCT paysheetid)
                                      FROM   #tmp_payments)
 
           WHILE @I <= @V_Count_Of_Paysheets
             BEGIN
-                WHILE @J <= (SELECT MAX(rownum)
-                             FROM   #tmp_payments)
+                WHILE @J <= (SELECT COUNT(pp_rownum)
+                             FROM   #tmp_payments
+                             WHERE  ps_rownum = @I)
                   BEGIN
+                      SELECT @V_Mtf_Amt = mtf
+                      FROM   #tmp_payments
+                      WHERE  pp_rownum = 1
+                             AND ps_rownum = @I
+                             AND @J = 1
+
                       UPDATE pp
-                      SET    Amount = iif(pp.amount > mtf.mtf, pp.amount - mtf.mtf, -pp.amount)
+                      SET    @V_Prev_Pmt_Amt = pp.amount
                       FROM   Capspay.Ps_Payment pp
                              JOIN #tmp_payments mtf ON mtf.pspaymentid = pp.ps_payment_id
-                      WHERE  mtf.rownum = @J
+                      WHERE  mtf.pp_rownum = @J
+                             AND @V_Mtf_Amt > 0
+                             AND mtf.ps_rownum = @I
+                             AND @V_Mtf_Amt > 0
 
-                      IF EXISTS(SELECT 1
-                                FROM   Capspay.Ps_Payment pp
-                                JOIN   #tmp_payments mtf ON pp.pay_sheet_id = mtf.paysheetid
-                                WHERE  mtf.rownum = @J
-                                HAVING
-                                 SUM(pp.amount) - MAX(mtf.net_amount) > 0)
+                      UPDATE pp
+                      SET    Amount = iif(pp.amount > @V_Mtf_Amt, pp.amount - @V_Mtf_Amt, iif(@J = 1, 0, @V_Mtf_Amt))
+                      FROM   Capspay.Ps_Payment pp
+                             JOIN #tmp_payments mtf ON mtf.pspaymentid = pp.ps_payment_id
+                      WHERE  mtf.pp_rownum = @J
+                             AND @V_Mtf_Amt > 0
+                             AND mtf.ps_rownum = @I
+                             AND @V_Mtf_Amt > 0
+
+                      UPDATE pp
+                      SET    @V_Mtf_Amt = @V_Mtf_Amt - @V_Prev_Pmt_Amt
+                      FROM   Capspay.Ps_Payment pp
+                             JOIN #tmp_payments mtf ON mtf.pspaymentid = pp.ps_payment_id
+                      WHERE  mtf.pp_rownum = @J
+                             AND @V_Mtf_Amt > 0
+                             AND mtf.ps_rownum = @I
+                             AND @V_Mtf_Amt > 0
+
+                      IF @V_Mtf_Amt <= 0
                         BEGIN
-                            SET @J=@J + 1
-                            SET @J=(SELECT MAX(rownum)
-                                    FROM   #tmp_payments)
-                            SET @I=@V_Count_Of_Paysheets
+                            SET @J=(SELECT COUNT(pp_rownum)
+                                    FROM   #tmp_payments
+                                    WHERE  ps_rownum = @I)
                         END
 
                       SET @J=@J + 1
                   END
 
+                SET @V_Mtf_Amt=0
+                SET @J=1
                 SET @I=@I + 1
             END
       END Try
