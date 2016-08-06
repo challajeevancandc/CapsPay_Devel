@@ -689,6 +689,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					timecardOtherPay.setTk9Value(StringUtils.isBlank(timecardOtherPay.getTk9Value()) ? null : timecardOtherPay.getTk9Value());
 					timecardOtherPay.setTk10Value(StringUtils.isBlank(timecardOtherPay.getTk10Value()) ? null : timecardOtherPay.getTk10Value());
 					
+					timecardOtherPay.setPaymentTypeId(timecardOtherPay.getPaymentTypeId() == null || timecardOtherPay.getPaymentTypeId() == 0 ? null : timecardOtherPay.getPaymentTypeId());
+					timecardOtherPay.setTimecardDayId(timecardOtherPay.getTimecardDayId() == null || timecardOtherPay.getTimecardDayId() == 0 ? null : timecardOtherPay.getTimecardDayId());
+					
 					oneDaySagTimecardDao.saveOrUpdateTimecardOtherPay(timecardOtherPay); 
 				}
 			}
