@@ -66,9 +66,9 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 			} else {
 				workZone.setUpdateCount(workZoneDto.getUpdateCount() + 1);
 			}
-			if (workZone.getUnionLocalId() == null) {
-				workZone.setUnionLocalId(0);
-			}
+			workZone.setUnionLocalId(workZone.getUnionLocalId() == null || workZone.getUnionLocalId() == 0 ? null : workZone.getUnionLocalId());
+			workZone.setContractTypeId(workZone.getContractTypeId() == null || workZone.getContractTypeId() == 0 ? null : workZone.getContractTypeId());
+			
 			workZone.setUpdateDatetime(new Date());
 			workZone = this.workZoneDao.saveOrUpateWorkZone(workZone);
 			BeanUtils.copyProperties(workZone, workZoneDto);

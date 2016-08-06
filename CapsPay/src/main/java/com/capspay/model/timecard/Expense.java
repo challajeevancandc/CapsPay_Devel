@@ -97,6 +97,9 @@ public class Expense implements Serializable {
 	
 	@Column(name = "Is_Split")
 	private Integer isSplit;
+	
+	@Column(name = "Pay_Type_Id")
+	private Integer payTypeId;
 
 	public Long getTimecardExpenseId() {
 		return timecardExpenseId;
@@ -304,6 +307,14 @@ public class Expense implements Serializable {
 
 	public void setIsSplit(Integer isSplit) {
 		this.isSplit = isSplit;
+	}
+
+	public Integer getPayTypeId() {
+		return payTypeId;
+	}
+
+	public void setPayTypeId(Integer payTypeId) {
+		this.payTypeId = payTypeId;
 	}
 	
 }

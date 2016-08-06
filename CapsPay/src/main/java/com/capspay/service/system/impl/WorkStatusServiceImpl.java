@@ -72,9 +72,11 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 			} else {
 				workStatus.setUpdateCount(workStatusDto.getUpdateCount() + 1);
 			}
-			if (workStatus.getUnionLocalId() == null) {
-				workStatus.setUnionLocalId(0);
+			if (workStatus.getUnionLocalId() == null || workStatus.getUnionLocalId() == 0) {
+				workStatus.setUnionLocalId(null);
 			}
+			workStatus.setUnionLocalId(workStatus.getUnionLocalId() == null || workStatus.getUnionLocalId() == 0 ? null : workStatus.getUnionLocalId());
+			workStatus.setContractTypeId(workStatus.getContractTypeId() == null || workStatus.getContractTypeId() == 0 ? null : workStatus.getContractTypeId());
 			workStatus.setUpdateDatetime(new Date());
 			workStatus = this.workStatusDao.saveOrUpateWorkStatus(workStatus);
 			BeanUtils.copyProperties(workStatus, workStatusDto);
