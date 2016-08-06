@@ -22,7 +22,7 @@ public class TimecardHeaderTrackingKeys implements Serializable {
 	private long timecardHeaderTkId;
     
     @Column(name = "Timecard_Header_Id")
-	private long timecardHeaderId;
+	private Long timecardHeaderId;
 
     @Column(name = "Tk1_Val")
 	private String tk1Value;
@@ -74,11 +74,11 @@ public class TimecardHeaderTrackingKeys implements Serializable {
 		this.timecardHeaderTkId = timecardHeaderTkId;
 	}
 
-	public long getTimecardHeaderId() {
+	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
 	}
 
-	public void setTimecardHeaderId(long timecardHeaderId) {
+	public void setTimecardHeaderId(Long timecardHeaderId) {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
