@@ -119,7 +119,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		boolean result = true;
 		@SuppressWarnings("unused")
 		BigDecimal currentEmployeeFringeTotal = BigDecimal.ZERO;
-
 		try {
 		
 			Map<String, Object> params = new HashMap<String, Object>();
@@ -136,9 +135,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				currentEmployeeFringeTotal = fetchCurrentPaycardGrossFringeForTimecardHeader(timecardHeaderId);
 				deleteTimecardGrossByPrimaryHeaderKey(timecardHeaderId, userId);
 				deleteFringeByPrimaryHeaderKey(timecardHeaderId, userId);
-			}
-			// Delete only employer fringe records
-			else {
+			} else {
+				// Delete only employer fringe records
 				deleteEmployerFringeByPrimaryHeaderKey(timecardHeaderId, userId);
 			}
 
@@ -170,8 +168,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 									fringeDao.insertPayCardGrossForEmployeeFringe(fringeDetails);
 									fringeDao.refreshTimecardHeader(timecard);
 
-								}
-								else{
+								} else {
 									//Write "Pay To Employee" Fringe Rows to Pay Card Gross using sp_accept_batch
 									//sqlMapper.insert("TcFringeSqlMap.insertPayCardGross", fringeDetails);
 								}
@@ -322,6 +319,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					timecardMessage.setUpdateUser(fringeDetails.getUpdateUser());
 					timecardMessage.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 					timecardMessage.setComputeMessage("Fringe "+ fringeDetails.getFringeType() + " has expired");
+					timecardMessage.setProcessType("Fringe");
 					timecardMessageDao.insertTimecardMessageData(timecardMessage);
 					result = false;
 				}

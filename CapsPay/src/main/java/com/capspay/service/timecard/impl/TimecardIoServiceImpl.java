@@ -501,6 +501,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 				expense.setUpdateDatetime(new Date());
 				expense.setUpdateUser(crewTimecardDto.getUpdateUser());
+				
+				expense.setClientProdJobNumberId(expense.getClientProdJobNumberId() == null || expense.getClientProdJobNumberId() == 0 ? null : expense.getClientProdJobNumberId());
+				expense.setLocationId(expense.getLocationId() == null || expense.getLocationId() == 0 ? null : expense.getLocationId());
+				expense.setProjectLocationId(expense.getProjectLocationId() == null || expense.getProjectLocationId() == 0 ? null : expense.getProjectLocationId());
+				expense.setPayTypeId(expense.getPayTypeId() == null || expense.getProjectLocationId() == 0 ? null : expense.getProjectLocationId());
+				
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				totalExpenses = totalExpenses.add(expense.getExpenseTaxable());
 			}
