@@ -530,6 +530,10 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				checkNumberDto.setErrorMessage("Cannot update Bank Account in the Invoice Group");
 				return checkNumberDto;
 			}
+			
+			if (checkNumberDto.getBankId() == null || checkNumberDto.getBankId() == 0) {
+				checkNumberDto.setBankId(null);
+			}
 			checkPrintDao.createCheckNumberAudit(checkNumberDto);
 		} else {
 			checkNumberDto.setFirstCheckNumber(0);

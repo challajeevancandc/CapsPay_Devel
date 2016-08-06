@@ -65,7 +65,10 @@ public class FringeRuleAssignment implements Serializable {
 
 	@Column(name = "Project_Category_Id")
 	private Integer projectCategoryId;
-
+	
+	@Column(name = "Hire_Location_Id")
+	private Integer hireLocationId;
+	
 	@Column(name = "Fr_Fringe_Rule_Id")
 	private String fringeRuleId;
 
@@ -250,4 +253,12 @@ public class FringeRuleAssignment implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Integer getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Integer hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+	
 }

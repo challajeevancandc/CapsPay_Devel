@@ -158,17 +158,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (client.getProductLineId() == null || client.getProductLineId() == 0) {
 				client.setProductLineId(null);
 			}
-			if (client.getCostGroupId() == null || client.getCostGroupId() == 0) {
-				client.setCostGroupId(null);
-			}
-			if (client.getTrackingKeySetId() == null || client.getTrackingKeySetId() == 0) {
-				client.setTrackingKeySetId(null);
-			}
+
 			if (client.getWcGroupId() == null || client.getWcGroupId() == 0) {
 				client.setWcGroupId(null);
-			}
-			if (client.getClientParentId() == null || client.getClientParentId() == 0) {
-				client.setClientParentId(null);
 			}
 			
 			if (client.getIsSendCheckToClient() == null) {
@@ -191,6 +183,14 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setIsUseShowMaint(0);
 			}*/
 			client.setUpdateDatetime(new Date());
+			client.setClientParentId(client.getClientParentId() == null || client.getClientParentId() == 0 ? null : client.getClientParentId());
+			client.setCostGroupId(client.getCostGroupId() == null || client.getCostGroupId() == 0 ? null : client.getCostGroupId());
+			client.setClientTypeId(client.getClientTypeId() == null || client.getClientTypeId() == 0 ? null : client.getClientTypeId());
+			client.setDepartmentId(client.getDepartmentId() == null || client.getDepartmentId() == 0 ? null : client.getDepartmentId());
+			client.setProjectSpecialRuleId(client.getProjectSpecialRuleId() == null || client.getProjectSpecialRuleId() == 0 ? null : client.getProjectSpecialRuleId());
+			client.setReportGroupId(client.getReportGroupId() == null || client.getReportGroupId() == 0 ? null : client.getReportGroupId());
+			client.setTrackingKeySetId(client.getTrackingKeySetId() == null || client.getTrackingKeySetId() == 0 ? null : client.getTrackingKeySetId());
+			
 			client = this.clientDao.saveOrUpdateClient(client);
 			BeanUtils.copyProperties(client, clientDto);
 			return clientDto;
