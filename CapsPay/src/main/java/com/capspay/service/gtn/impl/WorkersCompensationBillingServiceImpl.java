@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -51,8 +52,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 
 		for (CompableGrossDto compableGrossDto : compableGrossList) {
 
-			if (!(compableGrossDto.getEmployeeType().equals("CORP") && (compableGrossDto.getIsExcludeCorpGroup() == 1)) 
-					|| (compableGrossDto.getIsExcludeCorp() != 1)) {
+			if (!(compableGrossDto.getEmployeeType().equals("CORP") && compableGrossDto.getIsExcludeCorpGroup() == 1) || compableGrossDto.getIsExcludeCorp() != 1) {
 
 				// getIsEmployeeWorkersComp();
 				if (currentEmployeeId.compareTo(compableGrossDto.getEorEmployeeId()) != 0) {
@@ -64,13 +64,11 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 					employeeCalculatedOn = BigDecimal.ZERO;
 					currentWorkWeek = compableGrossDto.getWorkWeek();
 				}
-
 				if (!currentWorkState.equals(compableGrossDto.getState())) {
 					// New State - reset total calculated on for employee
 					employeeCalculatedOn = BigDecimal.ZERO;
 					currentWorkState = compableGrossDto.getState();
 				}
-
 				if (isEmployeeWC != compableGrossDto.getIsEmployeeWorkersCompensation()) {
 					employeeCalculatedOn = BigDecimal.ZERO;
 					isEmployeeWC = compableGrossDto.getIsEmployeeWorkersCompensation();
@@ -87,9 +85,8 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 					compable = calculatedOn.multiply(wcRate);
 					calcBy = "FLATH";
 				} else {
-
 					BigDecimal wcLimit = compableGrossDto.getWcLimit();
-					if ((wcLimit.compareTo(BigDecimal.ZERO) <= 0) || (employeeCalculatedOn.compareTo(wcLimit)) < 0) {
+					if (wcLimit.compareTo(BigDecimal.ZERO) <= 0 || employeeCalculatedOn.compareTo(wcLimit) < 0) {
 						// Use Gross - SQL handles OT Premium option
 						calculatedOn = compableGrossDto.getSumCompableAmount();
 						compable = calculatedOn.multiply(wcRate);
@@ -133,16 +130,18 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						billingDto.setState(compableGrossDto.getState());
 						billingDto.setWorkState(compableGrossDto.getState());
 						billingDto.setClientProductionJobNumberId(compableGrossDto.getClientProductionJobNumberId());
-						billingDto.setTk1Value(compableGrossDto.getTk1Value());
-						billingDto.setTk2Value(compableGrossDto.getTk2Value());
-						billingDto.setTk3Value(compableGrossDto.getTk3Value());
-						billingDto.setTk4Value(compableGrossDto.getTk4Value());
-						billingDto.setTk5Value(compableGrossDto.getTk5Value());
-						billingDto.setTk6Value(compableGrossDto.getTk6Value());
-						billingDto.setTk7Value(compableGrossDto.getTk7Value());
-						billingDto.setTk8Value(compableGrossDto.getTk8Value());
-						billingDto.setTk9Value(compableGrossDto.getTk9Value());
-						billingDto.setTk10Value(compableGrossDto.getTk10Value());
+						
+						billingDto.setTk1Value(StringUtils.isBlank(compableGrossDto.getTk1Value()) ? null : compableGrossDto.getTk1Value());
+						billingDto.setTk2Value(StringUtils.isBlank(compableGrossDto.getTk2Value()) ? null : compableGrossDto.getTk2Value());
+						billingDto.setTk3Value(StringUtils.isBlank(compableGrossDto.getTk3Value()) ? null : compableGrossDto.getTk3Value());
+						billingDto.setTk4Value(StringUtils.isBlank(compableGrossDto.getTk4Value()) ? null : compableGrossDto.getTk4Value());
+						billingDto.setTk5Value(StringUtils.isBlank(compableGrossDto.getTk5Value()) ? null : compableGrossDto.getTk5Value());
+						billingDto.setTk6Value(StringUtils.isBlank(compableGrossDto.getTk6Value()) ? null : compableGrossDto.getTk6Value());
+						billingDto.setTk7Value(StringUtils.isBlank(compableGrossDto.getTk7Value()) ? null : compableGrossDto.getTk7Value());
+						billingDto.setTk8Value(StringUtils.isBlank(compableGrossDto.getTk8Value()) ? null : compableGrossDto.getTk8Value());
+						billingDto.setTk9Value(StringUtils.isBlank(compableGrossDto.getTk9Value()) ? null : compableGrossDto.getTk9Value());
+						billingDto.setTk10Value(StringUtils.isBlank(compableGrossDto.getTk10Value()) ? null : compableGrossDto.getTk10Value());
+						
 						billingDto.setAmount(compable);
 						billingDto.setAmountBilledOn(calculatedOn);
 						billingDto.setAmountBilledOn(calculatedOn);
@@ -155,6 +154,13 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						BillingWorkersComp billingWorkersComp = new BillingWorkersComp();
 						BeanUtils.copyProperties(billingDto, billingWorkersComp);
 						billingWorkersComp.setUpdateCount(0);
+						
+						billingWorkersComp.setClientProductionJobNumberId(billingWorkersComp.getClientProductionJobNumberId() == null || billingWorkersComp.getClientProductionJobNumberId() == 0 ? null : billingWorkersComp.getClientProductionJobNumberId());
+						billingWorkersComp.setContractUnionScheduleOccupationId(billingWorkersComp.getContractUnionScheduleOccupationId() == null || billingWorkersComp.getContractUnionScheduleOccupationId() == 0 ? null : billingWorkersComp.getContractUnionScheduleOccupationId());
+						billingWorkersComp.setWcCodeId(billingWorkersComp.getWcCodeId() == null || billingWorkersComp.getWcCodeId() == 0 ? null : billingWorkersComp.getWcCodeId());
+						billingWorkersComp.setWcStateId(billingWorkersComp.getWcStateId() == null || billingWorkersComp.getWcStateId() == 0 ? null : billingWorkersComp.getWcStateId());
+						billingWorkersComp.setTimecardHeaderId(billingWorkersComp.getTimecardHeaderId() == null || billingWorkersComp.getTimecardHeaderId() == 0 ? null : billingWorkersComp.getTimecardHeaderId());
+						
 						workersCompensationBillingDao.saveBillingWorkersCompensation(billingWorkersComp);
 					} else {
 						eorTaxDto.setPaySheetId(compableGrossDto.getPaySheetId());
@@ -181,11 +187,8 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						BeanUtils.copyProperties(eorTaxDto, eorTax);
 						workersCompensationBillingDao.saveEorTax(eorTax);
 					}
-
 				}
-
 			}
-
 		}
 		logger.info("WorkersCompensationBillingServiceImpl -> processEmployees - Completed");
 		return result;
