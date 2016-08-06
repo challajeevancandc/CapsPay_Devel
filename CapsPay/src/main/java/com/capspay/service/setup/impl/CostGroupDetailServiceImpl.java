@@ -119,7 +119,10 @@ public class CostGroupDetailServiceImpl extends
 		if (costCodeDto == null || costCodeDto.getCostCodeId() == 0) {
 		    CostCode code = new CostCode();
 		    code.setCostCodeId(null);
-		    code.setEorId(costGroupDetailDto.getEorId() == null || costGroupDetailDto.getEorId() == 0 ? null : costGroupDetailDto.getEorId());
+		    if (costGroupDetailDto.getEorId() == null || costGroupDetailDto.getEorId() == 0) {
+		    	code.setEorId(null);
+		    }
+		    code.setEorId(costGroupDetailDto.getEorId());
 		    code.setTk1Value(costGroupDetailDto.getTk1Value());
 		    code.setAccountType(costGroupDetailDto.getAccountType());
 		    code.setDescription(costGroupDetailDto.getDescription());
