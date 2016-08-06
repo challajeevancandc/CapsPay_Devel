@@ -415,6 +415,9 @@ public class TimecardDay implements Serializable {
 	@Column(name = "RV_Rule_Name")
 	private String rvRuleName;
 	
+	@Column(name = "Hg_Change_Of_Day_Rule_Id")
+	private Integer codRuleId;
+	
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1469,6 +1472,14 @@ public class TimecardDay implements Serializable {
 
 	public void setRvRuleName(String rvRuleName) {
 		this.rvRuleName = rvRuleName;
+	}
+
+	public Integer getCodRuleId() {
+		return codRuleId;
+	}
+
+	public void setCodRuleId(Integer codRuleId) {
+		this.codRuleId = codRuleId;
 	}
 
 }

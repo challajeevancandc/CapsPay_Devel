@@ -446,6 +446,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDay.setAllowance(BigDecimal.ZERO);
 							timecardDay.setIsHalfDay(0);
 							
+							timecardDay.setClientProductionJobNumberId(timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0 ? null : timecardDay.getClientProductionJobNumberId());
+							timecardDay.setCodRuleId(timecardDay.getCodRuleId() == null || timecardDay.getCodRuleId() == 0 ? null : timecardDay.getCodRuleId());
+							timecardDay.setCdRuleId(timecardDay.getCdRuleId() == null || timecardDay.getCdRuleId() == 0 ? null : timecardDay.getCdRuleId());
+							timecardDay.setRvRuleId(timecardDay.getRvRuleId() == null || timecardDay.getRvRuleId() == 0 ? null : timecardDay.getRvRuleId());
+							timecardDay.setMpRuleId(timecardDay.getMpRuleId() == null || timecardDay.getMpRuleId() == 0 ? null : timecardDay.getMpRuleId());
+							timecardDay.setNpRuleId(timecardDay.getNpRuleId() == null || timecardDay.getNpRuleId() == 0 ? null : timecardDay.getNpRuleId());
+							timecardDay.setOtRuleId(timecardDay.getOtRuleId() == null || timecardDay.getOtRuleId() == 0 ? null : timecardDay.getOtRuleId());
+							timecardDay.setProjectLocationId(timecardDay.getProjectLocationId() == null || timecardDay.getProjectLocationId() == 0 ? null : timecardDay.getProjectLocationId());
+							timecardDay.setContractUnionScheduleOccupationId(timecardDay.getContractUnionScheduleOccupationId() == null || timecardDay.getContractUnionScheduleOccupationId() == 0 ? null : timecardDay.getContractUnionScheduleOccupationId());
+							
 							//timecardDay.setDeleted(hourTimecardGross.getDeleted());
 							timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
 							timecardDayList.add(timecardDay);

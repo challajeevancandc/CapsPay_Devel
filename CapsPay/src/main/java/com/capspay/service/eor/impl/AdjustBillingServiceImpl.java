@@ -60,6 +60,12 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingTax.setUpdateDatetime(new Date());
 				billingTax.setUpdateUser(billingDto.getUpdateUser());
 				billingTax.setUpdateCount(billingDto.getUpdateCount());
+				
+				billingTax.setClientProductionJobNumberId(billingTax.getClientProductionJobNumberId() == null || billingTax.getClientProductionJobNumberId() == 0 ? null : billingTax.getClientProductionJobNumberId());
+				billingTax.setContractUnionScheduleOccupationId(billingTax.getContractUnionScheduleOccupationId() == null || billingTax.getContractUnionScheduleOccupationId() == 0 ? null : billingTax.getContractUnionScheduleOccupationId());
+				billingTax.setTimecardHeaderId(billingTax.getTimecardHeaderId() == null || billingTax.getTimecardHeaderId() == 0 ? null : billingTax.getTimecardHeaderId());
+				billingTax.setTaxTypeId(billingTax.getTaxTypeId() == null || billingTax.getTaxTypeId() == 0 ? null : billingTax.getTaxTypeId());
+				
 				billingTax = this.adjustBillingDao.saveOrUpdateBillingTax(billingTax);
 				BeanUtils.copyProperties(billingTax, billingDto);
 			} else  if (billingDto.getLineType().equalsIgnoreCase("F") || billingDto.getLineType().equalsIgnoreCase("R")) {
@@ -127,6 +133,13 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 				billingWorkersComp.setUpdateDatetime(new Date());
 				billingWorkersComp.setUpdateUser(billingDto.getUpdateUser());
 				billingWorkersComp.setUpdateCount(billingDto.getUpdateCount());
+				
+				billingWorkersComp.setClientProductionJobNumberId(billingWorkersComp.getClientProductionJobNumberId() == null || billingWorkersComp.getClientProductionJobNumberId() == 0 ? null : billingWorkersComp.getClientProductionJobNumberId());
+				billingWorkersComp.setContractUnionScheduleOccupationId(billingWorkersComp.getContractUnionScheduleOccupationId() == null || billingWorkersComp.getContractUnionScheduleOccupationId() == 0 ? null : billingWorkersComp.getContractUnionScheduleOccupationId());
+				billingWorkersComp.setWcCodeId(billingWorkersComp.getWcCodeId() == null || billingWorkersComp.getWcCodeId() == 0 ? null : billingWorkersComp.getWcCodeId());
+				billingWorkersComp.setWcStateId(billingWorkersComp.getWcStateId() == null || billingWorkersComp.getWcStateId() == 0 ? null : billingWorkersComp.getWcStateId());
+				billingWorkersComp.setTimecardHeaderId(billingWorkersComp.getTimecardHeaderId() == null || billingWorkersComp.getTimecardHeaderId() == 0 ? null : billingWorkersComp.getTimecardHeaderId());
+				
 				billingWorkersComp = this.adjustBillingDao.saveOrUpdateBillingWorkersComp(billingWorkersComp);
 				BeanUtils.copyProperties(billingWorkersComp, billingDto);
 			}

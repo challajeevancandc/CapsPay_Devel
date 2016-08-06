@@ -807,6 +807,11 @@ import com.symmetry.ste.FederalFilingStatus;
 					
 					tax.setState(gtnData.getResState());
 					
+					tax.setClientProductionJobNumberId(tax.getClientProductionJobNumberId() == null || tax.getClientProductionJobNumberId() == 0 ? null : tax.getClientProductionJobNumberId());
+					tax.setContractUnionScheduleOccupationId(tax.getContractUnionScheduleOccupationId() == null || tax.getContractUnionScheduleOccupationId() == 0 ? null : tax.getContractUnionScheduleOccupationId());
+					tax.setTimecardHeaderId(tax.getTimecardHeaderId() == null || tax.getTimecardHeaderId() == 0 ? null : tax.getTimecardHeaderId());
+					tax.setTaxTypeId(tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0 ? null : tax.getTaxTypeId());
+					
 					gtnCalculationDao.saveOrUpdateBillingTaxes(tax);
 				}
 			}
