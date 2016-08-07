@@ -12,7 +12,7 @@ CREATE PROCEDURE [CapsPay].[usp_match_eor_employee]
 	@P_Batch_Id BIGINT,
 	@P_Old_Project_Employee_Id INT,
 	@P_Old_Client_Employee_Id INT,
-     @P_New_Project_Employee_Id INT,	
+    @P_New_Project_Employee_Id INT,	
 	@P_User_Id      INT
 AS
 BEGIN
