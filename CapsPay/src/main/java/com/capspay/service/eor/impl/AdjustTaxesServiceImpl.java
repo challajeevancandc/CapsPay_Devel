@@ -191,6 +191,16 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						paymentRow.setUpdateUser(updateUser);
 						Payment payment = new Payment();
 						BeanUtils.copyProperties(paymentRow, payment);
+						
+						if (payment.getBankId() == null || payment.getBankId() == 0) {
+							payment.setBankId(null);
+						}
+						if (payment.getPaymentReissueFromId() == null || payment.getPaymentReissueFromId() == 0) {
+							payment.setPaymentReissueFromId(null);
+						}
+						if (payment.getPaymentVoidFromId() == null || payment.getPaymentVoidFromId() == 0) {
+							payment.setPaymentVoidFromId(null);
+						}
 						int updated = adjustTaxesDao.updatePayment(payment);
 
 						// If deltaAmt is zero we're done

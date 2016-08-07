@@ -142,6 +142,28 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				try {
 					BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 					BeanUtils.copyProperties(invoiceGroup, invoiceGroupDto);
+					
+					if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
+						invoiceGroup.setBankDdId(null);
+					}
+					if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
+						invoiceGroup.setBankId(null);
+					}
+					if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
+						invoiceGroup.setClientId(null);
+					}
+					if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
+						invoiceGroup.setInvoiceOfficeId(null);
+					}
+					if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
+						invoiceGroup.setOfficeId(null);
+					}
+					if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
+						invoiceGroup.setProjectId(null);
+					}
+					if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
+						invoiceGroup.setWcGroupId(null);
+					}
 					invoiceGroup = invoiceDao.updateInvoiceGroup(invoiceGroup);
 //					BeanUtils.copyProperties(invoiceGroupDto, invoiceGroup);
 					invoiceGroupMap.put(invoiceGroup.getInvoiceGroupId(), invoiceGroup);
@@ -279,6 +301,29 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 					logger.error(errorMessage);
 					job.setErrorMessage(errorMessage);
 					invoiceGroup.setStatus(InvoiceGroupStatusEnum.Errored.name());
+					
+					if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
+						invoiceGroup.setBankDdId(null);
+					}
+					if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
+						invoiceGroup.setBankId(null);
+					}
+					if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
+						invoiceGroup.setClientId(null);
+					}
+					if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
+						invoiceGroup.setInvoiceOfficeId(null);
+					}
+					if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
+						invoiceGroup.setOfficeId(null);
+					}
+					if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
+						invoiceGroup.setProjectId(null);
+					}
+					if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
+						invoiceGroup.setWcGroupId(null);
+					}
+					
 					try {
 						invoiceDao.updateInvoiceGroup(invoiceGroup);
 					} catch (Exception e) {
@@ -369,6 +414,27 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				if (isErrored) {
 					invoiceGroup.setStatus(InvoiceGroupStatusEnum.Errored.name());
 					try {
+						if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
+							invoiceGroup.setBankDdId(null);
+						}
+						if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
+							invoiceGroup.setBankId(null);
+						}
+						if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
+							invoiceGroup.setClientId(null);
+						}
+						if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
+							invoiceGroup.setInvoiceOfficeId(null);
+						}
+						if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
+							invoiceGroup.setOfficeId(null);
+						}
+						if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
+							invoiceGroup.setProjectId(null);
+						}
+						if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
+							invoiceGroup.setWcGroupId(null);
+						}
 						invoiceDao.updateInvoiceGroup(invoiceGroup);
 					} catch (Exception e) {
 						e.printStackTrace();
@@ -396,6 +462,16 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 				printerAudit.setReportNameId(job.getReportName());
 				printerAudit.setReportType(job.getPrintType().name());
 				printerAudit.setUpdatedBy((int) job.getUserId());
+				
+				if (printerAudit.getInvoiceGroupId() == null || printerAudit.getInvoiceGroupId() == 0) {
+					printerAudit.setInvoiceGroupId(null);
+				}
+				if (printerAudit.getOfficeId() == null || printerAudit.getOfficeId() == 0) {
+					printerAudit.setOfficeId(null);
+				}
+				if (printerAudit.getReportAuditId() == null || printerAudit.getReportAuditId() == 0) {
+					printerAudit.setReportAuditId(null);
+				}
 				checkPrintDao.insertPrinterAudit(printerAudit);
 			}
 		}
@@ -410,6 +486,27 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		String currentStatus = invoiceGroup.getStatus();
 		if (currentStatus != null && !currentStatus.isEmpty() && currentStatus.equals(InvoiceGroupStatusEnum.Running.name())) {
 			invoiceGroup.setStatus(InvoiceGroupStatusEnum.Processed.name());
+		}
+		if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
+			invoiceGroup.setBankDdId(null);
+		}
+		if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
+			invoiceGroup.setBankId(null);
+		}
+		if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
+			invoiceGroup.setClientId(null);
+		}
+		if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
+			invoiceGroup.setInvoiceOfficeId(null);
+		}
+		if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
+			invoiceGroup.setOfficeId(null);
+		}
+		if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
+			invoiceGroup.setProjectId(null);
+		}
+		if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
+			invoiceGroup.setWcGroupId(null);
 		}
 		invoiceDao.updateInvoiceGroup(invoiceGroup);
 	}
@@ -582,6 +679,27 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 		if (currentStatus != null && !currentStatus.isEmpty() && currentStatus.equals(InvoiceGroupStatusEnum.Running.name())) {
 			invoiceGroup.setStatus(status.name());
 			try {
+				if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
+					invoiceGroup.setBankDdId(null);
+				}
+				if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
+					invoiceGroup.setBankId(null);
+				}
+				if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
+					invoiceGroup.setClientId(null);
+				}
+				if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
+					invoiceGroup.setInvoiceOfficeId(null);
+				}
+				if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
+					invoiceGroup.setOfficeId(null);
+				}
+				if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
+					invoiceGroup.setProjectId(null);
+				}
+				if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
+					invoiceGroup.setWcGroupId(null);
+				}
 				invoiceGroup = invoiceDao.updateInvoiceGroup(invoiceGroup);
 			} catch (Exception e) {
 				logger.error(e.getLocalizedMessage());

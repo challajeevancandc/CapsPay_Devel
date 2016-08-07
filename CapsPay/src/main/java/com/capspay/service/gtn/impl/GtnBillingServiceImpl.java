@@ -204,6 +204,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 								invoiceMessage.setDeleted(0);
 								invoiceMessage.setCreatedUser(updateUser);
 								invoiceMessage.setCreatedDatetime(new Date());
+								if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+									invoiceMessage.setInvoiceGroupId(null);
+								}
+								if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+									invoiceMessage.setInvoiceSheetId(null);
+								}
 								this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 								return false;
 							}
@@ -694,6 +700,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							invoiceMessage.setMessageType("GTN-FEEFRG");
 							invoiceMessage.setMessage("Employee - " + gtnBillingFringeListDto.getSsn() + " - " + gtnBillingFringeListDto.getLastName() + ", " + gtnBillingFringeListDto.getFirstName() + " - Fringe Fee - Unknown Fee Rate Type '" + gtnBillingFringeListDto.getRateType());
 							invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+							
+							if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+								invoiceMessage.setInvoiceGroupId(null);
+							}
+							if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+								invoiceMessage.setInvoiceSheetId(null);
+							}
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 							logger.info(invoiceMessage.getMessage());
 							return false;
@@ -1029,6 +1042,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							invoiceMessage.setDeleted(0);
 							invoiceMessage.setMessage("Employee - " + taxBillingListDto.getSsn() + " - " + taxBillingListDto.getLastName() + ", " + taxBillingListDto.getFirstName() + " - Tax Fee - Unknown Fee Rate Type '" + taxBillingListDto.getRateType());
 							invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+							if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+								invoiceMessage.setInvoiceGroupId(null);
+							}
+							if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+								invoiceMessage.setInvoiceSheetId(null);
+							}
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 							logger.info(invoiceMessage.getMessage());
 							return false;
@@ -1313,6 +1332,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							invoiceMessage.setDeleted(0);
 							invoiceMessage.setMessage("Batch Fee - Unknown Fee Rate Type '" + batchLevelFeeListDto.getRateType() + "'");
 							invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+							if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+								invoiceMessage.setInvoiceGroupId(null);
+							}
+							if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+								invoiceMessage.setInvoiceSheetId(null);
+							}
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 							logger.info(invoiceMessage.getMessage());
 							return false;
@@ -1512,6 +1537,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							invoiceMessage.setDeleted(0);
 							invoiceMessage.setMessage("Employee - " + wCompListDto.getSsn() + " - " + wCompDto.getLastName() + ", " + wCompDto.getFirstName() + " - WComp - Unknown Fee Rate Type '" + wCompListDto.getRateType());
 							invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+							if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+								invoiceMessage.setInvoiceGroupId(null);
+							}
+							if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+								invoiceMessage.setInvoiceSheetId(null);
+							}
 							this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 							logger.info(invoiceMessage.getMessage());
 							return false;

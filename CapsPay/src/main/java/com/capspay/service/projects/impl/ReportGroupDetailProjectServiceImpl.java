@@ -54,11 +54,14 @@ public class ReportGroupDetailProjectServiceImpl extends ConcurrencyControllServ
 			//Save/Update/Delete
 			if (reportGroupDetail.getReportGroupDetailProjectId() == null || reportGroupDetail.getReportGroupDetailProjectId() <= 0) {
 				reportGroupDetail.setReportGroupDetailProjectId(null);
-				reportGroupDetail.setUpdateCount(0);
+				reportGroupDetail.setUpdateCount(0); 
 			} else {
 				reportGroupDetail.setUpdateCount(reportGroupDetailProjectDto.getUpdateCount() + 1);
 			}
 			reportGroupDetail.setUpdateDatetime(new Date());
+			if (reportGroupDetail.getProjectId() == null || reportGroupDetail.getProjectId() == 0) {
+				reportGroupDetail.setProjectId(null);
+			}
 			reportGroupDetail = this.reportGroupDetailProjectDao.saveOrUpateReportGroupDetail(reportGroupDetail);
 			BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailProjectDto);
 			return reportGroupDetailProjectDto;
