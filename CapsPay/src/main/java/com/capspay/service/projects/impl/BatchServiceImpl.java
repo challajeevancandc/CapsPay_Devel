@@ -1,10 +1,13 @@
 package com.capspay.service.projects.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -21,7 +24,7 @@ import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
-import com.capspay.utils.ApplicationConstants;
+
 
 @Service(value = "batchService")
 @Transactional
@@ -71,7 +74,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchList");
 		try {
-			if (batchStatus == ApplicationConstants.EMPTY_STRING || batchStatus.equals("*")) {
+			if (batchStatus == EMPTY_STRING || batchStatus.equals("*")) {
 				batchStatus = null;
 			}
 			List<BatchDto> batchDtoList = batchDao.getBatchList(clientId, projectId, batchStatus, clientUser);
@@ -100,13 +103,13 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		try {
 			Batch batch = new Batch();
 
-			String comboDesc = ApplicationConstants.EMPTY_STRING;
+			String comboDesc = EMPTY_STRING;
 			boolean batchCreated = false;
 			
 			if (batchDto.getIsCopyCommand()) {
 				String status = (String) this.batchDao.getBatchStatus(batchDto.getBatchIdTo());
 				if ((status == null) || (status.isEmpty())) {
-					status = ApplicationConstants.EMPTY_STRING;
+					status = EMPTY_STRING;
 				}
 				
 				if (status.equalsIgnoreCase("open")) {
@@ -136,31 +139,31 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setProjectSpecialRuleId(null);
 				}
 				
-				if (batchDto.getDueDate().equals(ApplicationConstants.EMPTY_STRING)) {
+				if (batchDto.getDueDate().equals(EMPTY_STRING)) {
 					batchDto.setDueDate(null);
 				}
-				if (batchDto.getWorkStartDate().equals(ApplicationConstants.EMPTY_STRING)) {
+				if (batchDto.getWorkStartDate().equals(EMPTY_STRING)) {
 					batchDto.setWorkStartDate(null);
 				}
-				if (batchDto.getFrenchHoursDay1().equals(ApplicationConstants.EMPTY_STRING)) {
+				if (batchDto.getFrenchHoursDay1().equals(EMPTY_STRING)) {
 					batchDto.setFrenchHoursDay1(null);
 				}
-				if (batchDto.getFrenchHoursDay2().equals(ApplicationConstants.EMPTY_STRING)) {
+				if (batchDto.getFrenchHoursDay2().equals(EMPTY_STRING)) {
 					batchDto.setFrenchHoursDay2(null);
 				}
-				if (batchDto.getFrenchHoursDay3().equals(ApplicationConstants.EMPTY_STRING)) {
+				if (batchDto.getFrenchHoursDay3().equals(EMPTY_STRING)) {
 					batchDto.setFrenchHoursDay3(null);
 				}
-				if (batchDto.getFrenchHoursDay4().equals(ApplicationConstants.EMPTY_STRING)) {
+				if (batchDto.getFrenchHoursDay4().equals(EMPTY_STRING)) {
 					batchDto.setFrenchHoursDay4(null);
 				}
-				if (batchDto.getFrenchHoursDay5().equals(ApplicationConstants.EMPTY_STRING)) {
+				if (batchDto.getFrenchHoursDay5().equals(EMPTY_STRING)) {
 					batchDto.setFrenchHoursDay5(null);
 				}
-				if (batchDto.getFrenchHoursDay6().equals(ApplicationConstants.EMPTY_STRING)) {
+				if (batchDto.getFrenchHoursDay6().equals(EMPTY_STRING)) {
 					batchDto.setFrenchHoursDay6(null);
 				}
-				if (batchDto.getFrenchHoursDay7().equals(ApplicationConstants.EMPTY_STRING)) {
+				if (batchDto.getFrenchHoursDay7().equals(EMPTY_STRING)) {
 					batchDto.setFrenchHoursDay7(null);
 				}
 				
@@ -175,7 +178,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				BeanUtils.copyProperties(batchDto, batch);
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
-					// insert row
+					// create new batch 
 					batch.setBatchId(null);
 					Date todaysDate = new Date();
 				    DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
@@ -191,7 +194,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					if (batch.getBatchId() > 0) {
 						BeanUtils.copyProperties(batch, batchDto);
 						batchCreated = true;
-						comboDesc = ApplicationConstants.EMPTY_STRING + batchDto.getBatchId();
+						comboDesc = EMPTY_STRING + batchDto.getBatchId();
 						try {
 							comboDesc = comboDesc + " - " + batchDto.getWorkStartDate() + " - " + leftStr(batchDto.getBatchDescription(), 10);
 						} catch (Exception e) {
@@ -217,7 +220,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					}
 					
 					if (okToUpdate) {
-						if ((batchDto.getBatchStatus() == null) || (batchDto.getBatchStatus().length() == 0)) {
+						if (StringUtils.isBlank(batchDto.getBatchStatus())) {
 							batch.setBatchStatus("Open");
 						}
 						batch.setSource("CapsPay");
@@ -235,14 +238,11 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						BatchDefault batchDefault = new BatchDefault();
 						BeanUtils.copyProperties(defaultDto, batchDefault);
 						if (batchDefault.getBatchDefaultId() == null || batchDefault.getBatchDefaultId() <= 0) {
-							//insert row
+							// create batch defaults
 							batchDefault.setBatchDefaultId(null);
 							batchDefault.setDeleted(0);
 							
-						} /*else {
-							// update or delete row
-							batchDefault.setDeleted(0);
-						}*/
+						} 
 						batchDefault.setBatchId(batchDto.getBatchId());
 						batchDefault.setUpdateCount(batchDto.getUpdateCount());
 						batchDefault.setUpdateDatetime(new Date());
@@ -254,6 +254,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 				
 				this.batchDao.deleteOldPaBatchDefaults(batchDto.getBatchId(), batchDto.getUpdateCount());
+				
 				if (batchCreated) {
 					this.batchDao.newBatchProc(batchDto.getBatchId(), batchDto.getUpdateUser());
 				}
@@ -278,10 +279,8 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	private String leftStr(String s, int n) {
-		String tempStr = ApplicationConstants.EMPTY_STRING;
-		if (s == null) {
-			tempStr = ApplicationConstants.EMPTY_STRING;
-		} else {
+		String tempStr = EMPTY_STRING;
+		if (s != null) {
 			if (s.length() < n) {
 				tempStr = s;
 			} else {
@@ -289,7 +288,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					tempStr = s.substring(0, n);
 				} catch (Exception e) {}
 			}
-		}
+		} 
 		return tempStr;
 	}
 	
