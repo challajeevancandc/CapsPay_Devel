@@ -60,7 +60,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				StringBuilder filterParams = getFilterParams(filter);
 				filter = filterParams.toString();
 			}
-			return userDao.getUserList(isShowClientUser, startIndex, pageSize, sortColumn+" "+sortOrder , filter);
+			return userDao.getUserList(isShowClientUser, startIndex, pageSize, sortColumn + " " + sortOrder, filter);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -173,6 +173,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
 						UserRolesMapping userRolesMapping = new UserRolesMapping();
 						BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
+						
 						if (userRolesMappingDto.getSecurityUserRoleId() == null || userRolesMappingDto.getSecurityUserRoleId() < 1) {
 							userRolesMapping.setSecurityUserRoleId(null);
 						}

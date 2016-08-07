@@ -173,16 +173,20 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		}
 		
 		// Reload batch and update batch information
-			Batch pb = getEntityById(Batch.class, batchId);
-			
-			
-			pb.setInvoiceId(batchInfo.getInvoiceId());
-			pb.setUpdateCount(pb.getUpdateCount() + 1);
-			pb.setUpdateUser(updateUser);
-			pb.setUpdateDatetime(DateUtil.getFullDate());
-			pb.setBatchStatus("Invoiced");
-			
-			batchDao.saveOrUpdateBatch(pb);
+		Batch pb = getEntityById(Batch.class, batchId);
+		
+		
+		pb.setInvoiceId(batchInfo.getInvoiceId());
+		pb.setUpdateCount(pb.getUpdateCount() + 1);
+		pb.setUpdateUser(updateUser);
+		pb.setUpdateDatetime(DateUtil.getFullDate());
+		pb.setBatchStatus("Invoiced");
+		
+		if (pb.getClientProductionJobNumberId() == null || pb.getClientProductionJobNumberId() == 0) {
+			pb.setClientProductionJobNumberId(null);
+		}
+		
+		batchDao.saveOrUpdateBatch(pb);
 		
 		batchInfo.setInvoiceGroupId(invoiceGroupId);
 		logger.info("createInvoiceGroup - Completed");
@@ -216,6 +220,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				pb.setUpdateCount(pb.getUpdateCount() + 1);
 				pb.setUpdateUser(updateUser);
 				pb.setUpdateDatetime(DateUtil.getFullDate());
+				
+				if (pb.getClientProductionJobNumberId() == null || pb.getClientProductionJobNumberId() == 0) {
+					pb.setClientProductionJobNumberId(null);
+				}
 				
 				batchDao.saveOrUpdateBatch(pb);
 			}

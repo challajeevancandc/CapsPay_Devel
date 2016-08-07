@@ -68,7 +68,7 @@ public class BatchDto implements Serializable {
 	private Date createDatetime;
 	private Integer updateUser;
 	private String userId;
-	
+
 	private String officeAbbreviation;
 	private String projectName;
 	private Integer numCards;
@@ -79,7 +79,7 @@ public class BatchDto implements Serializable {
 	private Integer isAdjustment;
 
 	private List<BatchDefaultDto> batchDefaultDtoList;
-	
+
 	private Boolean isCopyCommand = false;
 	private Long batchIdTo;
 	private String comboDesc;
@@ -116,7 +116,7 @@ public class BatchDto implements Serializable {
 	public void setOfficeInvoiceId(Integer officeInvoiceId) {
 		this.officeInvoiceId = officeInvoiceId;
 	}
-	
+
 	public String getSource() {
 		return source;
 	}
