@@ -51,6 +51,6 @@ public interface ProjectEmployeeDao {
 	Integer getProjectEmployeeIdByContractId(Integer projectId, Integer employeeId, Integer contractId,
 			Integer contractUnionId, Integer contractUnionScheduleId);
 
-	void matchNewEmployee(Long batchId, Integer oldProjectEmployeeId, Integer newProjectEmployeeId, Integer updateUser);
+	void matchNewEmployee(Long batchId, Integer oldProjectEmployeeId, Integer oldClientEmployeeId, Integer newProjectEmployeeId, Integer updateUser);
 	
 }

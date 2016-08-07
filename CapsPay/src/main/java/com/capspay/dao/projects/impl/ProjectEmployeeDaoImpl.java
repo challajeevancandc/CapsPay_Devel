@@ -223,12 +223,13 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 	}
 	
 	@Override
-	public void matchNewEmployee(final Long batchId, final Integer oldProjectEmployeeId, final Integer newProjectEmployeeId, final Integer updateUser) {
+	public void matchNewEmployee(final Long batchId, final Integer oldProjectEmployeeId, final Integer oldClientEmployeeId, final Integer newProjectEmployeeId, final Integer updateUser) {
 		logger.info("ProjectEmployeeDaoImpl -> matchNewEmployee");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("oldProjectEmployeeId", oldProjectEmployeeId);
 		params.put("newProjectEmployeeId", newProjectEmployeeId);
+		params.put("oldClientEmployeeId", oldClientEmployeeId);
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("projectEmployeeSqlMap.matchNewEmployee", params);
 	}

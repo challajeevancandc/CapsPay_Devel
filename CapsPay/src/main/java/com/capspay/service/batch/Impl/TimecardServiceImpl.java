@@ -364,7 +364,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				}
 			}
 			
-			projectEmployeeDao.matchNewEmployee(batchId, projectEmployeeId, newProjectEmployeeId, updateUser);
+			projectEmployeeDao.matchNewEmployee(batchId, projectEmployeeId, oldProjectEmployeeDto.getClientEmployeeId(), newProjectEmployeeId, updateUser);
 			
 		} catch (Exception e) {
 			e.printStackTrace();

@@ -153,7 +153,7 @@
 		    epe.Card_Number AS cardNumber,
 		    1 AS isActive,
 		    epe.Is_Pay_Expense_Sep_Check AS isPayExpenseSepCheck,
-		    cle.employee_id AS cleId,
+		    cle.employee_id AS clientEmployeeId,
 		    cle.client_id AS clientId,
 		    cle.last_name AS lastName,
 		    cle.first_name AS firstName,
@@ -189,6 +189,6 @@
     </select>
     
     <update id="matchNewEmployee" parameterType="java.util.Map">
-    	EXEC [CapsPay].[usp_match_eor_employee] #{batchId}, #{oldProjectEmployeeId}, #{newProjectEmployeeId}, #{updateUser};
+    	EXEC [CapsPay].[usp_match_eor_employee] #{batchId}, #{oldProjectEmployeeId}, #{oldClientEmployeeId}, #{newProjectEmployeeId}, #{updateUser};
     </update>
 </mapper>
