@@ -961,6 +961,9 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (reportAudit.getViewerId() == null || reportAudit.getViewerId() == 0) {
 			reportAudit.setViewerId(null);
 		}
+		if (reportAudit.getReportGroupId() == null || reportAudit.getReportGroupId() == 0) {
+			reportAudit.setReportGroupId(null);
+		}
 		reportAudit = gtnCalculationDao.saveSubmitReportAuditRow(reportAudit);
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 		return auditRowDto;
