@@ -1,5 +1,8 @@
 package com.capspay.service.eor.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
+
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -51,7 +54,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
-import com.capspay.utils.ApplicationConstants;
 
 /**
  * This service class performs CRUD operation for the (eor employee) table
@@ -197,20 +199,20 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeDataDto.setMessage("SSN " + eorEmployeeDataDto.getSsn() + " already exists " + type + "and cannot be duplicated. " + addOn);
 					return eorEmployeeDataDto;
 				}
-				eorEmployeeDataDto.setNraExpiryDate(eorEmployeeDataDto.getNraExpiryDate() == null || eorEmployeeDataDto.getNraExpiryDate().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getNraExpiryDate());
-				eorEmployeeDataDto.setTermDate(eorEmployeeDataDto.getTermDate() == null || eorEmployeeDataDto.getTermDate().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getTermDate());				
-				eorEmployeeDataDto.setEthnicity(eorEmployeeDataDto.getEthnicity() == null || eorEmployeeDataDto.getEthnicity().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getEthnicity());
-				eorEmployeeDataDto.setCitizenStatus(eorEmployeeDataDto.getCitizenStatus() == null || eorEmployeeDataDto.getCitizenStatus().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getCitizenStatus());
-				eorEmployeeDataDto.setEmployeeStatus(eorEmployeeDataDto.getEmployeeStatus() == null || eorEmployeeDataDto.getEmployeeStatus().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getEmployeeStatus());
-				eorEmployeeDataDto.setCheckMemo(eorEmployeeDataDto.getCheckMemo() == null || eorEmployeeDataDto.getCheckMemo().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getCheckMemo());
-				eorEmployeeDataDto.setWarningMessage(eorEmployeeDataDto.getWarningMessage() == null || eorEmployeeDataDto.getWarningMessage().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getWarningMessage());
-				eorEmployeeDataDto.setMiddleInitial(eorEmployeeDataDto.getMiddleInitial() == null || eorEmployeeDataDto.getMiddleInitial().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getMiddleInitial());
-				eorEmployeeDataDto.setHomeDepartment(eorEmployeeDataDto.getHomeDepartment() == null || eorEmployeeDataDto.getHomeDepartment().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getHomeDepartment());
-				eorEmployeeDataDto.setHomeDivision(eorEmployeeDataDto.getHomeDivision() == null || eorEmployeeDataDto.getHomeDivision().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getHomeDivision());
-				eorEmployeeDataDto.setHomeVenue(eorEmployeeDataDto.getHomeVenue() == null || eorEmployeeDataDto.getHomeVenue().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getHomeVenue());
-				eorEmployeeDataDto.setEmail(eorEmployeeDataDto.getEmail() == null || eorEmployeeDataDto.getEmail().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getEmail());
-				eorEmployeeDataDto.setPhone1(eorEmployeeDataDto.getPhone1() == null || eorEmployeeDataDto.getPhone1().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getPhone1());
-				eorEmployeeDataDto.setPhone2(eorEmployeeDataDto.getPhone2() == null || eorEmployeeDataDto.getPhone2().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeDataDto.getPhone2());
+				eorEmployeeDataDto.setNraExpiryDate(eorEmployeeDataDto.getNraExpiryDate() == null || eorEmployeeDataDto.getNraExpiryDate().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getNraExpiryDate());
+				eorEmployeeDataDto.setTermDate(eorEmployeeDataDto.getTermDate() == null || eorEmployeeDataDto.getTermDate().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getTermDate());				
+				eorEmployeeDataDto.setEthnicity(eorEmployeeDataDto.getEthnicity() == null || eorEmployeeDataDto.getEthnicity().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getEthnicity());
+				eorEmployeeDataDto.setCitizenStatus(eorEmployeeDataDto.getCitizenStatus() == null || eorEmployeeDataDto.getCitizenStatus().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getCitizenStatus());
+				eorEmployeeDataDto.setEmployeeStatus(eorEmployeeDataDto.getEmployeeStatus() == null || eorEmployeeDataDto.getEmployeeStatus().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getEmployeeStatus());
+				eorEmployeeDataDto.setCheckMemo(eorEmployeeDataDto.getCheckMemo() == null || eorEmployeeDataDto.getCheckMemo().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getCheckMemo());
+				eorEmployeeDataDto.setWarningMessage(eorEmployeeDataDto.getWarningMessage() == null || eorEmployeeDataDto.getWarningMessage().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getWarningMessage());
+				eorEmployeeDataDto.setMiddleInitial(eorEmployeeDataDto.getMiddleInitial() == null || eorEmployeeDataDto.getMiddleInitial().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getMiddleInitial());
+				eorEmployeeDataDto.setHomeDepartment(eorEmployeeDataDto.getHomeDepartment() == null || eorEmployeeDataDto.getHomeDepartment().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getHomeDepartment());
+				eorEmployeeDataDto.setHomeDivision(eorEmployeeDataDto.getHomeDivision() == null || eorEmployeeDataDto.getHomeDivision().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getHomeDivision());
+				eorEmployeeDataDto.setHomeVenue(eorEmployeeDataDto.getHomeVenue() == null || eorEmployeeDataDto.getHomeVenue().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getHomeVenue());
+				eorEmployeeDataDto.setEmail(eorEmployeeDataDto.getEmail() == null || eorEmployeeDataDto.getEmail().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getEmail());
+				eorEmployeeDataDto.setPhone1(eorEmployeeDataDto.getPhone1() == null || eorEmployeeDataDto.getPhone1().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getPhone1());
+				eorEmployeeDataDto.setPhone2(eorEmployeeDataDto.getPhone2() == null || eorEmployeeDataDto.getPhone2().equals(EMPTY_STRING) ? null : eorEmployeeDataDto.getPhone2());
 				
 				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeMaster);
 
@@ -260,10 +262,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				// CRUD operation for Client Rehire Eor Employee
 				if (eorEmployeeDataDto.getClientId() != null) {
 					EorEmployeeClientRehire eorEmployeeClientRehire = new EorEmployeeClientRehire();
-					if (eorEmployeeDataDto.getClientHireDate().equals(ApplicationConstants.EMPTY_STRING)) {
+					if (eorEmployeeDataDto.getClientHireDate().equals(EMPTY_STRING)) {
 						eorEmployeeDataDto.setClientHireDate(null);
 					}
-					if (eorEmployeeDataDto.getRehireDate().equals(ApplicationConstants.EMPTY_STRING)) {
+					if (eorEmployeeDataDto.getRehireDate().equals(EMPTY_STRING)) {
 						eorEmployeeDataDto.setRehireDate(null);
 					}
 					int eorEmployeeClientRehireId = this.eorEmployeeDao.getEorEmployeeClientRehireExisting(eorEmployeeDataDto.getClientId(), eorEmployeeDataDto.getEorEmployeeId());
@@ -304,16 +306,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
-						avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+						avd.setOriginalAddress2(EMPTY_STRING);
 						avd.setOriginalCity(eorEmployeeDataDto.getpCity());
 						avd.setOriginalState(eorEmployeeDataDto.getpState());
 						avd.setOriginalZip(eorEmployeeDataDto.getpZip());
 
 						avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
-								+ ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
-								+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
-								+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
-								+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
+								+ STR_COMMA_SPACE + EMPTY_STRING
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
 
 						avd = addressVerificationService.geoCodeAddress(avd);
 
@@ -365,8 +367,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "P");
 					}
 					
-					eorEmployeePermanentAddress.setpAddressLine1(eorEmployeePermanentAddress.getpAddressLine1() ==  null || eorEmployeePermanentAddress.getpAddressLine1().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpAddressLine1());
-					eorEmployeePermanentAddress.setpAddressLine2(eorEmployeePermanentAddress.getpAddressLine2() ==  null || eorEmployeePermanentAddress.getpAddressLine2().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpAddressLine2());
+					eorEmployeePermanentAddress.setpAddressLine1(eorEmployeePermanentAddress.getpAddressLine1() ==  null || eorEmployeePermanentAddress.getpAddressLine1().equals(EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpAddressLine1());
+					eorEmployeePermanentAddress.setpAddressLine2(eorEmployeePermanentAddress.getpAddressLine2() ==  null || eorEmployeePermanentAddress.getpAddressLine2().equals(EMPTY_STRING) ? null : eorEmployeePermanentAddress.getpAddressLine2());
 					eorEmployeePermanentAddress.setpEffectiveDate(effctiveDate);
 					eorEmployeePermanentAddress.setpAddressType("P");
 					eorEmployeePermanentAddress.setpUpdateDatetime(new Date());
@@ -405,16 +407,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(eorEmployeeDataDto.getMailingAddressLine1());
-						avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+						avd.setOriginalAddress2(EMPTY_STRING);
 						avd.setOriginalCity(eorEmployeeDataDto.getMailingCity());
 						avd.setOriginalState(eorEmployeeDataDto.getMailingState());
 						avd.setOriginalZip(eorEmployeeDataDto.getMailingZip());
 
 						avd.setOriginalAddress(eorEmployeeDataDto.getMailingAddressLine1()
-								+ ApplicationConstants.STR_COMMA_SPACE + ApplicationConstants.EMPTY_STRING
-								+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getMailingCity()
-								+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getMailingState()
-								+ ApplicationConstants.STR_COMMA_SPACE + eorEmployeeDataDto.getMailingZip());
+								+ STR_COMMA_SPACE + EMPTY_STRING
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getMailingCity()
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getMailingState()
+								+ STR_COMMA_SPACE + eorEmployeeDataDto.getMailingZip());
 
 						avd = addressVerificationService.geoCodeAddress(avd);
 
@@ -451,8 +453,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						this.eorEmployeeDao.updateEorEmployeeAddress(eorEmployeeDataDto.getEorEmployeeId(), "M");
 					}
 					
-					eorEmployeeMailingAddress.setMailingAddressLine1(eorEmployeeMailingAddress.getMailingAddressLine1() ==  null || eorEmployeeMailingAddress.getMailingAddressLine1().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingAddressLine1());
-					eorEmployeeMailingAddress.setMailingAddressLine2(eorEmployeeMailingAddress.getMailingAddressLine2() ==  null || eorEmployeeMailingAddress.getMailingAddressLine2().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingAddressLine2());
+					eorEmployeeMailingAddress.setMailingAddressLine1(eorEmployeeMailingAddress.getMailingAddressLine1() ==  null || eorEmployeeMailingAddress.getMailingAddressLine1().equals(EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingAddressLine1());
+					eorEmployeeMailingAddress.setMailingAddressLine2(eorEmployeeMailingAddress.getMailingAddressLine2() ==  null || eorEmployeeMailingAddress.getMailingAddressLine2().equals(EMPTY_STRING) ? null : eorEmployeeMailingAddress.getMailingAddressLine2());
 					eorEmployeeMailingAddress.setMailingEffectiveDate(effctiveDate);
 					eorEmployeeMailingAddress.setMailingAddressType("M");
 					eorEmployeeMailingAddress.setMailingUpdateDatetime(new Date());
@@ -499,9 +501,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if (eorEmployeeW4Federal.getW4FedEorEmployeeId() == null) {
 						eorEmployeeW4Federal.setW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
                     }
-					eorEmployeeW4Federal.setW4FederalExemptExpiry(eorEmployeeW4Federal.getW4FederalExemptExpiry() == null || eorEmployeeW4Federal.getW4FederalExemptExpiry().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalExemptExpiry());
-					eorEmployeeW4Federal.setW4FederalSuiState(eorEmployeeW4Federal.getW4FederalSuiState() == null || eorEmployeeW4Federal.getW4FederalSuiState().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalSuiState());
-					eorEmployeeW4Federal.setW4FederalFilingStatus(eorEmployeeW4Federal.getW4FederalFilingStatus() == null || eorEmployeeW4Federal.getW4FederalFilingStatus().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalFilingStatus());
+					eorEmployeeW4Federal.setW4FederalExemptExpiry(eorEmployeeW4Federal.getW4FederalExemptExpiry() == null || eorEmployeeW4Federal.getW4FederalExemptExpiry().equals(EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalExemptExpiry());
+					eorEmployeeW4Federal.setW4FederalSuiState(eorEmployeeW4Federal.getW4FederalSuiState() == null || eorEmployeeW4Federal.getW4FederalSuiState().equals(EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalSuiState());
+					eorEmployeeW4Federal.setW4FederalFilingStatus(eorEmployeeW4Federal.getW4FederalFilingStatus() == null || eorEmployeeW4Federal.getW4FederalFilingStatus().equals(EMPTY_STRING) ? null : eorEmployeeW4Federal.getW4FederalFilingStatus());
 					eorEmployeeW4Federal.setW4FederalEffectiveDate(effctiveDate);
 					eorEmployeeW4Federal.setW4FederalUpdateDatetime(new Date());
 					eorEmployeeW4Federal.setW4FederalCreateDatetime(new Date());
@@ -596,21 +598,21 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					EorEmployeeI9 eorEmployeeI9 = new EorEmployeeI9();
 					BeanUtils.copyProperties(eorEmployeeDataDto.getEorEmployeeI9Dto(), eorEmployeeI9);
 					
-					eorEmployeeI9.setExpiryDateA(eorEmployeeI9.getExpiryDateA() == null || eorEmployeeI9.getExpiryDateA().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getExpiryDateA());
-					eorEmployeeI9.setExpiryDateB(eorEmployeeI9.getExpiryDateB() == null || eorEmployeeI9.getExpiryDateB().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getExpiryDateB());
-					eorEmployeeI9.setExpiryDateC(eorEmployeeI9.getExpiryDateC() == null || eorEmployeeI9.getExpiryDateC().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getExpiryDateC());
+					eorEmployeeI9.setExpiryDateA(eorEmployeeI9.getExpiryDateA() == null || eorEmployeeI9.getExpiryDateA().equals(EMPTY_STRING) ? null : eorEmployeeI9.getExpiryDateA());
+					eorEmployeeI9.setExpiryDateB(eorEmployeeI9.getExpiryDateB() == null || eorEmployeeI9.getExpiryDateB().equals(EMPTY_STRING) ? null : eorEmployeeI9.getExpiryDateB());
+					eorEmployeeI9.setExpiryDateC(eorEmployeeI9.getExpiryDateC() == null || eorEmployeeI9.getExpiryDateC().equals(EMPTY_STRING) ? null : eorEmployeeI9.getExpiryDateC());
 					
-					eorEmployeeI9.setDocumentA(eorEmployeeI9.getDocumentA() == null || eorEmployeeI9.getDocumentA().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getDocumentA());
-					eorEmployeeI9.setDocumentB(eorEmployeeI9.getDocumentB() == null || eorEmployeeI9.getDocumentB().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getDocumentB());
-					eorEmployeeI9.setDocumentC(eorEmployeeI9.getDocumentC() == null || eorEmployeeI9.getDocumentC().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getDocumentC());
+					eorEmployeeI9.setDocumentA(eorEmployeeI9.getDocumentA() == null || eorEmployeeI9.getDocumentA().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentA());
+					eorEmployeeI9.setDocumentB(eorEmployeeI9.getDocumentB() == null || eorEmployeeI9.getDocumentB().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentB());
+					eorEmployeeI9.setDocumentC(eorEmployeeI9.getDocumentC() == null || eorEmployeeI9.getDocumentC().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentC());
 					
-					eorEmployeeI9.setDocumentNumberA(eorEmployeeI9.getDocumentNumberA() == null || eorEmployeeI9.getDocumentNumberA().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getDocumentNumberA());
-					eorEmployeeI9.setDocumentNumberB(eorEmployeeI9.getDocumentNumberB() == null || eorEmployeeI9.getDocumentNumberB().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getDocumentNumberB());
-					eorEmployeeI9.setDocumentNumberC(eorEmployeeI9.getDocumentNumberC() == null || eorEmployeeI9.getDocumentNumberC().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getDocumentNumberC());
+					eorEmployeeI9.setDocumentNumberA(eorEmployeeI9.getDocumentNumberA() == null || eorEmployeeI9.getDocumentNumberA().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentNumberA());
+					eorEmployeeI9.setDocumentNumberB(eorEmployeeI9.getDocumentNumberB() == null || eorEmployeeI9.getDocumentNumberB().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentNumberB());
+					eorEmployeeI9.setDocumentNumberC(eorEmployeeI9.getDocumentNumberC() == null || eorEmployeeI9.getDocumentNumberC().equals(EMPTY_STRING) ? null : eorEmployeeI9.getDocumentNumberC());
 					
-					eorEmployeeI9.setIssuingAuthorityA(eorEmployeeI9.getIssuingAuthorityA() == null || eorEmployeeI9.getIssuingAuthorityA().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getIssuingAuthorityA());
-					eorEmployeeI9.setIssuingAuthorityB(eorEmployeeI9.getIssuingAuthorityB() == null || eorEmployeeI9.getIssuingAuthorityB().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getIssuingAuthorityB());
-					eorEmployeeI9.setIssuingAuthorityC(eorEmployeeI9.getIssuingAuthorityC() == null || eorEmployeeI9.getIssuingAuthorityC().equals(ApplicationConstants.EMPTY_STRING) ? null : eorEmployeeI9.getIssuingAuthorityC());
+					eorEmployeeI9.setIssuingAuthorityA(eorEmployeeI9.getIssuingAuthorityA() == null || eorEmployeeI9.getIssuingAuthorityA().equals(EMPTY_STRING) ? null : eorEmployeeI9.getIssuingAuthorityA());
+					eorEmployeeI9.setIssuingAuthorityB(eorEmployeeI9.getIssuingAuthorityB() == null || eorEmployeeI9.getIssuingAuthorityB().equals(EMPTY_STRING) ? null : eorEmployeeI9.getIssuingAuthorityB());
+					eorEmployeeI9.setIssuingAuthorityC(eorEmployeeI9.getIssuingAuthorityC() == null || eorEmployeeI9.getIssuingAuthorityC().equals(EMPTY_STRING) ? null : eorEmployeeI9.getIssuingAuthorityC());
 
 					
 					// Save/Update/Delete Eor Employee I9
@@ -813,13 +815,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeGarnishment = getEntityById(EorEmployeeGarnishment.class, eorEmployeeGarnishmentDto.getEorEmployeeGarnishmentId());
 				checkConcurrencyControl(eorEmployeeGarnishment.getUpdateCount(), eorEmployeeGarnishmentDto.getUpdateCount());
 			}
-			if (eorEmployeeGarnishmentDto.getEffectiveDate() == ApplicationConstants.EMPTY_STRING) {
+			if (eorEmployeeGarnishmentDto.getEffectiveDate() == EMPTY_STRING) {
 				eorEmployeeGarnishmentDto.setEffectiveDate(null);
 			}
-			if (eorEmployeeGarnishmentDto.getExpiryDate() == ApplicationConstants.EMPTY_STRING) {
+			if (eorEmployeeGarnishmentDto.getExpiryDate() == EMPTY_STRING) {
 				eorEmployeeGarnishmentDto.setExpiryDate(null);
 			}
-			if (eorEmployeeGarnishmentDto.getReceived668D() == ApplicationConstants.EMPTY_STRING) {
+			if (eorEmployeeGarnishmentDto.getReceived668D() == EMPTY_STRING) {
 				eorEmployeeGarnishment.setReceived668D(null);
 			}
 			if (eorEmployeeGarnishmentDto.getVendorId() == null || eorEmployeeGarnishmentDto.getVendorId() == 0) {
@@ -964,7 +966,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("EorEmployeeServiceImpl -> getW4StateParamsList");
 		try {
 			if (effectiveDate != null && effectiveDate.equals("---")) {
-				effectiveDate = ApplicationConstants.EMPTY_STRING;
+				effectiveDate = EMPTY_STRING;
 			}
 			List<EorEmployeeW4StateParamDto> stateParamList = eorEmployeeDao.getW4StateParamsList(state, effectiveDate, eorEmployeeId);
 			return stateParamList;

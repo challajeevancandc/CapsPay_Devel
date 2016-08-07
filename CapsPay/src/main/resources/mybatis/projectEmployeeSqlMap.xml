@@ -59,7 +59,6 @@
 		        AND t1.Contract_Id = #{contractId}
 		        AND t1.Union_Contract_Id = #{contractUnionId}
 		        AND t1.Schedule_Id = #{contractUnionScheduleId}
-		        AND t1.Wcomp_Type_Code = #{workersCompensationType}
 		        AND t1.Is_Deleted = 0
 		        AND t2.Is_Deleted = 0;
     </select>
@@ -139,18 +138,31 @@
     </select>
     
     <select id="getProjectEmployeeById" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.ProjectEmployeeDto">
-	 	 SELECT     projectEmployee.project_employee_id AS projectEmployeeId,
-	 	            projectEmployee.project_id AS projectId,
-	 	            clientEmployee.employee_id AS clientEmployeeId,
-	 	            clientEmployee.client_id AS clientId,
-	 	            clientEmployee.last_name AS lastName,
-	 	            clientEmployee.first_name AS firstName,
-	 	            clientEmployee.ssn AS ssn
-	 	 FROM       Capspay.Em_Project_Employee projectEmployee
-	 	 INNER JOIN Capspay.Em_Employee clientEmployee ON clientEmployee.employee_id = projectEmployee.employee_id
-	 	                                                  AND clientEmployee.is_deleted = 0
-	 	                                                  AND projectEmployee.is_deleted = 0
-	 	 WHERE      projectEmployee.project_employee_id = #{projectEmployeeId}
+	 	 SELECT  
+		    epe.project_employee_id AS getProjectEmployeeById,
+		    epe.project_id AS projectId,
+		    epe.Contract_Id AS contractId,
+		    epe.Union_Contract_Id AS contractUnionId,
+		    epe.Schedule_Id AS contractUnionScheduleId,
+		    epe.Hire_Location_Id AS hireLocationId,
+		    epe.Is_On_Producer_Week AS isOnProducerWeek,
+		    epe.Is_Overtime_Exempt AS isOvertimeExempt,
+		    epe.Is_Restrict_To_8_Per_Day AS isRestrictTo8PerDay,
+		    epe.Is_Allow_Pay_Below_Scale AS isAllowPayBelowScale,
+		    COALESCE(epe.Accrual_Paid_Unworked_Hol, 0) AS accrualPaidUnworkedHol,
+		    epe.Card_Number AS cardNumber,
+		    1 AS isActive,
+		    epe.Is_Pay_Expense_Sep_Check AS isPayExpenseSepCheck,
+		    cle.employee_id AS cleId,
+		    cle.client_id AS clientId,
+		    cle.last_name AS lastName,
+		    cle.first_name AS firstName,
+		    cle.ssn AS ssn
+		FROM       Capspay.Em_Project_Employee epe
+		INNER JOIN Capspay.Em_Employee cle ON cle.employee_id = epe.employee_id
+			 	                                      AND cle.is_deleted = 0
+			 	                                      AND epe.is_deleted = 0
+		WHERE      epe.project_employee_id = #{projectEmployeeId}
     </select>
     
     <select id="getTimecardsWithProjectEmployeeId" parameterType="java.util.Map" resultType="com.capspay.dto.projects.TimecardExpenseDataDto">
@@ -164,4 +176,19 @@
 		        AND Batch_Id = #{batchId}
 		        AND Is_Deleted = 0;  
     </select>
+    
+    <select id="getProjectEmployeeIdByContractId" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT  TOP(1) t1.Project_Employee_Id
+		FROM    CapsPay.Em_Project_Employee t1
+		WHERE   t1.Project_Id = #{projectId}
+		        AND t1.Employee_Id = #{employeeId}
+		        AND t1.Contract_Id = #{contractId}
+		        AND t1.Union_Contract_Id = #{contractUnionId}
+		        AND t1.Schedule_Id = #{contractUnionScheduleId}
+		        AND t1.Is_Deleted = 0;
+    </select>
+    
+    <update id="matchNewEmployee" parameterType="java.util.Map">
+    	EXEC [CapsPay].[usp_match_eor_employee] #{batchId}, #{oldProjectEmployeeId}, #{newProjectEmployeeId}, #{updateUser};
+    </update>
 </mapper>

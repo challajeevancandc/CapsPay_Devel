@@ -100,15 +100,14 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/matchEorEmployee", method = RequestMethod.GET)
 	public @ResponseBody
-	TimecardDto matchEorEmployee(int eorId, Long timecardHeaderId, Long projectEmployeeId, Long clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
+	String matchEorEmployee(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId, Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> matchEorEmployee");
 		try {
-			// return timecardService.matchEorEmployeeToTimecard(eorId, timecardHeaderId, newEorEmployeeId, updateUser);
-			return null;
+			return timecardService.matchEorEmployeeToTimecard(eorId, batchId, timecardHeaderId, projectEmployeeId, clientEmployeeId, newEorEmployeeId, updateUser);
 		} catch (Exception e){
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
-			throw e;
+			throw new Exception("Error in match eor employee");
 		}
 	}
 	

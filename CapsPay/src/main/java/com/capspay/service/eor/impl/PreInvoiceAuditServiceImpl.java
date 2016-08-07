@@ -3,6 +3,7 @@ package com.capspay.service.eor.impl;
 import static com.capspay.utils.GtnConstants.ERRORED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -386,7 +387,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setInvoiceGroupId(invoiceGroupId);
 			postGtnDto.setUpdateUser(updateUser);
 			postGtnDto.setProcedureReturnCode(0);
-			postGtnDto.setErrorMessage("");
+			postGtnDto.setErrorMessage(EMPTY_STRING);
 			
 			// Process Minor Trust Funds
 			gtnService.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
@@ -410,7 +411,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			postGtnDto.setIsFinalized(isFinalized);
 			postGtnDto.setUpdateUser(updateUser);
 			postGtnDto.setProcedureReturnCode(0);
-			postGtnDto.setErrorMessage("");
+			postGtnDto.setErrorMessage(EMPTY_STRING);
 			postGtnDto = gtnService.runPostGtnByInvoiceGroupId(postGtnDto);
 			
 			if (postGtnDto.getProcedureReturnCode() < 0 ) {

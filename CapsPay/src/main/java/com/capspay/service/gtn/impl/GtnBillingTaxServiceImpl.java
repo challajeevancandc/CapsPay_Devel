@@ -1,5 +1,7 @@
 package com.capspay.service.gtn.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.math.BigDecimal;
 import java.util.Iterator;
 import java.util.List;
@@ -57,7 +59,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 		try {
 			ste = steObjectPool.checkOut();
 			
-			String arch = System.getProperty("os.name", "");
+			String arch = System.getProperty("os.name", EMPTY_STRING);
 			if (arch.toLowerCase().contains("win")) {
 	   			ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
 	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, "C:\\SymmetryLogs");    

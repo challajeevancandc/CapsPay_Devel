@@ -209,5 +209,28 @@ public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
 		params.put("projectEmployeeId", projectEmployeeId);
 		return sessionTemplate.selectList("projectEmployeeSqlMap.getTimecardsWithProjectEmployeeId", params);
 	}
+	
+	@Override
+	public Integer getProjectEmployeeIdByContractId(Integer projectId, Integer employeeId, Integer contractId, Integer contractUnionId, Integer contractUnionScheduleId) {
+		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeIdByContractId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("employeeId", employeeId);
+		params.put("contractId", contractId);
+		params.put("contractUnionId", contractUnionId);
+		params.put("contractUnionScheduleId", contractUnionScheduleId);
+		return sessionTemplate.selectOne("projectEmployeeSqlMap.getProjectEmployeeIdByContractId", params);
+	}
+	
+	@Override
+	public void matchNewEmployee(final Long batchId, final Integer oldProjectEmployeeId, final Integer newProjectEmployeeId, final Integer updateUser) {
+		logger.info("ProjectEmployeeDaoImpl -> matchNewEmployee");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("oldProjectEmployeeId", oldProjectEmployeeId);
+		params.put("newProjectEmployeeId", newProjectEmployeeId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("projectEmployeeSqlMap.matchNewEmployee", params);
+	}
 
 }
