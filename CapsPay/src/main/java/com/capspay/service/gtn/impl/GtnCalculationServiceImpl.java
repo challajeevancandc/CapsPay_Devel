@@ -703,6 +703,13 @@ import com.symmetry.ste.FederalFilingStatus;
 						|| eorTax.getTaxId().substring(3, 11).equals("000-0000")) {
 					EorTax tax = new EorTax();
 					
+					if (tax.getTaxTypeId() == null || tax.getTaxTypeId() == 0) {
+						tax.setTaxTypeId(null);
+					}
+					if (tax.getTimecardHeaderVoidId() == null || tax.getTimecardHeaderVoidId() == 0) {
+						tax.setTimecardHeaderVoidId(null);
+					}
+					
 					tax.setTimecardHeaderId(eorTax.getTimecardHeaderId());
 					tax.setAmount(eorTax.getTaxAmount());
 					tax.setTaxableAmount(eorTax.getTaxGrossSubjectWages());
@@ -732,6 +739,7 @@ import com.symmetry.ste.FederalFilingStatus;
 					} else {
 						tax.setTaxRate(GtnServiceHelper.getTaxRateIfAny(gtnData, eorTax.getTaxId(), eorTax.getTaxPayType()));
 					}
+					
 					tax.setUpdateCount(0);
 					tax.setDeleted(0);
 					tax.setUpdateUser(gtnData.getUpdateUser());

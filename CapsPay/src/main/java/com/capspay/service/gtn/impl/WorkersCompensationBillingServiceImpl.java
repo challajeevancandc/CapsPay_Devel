@@ -195,6 +195,12 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 						eorTaxDto.setUpdateUser((int) updateUser);
 						EorTax eorTax = new EorTax();
 						BeanUtils.copyProperties(eorTaxDto, eorTax);
+						if (eorTax.getTaxTypeId() == null || eorTax.getTaxTypeId() == 0) {
+							eorTax.setTaxTypeId(null);
+						}
+						if (eorTax.getTimecardHeaderVoidId() == null || eorTax.getTimecardHeaderVoidId() == 0) {
+							eorTax.setTimecardHeaderVoidId(null);
+						}
 						workersCompensationBillingDao.saveEorTax(eorTax);
 					}
 				}
