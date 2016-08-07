@@ -11,12 +11,16 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_match_eor_employee]	
 	@P_Batch_Id BIGINT,
 	@P_Old_Project_Employee_Id INT,
-     @P_New_Project_Employee_Id INT,
-     @P_User_Id      INT
+	@P_Old_Client_Employee_Id INT,
+     @P_New_Project_Employee_Id INT,	
+	@P_User_Id      INT
 AS
 BEGIN
 	-- SET NOCOUNT ON added to prevent extra result sets from
 	SET NOCOUNT ON;
+
+	DECLARE @V_Project_Employee_Count INT = 0;
+	DECLARE @V_Cient_Employee_Count INT = 0;
     
     IF OBJECT_ID('tempdb..#zz_tch') IS NOT NULL
 	   DROP TABLE #zz_tch
@@ -120,4 +124,37 @@ BEGIN
     FROM CapsPay.Tc_Timecard_Gross tcg
     INNER JOIN #zz_tcg t2 ON t2.Timecard_Gross_Id = tcg.Timecard_Gross_Id
 	
+    -- Delete old project employee if not in use.
+    SELECT 
+	 @V_Project_Employee_Count = COUNT(tch.Timecard_Header_Id) 
+    FROM CapsPay.Tc_Timecard_Header tch
+    WHERE tch.Is_Deleted = 0
+    AND tch.Project_Employee_Id = P_Old_Project_Employee_Id;
+
+    IF @V_Project_Employee_Count = NULL OR @V_Project_Employee_Count = 0 
+    BEGIN
+	   UPDATE CapsPay.Em_Occupation
+	   SET Is_Deleted = 1
+	   WHERE Project_Employee_Id = @P_Old_Project_Employee_Id;
+
+	   UPDATE CapsPay.Em_Occupation
+	   SET Is_Deleted = 1
+	   WHERE Project_Employee_Id = @P_Old_Project_Employee_Id;
+
+	   -- Delete old client employee if not in use.
+	   SELECT 
+		  @V_Cient_Employee_Count = COUNT(epe.Project_Employee_Id) 
+	   FROM CapsPay.Em_Project_Employee epe
+	   WHERE epe.Is_Deleted = 0
+	   AND epe.Employee_Id = @P_Old_Client_Employee_Id;
+	   
+	   IF @V_Cient_Employee_Count = 0 
+	   BEGIN
+		  UPDATE CapsPay.Em_Employee
+		  SET Is_Deleted = 1
+		  WHERE Employee_Id = @P_Old_Client_Employee_Id;
+	   END 
+
+    END 
+
 END
