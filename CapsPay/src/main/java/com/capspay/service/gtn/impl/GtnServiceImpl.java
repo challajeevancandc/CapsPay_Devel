@@ -108,6 +108,29 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			invoiceGroup.setCreatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedBy(updateUser);
+			
+			if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
+				invoiceGroup.setBankDdId(null);
+			}
+			if (invoiceGroup.getBankId() == null || invoiceGroup.getBankId() == 0) {
+				invoiceGroup.setBankId(null);
+			}
+			if (invoiceGroup.getClientId()== null || invoiceGroup.getClientId() == 0) {
+				invoiceGroup.setClientId(null);
+			}
+			if (invoiceGroup.getInvoiceOfficeId() == null || invoiceGroup.getInvoiceOfficeId() == 0) {
+				invoiceGroup.setInvoiceOfficeId(null);
+			}
+			if (invoiceGroup.getOfficeId() == null || invoiceGroup.getOfficeId() == 0) {
+				invoiceGroup.setOfficeId(null);
+			}
+			if (invoiceGroup.getProjectId() == null || invoiceGroup.getProjectId() == 0) {
+				invoiceGroup.setProjectId(null);
+			}
+			if (invoiceGroup.getWcGroupId() == null || invoiceGroup.getWcGroupId() == 0) {
+				invoiceGroup.setWcGroupId(null);
+			}
+			
 			preInvoiceAuditDao.saveOrUpdateInvoiceGroup(invoiceGroup);
 			
 			Invoice inv = getEntityById(Invoice.class, batchInfo.getInvoiceId());
@@ -335,6 +358,29 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		} else {
 			ig.setFinalizedDate(null);
 		}
+		
+		if (ig.getBankDdId() == null || ig.getBankDdId() == 0) {
+			ig.setBankDdId(null);
+		}
+		if (ig.getBankId() == null || ig.getBankId() == 0) {
+			ig.setBankId(null);
+		}
+		if (ig.getClientId()== null || ig.getClientId() == 0) {
+			ig.setClientId(null);
+		}
+		if (ig.getInvoiceOfficeId() == null || ig.getInvoiceOfficeId() == 0) {
+			ig.setInvoiceOfficeId(null);
+		}
+		if (ig.getOfficeId() == null || ig.getOfficeId() == 0) {
+			ig.setOfficeId(null);
+		}
+		if (ig.getProjectId() == null || ig.getProjectId() == 0) {
+			ig.setProjectId(null);
+		}
+		if (ig.getWcGroupId() == null || ig.getWcGroupId() == 0) {
+			ig.setWcGroupId(null);
+		}
+		
 		preInvoiceAuditDao.saveOrUpdateInvoiceGroup(ig);
 	}
 
@@ -405,6 +451,15 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			payment.setUpdatedOn(DateUtil.getFullDate());
 			payment.setUpdatedBy(gtnEmployeePaymentDto.getUpdatedBy());
 			
+			if (payment.getBankId() == null || payment.getBankId() == 0) {
+				payment.setBankId(null);
+			}
+			if (payment.getPaymentReissueFromId() == null || payment.getPaymentReissueFromId() == 0) {
+				payment.setPaymentReissueFromId(null);
+			}
+			if (payment.getPaymentVoidFromId() == null || payment.getPaymentVoidFromId() == 0) {
+				payment.setPaymentVoidFromId(null);
+			}
 			gtnCalculationDao.savePayment(payment);
 			logger.info("saveEmployeeCheck - Completed");
 		}

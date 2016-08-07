@@ -651,6 +651,12 @@ import com.symmetry.ste.FederalFilingStatus;
 		invoiceMessage.setDeleted(0);
 		invoiceMessage.setSeverity(severity);
 		invoiceMessage.setMessage(message);
+		if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+			invoiceMessage.setInvoiceGroupId(null);
+		}
+		if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+			invoiceMessage.setInvoiceSheetId(null);
+		}
 		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
 	}
 	
@@ -885,15 +891,41 @@ import com.symmetry.ste.FederalFilingStatus;
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
 		logger.info("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
-		reportAudit = gtnCalculationDao.insertReportAuditRow(reportAudit);
 		
 		if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
+			reportAudit.setBatchId(null);
+		} 
+		if (reportAudit.getEorId() == null || reportAudit.getEorId() == 0) {
+			reportAudit.setEorId(null);
+		}
+		if (reportAudit.getInvoiceGroupId() == null || reportAudit.getInvoiceGroupId() == 0) {
+			reportAudit.setInvoiceGroupId(null);
+		}
+		if (reportAudit.getProjectId() == null || reportAudit.getProjectId() == 0) {
+			reportAudit.setProjectId(null);
+		}
+		if (reportAudit.getReportGroupId() == null || reportAudit.getReportGroupId() == 0) {
+			reportAudit.setReportGroupId(null);
+		}
+		if (reportAudit.getReportId() == null || reportAudit.getReportId() == 0) {
+			reportAudit.setReportId(null);
+		}
+		if (reportAudit.getSecurityUserId() == null || reportAudit.getSecurityUserId() == 0) {
+			reportAudit.setSecurityUserId(null);
+		}
+		if (reportAudit.getViewerId() == null || reportAudit.getViewerId() == 0) {
+			reportAudit.setViewerId(null);
+		}
+		
+		reportAudit = gtnCalculationDao.insertReportAuditRow(reportAudit);
+		
+		/*if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
 			reportAudit.setBatchId(null);
 		}
 		
 		if (reportAudit.getInvoiceGroupId() == null || reportAudit.getInvoiceGroupId() == 0) {
 			reportAudit.setInvoiceGroupId(null);
-		}
+		}*/
 		
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 		return auditRowDto;
@@ -907,6 +939,28 @@ import com.symmetry.ste.FederalFilingStatus;
 		SubmitReportAudit reportAudit = new SubmitReportAudit();
 		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
+		
+		if (reportAudit.getInvoiceGroupId() == null || reportAudit.getInvoiceGroupId() == 0) {
+			reportAudit.setInvoiceGroupId(null);
+		}
+		if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
+			reportAudit.setBatchId(null);
+		}
+		if (reportAudit.getEorId() == null || reportAudit.getEorId() == 0) {
+			reportAudit.setEorId(null);
+		}
+		if (reportAudit.getProjectId() == null || reportAudit.getProjectId() == 0) {
+			reportAudit.setProjectId(null);
+		}
+		if (reportAudit.getReportId() == null || reportAudit.getReportId() == 0) {
+			reportAudit.setReportId(null);
+		}
+		if (reportAudit.getSecurityUserId() == null || reportAudit.getSecurityUserId() == 0) {
+			reportAudit.setSecurityUserId(null);
+		}
+		if (reportAudit.getViewerId() == null || reportAudit.getViewerId() == 0) {
+			reportAudit.setViewerId(null);
+		}
 		reportAudit = gtnCalculationDao.saveSubmitReportAuditRow(reportAudit);
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 		return auditRowDto;
