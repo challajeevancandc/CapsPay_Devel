@@ -223,7 +223,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		// EorExport directory -
 		String exportDirectory = parameters.get("eorExportDir");
-		if ((exportDirectory == null) || (exportDirectory.isEmpty())) {
+		if (exportDirectory == null || exportDirectory.isEmpty()) {
 			exportDirectory = environment.getProperty("FILESERVER_OUTPATH"); // "/var/tmp";
 		}
 		File eorExportDirectory = new File(exportDirectory);
@@ -244,7 +244,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		reports.addAll(getChildReportsRecursively(mainReport.getReportId(), parameters));
 
 		for (ReportComboDto report : reports) {
-
 			// Make a copy of the params so they can be reused.
 			Map<String, String> parametersCopy = copyMap(parameters);
 
@@ -254,23 +253,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				parametersCopy.put("reportFormat", formats[0]);
 			}
 
-			/***
-			 * | DIRECTORIES The default is to stream the report to the user so
-			 * the report is stored in the OUTPATH directory. If the report is
-			 * not to be streamed to the user or the file is a child report it
-			 * will be saved to an EOR base directory and then either to the
-			 * userid directory (e.g. .../selliott) or in the case
-			 * rp_report.export_dir is not null/empty to the indicated
-			 * export_dir.
-			 */
-			File baseDir;
+			File baseDir = null;
 			boolean useOutPath = false;
 			if (report.isChild()) {
-				if (report.getExportDirectory() != null && !report.getExportDirectory().isEmpty())
+				if (StringUtils.isNotBlank(report.getExportDirectory())) {
 					baseDir = new File(eorExportDirectory, report.getExportDirectory());
-				else
+				}
+				else {
 					baseDir = new File(eorExportDirectory, parametersCopy.get("userName"));
-			} else if (report.getExportDirectory() != null && !report.getExportDirectory().isEmpty()) {
+				}
+			} else if (StringUtils.isNotBlank(report.getExportDirectory())) {
 				baseDir = new File(eorExportDirectory, report.getExportDirectory());
 			} else {
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
@@ -292,14 +284,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			Map<String, String> reportResults;
 			
-			if (report.getStoreProcedureName() != null && !report.getStoreProcedureName().isEmpty()) {
+			if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
 				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
 			} else {
 				reportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath);
 			}
 
-			// Only the main results are returned except if there has been an
-			// error
+			// Only the main results are returned except if there has been an error
 			if (!report.isChild() && useOutPath) {
 				results.putAll(reportResults);
 			} else if (reportResults.containsKey("ERROR")) {
@@ -310,9 +301,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 
-			if (!report.isChild() && !useOutPath) { // export the primary file
-													// again, to OUTPATH
-
+			if (!report.isChild() && !useOutPath) { 
+				// export the primary file again, to OUTPATH
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 				// Make a copy of the params so they can be reused.
 				parametersCopy = copyMap(parameters);
@@ -333,7 +323,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 				Map<String, String> outPathReportResults;
 				
-				if (report.getStoreProcedureName() != null && !report.getStoreProcedureName().isEmpty()) {
+				if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
 					outPathReportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
 				} else {
 					outPathReportResults = buildJasperReport(parametersCopy, report, baseDir, useOutPath);
