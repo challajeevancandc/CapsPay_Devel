@@ -94,8 +94,10 @@ public class SubmitReportController extends ErrorHandlingController {
 
 		logger.info("SubmitReportController -> submitReport");
 		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>() {
+			// Convert string of parameters to map
 		});
 
+		// Run submit report with all parameters
 		return this.submitReportService.buildReport(parameterMap);
 	}
 

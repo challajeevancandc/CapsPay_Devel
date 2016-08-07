@@ -269,17 +269,37 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setTimecardDayId(timecardDayDto.getTimecardDayId());
 				}
 		
-				timecardDay.setTk1Value(StringUtils.isBlank(timecardDay.getTk1Value()) ? null : timecardDay.getTk1Value());
-				timecardDay.setTk2Value(StringUtils.isBlank(timecardDay.getTk2Value()) ? null : timecardDay.getTk2Value());
-				timecardDay.setTk3Value(StringUtils.isBlank(timecardDay.getTk3Value()) ? null : timecardDay.getTk3Value());
-				timecardDay.setTk4Value(StringUtils.isBlank(timecardDay.getTk4Value()) ? null : timecardDay.getTk4Value());
-				timecardDay.setTk5Value(StringUtils.isBlank(timecardDay.getTk5Value()) ? null : timecardDay.getTk5Value());
-				timecardDay.setTk6Value(StringUtils.isBlank(timecardDay.getTk6Value()) ? null : timecardDay.getTk6Value());
-				timecardDay.setTk7Value(StringUtils.isBlank(timecardDay.getTk7Value()) ? null : timecardDay.getTk7Value());
-				timecardDay.setTk8Value(StringUtils.isBlank(timecardDay.getTk8Value()) ? null : timecardDay.getTk8Value());
-				timecardDay.setTk9Value(StringUtils.isBlank(timecardDay.getTk9Value()) ? null : timecardDay.getTk9Value());
-				timecardDay.setTk10Value(StringUtils.isBlank(timecardDay.getTk10Value()) ? null : timecardDay.getTk10Value());
-				
+				if (StringUtils.isBlank(timecardDay.getTk1Value())) {
+					timecardDay.setTk1Value(null);
+				}
+				if (StringUtils.isBlank(timecardDay.getTk2Value())) {
+					timecardDay.setTk2Value(null);
+				}
+				if (StringUtils.isBlank(timecardDay.getTk3Value())) {
+					timecardDay.setTk3Value(null);
+				}
+				if (StringUtils.isBlank(timecardDay.getTk4Value())) {
+					timecardDay.setTk4Value(null);
+				}
+				if (StringUtils.isBlank(timecardDay.getTk5Value())) {
+					timecardDay.setTk5Value(null);
+				}
+				if (StringUtils.isBlank(timecardDay.getTk6Value())) {
+					timecardDay.setTk6Value(null);
+				}
+				if (StringUtils.isBlank(timecardDay.getTk7Value())) {
+					timecardDay.setTk7Value(null);
+				}
+				if (StringUtils.isBlank(timecardDay.getTk8Value())) {
+					timecardDay.setTk8Value(null);
+				}
+				if (StringUtils.isBlank(timecardDay.getTk9Value())) {
+					timecardDay.setTk9Value(null);
+				}
+				if (StringUtils.isBlank(timecardDay.getTk10Value())) {
+					timecardDay.setTk10Value(null);
+				}
+
 				timecardDay.setDeleted(timecardDayDto.getDeleted() == 1 ? 1 : 0);
 				
 				if (!crewTimecardDto.getRateUnit().equals("W")) {
@@ -287,8 +307,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						timecardDay.setPayRate(BigDecimal.ZERO);
 					}
 				}
-				
-				if (timecardDay.getClientProductionJobNumberId() == null || timecardDay.getClientProductionJobNumberId() == 0) {
+
+				if (timecardDay.getClientProductionJobNumberId() == null
+						|| timecardDay.getClientProductionJobNumberId() == 0) {
 					timecardDay.setClientProductionJobNumberId(null);
 				}
 				
