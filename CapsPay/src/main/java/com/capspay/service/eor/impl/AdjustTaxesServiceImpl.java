@@ -103,6 +103,12 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 					taxRow.setAmount(taxRow.getAmount());
 				    taxRow.setUpdateUser(updateUser);
 					BeanUtils.copyProperties(taxRow, eorTax);
+					if (eorTax.getTaxTypeId() == null || eorTax.getTaxTypeId() == 0) {
+						eorTax.setTaxTypeId(null);
+					}
+					if (eorTax.getTimecardHeaderVoidId() == null || eorTax.getTimecardHeaderVoidId() == 0) {
+						eorTax.setTimecardHeaderVoidId(null);
+					}
 					adjustTaxesDao.updateEorTaxes(eorTax);
 
 				}
