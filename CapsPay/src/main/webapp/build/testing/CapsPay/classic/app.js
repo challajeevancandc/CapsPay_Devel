@@ -200300,6 +200300,16 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
             this.enableButtonsOnRecordSelection(this.currentForm);
         }
     },
+    // On Before grid item is clicked. - Refer TimecardController.js for an implementation of the same.
+    // This is added to stop the double firing of single click event on the grid item, when doing the dblClick.
+    // In this instance onGridRecordSelect fires twice.
+    onBeforeGridRecordSelect: function(view, rec, item, index, event) {
+        var me = this;
+        if (!me.selectedRecordId) {
+            me.selectedRecordId = [];
+        }
+        
+    },
     /*common code is used to provide reset functionality in the any form*/
     resetFormFields: function(currentForm) {
         //reset the form field
@@ -203211,6 +203221,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
         deferEmptyText: false
     },
     listeners: {
+        beforeitemclick: 'onBeforeGridRecordSelect',
         itemclick: 'onGridRecordSelect'
     },
     initComponent: function() {
@@ -289727,15 +289738,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
         var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
         var clientEmployeeId = me.lookupReference('tfClientEmployeeId').getValue();
         var projectEmployeeId = me.lookupReference('tfProjectEmployeeId').getValue();
-        var paramsObject = {
-                eorId: eorCmb.getValue(),
-                timecardHeaderId: timecardHeaderId,
-                projectEmployeeId: projectEmployeeId,
-                clientEmployeeId: clientEmployeeId,
-                newEorEmployeeId: eorEmployeeId,
-                updateUser: Helper.getLoginUserId()
-            };
-        me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
+        var batchId = me.lookupReference('tfBatchId').getValue();
+        var oldEorEmployeeId = me.lookupReference('tfOldEorEmployeeId').getValue();
+        if (oldEorEmployeeId == undefined || oldEorEmployeeId == 0 || oldEorEmployeeId != eorEmployeeId) {
+            var paramsObject = {
+                    eorId: eorCmb.getValue(),
+                    timecardHeaderId: timecardHeaderId,
+                    projectEmployeeId: projectEmployeeId,
+                    clientEmployeeId: clientEmployeeId,
+                    newEorEmployeeId: eorEmployeeId,
+                    batchId: batchId,
+                    updateUser: Helper.getLoginUserId()
+                };
+            me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
+        } else {
+            Ext.Msg.alert('Error', 'You cant match to same EOR employee');
+        }
     },
     sendAjaxRequestForEorEmployeeMatch: function(serviceUrl, paramsObject) {
         var me = this;
@@ -289901,11 +289919,6 @@ Ext.define('CapsPay.model.eor.EorEmployeeMatch', {
     ]
 });
 
-/**
- * Batch - Timecard model
- * 
- * @author kshahu
- */
 Ext.define('CapsPay.model.batch.Timecard', {
     extend: Ext.data.Model,
     //	idProperty : 'timecardHeaderId',
@@ -290109,6 +290122,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
                     fieldLabel: 'ClientEmployeeId',
                     name: 'clientEmployeeId',
                     reference: 'tfClientEmployeeId'
+                },
+                {
+                    xtype: 'hiddenfield',
+                    fieldLabel: 'oldEorEmployeeId',
+                    name: 'oldEorEmployeeId',
+                    reference: 'tfOldEorEmployeeId'
+                },
+                {
+                    xtype: 'hiddenfield',
+                    fieldLabel: 'BatchId',
+                    name: 'batchId',
+                    reference: 'tfBatchId'
                 },
                 {
                     xtype: 'checkbox',
@@ -291730,6 +291755,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             matchViewController.lookupReference('tfSsn').setValue(ssn);
             matchViewController.lookupReference('tfProjectEmployeeId').setValue(selectedTimecard.get('projectEmployeeId'));
             matchViewController.lookupReference('tfClientEmployeeId').setValue(selectedTimecard.get('clientEmployeeId'));
+            matchViewController.lookupReference('tfBatchId').setValue(Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue());
+            matchViewController.lookupReference('tfOldEorEmployeeId').setValue(selectedTimecard.get('eorEmployeeId'));
             var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
             //write ajax request to get eor employee details
             var eorEmployeeSearchStore = matchViewController.getStore('possibleEorEmployeeMatchList');
@@ -292710,6 +292737,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             }
         }
     },
+    // This is added to stop the double firing of single click event on the grid item, when doing the dblClick.
+    // In this instance onGridRecordSelect fires twice causing a null pointer on the load of the Occupation codes.
+    onBeforeGridRecordSelect: function(view, selectedRecord, item, index, event) {
+        var me = this;
+        if (!me.selectedRecordId)  {
+            me.selectedRecordId = [];
+        }
+        
+        if (me.selectedRecordId.indexOf(selectedRecord.get('projectEmployeeId')) != -1)  {
+            return false;
+        }
+        
+        me.selectedRecordId = [];
+        me.selectedRecordId.push(selectedRecord.get('projectEmployeeId'));
+    },
     onGridRecordSelect: function(view, selectedRecord, item, index, event, eOpts) {
         try {
             var me = this;
@@ -292724,11 +292766,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                     if (me.lookupReference('lookupEmployeeBtn')) {
                         me.lookupReference('lookupEmployeeBtn').disable();
                     }
-                    me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
-                    if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) {
-                        me.lookupReference('timecardForm').loadRecord(selectedRecord);
-                        me.setButtonsEnabled();
-                    }
+                    var task = new Ext.util.DelayedTask(function() {
+                            me.loadOccupationcodeList(selectedRecord.get('projectEmployeeId'), selectedRecord);
+                            if (me.lookupReference('occupationCodeCmb') != undefined && me.lookupReference('occupationCodeCmb').getStore() != undefined) {
+                                me.lookupReference('timecardForm').loadRecord(selectedRecord);
+                                me.setButtonsEnabled();
+                            }
+                        });
+                    task.delay(100);
                 } else {
                     me.setButtonsDisabled();
                     if (me.lookupReference('lookupEmployeeBtn')) {
@@ -372314,5 +372359,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
