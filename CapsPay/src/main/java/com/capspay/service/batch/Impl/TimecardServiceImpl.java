@@ -1,6 +1,7 @@
 package com.capspay.service.batch.Impl;
 
 import java.lang.reflect.InvocationTargetException;
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
@@ -56,6 +57,7 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.DateUtil;
 
 @Service("timecardService")
 @Transactional
@@ -312,67 +314,113 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		}
 	}
 
+	
+	/**
+	 *  This method matches timecards to EOR employee. update new project employee to all relative tables  
+	 * @param eorId
+	 * @param timecardHeaderId
+	 * @param projectEmployeeId
+	 * @param clientEmployeeId
+	 * @param newEorEmployeeId
+	 * @param updateUser
+	 * @return
+	 * @throws Exception
+	 */
 	@Override
-	public TimecardDto matchEorEmployeeToTimecard(int eorId, Long timecardHeaderId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
+	public String matchEorEmployeeToTimecard(int eorId, Long batchId, Long timecardHeaderId, Integer projectEmployeeId,
+			Integer clientEmployeeId, Integer newEorEmployeeId, Integer updateUser) throws Exception {
 		logger.info("TimecardServiceImpl -> matchEorEmployeeToTimecard");
-		TimecardDto timecardDto = new TimecardDto();
 		try {
-			TimecardHeaderDto timecardHeader = hourTimecardDao.getTimecardHeaderDetail(timecardHeaderId);
-			Integer oldProjectEmployeeId = timecardHeader.getProjectEmployeeId();
-			Integer oldEorEmployeeId = timecardHeader.getEorEmployeeId();
 			ProjectEmployeeDto oldProjectEmployeeDto = null;
-			Integer oldClientEmployeeId = null;
-			Integer projectId = null;
-			Integer clientId = null;
-			//Integer newProjectEmployeeId = null;
 			Integer newClientEmployeeId = null;
+			Integer newProjectEmployeeId = null;
 			ClientEmployeeDto newClientEmployeeDto = null;
 			EorEmployeeDataDto newEorEmployeeDto = null;
-			if (newEorEmployeeId != null && (oldEorEmployeeId == null || !oldEorEmployeeId.equals(newEorEmployeeId))) {
-				oldProjectEmployeeDto = projectEmployeeDao.getProjectEmployeeById(oldProjectEmployeeId);
-				oldClientEmployeeId = oldProjectEmployeeDto.getClientEmployeeId();
-				projectId = oldProjectEmployeeDto.getProjectId();
-				clientId = oldProjectEmployeeDto.getClientId();
-				newEorEmployeeDto = eorEmployeeDao.getEorEmployeeDataDetails(eorId, newEorEmployeeId).get(0);
-				newClientEmployeeDto = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(clientId, newEorEmployeeId);
-				if (newClientEmployeeDto == null) {
-					newClientEmployeeDto = new ClientEmployeeDto();
-					newClientEmployeeDto.setAmEmployeeNumber(newEorEmployeeDto.getSsn());
-					newClientEmployeeDto.setClientId(clientId);
-					newClientEmployeeDto.setDeleted(0);
-					newClientEmployeeDto.setEmail(newEorEmployeeDto.getEmail());
-					newClientEmployeeDto.setEorEmployeeId(newEorEmployeeId);
-					newClientEmployeeDto.setFirstName(newEorEmployeeDto.getFirstName());
-					newClientEmployeeDto.setIsCorpInd(newEorEmployeeDto.getEorEmployeeCorporationId() != null ? 1 : 0);
-					newClientEmployeeDto.setLastName(newEorEmployeeDto.getLastName());
-					newClientEmployeeDto.setSsn(newEorEmployeeDto.getSsn());
-					newClientEmployeeDto.setSutaState(newEorEmployeeDto.getW4FederalSuiState());
-					newClientEmployeeDto.setUpdateCount(0);
-					newClientEmployeeDto.setUpdateDatetime(new Date());
-					newClientEmployeeDto.setUpdateUser(updateUser);
-					newClientEmployeeDto.setUserId(updateUser.toString());
-					newClientEmployeeDto.setClientEmployeeId(null);
-					ClientEmployee newClientEmployee = new ClientEmployee();
-					BeanUtils.copyProperties(newClientEmployee, newClientEmployeeDto);
-					newClientEmployee.setClientEmployeeId(null);
-					newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
-					newClientEmployeeId = newClientEmployee.getClientEmployeeId();
-					newClientEmployeeDto.setClientEmployeeId(newClientEmployeeId);
+
+			List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList = projectEmployeeDao.getProjectEmployeeOccupationList(projectEmployeeId);
+			oldProjectEmployeeDto = projectEmployeeDao.getProjectEmployeeById(projectEmployeeId);
+			
+			newEorEmployeeDto = eorEmployeeDao.getEorEmployeeDataDetails(eorId, newEorEmployeeId).get(0);
+			newClientEmployeeDto = clientEmployeeDao.getClientEmployeeByClientIdAndEorEmployeeId(oldProjectEmployeeDto.getClientId(), newEorEmployeeId);
+			
+			if (newClientEmployeeDto == null) {
+				// Create both client employee and project employee
+				newClientEmployeeDto = new ClientEmployeeDto();
+				ClientEmployee newClientEmployee = new ClientEmployee();
+				newClientEmployee.setAmEmployeeNumber(newEorEmployeeDto.getSsn());
+				newClientEmployee.setClientId(oldProjectEmployeeDto.getClientId());
+				newClientEmployee.setDeleted(0);
+				newClientEmployee.setEmail(newEorEmployeeDto.getEmail());
+				newClientEmployee.setEorEmployeeId(newEorEmployeeId);
+				newClientEmployee.setFirstName(newEorEmployeeDto.getFirstName());
+				newClientEmployee.setIsCorpInd(newEorEmployeeDto.getEorEmployeeCorporationId() != null ? 1 : 0);
+				newClientEmployee.setLastName(newEorEmployeeDto.getLastName());
+				newClientEmployee.setSsn(newEorEmployeeDto.getSsn());
+				newClientEmployee.setSutaState(newEorEmployeeDto.getW4FederalSuiState());
+				newClientEmployee.setUpdateCount(0);
+				newClientEmployee.setUpdateDatetime(new Date());
+				newClientEmployee.setUpdateUser(updateUser);
+				newClientEmployee.setClientEmployeeId(null);
+				
+				newClientEmployee = clientEmployeeDao.saveOrUpdateClientEmployee(newClientEmployee);
+				newClientEmployeeId = newClientEmployee.getClientEmployeeId();
+				// create only Project Employee and all occupations
+				newProjectEmployeeId = createProjectAndOccupations(newClientEmployeeId, oldProjectEmployeeDto, projectEmployeeOccupationList, updateUser);
+				
+			} else {
+				newClientEmployeeId = newClientEmployeeDto.getClientEmployeeId();
+				// Load project employee for the same contract, union
+				newProjectEmployeeId = projectEmployeeDao.getProjectEmployeeIdByContractId(oldProjectEmployeeDto.getProjectId(), newClientEmployeeId, oldProjectEmployeeDto.getContractId(), 
+						oldProjectEmployeeDto.getContractUnionId(), oldProjectEmployeeDto.getContractUnionScheduleId());
+				
+				if (newProjectEmployeeId == null || newProjectEmployeeId == 0) {
+					// create only Project Employee and all occupations
+					newProjectEmployeeId = createProjectAndOccupations(newClientEmployeeId, oldProjectEmployeeDto, projectEmployeeOccupationList, updateUser);
 				}
-				createProjectEmployeeBasedOnClientEmployeeId(timecardHeader, newEorEmployeeDto, newClientEmployeeDto, updateUser);
-				checkAndRemoveUnusedClientAndProjectEmployee(updateUser, oldProjectEmployeeId, oldClientEmployeeId);
-				DateConverter dateConverter = new DateConverter();
-				dateConverter.setPattern("yyyy-MM-dd");
-				BeanUtilsBean.getInstance().getConvertUtils().register(dateConverter, Date.class);
-				BeanUtilsBean.getInstance().getConvertUtils().register(false, true, 0);
-				BeanUtils.copyProperties(timecardDto, timecardHeader);
 			}
+			
+			projectEmployeeDao.matchNewEmployee(batchId, projectEmployeeId, newProjectEmployeeId, updateUser);
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 			throw e;
 		}
-		return timecardDto;
+		return "Success";
+	}
+	
+	private Integer createProjectAndOccupations(Integer newClientEmployeeId, ProjectEmployeeDto oldProjectEmployeeDto, List<ProjectEmployeeOccupationDto> projectEmployeeOccupationList, Integer updateUser) throws Exception {
+		Integer newProjectEmployeeId = null;
+		// create only Project Employee
+		ProjectEmployee newProjectEmployee = new ProjectEmployee();
+		oldProjectEmployeeDto.setUpdateDatetime(DateUtil.getFullDate());
+		
+		BeanUtils.copyProperties(newProjectEmployee, oldProjectEmployeeDto);
+		newProjectEmployee.setProjectEmployeeId(null);
+		newProjectEmployee.setClientEmployeeId(newClientEmployeeId);
+		newProjectEmployee.setUpdateCount(0);
+		newProjectEmployee.setUpdateUser(updateUser);
+		newProjectEmployee.setDepartmentId(null);
+		if (newProjectEmployee.getHireLocationId() == null || newProjectEmployee.getHireLocationId() == 0) {
+			newProjectEmployee.setHireLocationId(null);
+		}
+		newProjectEmployee = projectEmployeeDao.saveOrUpdateProjectEmployee(newProjectEmployee);
+		newProjectEmployeeId = newProjectEmployee.getProjectEmployeeId();
+		
+		// Create all occupations
+		for (ProjectEmployeeOccupationDto projectEmployeeOccupationDto : projectEmployeeOccupationList) {
+			ProjectEmployeeOccupation projectEmployeeOccupation = new ProjectEmployeeOccupation();
+			projectEmployeeOccupationDto.setUpdateDatetime(DateUtil.getFullDate());
+			
+			BeanUtils.copyProperties(projectEmployeeOccupation, projectEmployeeOccupationDto);
+			projectEmployeeOccupation.setProjectEmployeeId(newProjectEmployeeId);
+			projectEmployeeOccupation.setOccupationId(null);
+			projectEmployeeOccupation.setUpdateCount(0);
+			projectEmployeeOccupation.setUpdateUser(updateUser);
+			projectEmployeeDao.saveOrUpdateProjectEmployeeOccupation(projectEmployeeOccupation);
+		}
+		
+		return newProjectEmployeeId;
 	}
 
 	public void checkAndRemoveUnusedClientAndProjectEmployee(Integer updateUser, Integer oldProjectEmployeeId, Integer oldClientEmployeeId) {
@@ -385,64 +433,6 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		}
 	}
 
-	private void createProjectEmployeeBasedOnClientEmployeeId(TimecardHeaderDto timecardHeaderDto, EorEmployeeDataDto eorEmployeeDto, ClientEmployeeDto clientEmployee, int updateUser) {
-		int timecardType = timecardHeaderDto.getTimecardTypeId();
-		if (timecardType == 3) {
-			try {
-				CrewTimecardHeaderDto crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(timecardHeaderDto.getTimecardHeaderId(), "", false);
-				crewTimecardHeaderDto.setEmployeeId(clientEmployee.getClientEmployeeId());
-				crewTimecardHeaderDto.setLastName(clientEmployee.getLastName());
-				crewTimecardHeaderDto.setFirstName(clientEmployee.getFirstName());
-				crewTimecardHeaderDto.setSsn(clientEmployee.getSsn());
-				crewTimecardHeaderDto.setEorEmployeeId(clientEmployee.getEorEmployeeId());
-				crewTimecardHeaderDto.setEmployeeTypeName(eorEmployeeDto.getEmployeeType());
-				crewTimecardHeaderDto.setErrorMessage(null);
-				crewTimecardHeaderDto.setFullAddress(eorEmployeeDto.getpAddressLine1() + " " + eorEmployeeDto.getpAddressLine2() + " " + eorEmployeeDto.getpCity() + " " + eorEmployeeDto.getpState() + " " + eorEmployeeDto.getpZip());
-				crewTimecardHeaderDto.setProjectEmployeeId(0);
-				verifyAndCreateProjectEmployeeForCrew(crewTimecardHeaderDto);
-				timecardDao.updateTimecardHeaderProjectEmployeeId(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getProjectEmployeeId(), eorEmployeeDto.getEorEmployeeId(), updateUser);
-				BeanUtils.copyProperties(timecardHeaderDto, crewTimecardHeaderDto);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		} else if (timecardType == 5) {
-			try {
-				TimecardHeaderDto timecardHeaderDetail = hourTimecardService.getHourTimecardHeaderDetail(timecardHeaderDto.getTimecardHeaderId(), false);
-				HourTimecardDto hourTimecardHeaderDto = new HourTimecardDto();
-				BeanUtilsBean.getInstance().getConvertUtils().register(false, true, 0);
-				BeanUtils.copyProperties(hourTimecardHeaderDto, timecardHeaderDetail);
-				hourTimecardHeaderDto.setClientEmployeeId(clientEmployee.getClientEmployeeId());
-				hourTimecardHeaderDto.setLastName(clientEmployee.getLastName());
-				hourTimecardHeaderDto.setFirstName(clientEmployee.getFirstName());
-				hourTimecardHeaderDto.setSsn(clientEmployee.getSsn());
-				hourTimecardHeaderDto.setEorEmployeeId(clientEmployee.getEorEmployeeId());
-				hourTimecardHeaderDto.setEmployeeTypeName(eorEmployeeDto.getEmployeeType());
-				hourTimecardHeaderDto.setFullAddress(eorEmployeeDto.getpAddressLine1() + " " + eorEmployeeDto.getpAddressLine2() + " " + eorEmployeeDto.getpCity() + " " + eorEmployeeDto.getpState() + " " + eorEmployeeDto.getpZip());
-				hourTimecardHeaderDto.setProjectEmployeeId(null);
-				verifyAndCreateProjectEmployeeForHour(hourTimecardHeaderDto);
-				timecardDao.updateTimecardHeaderProjectEmployeeId(hourTimecardHeaderDto.getTimecardHeaderId(), hourTimecardHeaderDto.getProjectEmployeeId(), eorEmployeeDto.getEorEmployeeId(), updateUser);
-				BeanUtils.copyProperties(timecardHeaderDto, hourTimecardHeaderDto);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		} else if (timecardType == 1) {
-			try {
-				OneDaySagHeaderDto oneDaySagHeaderDto = oneDaySagTimecardService.getTimecardHeaderDetail(timecardHeaderDto.getTimecardHeaderId(), "");
-				oneDaySagHeaderDto.setEmployeeId(clientEmployee.getClientEmployeeId());
-				oneDaySagHeaderDto.setLastName(clientEmployee.getLastName());
-				oneDaySagHeaderDto.setFirstName(clientEmployee.getFirstName());
-				oneDaySagHeaderDto.setSsn(clientEmployee.getSsn());
-				oneDaySagHeaderDto.setEorEmployeeId(clientEmployee.getEorEmployeeId());
-				oneDaySagHeaderDto.setProjectEmployeeId(null);
-				verifyAndCreateProjectEmployeeForOneDaySag(oneDaySagHeaderDto);
-				timecardDao.updateTimecardHeaderProjectEmployeeId(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getProjectEmployeeId(), eorEmployeeDto.getEorEmployeeId(), updateUser);
-				BeanUtilsBean.getInstance().getConvertUtils().register(false, true, 0);
-				BeanUtils.copyProperties(timecardHeaderDto, oneDaySagHeaderDto);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
-	}
 
 	private void verifyAndCreateProjectEmployeeForOneDaySag(OneDaySagHeaderDto oneDaySagHeaderDto) {
 		ProjectEmployee projectEmployee = new ProjectEmployee();

@@ -90,15 +90,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		var eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
 		var clientEmployeeId = me.lookupReference('tfClientEmployeeId').getValue();
 		var projectEmployeeId = me.lookupReference('tfProjectEmployeeId').getValue();
-		var paramsObject = {
-			eorId : eorCmb.getValue(),
-			timecardHeaderId : timecardHeaderId,
-			projectEmployeeId : projectEmployeeId,
-			clientEmployeeId : clientEmployeeId,
-			newEorEmployeeId : eorEmployeeId,
-			updateUser : Helper.getLoginUserId()
-		};
-		me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
+		var batchId= me.lookupReference('tfBatchId').getValue();
+		var oldEorEmployeeId = me.lookupReference('tfOldEorEmployeeId').getValue();
+		
+		if (oldEorEmployeeId == undefined || oldEorEmployeeId == 0 || oldEorEmployeeId != eorEmployeeId) {
+			var paramsObject = {
+				eorId : eorCmb.getValue(),
+				timecardHeaderId : timecardHeaderId,
+				projectEmployeeId : projectEmployeeId,
+				clientEmployeeId : clientEmployeeId,
+				newEorEmployeeId : eorEmployeeId,
+				batchId: batchId,
+				updateUser : Helper.getLoginUserId()				
+			};
+			me.sendAjaxRequestForEorEmployeeMatch('timecardController/matchEorEmployee', paramsObject);
+		} else {
+			Ext.Msg.alert('Error', 'You cant match to same EOR employee');
+		}
 	},
 	
 	sendAjaxRequestForEorEmployeeMatch : function(serviceUrl, paramsObject) {

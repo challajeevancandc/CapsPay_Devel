@@ -116,7 +116,7 @@ public class DeductionHelperService extends ConcurrencyControllServiceUtility {
 		List <GtnDeductionDto> deductionList = new ArrayList<GtnDeductionDto> ();
 
 		// Pre Tax deductions
-		deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId+ HYPHEN + j);
+		deductionDetailDto = deductionDto.preTaxDeductions.get(EMPTY_STRING + eorEmployeeId + HYPHEN + j);
 		
 		while (deductionDetailDto != null) {
 			

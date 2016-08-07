@@ -1,9 +1,3 @@
-/**
- * Batch - Timecard model
- * 
- * @author kshahu
- */
-
 Ext.define('CapsPay.model.batch.Timecard', {
 	extend : 'Ext.data.Model',
 //	idProperty : 'timecardHeaderId',

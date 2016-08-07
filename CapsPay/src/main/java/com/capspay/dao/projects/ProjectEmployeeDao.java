@@ -47,5 +47,10 @@ public interface ProjectEmployeeDao {
 //	List<Long> getTimecardsWithProjectEmployeeId(Long batchId, Integer projectEmployeeId);
 	
 	List<TimecardExpenseDataDto> getTimecardsWithProjectEmployeeId(Long batchId, Integer projectEmployeeId);
+
+	Integer getProjectEmployeeIdByContractId(Integer projectId, Integer employeeId, Integer contractId,
+			Integer contractUnionId, Integer contractUnionScheduleId);
+
+	void matchNewEmployee(Long batchId, Integer oldProjectEmployeeId, Integer newProjectEmployeeId, Integer updateUser);
 	
 }

@@ -109,8 +109,6 @@ public class HtgServiceImpl implements HtgService
 		htgDetails.setTotalElapsedHours(BigDecimal.ZERO);
 		htgDetails.setIsCodChange(0);
 		
-		System.out.println(timecardDay.getGridDate());
-		
 		HtgCdRule cdRule = htgDetails.getCdRules().get(timecardDay.getGridDate());
 		
 		List<HtgDayPunchData> actualPunchList = new ArrayList<HtgDayPunchData>();
@@ -118,7 +116,6 @@ public class HtgServiceImpl implements HtgService
 		
 		initRates(tch, timecardDay, htgDetails, otRule, cdRule, dayIndex);
 		
-		System.out.println(timecardDay.getGridDate());
 		// If On call indicator or no time entered.
 		if ((htgDetails.getIsOnCallIndicator() == 1  &&
 				htgDetails.getIsOnCallPaySameAsNonExempt() == 0
@@ -409,8 +406,6 @@ public class HtgServiceImpl implements HtgService
 		if (timecardDay.getMeal2TimeIn().compareTo(BigDecimal.ZERO) > 0) {
 			meal2Hours = timecardDay.getMeal2TimeIn().subtract(timecardDay.getMeal2TimeOut());
 		}
-		
-		System.out.println(htgDetails.getTotalHours());
 		
 		if (!PUNCH_TYPE_WORK.equalsIgnoreCase(timecardDay.getWorkStatus())) {
 			
@@ -1849,8 +1844,6 @@ public class HtgServiceImpl implements HtgService
 		
 		while (excess.compareTo(BigDecimal.ZERO) > 0) {
 			
-			System.out.println(currentTime);
-			
 			// Check for maximum intervals of meals
 			if (mealDetailIndex == 0 || mpRule.getIsMeal2SameAsMeal1() == 1) {
 				if (meal1UsedInterals < mealDetail.getIntervalXMax() || mealDetail.getIntervalXMax() == 0) {
@@ -1887,7 +1880,6 @@ public class HtgServiceImpl implements HtgService
 			// For Flat penalty
 			
 			if ("F".equals(intervalCode)) {
-				System.out.println("mpAmount : " + intervalList.get(k).getIntervalAmount());
 				mpAmount = mpAmount.add(intervalList.get(k).getIntervalAmount());
 			} else {
 				BigDecimal rate = tcd.getHourlyPayRate();
@@ -1943,8 +1935,6 @@ public class HtgServiceImpl implements HtgService
 					}
 					
 				}
-				
-				System.out.println("mpAmount : " + temp);
 				
 				if (intervalList.get(k).getIsPayHour() == 1) {
 					//Pay is for a "Full" Hour/Amount per Interval
@@ -3232,10 +3222,6 @@ public class HtgServiceImpl implements HtgService
 	
 	private List<HtgDayPunchData> checkForWeeklyOt(CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgMpRule mpRule, HtgCodRule codRule, List<HtgDayPunchData> punchList) {
 		List<HtgDayPunchData> correctPunchList = new ArrayList<HtgDayPunchData>();
-		
-		System.out.println(otRule.getWeekTotalCalcMethod());
-		System.out.println("previous week hours : " + htgDetails.getPreviousWeekHours());
-		System.out.println("previous 1X week hours : " + htgDetails.getPrevious1xWeekHours());
 		
 		// Iterate each time card punch and apply OT rule. 
 		for (HtgDayPunchData htgDayPunchData : punchList) {

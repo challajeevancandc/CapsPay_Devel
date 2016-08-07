@@ -63,19 +63,15 @@ public class ProjectEmployeeOccupation implements Serializable {
 	private BigDecimal distantPayPremiumOTBasedOn;
 	
 	@Column(name = "Hourly_Ot_Rate")
-	//@ColumnDefault("0.00")
 	private BigDecimal hourlyOTRate;
 	
 	@Column(name = "Distant_Hourly_Ot_Rate")
-	//@ColumnDefault("0.00")
 	private BigDecimal distantHourlyOTRate;
 	
 	@Column(name = "Min_Call_Hrs")
-	//@ColumnDefault("0.00")
 	private BigDecimal minimumCallHours;
 	
 	@Column(name = "Guarantee_Hours")
-	//@ColumnDefault("0.00")
 	private BigDecimal guaranteeHours;
 	
 	@Column(name = "Distant_Guarantee_Hours")
