@@ -878,6 +878,15 @@ import com.symmetry.ste.FederalFilingStatus;
 		BeanUtils.copyProperties(reportAudit, auditRowDto);
 		logger.info("reportAudit.getReportAuditId() : " + reportAudit.getReportAuditId());
 		reportAudit = gtnCalculationDao.insertReportAuditRow(reportAudit);
+		
+		if (reportAudit.getBatchId() == null || reportAudit.getBatchId() == 0) {
+			reportAudit.setBatchId(null);
+		}
+		
+		if (reportAudit.getInvoiceGroupId() == null || reportAudit.getInvoiceGroupId() == 0) {
+			reportAudit.setInvoiceGroupId(null);
+		}
+		
 		auditRowDto.setReportAuditId(reportAudit.getReportAuditId());
 		return auditRowDto;
 	}

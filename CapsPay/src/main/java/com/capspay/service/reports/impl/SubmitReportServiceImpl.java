@@ -1351,7 +1351,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							Document collatedPDF = new Document();
 							PdfCopy pdfCopy = new PdfCopy(collatedPDF, bos);
 							collatedPDF.open();
-							for (int gc = 1; gc <= groupCopies; gc++) {
+							for (int gc = 0; gc < groupCopies; gc++) {
 								for (String keyName : finalReports.keySet()) {
 									ReportGroupAutomationDetailDto autoRpt = finalReports.get(keyName);
 									String rptFileName = keyName.substring(4);
