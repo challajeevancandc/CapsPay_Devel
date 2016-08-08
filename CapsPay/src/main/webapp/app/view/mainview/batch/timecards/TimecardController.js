@@ -504,7 +504,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				batchId : batchId,
 				updateUser : Helper.getLoginUserId()
 		};
-		Helper.sendAjaxRequest(me, 'preInvoiceAuditController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
+		Helper.sendAjaxRequest(me, 'gtnController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
 	},
 	
 	onDisplayReportBtnClick : function() {
@@ -742,11 +742,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						updateUser : Helper.getLoginUserId()
 				};
 				me.lookupReference('bottomToolbar').setDisabled(true);
-				me.preInvoiceAjaxRequest(paramsObject, "preInvoiceAuditController/performPreInvoice");
-//				Helper.preInvoiceAjaxRequest(me, 'preInvoiceAuditController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
-				
-				/*me.getTimecardList();
-				me.setButtonsDisabled();*/
+				me.preInvoiceAjaxRequest(paramsObject, "gtnController/performPreInvoice");
 			}
 		}
 	},

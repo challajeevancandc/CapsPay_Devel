@@ -917,26 +917,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 				params:Ext.encode(currentForm)
 		};
 		
-		/*JSONObject obj = JSONObject.fromObject(strRepresentation);
-		Iterator i = obj.entrySet().iterator();
-		while (i.hasNext()) {
-		   Map.Entry e = (Map.Entry)i.next();
-		   System.out.println("Key: " + e.getKey());
-		   System.out.println("Value: " + e.getValue());
-		}*/
-		/*Type type = new TypeToken<Map<String, String>>(){}.getType();
-		Map<String, String> myMap =gson.fromJson(params, type);*/
-		//Helper.sendAjaxRequest(me, 'submitReportController/displayReport', me.prepareRequestObject(), me.lookupReference('formSubmitReport'), null, false, '', false);
-		// write code after submit button click
-//		Helper.showProgressWin('Working,Please wait...');
-	    /*Ext.MessageBox.show({
-			msg: 'Working, Please wait...',
-			progressText: 'Working...',
-			width:300,
-			wait:true,
-			waitConfig: {interval:200}
-	    });*/
-		
 		me.myMask = new Ext.LoadMask({
 		    msg    : 'Working, Please wait...',
 		    target : Ext.ComponentQuery.query('main-reports-submitreport')[0]

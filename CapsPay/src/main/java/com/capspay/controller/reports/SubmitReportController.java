@@ -13,7 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -21,23 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ReportComboDto;
-import com.capspay.dto.eor.PreInvoiceAuditDto;
-import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
-import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.InvoiceGroupStatusEnum;
-import com.capspay.utils.PrintType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-/**
- * Reports - Submit Reports Controller
- * 
- * @author kshahu
- * 
- */
 
 @RestController
 public class SubmitReportController extends ErrorHandlingController {
@@ -47,16 +34,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@Autowired
 	private SubmitReportService submitReportService;
 
-	@Autowired
-	private GtnCheckPrintService checkPrintService;
-
-	/**
-	 * Get report list for submit report combo in submit reports page of
-	 * reports(main app) section
-	 * 
-	 * @return
-	 * @throws Exception
-	 */
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ReportComboDto> getSubmitReportComboList() throws Exception {
@@ -73,13 +50,6 @@ public class SubmitReportController extends ErrorHandlingController {
 		return paramsComboDtos;
 	}
 
-	/**
-	 * Get report params list based upon reportCode (in submit reports page of
-	 * reports) section
-	 * 
-	 * @return
-	 * @throws Exception
-	 */
 	@RequestMapping(value = "/submitReportController/getSubmitReportParams", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ReportParamsDto> getSubmitReportParams(String reportCode) throws Exception {
@@ -96,8 +66,6 @@ public class SubmitReportController extends ErrorHandlingController {
 		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>() {
 			// Convert string of parameters to map
 		});
-
-		// Run submit report with all parameters
 		return this.submitReportService.buildReport(parameterMap);
 	}
 
@@ -127,14 +95,6 @@ public class SubmitReportController extends ErrorHandlingController {
 		return this.submitReportService.buildReport(parameters);
 	}
 	
-	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displayReport", method = RequestMethod.GET)
-	@ResponseBody
-	public FileSystemResource displayReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
-		logger.info("SubmitReportController -> displayReport");
-		File report = submitReportService.displayReport(null, auditReportId, userId, response);
-		return new FileSystemResource(report);
-	}
-	
 	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displaySubmitReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
@@ -143,13 +103,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return new FileSystemResource(report);
 	}
 
-	@RequestMapping(value = "/submitReportController/generateReports", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public PreInvoiceAuditDto generateReports(@RequestBody PreInvoiceAuditDto preInvoiceAudit) throws Exception {
-		logger.info("SubmitReportController -> generateReports");
-		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
-		return preInvoiceAudit;
-	}
+
 	@RequestMapping(value = "/submitReportController/checkStubReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName) throws Exception {
@@ -191,60 +145,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		return batchEntryAuditId;
 	}
 
-	@RequestMapping(value = "/submitReportController/printChecks", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) {
-		logger.info("SubmitReportController -> printChecks");
-		
-
-		for (PrintJobDto printJobDto : printJobs) {
-			printJobDto.setPrintType(PrintType.CHECK);
-		}
-
-		/*
-		 * List<PrintJobDto> printJobs = new ArrayList<PrintJobDto>();
-		 * PrintJobDto printJob = new PrintJobDto();
-		 * printJob.setPrintType(PrintType.CHECK);
-		 * printJob.setInvoiceGroupId(invoiceGroupId);
-		 * printJob.setProjectId(projectId); printJob.setUserId(7003);
-		 * printJob.setEorId(1); printJob.setCheckSortOrder("Last, First");
-		 * SystemPrinterDto printer = new SystemPrinterDto();
-		 * printer.setPrinterName("NANCYOFFICE"); printer.setCheckPrinter(1);
-		 * printer.setReportPrinter(0); printJob.setPrinter(printer);
-		 * printJob.setOfficeId(1); printJob.setBankId(2);
-		 * printJob.setCheckReissue(false); printJob.setCopies(1);
-		 * printJob.setReprintChecks(false); printJobs.add(printJob);
-		 */
-
-		printJobs = checkPrintService.printChecks(printJobs);
-		logger.info("Re-generating Reports after checks printed");
-		for (PrintJobDto job : printJobs) {
-			if (job.getIsReprintChecks() != 1 && (job.getErrorMessage() == null || job.getErrorMessage().trim().isEmpty())) {
-				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
-				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
-				invoiceData.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
-				invoiceData.setReportGroupId((int) job.getReportGroupId());
-				invoiceData.setProjectId(job.getProjectId());
-				invoiceData.setIsCheckReissue(job.getCheckReissue());
-				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
-				invoiceData.setEorId((int) job.getEorId());
-				try {
-					submitReportService.generateReports(invoiceData, false);
-				} catch (Exception e) {
-					// TODO add proper error messages
-					e.printStackTrace();
-				}
-			}
-		}
-		return printJobs;
-	}
-
 	public void setSubmitReportService(SubmitReportService submitReportService) {
 		this.submitReportService = submitReportService;
 	}
-
-	public void setCheckPrintService(GtnCheckPrintService checkPrintService) {
-		this.checkPrintService = checkPrintService;
-	}
-
 }

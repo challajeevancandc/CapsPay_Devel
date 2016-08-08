@@ -1,0 +1,121 @@
+package com.capspay.controller.gtn;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
+import java.io.File;
+import java.util.List;
+
+import javax.servlet.http.HttpServletResponse;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.gtn.GtnCheckPrintService;
+import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.InvoiceGroupStatusEnum;
+import com.capspay.utils.PrintType;
+
+@RestController
+public class GtnController  extends ErrorHandlingController {
+
+	private static final Logger logger = LoggerFactory.getLogger(GtnController.class);
+	
+	@Autowired
+	PreInvoiceAuditService preInvoiceAuditService; 
+	
+	@Autowired
+	private SubmitReportService submitReportService;
+	
+	@Autowired
+	private GtnCheckPrintService checkPrintService;
+	
+	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
+		
+		invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+		return invoiceGroupDto;
+	}
+	
+	@RequestMapping(value = "/gtnController/performPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public PreInvoiceAuditDto performPreInvoice(Long batchId, Integer updateUser) throws Exception {
+		preInvoiceAuditService.updateTimecardGrossDefaults(batchId); 
+		return preInvoiceAuditService.performGtnProcess(batchId, updateUser);
+	}
+	
+	@RequestMapping(value = "/gtnController/performConsolidateGtnProcess", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
+		logger.info("GtnController -> performConsolidateGtnProcess");
+		PreInvoiceAuditDto preInvoiceDto = new PreInvoiceAuditDto();
+		preInvoiceDto = preInvoiceAuditService.performConsolidateGtnProcess(batchIds, invoiceDate, isOneInvoicePerBatch, updateUser);
+		preInvoiceDto.setBatchList(batchIds);
+		return preInvoiceDto;
+	}
+	
+	@RequestMapping(value = "/gtnController/finalizeInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	PreInvoiceAuditDto finalizeInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
+		logger.info("GtnController -> finalizeInvoiceGroup");
+		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+		return invoiceGroupDto;
+	}
+	
+	@RequestMapping(value = "/gtnController/generateReports", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public PreInvoiceAuditDto generateReports(@RequestBody PreInvoiceAuditDto preInvoiceAudit) throws Exception {
+		logger.info("SubmitReportController -> generateReports");
+		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
+		return preInvoiceAudit;
+	}
+	
+	@RequestMapping(produces = "application/pdf", value = "/gtnController/displayReport", method = RequestMethod.GET)
+	@ResponseBody
+	public FileSystemResource displayReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {
+		logger.info("GtnController -> displayReport");
+		File report = submitReportService.displayReport(null, auditReportId, userId, response);
+		return new FileSystemResource(report);
+	}
+
+	@RequestMapping(value = "/gtnController/printChecks", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) {
+		logger.info("SubmitReportController -> printChecks");
+		for (PrintJobDto printJobDto : printJobs) {
+			printJobDto.setPrintType(PrintType.CHECK);
+		}
+
+		printJobs = checkPrintService.printChecks(printJobs);
+		logger.info("Re-generating Reports after checks printed");
+		for (PrintJobDto job : printJobs) {
+			if (job.getIsReprintChecks() != 1 && (job.getErrorMessage() == null || job.getErrorMessage().trim().isEmpty())) {
+				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
+				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
+				invoiceData.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Processed.name());
+				invoiceData.setReportGroupId((int) job.getReportGroupId());
+				invoiceData.setProjectId(job.getProjectId());
+				invoiceData.setIsCheckReissue(job.getCheckReissue());
+				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
+				invoiceData.setEorId((int) job.getEorId());
+				try {
+					submitReportService.generateReports(invoiceData, false);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		}
+		return printJobs;
+	}
+}

@@ -49,13 +49,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindowController', {
 		me.parentViewController.enableDisablebuttons();
 		Helper.showMessage('Printing','This Reprint check has been submitted for printing.',null,Ext.MessageBox.ALERT);
 		// write Ajay request 
-		me.sendAjaxRequest('submitReportController/printChecks', me.printJobs);
+		me.sendAjaxRequest('gtnController/printChecks', me.printJobs);
 	},
 	sendAjaxRequest : function(serviceUrl, printJobs) {
 		var me = this;
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
-			url : 'submitReportController/printChecks',
+			url : 'gtnController/printChecks',
 			timeout: 600000,
 			method : 'POST',
 			headers:{
