@@ -268280,6 +268280,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
         me.currentGrid = me.lookupReference('usersGrid');
         var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
         selectedRecord.updateDatetime = null;
+        delete selectedRecord.eorId;
         me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
     },
     //me.getRoleList(null);
@@ -328979,6 +328980,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var me = this;
         //Reset Granshinment form
         me.onClearEorEmployeeGarnishmentBtnClick();
+        me.lookupReference('stateW4Cmb').reset();
         me.loadEorEmployeeData();
         me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
     },
@@ -329060,7 +329062,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         me.lookupReference('tbDeleteBtn').setDisabled(true);
         me.getStore('eorEmployeeDataNoteList').removeAll();
         me.lookupReference('eorEmployeeI9Form').reset();
-        me.lookupReference('eorEmployeeStateW4Form').reset();
+        /*me.lookupReference('eorEmployeeStateW4Form').reset();*/
+        me.lookupReference('stateW4Cmb').reset();
         me.lookupReference('eorEmployeeGarnishmentsForm').reset();
         me.onClearEorEmployeeGarnishmentBtnClick();
         me.lookupReference('eorEmployeeDeductionForm').reset();
@@ -330507,7 +330510,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                     me.lookupReference('tbDeleteBtn').setDisabled(true);
                     me.getStore('eorEmployeeDataNoteList').removeAll();
                     me.lookupReference('eorEmployeeI9Form').reset();
-                    me.lookupReference('eorEmployeeStateW4Form').reset();
+                    /*me.lookupReference('eorEmployeeStateW4Form').reset();*/
+                    me.lookupReference('stateW4Cmb').reset();
                     me.lookupReference('eorEmployeeGarnishmentsForm').reset();
                     me.onClearEorEmployeeGarnishmentBtnClick();
                     me.lookupReference('eorEmployeeDeductionForm').reset();
@@ -357666,6 +357670,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             }
         }
         /***end of Time Card Grid default column setting Start ***/
+        if (!Helper.isInternalUser()) {
+            me.lookupReference('empSearchCombo').hide();
+        }
         // check to display client prod job number based upon client type and user 
         if ((Helper.getClientType() == "COMMERCIAL" || Helper.getClientType() == "VENUE") && Helper.isInternalUser()) {
             me.lookupReference('clientProdJobNumberCombo').show();
@@ -372359,5 +372366,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
