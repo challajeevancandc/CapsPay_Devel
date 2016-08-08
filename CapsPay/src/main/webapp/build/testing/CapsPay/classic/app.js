@@ -357438,6 +357438,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
     tempDeductionList: [],
     isNegativeTimeCard: false,
     isStartOfWeekChanged: 0,
+    isExternalUser: 0,
+    printReport: 0,
     onEmpSearchComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var empSerch = cmb.getValue();
@@ -357494,7 +357496,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 return;
             }
             params.searchBy = ssn;
-            me.getEorEmployeeList(params);
+            if (Helper.isInternalUser()) {
+                me.getEorEmployeeList(params);
+            } else {
+                me.getExternalEorEmployee(params);
+            }
         } else if (searchType == "SSN4LastName") {
             var ssn = me.lookupReference('txtEmployee').getValue();
             var lastName = me.lookupReference('txtEmployee1').getValue();
@@ -357526,6 +357532,36 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             params.searchBy = lastName + '#' + firstName;
             me.getEorEmployeeList(params);
         }
+    },
+    getExternalEorEmployee: function(params) {
+        var me = this;
+        var ssn = me.lookupReference('txtSSN').getValue();
+        var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
+        eorEmployeeExternalSearchStore.getProxy().setExtraParams({
+            'eorId': Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue(),
+            'clientId': Helper.getClientId(),
+            'SSN': ssn
+        });
+        eorEmployeeExternalSearchStore.load(function(records, operation, success) {
+            if (success) {
+                Ext.MessageBox.hide();
+                if (eorEmployeeExternalSearchStore.getCount() == 0) {
+                    me.isExternalUser = 1;
+                    me.lookupReference('ssnField').setValue(ssn);
+                    me.lookupReference('lastNameField').hide();
+                    me.lookupReference('lastNameTextField').show();
+                    me.lookupReference('firstNameField').hide();
+                    me.lookupReference('firstNameTextField').show();
+                    me.getCrewTimecardDefaultsSettingByExternalSsn(ssn, null);
+                } else if (eorEmployeeExternalSearchStore.getCount() == 1) {
+                    var selectedRecord = eorEmployeeExternalSearchStore.getAt(0);
+                    me.isExternalUser = 0;
+                    me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+                    //populate the defaults for this employee
+                    me.getCrewTimecardDefaultsSettingBySsn(selectedRecord, null);
+                }
+            }
+        });
     },
     getEorEmployeeList: function(params) {
         var me = this;
@@ -358749,7 +358785,44 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             storeObject.load(function(records, operation, success) {
                 if (success) {
                     if (operation._response.responseText != "") {
-                        eorEmployeeSearchWindow.destroy();
+                        if (eorEmployeeSearchWindow != null) {
+                            eorEmployeeSearchWindow.destroy();
+                        }
+                        var crewTimecardData = Ext.decode(operation._response.responseText);
+                        me.crewTimecardData = crewTimecardData;
+                        //load crew timecard
+                        me.loadTimecard(crewTimecardData, 'Read');
+                    }
+                }
+            });
+        } catch (e) {
+            Ext.MessageBox.hide();
+            Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
+            throw e;
+        }
+    },
+    getCrewTimecardDefaultsSettingByExternalSsn: function(ssn, eorEmployeeSearchWindow) {
+        var me = this;
+        try {
+            Helper.showProgressWin('Loading...', 'Please wait...');
+            var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+            var extraParams = {
+                    'eorId': eorId.getValue(),
+                    'clientId': Helper.getCurrentClientData().clientId,
+                    'projectId': Helper.getCurrentProjectData().projectId,
+                    'batchId': Helper.getBatchId(),
+                    'ssn': null,
+                    'eorEmployeeId': null,
+                    'timecardHeaderId': null,
+                    'timecardType': Helper.getTimecardType()
+                };
+            var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
+            storeObject.load(function(records, operation, success) {
+                if (success) {
+                    if (operation._response.responseText != "") {
+                        if (eorEmployeeSearchWindow != null) {
+                            eorEmployeeSearchWindow.destroy();
+                        }
                         var crewTimecardData = Ext.decode(operation._response.responseText);
                         me.crewTimecardData = crewTimecardData;
                         //load crew timecard
@@ -358947,10 +359020,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             //to clear deduction list
             me.tempDeductionList = [];
             me.isStartOfWeekChanged = 0;
-            //setting totals
-            if (me.showTotalFlag == 1) {
-                me.showTotalFlag = 0;
-                me.showTotals();
+            if (me.printReport == 0) {
+                //setting totals
+                if (me.showTotalFlag == 1) {
+                    me.showTotalFlag = 0;
+                    me.showTotals();
+                }
+            } else {
+                me.printReport = 0;
+                me.onPrintBtnClick();
             }
             //load timecard day data
             if (request != 'Refresh') {
@@ -359082,6 +359160,15 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             Ext.apply(timecardHeaderRecord.data, crewTimecardData);
             //load header detail
             me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
+            if (me.isExternalUser == 1) {
+                me.lookupReference('ssnField').setValue(me.lookupReference('txtSSN').getValue());
+                me.lookupReference('lastNameTextField').focus();
+            } else {
+                me.lookupReference('lastNameField').show();
+                me.lookupReference('lastNameTextField').hide();
+                me.lookupReference('firstNameField').show();
+                me.lookupReference('firstNameTextField').hide();
+            }
             if (Helper.getClientType() == "COMMERCIAL") {
                 //set job title if not found in  job title combo
                 var jobTitleStore = me.getStore('jobTitleComboList');
@@ -359130,7 +359217,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 me.lookupReference('dayOverrideField').setValue(0);
             }
             //set the ssn field
-            me.lookupReference('ssnField').setValue(timecardHeaderRecord.get('ssn'));
+            if (Helper.isInternalUser()) {
+                me.lookupReference('ssnField').setValue(timecardHeaderRecord.get('ssn'));
+            }
             if (timecardHeaderRecord.get('timecardSOW') == "SUNONLY") {
                 me.lookupReference('startofWeekField').setDisabledDays([
                     1,
@@ -359195,7 +359284,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 me.lookupReference('overrideButton').disable();
                 me.lookupReference('recalculateFringeButton').disable();
             }
-            if (timecardHeaderRecord.get('ssn').length >= 9 || timecardHeaderRecord.get('timecardHeaderId') > 0) {
+            if (timecardHeaderRecord.get('ssn') != null && (timecardHeaderRecord.get('ssn').length >= 9 || timecardHeaderRecord.get('timecardHeaderId') > 0)) {
                 //set project info
                 var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
                 me.lookupReference('projectInfoLbl').setValue("Project: " + headerProjectCombo.getRawValue() + "  Batch: " + timecardHeaderRecord.get('batchId'));
@@ -361609,8 +361698,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
             var crewTimecardData = timecardHeaderDetail.getValues();
             crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
-            crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
-            crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
+            if (me.isExternalUser == 0) {
+                crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
+                crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
+            }
             crewTimecardData.textId = me.lookupReference('textIdReference').getValue();
             if (Helper.isInternalUser()) {
                 crewTimecardData.isDeductionCalculated = 1;
@@ -362040,6 +362131,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         //set compute flag to auto refresh timecard screen
                         Helper.setComputeFlag(true);
                         me.showTotalFlag = 1;
+                        me.isExternalUser = 0;
+                        me.printReport = 1;
                         me.expenseList = [];
                         me.tempDeductionList = [];
                         me.isStartOfWeekChanged = 0;
@@ -364500,6 +364593,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
                 }
             }
         },
+        eorEmpolyeeExternalSearchList: {
+            model: 'CapsPay.model.eor.EorEmployee',
+            autoLoad: false,
+            proxy: {
+                type: 'ajax',
+                url: 'eorEmployeeController/getEorEmployeeExternalSearch',
+                reader: {
+                    type: 'json',
+                    rootProperty: ''
+                }
+            }
+        },
         // for Employee Search Combo
         eorEmployeeSearchComboList: {
             fields: [
@@ -364901,20 +365006,35 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                 {
                                     xtype: 'displayfield',
                                     fieldLabel: 'Last Name',
-                                    //value : 'H',
                                     width: 150,
                                     name: 'lastName',
                                     labelClsExtra: 'timecardCls',
                                     reference: 'lastNameField'
                                 },
                                 {
+                                    xtype: 'customtextfield',
+                                    fieldLabel: 'Last Name',
+                                    width: 150,
+                                    name: 'lastName',
+                                    hidden: true,
+                                    margin: '0 5 0 0',
+                                    reference: 'lastNameTextField'
+                                },
+                                {
                                     xtype: 'displayfield',
                                     fieldLabel: 'First Name',
-                                    //value : 'AUDRA',
                                     width: 150,
                                     name: 'firstName',
                                     labelClsExtra: 'timecardCls',
                                     reference: 'firstNameField'
+                                },
+                                {
+                                    xtype: 'customtextfield',
+                                    fieldLabel: 'First Name',
+                                    width: 150,
+                                    name: 'firstName',
+                                    hidden: true,
+                                    reference: 'firstNameTextField'
                                 },
                                 {
                                     xtype: 'displayfield',
@@ -372321,5 +372441,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
