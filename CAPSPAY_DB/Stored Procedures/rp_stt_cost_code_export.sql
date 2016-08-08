@@ -2038,13 +2038,13 @@ AS
                 iif(DATEPART(Dw, b.work_date) = 7, b.work_date, DATEADD(Dd, 7 - (DATEPART(Dw, b.work_date)), b.work_date)) AS week_ending_date,
                 NULL AS tax_rebate,
                 (CASE
-                   WHEN b.fee_type IS NOT NULL THEN
+                   WHEN b.line_type = 'F' THEN
                      b.fee_type
-                   WHEN b.tax_type_overhead_type IS NOT NULL THEN
+                   WHEN b.line_type = 'T' THEN
                      b.tax_type_overhead_type
-                   WHEN b.idwc_code IS NOT NULL THEN
+                   WHEN b.line_type = 'W' THEN
                      'WC'
-                   WHEN b.iddeduction_type IS NOT NULL THEN
+                   WHEN b.line_type = 'D' THEN
                      'DEDUCTION'
                    ELSE
                      NULL
