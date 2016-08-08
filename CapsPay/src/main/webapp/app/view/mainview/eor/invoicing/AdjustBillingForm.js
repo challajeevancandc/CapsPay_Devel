@@ -337,7 +337,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			minWidth : 120
 		}, {
 			text : 'Date',
-			dataIndex : 'date',
+			dataIndex : 'updateDatetime',
 			// flex : 1,
 			minWidth : 120
 		} ],
@@ -381,12 +381,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 			fieldLabel : 'Note Id',
 			name : 'textId',
 			width : '80%'
-		}, /*{
+		}, {
 			xtype : 'hiddenfield',
 			fieldLabel : 'Update Count',
 			name : 'updateCount',
 			width : '80%'
-		},*/  {
+		}, {
 			xtype : 'customtextarea',
 			fieldLabel : 'Note',
 			labelAlign : 'top',
