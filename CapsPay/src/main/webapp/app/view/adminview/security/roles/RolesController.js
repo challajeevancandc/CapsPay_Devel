@@ -99,6 +99,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			this.currentGrid = this.lookupReference('rolesGrid');
 			var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
 			selectedRecord.updateDatetime = null;
+			delete selectedRecord.userId;
 			//selectedRecord.deleted = 1;
 			//selectedRecord.updateUser = Helper.getLoginUserId();
 			this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
