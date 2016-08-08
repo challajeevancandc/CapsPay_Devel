@@ -291866,7 +291866,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                 batchId: batchId,
                 updateUser: Helper.getLoginUserId()
             };
-        Helper.sendAjaxRequest(me, 'preInvoiceAuditController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
+        Helper.sendAjaxRequest(me, 'gtnController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
     },
     onDisplayReportBtnClick: function() {
         var me = this;
@@ -292094,13 +292094,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                         updateUser: Helper.getLoginUserId()
                     };
                 me.lookupReference('bottomToolbar').setDisabled(true);
-                me.preInvoiceAjaxRequest(paramsObject, "preInvoiceAuditController/performPreInvoice");
+                me.preInvoiceAjaxRequest(paramsObject, "gtnController/performPreInvoice");
             }
         }
     },
-    //				Helper.preInvoiceAjaxRequest(me, 'preInvoiceAuditController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
-    /*me.getTimecardList();
-				me.setButtonsDisabled();*/
     preInvoiceAjaxRequest: function(paramsObject, serviceUrl) {
         var me = this;
         Ext.Ajax.request({
@@ -339486,7 +339483,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
             //						me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
             Ext.Ajax.setTimeout(600000);
             Ext.Ajax.request({
-                url: 'preInvoiceAuditController/rerunInvoiceGroup',
+                url: 'gtnController/rerunInvoiceGroup',
                 timeout: 600000,
                 method: 'POST',
                 jsonData: paramsObject,
@@ -339557,7 +339554,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex);
         me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
         me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
-        me.sendAjaxRequest('submitReportController/generateReports', paramsObject, preInvoiceStore);
+        me.sendAjaxRequest('gtnController/generateReports', paramsObject, preInvoiceStore);
     },
     onRegenerateReportBtnClick: function(btn) {
         var me = this;
@@ -339581,7 +339578,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
             var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
             Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has beed submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
             me.enableDisablebuttons(null);
-            me.sendAjaxRequestForRegenerateReport('submitReportController/generateReports', paramsObject, preInvoiceStore);
+            me.sendAjaxRequestForRegenerateReport('gtnController/generateReports', paramsObject, preInvoiceStore);
         }
     },
     /*if (selectedRecord.length > 0) {
@@ -339608,10 +339605,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                     if (result) {
                         me.onRefreshBtnClick();
                     }
-                } /*var status = result.invoiceGroupStatus;
-						preInvoiceStore.set("invoiceGroupStatus", status);
-						preInvoiceStore.commit();*/
-                catch (ex) {
+                } catch (ex) {
                     //Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
@@ -339652,14 +339646,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                         preInvoiceStore.set("invoiceGroupStatus", status);
                         preInvoiceStore.commit();
                     }
-                } /*if (result.reportAuditId) {
-						var param = {
-								auditReportId : result.reportAuditId,
-								userId : Helper.getLoginUserId()
-						};
-						me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
-					}*/
-                catch (ex) {
+                } catch (ex) {
                     //Hide the progress bar upon success of operation
                     Ext.MessageBox.hide();
                     Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
@@ -339701,7 +339688,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
                                 auditReportId: result,
                                 userId: Helper.getLoginUserId()
                             };
-                        me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+                        me.sendAjaxRequestforDisplayReport('gtnController/displayReport', param);
                     } else {
                         Helper.showMessage('', "The report could not be found in the database. Please confirm the report was processed and resubmit.", Ext.Msg.ALERT);
                     }
@@ -339827,7 +339814,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
         me.lookupReference('preInvoiceAuditListGrid').getStore().remove(rec);
         Ext.Ajax.setTimeout(600000);
         Ext.Ajax.request({
-            url: 'preInvoiceAuditController/finalizeInvoiceGroup',
+            url: 'gtnController/finalizeInvoiceGroup',
             timeout: 600000,
             //10  min
             method: 'POST',
@@ -340811,14 +340798,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
         var me = this;
         var currentForm = me.lookupReference('regenerateReportWindowForm').getValues();
         var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid');
-        //		var invioceDataDtoList = [];
         currentForm.updateUser = Helper.getLoginUserId();
-        /*for (var i=0;i<selectedRecord.getSelection().length; i++) {
-			var invoiceGroupId = selectedRecord.getSelection()[i].get('invoiceGroupId');
-			currentForm.invoiceGroupId = invoiceGroupId;
-//			invioceDataDtoList.push(invoiceGroupId);			
-		}*/
-        //		currentForm.invioceDataDtoList = invioceDataDtoList;
         var paramsObject = {
                 reportGroupId: currentForm.reportGroupId,
                 invoiceGroupId: selectedRecord.getSelection()[0].get('invoiceGroupId'),
@@ -340827,7 +340807,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
                 isCheckReissue: selectedRecord.getSelection()[0].get('isCheckReissue'),
                 userId: Helper.getLoginUserId()
             };
-        /*, isConsolidate : 0*/
         var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().selectionStartIdx;
         var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
         me.parentViewController.getStore('invoiceList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
@@ -340835,7 +340814,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
         me.getView().destroy();
         me.parentViewController.enableDisablebuttons(null);
         // write Ajay request 
-        me.sendAjaxRequest('submitReportController/generateReports', paramsObject, invoiceStore);
+        me.sendAjaxRequest('gtnController/generateReports', paramsObject, invoiceStore);
         var selectedId = "";
         for (var i = 0; i < selectedRecord.getSelection().length; i++) {
             if (selectedRecord.getSelection()[i].get('invoiceGroupId')) {
@@ -341028,13 +341007,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.CheckNumberWindowController', {
         me.parentViewController.enableDisablebuttons();
         Helper.showMessage('Printing', 'This Reprint check has been submitted for printing.', null, Ext.MessageBox.ALERT);
         // write Ajay request 
-        me.sendAjaxRequest('submitReportController/printChecks', me.printJobs);
+        me.sendAjaxRequest('gtnController/printChecks', me.printJobs);
     },
     sendAjaxRequest: function(serviceUrl, printJobs) {
         var me = this;
         Ext.Ajax.setTimeout(600000);
         Ext.Ajax.request({
-            url: 'submitReportController/printChecks',
+            url: 'gtnController/printChecks',
             timeout: 600000,
             method: 'POST',
             headers: {
@@ -341721,7 +341700,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
             me.enableDisablebuttons(null);
             Ext.Ajax.request({
-                url: 'submitReportController/printChecks',
+                url: 'gtnController/printChecks',
                 timeout: 600000,
                 method: 'POST',
                 headers: {
@@ -341887,26 +341866,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         // pass parent controller to pop up window
         invoicingNoteController.parentViewController = me;
     },
-    /*onUnConsolidateBtnClick : function(btn) {
-		// write code here to unconsolidate
-		this
-				.showConfirmation(
-						'Are you sure you want to unconsolidate this row?',
-						'Confirm?',
-						this.unconsolidateInvoiceGrp);
-	},
-	unconsolidateInvoiceGrp : function(btn) {
-		if (btn === 'yes') {
-			// Showing the progress bar
-			Helper.showProgressWin('Updating, please wait...',
-					'Updating...');
-
-			// Hide the progress bar upon success of operation
-			Ext.MessageBox.hide();
-		} else {
-			return;
-		}
-	},*/
     onRegenerateReportBtnClick: function(btn) {
         var me = this;
         var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
@@ -341954,7 +341913,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                                 auditReportId: result,
                                 userId: Helper.getLoginUserId()
                             };
-                        me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+                        me.sendAjaxRequestforDisplayReport('gtnController/displayReport', param);
                     }
                 } catch (ex) {
                     //Hide the progress bar upon success of operation
@@ -348076,25 +348035,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         var params = {
                 params: Ext.encode(currentForm)
             };
-        /*JSONObject obj = JSONObject.fromObject(strRepresentation);
-		Iterator i = obj.entrySet().iterator();
-		while (i.hasNext()) {
-		   Map.Entry e = (Map.Entry)i.next();
-		   System.out.println("Key: " + e.getKey());
-		   System.out.println("Value: " + e.getValue());
-		}*/
-        /*Type type = new TypeToken<Map<String, String>>(){}.getType();
-		Map<String, String> myMap =gson.fromJson(params, type);*/
-        //Helper.sendAjaxRequest(me, 'submitReportController/displayReport', me.prepareRequestObject(), me.lookupReference('formSubmitReport'), null, false, '', false);
-        // write code after submit button click
-        //		Helper.showProgressWin('Working,Please wait...');
-        /*Ext.MessageBox.show({
-			msg: 'Working, Please wait...',
-			progressText: 'Working...',
-			width:300,
-			wait:true,
-			waitConfig: {interval:200}
-	    });*/
         me.myMask = new Ext.LoadMask({
             msg: 'Working, Please wait...',
             target: Ext.ComponentQuery.query('main-reports-submitreport')[0]
