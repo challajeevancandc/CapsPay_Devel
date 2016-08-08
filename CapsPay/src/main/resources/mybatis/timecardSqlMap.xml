@@ -344,14 +344,21 @@
      
      <update id="changeLocationForTimecardDay" parameterType = "java.util.Map">
      
-		UPDATE Capspay.tc_timecard_day
-		SET    location_id = #{targetLocationId},
-		       project_location_id = #{targetProjectLocationId},
-		       update_count = update_count + 1,
-		       updated_on = GETDATE(),
-		       updated_by = #{updateUser}
-		WHERE  timecard_header_id IN (${timecardHeaderIds}) 
-			   AND Is_Deleted = 0
+		UPDATE  Capspay.tc_timecard_day
+		SET     location_id = ( CASE WHEN tch.Timecard_Type_Id = 3 THEN NULL
+		                             ELSE #{targetLocationId}
+		                        END ),
+		        project_location_id = ( CASE WHEN tch.Timecard_Type_Id = 3 THEN NULL
+		                                     ELSE #{targetProjectLocationId}
+		                                END ),
+		        update_count = tcd.update_count + 1,
+		        updated_on = GETDATE(),
+		        updated_by = #{updateUser}
+		FROM    CapsPay.Tc_Timecard_Day tcd
+		        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
+		                                                     AND tch.is_deleted = 0
+		WHERE   tch.timecard_header_id IN ( ${timecardHeaderIds} )
+		        AND tch.Is_Deleted = 0;
      
      </update>
      
