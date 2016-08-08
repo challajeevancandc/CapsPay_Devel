@@ -17,15 +17,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		var currentForm = me.lookupReference('regenerateReportWindowForm').getValues();
 		var selectedRecord  = me.parentViewController.lookupReference('invoiceGroupListGrid');
 
-		
-//		var invioceDataDtoList = [];
 		currentForm.updateUser = Helper.getLoginUserId();
-		/*for (var i=0;i<selectedRecord.getSelection().length; i++) {
-			var invoiceGroupId = selectedRecord.getSelection()[i].get('invoiceGroupId');
-			currentForm.invoiceGroupId = invoiceGroupId;
-//			invioceDataDtoList.push(invoiceGroupId);			
-		}*/
-//		currentForm.invioceDataDtoList = invioceDataDtoList;
 		var paramsObject = {
 	   		reportGroupId : currentForm.reportGroupId,
 	   		invoiceGroupId : selectedRecord.getSelection()[0].get('invoiceGroupId'),
@@ -33,7 +25,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 	   		projectId : selectedRecord.getSelection()[0].get('projectId'),
 	   		isCheckReissue : selectedRecord.getSelection()[0].get('isCheckReissue'),
 	   		userId : Helper.getLoginUserId()
-	   		/*, isConsolidate : 0*/
 		};
 		
 		var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().selectionStartIdx;
@@ -44,7 +35,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		me.getView().destroy();
 		me.parentViewController.enableDisablebuttons(null);
 		// write Ajay request 
-		me.sendAjaxRequest('submitReportController/generateReports', paramsObject, invoiceStore);
+		me.sendAjaxRequest('gtnController/generateReports', paramsObject, invoiceStore);
 		
 		var selectedId = "";
 		for (var i=0;i<selectedRecord.getSelection().length; i++) {

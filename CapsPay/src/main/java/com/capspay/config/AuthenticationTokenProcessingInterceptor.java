@@ -24,11 +24,13 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		
 		boolean isMainServer = "Y".equals(environment.getProperty("MAIN_SERVER"));
 		
-		System.out.println("isMainServer " + isMainServer);
 		// No security for Java scripts and login page.
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
+				&& !request.getRequestURL().toString().contains("/loginController/") 
 				&& !request.getRequestURL().toString().contains("/venueInterfaceController/")
-				&& !request.getRequestURL().toString().contains("/loginController/") && !request.getRequestURL().toString().contains("/submitReportController/")) {
+				&& !request.getRequestURL().toString().contains("/timecardController/displayReport")
+				&& !request.getRequestURL().toString().contains("/submitReportController/displaySubmitReport")
+				&& !request.getRequestURL().toString().contains("/gtnController/displayReport")) {
 			boolean isSecured = false;
 			// Check whether request contains token or not.
 			String securedToken = request.getHeader("securedtoken");

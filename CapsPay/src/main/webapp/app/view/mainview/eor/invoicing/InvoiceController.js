@@ -619,7 +619,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			Helper.showMessage('Info','These Checks have been submitted for printing.',null,Ext.MessageBox.ALERT);
 			me.enableDisablebuttons(null);
 			Ext.Ajax.request({
-				url : 'submitReportController/printChecks',
+				url : 'gtnController/printChecks',
 				timeout: 600000,
 				method : 'POST',
 				headers:{
@@ -796,27 +796,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 		invoicingNoteController.parentViewController = me;
 	},
 	
-	/*onUnConsolidateBtnClick : function(btn) {
-		// write code here to unconsolidate
-		this
-				.showConfirmation(
-						'Are you sure you want to unconsolidate this row?',
-						'Confirm?',
-						this.unconsolidateInvoiceGrp);
-	},
-	unconsolidateInvoiceGrp : function(btn) {
-		if (btn === 'yes') {
-			// Showing the progress bar
-			Helper.showProgressWin('Updating, please wait...',
-					'Updating...');
-
-			// Hide the progress bar upon success of operation
-			Ext.MessageBox.hide();
-		} else {
-			return;
-		}
-	},*/
-
 	onRegenerateReportBtnClick : function(btn) {
 		var me = this ;
 		var selectedRecord  = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
@@ -867,7 +846,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 								auditReportId : result,
 								userId : Helper.getLoginUserId()
 						};
-						me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+						me.sendAjaxRequestforDisplayReport('gtnController/displayReport', param);
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation

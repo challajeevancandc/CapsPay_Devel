@@ -284,7 +284,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 //						me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);
 			Ext.Ajax.setTimeout(600000);
 			Ext.Ajax.request({
-				url : 'preInvoiceAuditController/rerunInvoiceGroup',
+				url : 'gtnController/rerunInvoiceGroup',
 				timeout: 600000,
 				method : 'POST',
 				jsonData : paramsObject,
@@ -357,7 +357,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex); 
 		me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
 		me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
-		me.sendAjaxRequest('submitReportController/generateReports', paramsObject, preInvoiceStore);						
+		me.sendAjaxRequest('gtnController/generateReports', paramsObject, preInvoiceStore);						
 	},
 	
 	onRegenerateReportBtnClick : function(btn) {
@@ -381,7 +381,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			var selectedRecord  = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 			Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has beed submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
 			me.enableDisablebuttons(null);
-			me.sendAjaxRequestForRegenerateReport('submitReportController/generateReports', paramsObject, preInvoiceStore);
+			me.sendAjaxRequestForRegenerateReport('gtnController/generateReports', paramsObject, preInvoiceStore);
 		}
 		/*if (selectedRecord.length > 0) {
 			if (selectedRecord.invoiceGroupStatus == "Running") {
@@ -407,9 +407,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					var result = Ext.decode(response.responseText);
 					if (result) {
 						me.onRefreshBtnClick();
-						/*var status = result.invoiceGroupStatus;
-						preInvoiceStore.set("invoiceGroupStatus", status);
-						preInvoiceStore.commit();*/
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
@@ -455,13 +452,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						preInvoiceStore.set("invoiceGroupStatus", status);
 						preInvoiceStore.commit();
 					}
-					/*if (result.reportAuditId) {
-						var param = {
-								auditReportId : result.reportAuditId,
-								userId : Helper.getLoginUserId()
-						};
-						me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
-					}*/
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -506,7 +496,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 								auditReportId : result,
 								userId : Helper.getLoginUserId()
 						};
-						me.sendAjaxRequestforDisplayReport('submitReportController/displayReport', param);
+						me.sendAjaxRequestforDisplayReport('gtnController/displayReport', param);
 					}
 					else {
 						Helper.showMessage('', "The report could not be found in the database. Please confirm the report was processed and resubmit.", Ext.Msg.ALERT);	
@@ -633,7 +623,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		
 		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
-			url : 'preInvoiceAuditController/finalizeInvoiceGroup',
+			url : 'gtnController/finalizeInvoiceGroup',
 			timeout: 600000, //10  min
 			method : 'POST',
 			jsonData : paramsObject,
