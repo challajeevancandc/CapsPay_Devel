@@ -4987,7 +4987,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						Helper.setComputeFlag(true);
 						me.showTotalFlag = 1;
 						me.isExternalUser = 0;
-						me.printReport = 1;
+						if (!Helper.isInternalUser()) {
+							me.printReport = 1;
+						}
 						me.expenseList = [];
 						me.tempDeductionList = [];
 						me.isStartOfWeekChanged = 0;
