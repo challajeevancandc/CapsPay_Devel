@@ -47,116 +47,37 @@ AS
                                           WHERE  Ps.pay_sheet_id = @P_Pay_Sheet_Id)
             END
 
-          SELECT SUM(regularhours) AS Regularhours,
-                 SUM(overtimehours) AS Overtimehours,
-                 SUM(holidayhours) AS Holidayhours,
-                 SUM(vacationhours) AS Vacationhours,
-                 SUM(personalhours) AS Personalhours,
-                 SUM(sickhours) AS Sickhours,
-                 SUM(regularwages) AS Regularwages,
-                 SUM(overtimewages) AS Overtimewages,
-                 SUM(holidaywages) AS Holidaywages,
-                 SUM(vacationwages) AS Vacationwages,
-                 SUM(personalwages) AS Personalwages,
-                 SUM(sickwages) AS Sickwages,
-                 SUM(othertaxablewages) AS Othertaxablewages,
-                 SUM(othernontaxablewages) AS Othernontaxablewages,
-                 SUM(tips) AS Tips,
-                 SUM(prepaid) AS Prepaid,
-                 payeessn,
-                 payeename,
-                 payeecorp,
-                 eoremployeeid,
-                 paysheetid,
-                 SUM(isnull(regularhours, 0))
-                 + SUM(isnull(overtimehours, 0))
-                 + SUM(isnull(holidayhours, 0))
-                 + SUM(isnull(vacationhours, 0))
-                 + SUM(isnull(personalhours, 0))
-                 + SUM(isnull(sickhours, 0)) AS Totalearninghours,
-                 SUM(isnull(regularwages, 0))
-                 + SUM(isnull(overtimewages, 0))
-                 + SUM(isnull(holidaywages, 0))
-                 + SUM(isnull(vacationwages, 0))
-                 + SUM(isnull(personalwages, 0))
-                 + SUM(isnull(sickwages, 0)) AS Totalearningwages,
-                 SUM(isnull(regularwages, 0))
-                 + SUM(isnull(overtimewages, 0))
-                 + SUM(isnull(personalwages, 0))
-                 + SUM(isnull(sickwages, 0))
-                 + SUM(isnull(othertaxablewages, 0))
-                 + SUM(isnull(othernontaxablewages, 0))
-                 + SUM(isnull(tips, 0) + isnull(prepaid, 0)) AS Totalwages
+          SELECT SUM(taxablehours) AS taxableHours,
+                 SUM(nontaxablehours) AS nonTaxableHours,
+                 SUM(taxablewages) AS taxableWages,
+                 SUM(nontaxablewages) AS nonTaxableWages,
+                 SUM(taxablewages) + SUM(nontaxablewages) AS Totalwages
           FROM   (
                  --Gross
                  SELECT     CASE
-                              WHEN pay_type_code = 'REG' THEN
+                              WHEN tcg.is_taxable = 1 THEN
                                 Tcg.g_hours
                               ELSE
                                 0
-                            END AS Regularhours,
+                            END AS taxableHours,
                             CASE
-                              WHEN pay_type_code = 'OREG' THEN
+                              WHEN tcg.is_taxable = 0 THEN
                                 Tcg.g_hours
                               ELSE
                                 0
-                            END AS Overtimehours,
+                            END AS nonTaxableHours,
                             CASE
-                              WHEN Tcg.is_holidayable = 1 THEN
-                                Tcg.g_hours
-                              ELSE
-                                0
-                            END AS Holidayhours,
-                            CASE
-                              WHEN is_vacationable = 1 THEN
-                                Tcg.g_hours
-                              ELSE
-                                0
-                            END AS Vacationhours,
-                            0 AS Personalhours,
-                            0 AS Sickhours,
-                            CASE
-                              WHEN pay_type_code = 'REG' THEN
+                              WHEN tcg.is_taxable = 1 THEN
                                 Tcg.g_gross
                               ELSE
                                 0
-                            END AS Regularwages,
+                            END AS taxableWages,
                             CASE
-                              WHEN pay_type_code = 'OREG' THEN
+                              WHEN tcg.is_taxable = 0 THEN
                                 Tcg.g_gross
                               ELSE
                                 0
-                            END AS Overtimewages,
-                            CASE
-                              WHEN Tcg.is_holidayable = 1 THEN
-                                Tcg.g_gross
-                              ELSE
-                                0
-                            END AS Holidaywages,
-                            CASE
-                              WHEN Tcg.is_vacationable = 1 THEN
-                                Tcg.g_gross
-                              ELSE
-                                0
-                            END AS Vacationwages,
-                            0 AS Personalwages,
-                            0 AS Sickwages,
-                            CASE
-                              WHEN is_taxable = 1
-                                   AND pay_type_code NOT IN('REG', 'OREG') THEN
-                                Tcg.g_gross
-                              ELSE
-                                0
-                            END AS Othertaxablewages,
-                            CASE
-                              WHEN is_taxable = 0
-                                   AND pay_type_code NOT IN('REG', 'OREG') THEN
-                                Tcg.g_gross
-                              ELSE
-                                0
-                            END AS Othernontaxablewages,
-                            0 AS Tips,
-                            0 AS Prepaid,
+                            END AS nonTaxableWages,
                             COALESCE(Ps.ssn, '') AS Payeessn,
                             concat(COALESCE(Ps.last_name, ''), ', ', COALESCE(Ps.first_name, '')) AS Payeename,
                             CASE
@@ -192,43 +113,29 @@ AS
                  UNION ALL
                  --Expenses
                  SELECT     CASE
-                              WHEN Exp_def.expense_code = 'REG' THEN
+                              WHEN tce.is_taxable = 1 THEN
                                 Tce.expense_quantity
                               ELSE
                                 0
-                            END AS Regularhours,
-                            0 AS Overtimehours,
-                            0 AS Holidayhours,
-                            0 AS Vacationhours,
-                            0 AS Personalhours,
-                            0 AS Sickhours,
+                            END AS taxableHours,
                             CASE
-                              WHEN Exp_def.expense_code = 'REG' THEN
+                              WHEN tce.is_taxable = 0 THEN
+                                Tce.expense_quantity
+                              ELSE
+                                0
+                            END AS nonTaxableHours,
+                            CASE
+                              WHEN tce.is_taxable = 1 THEN
                                 Tce.expense_amount
                               ELSE
                                 0
-                            END AS Regularwages,
-                            0 AS Overtimewages,
-                            0 AS Holidaywages,
-                            0 AS Vacationwages,
-                            0 AS Personalwages,
-                            0 AS Sickwages,
+                            END AS taxableWages,
                             CASE
-                              WHEN Exp_def.is_taxable = 1
-                                   AND Exp_def.expense_code NOT IN('REG', 'OREG') THEN
+                              WHEN tce.is_taxable = 0 THEN
                                 Tce.expense_amount
                               ELSE
                                 0
-                            END AS Othertaxablewages,
-                            CASE
-                              WHEN Exp_def.is_taxable = 0
-                                   AND Exp_def.expense_code NOT IN('REG', 'OREG') THEN
-                                Tce.expense_amount
-                              ELSE
-                                0
-                            END AS Othernontaxablewages,
-                            0 AS Tips,
-                            0 AS Prepaid,
+                            END AS nonTaxableWages,
                             COALESCE(Ps.ssn, '') AS Payeessn,
                             concat(COALESCE(Ps.last_name, ''), ', ', COALESCE(Ps.first_name, '')) AS Payeename,
                             CASE
@@ -267,36 +174,29 @@ AS
                   UNION ALL
                   --Other Pay
                   SELECT     CASE
-                               WHEN Other_pay_def.other_pay_code = 'REG' THEN
+                               WHEN tco.is_taxable = 1 THEN
                                  Tco.other_pay_quantity
                                ELSE
                                  0
-                             END AS Regularhours,
-                             0 AS Overtimehours,
-                             0 AS Holidayhours,
-                             0 AS Vacationhours,
-                             0 AS Personalhours,
-                             0 AS Sickhours,
+                             END AS taxableHours,
                              CASE
-                               WHEN Other_pay_def.other_pay_code = 'REG' THEN
+                               WHEN tco.is_taxable = 0 THEN
+                                 Tco.other_pay_quantity
+                               ELSE
+                                 0
+                             END AS nonTaxableHours,
+                             CASE
+                               WHEN tco.is_taxable = 1 THEN
                                  Tco.other_pay_total_gross
                                ELSE
                                  0
-                             END AS Regularwages,
-                             0 AS Overtimewages,
-                             0 AS Holidaywages,
-                             0 AS Vacationwages,
-                             0 AS Personalwages,
-                             0 AS Sickwages,
+                             END AS taxableWages,
                              CASE
-                               WHEN Other_pay_def.other_pay_code NOT IN('REG', 'OREG') THEN
-                                 Tco.other_pay_total_gross
+                               WHEN tco.is_taxable = 0 THEN
+                                 tco.other_pay_total_gross
                                ELSE
                                  0
-                             END AS Othertaxablewages,
-                             0 AS Othernontaxablewages,
-                             0 AS Tips,
-                             0 AS Prepaid,
+                             END AS nonTaxableWages,
                              COALESCE(Ps.ssn, '') AS Payeessn,
                              concat(COALESCE(Ps.last_name, ''), ', ', COALESCE(Ps.first_name, '')) AS Payeename,
                              CASE

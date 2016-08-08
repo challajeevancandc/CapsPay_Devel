@@ -78,17 +78,29 @@ AS
                                             0
                                         END), 0) AS ficaWHAmount,
                              isnull(SUM(CASE
-                                          WHEN tt.tax_type LIKE '%-MEDI-%' THEN
+                                          WHEN tt.tax_type LIKE '%-MEDI-%' AND ISNULL(tt.tax_type,'') NOT LIKE '%-MEDI2%' THEN
                                             eor_tax.amount_calculated_on
                                           ELSE
                                             0
                                         END), 0) AS mediTaxableAmount,
                              isnull(SUM(CASE
-                                          WHEN tt.tax_type LIKE '%-MEDI%' THEN
+                                          WHEN tt.tax_type LIKE '%-MEDI-%' AND ISNULL(tt.tax_type,'') NOT LIKE '%-MEDI2%' THEN
                                             eor_tax.amount
                                           ELSE
                                             0
-                                        END), 0) AS mediWHAmount
+                                        END), 0) AS mediWHAmount,
+                             isnull(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-MEDI2%' THEN
+                                            eor_tax.amount_calculated_on
+                                          ELSE
+                                            0
+                                        END), 0) AS medi2TaxableAmount,
+                             isnull(SUM(CASE
+                                          WHEN tt.tax_type LIKE '%-MEDI2%' THEN
+                                            eor_tax.amount
+                                          ELSE
+                                            0
+                                        END), 0) AS medi2WHAmount
                   FROM       Capspay.Ps_Eor_Tax eor_tax
                   INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
                                                                AND tch.is_deleted = 0
