@@ -569,6 +569,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		//Reset Granshinment form
 		me.onClearEorEmployeeGarnishmentBtnClick();
+		me.lookupReference('stateW4Cmb').reset();
 		me.loadEorEmployeeData();
 		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
 	},
@@ -653,7 +654,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
 		me.lookupReference('eorEmployeeI9Form').reset();
-		me.lookupReference('eorEmployeeStateW4Form').reset();
+		/*me.lookupReference('eorEmployeeStateW4Form').reset();*/
+		me.lookupReference('stateW4Cmb').reset();
 		me.lookupReference('eorEmployeeGarnishmentsForm').reset();
 		me.onClearEorEmployeeGarnishmentBtnClick();
 		me.lookupReference('eorEmployeeDeductionForm').reset();
@@ -2252,7 +2254,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 					me.lookupReference('tbDeleteBtn').setDisabled(true);
 					me.getStore('eorEmployeeDataNoteList').removeAll();
 					me.lookupReference('eorEmployeeI9Form').reset();
-					me.lookupReference('eorEmployeeStateW4Form').reset();
+					/*me.lookupReference('eorEmployeeStateW4Form').reset();*/
+					me.lookupReference('stateW4Cmb').reset();
 					me.lookupReference('eorEmployeeGarnishmentsForm').reset();
 					me.onClearEorEmployeeGarnishmentBtnClick();
 					me.lookupReference('eorEmployeeDeductionForm').reset();
