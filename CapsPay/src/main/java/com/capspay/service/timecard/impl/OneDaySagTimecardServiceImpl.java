@@ -223,6 +223,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setIsSuccess(1);
 		if (StringUtils.isBlank(oneDaySagHeaderDto.getWorkStatus())) {
 			oneDaySagHeaderDto.setWorkStatus("WORK");
+		} else {
+			oneDaySagHeaderDto.setWorkStatus(oneDaySagHeaderDto.getWorkStatusDescription());
 		}
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
 		BeanUtils.copyProperties(oneDaySagHeaderDto, dayDto);
