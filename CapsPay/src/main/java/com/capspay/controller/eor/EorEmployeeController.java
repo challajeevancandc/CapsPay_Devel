@@ -85,6 +85,19 @@ public class EorEmployeeController extends ErrorHandlingController {
 			return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, false);
 		}
 	}
+    
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeExternalSearch", method = RequestMethod.GET)
+    @ResponseBody
+    public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeExternalSearch");
+		try {
+			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
+			employeeSearchList = eorEmployeeService.getEorEmployeeExternalSearch(eorId, clientId, SSN);
+			return employeeSearchList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeDataDetails", method = RequestMethod.GET)
     @ResponseBody

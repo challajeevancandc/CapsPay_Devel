@@ -46,6 +46,8 @@ public interface EorEmployeeDao {
 			String searchType, String searchBy, Integer startIndex,
 			Integer pageSize, String sortParams);
 	
+	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN);
+	
 	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId);
 	
 	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId);

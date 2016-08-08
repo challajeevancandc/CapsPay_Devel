@@ -8,6 +8,10 @@
     	EXEC capspay.usp_employee_search #{searchType}, #{searchBy}, #{eorId}, #{sortParams}, #{startIndex}, #{pageSize};
     </select>
     
+    <select id="getEorEmployeeExternalSearch" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeSearchDto">
+    	EXEC capspay.usp_employee_search_external #{SSN}, #{eorId}, #{clientId};
+    </select>
+    
    	<select id="getEorEmployeeMatchSSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">        
         SELECT  t1.eor_id AS eorId,
                 t1.eor_employee_id AS eorEmployeeId,
