@@ -221,6 +221,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 		/***end of Time Card Grid default column setting Start ***/
 								
+		if (!Helper.isInternalUser()) {
+			me.lookupReference('empSearchCombo').hide();
+		}
 		// check to display client prod job number based upon client type and user 
 		if ((Helper.getClientType() == "COMMERCIAL" || Helper.getClientType() == "VENUE") && Helper.isInternalUser()) {
 			me.lookupReference('clientProdJobNumberCombo').show();
