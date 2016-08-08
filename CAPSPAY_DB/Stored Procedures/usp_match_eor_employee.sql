@@ -129,7 +129,7 @@ BEGIN
 	 @V_Project_Employee_Count = COUNT(tch.Timecard_Header_Id) 
     FROM CapsPay.Tc_Timecard_Header tch
     WHERE tch.Is_Deleted = 0
-    AND tch.Project_Employee_Id = P_Old_Project_Employee_Id;
+    AND tch.Project_Employee_Id = @P_Old_Project_Employee_Id;
 
     IF @V_Project_Employee_Count = NULL OR @V_Project_Employee_Count = 0 
     BEGIN
