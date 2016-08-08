@@ -1,10 +1,8 @@
-SET Quoted_identifier ON
+SET ANSI_NULLS ON
+GO
 
-Go
-
-SET Ansi_nulls ON
-
-Go
+SET QUOTED_IDENTIFIER ON
+GO
 
 CREATE PROCEDURE [CapsPay].[usp_htg_update_gross_line_pay_type_flags] @P_Timecard_Header_Id BIGINT,
                                                                       @P_Batch_Id           BIGINT
@@ -61,7 +59,7 @@ AS
                                                                                                                AND Tcd.g_work_day_num = 6)
                                                                                                            OR (Gm.day_number = '7'
                                                                                                                AND Tcd.g_work_day_num = 7))
-                                                                                                     AND (Gm.work_status_desc IS NULL
+                                                                                                     AND (COALESCE(Gm.work_status_desc, '') = ''
                                                                                                            OR Gm.work_status_desc = Tcd.work_status)
                                                                                                      AND (Gm.contract_id IS NULL
                                                                                                            OR Gm.contract_id = Cont.contract_id)
@@ -137,4 +135,3 @@ AS
       END Catch
   END
 
-Go 
