@@ -95,6 +95,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingController',
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.parentKey = me.lookupReference('employeeNameCombo').getValue();
 		formFieldValues.parentTable = 'BLADJ';
+		formFieldValues.userId = Helper.getLoginData().userId;
+		formFieldValues.updateDatetime = Ext.Date.format(new Date(), 'Y-m-d h:i:s');
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.textId != null && formFieldValues.textId != '') {
