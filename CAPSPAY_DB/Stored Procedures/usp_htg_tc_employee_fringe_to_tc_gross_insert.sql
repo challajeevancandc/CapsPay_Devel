@@ -141,7 +141,7 @@ AS
                               Tcg.tk8_val,
                               Tcg.tk9_val,
                               Tcg.tk10_val,
-                              COALESCE(Tcg.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
+                              COALESCE(Tcg.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, NULL) AS Client_prod_job_num_id,
                               SUM(Tcg.pay_amount) AS Pay_amount,
                               SUM(Tot.tot_taxable) AS Tot_taxable,
                               Tcg.hourly_pay_rate AS Hourly_pay_rate,
@@ -184,7 +184,7 @@ AS
                     Tcg.tk8_val,
                     Tcg.tk9_val,
                     Tcg.tk10_val,
-                    COALESCE(Tcg.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, 0),
+                    COALESCE(Tcg.client_prod_job_num_id, Pb.client_prod_job_num_id, Proj.client_prod_job_num_id, NULL),
                     Tcg.hourly_pay_rate,
                     Proj.client_id),
                Tch_g_work_dates(minmaxidtimecardheader, mindate, maxdate)
