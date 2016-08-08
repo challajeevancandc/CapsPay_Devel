@@ -86,6 +86,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("pageSize", pageSize);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeSearchByParams", params);
     }
+    
+    @Override
+	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeExternalSearch");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("clientId", clientId);
+		params.put("SSN", SSN);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeExternalSearch", params);
+    }
 
     @Override
     public List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) {

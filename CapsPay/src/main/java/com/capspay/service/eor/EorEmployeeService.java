@@ -35,6 +35,8 @@ public interface EorEmployeeService {
 			Integer startIndex, Integer pageSize, String sortColumn,
 			String sortDirection) throws Exception;
 
+	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception;
+	
 	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId) throws Exception;
 	
 	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId) throws Exception;

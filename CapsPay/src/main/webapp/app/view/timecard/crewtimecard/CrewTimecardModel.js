@@ -32,6 +32,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 				}
 			}
 		},
+		eorEmpolyeeExternalSearchList : {
+			model : 'CapsPay.model.eor.EorEmployee',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeExternalSearch',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {
 			fields : [ 'searchType', 'searchBy' ],

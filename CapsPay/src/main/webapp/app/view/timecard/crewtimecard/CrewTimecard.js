@@ -185,20 +185,35 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 															{
 																xtype : 'displayfield',
 																fieldLabel : 'Last Name',
-																//value : 'H',
 																width : 150,
 																name : 'lastName',
 																labelClsExtra : 'timecardCls',
 																reference : 'lastNameField'
 															},
 															{
+																xtype : 'customtextfield',
+																fieldLabel : 'Last Name',
+																width : 150,
+																name : 'lastName',
+																hidden : true,
+																margin : '0 5 0 0',
+																reference : 'lastNameTextField'
+															},
+															{
 																xtype : 'displayfield',
 																fieldLabel : 'First Name',
-																//value : 'AUDRA',
 																width : 150,
 																name : 'firstName',
 																labelClsExtra : 'timecardCls',
 																reference : 'firstNameField'
+															},
+															{
+																xtype : 'customtextfield',
+																fieldLabel : 'First Name',
+																width : 150,
+																name : 'firstName',
+																hidden : true,
+																reference : 'firstNameTextField'
 															},
 															{
 																xtype : 'displayfield',
