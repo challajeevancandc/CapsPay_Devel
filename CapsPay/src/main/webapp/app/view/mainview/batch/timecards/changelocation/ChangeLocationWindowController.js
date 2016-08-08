@@ -15,7 +15,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationW
 	onChangeLocationBtnClick : function(btn) {
 		var me = this;
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var batchId = batchCmb.getValue();
 		var targetLocationId = me.lookupReference('targetLocationCombo').getValue();
 		var targetProjectLocationId = null;
 		
