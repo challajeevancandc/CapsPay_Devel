@@ -104,6 +104,14 @@ AS
                  INNER JOIN #tmp_eor_null_tax_rate zz ON tax.ps_eor_tax_id = zz.ps_eor_tax_id
           WHERE  tax.tax_rate IS NULL
 
+		--Updating Pay_Year_Month based on invoice group
+          UPDATE Capspay.Ps_Eor_Tax
+          SET    Pay_Year_Month= CONCAT(YEAR(ps.Pay_Date),FORMAT(MONTH(ps.Pay_Date),'00'))
+          FROM   Capspay.Ps_Eor_Tax tax
+		INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tax.Timecard_Header_Id AND tch.Is_Deleted=0
+		INNER JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id AND ps.Is_Deleted=0
+		WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id AND tax.Is_Deleted=0
+
           -- 
           -- Billing Taxes
           IF OBJECT_ID('tempdb..#tmp_billing_taxes') IS NOT NULL
