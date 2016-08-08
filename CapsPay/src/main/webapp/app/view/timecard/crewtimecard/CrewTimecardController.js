@@ -30,6 +30,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	tempDeductionList : [],
 	isNegativeTimeCard : false,
 	isStartOfWeekChanged : 0,
+	isExternalUser : 0,
+	printReport : 0,
 	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 		var me = this;
@@ -135,6 +137,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			if (success) {
 				Ext.MessageBox.hide();
 				if (eorEmployeeExternalSearchStore.getCount() == 0) {
+					me.isExternalUser = 1;
 					me.lookupReference('ssnField').setValue(ssn);
 					me.lookupReference('lastNameField').hide();
 					me.lookupReference('lastNameTextField').show();
@@ -143,6 +146,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.getCrewTimecardDefaultsSettingByExternalSsn(ssn, null);
 				} else if (eorEmployeeExternalSearchStore.getCount() == 1) {
 					var selectedRecord = eorEmployeeExternalSearchStore.getAt(0);
+					me.isExternalUser = 0;
 					me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
 					//populate the defaults for this employee
 					me.getCrewTimecardDefaultsSettingBySsn(selectedRecord, null);
@@ -1674,10 +1678,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			//to clear deduction list
 			me.tempDeductionList = [];
 			me.isStartOfWeekChanged = 0;
-			//setting totals
-			if (me.showTotalFlag == 1) {
-				me.showTotalFlag = 0;
-				me.showTotals();
+			
+			if (me.printReport == 0) {
+				//setting totals
+				if (me.showTotalFlag == 1) {
+					me.showTotalFlag = 0;
+					me.showTotals();
+				}
+			} else {
+				me.printReport = 0;
+				me.onPrintBtnClick();
 			}
 			//load timecard day data
 			if (request != 'Refresh') {
@@ -1826,9 +1836,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			Ext.apply(timecardHeaderRecord.data, crewTimecardData);
 			//load header detail
 			me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
-			if (!Helper.isInternalUser()) {
+			if (me.isExternalUser == 1) {
 				me.lookupReference('ssnField').setValue(me.lookupReference('txtSSN').getValue());
 				me.lookupReference('lastNameTextField').focus();
+			} else {
+				me.lookupReference('lastNameField').show();
+				me.lookupReference('lastNameTextField').hide();
+				me.lookupReference('firstNameField').show();
+				me.lookupReference('firstNameTextField').hide();
 			}
 			if (Helper.getClientType() == "COMMERCIAL") {
 				//set job title if not found in  job title combo
@@ -4500,7 +4515,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			var timecardDayGridStore = me.lookupReference('crewTimecardGrid').getStore();
 			var crewTimecardData = timecardHeaderDetail.getValues();
 			crewTimecardData.ssn = me.lookupReference('ssnField').getValue();
-			if (Helper.isInternalUser()) {
+			if (me.isExternalUser == 0) {
 				crewTimecardData.lastName = me.lookupReference('lastNameField').getValue();
 				crewTimecardData.firstName = me.lookupReference('firstNameField').getValue();
 			}
@@ -4971,6 +4986,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						//set compute flag to auto refresh timecard screen
 						Helper.setComputeFlag(true);
 						me.showTotalFlag = 1;
+						me.isExternalUser = 0;
+						me.printReport = 1;
 						me.expenseList = [];
 						me.tempDeductionList = [];
 						me.isStartOfWeekChanged = 0;
