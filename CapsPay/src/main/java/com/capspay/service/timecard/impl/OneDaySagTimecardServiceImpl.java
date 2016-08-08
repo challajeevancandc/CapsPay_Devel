@@ -221,7 +221,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setTimecardTypeId(1);
 		oneDaySagHeaderDto.setTimecardType("1DSAG");
 		oneDaySagHeaderDto.setIsSuccess(1);
-		
+		if (StringUtils.isBlank(oneDaySagHeaderDto.getWorkStatus())) {
+			oneDaySagHeaderDto.setWorkStatus("WORK");
+		}
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
 		BeanUtils.copyProperties(oneDaySagHeaderDto, dayDto);
 		dayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
@@ -679,7 +681,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				
 				timecardDay.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
 				timecardDay.setGridDate(oneDaySagHeaderDto.getStartOfWeek());
-				timecardDay.setWorkStatus(oneDaySagHeaderDto.getWorkStatus() == null || oneDaySagHeaderDto.getWorkStatus() == ApplicationConstants.EMPTY_STRING ? "Work" : oneDaySagHeaderDto.getWorkStatusDescription());
+				//timecardDay.setWorkStatus(StringUtils.isBlank(oneDaySagHeaderDto.getWorkStatus()) ? "Work" : oneDaySagHeaderDto.getWorkStatusDescription());
 				timecardDay.setGridIndex(0);
 				
 				timecardDay.setNdbTimeOut(oneDaySagHeaderDto.getNdbStart());
