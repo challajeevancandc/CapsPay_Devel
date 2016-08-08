@@ -2340,7 +2340,7 @@ public class HtgServiceImpl implements HtgService
 		} 
 		
 		// Travel start details
-		if (tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0 && tcd.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
+		if (tcd.getTravelToArrive().compareTo(BigDecimal.ZERO) > 0 || tcd.getTravelToLeave().compareTo(BigDecimal.ZERO) > 0) {
 			if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0) {
 				temp = tcd.getSagMakeUpWardToIn();
 			} else {
@@ -2390,7 +2390,7 @@ public class HtgServiceImpl implements HtgService
 		}
 		
 		// Make up
-		if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getSagMakeUpWardToOut().compareTo(BigDecimal.ZERO) > 0) {
+		if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getSagMakeUpWardToOut().compareTo(BigDecimal.ZERO) > 0) {
 			
 			punchData.setStartTime(tcd.getSagMakeUpWardToIn());
 			punchData.setEndTime(tempIn);
