@@ -276509,7 +276509,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm', {
             items: [
                 {
                     xtype: 'customtextfield',
-                    name: 'tk2Name',
+                    name: 'tk4Name',
                     maxWidth: 120,
                     maxLength: 15
                 },
@@ -290577,7 +290577,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationW
     onChangeLocationBtnClick: function(btn) {
         var me = this;
         var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-        var batchId = batchCmb.getValue();
         var targetLocationId = me.lookupReference('targetLocationCombo').getValue();
         var targetProjectLocationId = null;
         if (targetLocationId == null) {
@@ -293155,19 +293154,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                         }
                     }
                 }
-                var changeLocationView = Ext.create('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow');
-                var changeLocationViewController = changeLocationView.getController();
-                if (selectedIds != null && selectedIds != "") {
-                    changeLocationViewController.timecardHeaderIds = selectedIds;
+                if (timecardGrid.getSelection() != undefined && timecardGrid.getSelection() > 0) {
+                    var changeLocationView = Ext.create('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow');
+                    var changeLocationViewController = changeLocationView.getController();
+                    if (selectedIds != null && selectedIds != "") {
+                        changeLocationViewController.timecardHeaderIds = selectedIds;
+                    }
+                    var selectedCardMsg = 'You have selected to change the location on ' + count + ' card.';
+                    changeLocationViewController.lookupReference('dspNoOfSelectedTimecardToChangeLocation').setText(selectedCardMsg);
+                    var targetBatchStore = changeLocationViewController.getStore('targetedLocationComboList');
+                    targetBatchStore.getProxy().setExtraParams({
+                        'projectId': Helper.getProjectId()
+                    });
+                    targetBatchStore.load();
+                    changeLocationViewController.timecardController = me;
                 }
-                var selectedCardMsg = 'You have selected to change the location on ' + count + ' card.';
-                changeLocationViewController.lookupReference('dspNoOfSelectedTimecardToChangeLocation').setText(selectedCardMsg);
-                var targetBatchStore = changeLocationViewController.getStore('targetedLocationComboList');
-                targetBatchStore.getProxy().setExtraParams({
-                    'projectId': Helper.getProjectId()
-                });
-                targetBatchStore.load();
-                changeLocationViewController.timecardController = me;
             }
         } catch (e) {
             Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -293189,28 +293190,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         var me = this;
         if (me.checkBatchSelectedOrNot()) {
             if (me.checkStatusOpenOnly()) {
-                var numOfTimecards = me.lookupReference('timecardGrid').getSelection().length;
-                var msg = "Are you sure you want to delete";
-                if (numOfTimecards > 1) {
-                    msg = msg + " these " + numOfTimecards + " timecards from the batch?";
-                } else {
-                    msg = msg + " this timecard from the batch?";
-                }
-                Ext.Msg.show({
-                    title: 'Confirm',
-                    msg: msg,
-                    buttons: Ext.Msg.YESNO,
-                    icon: Ext.Msg.QUESTION,
-                    fn: function(btn) {
-                        if (btn === 'yes') {
-                            me.deleteTimecard();
-                            me.setButtonsDisabled();
-                            me.onClearBtnClick();
-                        } else {
-                            return;
-                        }
+                if (me.lookupReference('timecardGrid').getSelection().length > 0) {
+                    var numOfTimecards = me.lookupReference('timecardGrid').getSelection().length;
+                    var msg = "Are you sure you want to delete";
+                    if (numOfTimecards > 1) {
+                        msg = msg + " these " + numOfTimecards + " timecards from the batch?";
+                    } else {
+                        msg = msg + " this timecard from the batch?";
                     }
-                });
+                    Ext.Msg.show({
+                        title: 'Confirm',
+                        msg: msg,
+                        buttons: Ext.Msg.YESNO,
+                        icon: Ext.Msg.QUESTION,
+                        fn: function(btn) {
+                            if (btn === 'yes') {
+                                me.deleteTimecard();
+                                me.setButtonsDisabled();
+                                me.onClearBtnClick();
+                            } else {
+                                return;
+                            }
+                        }
+                    });
+                }
             }
         }
     },
@@ -371840,12 +371843,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
                     name: 'textId',
                     width: '80%'
                 },
-                /*{
-			xtype : 'hiddenfield',
-			fieldLabel : 'Update Count',
-			name : 'updateCount',
-			width : '80%'
-		},*/
+                {
+                    xtype: 'hiddenfield',
+                    fieldLabel: 'Update Count',
+                    name: 'updateCount',
+                    width: '80%'
+                },
                 {
                     xtype: 'customtextarea',
                     fieldLabel: 'Note',

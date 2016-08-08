@@ -166,7 +166,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 		layout : 'hbox',
 		items : [{
 			xtype : 'customtextfield',
-			name : 'tk2Name',
+			name : 'tk4Name',
 			maxWidth : 120,
 			maxLength : 15
 		},
