@@ -30,7 +30,7 @@ AS
                eoremployeeid  INT,
                deductioncode  VARCHAR(30),
                shortdesc      VARCHAR(255),
-               dedtype        VARCHAR(1),
+               dedtype        VARCHAR(10),
                dedamount      DECIMAL(18, 2),
                dedtotal       DECIMAL(18, 2),
                minytdgross    DECIMAL(18, 2),
