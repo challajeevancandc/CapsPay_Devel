@@ -5,19 +5,30 @@ import java.util.Date;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CapsPayCache;
 
+@PropertySource("file:///var/capspay/login.properties")
 public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
+	
+	@Autowired
+	Environment environment;
 	
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		boolean validRequest = true;
+		
+		boolean isMainServer = "Y".equals(environment.getProperty("MAIN_SERVER"));
+		
+		System.out.println("isMainServer " + isMainServer);
 		// No security for Java scripts and login page.
-		if (request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
+		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
 				&& !request.getRequestURL().toString().contains("/venueInterfaceController/")
-				&& !request.getRequestURL().toString().contains("/loginController/") && !request.getRequestURL().toString().contains("/submitReportController/") && !request.getRequestURL().toString().contains("/timecardController/")) {
+				&& !request.getRequestURL().toString().contains("/loginController/") && !request.getRequestURL().toString().contains("/submitReportController/")) {
 			boolean isSecured = false;
 			// Check whether request contains token or not.
 			String securedToken = request.getHeader("securedtoken");
