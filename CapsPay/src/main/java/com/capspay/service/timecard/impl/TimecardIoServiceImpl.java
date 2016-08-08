@@ -700,6 +700,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		clientEmployee.setUpdateDatetime(new Date());
 		clientEmployee.setIsCorpInd(0);
 		clientEmployee.setAmEmployeeNumber(crewTimecardDto.getSsn());
+		if (clientEmployee.getEorEmployeeId() == null || clientEmployee.getEorEmployeeId() == 0) {
+			clientEmployee.setEorEmployeeId(null);
+		}
 		clientEmployee = timecardDao.saveOrUpdateClientEmployee(clientEmployee);
 		crewTimecardDto.setEmployeeId(clientEmployee.getClientEmployeeId());
 
