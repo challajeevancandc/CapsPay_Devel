@@ -2578,7 +2578,7 @@ sp_rename 'dbo.Eo_Eor_Employee_Master.Last_Name','Last_Name','Column'
 GO
 sp_rename 'dbo.Eo_Eor_Employee_Master.Middle_Initial','Middle_Initial','Column'
 GO
-sp_rename 'dbo.Eo_Eor_Employee_Master.Nra_Expiry_Date','Nra_Expiry_Date','Column'
+sp_rename 'dbo.Eo_Eor_Employee.Nra_Expiry_Date','Nra_Expiry_Date','Column'
 GO
 sp_rename 'dbo.Eo_Eor_Employee_Master.Phone1','Phone1','Column'
 GO

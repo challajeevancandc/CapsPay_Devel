@@ -2578,7 +2578,7 @@ Alter table Eo_Eor_Employee_Master Alter Column Last_Name varchar(50)
 GO
 Alter table Eo_Eor_Employee_Master Alter Column Middle_Initial varchar(2)
 GO
-Alter table Eo_Eor_Employee_Master Alter Column Nra_Expiry_Date date
+Alter table Eo_Eor_Employee Alter Column Nra_Expiry_Date date
 GO
 Alter table Eo_Eor_Employee_Master Alter Column Phone1 varchar(20)
 GO
