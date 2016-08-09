@@ -24,7 +24,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			},
 			defaults : {
 				labelSeparator : '',
-				cls:'lbl-cls'
+				//cls:'lbl-cls',
+				 style:{
+			         'font-size':'32px'
+			        }
 			},
 			items : [ {
 				xtype : 'displayfield',
@@ -96,7 +99,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			defaults : {
 				labelSeparator : '',
 				value : '',
-				cls:'lbl-cls'
+				style : 'font-size:32px;'
 			},
 			items : [ {
 				xtype : 'displayfield',
@@ -154,8 +157,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 			defaults : {
 				value : '',
 				labelSeparator : '',
-				//style : 'font-size:10px;',
-				cls:'lbl-cls'
+				style : 'font-size:32px;'
 			},
 			items : [ {
 				xtype : 'displayfield',
@@ -166,12 +168,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				xtype : 'displayfield',
 				name : 'regularWages',
 				reference : 'regularWages',
-				renderer : Ext.util.Format.numberRenderer('0.00')
+				renderer : Ext.util.Format.numberRenderer('0,0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'overtimeWages',
 				reference : 'overtimeWages',
-				renderer : Ext.util.Format.numberRenderer('0.00')
+				renderer : Ext.util.Format.numberRenderer('0,0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'holidayWages',
@@ -211,7 +213,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
 				xtype : 'displayfield',
 				name : 'otherNonTaxableWages',
 				reference : 'otherNonTaxableWages',
-				renderer : Ext.util.Format.numberRenderer('0.00')
+				renderer : Ext.util.Format.numberRenderer('0,0.00')
 			}, {
 				xtype : 'displayfield',
 				name : 'tips',

@@ -395,7 +395,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 											flex : 1,
 											dataIndex : 'stateSDIWh',
 											renderer : Ext.util.Format.numberRenderer('0.00')
-										}, {
+										}/*, {
 											text : 'Other Taxable',
 											minWidth : 100,
 											dataIndex : 'stateOtherTaxableGross',
@@ -405,7 +405,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 											minWidth : 100,
 											dataIndex : 'stateOtherWh',
 											renderer : Ext.util.Format.numberRenderer('0.00')
-										} ],
+										}*/ ],
 										bind : {
 											store : '{stateTaxList}'
 										}

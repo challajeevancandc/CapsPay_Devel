@@ -29,7 +29,7 @@
     </select>
     
     <select id="getPayrollHistoryW4InformationDetail" resultType="com.capspay.dto.inquiry.PayrollHistoryW4InformationDto" parameterType="java.util.Map">
-    	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_w4_detail #{eorEmployeeId};
+    	EXEC CapsPay.usp_ph_inquiry_employee_pay_hist_w4_detail #{eorEmployeeId}, #{checkNumber};
     </select>
     
     <select id="getPayrollHistoryFedaralemployeeContributionDetails" resultType="com.capspay.dto.inquiry.PayrollHistoryEmployerContributionDto" parameterType="java.util.Map">

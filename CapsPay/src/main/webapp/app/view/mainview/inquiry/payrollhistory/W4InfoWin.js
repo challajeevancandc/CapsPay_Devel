@@ -95,8 +95,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 					labelSeparator : '',
 					labelStyle : 'font-weight:bold;'
 				}, {
+					xtype : 'displayfield',
 					fieldLabel : 'Tax State',
-					name : 'stateTaxState'
+					name : 'suiState'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Local Code',
