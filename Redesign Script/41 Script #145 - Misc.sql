@@ -923,3 +923,9 @@ WHERE   Report_Code = 'TJ_CUSTPERF';
  ALTER TABLE CapsPay.Cl_Project ADD
  Garnishment_Work_Week TINYINT NOT NULL
  DEFAULT 0 ;
+
+
+ALTER TABLE CapsPay.Hg_Schedule
+ADD is_show_daily_rate BIT NOT NULL DEFAULT 0
+
+ALTER TABLE CapsPay.Ps_Deduction ADD Work_Period INT
