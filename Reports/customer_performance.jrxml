@@ -6,13 +6,7 @@
 	<parameter name="pClient_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_to" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pProject_from" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pProject_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pBatch_from" class="java.lang.String">
@@ -55,11 +49,9 @@
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[exec rp_custperf
+		<![CDATA[exec capspay.rp_customer_performance
 	$P{pClient_from},
-	$P{pClient_to},
 	$P{pProject_from},
-	$P{pProject_to},
 	$P{pBatch_from},
 	$P{pBatch_to},
 	$P{pSSN_from},
