@@ -5,7 +5,7 @@
 <mapper namespace="otRuleHeaderDetailSqlMap">
     
      <select id="getOtRuleHeader" parameterType="java.util.Map" resultType="com.capspay.dto.rules.OtRuleHeaderDto">
-		SELECT 
+		SELECT TOP 1
 			t1.ot_rule_header_id AS otRuleHeaderId,
 			t1.ot_rule_id AS otRuleId,
 			t1.rule_long_day_id AS otRuleLongDayId,
