@@ -193,9 +193,9 @@ AS
                           CASE
                             WHEN pb.batch_type != 'Extras'
                                  AND Cl_type.client_type = 'COMMERCIAL' THEN
-                              COALESCE(Tch.hire_location_id, '')
+                              Tch.hire_location_id
                             ELSE
-                              COALESCE(Tch.hire_location_id, COALESCE(proj_emp.hire_location_id, ''))
+                              COALESCE(Tch.hire_location_id, proj_emp.hire_location_id)
                           END AS hireLocationId,
                           proj_emp.wcomp_type_code AS wCompcode,
                           COALESCE(un.is_non_union, 0) AS isNonUnion,
