@@ -197973,11 +197973,12 @@ Ext.define('CapsPay.view.header.HeaderController', {
                     if (Helper.getLoginData().clientId != 0) {
                         me.lookupReference('headerEorCombo').hide();
                         me.lookupReference('headerEorComboDspField').show();
-                        me.lookupReference('headerEorComboDspField').setValue(me.lookupReference('headerEorCombo').getRawValue());
+                        /*me.lookupReference('headerEorComboDspField').setValue(me.lookupReference('headerEorCombo').getRawValue());*/
                         me.lookupReference('headerClientCombo').hide();
                         me.lookupReference('headerClientComboDspField').show();
                         me.lookupReference('headerClientComboDspField').setValue(me.lookupReference('headerClientCombo').getRawValue());
                     }
+                    /*me.lookupReference('headerBatchType').hide();*/
                     if (localStorage.getItem('projectId') == '0') {
                         //load current tracking key detail,current client data and current project data
                         me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), clientComboStore.getAt(recordIndex).get('trackingKeySetId'));
@@ -199431,16 +199432,26 @@ Ext.define('CapsPay.view.header.Header', {
                 },
                 {
                     xtype: 'displayfield',
-                    fieldLabel: 'EOR',
-                    //				labelSeparator : '',
+                    fieldLabel: 'blank',
                     labelWidth: 30,
                     flex: 1,
                     maxWidth: 130,
                     hidden: true,
-                    fieldCls: 'displayfield-headerCombos',
-                    itemId: 'headerEorComboDspFieldItemId',
-                    reference: 'headerEorComboDspField'
+                    cls: 'displayfieldCls',
+                    reference: 'headerEorComboDspField',
+                    labelStyle: 'visibility:hidden;'
                 },
+                /*{
+				xtype : 'displayfield',
+				fieldLabel : 'EOR',
+				labelWidth : 30,
+				flex : 1,
+				maxWidth : 130,
+				hidden : true,
+				fieldCls : 'displayfield-headerCombos',
+				itemId : 'headerEorComboDspFieldItemId',
+				reference : 'headerEorComboDspField'
+			},*/
                 {
                     xtype: 'combo',
                     selectOnFocus: true,
@@ -200922,6 +200933,7 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
                     xtype: 'button',
                     text: 'Refresh List',
                     iconCls: 'refresh-icon',
+                    reference: 'onRefreshBtn',
                     handler: 'onRefreshNoteBtnClick'
                 }
             ],
@@ -286979,9 +286991,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
             }
         }
         if (Helper.isClientUser()) {
+            me.lookupReference('cmbGarnishmentWorkWeek').hide();
             me.lookupReference('txtCreditTerms').hide();
             me.lookupReference('creditTermsHiddenDsp').show();
         } else {
+            me.lookupReference('cmbGarnishmentWorkWeek').show();
             me.lookupReference('txtCreditTerms').show();
             me.lookupReference('creditTermsHiddenDsp').hide();
         }
@@ -288096,7 +288110,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                     xtype: 'customtextfield',
                     fieldLabel: 'Project Coordinator Phone',
                     width: '30%',
-                    maxWidth: 300,
+                    maxWidth: 270,
                     maxLength: 15,
                     name: 'contactPhone'
                 },
@@ -288104,8 +288118,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                     xtype: 'displayfield',
                     fieldLabel: 'Project UserId',
                     labelWidth: 90,
-                    maxWidth: 170,
-                    width: '20%',
+                    maxWidth: 200,
+                    width: '35%',
                     margin: '0 0 0 10',
                     name: 'projectUserId'
                 },
@@ -293076,18 +293090,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             var me = this;
             var timeCardNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
             var timeCardNoteController = timeCardNoteWindow.getController();
-            var parentKey = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].getData().timecardHeaderId;
-            var parentTable = 'TCH';
-            timeCardNoteController.lookupReference('txtParentKey').setValue(parentKey);
-            timeCardNoteController.lookupReference('txtParentTable').setValue(parentTable);
-            timeCardNoteController.lookupReference('isShowOnInvoiceColumn').hide();
-            timeCardNoteController.lookupReference('isShowOnInvoiceCb').hide();
-            var noteStore = timeCardNoteController.getStore('noteWindowList');
-            noteStore.getProxy().setExtraParams({
-                'parentKey': parentKey,
-                'parentTable': parentTable
-            });
-            noteStore.load();
+            var timecardSelected = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0];
+            if (timecardSelected != undefined) {
+                var parentKey = timecardSelected.getData().timecardHeaderId;
+                var parentTable = 'TCH';
+                timeCardNoteController.lookupReference('txtParentKey').setValue(parentKey);
+                timeCardNoteController.lookupReference('txtParentTable').setValue(parentTable);
+                timeCardNoteController.lookupReference('isShowOnInvoiceColumn').hide();
+                timeCardNoteController.lookupReference('isShowOnInvoiceCb').hide();
+                var noteStore = timeCardNoteController.getStore('noteWindowList');
+                noteStore.getProxy().setExtraParams({
+                    'parentKey': parentKey,
+                    'parentTable': parentTable
+                });
+                noteStore.load();
+            } else {
+                timeCardNoteController.lookupReference('onRefreshBtn').disable();
+            }
             // pass parent controller to pop up window
             timeCardNoteController.parentViewController = me;
         }
@@ -293891,7 +293910,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             me.lookupReference('dspDueDate').show();
             me.lookupReference('dspCreatedDate').show();
         } else {
-            me.lookupReference('cbNotes').hide();
+            /*me.lookupReference('cbNotes').hide();*/
             me.lookupReference('cbFlagged').hide();
             me.lookupReference('cbErrors').hide();
             me.lookupReference('dspFlagged').hide();
@@ -294015,7 +294034,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         }
         //me.lookupReference('tbComputeAllBtnSep').show();
         if (Helper.isClientUser()) {
-            me.lookupReference('bottomToolbar').hide();
+            //			me.lookupReference('bottomToolbar').hide();
             if (!Helper.isVenueClient()) {
                 me.lookupReference('timecardForm').hide();
             } else {
@@ -294039,7 +294058,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             me.lookupReference('estimatedGrossColumn').setHidden(true);
         }
         if (Helper.isClientUser()) {
-            me.lookupReference('notesColumn').setHidden(true);
+            me.lookupReference('notesColumn').setHidden(false);
         } else {
             me.lookupReference('notesColumn').setHidden(false);
         }
@@ -294113,6 +294132,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
         me.lookupReference('changeLocationBtn').hide();
         //me.lookupReference('changeLocationBtnSep').hide();
         me.setButtonsForBatchType();
+    },
+    setButtonsForExternalUser: function() {
+        var me = this;
+        if (!Helper.isInternalUser()) {
+            me.lookupReference('notesBtn').show();
+            me.lookupReference('notesBtn').enable();
+            me.lookupReference('tbComputeBatchBtn').show();
+            me.lookupReference('tbPointZeroBtn').show();
+            me.lookupReference('tbTCReportBtn').show();
+            me.lookupReference('tbBatchCompleteBtn').show();
+        }
     },
     setButtonsForBatchType: function() {
         var me = this;
@@ -294204,10 +294234,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             {
                 me.lookupReference('tbComputeBatchBtn').hide();
             }
+            //me.lookupReference('tbComputeBatchBtnSep').hide();
+            me.setButtonsForExternalUser();
         }
     }
 });
-//me.lookupReference('tbComputeBatchBtnSep').hide();
 
 Ext.define('CapsPay.model.project.ProjectEmployeeOccupation', {
     extend: Ext.data.Model,
@@ -307932,14 +307963,22 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         me.showInternalFields(!Helper.isClientUser());
         me.setWorkStartDateLimit();
         me.enableOrDisableButtons(false, true, true, true, true, true);
+        if (Helper.isClientUser()) {
+            me.lookupReference('txtDueDate').hide();
+            me.lookupReference('payPremiumOvertimeCb').hide();
+            me.lookupReference('dspNote').hide();
+        }
+        if (Helper.isProjectUser()) {
+            me.lookupReference('searchBatchStatusCmb').setValue('Open');
+            me.lookupReference('showBatchesCb').hide();
+            me.lookupReference('payPremiumOvertimeCb').show();
+            me.lookupReference('dspNote').show();
+        }
         var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
         var clientType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
         var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
         var clientUser = Helper.isClientUser() ? 1 : 0;
-        if (Helper.isClientUser()) {
-            me.lookupReference('showBatchesCb').hide();
-        }
         var batchStore = me.getStore('batchesList');
         var projectLocationStore = me.getStore('projectLocationComboList');
         var workZoneStore = me.getStore('workZoneComboList');
@@ -321279,8 +321318,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
                                     labelStyle: 'font-weight:bold;'
                                 },
                                 {
+                                    xtype: 'displayfield',
                                     fieldLabel: 'Tax State',
-                                    name: 'stateTaxState'
+                                    name: 'suiState'
                                 },
                                 {
                                     xtype: 'displayfield',
@@ -321775,7 +321815,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                     },
                     defaults: {
                         labelSeparator: '',
-                        cls: 'lbl-cls'
+                        //cls:'lbl-cls',
+                        style: {
+                            'font-size': '32px'
+                        }
                     },
                     items: [
                         {
@@ -321868,7 +321911,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                     defaults: {
                         labelSeparator: '',
                         value: '',
-                        cls: 'lbl-cls'
+                        style: 'font-size:32px;'
                     },
                     items: [
                         {
@@ -321938,8 +321981,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                     defaults: {
                         value: '',
                         labelSeparator: '',
-                        //style : 'font-size:10px;',
-                        cls: 'lbl-cls'
+                        style: 'font-size:32px;'
                     },
                     items: [
                         {
@@ -321952,13 +321994,13 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                             xtype: 'displayfield',
                             name: 'regularWages',
                             reference: 'regularWages',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
+                            renderer: Ext.util.Format.numberRenderer('0,0.00')
                         },
                         {
                             xtype: 'displayfield',
                             name: 'overtimeWages',
                             reference: 'overtimeWages',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
+                            renderer: Ext.util.Format.numberRenderer('0,0.00')
                         },
                         {
                             xtype: 'displayfield',
@@ -322007,7 +322049,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Earnings', {
                             xtype: 'displayfield',
                             name: 'otherNonTaxableWages',
                             reference: 'otherNonTaxableWages',
-                            renderer: Ext.util.Format.numberRenderer('0.00')
+                            renderer: Ext.util.Format.numberRenderer('0,0.00')
                         },
                         {
                             xtype: 'displayfield',
@@ -322089,8 +322131,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
                     },
                     defaults: {
                         labelSeparator: '',
-                        //style : 'font-size:10px;',
-                        cls: 'lbl-cls'
+                        style: 'font-size:32px;'
                     },
                     items: [
                         {
@@ -322142,8 +322183,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
                     defaults: {
                         labelSeparator: '',
                         value: '',
-                        //style : 'font-size:10px;',
-                        cls: 'lbl-cls'
+                        style: 'font-size:32px;'
                     },
                     items: [
                         {
@@ -322222,8 +322262,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
                     },
                     defaults: {
                         labelSeparator: '',
-                        //style : 'font-size:10px;',
-                        cls: 'lbl-cls'
+                        style: 'font-size:32px;'
                     },
                     items: [
                         {
@@ -322259,7 +322298,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
                     defaults: {
                         labelSeparator: '',
                         value: '',
-                        cls: 'lbl-cls'
+                        style: 'font-size:32px;'
                     },
                     items: [
                         {
@@ -322712,20 +322751,19 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                                     flex: 1,
                                     dataIndex: 'stateSDIWh',
                                     renderer: Ext.util.Format.numberRenderer('0.00')
-                                },
-                                {
-                                    text: 'Other Taxable',
-                                    minWidth: 100,
-                                    dataIndex: 'stateOtherTaxableGross',
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
-                                },
-                                {
-                                    text: 'Other W/H',
-                                    minWidth: 100,
-                                    dataIndex: 'stateOtherWh',
-                                    renderer: Ext.util.Format.numberRenderer('0.00')
                                 }
                             ],
+                            /*, {
+											text : 'Other Taxable',
+											minWidth : 100,
+											dataIndex : 'stateOtherTaxableGross',
+											renderer : Ext.util.Format.numberRenderer('0.00')
+										}, {
+											text : 'Other W/H',
+											minWidth : 100,
+											dataIndex : 'stateOtherWh',
+											renderer : Ext.util.Format.numberRenderer('0.00')
+										}*/
                             bind: {
                                 store: '{stateTaxList}'
                             }
@@ -372497,5 +372535,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
