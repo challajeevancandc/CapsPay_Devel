@@ -467,7 +467,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 				minWidth : 120
 			}, {
 				text : 'Date',
-				dataIndex : 'date',
+				dataIndex : 'updateDatetime',
 				// flex : 1,
 				minWidth : 120
 			} ],

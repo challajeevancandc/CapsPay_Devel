@@ -73,7 +73,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 
 	@Override
 	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly,
-			String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode,
+			String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund, Integer isUseOriginalResidentGeoCode,
 			Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund,
 			Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue,
 			Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes) throws Exception {
@@ -82,17 +82,17 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 		}
 		if (isCheckReissue == 1) {
 			return voidAdjustmentDao.performReissueCheck(paySheetIds, batchId, userId, isNegativeOnly,
-					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
+					negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes);
 		} else if ("CUSTOMER_VOID".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly,
-					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
+					negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes);
 		} else if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performCreditDebitAdjustment(paySheetIds, batchId, userId, 1,
-					negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
+					negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes);
 		} else if ("WRONG_EMPLOYEE".equalsIgnoreCase(adjustmentType)) {

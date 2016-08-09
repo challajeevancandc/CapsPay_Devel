@@ -65,12 +65,12 @@ public class VoidAdjustmentController {
 	@RequestMapping(value = "/voidAdjustmentController/performVoidAdjustment", method = RequestMethod.POST)
 	public @ResponseBody
 			String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly,
-					String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor,
+					String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund,
 					Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4,
 					Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup,
 					Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned,
 					Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes) throws Exception {
 		logger.info("VoidAdjustmentController -> performVoidAdjustment");
-		return this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isAdjustBilling, adjustEor, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes);
+		return this.voidAdjustmentService.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly, negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes);
 	}
 }

@@ -633,6 +633,54 @@ Ext
 																	vertical : true,
 																	items : [
 																			{
+																				boxLabel : 'Use Original Resident Address',
+																				width : 190,
+																				inputValue : '3',
+																				disabled : true,
+																				reference : 'cbOrigResidentAddress',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'Force MTF Refund',
+																				width : 190,
+																				inputValue : '3',
+																				disabled : true,
+																				reference : 'cbForceMTFRefund',
+																				checked : false
+																			},
+																			{
+																				boxLabel : 'Use Original Fed/State W4s',
+																				width : 180,
+																				inputValue : '4',
+																				disabled : true,
+																				reference : 'cbOrigFedStateW4',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'Force Garnishments Refund',
+																				width : 200,
+																				inputValue : '2',
+																				disabled : true,
+																				reference : 'cbForceGarnishmentsRefund',
+																				checked : false
+																			},
+																			{
+																				boxLabel : 'Refund Original Handling Fees',
+																				width : 200,
+																				disabled : true,
+																				reference : 'cbRefundOrigFees',
+																				inputValue : '5'
+																			}/*,
+																			{
+																				boxLabel : 'Billing',
+																				width : 180,
+																				inputValue : '1',
+																				disabled : true,
+																				reference : 'cbBilling',
+																				checked : true
+																			},*/
+																			
+																			/*{
 																				boxLabel : 'Billing',
 																				width : 180,
 																				inputValue : '1',
@@ -678,7 +726,7 @@ Ext
 																				disabled : true,
 																				reference : 'cbForceMTFRefund',
 																				checked : false
-																			} ]
+																			}*/ ]
 																},
 																{
 																	xtype : 'fieldcontainer',
