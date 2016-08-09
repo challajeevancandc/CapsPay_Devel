@@ -409,8 +409,8 @@ alter table CapsPay.Hg_Ot_Rule ADD Constraint PK_Hg_Ot_Rule PRIMARY KEY CLUSTERE
 GO
 alter table CapsPay.Hg_Ot_Rule_Detail ADD Constraint PK_Hg_Ot_Rule_Detail PRIMARY KEY CLUSTERED(Ot_Rule_Detail_Id)
 GO
-alter table CapsPay.Cl_Project_Show ADD Constraint PK_Cl_Project_Show PRIMARY KEY CLUSTERED(Project_Show_Id)
-GO
+--alter table CapsPay.Cl_Project_Show ADD Constraint PK_Cl_Project_Show PRIMARY KEY CLUSTERED(Project_Show_Id)
+--GO
 alter table CapsPay.Pr_Tax_Limits ADD Constraint PK_Pr_Tax_Limits PRIMARY KEY CLUSTERED(Tax_Limit_Id)
 GO
 alter table CapsPay.Hg_Ot_Rule_Assignment ADD Constraint PK_Hg_Ot_Rule_Assignment PRIMARY KEY CLUSTERED(Ot_Rule_Assignment_Id)
