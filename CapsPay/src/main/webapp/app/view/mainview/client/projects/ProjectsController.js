@@ -43,9 +43,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		}
 		if (Helper.isClientUser()) {
+			me.lookupReference('cmbGarnishmentWorkWeek').hide();
 			me.lookupReference('txtCreditTerms').hide();
 			me.lookupReference('creditTermsHiddenDsp').show();
 		} else {
+			me.lookupReference('cmbGarnishmentWorkWeek').show();
 			me.lookupReference('txtCreditTerms').show();
 			me.lookupReference('creditTermsHiddenDsp').hide();
 		}
