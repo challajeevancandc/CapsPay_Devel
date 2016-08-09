@@ -1416,7 +1416,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		if ("COMMERCIAL".equalsIgnoreCase(tch.getClientType()) || "EXTRAS".equalsIgnoreCase(tch.getBatchType())) {
 			
-				if (tch.getHireLocationId() != null) {
+				if (tch.getHireLocationId() != null && tch.getHireLocationId() != 0) {
 					contractIds = htgCalculationDao.getUniqueContractIdByHireLocations(params);
 				} else {
 					contractIds = htgCalculationDao.getUniqueContractId(params);
