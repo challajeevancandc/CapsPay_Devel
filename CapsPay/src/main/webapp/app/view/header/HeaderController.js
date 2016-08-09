@@ -690,11 +690,12 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							if (Helper.getLoginData().clientId != 0) {
 								me.lookupReference('headerEorCombo').hide();
 								me.lookupReference('headerEorComboDspField').show();
-								me.lookupReference('headerEorComboDspField').setValue(me.lookupReference('headerEorCombo').getRawValue());
+								/*me.lookupReference('headerEorComboDspField').setValue(me.lookupReference('headerEorCombo').getRawValue());*/
 								
 								me.lookupReference('headerClientCombo').hide();
 								me.lookupReference('headerClientComboDspField').show();
 								me.lookupReference('headerClientComboDspField').setValue(me.lookupReference('headerClientCombo').getRawValue());
+								/*me.lookupReference('headerBatchType').hide();*/
 							}
 							
 							if (localStorage.getItem('projectId') == '0') {

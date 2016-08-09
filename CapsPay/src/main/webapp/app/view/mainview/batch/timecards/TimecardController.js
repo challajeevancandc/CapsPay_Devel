@@ -1718,18 +1718,23 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			var me = this ;
 			var timeCardNoteWindow = Ext.create('CapsPay.view.common.note.NoteWindow');
 			var timeCardNoteController = timeCardNoteWindow.getController();
-			var parentKey = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0].getData().timecardHeaderId;
-			var parentTable = 'TCH';
-			timeCardNoteController.lookupReference('txtParentKey').setValue(parentKey);
-			timeCardNoteController.lookupReference('txtParentTable').setValue(parentTable);
-			timeCardNoteController.lookupReference('isShowOnInvoiceColumn').hide();
-			timeCardNoteController.lookupReference('isShowOnInvoiceCb').hide();
-			var noteStore = timeCardNoteController.getStore('noteWindowList');
-			noteStore.getProxy().setExtraParams({
-				'parentKey' : parentKey,
-				'parentTable' : parentTable
-			});
-			noteStore.load();
+			var timecardSelected = me.lookupReference('timecardGrid').getSelectionModel().getSelection()[0];
+			if (timecardSelected != undefined) {
+				var parentKey = timecardSelected.getData().timecardHeaderId;
+				var parentTable = 'TCH';
+				timeCardNoteController.lookupReference('txtParentKey').setValue(parentKey);
+				timeCardNoteController.lookupReference('txtParentTable').setValue(parentTable);
+				timeCardNoteController.lookupReference('isShowOnInvoiceColumn').hide();
+				timeCardNoteController.lookupReference('isShowOnInvoiceCb').hide();
+				var noteStore = timeCardNoteController.getStore('noteWindowList');
+				noteStore.getProxy().setExtraParams({
+					'parentKey' : parentKey,
+					'parentTable' : parentTable
+				});
+				noteStore.load();
+			} else {
+				timeCardNoteController.lookupReference('onRefreshBtn').disable();
+			}
 	    	// pass parent controller to pop up window
 			timeCardNoteController.parentViewController = me;
 		}
@@ -2577,7 +2582,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('dspDueDate').show();
 			me.lookupReference('dspCreatedDate').show();
 		} else {
-			me.lookupReference('cbNotes').hide();
+			/*me.lookupReference('cbNotes').hide();*/
 			me.lookupReference('cbFlagged').hide();
 			me.lookupReference('cbErrors').hide();
 			me.lookupReference('dspFlagged').hide();
@@ -2707,7 +2712,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		
 		if(Helper.isClientUser()) {
-			me.lookupReference('bottomToolbar').hide();
+//			me.lookupReference('bottomToolbar').hide();
 			if(!Helper.isVenueClient()) {
 				me.lookupReference('timecardForm').hide();
 			} else {
@@ -2732,7 +2737,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('estimatedGrossColumn').setHidden(true);
 		}
 		if (Helper.isClientUser()) {
-			me.lookupReference('notesColumn').setHidden(true);
+			me.lookupReference('notesColumn').setHidden(false);
 		} else {
 			me.lookupReference('notesColumn').setHidden(false);
 		}
@@ -2811,6 +2816,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		me.lookupReference('changeLocationBtn').hide();
 		//me.lookupReference('changeLocationBtnSep').hide();
 		me.setButtonsForBatchType();
+	},
+	
+	setButtonsForExternalUser : function() {
+		var me = this;
+		if (!Helper.isInternalUser()) {
+			me.lookupReference('notesBtn').show();
+			me.lookupReference('notesBtn').enable();
+			me.lookupReference('tbComputeBatchBtn').show();
+			me.lookupReference('tbPointZeroBtn').show();
+			me.lookupReference('tbTCReportBtn').show();
+			me.lookupReference('tbBatchCompleteBtn').show();
+		}
 	},
 	
 	setButtonsForBatchType : function() {
@@ -2907,7 +2924,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('tbComputeBatchBtn').hide();
 				//me.lookupReference('tbComputeBatchBtnSep').hide();
 			}
-			
+			me.setButtonsForExternalUser();
 		}
 		
 	}

@@ -119,6 +119,7 @@ Ext.define('CapsPay.view.common.note.NoteWindow', {
 			xtype : 'button',
 			text : 'Refresh List',
 			iconCls : 'refresh-icon',
+			reference : 'onRefreshBtn',
 			handler : 'onRefreshNoteBtnClick'
 		} ],
 		items : [ {

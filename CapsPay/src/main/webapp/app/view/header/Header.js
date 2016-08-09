@@ -102,8 +102,18 @@ Ext.define('CapsPay.view.header.Header',{
 			},
 			{
 				xtype : 'displayfield',
+				fieldLabel : 'blank',
+				labelWidth : 30,
+				flex : 1,
+				maxWidth : 130,
+				hidden : true,
+				cls : 'displayfieldCls',
+				reference : 'headerEorComboDspField',
+				labelStyle : 'visibility:hidden;'
+			},
+			/*{
+				xtype : 'displayfield',
 				fieldLabel : 'EOR',
-//				labelSeparator : '',
 				labelWidth : 30,
 				flex : 1,
 				maxWidth : 130,
@@ -111,7 +121,7 @@ Ext.define('CapsPay.view.header.Header',{
 				fieldCls : 'displayfield-headerCombos',
 				itemId : 'headerEorComboDspFieldItemId',
 				reference : 'headerEorComboDspField'
-			},
+			},*/
 			{
 				xtype : 'combo',
 				selectOnFocus : true,
