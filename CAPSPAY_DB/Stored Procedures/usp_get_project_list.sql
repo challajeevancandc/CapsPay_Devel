@@ -177,6 +177,7 @@ AS
                       t2.is_sick_time_accrual AS isSickTimeAccrualForClient,
                       COALESCE(df.disk_format_id, '') AS diskFormatId,
                       COALESCE(t1.credit_terms, '') AS creditTerms,
+				  t1.garnishment_work_week AS garnishmentWorkWeek,
                       NULL AS offsetRecordCount,
                       '01-details' AS detail_type
       INTO            #project_list
@@ -425,6 +426,7 @@ AS
              0 AS isSickTimeAccrualForClient,
              0 AS diskFormatId,
              '' AS creditTerms,
+		   0 AS garnishmentWorkWeek,
              COUNT(DISTINCT projectid) AS offsetRecordCount,
              '02-Totals' AS detail_type
       FROM   #tmp_pre_results;

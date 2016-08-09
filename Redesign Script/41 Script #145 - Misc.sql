@@ -913,3 +913,7 @@ SET     File_name = 'garnishment_transaction.jasper',
         Update_Count = Update_Count + 1,
         Updated_On = GETDATE()
 WHERE   Report_Code = 'TJ_GARNISHMENT';
+
+ ALTER TABLE CapsPay.Cl_Project ADD
+ Garnishment_Work_Week TINYINT NOT NULL
+ DEFAULT 0 ;
