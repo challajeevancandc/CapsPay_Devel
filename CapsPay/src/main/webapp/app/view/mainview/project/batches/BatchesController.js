@@ -231,19 +231,29 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (Helper.isVenueClient()) {
 			me.setForVenue();
 		}
+		
 		me.setFieldValues();
 		me.showInternalFields(!Helper.isClientUser());
 		me.setWorkStartDateLimit();
 		
 		me.enableOrDisableButtons(false, true, true, true, true, true);
+		if (Helper.isClientUser()) {
+			me.lookupReference('txtDueDate').hide();
+			me.lookupReference('payPremiumOvertimeCb').hide();
+			me.lookupReference('dspNote').hide();
+		}
+		if (Helper.isProjectUser()) {
+			me.lookupReference('searchBatchStatusCmb').setValue('Open');
+			me.lookupReference('showBatchesCb').hide();
+			me.lookupReference('payPremiumOvertimeCb').show();
+			me.lookupReference('dspNote').show();
+		}
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
 		var clientUser = Helper.isClientUser() ? 1 : 0;
-		if (Helper.isClientUser()) {
-			me.lookupReference('showBatchesCb').hide();
-		}
+		
 		var batchStore = me.getStore('batchesList');
 		var projectLocationStore = me.getStore('projectLocationComboList');
 		var workZoneStore = me.getStore('workZoneComboList');
