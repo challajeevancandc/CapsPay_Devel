@@ -248,12 +248,13 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 		var targetEmployeeId = me.lookupReference('dspTargetEmployee').getValue();
 		var voidCheckRd = me.lookupReference('rdVoidCheck').getValue() == true ? 1 : 0;
 		var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect').getValue() == true ? 1 : 0;
-		var isAdjustBilling = me.lookupReference('cbBilling').getValue() == true ? 1 : 0;
-		var isAdjustEor = me.lookupReference('cbEOR').getValue() == true ? 1 : 0;
+		/*var isAdjustBilling = me.lookupReference('cbBilling').getValue() == true ? 1 : 0;
+		var isAdjustEor = me.lookupReference('cbEOR').getValue() == true ? 1 : 0;*/
 		var isUseOriginalResidentGeoCode = me.lookupReference('cbOrigResidentAddress').getValue() == true ? 1 : 0;
 		var isUseOriginalFederalStateW4 = me.lookupReference('cbOrigFedStateW4').getValue() == true ? 1 : 0;
 		var isRefundOriginalFees = me.lookupReference('cbRefundOrigFees').getValue() == true ? 1 : 0;
 		var isForceMtfRefund = me.lookupReference('cbForceMTFRefund').getValue() == true ? 1 : 0;
+		var isForceGarnishmentsRefund = me.lookupReference('cbForceGarnishmentsRefund').getValue() == true ? 1 : 0;
 		var isReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup').getValue() == true ? 1 : 0;
 		var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue() == true ? 1 : 0;
 		var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
@@ -288,8 +289,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 					isNegativeOnly : adjustmentType == 'CUSTOMER_VOID' ? 1 : 0,
 					negativeType : voidCheckRd == 1 ? voidCheckRd : rdCheckCashedCorrect,// negativeType,
 					adjustmentType : adjustmentType,
-					isAdjustBilling : isAdjustBilling,
-					adjustEor : isAdjustEor,
+					isForceGarnishmentsRefund : isForceGarnishmentsRefund,
 					isUseOriginalResidentGeoCode : isUseOriginalResidentGeoCode,
 					isUseOriginalFederalStateW4 : isUseOriginalFederalStateW4,
 					isRefundOriginalFees : isRefundOriginalFees,
@@ -422,9 +422,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 	onAdjustmentTypeComboSelect : function(cmb, record, eOpts) {
 		var me = this;
 		var adjustmentType = cmb.getValue();
-		var cbBilling = me.lookupReference('cbBilling');
+		/*var cbBilling = me.lookupReference('cbBilling');
+		var cbEOR = me.lookupReference('cbEOR');*/
+		var cbForceGarnishmentsRefund = me.lookupReference('cbForceGarnishmentsRefund');
 		var cbOrigFedStateW4 = me.lookupReference('cbOrigFedStateW4');
-		var cbEOR = me.lookupReference('cbEOR');
 		var cbRefundOrigFees = me.lookupReference('cbRefundOrigFees');
 		var cbOrigResidentAddress = me.lookupReference('cbOrigResidentAddress');
 		var cbForceMTFRefund = me.lookupReference('cbForceMTFRefund');
@@ -449,14 +450,13 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 		}
 
 		if (adjustmentType == 'CUSTOMER_VOID') {
-			cbBilling.disable();
+			/*cbBilling.disable();
 			cbBilling.setValue(true);
-
+			cbEOR.disable();
+			cbEOR.setValue(true);*/
+			
 			cbOrigFedStateW4.enable();
 			cbOrigFedStateW4.setValue(true);
-
-			cbEOR.disable();
-			cbEOR.setValue(true);
 
 			cbRefundOrigFees.disable();
 			cbRefundOrigFees.setValue(true);
@@ -477,17 +477,18 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 			cbReduceSwtToAvoidRecoup.setValue(true);
 			cbForceMTFRefund.enable();
 			cbForceMTFRefund.setValue(false);
+			cbForceGarnishmentsRefund.enable();
+			cbForceGarnishmentsRefund.setValue(false);
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
 
 		} else if (adjustmentType == 'CREDIT_DEBIT') {
-			cbBilling.enable();
+			/*cbBilling.enable();
 			cbBilling.setValue(true);
+			cbEOR.enable();
+			cbEOR.setValue(true);*/
 
 			cbOrigFedStateW4.enable();
 			cbOrigFedStateW4.setValue(true);
-
-			cbEOR.enable();
-			cbEOR.setValue(true);
 
 			cbRefundOrigFees.enable();
 			cbRefundOrigFees.setValue(true);
@@ -508,17 +509,18 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 			cbReduceSwtToAvoidRecoup.setValue(true);
 			cbForceMTFRefund.enable();
 			cbForceMTFRefund.setValue(false);
+			cbForceGarnishmentsRefund.enable();
+			cbForceGarnishmentsRefund.setValue(false);
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
 
 		} else if (adjustmentType == 'REISSUE_CHECK') {
-			cbBilling.disable();
+			/*cbBilling.disable();
 			cbBilling.setValue(false);
+			cbEOR.disable();
+			cbEOR.setValue(false);*/
 
 			cbOrigFedStateW4.enable();
 			cbOrigFedStateW4.setValue(false);
-
-			cbEOR.disable();
-			cbEOR.setValue(false);
 
 			cbRefundOrigFees.disable();
 			cbRefundOrigFees.setValue(false);
@@ -539,16 +541,17 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 			cbReduceSwtToAvoidRecoup.setValue(true);
 			cbForceMTFRefund.disable();
 			cbForceMTFRefund.setValue(false);
+			cbForceGarnishmentsRefund.disable();
+			cbForceGarnishmentsRefund.setValue(false);
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
 		} else if (adjustmentType == 'WRONG_EMPLOYEE') {
-			cbBilling.enable();
+			/*cbBilling.enable();
 			cbBilling.setValue(true);
+			cbEOR.enable();
+			cbEOR.setValue(true);*/
 
 			cbOrigFedStateW4.enable();
 			cbOrigFedStateW4.setValue(true);
-
-			cbEOR.enable();
-			cbEOR.setValue(true);
 
 			cbRefundOrigFees.enable();
 			cbRefundOrigFees.setValue(true);
@@ -570,16 +573,17 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 			cbReduceSwtToAvoidRecoup.setValue(false);
 			cbForceMTFRefund.enable();
 			cbForceMTFRefund.setValue(false);
+			cbForceGarnishmentsRefund.enable();
+			cbForceGarnishmentsRefund.setValue(false);
 			me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
 		} else if (adjustmentType == 'WAGE_MOVE') {
-			cbBilling.disable();
+			/*cbBilling.disable();
 			cbBilling.setValue(false);
+			cbEOR.disable();
+			cbEOR.setValue(true);*/
 
 			cbOrigFedStateW4.disable();
 			cbOrigFedStateW4.setValue(false);
-
-			cbEOR.disable();
-			cbEOR.setValue(true);
 
 			cbRefundOrigFees.disable();
 			cbRefundOrigFees.setValue(false);
@@ -603,6 +607,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 			cbReduceSwtToAvoidRecoup.setValue(true);
 			cbForceMTFRefund.disable();
 			cbForceMTFRefund.setValue(false);
+			cbForceGarnishmentsRefund.disable();
+			cbForceGarnishmentsRefund.setValue(false);
 
 			cmbAdjustmentBatch.hide();
 			dspAdjustmentBatch.show();

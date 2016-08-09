@@ -104,7 +104,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 
 	@Override
-	public String performReissueCheck(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes) {
+	public String performReissueCheck(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes) {
 		logger.info("VoidAdjustmentDaoImpl -> performReissueCheck");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -115,8 +115,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("isNegativeOnly", isNegativeOnly);
 		params.put("negativeType", negativeType);
 		params.put("adjustmentType", adjustmentType);
-		params.put("isAdjustBilling", isAdjustBilling);
-		params.put("adjustEor", adjustEor);
+		params.put("isForceGarnishmentsRefund", isForceGarnishmentsRefund);
 		params.put("isUseOriginalResidentGeoCode", isUseOriginalResidentGeoCode);
 		params.put("isUseOriginalFederalStateW4", isUseOriginalFederalStateW4);
 		params.put("isRefundOriginalFees", isRefundOriginalFees);
@@ -135,7 +134,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 	
 	@Override
-	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes) {
+	public String performVoidAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes) {
 		logger.info("VoidAdjustmentDaoImpl -> performVoidAdjustment");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -146,8 +145,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("isNegativeOnly", isNegativeOnly);
 		params.put("negativeType", negativeType);
 		params.put("adjustmentType", adjustmentType);
-		params.put("isAdjustBilling", isAdjustBilling);
-		params.put("adjustEor", adjustEor);
+		params.put("isForceGarnishmentsRefund", isForceGarnishmentsRefund);
 		params.put("isUseOriginalResidentGeoCode", isUseOriginalResidentGeoCode);
 		params.put("isUseOriginalFederalStateW4", isUseOriginalFederalStateW4);
 		params.put("isRefundOriginalFees", isRefundOriginalFees);
@@ -176,7 +174,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 
 	@Override
 	public String performCreditDebitAdjustment(String paySheetIds, Long batchId, Integer userId, Integer isNegativeOnly,
-			String negativeType, String adjustmentType, Integer isAdjustBilling, Integer adjustEor,
+			String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund,
 			Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees,
 			Integer isForceMtfRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup,
 			Integer isCheckReissue, Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes) {
@@ -190,8 +188,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("userId", userId);
 		params.put("isNegativeOnly", isNegativeOnly);
 		params.put("negativeType", negativeType);
-		params.put("isAdjustBilling", isAdjustBilling);
-		params.put("adjustEor", adjustEor);
+		params.put("isForceGarnishmentsRefund", isForceGarnishmentsRefund);
 		params.put("isUseOriginalResidentGeoCode", isUseOriginalResidentGeoCode);
 		params.put("isUseOriginalFederalStateW4", isUseOriginalFederalStateW4);
 		params.put("isRefundOriginalFees", isRefundOriginalFees);
