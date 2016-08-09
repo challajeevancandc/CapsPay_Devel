@@ -390,15 +390,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			xtype : 'customtextfield',
 			fieldLabel : 'Project Coordinator Phone',
 			width : '30%',
-			maxWidth : 300,
+			maxWidth : 270,
 			maxLength : 15,
 			name : 'contactPhone'
     	}, {
     		xtype : 'displayfield',
 			fieldLabel : 'Project UserId',
 			labelWidth : 90,
-			maxWidth : 170,
-			width : '20%',
+			maxWidth : 200,
+			width : '35%',
 			margin : '0 0 0 10',
 			name : 'projectUserId'
 		}, {
