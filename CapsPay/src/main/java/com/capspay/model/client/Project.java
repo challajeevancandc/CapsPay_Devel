@@ -228,6 +228,9 @@ public class Project implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Garnishment_Work_Week")
+	private Integer garnishmentWorkWeek;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -790,4 +793,12 @@ public class Project implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Integer getGarnishmentWorkWeek() {
+		return garnishmentWorkWeek;
+	}
+
+	public void setGarnishmentWorkWeek(Integer garnishmentWorkWeek) {
+		this.garnishmentWorkWeek = garnishmentWorkWeek;
+	}
+	
 }

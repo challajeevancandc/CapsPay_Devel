@@ -286477,6 +286477,10 @@ Ext.define('CapsPay.model.client.Projects', {
         {
             name: 'isExternalUser',
             type: 'int'
+        },
+        {
+            name: 'garnishmentWorkWeek',
+            type: 'int'
         }
     ]
 });
@@ -286889,6 +286893,44 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
                 {
                     "creditTerms": "COD EFT",
                     "creditTermsDescription": "COD EFT-CLIENT INITIATE THE WIRE SAME DAY"
+                }
+            ]
+        },
+        // ...
+        // For Employee Citizen Status Combo List
+        garnishmentWorkWeekComboList: {
+            fields: [
+                'garnishmentWorkWeek',
+                'garnishmentWorkWeekDesc'
+            ],
+            data: [
+                {
+                    "garnishmentWorkWeek": "0",
+                    "garnishmentWorkWeekDesc": "Sunday"
+                },
+                {
+                    "garnishmentWorkWeek": "1",
+                    "garnishmentWorkWeekDesc": "Monday"
+                },
+                {
+                    "garnishmentWorkWeek": "2",
+                    "garnishmentWorkWeekDesc": "Tuesday"
+                },
+                {
+                    "garnishmentWorkWeek": "3",
+                    "garnishmentWorkWeekDesc": "Wednesday"
+                },
+                {
+                    "garnishmentWorkWeek": "4",
+                    "garnishmentWorkWeekDesc": "Thursday"
+                },
+                {
+                    "garnishmentWorkWeek": "5",
+                    "garnishmentWorkWeekDesc": "Friday"
+                },
+                {
+                    "garnishmentWorkWeek": "6",
+                    "garnishmentWorkWeekDesc": "Saturday"
                 }
             ]
         }
@@ -288066,6 +288108,23 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                     width: '20%',
                     margin: '0 0 0 10',
                     name: 'projectUserId'
+                },
+                {
+                    xtype: 'combo',
+                    selectOnFocus: true,
+                    fieldLabel: 'Garnishment Work Week',
+                    width: '35%',
+                    labelWidth: 120,
+                    maxWidth: 250,
+                    value: '0',
+                    valueField: 'garnishmentWorkWeek',
+                    displayField: 'garnishmentWorkWeekDesc',
+                    queryMode: 'local',
+                    bind: {
+                        store: '{garnishmentWorkWeekComboList}'
+                    },
+                    reference: 'cmbGarnishmentWorkWeek',
+                    name: 'garnishmentWorkWeek'
                 }
             ]
         },
@@ -372379,5 +372438,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 

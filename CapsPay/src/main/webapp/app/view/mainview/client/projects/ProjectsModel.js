@@ -309,6 +309,34 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 			} 
 			// ...
 			]
+		},
+		// For Employee Citizen Status Combo List
+		garnishmentWorkWeekComboList : {
+			fields : [ 'garnishmentWorkWeek', 'garnishmentWorkWeekDesc' ],
+			data : [ {
+				"garnishmentWorkWeek" : "0",
+				"garnishmentWorkWeekDesc" : "Sunday"
+			}, {
+				"garnishmentWorkWeek" : "1",
+				"garnishmentWorkWeekDesc" : "Monday"
+			}, {
+				"garnishmentWorkWeek" : "2",
+				"garnishmentWorkWeekDesc" : "Tuesday"
+			}, {
+				"garnishmentWorkWeek" : "3",
+				"garnishmentWorkWeekDesc" : "Wednesday"
+			}, {
+				"garnishmentWorkWeek" : "4",
+				"garnishmentWorkWeekDesc" : "Thursday"
+			}, {
+				"garnishmentWorkWeek" : "5",
+				"garnishmentWorkWeekDesc" : "Friday"
+			}, {
+				"garnishmentWorkWeek" : "6",
+				"garnishmentWorkWeekDesc" : "Saturday"
+			}
+			// ...
+			]
 		}
 	}
 

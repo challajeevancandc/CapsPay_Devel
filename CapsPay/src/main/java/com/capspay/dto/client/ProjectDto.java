@@ -130,6 +130,7 @@ public class ProjectDto implements Serializable {
 	private String userIdPrefix;
 	private String clientName;
 	private Integer isExternalUser;
+	private Integer garnishmentWorkWeek;
 	
 	private String message;
 	private Integer offsetRecordCount;
@@ -1004,6 +1005,14 @@ public class ProjectDto implements Serializable {
 
 	public void setIsExternalUser(Integer isExternalUser) {
 		this.isExternalUser = isExternalUser;
+	}
+
+	public Integer getGarnishmentWorkWeek() {
+		return garnishmentWorkWeek;
+	}
+
+	public void setGarnishmentWorkWeek(Integer garnishmentWorkWeek) {
+		this.garnishmentWorkWeek = garnishmentWorkWeek;
 	}
 
 	public String getMessage() {
