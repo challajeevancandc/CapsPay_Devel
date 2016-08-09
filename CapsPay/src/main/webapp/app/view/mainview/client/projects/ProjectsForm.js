@@ -401,7 +401,24 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '20%',
 			margin : '0 0 0 10',
 			name : 'projectUserId'
-		} ]
+		}, {
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Garnishment Work Week',
+			width : '35%',
+			labelWidth : 120,
+			maxWidth : 250,
+			value : '0',
+			valueField : 'garnishmentWorkWeek',
+			displayField : 'garnishmentWorkWeekDesc',
+			queryMode : 'local',
+			bind : {
+				store : '{garnishmentWorkWeekComboList}'
+			},
+			reference : 'cmbGarnishmentWorkWeek',
+			name : 'garnishmentWorkWeek'
+		}
+		]
 	},
 	{
 		xtype : 'fieldcontainer',
