@@ -271,10 +271,12 @@ Ext.define('CapsPay.Application', {
     	//initialize the tooltip
     	Ext.tip.QuickTipManager.init();
     	var windowName = this.getParameterByName("windowName");
-      /* // function is used to update the layout after window resize
-    	Ext.on('resize',function(){
-    		Ext.ComponentQuery.query('#centerTabPanelItemId')[0].updateLayout();
-    	});*/
+    	
+    	var loading = document.getElementById('intialLoadinMask');
+    	
+    	if (loading) {
+    		document.body.removeChild(loading);
+    	}
    
     	if(windowName == "") {
     		
@@ -452,12 +454,6 @@ Ext.define('CapsPay.Application', {
     },
 
     onAppUpdate: function () {
-        Ext.Msg.confirm('Application Update', 'This application has an update, reload?',
-            function (choice) {
-                if (choice === 'yes') {
-                    window.location.reload();
-                }
-            }
-        );
+    	window.location.reload();
     }
 });
