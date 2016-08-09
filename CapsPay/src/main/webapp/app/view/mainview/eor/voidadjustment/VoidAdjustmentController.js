@@ -74,7 +74,11 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController',
 		}
 	},
 	
-	onGridRecordSelect : function () {
+	onBeforeGridRecordSelect: function() {
+		
+	},
+	
+	onGridRecordSelect : function() {
 		var me = this;
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var adjustmentBatchComboStore = me.getStore('adjustmentBatchList');
