@@ -343708,6 +343708,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
         }
     },
+    onBeforeGridRecordSelect: function() {},
     onGridRecordSelect: function() {
         var me = this;
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -344690,11 +344691,6 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.EorEmployeeSearchWin', {
 			store : '{vendorSearchList}'
 		}*/
 
-/**
- * Eor - Void / Adjustments view .
- * 
- * @author svangara
- */
 Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
     extend: Ext.container.Container,
     xtype: 'eor-voidadjustment',
@@ -345072,8 +345068,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                 }
             ],
             selType: 'checkboxmodel',
-            // for checkbox
-            // selection model
+            // for checkbox selection model
             columns: [
                 {
                     text: 'Bank Name',
@@ -345391,61 +345386,61 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                     ]
                                 },
                                 /*,
-																			{
-																				boxLabel : 'Billing',
-																				width : 180,
-																				inputValue : '1',
-																				disabled : true,
-																				reference : 'cbBilling',
-																				checked : true
-																			},*/
+															{
+																boxLabel : 'Billing',
+																width : 180,
+																inputValue : '1',
+																disabled : true,
+																reference : 'cbBilling',
+																checked : true
+															},*/
                                 /*{
-																				boxLabel : 'Billing',
-																				width : 180,
-																				inputValue : '1',
-																				disabled : true,
-																				reference : 'cbBilling',
-																				checked : true
-																			},
-																			{
-																				boxLabel : 'Use Original Fed/State W4s',
-																				width : 180,
-																				inputValue : '4',
-																				disabled : true,
-																				reference : 'cbOrigFedStateW4',
-																				checked : true
-																			},
-																			{
-																				boxLabel : 'EOR',
-																				width : 200,
-																				inputValue : '2',
-																				disabled : true,
-																				reference : 'cbEOR',
-																				checked : true
-																			},
-																			{
-																				boxLabel : 'Refund Original Handling Fees',
-																				width : 200,
-																				disabled : true,
-																				reference : 'cbRefundOrigFees',
-																				inputValue : '5'
-																			},
-																			{
-																				boxLabel : 'Use Original Resident Address',
-																				width : 190,
-																				inputValue : '3',
-																				disabled : true,
-																				reference : 'cbOrigResidentAddress',
-																				checked : true
-																			},
-																			{
-																				boxLabel : 'Force MTF Refund',
-																				width : 190,
-																				inputValue : '3',
-																				disabled : true,
-																				reference : 'cbForceMTFRefund',
-																				checked : false
-																			}*/
+																boxLabel : 'Billing',
+																width : 180,
+																inputValue : '1',
+																disabled : true,
+																reference : 'cbBilling',
+																checked : true
+															},
+															{
+																boxLabel : 'Use Original Fed/State W4s',
+																width : 180,
+																inputValue : '4',
+																disabled : true,
+																reference : 'cbOrigFedStateW4',
+																checked : true
+															},
+															{
+																boxLabel : 'EOR',
+																width : 200,
+																inputValue : '2',
+																disabled : true,
+																reference : 'cbEOR',
+																checked : true
+															},
+															{
+																boxLabel : 'Refund Original Handling Fees',
+																width : 200,
+																disabled : true,
+																reference : 'cbRefundOrigFees',
+																inputValue : '5'
+															},
+															{
+																boxLabel : 'Use Original Resident Address',
+																width : 190,
+																inputValue : '3',
+																disabled : true,
+																reference : 'cbOrigResidentAddress',
+																checked : true
+															},
+															{
+																boxLabel : 'Force MTF Refund',
+																width : 190,
+																inputValue : '3',
+																disabled : true,
+																reference : 'cbForceMTFRefund',
+																checked : false
+															}*/
                                 {
                                     xtype: 'fieldcontainer',
                                     layout: 'hbox',
