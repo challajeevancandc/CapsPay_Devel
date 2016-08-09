@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tjcustperf" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="5af9d0d9-1c3e-48f2-9bd1-2123c5b5b286">
+	<property name="ireport.zoom" value="2.8531167061100033"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pClient_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pClient_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pProject_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pProject_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pBatch_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pBatch_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheckDate_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheckDate_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pWorkDate_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pWorkDate_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pRadioButton" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSortBy" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pPrintParams" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="peor" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pUserId" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[exec rp_custperf
+	$P{pClient_from},
+	$P{pClient_to},
+	$P{pProject_from},
+	$P{pProject_to},
+	$P{pBatch_from},
+	$P{pBatch_to},
+	$P{pSSN_from},
+	$P{pSSN_to},
+	$P{pCheckDate_from},
+	$P{pCheckDate_to},
+	$P{pWorkDate_from},
+	$P{pWorkDate_to},
+	$P{pRadioButton},
+	$P{pSortBy},
+	$P{pPrintParams},
+	$P{peor},
+	$P{pUserId}]]>
+	</queryString>
+	<field name="ccustno" class="java.lang.String"/>
+	<field name="ccompany" class="java.lang.String"/>
+	<field name="cempno" class="java.lang.String"/>
+	<field name="cempname" class="java.lang.String"/>
+	<field name="cperftype" class="java.lang.String"/>
+	<field name="cperfdesc" class="java.lang.String"/>
+	<field name="njobs" class="java.lang.Integer"/>
+	<field name="ndays" class="java.lang.Integer"/>
+	<field name="user_name" class="java.lang.String"/>
+	<field name="eor_corp_name" class="java.lang.String"/>
+	<field name="parameters" class="java.lang.String"/>
+	<sortField name="ccustno"/>
+	<group name="Customer Number" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{ccustno}]]></groupExpression>
+		<groupHeader>
+			<band height="31">
+				<staticText>
+					<reportElement uuid="aeb009a9-593c-41a3-9dd6-ebc5b8b3656a" x="0" y="1" width="44" height="10"/>
+					<textElement>
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Company:]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="016a3756-d645-4421-ba8a-c80aa8078b3b" x="46" y="1" width="494" height="10"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{ccompany}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="755fa845-7a6b-4722-81db-7c28d502ae69" x="0" y="21" width="205" height="10"/>
+					<textElement>
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Name (Last, First)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="2adea71f-3107-468e-a22b-400051e208c3" x="208" y="21" width="205" height="10"/>
+					<textElement>
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Occupation]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="a7c68d5e-6a0b-4dc2-9b03-c4f0172c5e9c" x="415" y="21" width="80" height="10"/>
+					<textElement textAlignment="Right">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Days Worked]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="23af9411-8506-40b2-acff-7e20a63ec00a" x="499" y="21" width="39" height="10"/>
+					<textElement textAlignment="Right">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Jobs]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="12" splitType="Stretch">
+			<textField>
+				<reportElement uuid="fa2352b1-c41d-4dea-905d-d09dbe99c266" x="0" y="2" width="205" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cempname}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4a098b61-ca96-459b-a173-c2e393dbdbde" x="208" y="2" width="205" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cperfdesc}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="576cb7d2-4143-44c4-9202-8e51bb91bf3f" x="415" y="2" width="80" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{ndays}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="4ff82a5f-4d93-48d8-8f9f-2a786e40036a" x="499" y="2" width="39" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Arial" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{njobs}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>
