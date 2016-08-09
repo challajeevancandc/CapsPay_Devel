@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
 import com.capspay.service.eor.VoidAdjustmentService;

@@ -333980,7 +333980,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
                         },
                         {
                             text: 'Date',
-                            dataIndex: 'date',
+                            dataIndex: 'updateDatetime',
                             // flex : 1,
                             minWidth: 120
                         }
@@ -343837,12 +343837,13 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
         var targetEmployeeId = me.lookupReference('dspTargetEmployee').getValue();
         var voidCheckRd = me.lookupReference('rdVoidCheck').getValue() == true ? 1 : 0;
         var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect').getValue() == true ? 1 : 0;
-        var isAdjustBilling = me.lookupReference('cbBilling').getValue() == true ? 1 : 0;
-        var isAdjustEor = me.lookupReference('cbEOR').getValue() == true ? 1 : 0;
+        /*var isAdjustBilling = me.lookupReference('cbBilling').getValue() == true ? 1 : 0;
+		var isAdjustEor = me.lookupReference('cbEOR').getValue() == true ? 1 : 0;*/
         var isUseOriginalResidentGeoCode = me.lookupReference('cbOrigResidentAddress').getValue() == true ? 1 : 0;
         var isUseOriginalFederalStateW4 = me.lookupReference('cbOrigFedStateW4').getValue() == true ? 1 : 0;
         var isRefundOriginalFees = me.lookupReference('cbRefundOrigFees').getValue() == true ? 1 : 0;
         var isForceMtfRefund = me.lookupReference('cbForceMTFRefund').getValue() == true ? 1 : 0;
+        var isForceGarnishmentsRefund = me.lookupReference('cbForceGarnishmentsRefund').getValue() == true ? 1 : 0;
         var isReduceFwtToAvoidRecoup = me.lookupReference('cbReduceFwtToAvoidRecoup').getValue() == true ? 1 : 0;
         var isReduceSwtToAvoidRecoup = me.lookupReference('cbReduceSwtToAvoidRecoup').getValue() == true ? 1 : 0;
         var isNetReturned = me.lookupReference('cbNetReturned').getValue() == true ? 1 : 0;
@@ -343878,8 +343879,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
                     negativeType: voidCheckRd == 1 ? voidCheckRd : rdCheckCashedCorrect,
                     // negativeType,
                     adjustmentType: adjustmentType,
-                    isAdjustBilling: isAdjustBilling,
-                    adjustEor: isAdjustEor,
+                    isForceGarnishmentsRefund: isForceGarnishmentsRefund,
                     isUseOriginalResidentGeoCode: isUseOriginalResidentGeoCode,
                     isUseOriginalFederalStateW4: isUseOriginalFederalStateW4,
                     isRefundOriginalFees: isRefundOriginalFees,
@@ -344012,9 +344012,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
     onAdjustmentTypeComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var adjustmentType = cmb.getValue();
-        var cbBilling = me.lookupReference('cbBilling');
+        /*var cbBilling = me.lookupReference('cbBilling');
+		var cbEOR = me.lookupReference('cbEOR');*/
+        var cbForceGarnishmentsRefund = me.lookupReference('cbForceGarnishmentsRefund');
         var cbOrigFedStateW4 = me.lookupReference('cbOrigFedStateW4');
-        var cbEOR = me.lookupReference('cbEOR');
         var cbRefundOrigFees = me.lookupReference('cbRefundOrigFees');
         var cbOrigResidentAddress = me.lookupReference('cbOrigResidentAddress');
         var cbForceMTFRefund = me.lookupReference('cbForceMTFRefund');
@@ -344034,12 +344035,12 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             targetSSNAllowed.hide();
         }
         if (adjustmentType == 'CUSTOMER_VOID') {
-            cbBilling.disable();
-            cbBilling.setValue(true);
+            /*cbBilling.disable();
+			cbBilling.setValue(true);
+			cbEOR.disable();
+			cbEOR.setValue(true);*/
             cbOrigFedStateW4.enable();
             cbOrigFedStateW4.setValue(true);
-            cbEOR.disable();
-            cbEOR.setValue(true);
             cbRefundOrigFees.disable();
             cbRefundOrigFees.setValue(true);
             cbOrigResidentAddress.enable();
@@ -344056,14 +344057,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             cbReduceSwtToAvoidRecoup.setValue(true);
             cbForceMTFRefund.enable();
             cbForceMTFRefund.setValue(false);
+            cbForceGarnishmentsRefund.enable();
+            cbForceGarnishmentsRefund.setValue(false);
             me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
         } else if (adjustmentType == 'CREDIT_DEBIT') {
-            cbBilling.enable();
-            cbBilling.setValue(true);
+            /*cbBilling.enable();
+			cbBilling.setValue(true);
+			cbEOR.enable();
+			cbEOR.setValue(true);*/
             cbOrigFedStateW4.enable();
             cbOrigFedStateW4.setValue(true);
-            cbEOR.enable();
-            cbEOR.setValue(true);
             cbRefundOrigFees.enable();
             cbRefundOrigFees.setValue(true);
             cbOrigResidentAddress.enable();
@@ -344080,14 +344083,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             cbReduceSwtToAvoidRecoup.setValue(true);
             cbForceMTFRefund.enable();
             cbForceMTFRefund.setValue(false);
+            cbForceGarnishmentsRefund.enable();
+            cbForceGarnishmentsRefund.setValue(false);
             me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
         } else if (adjustmentType == 'REISSUE_CHECK') {
-            cbBilling.disable();
-            cbBilling.setValue(false);
+            /*cbBilling.disable();
+			cbBilling.setValue(false);
+			cbEOR.disable();
+			cbEOR.setValue(false);*/
             cbOrigFedStateW4.enable();
             cbOrigFedStateW4.setValue(false);
-            cbEOR.disable();
-            cbEOR.setValue(false);
             cbRefundOrigFees.disable();
             cbRefundOrigFees.setValue(false);
             cbOrigResidentAddress.enable();
@@ -344104,14 +344109,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             cbReduceSwtToAvoidRecoup.setValue(true);
             cbForceMTFRefund.disable();
             cbForceMTFRefund.setValue(false);
+            cbForceGarnishmentsRefund.disable();
+            cbForceGarnishmentsRefund.setValue(false);
             me.lookupReference('cbNetReturned').setStyle('visibility', 'visible');
         } else if (adjustmentType == 'WRONG_EMPLOYEE') {
-            cbBilling.enable();
-            cbBilling.setValue(true);
+            /*cbBilling.enable();
+			cbBilling.setValue(true);
+			cbEOR.enable();
+			cbEOR.setValue(true);*/
             cbOrigFedStateW4.enable();
             cbOrigFedStateW4.setValue(true);
-            cbEOR.enable();
-            cbEOR.setValue(true);
             cbRefundOrigFees.enable();
             cbRefundOrigFees.setValue(true);
             cbOrigResidentAddress.enable();
@@ -344129,14 +344136,16 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             cbReduceSwtToAvoidRecoup.setValue(false);
             cbForceMTFRefund.enable();
             cbForceMTFRefund.setValue(false);
+            cbForceGarnishmentsRefund.enable();
+            cbForceGarnishmentsRefund.setValue(false);
             me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
         } else if (adjustmentType == 'WAGE_MOVE') {
-            cbBilling.disable();
-            cbBilling.setValue(false);
+            /*cbBilling.disable();
+			cbBilling.setValue(false);
+			cbEOR.disable();
+			cbEOR.setValue(true);*/
             cbOrigFedStateW4.disable();
             cbOrigFedStateW4.setValue(false);
-            cbEOR.disable();
-            cbEOR.setValue(true);
             cbRefundOrigFees.disable();
             cbRefundOrigFees.setValue(false);
             cbOrigResidentAddress.disable();
@@ -344156,6 +344165,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
             cbReduceSwtToAvoidRecoup.setValue(true);
             cbForceMTFRefund.disable();
             cbForceMTFRefund.setValue(false);
+            cbForceGarnishmentsRefund.disable();
+            cbForceGarnishmentsRefund.setValue(false);
             cmbAdjustmentBatch.hide();
             dspAdjustmentBatch.show();
             me.lookupReference('cbNetReturned').setStyle('visibility', 'hidden');
@@ -345301,37 +345312,6 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                     vertical: true,
                                     items: [
                                         {
-                                            boxLabel: 'Billing',
-                                            width: 180,
-                                            inputValue: '1',
-                                            disabled: true,
-                                            reference: 'cbBilling',
-                                            checked: true
-                                        },
-                                        {
-                                            boxLabel: 'Use Original Fed/State W4s',
-                                            width: 180,
-                                            inputValue: '4',
-                                            disabled: true,
-                                            reference: 'cbOrigFedStateW4',
-                                            checked: true
-                                        },
-                                        {
-                                            boxLabel: 'EOR',
-                                            width: 200,
-                                            inputValue: '2',
-                                            disabled: true,
-                                            reference: 'cbEOR',
-                                            checked: true
-                                        },
-                                        {
-                                            boxLabel: 'Refund Original Handling Fees',
-                                            width: 200,
-                                            disabled: true,
-                                            reference: 'cbRefundOrigFees',
-                                            inputValue: '5'
-                                        },
-                                        {
                                             boxLabel: 'Use Original Resident Address',
                                             width: 190,
                                             inputValue: '3',
@@ -345346,9 +345326,88 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
                                             disabled: true,
                                             reference: 'cbForceMTFRefund',
                                             checked: false
+                                        },
+                                        {
+                                            boxLabel: 'Use Original Fed/State W4s',
+                                            width: 180,
+                                            inputValue: '4',
+                                            disabled: true,
+                                            reference: 'cbOrigFedStateW4',
+                                            checked: true
+                                        },
+                                        {
+                                            boxLabel: 'Force Garnishments Refund',
+                                            width: 200,
+                                            inputValue: '2',
+                                            disabled: true,
+                                            reference: 'cbForceGarnishmentsRefund',
+                                            checked: false
+                                        },
+                                        {
+                                            boxLabel: 'Refund Original Handling Fees',
+                                            width: 200,
+                                            disabled: true,
+                                            reference: 'cbRefundOrigFees',
+                                            inputValue: '5'
                                         }
                                     ]
                                 },
+                                /*,
+																			{
+																				boxLabel : 'Billing',
+																				width : 180,
+																				inputValue : '1',
+																				disabled : true,
+																				reference : 'cbBilling',
+																				checked : true
+																			},*/
+                                /*{
+																				boxLabel : 'Billing',
+																				width : 180,
+																				inputValue : '1',
+																				disabled : true,
+																				reference : 'cbBilling',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'Use Original Fed/State W4s',
+																				width : 180,
+																				inputValue : '4',
+																				disabled : true,
+																				reference : 'cbOrigFedStateW4',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'EOR',
+																				width : 200,
+																				inputValue : '2',
+																				disabled : true,
+																				reference : 'cbEOR',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'Refund Original Handling Fees',
+																				width : 200,
+																				disabled : true,
+																				reference : 'cbRefundOrigFees',
+																				inputValue : '5'
+																			},
+																			{
+																				boxLabel : 'Use Original Resident Address',
+																				width : 190,
+																				inputValue : '3',
+																				disabled : true,
+																				reference : 'cbOrigResidentAddress',
+																				checked : true
+																			},
+																			{
+																				boxLabel : 'Force MTF Refund',
+																				width : 190,
+																				inputValue : '3',
+																				disabled : true,
+																				reference : 'cbForceMTFRefund',
+																				checked : false
+																			}*/
                                 {
                                     xtype: 'fieldcontainer',
                                     layout: 'hbox',
@@ -372438,5 +372497,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
