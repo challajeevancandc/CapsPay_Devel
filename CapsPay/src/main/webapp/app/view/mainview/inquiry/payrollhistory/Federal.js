@@ -24,8 +24,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			},
 			defaults : {
 				labelSeparator : '',
-				//style : 'font-size:10px;',
-				cls:'lbl-cls'
+				style : 'font-size:32px;'
 			},
 			items : [ {
 				xtype : 'displayfield',
@@ -66,8 +65,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			defaults : {
 				labelSeparator : '',
 				value : '',
-				//style : 'font-size:10px;',
-				cls:'lbl-cls'
+				style : 'font-size:32px;'
 			},
 			items : [ {
 				xtype : 'displayfield',
@@ -132,8 +130,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			},
 			defaults : {
 				labelSeparator : '',
-				//style : 'font-size:10px;',
-				cls:'lbl-cls'
+				style : 'font-size:32px;'
 			},
 			items : [ {
 				xtype : 'displayfield',
@@ -162,7 +159,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.Federal', {
 			defaults : {
 				labelSeparator : '',
 				value : '',
-				cls:'lbl-cls'
+				style : 'font-size:32px;'
+
 			},
 			items : [ {
 				xtype : 'displayfield',

@@ -121,10 +121,12 @@ public class PayrollHistoryDaoImpl implements PayrollHistoryDao {
 	}
 
 	@Override
-	public List<PayrollHistoryW4InformationDto> getPayrollHistoryW4InformationDetail(Integer eorEmployeeId) {
+	public List<PayrollHistoryW4InformationDto> getPayrollHistoryW4InformationDetail(Integer eorEmployeeId, Integer checkNumber) {
 		logger.info("PayrollHistoryDaoImpl -> getPayrollHistoryW4InformationDetail");
-		
-		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryW4InformationDetail", eorEmployeeId);
+		Map<String, Object> parameter = new HashMap<String, Object>();
+		parameter.put("eorEmployeeId", eorEmployeeId);
+		parameter.put("checkNumber", checkNumber);
+		return sessionTempplate.selectList("payrollHistorySqlMap.getPayrollHistoryW4InformationDetail", parameter);
 	}
 
 	@Override
