@@ -1,7 +1,10 @@
-SET ANSI_NULLS ON
-GO
-SET QUOTED_IDENTIFIER ON
-GO
+SET Ansi_nulls ON
+
+Go
+
+SET Quoted_identifier ON
+
+Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_garnishment_list] @P_Invoice_Group_Id BIGINT,
                                                           @P_Pay_Date         DATE
@@ -17,7 +20,7 @@ AS
           IF @P_Invoice_Group_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
-			
+
           IF OBJECT_ID('tempdb..#temp_garn') IS NOT NULL
             DROP TABLE #temp_garn
 
@@ -141,7 +144,7 @@ AS
                                   COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
                               END
                           END AS fedMinWage,
-					 ps.Net_Amount AS netAmount
+                          ps.net_amount AS netAmount
           INTO            #temp_garn
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
@@ -185,9 +188,9 @@ AS
                                                                           AND emp_garn.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_State_Min_Wage min_wage ON min_wage.state_code = 'FED'
                                                                 AND min_wage.is_deleted = 0
-		
-
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
+                          AND isnull(garn_type.garnishment_type, '') != 'IRS_LEVY'
+                          AND isnull(garn_type.garnishment_type, '') != 'Support'
                           AND ig.is_deleted = 0
                           AND emp_garn.eor_employee_garnishment_id = (SELECT    TOP(1) emp_Garn2.eor_employee_garnishment_id
                                                                       FROM      Capspay.Eo_Eor_Employee_Garnishment emp_Garn2
@@ -202,7 +205,7 @@ AS
                                                                       ORDER     BY
                                                                        emp_Garn2.effective_date DESC)
                           AND min_wage.effective_date = (SELECT MAX(minWage2.effective_date)
-                                                         FROM   capspay.Hg_State_Min_Wage minWage2
+                                                         FROM   Capspay.Hg_State_Min_Wage minWage2
                                                          WHERE  minWage2.state_code = 'FED'
                                                                 AND minWage2.is_deleted = 0
                                                                 AND minWage2.effective_date <= @P_Pay_Date)
@@ -215,60 +218,235 @@ AS
             emp_garn.eor_employee_garnishment_id,
             ps.pay_sheet_id
 
-          SELECT garn.*, COALESCE(ytd.ytdGarnishmentAmount, 0) AS ytdGarnishmentAmount, (grs.totalGross - tax.totalTax) AS disposibleIncome,
-			 COALESCE(periodNet.periodNetAmount, 0) AS periodNetAmount
-          FROM   #temp_garn garn
-		INNER JOIN (
-				SELECT sheet.Eor_Employee_Id, SUM(tcg.G_Gross) AS totalGross FROM CapsPay.Tc_Timecard_Gross tcg
-				INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-				INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
-				WHERE tcg.Is_Deleted = 0 AND tch.Is_Deleted = 0
-				      AND sheet.Is_Deleted = 0 AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id
-					 AND tcg.Is_Taxable = 1
-				GROUP BY sheet.Eor_Employee_Id 
-		) grs ON grs.Eor_Employee_Id = garn.eorEmployeeId
-		INNER JOIN (
-			 SELECT sheet.Eor_Employee_Id, SUM(tax.Amount) AS totalTax FROM CapsPay.Ps_Eor_Tax tax
-				INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tax.Timecard_Header_Id
-				INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = tch.Pay_Sheet_Id
-				WHERE tax.Is_Deleted = 0 AND tch.Is_Deleted = 0
-				      AND sheet.Is_Deleted = 0 AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id
-					 AND tax.Is_Employee_Tax = 1
-				GROUP BY sheet.Eor_Employee_Id 
-		) tax ON tax.Eor_Employee_Id = garn.eorEmployeeId
-		LEFT JOIN ( 
-				    SELECT sheet.Eor_Employee_Id, SUM(pd.Amount) AS ytdGarnishmentAmount FROM CapsPay.Ps_Deduction pd
-				    INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
-				    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-				    INNER JOIN #temp_garn t1 ON t1.eorEmployeeId = sheet.Eor_Employee_Id AND t1.eorEmployeeGarnishmentId  = pd.Eor_Employee_Garnishment_Id
-				    WHERE pd.Is_Deleted = 0
-				    AND sheet.Is_Deleted = 0 
-				    AND ig.Is_Deleted = 0
-				    AND ig.Is_Sent_To_Accounting = 1				  
-				    GROUP BY sheet.Eor_Employee_Id
-				) ytd ON ytd.Eor_Employee_Id = garn.eorEmployeeId
-		  LEFT JOIN ( 
-				    SELECT sheet.Eor_Employee_Id, SUM(sheet.Net_Amount) AS periodNetAmount FROM CapsPay.Ps_Pay_Sheet sheet
-				    INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = sheet.Invoice_Group_Id
-				    INNER JOIN CapsPay.Eo_Eor_Employee eo ON eo.Eor_Employee_Id = sheet.Eor_Employee_Id
-				    INNER JOIN #temp_garn t1 ON t1.eorEmployeeId = sheet.Eor_Employee_Id 
-				    WHERE sheet.Is_Deleted = 0 AND eo.Is_Deleted = 0
-				    AND ig.Is_Deleted = 0
-				    AND sheet.Invoice_Group_Id != @P_Invoice_Group_Id
-				    AND ig.Is_Sent_To_Accounting = 1			
-				    AND ((eo.Pay_Frequency = 'W' AND sheet.Pay_Period_W = t1.workPeriod) 
-						  OR (eo.Pay_Frequency = 'M' AND sheet.Pay_Period_W = t1.workPeriod)
-						  OR (eo.Pay_Frequency = 'BW' AND sheet.Pay_Period_Bw = t1.workPeriod)
-						  OR (eo.Pay_Frequency = 'SM' AND sheet.Pay_Period_Sm = t1.workPeriod)
-						  OR (eo.Pay_Frequency = 'SA' AND sheet.Pay_Period_Sa = t1.workPeriod)						  
-					   )
+          --For Garnishment Type IRS Levy and Support, should show one record per employee irrespective of pay period
+          SELECT          DISTINCT
+                          emp.eor_employee_id AS eorEmployeeId,
+                          emp_m.ssn AS ssn,
+                          emp.pay_frequency AS payFrequency,
+                          emp_type.employee_type AS employeeType,
+                          emp_type.is_symmetry_nra AS isSymmetryNra,
+                          ps.pay_sheet_id AS paySheetId,
+                          pb.batch_id AS batchId,
+                          CONVERT(DATE, NULL) AS startOfWeek,
+                          NULL AS timecardHeaderId,
+                          NULL AS workPeriod,
+                          NULL AS workMonth,
+                          NULL AS workQuarter,
+                          NULL AS payPeriod,
+                          MONTH(ps.pay_date) AS payMonth,
+                          DATEPART(Quarter, ps.pay_date) AS payQuarter,
+                          emp_garn.eor_employee_garnishment_id AS eorEmployeeGarnishmentId,
+                          emp_garn.priority AS priority,
+                          garn_type.garnishment_type AS garnishmentType,
+                          CASE
+                            WHEN garn_type.garnishment_type = 'CHILD_SUPPORT' THEN
+                              concat(COALESCE(emp_garn.case_identifier, ''), ' ', COALESCE(emp_garn.order_identifier, ''))
+                            ELSE
+                              COALESCE(emp_garn.identifier, '')
+                          END AS garnIdentifier,
+                          COALESCE(emp_garn.pay_period_amt, 0) AS payPeriodAmount,
+                          COALESCE(emp_garn.amt_due, 0) AS amountDue,
+                          COALESCE(emp_garn.pay_period_exempt_amt, 0) AS payPeriodExemptAmount,
+                          COALESCE(emp_garn.pay_cycle, '') AS payCycle,
+                          emp_garn.received_668d AS received668D,
+                          COALESCE(emp_garn.final_amt, 0) AS finalAmount,
+                          COALESCE(emp_garn.state, '') AS state,
+                          COALESCE(emp_garn.ccpa_max, 0) AS ccpaMax,
+                          COALESCE(emp_garn.exempt_pct, 0) AS exemptPct,
+                          COALESCE(emp_garn.initial_amt, 0) AS initialAmount,
+                          COALESCE(emp_garn.multiple_orders, '') AS multipleOrders,
+                          COALESCE(emp_garn.lump_sum_pmt, 0) AS lumpSumAmount,
+                          COALESCE(emp_garn.exclude_s125, 0) AS isExcludeS125,
+                          COALESCE(emp_garn.is_exclude_401k, 0) AS isExclude401K,
+                          COALESCE(emp_garn.max_period_pct, 0) AS maxPeriodPct,
+                          COALESCE(emp_garn.max_order_pct, 0) AS maxOrderPct,
+                          COALESCE(emp_garn.min_wage_multiplier, 0) AS minWageMultiplier,
+                          COALESCE(emp_garn.credit_amt, 0) AS creditAmount,
+                          COALESCE(credit_garn_type.garnishment_type, '') AS creditGarnishmentType,
+                          CASE
+                            WHEN COALESCE(emp_garn.pay_cycle, '') > ' ' THEN
+                              CASE
+                                WHEN emp_garn.pay_cycle = 'W' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 30
+                                WHEN emp_garn.pay_cycle = 'BW'
+                                      OR emp_garn.pay_cycle = 'SM' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 60
+                                WHEN emp_garn.pay_cycle = 'M' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 120
+                                WHEN emp_garn.pay_cycle = 'Q' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 360
+                                WHEN emp_garn.pay_cycle = 'SA' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 720
+                                WHEN emp_garn.pay_cycle = 'A' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 1440
+                                ELSE
+                                  COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
+                              END
+                            ELSE
+                              CASE
+                                WHEN emp.pay_frequency = 'W' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 30
+                                WHEN emp.pay_frequency = 'BW'
+                                      OR emp.pay_frequency = 'SM' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 60
+                                WHEN emp.pay_frequency = 'M' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 120
+                                WHEN emp.pay_frequency = 'Q' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 360
+                                WHEN emp.pay_frequency = 'SA' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 720
+                                WHEN emp.pay_frequency = 'A' THEN
+                                  COALESCE(min_wage.min_wage, 0.00) * 1440
+                                ELSE
+                                  COALESCE(min_wage.min_wage, 0.00) * min_wage_multiplier
+                              END
+                          END AS fedMinWage,
+                          ps.net_amount AS netAmount
+          INTO            #temp_garn_irs_support
+          FROM            Capspay.Pr_Invoice_Group ig
+          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                                     AND ps.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                                    AND inv.is_deleted = 0
+          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
+                                                          AND ps.eor_employee_id = ivs.eor_employee_id
+                                                          AND ivs.is_deleted = 0
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                            AND tch.is_deleted = 0
+          LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                        AND tcha.is_deleted = 0
+                                                                        AND tcha.is_negative_adjustment = 0
+                                                                        AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
+                                                                              OR tcha.is_adjust_eor = 1)
+                                                                        AND tch.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                                 AND pb.is_deleted = 0
+          INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
+                                                                  AND proj_emp.is_deleted = 0
+          INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
+                                                        AND cl_emp.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
+                                                         AND ig.eor_id = emp.eor_id
+                                                         AND emp.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                                  AND emp_m.is_deleted = 0
+          INNER JOIN      Capspay.Aa_Employee_Type emp_type ON emp.employee_type_id = emp_type.employee_type_id
+                                                               AND emp_type.is_deleted = 0
+          INNER JOIN      Capspay.Eo_Eor_Employee_Garnishment emp_garn ON emp.eor_employee_id = emp_garn.eor_employee_id
+                                                                          AND emp.pay_frequency = emp_garn.pay_cycle
+          LEFT JOIN       Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = emp_garn.garnishment_type_id
+                                                                   AND garn_type.is_deleted = 0
+          LEFT JOIN       Capspay.Pr_Garnishment_Type credit_garn_type ON credit_garn_type.garnishment_type_id = emp_garn.credit_garnishment_type_id
+                                                                          AND credit_garn_type.is_deleted = 0
+                                                                          AND (garn_type.garnishment_type != 'STATE'
+                                                                                OR emp_garn.amt_due > 0.00) -- Ticket --2368 - Exclude State Levies with Zero Amount Due - PS 1/22/2014
+                                                                          AND emp_garn.is_active = 1
+                                                                          AND COALESCE(expiry_date, '2099-12-31') > @P_Pay_Date
+                                                                          AND emp_garn.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Hg_State_Min_Wage min_wage ON min_wage.state_code = 'FED'
+                                                                AND min_wage.is_deleted = 0
+          WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
+                          AND isnull(garn_type.garnishment_type, '') IN ('IRS_LEVY', 'Support')
+                          AND ig.is_deleted = 0
+                          AND emp_garn.eor_employee_garnishment_id = (SELECT    TOP(1) emp_Garn2.eor_employee_garnishment_id
+                                                                      FROM      Capspay.Eo_Eor_Employee_Garnishment emp_Garn2
+                                                                      LEFT JOIN Capspay.Pr_Garnishment_Type garn_type2 ON garn_type2.garnishment_type_id = emp_Garn2.garnishment_type_id
+                                                                                                                          AND garn_type.is_deleted = 0
+                                                                      WHERE     emp_Garn2.eor_employee_garnishment_id = emp_garn.eor_employee_garnishment_id
+                                                                                AND garn_type2.garnishment_type = garn_type.garnishment_type
+                                                                                AND emp_Garn2.priority = emp_garn.priority
+                                                                                AND emp_Garn2.is_deleted = 0
+                                                                                AND emp_Garn2.is_active = 1
+                                                                                AND emp_Garn2.effective_date <= @P_Pay_Date
+                                                                      ORDER     BY
+                                                                       emp_Garn2.effective_date DESC)
+                          AND min_wage.effective_date = (SELECT MAX(minWage2.effective_date)
+                                                         FROM   Capspay.Hg_State_Min_Wage minWage2
+                                                         WHERE  minWage2.state_code = 'FED'
+                                                                AND minWage2.is_deleted = 0
+                                                                AND minWage2.effective_date <= @P_Pay_Date)
+          ORDER           BY
+            emp.eor_employee_id,
+            emp_type.employee_type,
+            emp.pay_frequency,
+            workperiod,
+            emp_garn.priority,
+            emp_garn.eor_employee_garnishment_id,
+            ps.pay_sheet_id
 
-				    GROUP BY sheet.Eor_Employee_Id
-				) periodNet ON periodNet.Eor_Employee_Id = garn.eorEmployeeId
-          ORDER  BY
-            garn.eorEmployeeId,
+          SELECT     garn.*,
+                     COALESCE(ytd.ytdgarnishmentamount, 0) AS ytdGarnishmentAmount,
+                     (grs.totalgross - tax.totaltax) AS disposibleIncome,
+                     COALESCE(periodNet.periodnetamount, 0) AS periodNetAmount
+          FROM       (SELECT *
+                      FROM   #temp_garn
+                      UNION ALL
+                      SELECT *
+                      FROM   #temp_garn_irs_support) garn
+          INNER JOIN (SELECT     sheet.eor_employee_id,
+                                 SUM(tcg.g_gross) AS totalGross
+                      FROM       Capspay.Tc_Timecard_Gross tcg
+                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
+                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
+                      WHERE      tcg.is_deleted = 0
+                                 AND tch.is_deleted = 0
+                                 AND sheet.is_deleted = 0
+                                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
+                                 AND tcg.is_taxable = 1
+                      GROUP      BY
+                       sheet.eor_employee_id) grs ON grs.eor_employee_id = garn.eoremployeeid
+          INNER JOIN (SELECT     sheet.eor_employee_id,
+                                 SUM(tax.amount) AS totalTax
+                      FROM       Capspay.Ps_Eor_Tax tax
+                      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
+                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
+                      WHERE      tax.is_deleted = 0
+                                 AND tch.is_deleted = 0
+                                 AND sheet.is_deleted = 0
+                                 AND sheet.invoice_group_id = @P_Invoice_Group_Id
+                                 AND tax.is_employee_tax = 1
+                      GROUP      BY
+                       sheet.eor_employee_id) tax ON tax.eor_employee_id = garn.eoremployeeid
+          LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                 SUM(pd.amount) AS ytdGarnishmentAmount
+                      FROM       Capspay.Ps_Deduction pd
+                      INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = pd.pay_sheet_id
+                      INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
+                      INNER JOIN #temp_garn t1 ON t1.eoremployeeid = sheet.eor_employee_id
+                                                  AND t1.eoremployeegarnishmentid = pd.eor_employee_garnishment_id
+                      WHERE      pd.is_deleted = 0
+                                 AND sheet.is_deleted = 0
+                                 AND ig.is_deleted = 0
+                                 AND ig.is_sent_to_accounting = 1
+                      GROUP      BY
+                       sheet.eor_employee_id) ytd ON ytd.eor_employee_id = garn.eoremployeeid
+          LEFT JOIN  (SELECT     sheet.eor_employee_id,
+                                 SUM(sheet.net_amount) AS periodNetAmount
+                      FROM       Capspay.Ps_Pay_Sheet sheet
+                      INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
+                      INNER JOIN Capspay.Eo_Eor_Employee eo ON eo.eor_employee_id = sheet.eor_employee_id
+                      INNER JOIN #temp_garn t1 ON t1.eoremployeeid = sheet.eor_employee_id
+                      WHERE      sheet.is_deleted = 0
+                                 AND eo.is_deleted = 0
+                                 AND ig.is_deleted = 0
+                                 AND sheet.invoice_group_id != @P_Invoice_Group_Id
+                                 AND ig.is_sent_to_accounting = 1
+                                 AND ((eo.pay_frequency = 'W'
+                                       AND sheet.pay_period_w = t1.workperiod)
+                                       OR (eo.pay_frequency = 'M'
+                                           AND sheet.pay_period_w = t1.workperiod)
+                                       OR (eo.pay_frequency = 'BW'
+                                           AND sheet.pay_period_bw = t1.workperiod)
+                                       OR (eo.pay_frequency = 'SM'
+                                           AND sheet.pay_period_sm = t1.workperiod)
+                                       OR (eo.pay_frequency = 'SA'
+                                           AND sheet.pay_period_sa = t1.workperiod))
+                      GROUP      BY
+                       sheet.eor_employee_id) periodNet ON periodNet.eor_employee_id = garn.eoremployeeid
+          ORDER      BY
+            garn.eoremployeeid,
             -- garn.garnishmenttype,
-		  garn.priority
+            garn.priority
       END Try
 
       BEGIN Catch
