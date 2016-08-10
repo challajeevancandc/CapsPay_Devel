@@ -76,13 +76,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 		}, {
 			xtype : 'tbseparator',
 			reference : 'refreshBtnSep'
-		}, {
-			text : 'Clear Filter',
-			iconCls : 'clearFilter-icon',
-			disabled : true,
-			handler : 'onClearFilterBtnClick',
-			reference : 'clearFilterBtn'
-		} ]
+		}]
 	} ],
 	defaults : {
 		xtype : 'customtextfield',
@@ -373,7 +367,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm',
 								},
 								{
 									xtype : 'checkcolumn',
-									text : 'Working Meal',
+									text : 'Walking Meal',
 									reference : 'isWalkingMealCol',
 									dataIndex : 'isWalkingMeal',
 									flex : 1

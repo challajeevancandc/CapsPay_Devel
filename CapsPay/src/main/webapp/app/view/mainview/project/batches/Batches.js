@@ -252,6 +252,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		}, {
 			text : 'Project',
 			dataIndex : 'projectName',
+			reference : 'projectNameColumn',
 			minWidth : 60,
 			hidden : true
 		}, {
