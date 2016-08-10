@@ -80,6 +80,7 @@ AS
                                                                 AND res_addr.is_latest = 1
           LEFT JOIN Capspay.Su_Minor_Trust mt_res_state ON mt_res_state.state = res_addr.state
           LEFT JOIN Capspay.Su_Minor_Trust mt_work_state ON mt_work_state.state = tcg.work_state
+          WHERE     DATEDIFF(Year, emp_m.birth_date, GETDATE()) < 18
 
           INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
                       (eor_employee_id,
