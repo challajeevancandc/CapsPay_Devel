@@ -295729,7 +295729,6 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
                                     reference: 'tk1Name',
                                     maxWidth: 150,
                                     maxLength: 20,
-                                    allowBlank: false,
                                     name: 'tk1Value'
                                 },
                                 {
@@ -303124,6 +303123,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             me.lookupReference('hireLocationNameCmb').setValue(Helper.getCurrentProjectData().hireLocationId);
             //me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
             me.lookupReference('cbAllowPayBelowScale').setValue(Helper.getCurrentProjectData().isAllowPayBelowScale);
+            if (Helper.getCurrentProjectData().startOfProducersWeek != null || Helper.getCurrentProjectData().startOfProducersWeek != "") {
+                me.lookupReference('cbOnProducerWeek').setValue(true);
+            } else {
+                me.lookupReference('cbOnProducerWeek').setValue(false);
+            }
         }
         if (Helper.isVenueClient()) {
             me.lookupReference('txtCardNumber').show();
@@ -303190,6 +303194,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
         var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
         if (contractUnionScheduleCmb.getValue()) {
             me.setOTFields();
+            me.lookupReference('cbOvertimeExempt').setValue(contractUnionScheduleCmb.getSelectedRecord().get('isExemptInd'));
             // To populate Contract Union Schedule Occupation List based on scheduleId
             contractUnionScheduleOccStore.getProxy().setExtraParams({
                 'contractUnionScheduleId': contractUnionScheduleCmb.getValue()
@@ -304597,7 +304602,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
                                         minWidth: 350
                                     },
                                     valueField: 'contractUnionScheduleOccupationId',
-                                    displayField: 'occupationCode',
+                                    displayField: 'description',
                                     tpl: Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{occupationCode} - {description}', '</div>', '</tpl>'),
                                     queryMode: 'local',
                                     reference: 'contractUnoinScheduleOccupationCmb',
@@ -305483,12 +305488,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
                         {
                             fieldLabel: 'On Producer Week',
                             labelWidth: 100,
+                            reference: 'cbOnProducerWeek',
                             name: 'isOnProducerWeek'
                         },
                         {
                             fieldLabel: 'Overtime Exempt',
                             labelWidth: 100,
                             margin: '0 0 0 10',
+                            reference: 'cbOvertimeExempt',
                             name: 'isOvertimeExempt'
                         },
                         {
@@ -322516,7 +322523,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                                     fieldLabel: 'From',
                                     value: new Date(),
                                     /*format : Helper
-																			.getDefaultDateFormat(),*/
+															.getDefaultDateFormat(),*/
                                     margin: '0 0 0 10',
                                     maxWidth: 100,
                                     name: 'checkDateFrom',
@@ -322532,7 +322539,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                                     fieldLabel: 'To',
                                     value: new Date(),
                                     /*format : Helper
-																			.getDefaultDateFormat(),*/
+															.getDefaultDateFormat(),*/
                                     margin: '0 0 0 10',
                                     maxWidth: 100,
                                     name: 'checkDateTo',
@@ -322754,16 +322761,16 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
                                 }
                             ],
                             /*, {
-											text : 'Other Taxable',
-											minWidth : 100,
-											dataIndex : 'stateOtherTaxableGross',
-											renderer : Ext.util.Format.numberRenderer('0.00')
-										}, {
-											text : 'Other W/H',
-											minWidth : 100,
-											dataIndex : 'stateOtherWh',
-											renderer : Ext.util.Format.numberRenderer('0.00')
-										}*/
+							text : 'Other Taxable',
+							minWidth : 100,
+							dataIndex : 'stateOtherTaxableGross',
+							renderer : Ext.util.Format.numberRenderer('0.00')
+						}, {
+							text : 'Other W/H',
+							minWidth : 100,
+							dataIndex : 'stateOtherWh',
+							renderer : Ext.util.Format.numberRenderer('0.00')
+						}*/
                             bind: {
                                 store: '{stateTaxList}'
                             }
@@ -328952,6 +328959,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             var me = this;
             if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
                 me.lookupReference('eorEmployeeDataForm').reset();
+                me.getStore('eorEmployeeDataNoteList').removeAll();
                 me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
             }
             var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
@@ -328999,6 +329007,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                             me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
                             if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
                                 me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+                            } else {
+                                me.lookupReference('dspCurrentCorporation').setValue('');
                             }
                             // close the window
                             me.loadEorEmployeeData(selectedRecord);
@@ -329029,6 +329039,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         me.onClearEorEmployeeGarnishmentBtnClick();
         me.lookupReference('stateW4Cmb').reset();
         me.loadEorEmployeeData();
+        me.loadEorEmployeeDataNoteTabList();
         me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
     },
     onEorEmployeeDeleteBtnClick: function() {
@@ -340817,14 +340828,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
                         },
                         {
                             xtype: 'button',
-                            text: 'Batch Audit Entry Report',
+                            text: 'Batch Audit Entry',
                             //												iconCls : 'btnDisplayReports',
                             reference: 'btnBatchAuditEntryReport',
                             handler: 'onBatchEntryAuditReportBtnClick'
                         },
                         {
                             xtype: 'button',
-                            text: 'Client Batch Audit Entry Report',
+                            text: 'Client Batch Audit Entry',
                             reference: 'btnClientBatchAuditEntryReport',
                             //												iconCls : 'btnDisplayReports',
                             handler: 'onBatchEntryAuditReportBtnClick'
@@ -349493,7 +349504,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
         if (formFieldValues.isNotTaken == 1 && (formFieldValues.note == undefined || formFieldValues.note == "" || formFieldValues.note.length < 1)) {
             Helper.showMessage('Error', "You must enter a Note when Deduction is not taken", null, Ext.MessageBox.ERROR);
         } else if (me.currentForm.isValid() && me.isRateValid()) {
-            if (formFieldValues.timecardHeaderId == null) {
+            if (formFieldValues.timecardHeaderId == null || formFieldValues.timecardHeaderId == 0) {
                 var timecardDeduction = Ext.create('CapsPay.model.timecard.Deduction');
                 Ext.apply(timecardDeduction.data, formFieldValues);
                 var deductionStore = me.lookupReference('deductionWindowGrid').getStore();
@@ -352372,6 +352383,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         me.setTotals(hourcardGrossStore);
         me.modifiedRecords.push(hourcardGross);
         me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
+        me.lookupReference('workStartDateField').focus();
     },
     setColor: function(hourcardGross, i) {
         var isFringe = me.fringeRecord(hourcardGross);
@@ -353261,6 +353273,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
                 hourcardGross.commit();
                 me.modifiedRecords.push(hourcardGross);
             }
+            me.lookupReference('hourCardForm').reset();
         } else {
             me.getStore('hourTimecardList').removeAll();
             me.keepHourcardGrossList = false;
@@ -353291,9 +353304,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             me.lookupReference('overrideSickTimeHours').hide();
             sickTimeHoursField.disable();
         }
-    },
-    //me.lookupReference('sickTimeAccrualCheckBox').setValue(hourcardHeader.isSickTimeAccrualForProject == 1 ? 1 : 0);
-    /*if(hourcardHeader.isSickTimeAccrualForProject == 1) {
+        //me.lookupReference('sickTimeAccrualCheckBox').setValue(hourcardHeader.isSickTimeAccrualForProject == 1 ? 1 : 0);
+        /*if(hourcardHeader.isSickTimeAccrualForProject == 1) {
 			me.lookupReference('sickTimeHoursField').disable();
 			me.lookupReference('sickTimeAccrualCheckBox').show();
 			me.lookupReference('sickTimeAccrualCheckBox').setValue(Permission.getIsMasterAdmin());
@@ -353301,6 +353313,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('sickTimeAccrualCheckBox').hide();
 			me.lookupReference('sickTimeAccrualCheckBox').setValue(false);
 		}*/
+        me.lookupReference('workStartDateField').focus();
+    },
     initializeRevertButton: function(timecardType, prevTimecardType) {
         var me = this;
         if (timecardType != null && timecardType != "HRC" && me.isOpen()) {
@@ -354540,6 +354554,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
                     items: [
                         {
                             xtype: 'form',
+                            reference: 'hourCardForm',
                             layout: 'vbox',
                             defaults: {
                                 style: 'margin-left : 5px;'
@@ -356104,7 +356119,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
         }
         if (me.currentForm.isValid() && me.isValidContent()) {
             me.lookupReference('deleteButton').disable();
-            if (formFieldValues.timecardHeaderId == null) {
+            if (formFieldValues.timecardHeaderId == null || formFieldValues.timecardHeaderId == 0) {
                 var timecardExpense = Ext.create('CapsPay.model.timecard.Expense');
                 Ext.apply(timecardExpense.data, formFieldValues);
                 var expenseStore = me.lookupReference('timecardExpenseGrid').getStore();
@@ -362100,6 +362115,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 if (me.errorList != null && me.errorList.length > 0) {
                     me.showErrors(me.errorList);
                 }
+                if (me.fringeStatus == 'fringeError') {
+                    Ext.MessageBox.hide();
+                    var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+                    var fringeErrorViewController = fringeErrorWindow.getController();
+                    var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+                    fringeErrorStore.getProxy().setExtraParams({
+                        'timecardHeaderId': hourcardDetail.timecardHeaderId
+                    });
+                    fringeErrorStore.load();
+                } else {
+                    me.keepHourcardGrossList = null;
+                }
             }
         } catch (e) {
             Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
@@ -362233,6 +362260,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         //load crew timecard
                         me.loadTimecard(responseObj, "Read");
                         me.lookupReference('textIdReference').setValue(responseObj.textId);
+                        if (me.crewTimecardData.fringeStatus == 'fringeError') {
+                            Ext.MessageBox.hide();
+                            var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+                            var fringeErrorViewController = fringeErrorWindow.getController();
+                            var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+                            fringeErrorStore.getProxy().setExtraParams({
+                                'timecardHeaderId': me.crewTimecardData.timecardHeaderId
+                            });
+                            fringeErrorStore.load();
+                        }
                     } else //me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
                     /*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
 						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
@@ -362300,7 +362337,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             //set default expense date 
             expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
             expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.projectLocationId);
-            if (me.crewTimecardData.timecardHeaderId == null) {
+            if (me.crewTimecardData.timecardHeaderId == null || me.crewTimecardData.timecardHeaderId == 0) {
                 if (me.expenseList.length > 0) {
                     expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
                 }
@@ -362549,7 +362586,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             expDate = me.crewTimecardData.startOfWeek;
         }
         deductionController.defaultDeductionDate = expDate;
-        if (me.crewTimecardData.timecardHeaderId == null) {
+        if (me.crewTimecardData.timecardHeaderId == null || me.crewTimecardData.timecardHeaderId == 0) {
             if (me.tempDeductionList.length > 0) {
                 deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);
             }
@@ -368817,7 +368854,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
         deductionController.timecardHeaderId = me.sagTimecardData.timecardHeaderId;
         deductionController.batchStatus = me.sagTimecardData.batchStatus;
         deductionController.defaultDeductionDate = me.lookupReference('startOfWeekField').getValue();
-        if (me.sagTimecardData.timecardHeaderId == null) {
+        if (me.sagTimecardData.timecardHeaderId == null || me.sagTimecardData.timecardHeaderId == 0) {
             if (me.tempDeductionList.length > 0) {
                 deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);
             }
@@ -368850,7 +368887,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
             //set default expense date 
             expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
             expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.projectLocationId);
-            if (me.sagTimecardData.timecardHeaderId == null) {
+            if (me.sagTimecardData.timecardHeaderId == null || me.sagTimecardData.timecardHeaderId == 0) {
                 if (me.expenseList.length > 0) {
                     expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
                 }
@@ -372530,5 +372567,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
