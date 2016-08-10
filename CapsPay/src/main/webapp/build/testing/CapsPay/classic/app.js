@@ -294060,7 +294060,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             me.lookupReference('estimatedGrossColumn').setHidden(true);
         }
         if (Helper.isClientUser()) {
-            me.lookupReference('notesColumn').setHidden(false);
+            me.lookupReference('notesColumn').setHidden(true);
         } else {
             me.lookupReference('notesColumn').setHidden(false);
         }
@@ -294137,9 +294137,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     },
     setButtonsForExternalUser: function() {
         var me = this;
-        if (!Helper.isInternalUser()) {
-            me.lookupReference('notesBtn').show();
-            me.lookupReference('notesBtn').enable();
+        if (!Helper.isClientUser()) {
             me.lookupReference('tbComputeBatchBtn').show();
             me.lookupReference('tbPointZeroBtn').show();
             me.lookupReference('tbTCReportBtn').show();
@@ -307980,6 +307978,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             me.lookupReference('dspNote').hide();
             me.lookupReference('tbDeleteBtn').disable();
             me.lookupReference('tbCopyToDiffProjectsBtn').disable();
+            me.lookupReference('batchTypeColumn').hide();
+            me.lookupReference('notesColumn').hide();
+            me.lookupReference('dueDateColumn').hide();
         }
         if (Helper.isProjectUser()) {
             me.lookupReference('searchBatchStatusCmb').setValue('Open');
@@ -309991,6 +309992,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
                 {
                     text: 'Batch Type',
                     dataIndex: 'batchType',
+                    reference: 'batchTypeColumn',
                     filterField: true,
                     minWidth: 100
                 },
@@ -310024,12 +310026,14 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
                 {
                     text: 'Notes',
                     dataIndex: 'notes',
+                    reference: 'notesColumn',
                     minWidth: 40,
                     filterField: true
                 },
                 {
                     text: 'Due Date',
                     dataIndex: 'dueDate',
+                    reference: 'dueDateColumn',
                     minWidth: 80,
                     filterField: true
                 },
@@ -314231,7 +314235,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
                 return;
             }
             params.searchBy = ssn;
-            me.getEorEmployeeList(params);
+            if (!Helper.isClientUser()) {
+                me.getEorEmployeeList(params);
+            } else {
+                me.getExternalEorEmployee(params);
+            }
         } else if (searchType == "SSN4LastName") {
             var ssn = me.lookupReference('txtEmployee').getValue();
             var lastName = me.lookupReference('txtEmployee1').getValue();
@@ -314326,6 +314334,36 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
                 }
             }
         });
+    },
+    getExternalEorEmployee: function(params) {
+        var me = this;
+        var ssn = me.lookupReference('txtSSN').getValue();
+        var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
+        eorEmployeeExternalSearchStore.getProxy().setExtraParams({
+            'eorId': Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue(),
+            'clientId': Helper.getClientId(),
+            'SSN': ssn
+        });
+        eorEmployeeExternalSearchStore.load(function(records, operation, success) {
+            if (success) {
+                Ext.MessageBox.hide();
+                if (eorEmployeeExternalSearchStore.getCount() == 0) {
+                    me.parentViewController.isExternalUser = 1;
+                    me.parentViewController.lookupReference('ssnField').setValue(ssn);
+                    me.parentViewController.lookupReference('lastNameField').hide();
+                    me.parentViewController.lookupReference('lastNameTextField').show();
+                    me.parentViewController.lookupReference('firstNameField').hide();
+                    me.parentViewController.lookupReference('firstNameTextField').show();
+                    me.parentViewController.getCrewTimecardDefaultsSettingByExternalSsn(ssn, me.getView());
+                } else if (eorEmployeeExternalSearchStore.getCount() == 1) {
+                    var selectedRecord = eorEmployeeExternalSearchStore.getAt(0);
+                    me.parentViewController.isExternalUser = 0;
+                    me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+                    //populate the defaults for this employee
+                    me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
+                }
+            }
+        });
     }
 });
 
@@ -314337,6 +314375,53 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 Ext.define('CapsPay.model.eor.EorEmployee', {
     extend: Ext.data.Model,
     idProperty: 'eorEmployeeId',
+    fields: [
+        {
+            name: 'eorEmployeeId',
+            type: 'int'
+        },
+        {
+            name: 'lastName',
+            type: 'string'
+        },
+        {
+            name: 'firstName',
+            type: 'string'
+        },
+        {
+            name: 'ssn',
+            type: 'string'
+        },
+        {
+            name: 'employeeType',
+            type: 'string'
+        },
+        {
+            name: 'state',
+            type: 'string'
+        },
+        {
+            name: 'phone',
+            type: 'string'
+        },
+        {
+            name: 'corporationName',
+            type: 'string'
+        },
+        {
+            name: 'fullAddress',
+            type: 'string'
+        }
+    ]
+});
+
+/**
+ * EmployeeType model
+ * 
+ * @author svangara
+ */
+Ext.define('CapsPay.model.eor.EorEmployeeExternal', {
+    extend: Ext.data.Model,
     fields: [
         {
             name: 'eorEmployeeId',
@@ -314451,6 +314536,18 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
                     type: 'json',
                     rootProperty: 'data',
                     totalProperty: 'total'
+                }
+            }
+        },
+        eorEmpolyeeExternalSearchList: {
+            model: 'CapsPay.model.eor.EorEmployeeExternal',
+            autoLoad: false,
+            proxy: {
+                type: 'ajax',
+                url: 'eorEmployeeController/getEorEmployeeExternalSearch',
+                reader: {
+                    type: 'json',
+                    rootProperty: ''
                 }
             }
         }
@@ -328967,6 +329064,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         try {
             var me = this;
             if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
+                me.lookupReference('txtEorEmployeeId').setValue();
+                me.lookupReference('dspCurrentEmployee').setValue();
+                me.lookupReference('dspCurrentCorporation').setValue();
                 me.lookupReference('eorEmployeeDataForm').reset();
                 me.getStore('eorEmployeeDataNoteList').removeAll();
                 me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
@@ -357554,7 +357654,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
     isNegativeTimeCard: false,
     isStartOfWeekChanged: 0,
     isExternalUser: 0,
-    printReport: 0,
     onEmpSearchComboSelect: function(cmb, record, eOpts) {
         var me = this;
         var empSerch = cmb.getValue();
@@ -357611,7 +357710,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                 return;
             }
             params.searchBy = ssn;
-            if (Helper.isInternalUser()) {
+            if (!Helper.isClientUser()) {
                 me.getEorEmployeeList(params);
             } else {
                 me.getExternalEorEmployee(params);
@@ -358926,7 +359025,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     'clientId': Helper.getCurrentClientData().clientId,
                     'projectId': Helper.getCurrentProjectData().projectId,
                     'batchId': Helper.getBatchId(),
-                    'ssn': null,
+                    'ssn': ssn,
                     'eorEmployeeId': null,
                     'timecardHeaderId': null,
                     'timecardType': Helper.getTimecardType()
@@ -359135,15 +359234,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             //to clear deduction list
             me.tempDeductionList = [];
             me.isStartOfWeekChanged = 0;
-            if (me.printReport == 0) {
-                //setting totals
-                if (me.showTotalFlag == 1) {
-                    me.showTotalFlag = 0;
-                    me.showTotals();
-                }
-            } else {
-                me.printReport = 0;
-                me.onPrintBtnClick();
+            //setting totals
+            if (me.showTotalFlag == 1) {
+                me.showTotalFlag = 0;
+                me.showTotals();
             }
             //load timecard day data
             if (request != 'Refresh') {
@@ -359273,10 +359367,14 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             // end of timecard type
             var timecardHeaderRecord = Ext.create('Ext.data.Model');
             Ext.apply(timecardHeaderRecord.data, crewTimecardData);
+            var externalSsn = null;
+            if (me.isExternalUser == 1) {
+                externalSsn = me.lookupReference('ssnField').getValue();
+            }
             //load header detail
             me.lookupReference('timecardHeaderPanel').loadRecord(timecardHeaderRecord);
             if (me.isExternalUser == 1) {
-                me.lookupReference('ssnField').setValue(me.lookupReference('txtSSN').getValue());
+                me.lookupReference('ssnField').setValue(externalSsn);
                 me.lookupReference('lastNameTextField').focus();
             } else {
                 me.lookupReference('lastNameField').show();
@@ -362257,10 +362355,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                     if (responseObj.isSucces == 1) {
                         //set compute flag to auto refresh timecard screen
                         Helper.setComputeFlag(true);
-                        me.showTotalFlag = 1;
                         me.isExternalUser = 0;
                         if (!Helper.isInternalUser()) {
-                            me.printReport = 1;
+                            me.showTotalFlag = 0;
+                            me.onPrintBtnClick();
+                        } else {
+                            me.showTotalFlag = 1;
                         }
                         me.expenseList = [];
                         me.tempDeductionList = [];
@@ -362707,6 +362807,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
         var eorEmployeeSearchView = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
         eorEmployeeSearchView.getController().parentViewController = me;
         eorEmployeeSearchView.getController().lookupReference('empSearchCombo').setValue('SSN');
+        if (Helper.isClientUser()) {
+            eorEmployeeSearchView.getController().lookupReference('empSearchCombo').hide();
+            eorEmployeeSearchView.getController().lookupReference('txtSSN').focus();
+        }
     },
     renderPunchTimes: function(value, metaData, record, recordIndex, colIndex) {
         var me = this;
@@ -364733,7 +364837,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
             }
         },
         eorEmpolyeeExternalSearchList: {
-            model: 'CapsPay.model.eor.EorEmployee',
+            model: 'CapsPay.model.eor.EorEmployeeExternal',
             autoLoad: false,
             proxy: {
                 type: 'ajax',
