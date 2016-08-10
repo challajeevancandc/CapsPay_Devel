@@ -51,6 +51,8 @@ public class LoginServiceImpl implements LoginService {
 		
 		if (userDto != null) {
 			
+			// Check whether user is allowed to login to this server;
+			
 			// validate user credentials
 			userDto = validateUser(userDto, password, false);
 			

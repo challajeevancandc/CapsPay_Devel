@@ -25,6 +25,7 @@ import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
+import com.symmetry.ste.STEException;
 
 @Service(value = "projectLocationService")
 @Transactional
@@ -85,7 +86,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 						if (zipCode.length() > 5) {
 							zipCode = zipCode.substring(0, 5);
 						}
-						String geocode = projectLocationDao.getSymmetryGeoCode(zipCode);
+						String geocode = getGeocodeByZip(zipCode);
 						
 						if (StringUtils.isNotBlank(geocode)) {
 							projectLocationDto.setGeocode(geocode);
@@ -120,7 +121,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 								+ ApplicationConstants.STR_COMMA_SPACE
 								+ projectLocationDto.getZip());
 			
-						avd = addressVerificationService.geoCodeAddress(avd);
+						avd = getSymmetryAddress(avd);
 			           // getting data from SymmetryAddressVerificationService
 						if (avd.isGeoCoded()) {
 							
@@ -239,6 +240,15 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 	}
 	
+	@Override
+	public String getGeocodeByZip(final String zipCode) {
+		return projectLocationDao.getSymmetryGeoCode(zipCode);
+	}
+	
+	@Override
+	public AddressVerificationData getSymmetryAddress(AddressVerificationData avd) throws STEException {
+		return addressVerificationService.geoCodeAddress(avd);
+	}
 	
 	
 	public void setProjectLocationDao(ProjectLocationDao projectLocationDao) {
