@@ -11,8 +11,8 @@ CREATE PROCEDURE [CapsPay].[rp_batch_entry_audit] @P_Client_Id              VARC
                                                   @P_Client_Prod_Job_Num_Id VARCHAR(Max),
                                                   @P_Invoice_Group_Id_From  BIGINT,
                                                   @P_Invoice_Group_Id_To    BIGINT,
-                                                  @P_Invoice_Id_From        BIGINT,
-                                                  @P_Invoice_Id_To          BIGINT,
+                                                  @P_Invoice_Number_From        BIGINT,
+                                                  @P_Invoice_Number_To          BIGINT,
                                                   @P_Batch_Id_From          BIGINT,
                                                   @P_Batch_Id_To            BIGINT,
                                                   @P_Ssn_From               VARCHAR(10),
@@ -491,8 +491,8 @@ AS
                               OR (Pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
                             AND (@P_Invoice_Group_Id_From IS NULL
                                   OR (Ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
-                            AND (@P_Invoice_Id_From IS NULL
-                                  OR (Inv.invoice_id BETWEEN @P_Invoice_Id_From AND @P_Invoice_Id_To))
+                            AND (@P_Invoice_Number_From IS NULL
+                                  OR (Inv.Invoice_Num BETWEEN @P_Invoice_Number_From AND @P_Invoice_Number_To))
                             AND (@P_Ssn_From IS NULL
                                   OR (Cl_emp.ssn BETWEEN @P_Ssn_From AND @P_Ssn_To))
                             AND (@P_Client_Id IS NULL
