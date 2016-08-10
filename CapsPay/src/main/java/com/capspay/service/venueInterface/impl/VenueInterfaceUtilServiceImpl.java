@@ -78,7 +78,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	@Autowired
 	ProjectLocationDao projectLocationDao;
 	
-	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1800)
 	public void processVenueInterfaceJob(VenueInterfaceJobDto job) throws Exception {
 		
 		if (job.getVenueEmployeeList() != null && job.getVenueEmployeeList().size() > 0) {
@@ -133,7 +132,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 
 	}
 	
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1800)
 	public void processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
 		
 		List<Long> timecardIds = new ArrayList<Long>();
@@ -260,6 +259,19 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		batch.setUpdateUser(job.getVenueBatch().getUpdateUser());
 		batch.setCreateDatetime(DateUtil.getFullDate());
 		batch.setUpdateDatetime(DateUtil.getFullDate());
+		
+		if (batch.getProjectLocationId() == null || batch.getProjectLocationId() == 0) {
+			batch.setProjectLocationId(null);
+		}
+		
+		if (batch.getClientProductionJobNumberId() == null || batch.getClientProductionJobNumberId() == 0) {
+			batch.setClientProductionJobNumberId(null);
+		}
+		
+		if (batch.getProjectSpecialRuleId() == null || batch.getProjectSpecialRuleId() == 0) {
+			batch.setProjectSpecialRuleId(null);
+		}
+		
 		batch = batchDao.saveOrUpdateBatch(batch);
 		BeanUtils.copyProperties(batchDto, batch);
 		job.getVenueBatch().setBatchId(batchDto.getBatchId());
@@ -274,7 +286,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		String geoCode = null;
 		
 		for (VenueInterfaceTimecardDto venueInterfaceTimecardDto : job.getVenueTimecardList()) {
-			geoCode = venueInterfaceTimecardDao.getGeocode(venueInterfaceTimecardDto.getWorkZip());
+			geoCode = projectLocationDao.getSymmetryGeoCode(venueInterfaceTimecardDto.getWorkZip());
 			timecardGrossDto = new HourTimecardGrossDto();
 			String Ssn = venueInterfaceTimecardDto.getSsn();
 			venueInterfaceTimecardDto.setGeoCode(geoCode);
