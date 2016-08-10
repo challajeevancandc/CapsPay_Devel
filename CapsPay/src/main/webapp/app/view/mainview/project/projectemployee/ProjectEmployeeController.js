@@ -920,6 +920,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.lookupReference('hireLocationNameCmb').setValue(Helper.getCurrentProjectData().hireLocationId);
 			//me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
 			me.lookupReference('cbAllowPayBelowScale').setValue(Helper.getCurrentProjectData().isAllowPayBelowScale);
+			if (Helper.getCurrentProjectData().startOfProducersWeek != null || Helper.getCurrentProjectData().startOfProducersWeek != "") {
+				me.lookupReference('cbOnProducerWeek').setValue(true);
+			} else {
+				me.lookupReference('cbOnProducerWeek').setValue(false);
+			}
 		}
 		if (Helper.isVenueClient()) {
 			me.lookupReference('txtCardNumber').show();
@@ -992,6 +997,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				
 		if (contractUnionScheduleCmb.getValue()) {
 			me.setOTFields();
+			me.lookupReference('cbOvertimeExempt').setValue(contractUnionScheduleCmb.getSelectedRecord().get('isExemptInd'));
 			// To populate Contract Union Schedule Occupation List based on scheduleId
 			contractUnionScheduleOccStore.getProxy().setExtraParams({
 				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()

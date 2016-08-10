@@ -301,12 +301,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm',
 
 										fieldLabel : 'On Producer Week',
 										labelWidth : 100,
+										reference : 'cbOnProducerWeek',
 										name : 'isOnProducerWeek'
 									},
 									{
 										fieldLabel : 'Overtime Exempt',
 										labelWidth : 100,
 										margin : '0 0 0 10',
+										reference : 'cbOvertimeExempt',
 										name : 'isOvertimeExempt'
 									},
 									{

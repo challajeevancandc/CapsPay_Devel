@@ -168,7 +168,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 															minWidth : 350
 														},
 														valueField : 'contractUnionScheduleOccupationId',
-														displayField : 'occupationCode',
+														displayField : 'description',
 														tpl : Ext.create(
 																		'Ext.XTemplate',
 																		'<tpl for=".">',
