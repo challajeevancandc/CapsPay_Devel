@@ -4853,6 +4853,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				if (me.errorList != null && me.errorList.length > 0) {
 					me.showErrors(me.errorList);
 				}
+				if (me.fringeStatus == 'fringeError') {
+					Ext.MessageBox.hide(); 
+					var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+					var fringeErrorViewController = fringeErrorWindow.getController();
+					
+					var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+					fringeErrorStore.getProxy().setExtraParams({
+						'timecardHeaderId' : hourcardDetail.timecardHeaderId
+					});
+					fringeErrorStore.load();
+				} else {
+					me.keepHourcardGrossList = null;
+				}
 				
 			}
 		} catch (e) {
@@ -4997,6 +5010,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	                    //load crew timecard
 						me.loadTimecard(responseObj, "Read");
 						me.lookupReference('textIdReference').setValue(responseObj.textId);
+						
+						if (me.crewTimecardData.fringeStatus == 'fringeError') {
+							Ext.MessageBox.hide(); 
+							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+							var fringeErrorViewController = fringeErrorWindow.getController();
+							
+							var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+							fringeErrorStore.getProxy().setExtraParams({
+								'timecardHeaderId' : me.crewTimecardData.timecardHeaderId
+							});
+							fringeErrorStore.load();
+						}
+						
+						
 						//me.loadExistingTimecard(responseObj.timecardHeaderId, responseObj.timecardType, 'Read');
 						/*me.lookupReference('timecardHeaderId').setValue(responseObj.timecardHeaderId);
 						me.lookupReference('employeeGrossField').setValue(responseObj.totalEmployeeGross);
