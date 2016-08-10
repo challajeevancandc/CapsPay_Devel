@@ -7,7 +7,8 @@
 Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.eoremployeesearch-viewmodel',
-	requires : ['CapsPay.model.eor.EorEmployee'],
+	requires : ['CapsPay.model.eor.EorEmployee',
+	            'CapsPay.model.eor.EorEmployeeExternal'],
 	stores : {
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {
@@ -62,6 +63,19 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
 					type : 'json',
 					rootProperty : 'data',
 					totalProperty : 'total'
+				}
+			}
+		},
+		
+		eorEmpolyeeExternalSearchList : {
+			model : 'CapsPay.model.eor.EorEmployeeExternal',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeExternalSearch',
+				reader : {
+					type : 'json',
+					rootProperty : ''
 				}
 			}
 		}
