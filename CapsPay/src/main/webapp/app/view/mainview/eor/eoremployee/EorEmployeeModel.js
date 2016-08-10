@@ -805,7 +805,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		eorEmployeeTrustFundListTab : {
 			model : 'CapsPay.model.eor.EorEmployeeMinorTrustFund',
 			autoLoad : false,
-			autoDestroy : true,
+			//autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId',

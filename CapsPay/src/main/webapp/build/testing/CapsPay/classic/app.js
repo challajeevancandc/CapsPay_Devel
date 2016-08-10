@@ -197977,8 +197977,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
                         me.lookupReference('headerClientCombo').hide();
                         me.lookupReference('headerClientComboDspField').show();
                         me.lookupReference('headerClientComboDspField').setValue(me.lookupReference('headerClientCombo').getRawValue());
+                        me.lookupReference('headerBatchType').hide();
                     }
-                    /*me.lookupReference('headerBatchType').hide();*/
                     if (localStorage.getItem('projectId') == '0') {
                         //load current tracking key detail,current client data and current project data
                         me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), clientComboStore.getAt(recordIndex).get('trackingKeySetId'));
@@ -293910,12 +293910,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             me.lookupReference('dspDueDate').show();
             me.lookupReference('dspCreatedDate').show();
         } else {
-            /*me.lookupReference('cbNotes').hide();*/
+            me.lookupReference('cbNotes').hide();
             me.lookupReference('cbFlagged').hide();
             me.lookupReference('cbErrors').hide();
             me.lookupReference('dspFlagged').hide();
             me.lookupReference('dspErrors').hide();
+            me.lookupReference('dspDueDate').hide();
             me.lookupReference('dspTotalEstimated').hide();
+            me.lookupReference('saerchField').hide();
         }
         if (Helper.isHideGross()) {
             me.lookupReference('dspTotalGross').hide();
@@ -294142,6 +294144,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             me.lookupReference('tbPointZeroBtn').show();
             me.lookupReference('tbTCReportBtn').show();
             me.lookupReference('tbBatchCompleteBtn').show();
+            me.lookupReference('batchEntryAuditBtn').hide();
         }
     },
     setButtonsForBatchType: function() {
@@ -294589,6 +294592,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
                             xtype: 'fieldcontainer',
                             layout: 'vbox',
                             fieldLabel: 'dummy',
+                            reference: 'saerchField',
                             labelStyle: 'visibility:hidden;',
                             items: [
                                 {
@@ -307974,6 +307978,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             me.lookupReference('txtDueDate').hide();
             me.lookupReference('payPremiumOvertimeCb').hide();
             me.lookupReference('dspNote').hide();
+            me.lookupReference('tbDeleteBtn').disable();
+            me.lookupReference('tbCopyToDiffProjectsBtn').disable();
         }
         if (Helper.isProjectUser()) {
             me.lookupReference('searchBatchStatusCmb').setValue('Open');
@@ -308030,8 +308036,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         var me = this;
         me.loadBatchList();
     },
-    showAllProjectBatchClick: function() {
+    showAllProjectBatchClick: function(field, newValue, oldValue, eOpts) {
         var me = this;
+        if (newValue) {
+            me.lookupReference('projectNameColumn').show();
+        } else {
+            me.lookupReference('projectNameColumn').hide();
+        }
         me.loadBatchList();
     },
     loadBatchList: function() {
@@ -308470,6 +308481,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             } else {
                 me.enableOrDisableButtons(false, false, false, false, false, false);
             }
+            if (Helper.isClientUser()) {
+                me.lookupReference('tbDeleteBtn').disable();
+                me.lookupReference('tbCopyToDiffProjectsBtn').disable();
+            }
             me.lookupReference('shootDaysCmb').clearValue();
             var batchDefaultStore = me.getStore('batchDefaultListStore');
             batchDefaultStore.getProxy().setExtraParams({
@@ -308843,13 +308858,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
                 {
                     xtype: 'tbseparator',
                     reference: 'refreshBtnSep'
-                },
-                {
-                    text: 'Clear Filter',
-                    iconCls: 'clearFilter-icon',
-                    disabled: true,
-                    handler: 'onClearFilterBtnClick',
-                    reference: 'clearFilterBtn'
                 }
             ]
         }
@@ -309154,7 +309162,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 									}*/
                                 {
                                     xtype: 'checkcolumn',
-                                    text: 'Working Meal',
+                                    text: 'Walking Meal',
                                     reference: 'isWalkingMealCol',
                                     dataIndex: 'isWalkingMeal',
                                     flex: 1
@@ -310148,6 +310156,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
                 {
                     text: 'Project',
                     dataIndex: 'projectName',
+                    reference: 'projectNameColumn',
                     minWidth: 60,
                     hidden: true
                 },
@@ -326685,7 +326694,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
         eorEmployeeTrustFundListTab: {
             model: 'CapsPay.model.eor.EorEmployeeMinorTrustFund',
             autoLoad: false,
-            autoDestroy: true,
+            //autoDestroy : true,
             proxy: {
                 type: 'ajax',
                 url: 'eorEmployeeController/getEorEmployeeMinorTrustFundListByEorEmployeeId',
@@ -372567,5 +372576,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 

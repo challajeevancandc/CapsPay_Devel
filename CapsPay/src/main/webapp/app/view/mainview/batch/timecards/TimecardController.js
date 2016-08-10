@@ -2582,12 +2582,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('dspDueDate').show();
 			me.lookupReference('dspCreatedDate').show();
 		} else {
-			/*me.lookupReference('cbNotes').hide();*/
+			me.lookupReference('cbNotes').hide();
 			me.lookupReference('cbFlagged').hide();
 			me.lookupReference('cbErrors').hide();
 			me.lookupReference('dspFlagged').hide();
 			me.lookupReference('dspErrors').hide();
+			me.lookupReference('dspDueDate').hide();
 			me.lookupReference('dspTotalEstimated').hide();
+			
+			me.lookupReference('saerchField').hide();
 		}
 		
 		if(Helper.isHideGross()) {
@@ -2827,6 +2830,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbPointZeroBtn').show();
 			me.lookupReference('tbTCReportBtn').show();
 			me.lookupReference('tbBatchCompleteBtn').show();
+			me.lookupReference('batchEntryAuditBtn').hide();
 		}
 	},
 	
