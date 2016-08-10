@@ -82,6 +82,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				xtype : 'fieldcontainer',
 				layout : 'vbox',
 				fieldLabel : 'dummy',
+				reference : 'saerchField',
 				labelStyle : 'visibility:hidden;',
 				items : [ {
 					xtype : 'button',
