@@ -74,6 +74,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFirstCompute = false;
+		boolean isFringeError = false;
 		try {
 			if(crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
@@ -85,12 +86,14 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
 					Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
 					if (!result) {
-						crewTimecardHeaderDto.setFringeStatus("fringeError");
+						isFringeError = true;
+//						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				} else {
 					Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
 					if (!result) {
-						crewTimecardHeaderDto.setFringeStatus("fringeError");
+						isFringeError = true;
+//						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				}
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();
@@ -99,7 +102,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				if (crewTimecardHeaderDto.getIsSucces() == 1) {
 					crewTimecardHeaderDto = crewTimecardService.getCrewTimecardHeaderDetail(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getTimecardType(), isFirstCompute);
 					crewTimecardHeaderDto.setIsSucces(isSuccess);
-				
+					if (isFringeError) {
+						crewTimecardHeaderDto.setFringeStatus("fringeError");
+					}
 					if (messages != null && !messages.isEmpty()) {
 						if (crewTimecardHeaderDto.getMessageList() != null) {
 							crewTimecardHeaderDto.getMessageList().addAll(messages);	
