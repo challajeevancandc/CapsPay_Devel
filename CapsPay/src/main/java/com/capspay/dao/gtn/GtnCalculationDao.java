@@ -12,6 +12,7 @@ import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
+import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
@@ -147,5 +148,7 @@ public interface GtnCalculationDao {
 	void updatePsPaymentForGarnishment(List<GtnPsPaymentDto> savedPsPayments);
 
 	SubmitReportAudit saveSubmitReportAuditRow(SubmitReportAudit auditRow);
+
+	List<GtnGarnishmentWorkPeriod> getGarnishmentWorkPeriodList(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeGarnishmentId);
 	
 }

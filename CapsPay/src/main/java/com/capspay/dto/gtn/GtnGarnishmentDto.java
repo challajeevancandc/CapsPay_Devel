@@ -7,7 +7,7 @@ public class GtnGarnishmentDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	private Long eorEmployeeId;
+	private Integer eorEmployeeId;
 
 	private String ssn;
 
@@ -25,7 +25,7 @@ public class GtnGarnishmentDto implements Serializable {
 
 	private Long timecardHeaderId;
 
-	private String workPeriod;
+	private Integer workPeriod;
 
 	private String workMonth;
 
@@ -53,7 +53,7 @@ public class GtnGarnishmentDto implements Serializable {
 
 	private String payCycle;
 
-	private int isReceived668D;
+	private String received668D;
 
 	private BigDecimal finalAmount;
 
@@ -93,11 +93,11 @@ public class GtnGarnishmentDto implements Serializable {
 	
 	private BigDecimal periodNetAmount;
 	
-	public Long getEorEmployeeId() {
+	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
 
-	public void setEorEmployeeId(Long eorEmployeeId) {
+	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
 
@@ -165,11 +165,11 @@ public class GtnGarnishmentDto implements Serializable {
 		this.timecardHeaderId = timecardHeaderId;
 	}
 
-	public String getWorkPeriod() {
+	public Integer getWorkPeriod() {
 		return workPeriod;
 	}
 
-	public void setWorkPeriod(String workPeriod) {
+	public void setWorkPeriod(Integer workPeriod) {
 		this.workPeriod = workPeriod;
 	}
 
@@ -275,14 +275,6 @@ public class GtnGarnishmentDto implements Serializable {
 
 	public void setPayCycle(String payCycle) {
 		this.payCycle = payCycle;
-	}
-
-	public int getIsReceived668D() {
-		return isReceived668D;
-	}
-
-	public void setIsReceived668D(int isReceived668D) {
-		this.isReceived668D = isReceived668D;
 	}
 
 	public BigDecimal getFinalAmount() {
@@ -435,6 +427,14 @@ public class GtnGarnishmentDto implements Serializable {
 
 	public void setPeriodNetAmount(BigDecimal periodNetAmount) {
 		this.periodNetAmount = periodNetAmount;
+	}
+
+	public String getReceived668D() {
+		return received668D;
+	}
+
+	public void setReceived668D(String received668d) {
+		received668D = received668d;
 	}
 
 }

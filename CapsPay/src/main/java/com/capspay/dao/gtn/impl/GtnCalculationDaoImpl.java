@@ -25,6 +25,7 @@ import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
+import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
@@ -542,6 +543,16 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	public void updatePsPaymentForGarnishment(List<GtnPsPaymentDto> savedPsPayments) {
 		logger.info("GtnCalculationDaoImpl -> updatePsPaySheetForGarnishment");
 		sessionTemplate.update("gtnCalculationSqlMap.updatePsPaymentForGarnishment", savedPsPayments);
+	}
+	
+	@Override
+	public List<GtnGarnishmentWorkPeriod> getGarnishmentWorkPeriodList(final Long invoiceGroupId, final Integer eorEmployeeId, final Integer eorEmployeeGarnishmentId) {
+		logger.info("GtnCalculationDaoImpl -> getGarnishmentList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("eorEmployeeGarnishmentId", eorEmployeeGarnishmentId);
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getGarnishmentWorkPeriodList", params);
 	}
 	
 	@Override

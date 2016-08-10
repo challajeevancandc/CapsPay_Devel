@@ -42,6 +42,7 @@ import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
 import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
+import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
@@ -987,6 +988,12 @@ import com.symmetry.ste.FederalFilingStatus;
 	public void removeAuditRowById(Map<String, String> deleteParams) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> removeAuditRowById");
 		submitReportDao.removeAuditRowById(deleteParams);
+	}
+	
+	@Override
+	public List<GtnGarnishmentWorkPeriod> getGarnishmentWorkPeriodList(final Long invoiceGroupId, final Integer eorEmployeeId, final Integer eorEmployeeGarnishmentId) {
+		logger.info("GtnCalculationServiceImpl -> getGarnishmentWorkPeriodList");
+		return gtnCalculationDao.getGarnishmentWorkPeriodList(invoiceGroupId, eorEmployeeId, eorEmployeeGarnishmentId);
 	}
 }
 

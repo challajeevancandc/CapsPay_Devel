@@ -29,6 +29,7 @@ import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +50,7 @@ import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.PrinterAudit;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
+import com.capspay.utils.GtnConstants;
 import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
@@ -676,7 +678,7 @@ public class GtnCheckPrintServiceImpl implements GtnCheckPrintService {
 	private void setInvoiceGroupStatus(long invoiceGroupId, InvoiceGroupStatusEnum status) {
 		InvoiceGroup invoiceGroup = invoiceGroupMap.get(invoiceGroupId);
 		String currentStatus = invoiceGroup.getStatus();
-		if (currentStatus != null && !currentStatus.isEmpty() && currentStatus.equals(InvoiceGroupStatusEnum.Running.name())) {
+		if (StringUtils.isNotBlank(currentStatus) && currentStatus.equals(GtnConstants.RUNNING)) {
 			invoiceGroup.setStatus(status.name());
 			try {
 				if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {

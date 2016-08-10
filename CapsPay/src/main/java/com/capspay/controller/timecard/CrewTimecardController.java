@@ -113,21 +113,15 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				
 				if (crewTimecardHeaderDto != null && crewTimecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
 					// Re-Calculate Deductions  
-					/*DateConverter dateConverter = new DateConverter();
-					dateConverter.setPattern("yyyy-MM-dd hh:mm:ss.zzz");
-					BeanUtilsBean.getInstance().getConvertUtils().register(dateConverter, Date.class);
-					BeanUtilsBean.getInstance().getConvertUtils().register(false, true, 0);*/
-					
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}
 			}
-			
-			System.out.println(crewTimecardHeaderDto.getMessageList());
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			e.printStackTrace();
+			logger.error(e.getMessage());
 			throw e;
 		}
 	}
