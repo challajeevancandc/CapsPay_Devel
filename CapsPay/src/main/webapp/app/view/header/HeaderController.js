@@ -695,7 +695,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 								me.lookupReference('headerClientCombo').hide();
 								me.lookupReference('headerClientComboDspField').show();
 								me.lookupReference('headerClientComboDspField').setValue(me.lookupReference('headerClientCombo').getRawValue());
-								/*me.lookupReference('headerBatchType').hide();*/
+								me.lookupReference('headerBatchType').hide();
 							}
 							
 							if (localStorage.getItem('projectId') == '0') {
