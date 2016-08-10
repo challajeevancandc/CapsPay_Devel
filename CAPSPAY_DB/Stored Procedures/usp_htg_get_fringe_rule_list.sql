@@ -82,6 +82,14 @@ AS
                  #tmp_tcg_scale_cards tcgsc
           WHERE  Tcg.timecard_gross_id = Tcgsc.timecard_gross_id
 
+
+		UPDATE #tmp_gross_lines
+          SET    benefit_hourly_scale_rate = isnull(Tcgsc.benefit_hourly_scale_rate, 0),
+                 hourly_scale_rate = isnull(Tcgsc.hourly_scale_rate, 0)
+          FROM   #tmp_gross_lines tcg,
+                 #tmp_tcg_scale_cards tcgsc
+          WHERE  Tcg.timecard_gross_id = Tcgsc.timecard_gross_id
+
           --
           IF OBJECT_ID('tempdb..#tmp_tcg_np') IS NOT NULL
             DROP TABLE #tmp_tcg_np
