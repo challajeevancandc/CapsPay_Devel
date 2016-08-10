@@ -1108,6 +1108,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.setTotals(hourcardGrossStore);
 		me.modifiedRecords.push(hourcardGross);
 		me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
+		me.lookupReference('workStartDateField').focus();
 	},
 	
 	setColor : function(hourcardGross, i) {
@@ -2038,6 +2039,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				hourcardGross.commit();
 				me.modifiedRecords.push(hourcardGross);
 			}
+			me.lookupReference('hourCardForm').reset();
 		} else {
 			 me.getStore('hourTimecardList').removeAll();
 			 me.keepHourcardGrossList = false;
@@ -2078,6 +2080,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			me.lookupReference('sickTimeAccrualCheckBox').hide();
 			me.lookupReference('sickTimeAccrualCheckBox').setValue(false);
 		}*/
+		me.lookupReference('workStartDateField').focus();
 	},
 	
 	initializeRevertButton : function(timecardType, prevTimecardType) {
