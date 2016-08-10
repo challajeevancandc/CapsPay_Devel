@@ -7,8 +7,8 @@ SET Ansi_nulls ON
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT,
-                                                            @P_Pay_Date         DATE,
-                                                            @P_User_Id          INT
+                                                             @P_Pay_Date         DATE,
+                                                             @P_User_Id          INT
 AS
   BEGIN
       SET Nocount ON;
@@ -66,11 +66,14 @@ AS
                     mt_work_state.percentage AS mt_work_state_Percentage,
                     mt_res_state.minimum_contract_amount AS mt_res_state_Min_Contract_Amount,
                     mt_work_state.minimum_contract_amount AS mt_work_state_Min_Contract_Amount,
-				DATEADD(YEAR,18,emp_m.Birth_Date) AS [Expiry_Date]
+                    DATEADD(Year, 18, emp_m.birth_date) AS [Expiry_Date],
+                    emp_m.birth_date
           INTO      #tmp_minor_trust
           FROM      #tmp_gross_lines tcg
-		JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tcg.eor_employee_id AND emp.Is_Deleted=0
-		JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
+          JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
+                                                   AND emp.is_deleted = 0
+          JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                            AND emp_m.is_deleted = 0
           JOIN      Capspay.Eo_Eor_Employee_Address res_addr ON res_addr.eor_employee_id = tcg.eor_employee_id
                                                                 AND res_addr.is_deleted = 0
                                                                 AND res_addr.addr_type = 'P'
@@ -99,8 +102,8 @@ AS
                     NULL AS Pr_Vendor2_Id,
                     iif(is_match_res_state = 1
                         AND is_match_work_state = 1, resident_state, work_state) AS State,
-                    GETDATE() AS Effective_Date,
-                     [Expiry_Date] AS [Expiry_Date],
+                    birth_date AS Effective_Date,
+                    mt.[expiry_date] AS [Expiry_Date],
                     NULL AS Account_Number,
                     iif(is_match_res_state = 1
                         AND is_match_work_state = 1, mt_res_state_percentage, mt_work_state_percentage) AS Withhold_Percent,
@@ -123,6 +126,66 @@ AS
                       OR is_match_work_state = 1)
                     AND emp_res_mtf.eor_employee_id IS NULL
                     AND emp_work_mtf.eor_employee_id IS NULL
+
+          IF(@@ROWCOUNT >= 1)
+            BEGIN
+                INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,
+                             message,
+                             is_deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+                SELECT     DISTINCT
+                           pb.invoice_id,
+                           NULL AS Invoice_Sheet_Id,
+                           'GTN-Eor' AS Message_Type,
+                           'Created MTF for State - '
+                           + iif(is_match_res_state = 1 AND is_match_work_state = 1, resident_state, work_state)
+                           + ' for Employee - ' + cl_emp.ssn + ' - '
+                           + cl_emp.last_name + ', ' + cl_emp.first_name
+                           + ' in Batch ' + CONVERT(VARCHAR, pb.batch_id) AS [Message],
+                           0 AS Is_Deleted,
+                           GETDATE() AS created_on,
+                           @P_User_Id AS Created_By,
+                           @P_Invoice_Group_Id AS Invoice_Group_Id,
+                           'W' AS Severity
+                FROM       Capspay.Pr_Invoice inv
+                INNER JOIN Capspay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                  AND pb.is_deleted = 0
+                INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+                                                             AND tch.is_deleted = 0
+                INNER JOIN Capspay.Em_Project_Employee proj_emp ON proj_emp.project_employee_id = tch.project_employee_id
+                                                                   AND proj_emp.is_deleted = 0
+                INNER JOIN Capspay.Em_Employee cl_emp ON cl_emp.employee_id = proj_emp.employee_id
+                                                         AND cl_emp.is_deleted = 0
+                INNER JOIN #tmp_minor_trust mt ON mt.eor_employee_id = isnull(tch.eor_employee_id, cl_emp.eor_employee_id)
+                WHERE      inv.is_deleted = 0
+                           AND inv.invoice_group_id = @P_Invoice_Group_Id
+
+                INSERT INTO Capspay.Su_Text
+                            (parent_table,
+                             parent_key,
+                             updated_on,
+                             comment,
+                             is_show_on_invoice,
+                             is_deleted,
+                             update_count,
+                             updated_by)
+                SELECT DISTINCT
+                       'EORTF' AS parent_table,
+                       mt.eor_employee_id,
+                       GETDATE() AS updated_on,
+                       'System automatically added MTF' AS comment,
+                       0 AS is_show_on_Invoice,
+                       0 AS is_deleted,
+                       0 AS update_count,
+                       @P_User_Id AS updated_by
+                FROM   #tmp_minor_trust mt
+            END
 
           IF OBJECT_ID('tempdb..#tmp_mtf') IS NOT NULL
             DROP TABLE #tmp_mtf
