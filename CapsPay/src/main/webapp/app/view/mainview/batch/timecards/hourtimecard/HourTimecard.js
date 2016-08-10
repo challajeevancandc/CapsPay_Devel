@@ -211,6 +211,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 											
 											items : [{
 												xtype : 'form',
+												reference : 'hourCardForm',
 												layout : 'vbox',
 												defaults : {
 													style : 'margin-left : 5px;'
