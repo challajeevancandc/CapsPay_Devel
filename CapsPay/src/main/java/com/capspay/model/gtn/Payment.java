@@ -76,7 +76,7 @@ public class Payment implements Serializable {
 	@Column(name = "Update_Count")
 	private Integer updateCount;
 
-	@Column(name = "Created_On")
+	@Column(name = "Created_On", updatable = false)
 	private Date createdOn;
 
 	@Column(name = "Cleared_Datetime")

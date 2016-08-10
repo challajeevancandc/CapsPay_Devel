@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,30 +35,30 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
     AdjustTaxesDao adjustTaxesDao;
 
     @Override
-    public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
-	logger.info("AdjustBillingServiceImpl -> getAdjustEorEmployeeList");
-	List<AdjustBillingEmployeeComboDto> eorTaxEmployeeList = new ArrayList<AdjustBillingEmployeeComboDto>();
-	try {
-	    eorTaxEmployeeList = this.adjustTaxesDao.getAdjustEorEmployeeList(invoiceGroupId);
-	    return eorTaxEmployeeList;
-	} catch (Exception e) {
-	    e.printStackTrace();
-	    throw e;
+	public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
+		logger.info("AdjustBillingServiceImpl -> getAdjustEorEmployeeList");
+		List<AdjustBillingEmployeeComboDto> eorTaxEmployeeList = new ArrayList<AdjustBillingEmployeeComboDto>();
+		try {
+			eorTaxEmployeeList = this.adjustTaxesDao.getAdjustEorEmployeeList(invoiceGroupId);
+			return eorTaxEmployeeList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
-    }
 
     @Override
-    public List<EorTaxDto> getAdjustEorTaxList(Long invoiceGroupId, Long eorEmployeeId) throws Exception {
-	logger.info("AdjustBillingServiceImpl -> getAdjustBillingList");
-	List<EorTaxDto> eorTaxResultList = new ArrayList<EorTaxDto>();
-	try {
-	    eorTaxResultList = this.adjustTaxesDao.getAdjustEorTaxList(invoiceGroupId, eorEmployeeId);
-	    return eorTaxResultList;
-	} catch (Exception e) {
-	    e.printStackTrace();
-	    throw e;
+	public List<EorTaxDto> getAdjustEorTaxList(Long invoiceGroupId, Long eorEmployeeId) throws Exception {
+		logger.info("AdjustBillingServiceImpl -> getAdjustBillingList");
+		List<EorTaxDto> eorTaxResultList = new ArrayList<EorTaxDto>();
+		try {
+			eorTaxResultList = this.adjustTaxesDao.getAdjustEorTaxList(invoiceGroupId, eorEmployeeId);
+			return eorTaxResultList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
-    }
 
     @Override
 	public List<EorTaxDto> updateEorTaxes(List<EorTaxDto> eorTaxList) throws Exception {
@@ -71,6 +72,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 		Map<Long, List<EorTaxDto>> paySheetList = new HashMap<Long, List<EorTaxDto>>();
 		List<EorTaxDto> eorTaxResultList = new ArrayList<EorTaxDto>();
 		EorTax eorTax = new EorTax();
+		
 		for (EorTaxDto taxRow : eorTaxList) {
 			if (paySheetList.containsKey(taxRow.getPaySheetId())) {
 				paySheetList.get(taxRow.getPaySheetId()).add(taxRow);
@@ -82,15 +84,14 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 		}
 		for (Long paySheetId : paySheetList.keySet()) {
 			try {
-
-				PaySheetDto paySheet = this.adjustTaxesDao.getPaysheetDetailsById(paySheetId);
+				PaySheetDto paySheet = adjustTaxesDao.getPaysheetDetailsById(paySheetId);
 				// Fetch the paysheet net and recoup amount
 				Long invoiceGroupId = paySheet.getInvoiceGroupId();
 				Map<String, Long> params = new HashMap<String, Long>();
 				params.put("invoiceGroupId", invoiceGroupId);
 				params.put("paySheetId", paySheetId);
 
-				EorNetRecoupDto paySheetNetRecoup = this.adjustTaxesDao.getEorNetRecoupDetails(invoiceGroupId, paySheetId);
+				EorNetRecoupDto paySheetNetRecoup = adjustTaxesDao.getEorNetRecoupDetails(invoiceGroupId, paySheetId);
 
 				netAmount = paySheet.getNetAmount().add(BigDecimal.ZERO); // make a copy
 
@@ -109,6 +110,7 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 					if (eorTax.getTimecardHeaderVoidId() == null || eorTax.getTimecardHeaderVoidId() == 0) {
 						eorTax.setTimecardHeaderVoidId(null);
 					}
+					eorTax.setUpdateDatetime(new Date());
 					adjustTaxesDao.updateEorTaxes(eorTax);
 
 				}
@@ -128,7 +130,6 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
 				} else {
 					// tax diff is neg, so decrease recoup && maybe add to net
-
 					if (recoupAmount.add(deltaAmount).compareTo(BigDecimal.ZERO) >= 0) {
 						deltaRecoup = deltaAmount.add(BigDecimal.ZERO);
 						recoupAmount = recoupAmount.add(deltaRecoup); 
@@ -140,7 +141,6 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						deltaRecoup = (BigDecimal.ZERO).subtract(recoupAmount); 
 						recoupAmount = BigDecimal.ZERO;
 					}
-
 				}
 
 				if (deltaAmount.compareTo(BigDecimal.ZERO) != 0) {
@@ -164,22 +164,17 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
 						 adjustTaxesDao.updateRecoupOffsettingDeduction(paySheetNetRecoup);
 
-					} else {
-						if (paySheetNetRecoup.getIsAdjustmentBatch() == 1) {
-							if (paySheetNetRecoup.getTimecardHeaderId() != 0) {
-							Boolean result = adjustTaxesDao.insertRecoupAndOffsettingDeductions(invoiceGroupId, updateUser, paySheet.getEorEmployeeId(),
-											paySheet.getSsn(), paySheet.getPayee(),
-											paySheetNetRecoup.getTimecardHeaderId(),
-											paySheetId, recoupAmount.abs().toString());
-							}
+					} else if (paySheetNetRecoup.getIsAdjustmentBatch() == 1) {
+						if (paySheetNetRecoup.getTimecardHeaderId() != 0) {
+							adjustTaxesDao.insertRecoupAndOffsettingDeductions(invoiceGroupId, updateUser, paySheet.getEorEmployeeId(), paySheet.getSsn(), paySheet.getPayee(), paySheetNetRecoup.getTimecardHeaderId(), paySheetId, recoupAmount.abs().toString());
 						}
 					}
 				}
 
-					// Get a list of payments to apply the deltaAmt to.
+				// Get a list of payments to apply the deltaAmt to.
 
-					List<PaymentDto> paymentRows = adjustTaxesDao.getPaymentForPaySheet(paySheetId);
-					if (!paymentRows.isEmpty()){
+				List<PaymentDto> paymentRows = adjustTaxesDao.getPaymentForPaySheet(paySheetId);
+				if (!paymentRows.isEmpty()) {
 					for (PaymentDto paymentRow : paymentRows) {
 						paymentRow.setAmount(paymentRow.getAmount().subtract(deltaAmount));
 						if (paymentRow.getAmount().compareTo(BigDecimal.ZERO) < 0) {
@@ -191,7 +186,13 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						paymentRow.setUpdateUser(updateUser);
 						Payment payment = new Payment();
 						BeanUtils.copyProperties(paymentRow, payment);
+						payment.setIsDeleted(0);
+						payment.setUpdateCount(paymentRow.getUpdateCount() + 1);
+						payment.setUpdatedOn(new Date());
+						payment.setUpdatedBy(paymentRow.getUpdateUser());
+						payment.setIsSepExpense(paymentRow.getIsSepExpense());
 						
+						payment.setPaymentId(paymentRow.getPaymentId());
 						if (payment.getBankId() == null || payment.getBankId() == 0) {
 							payment.setBankId(null);
 						}
@@ -201,15 +202,14 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						if (payment.getPaymentVoidFromId() == null || payment.getPaymentVoidFromId() == 0) {
 							payment.setPaymentVoidFromId(null);
 						}
-						int updated = adjustTaxesDao.updatePayment(payment);
+						adjustTaxesDao.updatePayment(payment);
 
 						// If deltaAmt is zero we're done
 						if (deltaAmount.compareTo(BigDecimal.ZERO) == 0)
 							break;
 					}
 				}
-			}
-			 catch (BeansException e) {
+			} catch (BeansException e) {
 				e.printStackTrace();
 				throw e;
 			}
@@ -220,6 +220,5 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
     public void setAdjustTaxesDao(AdjustTaxesDao adjustTaxesDao) {
         this.adjustTaxesDao = adjustTaxesDao;
     }
-
     
 }
