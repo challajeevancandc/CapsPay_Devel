@@ -121,7 +121,6 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					reference : 'tk1Name',
 					maxWidth : 150,
 					maxLength : 20,
-					allowBlank : false,
 					name : 'tk1Value'
 				}, {
 					xtype : 'customtextfield',
