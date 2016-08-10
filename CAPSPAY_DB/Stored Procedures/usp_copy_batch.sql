@@ -1325,7 +1325,7 @@ AS
                           Tcg.contract_id,
                           Tcg.union_local_id,
                           Tcg.union_id,
-                          COALESCE(Tcg.project_location_id,tcd.project_location_id,tch.project_location_id),
+                          COALESCE(Tcg.project_location_id,Tcdnew.project_location_id,Tchnew.project_location_id),
                           Tcg.expense_location,
                           Tcg.occupation_id,
                           Tcg.location_id
