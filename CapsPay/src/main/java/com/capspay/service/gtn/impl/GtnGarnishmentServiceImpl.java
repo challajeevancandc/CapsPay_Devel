@@ -3,6 +3,7 @@ package com.capspay.service.gtn.impl;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dto.gtn.GtnGarnishmentDto;
+import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnGarnishmentService;
@@ -44,73 +46,111 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 			List <GtnPsDeductionDto> employeeGarnishments = new ArrayList<GtnPsDeductionDto>();
 			
 			if (garnishmentList != null && !garnishmentList.isEmpty()) {
-				for (GtnGarnishmentDto garnishmentDto : garnishmentList) {
-					if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-						// It is calculated based on check date
-						BigDecimal garnishmentAmount = garnishmentDto.getDisposibleIncome()
-								.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
-								.setScale(2, RoundingMode.HALF_UP);
+				Iterator<GtnGarnishmentDto> iterator = garnishmentList.iterator();
+				
+				GtnGarnishmentDto garnishmentDto = iterator.next();
+				
+				while (garnishmentDto != null) {
+					BigDecimal netAmount = garnishmentDto.getNetAmount();
+					Integer eorEmployeeId = garnishmentDto.getEorEmployeeId();
+					
+					while (eorEmployeeId.equals(garnishmentDto.getEorEmployeeId())) {
 						
-						
-						BigDecimal amountDue = garnishmentDto.getAmountDue();
-						
-						// Check whether YTD crossed
-						
-						if (amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount()) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0) {
-							// Already met the limit, no need to process this garnishment
-							// If disposible income is less than the federal minimum wage
-							continue;
+
+						if ("STATE".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "OTHERS".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+							// It is calculated based on check date
+							BigDecimal garnishmentAmount = garnishmentDto.getDisposibleIncome()
+									.multiply(garnishmentDto.getMaxPeriodPct()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
+									.setScale(2, RoundingMode.HALF_UP);
+							
+							
+							BigDecimal amountDue = garnishmentDto.getAmountDue();
+							
+							// Check whether YTD crossed
+							
+							if (amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount()) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0) {
+								// Already met the limit, no need to process this garnishment
+								// If disposible income is less than the federal minimum wage
+								continue;
+							}
+							
+							amountDue = amountDue.subtract(garnishmentDto.getYtdGarnishmentAmount());						
+							// Check for DUE amount
+							if (garnishmentAmount.compareTo(garnishmentDto.getAmountDue()) > 0) {
+								garnishmentAmount = garnishmentDto.getAmountDue();
+							}
+							
+							GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
+							employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
+							employeeGarnishment.setAmountCalculatedOn(garnishmentDto.getNetAmount());
+							employeeGarnishment.setCalcBy("FLAT");
+							employeeGarnishment.setDeductionAmount(garnishmentAmount);
+							employeeGarnishment.setEorEmployeeMtfId(null);
+							employeeGarnishment.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
+							employeeGarnishment.setIsNotTaken(0);
+							employeeGarnishment.setDeductionDate(DateUtil.getCurrentDate());
+							employeeGarnishment.setUpdatedBy(updateUser);
+							employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
+							employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
+							employeeGarnishment.setWorkPeriod(garnishmentDto.getWorkPeriod());
+							
+							employeeGarnishments.add(employeeGarnishment);
+						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+							// It is calculated based on work period
+							
+							List<GtnGarnishmentWorkPeriod> garnishmentWorkPerildList = gtnCalculationService.getGarnishmentWorkPeriodList(invoiceGroupId, garnishmentDto.getEorEmployeeId(), garnishmentDto.getEorEmployeeGarnishmentId());
+							
+							BigDecimal subNetAmount = netAmount.divide(new BigDecimal(garnishmentWorkPerildList.size()), RoundingMode.HALF_UP);
+							
+							BigDecimal decimalAmount = netAmount.subtract(subNetAmount.multiply(new BigDecimal(garnishmentWorkPerildList.size())));
+							
+							for (GtnGarnishmentWorkPeriod gtnGarnishmentWorkPeriod : garnishmentWorkPerildList) {
+								// get garnishment amount based on his net amount and period net amount
+								BigDecimal garnishmentAmount = subNetAmount.subtract(garnishmentDto.getAmountDue());
+								
+								// Already paid for this period. Take full amount.
+								if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
+									garnishmentAmount = subNetAmount;
+								}
+								garnishmentAmount = garnishmentAmount.add(decimalAmount);
+								decimalAmount = BigDecimal.ZERO;
+								// Still has not met the exempt amount. dont deduction IRS LEVY
+								if (garnishmentAmount.compareTo(BigDecimal.ZERO) < 0) {
+									continue;
+								}
+								
+								netAmount = netAmount.subtract(garnishmentAmount);
+								
+								GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
+								employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
+								employeeGarnishment.setAmountCalculatedOn(garnishmentDto.getNetAmount());
+								employeeGarnishment.setCalcBy("FLAT");
+								employeeGarnishment.setDeductionAmount(garnishmentAmount);
+								employeeGarnishment.setEorEmployeeMtfId(null);
+								employeeGarnishment.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
+								employeeGarnishment.setIsNotTaken(0);
+								employeeGarnishment.setDeductionDate(DateUtil.getCurrentDate());
+								employeeGarnishment.setUpdatedBy(updateUser);
+								employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
+								employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
+								employeeGarnishment.setWorkPeriod(gtnGarnishmentWorkPeriod.getWorkPeriod());
+								employeeGarnishments.add(employeeGarnishment);
+							}
+						} else if ("SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+							// It will be calculated based on work period 
 						}
+					
 						
-						amountDue = amountDue.subtract(garnishmentDto.getYtdGarnishmentAmount());						
-						// Check for DUE amount
-						if (garnishmentAmount.compareTo(garnishmentDto.getAmountDue()) > 0) {
-							garnishmentAmount = garnishmentDto.getAmountDue();
+						
+						if (iterator.hasNext()) {
+							garnishmentDto = iterator.next();
+							eorEmployeeId =  garnishmentDto.getEorEmployeeId();
+						} else {
+							garnishmentDto = null;
+							break;
 						}
-						
-						GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
-						employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
-						employeeGarnishment.setAmountCalculatedOn(garnishmentDto.getNetAmount());
-						employeeGarnishment.setCalcBy("FLAT");
-						employeeGarnishment.setDeductionAmount(garnishmentAmount);
-						employeeGarnishment.setEorEmployeeMtfId(null);
-						employeeGarnishment.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
-						employeeGarnishment.setIsNotTaken(0);
-						employeeGarnishment.setDeductionDate(DateUtil.getCurrentDate());
-						employeeGarnishment.setUpdatedBy(updateUser);
-						employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
-						employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
-						
-						employeeGarnishments.add(employeeGarnishment);
-					} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-						// It is calculated based on check date
-						
-						// get garnishment amount based on his net amount and period net amount
-						BigDecimal garnishmentAmount = garnishmentDto.getNetAmount().add(garnishmentDto.getPeriodNetAmount()).subtract(garnishmentDto.getAmountDue());
-						
-						// Still has not met the exempt amount. dont deduction IRS LEVY
-						if (garnishmentAmount.compareTo(BigDecimal.ZERO) < 0) {
-							continue;
-						}
-						
-						GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
-						employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
-						employeeGarnishment.setAmountCalculatedOn(garnishmentDto.getNetAmount());
-						employeeGarnishment.setCalcBy("FLAT");
-						employeeGarnishment.setDeductionAmount(garnishmentAmount);
-						employeeGarnishment.setEorEmployeeMtfId(null);
-						employeeGarnishment.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
-						employeeGarnishment.setIsNotTaken(0);
-						employeeGarnishment.setDeductionDate(DateUtil.getCurrentDate());
-						employeeGarnishment.setUpdatedBy(updateUser);
-						employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
-						employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
-						
-						employeeGarnishments.add(employeeGarnishment);
-						
-					} else if ("SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-						// It will be calculated based on work period 
 					}
+					
 				}
 			}
 			

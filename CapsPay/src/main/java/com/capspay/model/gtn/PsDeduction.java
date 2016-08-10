@@ -60,6 +60,9 @@ public class PsDeduction implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updatedBy;
+	
+	@Column(name = "Work_Period")
+	private Integer workPeriod;
 
 	public Long getPsDeductionId() {
 		return psDeductionId;
@@ -171,6 +174,14 @@ public class PsDeduction implements Serializable {
 
 	public void setUpdatedBy(Integer updatedBy) {
 		this.updatedBy = updatedBy;
+	}
+
+	public Integer getWorkPeriod() {
+		return workPeriod;
+	}
+
+	public void setWorkPeriod(Integer workPeriod) {
+		this.workPeriod = workPeriod;
 	}
 
 }

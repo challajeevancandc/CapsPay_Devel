@@ -402,4 +402,8 @@
 			WHERE Ps_Payment_Id = #{sheet.psPaymentId}
 		</foreach>
 	 </update>
+	 
+	 <select id="getGarnishmentWorkPeriodList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnGarnishmentWorkPeriod">
+	 	EXEC [CapsPay].[usp_gtn_get_garnishment_work_period_list] #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeGarnishmentId}
+	 </select>
 </mapper>

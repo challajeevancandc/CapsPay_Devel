@@ -35,6 +35,8 @@ public class GtnPsDeductionDto implements Serializable {
 	private Date updatedOn;
 
 	private Integer updatedBy;
+	
+	private Integer workPeriod;
 
 	public Long getPsDeductionId() {
 		return psDeductionId;
@@ -146,6 +148,14 @@ public class GtnPsDeductionDto implements Serializable {
 
 	public void setUpdatedBy(Integer updatedBy) {
 		this.updatedBy = updatedBy;
+	}
+
+	public Integer getWorkPeriod() {
+		return workPeriod;
+	}
+
+	public void setWorkPeriod(Integer workPeriod) {
+		this.workPeriod = workPeriod;
 	}
 
 }
