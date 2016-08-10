@@ -1066,8 +1066,8 @@ public class HtgServiceImpl implements HtgService
 				tcg.setPayTypeCode("DAY");
 				tcg.setMp1Units(0);
 				tcg.setMp2Units(0);
-				tcg.setHours(BigDecimal.ONE);
-				tcg.setActualWorkHours(BigDecimal.ONE);
+				tcg.setHours(BigDecimal.ZERO);
+				tcg.setActualWorkHours(BigDecimal.ZERO);
 				for (TimecardGrossDto timecardGrossDto : timecardGrossList) {
 					tcg.setPensionHours(tcg.getPensionHours().add(timecardGrossDto.getPensionHours()));
 					tcg.setGross(tcg.getGross().add(timecardGrossDto.getGross()));
