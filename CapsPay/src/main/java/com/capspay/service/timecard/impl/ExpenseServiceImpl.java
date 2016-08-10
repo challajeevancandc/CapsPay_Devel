@@ -125,8 +125,10 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
 					expense.setPayTypeId(null);
 				}
-				
-				expense = this.expenseDao.saveOrUpdateExpense(expense);
+				if (expense.getTimecardHeaderId() == null || expense.getTimecardHeaderId() == 0) {
+					expense.setTimecardHeaderId(null);
+				}
+				expense = expenseDao.saveOrUpdateExpense(expense);
 				BeanUtils.copyProperties(expense, expenseDto);
 			return expenseDto;
 		} catch (Exception e) {
