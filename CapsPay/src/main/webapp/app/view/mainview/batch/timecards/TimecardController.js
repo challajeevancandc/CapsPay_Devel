@@ -2740,7 +2740,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('estimatedGrossColumn').setHidden(true);
 		}
 		if (Helper.isClientUser()) {
-			me.lookupReference('notesColumn').setHidden(false);
+			me.lookupReference('notesColumn').setHidden(true);
 		} else {
 			me.lookupReference('notesColumn').setHidden(false);
 		}
@@ -2823,9 +2823,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	
 	setButtonsForExternalUser : function() {
 		var me = this;
-		if (!Helper.isInternalUser()) {
-			me.lookupReference('notesBtn').show();
-			me.lookupReference('notesBtn').enable();
+		if (!Helper.isClientUser()) {
 			me.lookupReference('tbComputeBatchBtn').show();
 			me.lookupReference('tbPointZeroBtn').show();
 			me.lookupReference('tbTCReportBtn').show();

@@ -114,6 +114,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		}, {
 			text : 'Batch Type',
 			dataIndex : 'batchType',
+			reference : 'batchTypeColumn',
 			filterField : true,
 			minWidth : 100
 		}, {
@@ -142,11 +143,13 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		}, {
 			text : 'Notes',
 			dataIndex : 'notes',
+			reference : 'notesColumn',
 			minWidth : 40,
 			filterField : true
 		}, {
 			text : 'Due Date',
 			dataIndex : 'dueDate',
+			reference : 'dueDateColumn',
 			minWidth : 80,
 			filterField : true
 		}, {

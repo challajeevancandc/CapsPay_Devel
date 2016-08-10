@@ -157,7 +157,11 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 				return ;
 			}
 			params.searchBy = ssn;
-			me.getEorEmployeeList(params);
+			if (!Helper.isClientUser()) {
+				me.getEorEmployeeList(params);
+			} else {
+				me.getExternalEorEmployee(params);
+			}
 			
 		} else if(searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
@@ -248,6 +252,37 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 					if (selectedRecord.get('ssn') != ssn) {
 						me.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 					}
+				}
+			}
+		});
+	},
+	
+	getExternalEorEmployee : function (params) {
+		var me = this;
+		var ssn = me.lookupReference('txtSSN').getValue();
+		var eorEmployeeExternalSearchStore = me.getStore('eorEmpolyeeExternalSearchList');
+		eorEmployeeExternalSearchStore.getProxy().setExtraParams({
+			'eorId' : Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue(),
+			'clientId' : Helper.getClientId(),
+			'SSN' : ssn
+		});
+		eorEmployeeExternalSearchStore.load(function(records,operation,success) {
+			if (success) {
+				Ext.MessageBox.hide();
+				if (eorEmployeeExternalSearchStore.getCount() == 0) {
+					me.parentViewController.isExternalUser = 1;
+					me.parentViewController.lookupReference('ssnField').setValue(ssn);
+					me.parentViewController.lookupReference('lastNameField').hide();
+					me.parentViewController.lookupReference('lastNameTextField').show();
+					me.parentViewController.lookupReference('firstNameField').hide();
+					me.parentViewController.lookupReference('firstNameTextField').show();
+					me.parentViewController.getCrewTimecardDefaultsSettingByExternalSsn(ssn, me.getView());
+				} else if (eorEmployeeExternalSearchStore.getCount() == 1) {
+					var selectedRecord = eorEmployeeExternalSearchStore.getAt(0);
+					me.parentViewController.isExternalUser = 0;
+					me.parentViewController.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+					//populate the defaults for this employee
+					me.parentViewController.getCrewTimecardDefaultsSettingBySsn(selectedRecord, me.getView());
 				}
 			}
 		});

@@ -244,6 +244,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			
 			me.lookupReference('tbDeleteBtn').disable();
 			me.lookupReference('tbCopyToDiffProjectsBtn').disable();
+			
+			me.lookupReference('batchTypeColumn').hide();
+			me.lookupReference('notesColumn').hide();
+			me.lookupReference('dueDateColumn').hide();
 		}
 		if (Helper.isProjectUser()) {
 			me.lookupReference('searchBatchStatusCmb').setValue('Open');
