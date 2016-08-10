@@ -53,6 +53,77 @@ AS
           CREATE INDEX Ix_#tmp_gross_lines_work_start_date
             ON #tmp_gross_lines(work_start_date)
 
+          IF OBJECT_ID('tempdb..#tmp_minor_trust') IS NOT NULL
+            DROP TABLE #tmp_minor_trust
+
+          SELECT    DISTINCT
+                    tcg.eor_employee_id,
+                    res_addr.state AS resident_state,
+                    work_state,
+                    iif(mt_res_state.state IS NOT NULL, 1, 0) AS is_match_res_state,
+                    iif(mt_work_state.state IS NOT NULL, 1, 0) AS is_match_work_state,
+                    mt_res_state.percentage AS mt_res_state_Percentage,
+                    mt_work_state.percentage AS mt_work_state_Percentage,
+                    mt_res_state.minimum_contract_amount AS mt_res_state_Min_Contract_Amount,
+                    mt_work_state.minimum_contract_amount AS mt_work_state_Min_Contract_Amount,
+				DATEADD(YEAR,18,emp_m.Birth_Date) AS [Expiry_Date]
+          INTO      #tmp_minor_trust
+          FROM      #tmp_gross_lines tcg
+		JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tcg.eor_employee_id AND emp.Is_Deleted=0
+		JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND emp_m.Is_Deleted=0
+          JOIN      Capspay.Eo_Eor_Employee_Address res_addr ON res_addr.eor_employee_id = tcg.eor_employee_id
+                                                                AND res_addr.is_deleted = 0
+                                                                AND res_addr.addr_type = 'P'
+                                                                AND res_addr.is_latest = 1
+          LEFT JOIN Capspay.Su_Minor_Trust mt_res_state ON mt_res_state.state = res_addr.state
+          LEFT JOIN Capspay.Su_Minor_Trust mt_work_state ON mt_work_state.state = tcg.work_state
+
+          INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
+                      (eor_employee_id,
+                       pr_vendor_id,
+                       pr_vendor2_id,
+                       state,
+                       effective_date,
+                       expiry_date,
+                       account_number,
+                       withhold_percent,
+                       minimum_contract,
+                       is_active,
+                       is_deleted,
+                       update_count,
+                       created_on,
+                       updated_on,
+                       updated_by)
+          SELECT    mt.eor_employee_id AS Eor_Employee_Id,
+                    NULL AS Pr_Vendor_Id,
+                    NULL AS Pr_Vendor2_Id,
+                    iif(is_match_res_state = 1
+                        AND is_match_work_state = 1, resident_state, work_state) AS State,
+                    GETDATE() AS Effective_Date,
+                     [Expiry_Date] AS [Expiry_Date],
+                    NULL AS Account_Number,
+                    iif(is_match_res_state = 1
+                        AND is_match_work_state = 1, mt_res_state_percentage, mt_work_state_percentage) AS Withhold_Percent,
+                    iif(is_match_res_state = 1
+                        AND is_match_work_state = 1, mt_res_state_min_contract_amount, mt_work_state_min_contract_amount) AS Minimum_Contract,
+                    1 AS Is_Active,
+                    0 AS Is_Deleted,
+                    0 AS Update_Count,
+                    GETDATE() AS Created_On,
+                    GETDATE() AS Updated_On,
+                    @P_User_Id AS Updated_By
+          FROM      #tmp_minor_trust mt
+          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_res_mtf ON emp_res_mtf.eor_employee_id = mt.eor_employee_id
+                                                                            AND emp_res_mtf.state = mt.resident_state
+                                                                            AND emp_res_mtf.is_deleted = 0
+          LEFT JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_work_mtf ON emp_work_mtf.eor_employee_id = mt.eor_employee_id
+                                                                             AND emp_work_mtf.state = mt.work_state
+                                                                             AND emp_work_mtf.is_deleted = 0
+          WHERE     (is_match_res_state = 1
+                      OR is_match_work_state = 1)
+                    AND emp_res_mtf.eor_employee_id IS NULL
+                    AND emp_work_mtf.eor_employee_id IS NULL
+
           IF OBJECT_ID('tempdb..#tmp_mtf') IS NOT NULL
             DROP TABLE #tmp_mtf
 
