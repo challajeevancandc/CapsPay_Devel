@@ -5,6 +5,8 @@ import java.util.List;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.ProjectLocationComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.service.symmetry.impl.AddressVerificationData;
+import com.symmetry.ste.STEException;
 
 public interface ProjectLocationService {
 	
@@ -17,4 +19,8 @@ public interface ProjectLocationService {
 	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId) throws Exception;
 
 	List<ProjectLocationDto> getProjectWorkLocationComboList(Integer projectId, Integer isExternalUser) throws Exception;
+
+	String getGeocodeByZip(String zipCode);
+
+	AddressVerificationData getSymmetryAddress(AddressVerificationData avd) throws STEException;
 }
