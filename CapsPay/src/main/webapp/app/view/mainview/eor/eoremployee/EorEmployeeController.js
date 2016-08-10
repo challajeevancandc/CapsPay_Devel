@@ -487,6 +487,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
 			me.lookupReference('eorEmployeeDataForm').reset();
+			me.getStore('eorEmployeeDataNoteList').removeAll();
 			me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
 		}
 		var eorEmployeeSearchWindow = Ext.create('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch');
@@ -535,6 +536,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
 						if (selectedRecord.get('employeeTypeId') != null && selectedRecord.get('employeeTypeId') == 2) {
 							me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+						} else {
+							me.lookupReference('dspCurrentCorporation').setValue('');
 						}
 						
 						// close the window
@@ -571,6 +574,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		me.onClearEorEmployeeGarnishmentBtnClick();
 		me.lookupReference('stateW4Cmb').reset();
 		me.loadEorEmployeeData();
+		me.loadEorEmployeeDataNoteTabList();
 		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
 	},
 	
