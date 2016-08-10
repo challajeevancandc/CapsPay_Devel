@@ -233,7 +233,7 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			me.lookupReference('deleteButton').disable();
 			
-			if (formFieldValues.timecardHeaderId == null) {
+			if (formFieldValues.timecardHeaderId == null || formFieldValues.timecardHeaderId == 0) {
 				var timecardExpense = Ext.create('CapsPay.model.timecard.Expense');
 				Ext.apply(timecardExpense.data, formFieldValues);
 				var expenseStore = me.lookupReference('timecardExpenseGrid').getStore();

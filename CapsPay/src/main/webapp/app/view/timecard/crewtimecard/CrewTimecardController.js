@@ -5068,7 +5068,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
 			expenseViewController.lookupReference('locationCombo').setValue(me.crewTimecardData.projectLocationId);
 			
-			if (me.crewTimecardData.timecardHeaderId == null) {
+			if (me.crewTimecardData.timecardHeaderId == null || me.crewTimecardData.timecardHeaderId == 0) {
 				if (me.expenseList.length > 0) {
 					expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
 				}
@@ -5319,7 +5319,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 		deductionController.defaultDeductionDate = expDate;
 		
-		if (me.crewTimecardData.timecardHeaderId == null) {
+		if (me.crewTimecardData.timecardHeaderId == null || me.crewTimecardData.timecardHeaderId == 0) {
 			if (me.tempDeductionList.length > 0) {
 				deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);
 			}

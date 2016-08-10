@@ -202,7 +202,7 @@ Ext.define('CapsPay.view.timecard.deduction.DeductionController', {
 			
 		} else if (me.currentForm.isValid() && me.isRateValid()) {
 			
-			if (formFieldValues.timecardHeaderId == null) {
+			if (formFieldValues.timecardHeaderId == null || formFieldValues.timecardHeaderId == 0) {
 				var timecardDeduction = Ext.create('CapsPay.model.timecard.Deduction');
 				Ext.apply(timecardDeduction.data, formFieldValues);
 				var deductionStore = me.lookupReference('deductionWindowGrid').getStore();

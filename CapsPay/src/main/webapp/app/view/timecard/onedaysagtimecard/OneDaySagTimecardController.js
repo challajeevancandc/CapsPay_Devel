@@ -805,7 +805,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 		deductionController.batchStatus = me.sagTimecardData.batchStatus;
 		deductionController.defaultDeductionDate = me.lookupReference('startOfWeekField').getValue();
 		
-		if (me.sagTimecardData.timecardHeaderId == null) {
+		if (me.sagTimecardData.timecardHeaderId == null || me.sagTimecardData.timecardHeaderId == 0) {
 			if (me.tempDeductionList.length > 0) {
 				deductionController.getStore('timecardDeductionList').loadData(me.tempDeductionList);
 			}
@@ -842,7 +842,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 			expenseViewController.lookupReference('expenseDateField').setValue(expenseViewController.defaultExpenseDate);
 			expenseViewController.lookupReference('locationCombo').setValue(me.sagTimecardData.projectLocationId);
 			
-			if (me.sagTimecardData.timecardHeaderId == null) {
+			if (me.sagTimecardData.timecardHeaderId == null || me.sagTimecardData.timecardHeaderId == 0) {
 				if (me.expenseList.length > 0) {
 					expenseViewController.getStore('timecardExpenseList').loadData(me.expenseList);
 				}
