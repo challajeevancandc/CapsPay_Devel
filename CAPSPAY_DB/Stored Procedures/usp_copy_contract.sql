@@ -6,18 +6,16 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_copy_contract] @P_Oldcontractid INT,
-                                               @P_Newcontractid INT,
-                                               @P_Updateuserid  INT
+CREATE PROCEDURE [CapsPay].[usp_copy_contract] @P_Contract_Id_Old INT,
+                                               @P_Contract_Id_New INT,
+                                               @P_User_Id  INT
 AS
-    SPROC:
-
     SET Nocount ON;
 
   BEGIN
       BEGIN Try
-          IF @P_Oldcontractid = 0
-              OR @P_Newcontractid = 0
+          IF @P_Contract_Id_Old = 0
+              OR @P_Contract_Id_New = 0
             RETURN
 
           BEGIN TRANSACTION
@@ -30,13 +28,13 @@ AS
                        updated_on,
                        updated_by)
           SELECT loc.hire_location_id,
-                 @P_Newcontractid,
+                 @P_Contract_Id_New,
                  0 AS is_deleted,
                  0 AS update_count,
                  GETDATE() AS updated_on,
-                 @P_Updateuserid AS updated_by
+                 @P_User_Id AS updated_by
           FROM   Capspay.Hg_Contract_Hire_Location loc
-          WHERE  loc.contract_id = @P_Oldcontractid
+          WHERE  loc.contract_id = @P_Contract_Id_Old
                  AND loc.is_deleted = 0
 
           INSERT INTO Capspay.Hg_Contract_Work_Location
@@ -47,13 +45,13 @@ AS
                        updated_on,
                        updated_by)
           SELECT loc.location_id,
-                 @P_Newcontractid,
+                 @P_Contract_Id_New,
                  0 AS is_deleted,
                  0 AS update_count,
                  GETDATE() AS updated_on,
-                 @P_Updateuserid AS updated_by
+                 @P_User_Id AS updated_by
           FROM   Capspay.Hg_Contract_Work_Location loc
-          WHERE  loc.contract_id = @P_Oldcontractid
+          WHERE  loc.contract_id = @P_Contract_Id_Old
                  AND loc.is_deleted = 0
 
           INSERT INTO Capspay.Hg_Union_Contract
@@ -64,16 +62,16 @@ AS
                        updated_on,
                        updated_by)
           SELECT     DISTINCT
-                     @P_Newcontractid,
+                     @P_Contract_Id_New,
                      uc.union_local_id,
                      0 AS is_deleted,
                      0 AS update_count,
                      GETDATE() AS updated_on,
-                     @P_Updateuserid AS updated_by
+                     @P_User_Id AS updated_by
           FROM       Capspay.Hg_Union_Contract uc
           INNER JOIN Capspay.Ax_Union_Local ul ON uc.union_local_id = ul.union_local_id
                                                   AND ul.is_deleted = 0
-          WHERE      uc.contract_id = @P_Oldcontractid
+          WHERE      uc.contract_id = @P_Contract_Id_Old
                      AND uc.is_deleted = 0
 
           INSERT INTO Capspay.Hg_Schedule
@@ -195,12 +193,12 @@ AS
                      0 AS is_deleted,
                      0 AS update_count,
                      GETDATE() AS updated_on,
-                     @P_Updateuserid AS updated_by
+                     @P_User_Id AS updated_by
           FROM       Capspay.Hg_Schedule sch
           INNER JOIN Capspay.Hg_Union_Contract uc ON sch.union_contract_id = uc.union_contract_id
-          INNER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          INNER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                         AND newuc.union_local_id = uc.union_local_id
-          WHERE      uc.contract_id = @P_Oldcontractid
+          WHERE      uc.contract_id = @P_Contract_Id_Old
                      AND uc.is_deleted = 0
                      AND sch.is_deleted = 0
 
@@ -244,15 +242,15 @@ AS
                      0 AS is_deleted,
                      0 AS update_count,
                      GETDATE() AS updated_on,
-                     @P_Updateuserid AS updated_by
+                     @P_User_Id AS updated_by
           FROM       Capspay.Hg_Schedule_Occupation so
           INNER JOIN Capspay.Hg_Schedule sch ON so.schedule_id = sch.schedule_id
           INNER JOIN Capspay.Hg_Union_Contract uc ON sch.union_contract_id = uc.union_contract_id
-          INNER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          INNER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                         AND newuc.union_local_id = uc.union_local_id
           INNER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                    AND newsch.schedule_code = sch.schedule_code
-          WHERE      uc.contract_id = @P_Oldcontractid
+          WHERE      uc.contract_id = @P_Contract_Id_Old
                      AND uc.is_deleted = 0
                      AND sch.is_deleted = 0
                      AND so.is_deleted = 0
@@ -299,12 +297,12 @@ AS
                      0 AS isDeleted,
                      0 AS update_count,
                      GETDATE() AS updated_on,
-                     @P_Updateuserid AS updated_by
+                     @P_User_Id AS updated_by
           FROM       Capspay.Hg_Scale_Rate sr
           INNER JOIN Capspay.Hg_Schedule_Occupation so ON sr.schedule_occupation_id = so.schedule_occupation_id
           INNER JOIN Capspay.Hg_Schedule sch ON so.schedule_id = sch.schedule_id
           INNER JOIN Capspay.Hg_Union_Contract uc ON sch.union_contract_id = uc.union_contract_id
-          INNER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          INNER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                         AND newuc.union_local_id = uc.union_local_id
           INNER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                    AND newsch.schedule_code = sch.schedule_code
@@ -312,7 +310,7 @@ AS
                                                              AND newso.occ_code = so.occ_code
                                                              AND newso.description = so.description
                                                              AND newso.am_occ_code = so.am_occ_code
-          WHERE      uc.contract_id = @P_Oldcontractid
+          WHERE      uc.contract_id = @P_Contract_Id_Old
                      AND uc.is_deleted = 0
                      AND sch.is_deleted = 0
                      AND so.is_deleted = 0
@@ -320,7 +318,7 @@ AS
 
           UPDATE Capspay.Hg_Ot_Rule_Assignment
           SET    is_deleted = 1
-          WHERE  contract_id = @P_Newcontractid
+          WHERE  contract_id = @P_Contract_Id_New
 
           INSERT INTO Capspay.Hg_Ot_Rule_Assignment
                       (contract_id,
@@ -344,7 +342,7 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT          @P_Newcontractid,
+          SELECT          @P_Contract_Id_New,
                           asg.effective_date,
                           newuc.union_contract_id,
                           newsch.schedule_id,
@@ -364,7 +362,7 @@ AS
                           0 AS is_deleted,
                           0 AS update_count,
                           GETDATE() AS updated_on,
-                          @P_Updateuserid AS updated_by
+                          @P_User_Id AS updated_by
           FROM            Capspay.Hg_Ot_Rule_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
@@ -372,7 +370,7 @@ AS
                                                      AND sch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation so ON asg.schedule_occupation_id = so.schedule_occupation_id
                                                                AND so.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                              AND newuc.union_local_id = uc.union_local_id
           LEFT OUTER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                         AND newsch.schedule_code = sch.schedule_code
@@ -380,7 +378,7 @@ AS
                                                                   AND newso.occ_code = so.occ_code
                                                                   AND newso.description = so.description
                                                                   AND newso.am_occ_code = so.am_occ_code
-          WHERE           asg.contract_id = @P_Oldcontractid
+          WHERE           asg.contract_id = @P_Contract_Id_Old
                           AND (uc.union_local_id IS NULL
                                 OR uc.union_local_id = newuc.union_local_id)
                           AND (sch.schedule_code IS NULL
@@ -391,7 +389,7 @@ AS
 
           UPDATE Capspay.Hg_Meal_Penalty_Assignment
           SET    is_deleted = 1
-          WHERE  contract_id = @P_Newcontractid
+          WHERE  contract_id = @P_Contract_Id_New
 
           INSERT INTO Capspay.Hg_Meal_Penalty_Assignment
                       (contract_id,
@@ -412,7 +410,7 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT          @P_Newcontractid,
+          SELECT          @P_Contract_Id_New,
                           asg.effective_date,
                           newuc.union_contract_id,
                           newsch.schedule_id,
@@ -429,7 +427,7 @@ AS
                           0 AS is_deleted,
                           0 AS update_count,
                           GETDATE() AS updated_on,
-                          @P_Updateuserid AS updated_by
+                          @P_User_Id AS updated_by
           FROM            Capspay.Hg_Meal_Penalty_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
@@ -437,7 +435,7 @@ AS
                                                      AND sch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation so ON asg.schedule_occupation_id = so.schedule_occupation_id
                                                                AND so.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                              AND newuc.union_local_id = uc.union_local_id
           LEFT OUTER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                         AND newsch.schedule_code = sch.schedule_code
@@ -445,7 +443,7 @@ AS
                                                                   AND newso.occ_code = so.occ_code
                                                                   AND newso.description = so.description
                                                                   AND newso.am_occ_code = so.am_occ_code
-          WHERE           asg.contract_id = @P_Oldcontractid
+          WHERE           asg.contract_id = @P_Contract_Id_Old
                           AND (uc.union_local_id IS NULL
                                 OR uc.union_local_id = newuc.union_local_id)
                           AND (sch.schedule_code IS NULL
@@ -456,7 +454,7 @@ AS
 
           UPDATE Capspay.Hg_Consec_Day_Rule_Assignment
           SET    is_deleted = 1
-          WHERE  contract_id = @P_Newcontractid
+          WHERE  contract_id = @P_Contract_Id_New
 
           INSERT INTO Capspay.Hg_Consec_Day_Rule_Assignment
                       (contract_id,
@@ -479,7 +477,7 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT          @P_Newcontractid,
+          SELECT          @P_Contract_Id_New,
                           asg.unworked_day_type,
                           asg.work_status_desc,
                           asg.day_number,
@@ -498,7 +496,7 @@ AS
                           0 AS is_deleted,
                           0 AS update_count,
                           GETDATE() AS updated_on,
-                          @P_Updateuserid AS updated_by
+                          @P_User_Id AS updated_by
           FROM            Capspay.Hg_Consec_Day_Rule_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
@@ -506,7 +504,7 @@ AS
                                                      AND sch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation so ON asg.schedule_occupation_id = so.schedule_occupation_id
                                                                AND so.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                              AND newuc.union_local_id = uc.union_local_id
           LEFT OUTER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                         AND newsch.schedule_code = sch.schedule_code
@@ -514,7 +512,7 @@ AS
                                                                   AND newso.occ_code = so.occ_code
                                                                   AND newso.description = so.description
                                                                   AND newso.am_occ_code = so.am_occ_code
-          WHERE           asg.contract_id = @P_Oldcontractid
+          WHERE           asg.contract_id = @P_Contract_Id_Old
                           AND (uc.union_local_id IS NULL
                                 OR uc.union_local_id = newuc.union_local_id)
                           AND (sch.schedule_code IS NULL
@@ -525,7 +523,7 @@ AS
 
           UPDATE Hg_Rest_Violation_Rule_Assignment
           SET    is_deleted = 1
-          WHERE  contract_id = @P_Newcontractid
+          WHERE  contract_id = @P_Contract_Id_New
 
           INSERT INTO Capspay.Hg_Rest_Violation_Rule_Assignment
                       (contract_id,
@@ -547,7 +545,7 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT          @P_Newcontractid,
+          SELECT          @P_Contract_Id_New,
                           newuc.union_contract_id,
                           newsch.schedule_id,
                           newso.schedule_occupation_id,
@@ -565,7 +563,7 @@ AS
                           0 AS is_deleted,
                           0 AS update_count,
                           GETDATE() AS updated_on,
-                          @P_Updateuserid AS updated_by
+                          @P_User_Id AS updated_by
           FROM            Capspay.Hg_Rest_Violation_Rule_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
@@ -573,7 +571,7 @@ AS
                                                      AND sch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation so ON asg.schedule_occupation_id = so.schedule_occupation_id
                                                                AND so.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                              AND newuc.union_local_id = uc.union_local_id
           LEFT OUTER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                         AND newsch.schedule_code = sch.schedule_code
@@ -581,7 +579,7 @@ AS
                                                                   AND newso.occ_code = so.occ_code
                                                                   AND newso.description = so.description
                                                                   AND newso.am_occ_code = so.am_occ_code
-          WHERE           asg.contract_id = @P_Oldcontractid
+          WHERE           asg.contract_id = @P_Contract_Id_Old
                           AND (uc.union_local_id IS NULL
                                 OR uc.union_local_id = newuc.union_local_id)
                           AND (sch.schedule_code IS NULL
@@ -593,7 +591,7 @@ AS
           --
           UPDATE Hg_Night_Premium_Assignment
           SET    is_deleted = 1
-          WHERE  contract_id = @P_Newcontractid
+          WHERE  contract_id = @P_Contract_Id_New
 
           --
           INSERT INTO Capspay.Hg_Night_Premium_Assignment
@@ -615,7 +613,7 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT          @P_Newcontractid,
+          SELECT          @P_Contract_Id_New,
                           asg.effective_date,
                           newuc.union_contract_id,
                           newsch.schedule_id,
@@ -632,7 +630,7 @@ AS
                           0 AS is_deleted,
                           0 AS update_count,
                           GETDATE() AS updated_on,
-                          @P_Updateuserid AS updated_by
+                          @P_User_Id AS updated_by
           FROM            Capspay.Hg_Night_Premium_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
@@ -640,7 +638,7 @@ AS
                                                      AND sch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation so ON asg.schedule_occupation_id = so.schedule_occupation_id
                                                                AND so.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                              AND newuc.union_local_id = uc.union_local_id
           LEFT OUTER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                         AND newsch.schedule_code = sch.schedule_code
@@ -648,7 +646,7 @@ AS
                                                                   AND newso.occ_code = so.occ_code
                                                                   AND newso.description = so.description
                                                                   AND newso.am_occ_code = so.am_occ_code
-          WHERE           asg.contract_id = @P_Oldcontractid
+          WHERE           asg.contract_id = @P_Contract_Id_Old
                           AND (uc.union_local_id IS NULL
                                 OR uc.union_local_id = newuc.union_local_id)
                           AND (sch.schedule_code IS NULL
@@ -659,7 +657,7 @@ AS
 
           UPDATE Hg_Min_Call_Assignment
           SET    is_deleted = 1
-          WHERE  contract_id = @P_Newcontractid
+          WHERE  contract_id = @P_Contract_Id_New
 
           INSERT INTO Capspay.Hg_Min_Call_Assignment
                       (contract_id,
@@ -684,7 +682,7 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT          @P_Newcontractid,
+          SELECT          @P_Contract_Id_New,
                           asg.day_type,
                           asg.day_number,
                           asg.day_of_week,
@@ -705,7 +703,7 @@ AS
                           0 AS is_deleted,
                           0 AS update_count,
                           GETDATE() AS updated_on,
-                          @P_Updateuserid AS updated_by
+                          @P_User_Id AS updated_by
           FROM            Capspay.Hg_Min_Call_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
@@ -713,7 +711,7 @@ AS
                                                      AND sch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation so ON asg.schedule_occupation_id = so.schedule_occupation_id
                                                                AND so.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                              AND newuc.union_local_id = uc.union_local_id
           LEFT OUTER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                         AND newsch.schedule_code = sch.schedule_code
@@ -721,7 +719,7 @@ AS
                                                                   AND newso.occ_code = so.occ_code
                                                                   AND newso.description = so.description
                                                                   AND newso.am_occ_code = so.am_occ_code
-          WHERE           asg.contract_id = @P_Oldcontractid
+          WHERE           asg.contract_id = @P_Contract_Id_Old
                           AND (uc.union_local_id IS NULL
                                 OR uc.union_local_id = newuc.union_local_id)
                           AND (sch.schedule_code IS NULL
@@ -733,7 +731,7 @@ AS
           --
           UPDATE Fr_Fringe_Rule_Assignment
           SET    is_deleted = 1
-          WHERE  contract_id = @P_Newcontractid
+          WHERE  contract_id = @P_Contract_Id_New
 
           INSERT INTO Capspay.Fr_Fringe_Rule_Assignment
                       (contract_id,
@@ -757,7 +755,7 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT          @P_Newcontractid,
+          SELECT          @P_Contract_Id_New,
                           asg.day_type,
                           asg.work_status_desc,
                           asg.day_number,
@@ -777,7 +775,7 @@ AS
                           0 AS is_deleted,
                           0 AS update_count,
                           GETDATE() AS updated_on,
-                          @P_Updateuserid AS updated_by
+                          @P_User_Id AS updated_by
           FROM            Capspay.Fr_Fringe_Rule_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
@@ -785,7 +783,7 @@ AS
                                                      AND sch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation so ON asg.schedule_occupation_id = so.schedule_occupation_id
                                                                AND so.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                              AND newuc.union_local_id = uc.union_local_id
           LEFT OUTER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                         AND newsch.schedule_code = sch.schedule_code
@@ -793,7 +791,7 @@ AS
                                                                   AND newso.occ_code = so.occ_code
                                                                   AND newso.description = so.description
                                                                   AND newso.am_occ_code = so.am_occ_code
-          WHERE           asg.contract_id = @P_Oldcontractid
+          WHERE           asg.contract_id = @P_Contract_Id_Old
                           AND (uc.union_local_id IS NULL
                                 OR uc.union_local_id = newuc.union_local_id)
                           AND (sch.schedule_code IS NULL
@@ -805,7 +803,7 @@ AS
           --
           UPDATE Hg_Prod_Fee_Assignment
           SET    is_deleted = 1
-          WHERE  contract_id = @P_Newcontractid
+          WHERE  contract_id = @P_Contract_Id_New
 
           --
           INSERT INTO Capspay.Hg_Prod_Fee_Assignment
@@ -828,7 +826,7 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT          @P_Newcontractid,
+          SELECT          @P_Contract_Id_New,
                           newuc.union_contract_id,
                           newsch.schedule_id,
                           newso.schedule_occupation_id,
@@ -846,7 +844,7 @@ AS
                           0 AS is_deleted,
                           0 AS update_count,
                           GETDATE() AS updated_on,
-                          @P_Updateuserid AS updated_by
+                          @P_User_Id AS updated_by
           FROM            Capspay.Hg_Prod_Fee_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
@@ -854,7 +852,7 @@ AS
                                                      AND sch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation so ON asg.schedule_occupation_id = so.schedule_occupation_id
                                                                AND so.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                              AND newuc.union_local_id = uc.union_local_id
           LEFT OUTER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                         AND newsch.schedule_code = sch.schedule_code
@@ -862,7 +860,7 @@ AS
                                                                   AND newso.occ_code = so.occ_code
                                                                   AND newso.description = so.description
                                                                   AND newso.am_occ_code = so.am_occ_code
-          WHERE           asg.contract_id = @P_Oldcontractid
+          WHERE           asg.contract_id = @P_Contract_Id_Old
                           AND (uc.union_local_id IS NULL
                                 OR uc.union_local_id = newuc.union_local_id)
                           AND (sch.schedule_code IS NULL
@@ -873,7 +871,7 @@ AS
 
           UPDATE Capspay.Hg_Min_Call_Assignment
           SET    is_deleted = 1
-          WHERE  contract_id = @P_Newcontractid
+          WHERE  contract_id = @P_Contract_Id_New
 
           INSERT INTO Capspay.Hg_Min_Call_Assignment
                       (contract_id,
@@ -898,7 +896,7 @@ AS
                        update_count,
                        updated_on,
                        updated_by)
-          SELECT          @P_Newcontractid,
+          SELECT          @P_Contract_Id_New,
                           asg.day_type,
                           asg.day_number,
                           asg.day_of_week,
@@ -919,7 +917,7 @@ AS
                           0 AS is_deleted,
                           0 AS update_count,
                           GETDATE() AS updated_on,
-                          @P_Updateuserid AS updated_by
+                          @P_User_Id AS updated_by
           FROM            Hg_Min_Call_Assignment asg
           LEFT OUTER JOIN Capspay.Hg_Union_Contract uc ON asg.union_contract_id = uc.union_contract_id
                                                           AND uc.is_deleted = 0
@@ -927,7 +925,7 @@ AS
                                                      AND sch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Hg_Schedule_Occupation so ON asg.schedule_occupation_id = so.schedule_occupation_id
                                                                AND so.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Newcontractid
+          LEFT OUTER JOIN Capspay.Hg_Union_Contract newuc ON newuc.contract_id = @P_Contract_Id_New
                                                              AND newuc.union_local_id = uc.union_local_id
           LEFT OUTER JOIN Capspay.Hg_Schedule newsch ON newsch.union_contract_id = newuc.union_contract_id
                                                         AND newsch.schedule_code = sch.schedule_code
@@ -935,7 +933,7 @@ AS
                                                                   AND newso.occ_code = so.occ_code
                                                                   AND newso.description = so.description
                                                                   AND newso.am_occ_code = so.am_occ_code
-          WHERE           asg.contract_id = @P_Oldcontractid
+          WHERE           asg.contract_id = @P_Contract_Id_Old
                           AND (uc.union_local_id IS NULL
                                 OR uc.union_local_id = newuc.union_local_id)
                           AND (sch.schedule_code IS NULL
@@ -971,7 +969,7 @@ AS
                        updated_on,
                        update_count,
                        updated_by)
-          SELECT @P_Newcontractid AS contract_id,
+          SELECT @P_Contract_Id_New AS contract_id,
                  t1.work_status AS workStatus,
                  t1.work_status_desc AS workStatus_desc,
                  t1.day_number AS dayNumber,
@@ -990,10 +988,10 @@ AS
                  0 AS is_deleted,
                  GETDATE(),
                  0 AS update_count,
-                 @P_Updateuserid AS updated_by
+                 @P_User_Id AS updated_by
           FROM   Capspay.Hg_Change_Of_Day_Rule_Assignment t1
           WHERE  t1.is_deleted = 0
-                 AND t1.contract_id = @P_Oldcontractid
+                 AND t1.contract_id = @P_Contract_Id_Old
 
           --------------------------------------------------------------
           -- Benefits Copy
@@ -1009,14 +1007,14 @@ AS
                  0,
                  0,
                  GETDATE(),
-                 @P_Updateuserid
+                 @P_User_Id
           FROM   Capspay.Hg_Union_Contract_Benefit_Group hucbg
           JOIN   Capspay.Hg_Union_Contract ohgc ON hucbg.union_contract_id = ohgc.union_contract_id
                                                    AND ohgc.is_deleted = 0
-                                                   AND ohgc.contract_id = @P_Oldcontractid
+                                                   AND ohgc.contract_id = @P_Contract_Id_Old
           JOIN   Capspay.Hg_Union_Contract nhgc ON ohgc.union_local_id = nhgc.union_local_id
                                                    AND nhgc.is_deleted = 0
-                                                   AND nhgc.contract_id = @P_Newcontractid
+                                                   AND nhgc.contract_id = @P_Contract_Id_New
           WHERE  hucbg.is_deleted = 0
 
           --------------------------------------------------------------
@@ -1096,14 +1094,14 @@ AS
                  0,
                  0,
                  GETDATE(),
-                 @P_Updateuserid
+                 @P_User_Id
           FROM   Capspay.Hg_Union_Contract_Deduction hucd
           JOIN   Capspay.Hg_Union_Contract ohgc ON hucd.union_contract_id = ohgc.union_contract_id
                                                    AND ohgc.is_deleted = 0
-                                                   AND ohgc.contract_id = @P_Oldcontractid
+                                                   AND ohgc.contract_id = @P_Contract_Id_Old
           JOIN   Capspay.Hg_Union_Contract nhgc ON ohgc.union_local_id = nhgc.union_local_id
                                                    AND nhgc.is_deleted = 0
-                                                   AND nhgc.contract_id = @P_Newcontractid
+                                                   AND nhgc.contract_id = @P_Contract_Id_New
           WHERE  hucd.is_deleted = 0
 
           --------------------------------------------------------------
@@ -1111,22 +1109,41 @@ AS
           --#5947
           INSERT INTO Capspay.As_Expense_Scale_Rate
           SELECT expense_definition_id,
-                 @P_Newcontractid,
+                 @P_Contract_Id_New,
                  scale_rate,
                  0,
                  0,
                  GETDATE(),
-                 @P_Updateuserid
+                 @P_User_Id
           FROM   Capspay.As_Expense_Scale_Rate
-          WHERE  contract_id = @P_Oldcontractid
+          WHERE  contract_id = @P_Contract_Id_Old
 
           --------------------------------------------------------------
+          --Copy Union Holidays
+          INSERT INTO Capspay.Ax_Union_Holiday
+                      (holiday_def_id,
+                       contract_id,
+                       union_local_id,
+                       is_deleted,
+                       update_count,
+                       updated_on,
+                       updated_by)
+          SELECT holiday_def_id,
+                 @P_Contract_Id_New AS Contract_Id,
+                 union_local_id,
+                 0 AS Is_Deleted,
+                 0 AS Update_Count,
+                 GETDATE() AS Updated_On,
+                 @P_User_Id AS Updated_By
+          FROM   Capspay.Ax_Union_Holiday
+          WHERE  contract_id = @P_Contract_Id_Old
+
           COMMIT
       END Try
 
       BEGIN Catch
-          -- PRINT 'Error'
-          ROLLBACK
+          ROLLBACK;
+		THROW;
       END Catch
   END
 
