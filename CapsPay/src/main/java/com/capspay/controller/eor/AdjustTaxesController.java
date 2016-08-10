@@ -28,21 +28,21 @@ public class AdjustTaxesController extends ErrorHandlingController {
     
     @RequestMapping(value = "/adjustTaxesController/getAdjustEorEmployeeList", method = RequestMethod.GET)
     @ResponseBody
-    public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
-	logger.info("AdjustBillingController -> getAdjustEorEmployeeList");
-	List<AdjustBillingEmployeeComboDto> eorTaxEmployeeList = new ArrayList<AdjustBillingEmployeeComboDto>();
-	eorTaxEmployeeList = this.adjustTaxesService.getAdjustEorEmployeeList(invoiceGroupId);
-	return eorTaxEmployeeList;
-    }
+	public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
+		logger.info("AdjustBillingController -> getAdjustEorEmployeeList");
+		List<AdjustBillingEmployeeComboDto> eorTaxEmployeeList = new ArrayList<AdjustBillingEmployeeComboDto>();
+		eorTaxEmployeeList = this.adjustTaxesService.getAdjustEorEmployeeList(invoiceGroupId);
+		return eorTaxEmployeeList;
+	}
     
     @RequestMapping(value = "/adjustTaxesController/getAdjustEorTaxList", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorTaxDto> getAdjustEorTaxList(Long invoiceGroupId, Long eorEmployeeId) throws Exception {
-	logger.info("AdjustBillingController -> getAdjustEorTaxList");
-	List<EorTaxDto> eorTaxList = new ArrayList<EorTaxDto>();
-	eorTaxList = this.adjustTaxesService.getAdjustEorTaxList(invoiceGroupId, eorEmployeeId);
-	return eorTaxList;
-    }
+	public List<EorTaxDto> getAdjustEorTaxList(Long invoiceGroupId, Long eorEmployeeId) throws Exception {
+		logger.info("AdjustBillingController -> getAdjustEorTaxList");
+		List<EorTaxDto> eorTaxList = new ArrayList<EorTaxDto>();
+		eorTaxList = this.adjustTaxesService.getAdjustEorTaxList(invoiceGroupId, eorEmployeeId);
+		return eorTaxList;
+	}
     
 	@RequestMapping(value = "/adjustTaxesController/updateEorTaxes", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
@@ -55,11 +55,10 @@ public class AdjustTaxesController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-
 	}
+	
     public void setAdjustTaxesService(AdjustTaxesService adjustTaxesService) {
         this.adjustTaxesService = adjustTaxesService;
     }
-    
     
 }

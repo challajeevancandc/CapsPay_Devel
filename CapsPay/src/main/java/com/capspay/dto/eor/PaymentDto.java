@@ -9,13 +9,13 @@ public class PaymentDto implements Serializable {
 	private static final long serialVersionUID = 4381014929393358536L;
 
 	private Long paymentId;
-	private long paySheetId;
+	private Long paySheetId;
 	private Long payCardVoidId;
 	private Long bankId;
 	private String paymentType;
-	private int isSepExpense;
+	private Integer isSepExpense;
 	private String paymentStatus;
-	private int paymentNumber;
+	private Integer paymentNumber;
 	private BigDecimal amount;
 	private String checkPrefix;
 	private Integer checkNumber;
@@ -26,11 +26,11 @@ public class PaymentDto implements Serializable {
 	private BigDecimal limitAmount = BigDecimal.ZERO;
 	private String memoLine;
 	// Object state
-	private int deleted;
+	private Integer deleted;
 	private Date createDatetime;
 	private String userId;
 	private Date updateDatetime;
-	private int updateCount;
+	private Integer updateCount;
 	private Integer updateUser;
 
 	public Long getPaymentId() {
@@ -41,11 +41,11 @@ public class PaymentDto implements Serializable {
 		this.paymentId = paymentId;
 	}
 
-	public long getPaySheetId() {
+	public Long getPaySheetId() {
 		return paySheetId;
 	}
 
-	public void setPaySheetId(long paySheetId) {
+	public void setPaySheetId(Long paySheetId) {
 		this.paySheetId = paySheetId;
 	}
 
@@ -73,11 +73,11 @@ public class PaymentDto implements Serializable {
 		this.paymentType = paymentType;
 	}
 
-	public int getIsSepExpense() {
+	public Integer getIsSepExpense() {
 		return isSepExpense;
 	}
 
-	public void setIsSepExpense(int isSepExpense) {
+	public void setIsSepExpense(Integer isSepExpense) {
 		this.isSepExpense = isSepExpense;
 	}
 
@@ -89,11 +89,11 @@ public class PaymentDto implements Serializable {
 		this.paymentStatus = paymentStatus;
 	}
 
-	public int getPaymentNumber() {
+	public Integer getPaymentNumber() {
 		return paymentNumber;
 	}
 
-	public void setPaymentNumber(int paymentNumber) {
+	public void setPaymentNumber(Integer paymentNumber) {
 		this.paymentNumber = paymentNumber;
 	}
 
@@ -169,11 +169,11 @@ public class PaymentDto implements Serializable {
 		this.memoLine = memoLine;
 	}
 
-	public int getDeleted() {
+	public Integer getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(int deleted) {
+	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
 
@@ -201,11 +201,11 @@ public class PaymentDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public int getUpdateCount() {
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(int updateCount) {
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
 

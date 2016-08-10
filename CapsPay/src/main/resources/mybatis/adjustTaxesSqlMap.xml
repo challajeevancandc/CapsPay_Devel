@@ -220,12 +220,13 @@
 		        pp.Created_On AS createDatetime,
 		        pp.Updated_On AS updateDatetime,
 		        pp.Updated_By AS updateUser,
-		        usr.user_id AS updateUserid
+		        usr.user_id AS updateUserId,
+		         pp.is_sep_expense AS isSepExpense
 		FROM    Capspay.Ps_Payment pp
 		        LEFT JOIN Capspay.Sys_Security_User usr ON usr.security_user_id = pp.updated_by
 		WHERE   pp.pay_sheet_id = #{paySheetId}
 		        AND pp.is_deleted = 0
-		        AND pp.payment_status = ''
+		        AND (pp.payment_status IS NULL OR pp.payment_status = '')
 		        AND pp.is_sep_expense = 0
 		ORDER BY pp.payment_number;
     
