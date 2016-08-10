@@ -28,6 +28,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
 				&& !request.getRequestURL().toString().contains("/loginController/") 
 				&& !request.getRequestURL().toString().contains("/venueInterfaceController/")
+				&& !request.getRequestURL().toString().contains("/etcController/")
 				&& !request.getRequestURL().toString().contains("/timecardController/displayReport")
 				&& !request.getRequestURL().toString().contains("/submitReportController/displaySubmitReport")
 				&& !request.getRequestURL().toString().contains("/gtnController/displayReport")) {
