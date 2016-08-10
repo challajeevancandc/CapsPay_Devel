@@ -48,12 +48,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 	
 	HashMap<Integer, BigDecimal> feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
 	
-	long previousInvoiceSheetId = -1;
-	Integer previousScheduleOccupationId = null;
+	/*long previousInvoiceSheetId = -1;
 	int previousWorkPeriod = -1;
+	Integer previousFringeRuleLineId = -1;*/
 	int lastYTDFeesForEmployee =-1;
-	Integer previousFringeRuleLineId = -1;
-	Integer previousContractUnionScheduleOccupationId = -1;
 	
 	String previousStartOfWeek = EMPTY_STRING;
 	String previousState       = EMPTY_STRING;
@@ -82,6 +80,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			long previousEorEmployeeId = -1;
 			Integer previousFeeTypeId = -1;
 			long previousTimecardHeaderId = -1;
+			Integer previousContractUnionScheduleOccupationId = -1;
+			long previousInvoiceSheetId = -1;
+			int previousWorkPeriod = -1;
 			
 			BigDecimal clientTotalGross = BigDecimal.ZERO;
 			List<GtnTimecardBillingDto> feesableGrossNonFlatList = new ArrayList<GtnTimecardBillingDto>();
@@ -251,7 +252,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						previousInvoiceSheetId = gtnTimecardBillingListDto.getInvoiceSheetId();
 						previousTimecardHeaderId = gtnTimecardBillingListDto.getTimecardHeaderId();
 						previousFeeTypeId = gtnTimecardBillingListDto.getFeeTypeId();
-						previousScheduleOccupationId = gtnTimecardBillingListDto.getContractUnionScheduleOccupationId();
+						previousContractUnionScheduleOccupationId = gtnTimecardBillingListDto.getContractUnionScheduleOccupationId();
 						previousWorkPeriod = gtnTimecardBillingListDto.getWorkPeriod();
 						previousStartOfWeek = gtnTimecardBillingListDto.getStartOfWeek();
 						previousWorkStartDate = gtnTimecardBillingListDto.getWorkStartDate();
@@ -436,6 +437,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
 							billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 							billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
+							billingFee.setContractUnionScheduleOccupationId(previousContractUnionScheduleOccupationId);
 							
 							if (billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0) {
 								billingFee.setClientProductionJobNumberId(null);
@@ -445,6 +447,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							}
 							if (billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0) {
 								billingFee.setFeeTypeId(null);
+							}
+							if (billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0) {
+								billingFee.setContractUnionScheduleOccupationId(null);
 							}
 							if (billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0) {
 								billingFee.setFringeLineId(null);
@@ -624,7 +629,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> feesableFringeList = new ArrayList<GtnTimecardBillingDto>();
 		BillingFee billingFee = new BillingFee();
-		
+		Integer previousContractUnionScheduleOccupationId = -1;
+		long previousInvoiceSheetId = -1;
+		int previousWorkPeriod = -1;
+		Integer previousFringeRuleLineId = -1;
 		//clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId);
 		
 		feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
@@ -910,6 +918,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
 						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
+						billingFee.setContractUnionScheduleOccupationId(previousContractUnionScheduleOccupationId);
+						billingFee.setFringeLineId(previousFringeRuleLineId);
 						
 						if (billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0) {
 							billingFee.setClientProductionJobNumberId(null);
@@ -958,6 +968,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		BigDecimal clientTotalGross = BigDecimal.ZERO;
 		List<GtnTimecardBillingDto> feesableTaxList = new ArrayList<GtnTimecardBillingDto>();
 		BillingFee billingFee = new BillingFee();
+		Integer previousContractUnionScheduleOccupationId = -1;
+		long previousInvoiceSheetId = -1;
+		int previousWorkPeriod = -1;
 		
 		feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
 		//Load Client Payroll Weeks
@@ -1244,18 +1257,19 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
 						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
+						billingFee.setContractUnionScheduleOccupationId(previousContractUnionScheduleOccupationId);
 						
 						if (billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0) {
 							billingFee.setClientProductionJobNumberId(null);
-						}
-						if (billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0) {
-							billingFee.setContractUnionScheduleOccupationId(null);
 						}
 						if (billingFee.getFeeTypeId() == null || billingFee.getFeeTypeId() == 0) {
 							billingFee.setFeeTypeId(null);
 						}
 						if (billingFee.getFringeLineId() == null || billingFee.getFringeLineId() == 0) {
 							billingFee.setFringeLineId(null);
+						}
+						if (billingFee.getContractUnionScheduleOccupationId() == null || billingFee.getContractUnionScheduleOccupationId() == 0) {
+							billingFee.setContractUnionScheduleOccupationId(null);
 						}
 						if (billingFee.getWcCodeId() == null || billingFee.getWcCodeId() == 0) {
 							billingFee.setWcCodeId(null);
@@ -1294,6 +1308,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId); // all the time it is coming 0 in Existing
 		batchLevelFeeList = this.gtnBillingDao.getBatchLevelFeeList(invoiceGroupId);
 		Long previousBatchId = -1L;
+		//Integer previousContractUnionScheduleOccupationId = -1;
 		
 		
 		if (batchLevelFeeList != null && !batchLevelFeeList.isEmpty()) {
@@ -1459,8 +1474,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		BillingFee billingFee = new BillingFee();
 		
 		feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
-		
-		
+		Integer previousContractUnionScheduleOccupationId = -1;
+		long previousInvoiceSheetId = -1;
+		int previousWorkPeriod = -1;
 		
 		//Load Client Payroll Weeks
 		clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId); // all the time it is coming 0 in Existing
@@ -1741,6 +1757,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						billingFee.setTk8Value(StringUtils.isBlank(billingFee.getTk8Value()) ? null : billingFee.getTk8Value());
 						billingFee.setTk9Value(StringUtils.isBlank(billingFee.getTk9Value()) ? null : billingFee.getTk9Value());
 						billingFee.setTk10Value(StringUtils.isBlank(billingFee.getTk10Value()) ? null : billingFee.getTk10Value());
+						billingFee.setContractUnionScheduleOccupationId(previousContractUnionScheduleOccupationId);
 						
 						if (billingFee.getClientProductionJobNumberId() == null || billingFee.getClientProductionJobNumberId() == 0) {
 							billingFee.setClientProductionJobNumberId(null);
