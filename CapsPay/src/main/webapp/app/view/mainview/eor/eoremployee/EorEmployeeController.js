@@ -486,6 +486,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		try {
 		var me = this;
 		if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
+			me.lookupReference('txtEorEmployeeId').setValue();
+			me.lookupReference('dspCurrentEmployee').setValue();
+			me.lookupReference('dspCurrentCorporation').setValue();
 			me.lookupReference('eorEmployeeDataForm').reset();
 			me.getStore('eorEmployeeDataNoteList').removeAll();
 			me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
