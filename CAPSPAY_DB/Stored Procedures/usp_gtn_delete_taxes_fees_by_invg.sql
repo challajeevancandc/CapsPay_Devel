@@ -147,7 +147,7 @@ AS
 	  FROM CapsPay.Ps_Deduction pd
 	  INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pd.Pay_Sheet_Id
 	  WHERE pd.Is_Deleted = 0 AND sheet.Is_Deleted = 0 
-		   AND pd.Amount > 0
+		   AND pd.Amount >= 0
 		   AND sheet.Invoice_Group_Id = @P_Invoice_Group_Id;
 			 
   END
