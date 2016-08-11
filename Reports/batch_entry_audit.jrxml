@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.4200000000000097"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="480"/>
+	<property name="ireport.y" value="48"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -26,11 +26,11 @@
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoice_from" class="java.lang.String">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoice_to" class="java.lang.String">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -450,7 +450,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 (new SimpleDateFormat("MM/dd/yyyy")).format($V{max_work_date})]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="97e831ff-1e91-44c8-830e-a21a37ee8ba5" x="219" y="1" width="71" height="12">
+					<reportElement uuid="97e831ff-1e91-44c8-830e-a21a37ee8ba5" x="221" y="1" width="71" height="12">
 						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -459,7 +459,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{batches}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="5bbd2305-41a3-421f-8262-0a2b39ca4eb4" key="staticText-37" mode="Opaque" x="165" y="0" width="50" height="13" backcolor="#FFFF99">
+					<reportElement uuid="5bbd2305-41a3-421f-8262-0a2b39ca4eb4" key="staticText-37" mode="Opaque" x="165" y="0" width="54" height="13" backcolor="#FFFF99">
 						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
@@ -508,7 +508,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
     :
     new Boolean(false)]]></printWhenExpression>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="01e37a00-4b0d-4c73-b6a5-f2c723a72811" x="219" y="1" width="55" height="12">
+					<reportElement uuid="01e37a00-4b0d-4c73-b6a5-f2c723a72811" x="221" y="1" width="55" height="12">
 						<printWhenExpression><![CDATA[$P{pAggregateBy} == "Employee" ? false : true]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
@@ -517,7 +517,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{idInvoice_group}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="0a935d2a-78e7-47fc-9cc0-d45096e01037" key="staticText-37" mode="Opaque" x="165" y="0" width="50" height="13" backcolor="#FFFF99">
+					<reportElement uuid="0a935d2a-78e7-47fc-9cc0-d45096e01037" key="staticText-37" mode="Opaque" x="165" y="0" width="54" height="13" backcolor="#FFFF99">
 						<printWhenExpression><![CDATA[$P{pAggregateBy} == "Employee" ? false : true]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
