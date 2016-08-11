@@ -67,7 +67,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							
 							// Check whether YTD crossed
 							
-							if (!(amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount()) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0)) {
+							if (!(amountDue.compareTo(garnishmentDto.getYtdGarnishmentAmount()) <= 0 || garnishmentDto.getDisposibleIncome().compareTo(garnishmentDto.getFedMinWage()) < 0) && netAmount.compareTo(garnishmentDto.getFedMinWage()) > 0) {
 								// Already met the limit, no need to process this garnishment
 								// If disposible income is less than the federal minimum wage
 								amountDue = amountDue.subtract(garnishmentDto.getYtdGarnishmentAmount());						
@@ -75,6 +75,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 								if (garnishmentAmount.compareTo(garnishmentDto.getAmountDue()) > 0) {
 									garnishmentAmount = garnishmentDto.getAmountDue();
 								}
+								
+								netAmount = netAmount.subtract(garnishmentAmount);
 								
 								GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
 								employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());

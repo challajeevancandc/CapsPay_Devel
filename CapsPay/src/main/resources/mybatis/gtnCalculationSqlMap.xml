@@ -216,8 +216,8 @@
 		INNER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = pm.Pay_Sheet_Id
 		WHERE pm.Is_Deleted = 0 
 			AND sheet.Is_Deleted = 0
-			AND (pm.payment_status != 'V' OR pm.Payment_Status IS NULL)
-			AND pm.amount > 0
+			AND (pm.payment_status != 'V' OR COALESCE(pm.Payment_Status, '') = '')
+			AND pm.amount >= 0
 			AND sheet.Invoice_Group_Id = #{invoiceGroupId};
 	</update>
 	
