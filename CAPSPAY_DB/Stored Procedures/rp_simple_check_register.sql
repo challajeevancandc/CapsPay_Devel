@@ -473,20 +473,20 @@ AS
       --  garnisments and trust funds
       INSERT #tmp_scr_ded
       SELECT     #tmp_Scr_Keys_Ps.pay_sheet_id,
-                 isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative,
+                 is_negative AS is_negative,
                  'G' AS ded_category,
                  'Deductions' AS ded_type,
                  SUM(isnull(deduction.amount, 0)) AS ded_amount
       FROM       #tmp_scr_keys_ps
       INNER JOIN Capspay.Ps_Deduction deduction ON #tmp_Scr_Keys_Ps.pay_sheet_id_coalesced = deduction.pay_sheet_id
                                                    AND deduction.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = deduction.pay_sheet_id
-                                                   AND tch.is_deleted = 0
+      INNER JOIN (SELECT DISTINCT tch.pay_sheet_id,isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0) AS is_negative FROM  Capspay.Tc_Timecard_Header tch 
+                                                   
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                               AND tcha.is_deleted = 0
+                                                               AND tcha.is_deleted = 0 AND tch.is_deleted = 0) AS a ON a.pay_sheet_id = deduction.pay_sheet_id
       GROUP      BY
         #tmp_Scr_Keys_Ps.pay_sheet_id,
-        isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), 0)
+        is_negative
 
       --  Payments - by pay_sheet
       SELECT     DISTINCT #tmp_Scr_Keys_Ps.pay_sheet_id,
