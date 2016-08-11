@@ -55,6 +55,8 @@ public class EorTaxDto implements Serializable {
 	private Integer isAdjustmentBatch;
 	private Long paySheetId;
 	private Date stateW4EffectiveDate;
+	private Integer isSupplementalPay;
+	private Integer isPending;
 
 	public Long getEorTaxId() {
 		return eorTaxId;
@@ -431,5 +433,22 @@ public class EorTaxDto implements Serializable {
 	public void setStateW4EffectiveDate(Date stateW4EffectiveDate) {
 		this.stateW4EffectiveDate = stateW4EffectiveDate;
 	}
+
+	public Integer getIsSupplementalPay() {
+		return isSupplementalPay;
+	}
+
+	public void setIsSupplementalPay(Integer isSupplementalPay) {
+		this.isSupplementalPay = isSupplementalPay;
+	}
+
+	public Integer getIsPending() {
+		return isPending;
+	}
+
+	public void setIsPending(Integer isPending) {
+		this.isPending = isPending;
+	}
+	
 
 }

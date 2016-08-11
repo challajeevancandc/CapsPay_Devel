@@ -211,7 +211,7 @@
 		        pp.check_number AS checkNumber,
 		        pp.bank_name AS bankName,
 		        pp.bank_route AS bankRoute,
-		        pp.acct_type AS acountType,
+		        pp.acct_type AS accountType,
 		        pp.bank_acct AS bankAccount,
 		        pp.limit_amount AS limitAmount,
 		        pp.memo_line AS memoLine,

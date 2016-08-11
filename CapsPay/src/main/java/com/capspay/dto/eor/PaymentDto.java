@@ -22,7 +22,7 @@ public class PaymentDto implements Serializable {
 	private String bankName;
 	private String bankRoute;
 	private String accountType;
-	private String bankAccountt;
+	private String bankAccount;
 	private BigDecimal limitAmount = BigDecimal.ZERO;
 	private String memoLine;
 	// Object state
@@ -145,12 +145,12 @@ public class PaymentDto implements Serializable {
 		this.accountType = accountType;
 	}
 
-	public String getBankAccountt() {
-		return bankAccountt;
+	public String getBankAccount() {
+		return bankAccount;
 	}
 
-	public void setBankAccountt(String bankAccountt) {
-		this.bankAccountt = bankAccountt;
+	public void setBankAccount(String bankAccount) {
+		this.bankAccount = bankAccount;
 	}
 
 	public BigDecimal getLimitAmount() {

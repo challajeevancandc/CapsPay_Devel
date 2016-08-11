@@ -1,5 +1,4 @@
 SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
@@ -65,7 +64,11 @@ AS
                           0
                       END AS isOkToUpdate,
                       iif(pb.batch_type = 'Adjustment', 1, 0) AS isAdjustmentBatch,
-				  ps.Pay_Sheet_Id AS paySheetId
+				  ps.Pay_Sheet_Id AS paySheetId,
+				  eor_tax.Is_Pending AS isPending,
+				  eor_tax.Is_Supplemental_Pay AS isSupplementalPay,
+				  eor_tax.Orig_Pay_Year_Month AS originalPayYearMonth,
+				  eor_tax.Tax_Rate AS taxRate
       FROM            Capspay.Ps_Eor_Tax eor_tax
       LEFT JOIN       Capspay.Sys_Security_User usr ON usr.security_user_id = eor_tax.updated_by
                                                        AND usr.is_deleted = 0
@@ -116,5 +119,6 @@ AS
         tax_type.sort_order,
         ps.pay_date
   END
+
 
 GO

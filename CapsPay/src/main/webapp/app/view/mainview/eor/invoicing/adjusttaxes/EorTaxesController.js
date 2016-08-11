@@ -161,9 +161,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		    method: 'POST',  
 		    jsonData: requestObject,
 		    success: function(response) {
+		    	me.reloadGrid(me.lookupReference('eorTaxesListGrid'), me.lookupReference('eorTaxesForm'));
 		    },                                    
-		    failure: function(response){console.log('failure');}
+		    failure: function(response) {
+		    	console.log('failure');
+		    }
 		});
+		
+		
 				
 	},
 

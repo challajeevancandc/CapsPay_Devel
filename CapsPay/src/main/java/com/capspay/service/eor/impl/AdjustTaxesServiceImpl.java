@@ -24,6 +24,7 @@ import com.capspay.dto.eor.PaymentDto;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.Payment;
 import com.capspay.service.eor.AdjustTaxesService;
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 @Service(value = "adjustTaxesService")
 @Transactional
@@ -191,6 +192,8 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 						payment.setUpdatedOn(new Date());
 						payment.setUpdatedBy(paymentRow.getUpdateUser());
 						payment.setIsSepExpense(paymentRow.getIsSepExpense());
+						
+						payment.setCheckNumber(paymentRow.getCheckNumber() == null ? null : paymentRow.getCheckNumber().toString());
 						
 						payment.setPaymentId(paymentRow.getPaymentId());
 						if (payment.getBankId() == null || payment.getBankId() == 0) {
