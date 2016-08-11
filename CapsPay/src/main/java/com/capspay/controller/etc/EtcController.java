@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.etc.EtcAddressVerficationDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -32,7 +33,7 @@ import com.capspay.service.timecard.HtgDeductionService;
 import com.symmetry.ste.STEException;
 
 @RestController
-public class EtcController {
+public class EtcController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(EtcController.class);
 	
@@ -64,7 +65,7 @@ public class EtcController {
 	private SubmitReportService submitReportService;
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
-	public AddressVerificationData getGeocodeByAddress(EtcAddressVerficationDto etcAddress) throws STEException {
+	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
 		AddressVerificationData avd = new AddressVerificationData();
 		if (StringUtils.isBlank(etcAddress.getCity())) {
 			String zipCode = etcAddress.getZip();
@@ -103,8 +104,8 @@ public class EtcController {
 		return projectLocationService.getSymmetryAddress(avd);
 	}
 	
-	@RequestMapping(value = "/etcController/getInvoice", method = RequestMethod.GET, headers = "Accept=application/json")
-	public Map<String, String> getInvoice(String eorId, String invoiceGroupId) throws Exception {
+	@RequestMapping(value = "/etcController/getInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody Map<String, String> getInvoice(String eorId, String invoiceGroupId) throws Exception {
 		Map<String, String> parameters = new HashMap<String, String>();
 		
 		parameters.put("pOffice", null);
