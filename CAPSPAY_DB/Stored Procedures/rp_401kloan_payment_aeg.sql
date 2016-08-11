@@ -34,7 +34,7 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-  
+	  
       -- --------------------------------------------------------------------------------
       -- Target DB:   CAPS_PAY_PAYROLL
       --
@@ -43,7 +43,7 @@ AS
       -- Params:      see above.
       --
       -- Test: 
-      -- call rp_401kloan_payment_aeg( null, null, 'ANONYMOUS CONTENT - ANON01', 'ANONYMOUS CONTENT - ANON01', null, null, '90062', '90062', null, null, null, null, null, null, null, null,'Invoice --', 1 ,8, 1);
+      -- capspay.rp_401kloan_payment_aeg null, null, null, '1000561945', '1000561945', null, null, null, null, null, null, null, null, null, null,'Invoice #', 1 ,7003, 1;
       -- call rp_401kloan_payment_aeg();
       --
       -- History:     06/04/2012 - Elian Hasrouni
@@ -323,7 +323,6 @@ AS
                                                                      AND eorempmaster.is_deleted = 0
       INNER JOIN      Capspay.Eo_Eor_Employee_Address eorea ON eorem.eor_employee_id = eorea.eor_employee_id
                                                                AND pps.eor_employee_address_res_id = eorea.eor_employee_address_id
-                                                               AND eorea.is_deleted = 0
       INNER JOIN      Capspay.Aa_Employee_Type emp_type ON eorem.employee_type_id = emp_type.employee_type_id
                                                            AND emp_type.is_deleted = 0
       LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp eorloc ON eorem.eor_loan_out_corp_id = eorloc.eor_loan_out_corp_id
@@ -487,7 +486,7 @@ AS
         clp.job_number,
         pdt.deduction_type,
         pps.pay_date
-
+		
       -- Create final report table
       CREATE TABLE #tfinal
         (
