@@ -293179,7 +293179,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
                         }
                     }
                 }
-                if (timecardGrid.getSelection() != undefined && timecardGrid.getSelection() > 0) {
+                if (timecardGrid.getSelection() != undefined && timecardGrid.getSelection().length > 0) {
                     var changeLocationView = Ext.create('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow');
                     var changeLocationViewController = changeLocationView.getController();
                     if (selectedIds != null && selectedIds != "") {
@@ -307976,8 +307976,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             me.lookupReference('txtDueDate').hide();
             me.lookupReference('payPremiumOvertimeCb').hide();
             me.lookupReference('dspNote').hide();
-            me.lookupReference('tbDeleteBtn').disable();
-            me.lookupReference('tbCopyToDiffProjectsBtn').disable();
+            me.lookupReference('tbDeleteBtn').hide();
+            me.lookupReference('tbCopyToDiffProjectsBtn').hide();
             me.lookupReference('batchTypeColumn').hide();
             me.lookupReference('notesColumn').hide();
             me.lookupReference('dueDateColumn').hide();
@@ -308483,8 +308483,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
                 me.enableOrDisableButtons(false, false, false, false, false, false);
             }
             if (Helper.isClientUser()) {
-                me.lookupReference('tbDeleteBtn').disable();
-                me.lookupReference('tbCopyToDiffProjectsBtn').disable();
+                me.lookupReference('tbDeleteBtn').hide();
+                me.lookupReference('tbCopyToDiffProjectsBtn').hide();
             }
             me.lookupReference('shootDaysCmb').clearValue();
             var batchDefaultStore = me.getStore('batchDefaultListStore');
@@ -357939,6 +357939,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
             me.lookupReference('forwardFlaggedButton').hide();
             me.lookupReference('nextButton').hide();
             me.lookupReference('lastButton').hide();
+            me.lookupReference('saveTKButton').hide();
+            me.lookupReference('allocationPrintButton').hide();
+            me.lookupReference('arrowNext').hide();
+            me.lookupReference('arrowPrev').hide();
         }
         // navigation buttons end
         //features button start
@@ -362356,16 +362360,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                         //set compute flag to auto refresh timecard screen
                         Helper.setComputeFlag(true);
                         me.isExternalUser = 0;
+                        me.expenseList = [];
+                        me.tempDeductionList = [];
+                        me.isStartOfWeekChanged = 0;
+                        me.crewTimecardData = responseObj;
                         if (!Helper.isInternalUser()) {
                             me.showTotalFlag = 0;
                             me.onPrintBtnClick();
                         } else {
                             me.showTotalFlag = 1;
                         }
-                        me.expenseList = [];
-                        me.tempDeductionList = [];
-                        me.isStartOfWeekChanged = 0;
-                        me.crewTimecardData = responseObj;
                         //load crew timecard
                         me.loadTimecard(responseObj, "Read");
                         me.lookupReference('textIdReference').setValue(responseObj.textId);
@@ -367456,6 +367460,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                     items: [
                                         {
                                             xtype: 'label',
+                                            reference: 'arrowPrev',
                                             text: '<<'
                                         },
                                         {
@@ -367535,17 +367540,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
                                         },
                                         {
                                             xtype: 'label',
+                                            reference: 'arrowNext',
                                             text: '>>'
                                         },
                                         {
                                             xtype: 'button',
                                             text: 'Save TK',
+                                            reference: 'saveTKButton',
                                             handler: 'onSaveTkBtnClick'
                                         },
                                         {
                                             xtype: 'button',
                                             enableToggle: true,
                                             text: 'Allocations Print',
+                                            reference: 'allocationPrintButton',
                                             handler: 'onAllocationPrintBtnClick'
                                         }
                                     ]
@@ -370790,7 +370798,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
             url: 'adjustTaxesController/updateEorTaxes',
             method: 'POST',
             jsonData: requestObject,
-            success: function(response) {},
+            success: function(response) {
+                me.reloadGrid(me.lookupReference('eorTaxesListGrid'), me.lookupReference('eorTaxesForm'));
+            },
             failure: function(response) {
                 console.log('failure');
             }
@@ -372680,5 +372690,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
