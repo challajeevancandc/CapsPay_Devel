@@ -80,7 +80,17 @@ AS
                                                                 AND res_addr.is_latest = 1
           LEFT JOIN Capspay.Su_Minor_Trust mt_res_state ON mt_res_state.state = res_addr.state
           LEFT JOIN Capspay.Su_Minor_Trust mt_work_state ON mt_work_state.state = tcg.work_state
+		  INNER JOIN      Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
+												    AND ((COALESCE(occ.is_talent, 0) = 1
+														  AND (mt_work_state.[state] = 'CA'
+															 OR mt_res_state.[state] = 'CA')) --Only apply MTF when CA Talent
+														  OR (COALESCE(occ.is_nymtf, 0) = 1
+															 AND (mt_work_state.[state] = 'NY'
+																OR mt_res_state.[state] = 'NY')) --Only apply MTF when CA Talent                                     
+														  OR COALESCE(mt_work_state.is_talent_only, mt_res_state.is_talent_only, 1) != 1)
           WHERE     DATEDIFF(Year, emp_m.birth_date, GETDATE()) < 18
+                                  AND (COALESCE(mt_work_state.[state], mt_res_state.[state], 'PA') != 'PA'
+                                        OR res_addr.[state] = 'PA') 
 
           INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
                       (eor_employee_id,
