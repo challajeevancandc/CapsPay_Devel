@@ -799,64 +799,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							// Set Hourly Pay Rate for Week based on Days 1 - 5 Grid
 							calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i);
 						}
-						
-						if ((tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0) || StringUtils.isNotBlank(tcd.getWorkStatus())) {
-							
-							if (originalTch.getIsNdbAllowed() == 0 && (tcd.getIsNdb() == 1 || tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0)) {
-								//Contract does not allow NDBs
-								tcd.setNdbTimeIn(BigDecimal.ZERO);
-								tcd.setNdbTimeOut(BigDecimal.ZERO);
-								tcd.setIsNdb(0);
-								originalTch.getMessageList().add(new MessageDto(0, "NDB not allowed for this Contract and has been removed on " + tcd.getGridDate()));
-								
-							}
-							// Load Minimum Wages
-							
-							String workState = StringUtils.isBlank(tcd.getWorkState()) ? originalTch.getWorkState() : tcd.getWorkState();
-							Integer workLocationId = tcd.getLocationId() == null || tcd.getLocationId() < 1 ? originalTch.getLocationId() : tcd.getLocationId();
-							
-							List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(workLocationId, tcd.getGridDate(), workState);
-							
-							BigDecimal minimumFederalHourlyRate = BigDecimal.ZERO;
-							BigDecimal minimumStateRate = BigDecimal.ZERO;
-							BigDecimal dailyPayRate = BigDecimal.ZERO;
-							Integer locationId = 0;
-							
-							if (minimumWages != null && !minimumWages.isEmpty()) {
-								for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
-									
-									if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
-										minimumFederalHourlyRate = htgStateMinimumWage.getMinimumWage();
-									} else {
-										minimumStateRate = htgStateMinimumWage.getMinimumWage();
-										if (htgStateMinimumWage.getLocationId() > 0) {
-											locationId = htgStateMinimumWage.getLocationId();
-											break;
-										}
-									}
-								}
-								if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_DAY) || originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_WEEK)) {
-									dailyPayRate = (tcd.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? tcd.getHourlyPayRate() : originalTch.getHourlyPayRate();
-								} else if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_HOUR)) {
-									dailyPayRate = (tcd.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? tcd.getPayRate() : originalTch.getNegotiationRate();
-								}
-								
-								if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (dailyPayRate.compareTo(minimumFederalHourlyRate) < 0)) {
-									originalTch.setIsCalcError(1);
-									//tcd.setIsRateLessThanScale(1);
-									originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
-								} else if (dailyPayRate.compareTo(minimumStateRate) < 0) {
-									originalTch.setIsCalcError(1);
-									//tcd.setIsRateLessThanScale(1);
-									if (locationId > 0) {
-										originalTch.getMessageList().add(new MessageDto(0, "Rate is less than Location Minimum Wage of " + minimumStateRate));
-									} else {
-										originalTch.getMessageList().add(new MessageDto(0, "Rate is less than State Minimum Wage of " + minimumStateRate));
-									}
-								}
-							}
-						}
-						
 						//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
 
 						htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
@@ -1238,8 +1180,63 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				//return;
 			}
 			
-			
-			
+			if ((timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0 && timecardDay.getTimeIn().compareTo(BigDecimal.ZERO) > 0) || StringUtils.isNotBlank(timecardDay.getWorkStatus())) {
+				
+				if (originalTch.getIsNdbAllowed() == 0 && (timecardDay.getIsNdb() == 1 || timecardDay.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 || timecardDay.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0)) {
+					//Contract does not allow NDBs
+					timecardDay.setNdbTimeIn(BigDecimal.ZERO);
+					timecardDay.setNdbTimeOut(BigDecimal.ZERO);
+					timecardDay.setIsNdb(0);
+					originalTch.getMessageList().add(new MessageDto(0, "NDB not allowed for this Contract and has been removed on " + timecardDay.getGridDate()));
+					
+				}
+				// Load Minimum Wages
+				
+				String workState = StringUtils.isBlank(timecardDay.getWorkState()) ? originalTch.getWorkState() : timecardDay.getWorkState();
+				Integer workLocationId = timecardDay.getLocationId() == null || timecardDay.getLocationId() < 1 ? originalTch.getLocationId() : timecardDay.getLocationId();
+				
+				List<HtgStateMinimumWage> minimumWages = htgCalculationDao.getStateMinimumWage(workLocationId, timecardDay.getGridDate(), workState);
+				
+				BigDecimal minimumFederalHourlyRate = BigDecimal.ZERO;
+				BigDecimal minimumStateRate = BigDecimal.ZERO;
+				BigDecimal dailyPayRate = BigDecimal.ZERO;
+				Integer locationId = 0;
+				
+				if (minimumWages != null && !minimumWages.isEmpty()) {
+					for (HtgStateMinimumWage htgStateMinimumWage : minimumWages) {
+						
+						if (htgStateMinimumWage.getStateCode().equalsIgnoreCase("FED")) {
+							minimumFederalHourlyRate = htgStateMinimumWage.getMinimumWage();
+						} else {
+							minimumStateRate = htgStateMinimumWage.getMinimumWage();
+							if (htgStateMinimumWage.getLocationId() > 0) {
+								locationId = htgStateMinimumWage.getLocationId();
+								break;
+							}
+						}
+					}
+					if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_DAY) || originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_WEEK)) {
+						dailyPayRate = (timecardDay.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getHourlyPayRate() : originalTch.getHourlyPayRate();
+					} else if (originalTch.getRateUnit().equals(HtgConstants.RATE_UNIT_HOUR)) {
+						dailyPayRate = (timecardDay.getPayRate().compareTo(BigDecimal.ZERO) > 0) ? timecardDay.getPayRate() : originalTch.getNegotiationRate();
+					}
+					if (timecardDay.getIsRateLessThanStateMinWage() == 0) {
+						if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (dailyPayRate.compareTo(minimumFederalHourlyRate) < 0)) {
+							originalTch.setIsCalcError(1);
+							timecardDay.setIsRateLessThanStateMinWage(1);
+							originalTch.getMessageList().add(new MessageDto(0, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
+						} else if (dailyPayRate.compareTo(minimumStateRate) < 0) {
+							originalTch.setIsCalcError(1);
+							timecardDay.setIsRateLessThanStateMinWage(1);
+							if (locationId > 0) {
+								originalTch.getMessageList().add(new MessageDto(0, "Rate is less than Location Minimum Wage of " + minimumStateRate));
+							} else {
+								originalTch.getMessageList().add(new MessageDto(0, "Rate is less than State Minimum Wage of " + minimumStateRate));
+							}
+						}
+					}
+				}
+			}
 		}
 	}
 	
