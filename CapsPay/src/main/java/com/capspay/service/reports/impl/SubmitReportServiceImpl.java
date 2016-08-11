@@ -647,15 +647,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		/******** Build the call *****/
 		String storedProcedure = report.getStoreProcedureName(); 
-		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' Exec");
+		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
 		reportEvents.add(callSproc);
 		StringBuffer call = new StringBuffer();
-		call.append("Exec ").append("CapsPay." + storedProcedure+" ");
+		call.append("{call ").append("CapsPay." + storedProcedure).append("(");
 
 		List<String> paramKeys = new ArrayList<String>();
 		Iterator<String> keyItr = paramsCopy.keySet().iterator();
 		String comma = "";
-		if (report.isDiskExport() == true) {
+		if (report.isDiskExport() == false) {
 			paramKeys.add("pInvoice_from");
 			paramKeys.add("pInvoice_to");
 			paramKeys.add("preportFormat");
@@ -674,6 +674,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
+		call.append(")}");
 
 		Connection con = null;
 		CallableStatement cs = null;
@@ -753,7 +754,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			}
 		  catch (Exception e) {
-			e.printStackTrace();
 			buildStart.setEndTime();
 			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
