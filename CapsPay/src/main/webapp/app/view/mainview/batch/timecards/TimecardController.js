@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			'CapsPay.view.mainview.batch.timecards.TimecardForm',
 			'CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeWindow',
 			'CapsPay.view.mainview.batch.timecards.ErrorWin',
+			'CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow',
 			'CapsPay.model.eor.GtnMessage'],
 			processStatus : null,
 			batchStatus : null,
@@ -404,39 +405,68 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			params : paramsObject,
 			success : function(response) {
 				try {
-					//var result = Ext.decode(response.responseText);
+					var result = Ext.decode(response.responseText);
 					if (me.myMask != null) {
 						me.myMask.hide();
 						me.myMask = null;
 					}
-					Ext.Msg.show({
-						title : 'Success',
-						msg : 'The batch compute completed successfully.',
-						buttons : Ext.Msg.OK,
-						icon : null,
-						fn : function(btn) {
-							if (btn === 'ok') {
-								var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-								var currentBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-								if (headerBatchId == currentBatchId) {
-									if (timecardView != undefined) {
-										var timecardController = timecardView.getController();
-										timecardController.getTimecardList();
-										Ext.MessageBox.hide();
-										timecardController.setButtonsDisabled();
-									}
-								}
-								var batchesView = Ext.ComponentQuery.query('project-batches')[0];
-								if (batchesView != undefined) {
-									var batchesController = batchesView.getController();
-									Ext.MessageBox.hide();
-									batchesController.refreshGrid();
-								}
-							} else {
-								return;
+					if (result.batchErrorStatus != undefined && result.batchErrorStatus == 'Errored') {
+						// refresh TC screen
+						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+						var currentBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+						if (headerBatchId == currentBatchId) {
+							if (timecardView != undefined) {
+								var timecardController = timecardView.getController();
+								timecardController.getTimecardList();
+								Ext.MessageBox.hide();
+								timecardController.setButtonsDisabled();
 							}
 						}
-					});
+						var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+						if (batchesView != undefined) {
+							var batchesController = batchesView.getController();
+							Ext.MessageBox.hide();
+							batchesController.refreshGrid();
+						}
+						// load Error message Window
+						var batchErrorWindow = Ext.create('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow');
+						var batchErrorViewController = batchErrorWindow.getController();
+						
+						var batchErrorStore = batchErrorViewController.getStore('batchErrorList');
+						batchErrorStore.getProxy().setExtraParams({
+							'batchId' : headerBatchId
+						});
+						batchErrorStore.load();
+					} else {
+						Ext.Msg.show({
+							title : 'Success',
+							msg : 'The batch compute completed successfully.',
+							buttons : Ext.Msg.OK,
+							icon : null,
+							fn : function(btn) {
+								if (btn === 'ok') {
+									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+									var currentBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+									if (headerBatchId == currentBatchId) {
+										if (timecardView != undefined) {
+											var timecardController = timecardView.getController();
+											timecardController.getTimecardList();
+											Ext.MessageBox.hide();
+											timecardController.setButtonsDisabled();
+										}
+									}
+									var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+									if (batchesView != undefined) {
+										var batchesController = batchesView.getController();
+										Ext.MessageBox.hide();
+										batchesController.refreshGrid();
+									}
+								} else {
+									return;
+								}
+							}
+						});
+					}
 				} catch (ex) {
 					// Hide the progress bar upon
 					// success of operation

@@ -339,6 +339,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 					timecardMessage.setBatchId(fringeDetails.getBatchId());
 					timecardMessage.setUpdateUser(fringeDetails.getUpdateUser());
 					timecardMessage.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
+					timecardMessage.setSSN(fringeDetails.getSsn());
 					timecardMessage.setComputeMessage("Fringe "+ fringeDetails.getFringeType() + " has expired");
 					timecardMessage.setProcessType("Fringe");
 					if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {

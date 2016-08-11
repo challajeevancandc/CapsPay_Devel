@@ -87,13 +87,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
 					if (!result) {
 						isFringeError = true;
-//						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				} else {
 					Boolean result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
 					if (!result) {
 						isFringeError = true;
-//						crewTimecardHeaderDto.setFringeStatus("fringeError");
 					}
 				}
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();

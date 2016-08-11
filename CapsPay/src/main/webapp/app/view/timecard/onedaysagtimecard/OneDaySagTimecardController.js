@@ -209,6 +209,17 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						me.errorList = errorList;
 						me.showErrors(errorList);
 					}
+					if (responseObj.fringeStatus != undefined && responseObj.fringeStatus == 'fringeError') {
+						Ext.MessageBox.hide(); 
+						var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+						var fringeErrorViewController = fringeErrorWindow.getController();
+						
+						var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+						fringeErrorStore.getProxy().setExtraParams({
+							'timecardHeaderId' : responseObj.timecardHeaderId
+						});
+						fringeErrorStore.load();
+					}
 					if (responseObj.isSuccess == 1) {
 						//set compute flag to auto refresh timecard screen
 						Helper.setComputeFlag(true);
