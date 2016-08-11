@@ -184,6 +184,8 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				}
 				if (!result && calculationError != 1) {
 					updateTimecardHeaderErrorFlag(timecardHeaderId, true);
+				} else {
+					updateTimecardHeaderErrorFlag(timecardHeaderId, false);
 				}
 			}
 		} catch (Exception e) {
@@ -2040,7 +2042,6 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			} else {
 				result = fringeDao.clearTimecardHeaderErrorFlag(timecardHeaderId);
 			}
-
 		}
 		catch (Exception ex) {
 			logger.info(ex.getLocalizedMessage());
