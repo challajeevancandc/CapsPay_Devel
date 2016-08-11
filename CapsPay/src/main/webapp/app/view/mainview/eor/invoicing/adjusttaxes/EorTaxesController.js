@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		var me = this;
 		me.fetchAdujustTaxesList();
 	},
+	
 	fetchAdujustTaxesList : function() {
 		var me = this;
 		var invoiceGroupId = me.lookupReference('eorTaxesInvoiceGroup').getValue();
@@ -73,8 +74,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 				amountCalculatedOn = eorTaxListStore.getAt(i).data.amountCalculatedOn;
             }
 		}
-		var netTotal = amountCalculatedOn - totalAmount;
-        me.lookupReference('eorTaxesNetTotal').setValue('US$'+Ext.util.Format.number(netTotal, '0.00'));
+		var netTotal = Ext.util.Format.number(amountCalculatedOn - totalAmount, '0.00');
+		if (netTotal < 0) {
+			Helper.showMessage('ERROR','This change would create a Negative Net Total which is not allowed!',null,Ext.MessageBox.ERROR);
+			return;
+		} else {
+			me.lookupReference('eorTaxesNetTotal').setValue('US$'+netTotal);
+		}
+        
 	},
 	
 	loadAdujustTaxesNoteList : function() {
@@ -142,6 +149,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 				icon : Ext.MessageBox.ERROR
 			});
 			return ;
+		} else {
+			var totalAmount = null;
+			var amountCalculatedOn = null;
+			for (var i = 0; i < eorTaxListStore.getCount(); i++) {
+				if (eorTaxListStore.getAt(i).data.amount) {
+	            	totalAmount += eorTaxListStore.getAt(i).data.amount;
+	            }
+				if (eorTaxListStore.getAt(i).data.amountCalculatedOn != 0) {
+					amountCalculatedOn = eorTaxListStore.getAt(i).data.amountCalculatedOn;
+	            }
+			}
+			var netTotal = Ext.util.Format.number(amountCalculatedOn - totalAmount, '0.00');
+			if (netTotal < 0) {
+				Ext.MessageBox.show({
+					title : 'Error',
+					msg :'No Taxes have been changed.',
+					buttons : Ext.MessageBox.OK,
+					animateTarget : btn != null ? btn.el : null,
+					icon : Ext.MessageBox.ERROR
+				});
+				return ;
+			}
 		}
 		var modifiedTaxes = [];
 		var noOfModifiedTax = eorTaxListStore.getModifiedRecords();
