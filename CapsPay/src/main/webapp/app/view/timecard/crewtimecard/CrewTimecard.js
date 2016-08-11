@@ -2351,6 +2351,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 									        	flex : 1,
 									        	items: [ {
 											        xtype : 'label'	,
+											        reference : 'arrowPrev',
 											        text : '<<'
 										        },
 												{
@@ -2425,17 +2426,20 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 												},
 												{
 													xtype : 'label',
+													reference : 'arrowNext',
 													text : '>>'
 												},
 												{
 													xtype : 'button',
 													text : 'Save TK',
+													reference : 'saveTKButton',
 													handler : 'onSaveTkBtnClick'
 												},
 												{
 													xtype : 'button',
 													enableToggle : true,
 													text : 'Allocations Print',
+													reference : 'allocationPrintButton',
 													handler : 'onAllocationPrintBtnClick'
 												}]
 									        },{

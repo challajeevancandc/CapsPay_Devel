@@ -242,8 +242,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('payPremiumOvertimeCb').hide();
 			me.lookupReference('dspNote').hide();
 			
-			me.lookupReference('tbDeleteBtn').disable();
-			me.lookupReference('tbCopyToDiffProjectsBtn').disable();
+			me.lookupReference('tbDeleteBtn').hide();
+			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 			
 			me.lookupReference('batchTypeColumn').hide();
 			me.lookupReference('notesColumn').hide();
@@ -818,8 +818,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.enableOrDisableButtons(false, false, false, false, false, false);
 			}
 			if (Helper.isClientUser()) {
-				me.lookupReference('tbDeleteBtn').disable();
-				me.lookupReference('tbCopyToDiffProjectsBtn').disable();
+				me.lookupReference('tbDeleteBtn').hide();
+				me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 			}
 			me.lookupReference('shootDaysCmb').clearValue();
 			var batchDefaultStore = me.getStore('batchDefaultListStore');

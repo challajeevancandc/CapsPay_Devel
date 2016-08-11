@@ -128,7 +128,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardDayDto.setWorkStatus("Work");
 							timecardDayDto.setWorkStatusDescription("Shoot");
 							timecardDayDto.setWorkZone(batchDefault.getWorkZone());
-							timecardDayDto.setIsNdb(batchDefault.getIsNdbFlag().equals("1") ? 1 : 0);
+							timecardDayDto.setIsNdb(batchDefault.getIsNdbFlag().equals(1) ? 1 : 0);
 							timecardDayDto.setNdbTimeIn(batchDefault.getCrewCallTime());
 							timecardDayDto.setNdbTimeOut(batchDefault.getCrewCallTime());
 							timecardDayDto.setIsWalkingMeal2(batchDefault.getIsWalkingMeal());

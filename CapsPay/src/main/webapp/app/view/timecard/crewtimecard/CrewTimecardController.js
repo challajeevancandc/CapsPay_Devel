@@ -331,6 +331,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('forwardFlaggedButton').hide();
 			me.lookupReference('nextButton').hide();
 			me.lookupReference('lastButton').hide();
+			me.lookupReference('saveTKButton').hide();
+			me.lookupReference('allocationPrintButton').hide();
+			me.lookupReference('arrowNext').hide();
+			me.lookupReference('arrowPrev').hide();
 		}
 		// navigation buttons end
 		
@@ -4996,18 +5000,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					if (responseObj.isSucces == 1) {
 						//set compute flag to auto refresh timecard screen
 						Helper.setComputeFlag(true);
-						
 						me.isExternalUser = 0;
-						if (!Helper.isInternalUser()) {
+						me.expenseList = [];
+						me.tempDeductionList = [];
+						me.isStartOfWeekChanged = 0;
+	                    me.crewTimecardData = responseObj;
+	                    if (!Helper.isInternalUser()) {
 							me.showTotalFlag = 0;
 							me.onPrintBtnClick();
 						} else {
 							me.showTotalFlag = 1;
 						}
-						me.expenseList = [];
-						me.tempDeductionList = [];
-						me.isStartOfWeekChanged = 0;
-	                    me.crewTimecardData = responseObj;
 	                    //load crew timecard
 						me.loadTimecard(responseObj, "Read");
 						me.lookupReference('textIdReference').setValue(responseObj.textId);
