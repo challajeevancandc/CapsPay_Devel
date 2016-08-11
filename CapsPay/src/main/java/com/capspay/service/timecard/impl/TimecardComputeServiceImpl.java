@@ -1295,8 +1295,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			detailDayType = "7";
 		}
 		dayType = tcd.getWorkStatus().toUpperCase();
-		if (!(TC_STATUS_WORK.equals(dayType) || TC_STATUS_IDLE.equals(dayType))) {
-			if (TC_STATUS_HOL.equals(dayType) || TC_STATUS_HOL_NO_PAY.equals(dayType) || TC_STATUS_HOL_PAY.equals(dayType)) {
+		
+		if (!(TC_STATUS_WORK.equalsIgnoreCase(dayType) || TC_STATUS_IDLE.equalsIgnoreCase(dayType))) {
+			if (TC_STATUS_HOL.equalsIgnoreCase(dayType) || TC_STATUS_HOL_NO_PAY.equalsIgnoreCase(dayType) || TC_STATUS_HOL_PAY.equalsIgnoreCase(dayType)) {
 				dayType = TC_STATUS_HOL;
 			}
 
