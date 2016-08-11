@@ -1565,6 +1565,7 @@ BEGIN
     FROM       #tmp_iwr_keys iwr_keys
     INNER JOIN Capspay.Ps_Payment pp ON pp.pay_sheet_id = iwr_keys.pay_sheet_id
                                         AND pp.is_deleted = 0
+    WHERE ISNULL(PP.Payment_Status,'')!='V'
     GROUP      BY
       iwr_keys.pay_sheet_id
 
