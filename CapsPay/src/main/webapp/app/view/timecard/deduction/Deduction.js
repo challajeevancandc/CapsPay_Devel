@@ -490,7 +490,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 														labelWidth : 80,
 														maxValue : 999999999,
 														maxLength : 14,
-														readOnly : true,
+														disabled : true,
 														name : 'amountCalculatedOn',
 														value : '0.00'
 													},
@@ -505,7 +505,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
 														labelWidth : 50,
 														value : '0.00',
 														maxLength : 13,
-														readOnly : true,
+														disabled : true,
 														reference : 'amountField',
 														name : 'amount'
 													} ]
