@@ -1109,6 +1109,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.modifiedRecords.push(hourcardGross);
 		me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
 		me.lookupReference('workStartDateField').focus();
+		me.lookupReference('workStartDateField').selectText();
 	},
 	
 	setColor : function(hourcardGross, i) {
@@ -2041,10 +2042,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			}
 			me.lookupReference('hourCardForm').reset();
 		} else {
-			 me.getStore('hourTimecardList').removeAll();
-			 me.keepHourcardGrossList = false;
-			 me.timecardHeaderId = null;
-			 me.modifiedRecords = [];
+			me.lookupReference('hourCardForm').reset();
+			me.getStore('hourTimecardList').removeAll();
+			me.keepHourcardGrossList = false;
+			me.timecardHeaderId = null;
+			me.modifiedRecords = [];
 		}
 		
 		//initialize revert button
