@@ -42,7 +42,7 @@ AS
       FROM            Capspay.Em_Employee cl_emp
       LEFT JOIN       Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = cl_emp.eor_employee_id
                                                      AND Emp.is_deleted = 0
-                                                     AND emp.eor_id = 1
+                                                     AND emp.eor_id = @P_Eor_Id
       LEFT JOIN       Capspay.Eo_Eor_Employee_Master emp_m ON Emp.eor_employee_master_id = Emp_m.eor_employee_master_id
                                                               AND Emp_m.is_deleted = 0
       LEFT JOIN       Capspay.Aa_Employee_Type emp_type ON Emp_type.employee_type_id = Emp.employee_type_id
@@ -54,7 +54,8 @@ AS
                                                                      AND eor_address.addr_type = 'P'
                                                                      AND Eor_address.is_deleted = 0
       WHERE           cl_emp.ssn = @P_Ssn
-                      AND cl_emp.client_id = 6652
+                      AND cl_emp.client_id = @P_Client_Id
+					  AND cl_emp.Is_Deleted = 0
 
       SELECT *
       FROM   #tmp_results
