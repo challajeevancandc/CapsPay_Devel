@@ -508,6 +508,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		eorEmployeeSearchStore.load(function(records,operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
+				var selectedRecord = eorEmployeeSearchStore.getAt(0);
+				var ssn = me.lookupReference('txtSSN').getValue();
+				ssn = ssn.replace(/-/g, "");
 				if (eorEmployeeSearchStore.getCount() == 0) {
 					eorEmployeeSearchWindow.destroy();
 //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
@@ -525,9 +528,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						Helper.showMessage('No Employee','No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.',null,Ext.MessageBox.ERROR);
 					}
 				} else if(eorEmployeeSearchStore.getCount() == 1) {
-					var selectedRecord = eorEmployeeSearchStore.getAt(0);
-					var ssn = me.lookupReference('txtSSN').getValue();
-					ssn = ssn.replace(/-/g, "");
 					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
 						eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 						eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
@@ -542,12 +542,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						} else {
 							me.lookupReference('dspCurrentCorporation').setValue('');
 						}
-						
 						// close the window
 						me.loadEorEmployeeData(selectedRecord);
 						me.loadEorEmployeeDataNoteTabList(selectedRecord);
-						
-						
 					}
 				} else {
 					if(params.searchType == "SSN4LastName") {
@@ -555,6 +552,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 						eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
 					} else if(params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
 						eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+					} else if (params.searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+						eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+						eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
 					} else {
 						eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
 						eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
