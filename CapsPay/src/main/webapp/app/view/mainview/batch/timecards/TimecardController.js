@@ -1808,7 +1808,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					}
 				}
-				if (timecardGrid.getSelection() != undefined && timecardGrid.getSelection() > 0) {
+				if (timecardGrid.getSelection() != undefined && timecardGrid.getSelection().length > 0) {
 					
 					var changeLocationView = Ext.create('CapsPay.view.mainview.batch.timecards.changelocation.ChangeLocationWindow');
 					var changeLocationViewController = changeLocationView.getController();
