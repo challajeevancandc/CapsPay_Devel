@@ -920,7 +920,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			me.lookupReference('hireLocationNameCmb').setValue(Helper.getCurrentProjectData().hireLocationId);
 			//me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
 			me.lookupReference('cbAllowPayBelowScale').setValue(Helper.getCurrentProjectData().isAllowPayBelowScale);
-			if (Helper.getCurrentProjectData().startOfProducersWeek != null || Helper.getCurrentProjectData().startOfProducersWeek != "") {
+			if (Helper.getCurrentProjectData().startOfProducersWeek != null) {
 				me.lookupReference('cbOnProducerWeek').setValue(true);
 			} else {
 				me.lookupReference('cbOnProducerWeek').setValue(false);
