@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.projects.BatchDao;
@@ -98,6 +99,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public BatchDto saveOrUpdateBatch(BatchDto batchDto) throws Exception {
 		logger.info("BatchServiceImpl -> saveOrUpdateBatch");
 		try {
@@ -139,31 +141,31 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batchDto.setProjectSpecialRuleId(null);
 				}
 				
-				if (batchDto.getDueDate().equals(EMPTY_STRING)) {
+				if (StringUtils.isBlank(batchDto.getDueDate())) {
 					batchDto.setDueDate(null);
 				}
-				if (batchDto.getWorkStartDate().equals(EMPTY_STRING)) {
+				if (StringUtils.isBlank(batchDto.getWorkStartDate())) {
 					batchDto.setWorkStartDate(null);
 				}
-				if (batchDto.getFrenchHoursDay1().equals(EMPTY_STRING)) {
+				if (StringUtils.isBlank(batchDto.getFrenchHoursDay1())) {
 					batchDto.setFrenchHoursDay1(null);
 				}
-				if (batchDto.getFrenchHoursDay2().equals(EMPTY_STRING)) {
+				if (StringUtils.isBlank(batchDto.getFrenchHoursDay2())) {
 					batchDto.setFrenchHoursDay2(null);
 				}
-				if (batchDto.getFrenchHoursDay3().equals(EMPTY_STRING)) {
+				if (StringUtils.isBlank(batchDto.getFrenchHoursDay3())) {
 					batchDto.setFrenchHoursDay3(null);
 				}
-				if (batchDto.getFrenchHoursDay4().equals(EMPTY_STRING)) {
+				if (StringUtils.isBlank(batchDto.getFrenchHoursDay4())) {
 					batchDto.setFrenchHoursDay4(null);
 				}
-				if (batchDto.getFrenchHoursDay5().equals(EMPTY_STRING)) {
+				if (StringUtils.isBlank(batchDto.getFrenchHoursDay5())) {
 					batchDto.setFrenchHoursDay5(null);
 				}
-				if (batchDto.getFrenchHoursDay6().equals(EMPTY_STRING)) {
+				if (StringUtils.isBlank(batchDto.getFrenchHoursDay6())) {
 					batchDto.setFrenchHoursDay6(null);
 				}
-				if (batchDto.getFrenchHoursDay7().equals(EMPTY_STRING)) {
+				if (StringUtils.isBlank(batchDto.getFrenchHoursDay7())) {
 					batchDto.setFrenchHoursDay7(null);
 				}
 				
