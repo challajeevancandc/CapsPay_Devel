@@ -564,21 +564,21 @@ AS
       --  garnisments and trust funds
       INSERT #tmpscrded
       SELECT     #tmpscrkeysps.pay_sheet_id,
-                 isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), 0) AS Is_negative,
+                 Is_negative,
                  'G' AS Ded_category,
                  'Post-Tax Deductions' AS Ded_type,
                  SUM(isnull(Deduction.amount, 0)) AS Ded_amount
       FROM       #tmpscrkeysps
       INNER JOIN Capspay.Ps_Deduction deduction ON #tmpscrkeysps.pay_sheet_coalesced_id = Deduction.pay_sheet_id
                                                    AND Deduction.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header tch ON Deduction.pay_sheet_id = Tch.pay_sheet_id
-                                                   AND Tch.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
-                                                               AND Tcha.is_deleted = 0
-                                                               AND Tcha.is_negative_adjustment = 1
+      INNER JOIN (SELECT DISTINCT tch.pay_sheet_id,isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), 0) AS is_negative FROM  Capspay.Tc_Timecard_Header tch 
+                                                   
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
+                                                               AND tcha.is_deleted = 0 AND tch.is_deleted = 0 AND Tcha.is_negative_adjustment = 1) AS a ON a.pay_sheet_id = deduction.pay_sheet_id
+                                                               
       GROUP      BY
         #tmpscrkeysps.pay_sheet_id,
-        isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), 0)
+        Is_negative
 
       --  Payments - by pay_sheet
       PRINT '12 - payments by pay sheet';

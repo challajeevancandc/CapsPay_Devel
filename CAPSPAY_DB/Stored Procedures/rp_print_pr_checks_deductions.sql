@@ -1,7 +1,11 @@
-SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
-GO
+SET Quoted_identifier ON
+
+Go
+
+SET Ansi_nulls ON
+
+Go
+
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_deductions] @P_Pay_Sheet_Id              BIGINT,
                                                            @P_Is_Separate_Expense_Check BIT,
                                                            @P_Void_Status               BIT,
@@ -30,40 +34,40 @@ AS
         DROP TABLE #tresult
 
       ----------------------------------------------------------------------------------------------------
-      SET @V_Pay_Sheet_Id_Reprint =(SELECT TOP(1) pay_sheet_id
-                                    FROM   Capspay.Ps_Pay_Sheet ps
-                                    WHERE  Ps.pay_sheet_reprint_id = @P_Pay_Sheet_Id
-                                           AND Ps.is_deleted = 0)
+      SET @V_Pay_Sheet_Id_Reprint =(SELECT TOP(1) Pay_sheet_id
+                                    FROM   Capspay.Ps_pay_sheet ps
+                                    WHERE  Ps.Pay_sheet_reprint_id = @P_Pay_Sheet_Id
+                                           AND Ps.Is_deleted = 0)
 
       CREATE TABLE #tworking
         (
-           sort_order               DECIMAL(5, 2),
-           pay_sheet_id             BIGINT,
-           deduction_description    VARCHAR(100),
-           current_deduction_amount DECIMAL(18, 2),
-           ytd_deduction_amount     DECIMAL(18, 2),
-           is_ytd                   SMALLINT
+           Sort_order               DECIMAL(5, 2),
+           Pay_sheet_id             BIGINT,
+           Deduction_description    VARCHAR(100),
+           Current_deduction_amount DECIMAL(18, 2),
+           Ytd_deduction_amount     DECIMAL(18, 2),
+           Is_ytd                   SMALLINT
         )
 
       CREATE TABLE #tresult
         (
-           sort_order               DECIMAL(5, 2),
-           pay_sheet_id             BIGINT,
-           deduction_description    VARCHAR(100),
-           current_deduction_amount DECIMAL(18, 2),
-           ytd_deduction_amount     DECIMAL(18, 2),
-           is_ytd                   SMALLINT
+           Sort_order               DECIMAL(5, 2),
+           Pay_sheet_id             BIGINT,
+           Deduction_description    VARCHAR(100),
+           Current_deduction_amount DECIMAL(18, 2),
+           Ytd_deduction_amount     DECIMAL(18, 2),
+           Is_ytd                   SMALLINT
         )
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
       IF @P_Pay_Sheet_Id IS NULL
         BEGIN
-            SELECT sort_order,
-                   pay_sheet_id,
-                   deduction_description,
-                   current_deduction_amount,
-                   ytd_deduction_amount
+            SELECT Sort_order,
+                   Pay_sheet_id,
+                   Deduction_description,
+                   Current_deduction_amount,
+                   Ytd_deduction_amount
             FROM   #tresult
 
             RETURN
@@ -71,366 +75,368 @@ AS
 
       -- TAXES
       INSERT INTO #tworking
-                  (sort_order,
-                   pay_sheet_id,
-                   deduction_description,
-                   current_deduction_amount,
-                   ytd_deduction_amount,
-                   is_ytd)
+                  (Sort_order,
+                   Pay_sheet_id,
+                   Deduction_description,
+                   Current_deduction_amount,
+                   Ytd_deduction_amount,
+                   Is_ytd)
       SELECT     (CASE
-                    WHEN tax_type.is_fed = 1 THEN
+                    WHEN Tax_type.Is_fed = 1 THEN
                       1.1
-                    WHEN res_addr.state = tax_type.state THEN
+                    WHEN Res_addr.State = Tax_type.State THEN
                       1.2
                     ELSE
                       1.9
                   END) AS Sort_order,
-                 sheet.pay_sheet_id,
-                 tax_type.description,
-                 Tax.tax_amount AS Current_deduction_amount,
-                 Tax_ytd.tax_amount AS Ytd_deduction_amount,
+                 Sheet.Pay_sheet_id,
+                 Tax_type.Description,
+                 Tax.Tax_amount AS Current_deduction_amount,
+                 Tax_ytd.Tax_amount AS Ytd_deduction_amount,
                  CASE
-                   WHEN isnull(Tax.tax_amount, 0) = 0 THEN
+                   WHEN isnull(Tax.Tax_amount, 0) = 0 THEN
                      1
                    ELSE
                      0
                  END AS Is_ytd
-      FROM       Capspay.Ps_Pay_Sheet sheet
-      INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = sheet.invoice_group_id
-                                                AND ig.is_deleted = 0
-      LEFT JOIN  Capspay.Eo_Eor_Employee_Address res_addr ON res_addr.eor_employee_address_id = sheet.eor_employee_address_res_id
-      LEFT JOIN  (SELECT     Ps.pay_sheet_id,
-                             tax.tax_type_id,
-                             Ig.finalized_date,
-                             SUM(tax.amount) AS Tax_amount
-                  FROM       Capspay.Ps_Eor_Tax tax
-                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
-                                                               AND tch.is_deleted = 0
-                  INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
-                                                           AND sheet.is_deleted = 0
-                  INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet.invoice_group_id = sheet_ig.invoice_group_id
-                                                                  AND sheet_ig.is_deleted = 0
-                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.eor_employee_id = sheet.eor_employee_id
+      FROM       Capspay.Ps_pay_sheet sheet
+      INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                AND Ig.Is_deleted = 0
+      LEFT JOIN  Capspay.Eo_eor_employee_address res_addr ON Res_addr.Eor_employee_address_id = Sheet.Eor_employee_address_res_id
+      LEFT JOIN  (SELECT     Ps.Pay_sheet_id,
+                             Tax.Tax_type_id,
+                             Ig.Finalized_date,
+                             SUM(Tax.Amount) AS Tax_amount
+                  FROM       Capspay.Ps_eor_tax tax
+                  INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Tax.Timecard_header_id
+                                                               AND Tch.Is_deleted = 0
+                  INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Pay_sheet_id = Tch.Pay_sheet_id
+                                                           AND Sheet.Is_deleted = 0
+                  INNER JOIN Capspay.Pr_invoice_group sheet_ig ON Sheet.Invoice_group_id = Sheet_ig.Invoice_group_id
+                                                                  AND Sheet_ig.Is_deleted = 0
+                  INNER JOIN Capspay.Ps_pay_sheet ps ON Ps.Eor_employee_id = Sheet.Eor_employee_id
                                                         -- 			AND ps.pay_date >= sheet.pay_date  -- Need to deal with the year end checks that are cut at year end for the following calender year
-                                                        AND Ps.is_deleted = 0
-                  INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
-                                                            AND Ig.is_deleted = 0
-                  WHERE      (@P_Pay_Sheet_Id = Ps.pay_sheet_id)
-                             AND tax.is_deleted = 0
-                             AND tax.is_employee_tax = 1
-                             AND ((Ps.pay_sheet_id <> sheet.pay_sheet_id
-                                   AND sheet_ig.is_finalized = 1
-                                   AND Ig.finalized_date >= sheet_ig.finalized_date
-                                   AND YEAR(Ig.finalized_date) = YEAR(sheet_ig.finalized_date)
-                                   AND Ps.pay_date >= sheet.pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
+                                                        AND Ps.Is_deleted = 0
+                  INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Ps.Invoice_group_id
+                                                            AND Ig.Is_deleted = 0
+                  WHERE      (@P_Pay_Sheet_Id = Ps.Pay_sheet_id)
+                             AND Tax.Is_deleted = 0
+                             AND Tax.Is_employee_tax = 1
+                             AND ((Ps.Pay_sheet_id <> Sheet.Pay_sheet_id
+                                   AND Sheet_ig.Is_finalized = 1
+                                   AND Ig.Finalized_date >= Sheet_ig.Finalized_date
+                                   AND YEAR(Ig.Finalized_date) = YEAR(Sheet_ig.Finalized_date)
+                                   AND Ps.Pay_date >= Sheet.Pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
                                   )
-                                   OR (Ps.pay_sheet_id = sheet.pay_sheet_id))
+                                   OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id))
                   GROUP      BY
-                   Ps.pay_sheet_id,
-                   tax.tax_type_id,
-                   Ig.finalized_date) tax_ytd ON Tax_ytd.pay_sheet_id = sheet.pay_sheet_id
-      INNER JOIN Capspay.Pr_Tax_Type tax_type ON tax_type.tax_type_id = Tax_ytd.tax_type_id
-                                                 AND tax_type.is_deleted = 0
-      LEFT JOIN  (SELECT          tch.pay_sheet_id,
-                                  isnull(tcha.is_void_check, 0) AS Is_void_check,
-                                  tax.tax_type_id,
-                                  SUM(tax.amount) AS Tax_amount
-                  FROM            Capspay.Tc_Timecard_Header tch
-                  INNER JOIN      Capspay.Ps_Eor_Tax tax ON tch.timecard_header_id = tax.timecard_header_id
-                                                            AND tch.is_deleted = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                                AND tcha.is_deleted = 0
-                  WHERE           tax.is_deleted = 0
+                   Ps.Pay_sheet_id,
+                   Tax.Tax_type_id,
+                   Ig.Finalized_date) tax_ytd ON Tax_ytd.Pay_sheet_id = Sheet.Pay_sheet_id
+      INNER JOIN Capspay.Pr_tax_type tax_type ON Tax_type.Tax_type_id = Tax_ytd.Tax_type_id
+                                                 AND Tax_type.Is_deleted = 0
+      LEFT JOIN  (SELECT          Tch.Pay_sheet_id,
+                                  isnull(Tcha.Is_void_check, 0) AS Is_void_check,
+                                  Tax.Tax_type_id,
+                                  SUM(Tax.Amount) AS Tax_amount
+                  FROM            Capspay.Tc_timecard_header tch
+                  INNER JOIN      Capspay.Ps_eor_tax tax ON Tch.Timecard_header_id = Tax.Timecard_header_id
+                                                            AND Tch.Is_deleted = 0
+                  LEFT OUTER JOIN Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id = Tch.Timecard_header_id
+                                                                                AND Tcha.Is_deleted = 0
+                  WHERE           Tax.Is_deleted = 0
                                   AND (isnull(@P_Pay_Sheet_Id, '') = ''
-                                        OR @P_Pay_Sheet_Id = tch.pay_sheet_id)
-                                  AND tax.is_employee_tax = 1
+                                        OR @P_Pay_Sheet_Id = Tch.Pay_sheet_id)
+                                  AND Tax.Is_employee_tax = 1
                   GROUP           BY
-                   tch.pay_sheet_id,
-                   tax.tax_type_id,
-                   isnull(tcha.is_void_check, 0)) tax ON Tax.pay_sheet_id = sheet.pay_sheet_id
-                                                         AND Tax.tax_type_id = Tax_ytd.tax_type_id
-      WHERE      (@P_Pay_Sheet_Id = sheet.pay_sheet_id)
+                   Tch.Pay_sheet_id,
+                   Tax.Tax_type_id,
+                   isnull(Tcha.Is_void_check, 0)) tax ON Tax.Pay_sheet_id = Sheet.Pay_sheet_id
+                                                         AND Tax.Tax_type_id = Tax_ytd.Tax_type_id
+      WHERE      (@P_Pay_Sheet_Id = Sheet.Pay_sheet_id)
                  AND (@P_Void_Status IS NULL
-                       OR @P_Void_Status = isnull(Tax.is_void_check, 0))
+                       OR @P_Void_Status = isnull(Tax.Is_void_check, 0))
 
       -- DEDUCTIONS
       INSERT INTO #tworking
-                  (sort_order,
-                   pay_sheet_id,
-                   deduction_description,
-                   current_deduction_amount,
-                   ytd_deduction_amount,
-                   is_ytd)
+                  (Sort_order,
+                   Pay_sheet_id,
+                   Deduction_description,
+                   Current_deduction_amount,
+                   Ytd_deduction_amount,
+                   Is_ytd)
       SELECT     2 AS Sort_order,
-                 sheet.pay_sheet_id,
-                 Pr_Deduction_Type.description,
-                 Ded.deduction_amount AS Current_deduction_amount,
-                 Ded_ytd.deduction_amount AS Ytd_deduction_amount,
+                 Sheet.Pay_sheet_id,
+                 Pr_deduction_type.Description,
+                 Ded.Deduction_amount AS Current_deduction_amount,
+                 Ded_ytd.Deduction_amount AS Ytd_deduction_amount,
                  CASE
-                   WHEN isnull(Ded.deduction_amount, 0) = 0 THEN
+                   WHEN isnull(Ded.Deduction_amount, 0) = 0 THEN
                      1
                    ELSE
                      0
                  END AS Is_ytd
-      FROM       Capspay.Ps_Pay_Sheet sheet
-      INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet_ig.invoice_group_id = sheet.invoice_group_id
-                                                      AND sheet_ig.is_deleted = 0
-      LEFT JOIN  (SELECT     Ps.pay_sheet_id,
-                             tc_ded.deduction_type_id,
-                             Ig.finalized_date,
-                             SUM(tc_ded.amount) AS Deduction_amount
-                  FROM       Capspay.Tc_Timecard_Deduction tc_ded
-                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded.timecard_header_id
-                                                               AND tch.is_deleted = 0
-                                                               AND tc_ded.is_deleted = 0
-                                                               AND tc_ded.is_not_taken = 0
-                  INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = tch.pay_sheet_id
-                                                           AND sheet.is_deleted = 0
-                  INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet_ig.invoice_group_id = sheet.invoice_group_id
-                                                                  AND sheet_ig.is_deleted = 0
-                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.eor_employee_id = sheet.eor_employee_id
+      FROM       Capspay.Ps_pay_sheet sheet
+      INNER JOIN Capspay.Pr_invoice_group sheet_ig ON Sheet_ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                      AND Sheet_ig.Is_deleted = 0
+      LEFT JOIN  (SELECT     Ps.Pay_sheet_id,
+                             Tc_ded.Deduction_type_id,
+                             Ig.Finalized_date,
+                             SUM(Tc_ded.Amount) AS Deduction_amount
+                  FROM       Capspay.Tc_timecard_deduction tc_ded
+                  INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Tc_ded.Timecard_header_id
+                                                               AND Tch.Is_deleted = 0
+                                                               AND Tc_ded.Is_deleted = 0
+                                                               AND Tc_ded.Is_not_taken = 0
+                  INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Pay_sheet_id = Tch.Pay_sheet_id
+                                                           AND Sheet.Is_deleted = 0
+                  INNER JOIN Capspay.Pr_invoice_group sheet_ig ON Sheet_ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                                  AND Sheet_ig.Is_deleted = 0
+                  INNER JOIN Capspay.Ps_pay_sheet ps ON Ps.Eor_employee_id = Sheet.Eor_employee_id
                                                         -- 			AND ps.pay_date >= sheet.pay_date  -- Need to deal with the year end checks that are cut at year end for the following calender year
-                                                        AND Ps.is_deleted = 0
-                  INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
-                                                            AND Ig.is_deleted = 0
-                  WHERE      (@P_Pay_Sheet_Id = Ps.pay_sheet_id
-                               OR COALESCE(@V_Pay_Sheet_Id_Reprint, 0) = Ps.pay_sheet_id)
-                             AND ((Ps.pay_sheet_id <> sheet.pay_sheet_id
-                                   AND sheet_ig.is_finalized = 1
-                                   AND Ig.finalized_date >= sheet_ig.finalized_date
-                                   AND YEAR(Ig.finalized_date) = YEAR(sheet_ig.finalized_date)
-                                   AND Ps.pay_date >= sheet.pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
+                                                        AND Ps.Is_deleted = 0
+                  INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Ps.Invoice_group_id
+                                                            AND Ig.Is_deleted = 0
+                  WHERE      (@P_Pay_Sheet_Id = Ps.Pay_sheet_id
+                               OR COALESCE(@V_Pay_Sheet_Id_Reprint, 0) = Ps.Pay_sheet_id)
+                             AND ((Ps.Pay_sheet_id <> Sheet.Pay_sheet_id
+                                   AND Sheet_ig.Is_finalized = 1
+                                   AND Ig.Finalized_date >= Sheet_ig.Finalized_date
+                                   AND YEAR(Ig.Finalized_date) = YEAR(Sheet_ig.Finalized_date)
+                                   AND Ps.Pay_date >= Sheet.Pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
                                   )
-                                   OR (Ps.pay_sheet_id = sheet.pay_sheet_id))
+                                   OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id))
                   GROUP      BY
-                   Ps.pay_sheet_id,
-                   tc_ded.deduction_type_id,
-                   Ig.finalized_date) ded_ytd ON Ded_ytd.pay_sheet_id = sheet.pay_sheet_id
-      INNER JOIN CapsPay.Pr_Deduction_Type ON Pr_Deduction_Type.deduction_type_id = Ded_ytd.deduction_type_id
-                                      AND Pr_Deduction_Type.is_deleted = 0
-      LEFT JOIN  (SELECT          tch.pay_sheet_id,
-                                  isnull(tcha.is_void_check, 0) AS Is_void_check,
-                                  tc_ded1.deduction_type_id,
-                                  SUM(tc_ded1.amount) AS Deduction_amount
-                  FROM            Capspay.Tc_Timecard_Deduction tc_ded1
-                  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tc_ded1.timecard_header_id
-                                                                    AND tch.is_deleted = 0
-                                                                    AND tc_ded1.is_deleted = 0
-                                                                    AND tc_ded1.is_not_taken = 0
-                  LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                                AND tcha.is_deleted = 0
+                   Ps.Pay_sheet_id,
+                   Tc_ded.Deduction_type_id,
+                   Ig.Finalized_date) ded_ytd ON Ded_ytd.Pay_sheet_id = Sheet.Pay_sheet_id
+      INNER JOIN Capspay.Pr_deduction_type ON Pr_deduction_type.Deduction_type_id = Ded_ytd.Deduction_type_id
+                                      AND Pr_deduction_type.Is_deleted = 0
+      LEFT JOIN  (SELECT          Tch.Pay_sheet_id,
+                                  isnull(Tcha.Is_void_check, 0) AS Is_void_check,
+                                  Tc_ded1.Deduction_type_id,
+                                  SUM(Tc_ded1.Amount) AS Deduction_amount
+                  FROM            Capspay.Tc_timecard_deduction tc_ded1
+                  INNER JOIN      Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Tc_ded1.Timecard_header_id
+                                                                    AND Tch.Is_deleted = 0
+                                                                    AND Tc_ded1.Is_deleted = 0
+                                                                    AND Tc_ded1.Is_not_taken = 0
+                  LEFT OUTER JOIN Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id = Tch.Timecard_header_id
+                                                                                AND Tcha.Is_deleted = 0
                   WHERE           (isnull(@P_Pay_Sheet_Id, '') = ''
-                                    OR @P_Pay_Sheet_Id = tch.pay_sheet_id
-                                    OR COALESCE(@V_Pay_Sheet_Id_Reprint, 0) = tch.pay_sheet_id)
+                                    OR @P_Pay_Sheet_Id = Tch.Pay_sheet_id
+                                    OR COALESCE(@V_Pay_Sheet_Id_Reprint, 0) = Tch.Pay_sheet_id)
                   GROUP           BY
-                   tch.pay_sheet_id,
-                   isnull(tcha.is_void_check, 0),
-                   tc_ded1.deduction_type_id) ded ON Ded.pay_sheet_id = sheet.pay_sheet_id
-                                                     AND Ded.deduction_type_id = Ded_ytd.deduction_type_id
-      WHERE      (@P_Pay_Sheet_Id = sheet.pay_sheet_id
-                   OR COALESCE(@V_Pay_Sheet_Id_Reprint, 0) = sheet.pay_sheet_id)
+                   Tch.Pay_sheet_id,
+                   isnull(Tcha.Is_void_check, 0),
+                   Tc_ded1.Deduction_type_id) ded ON Ded.Pay_sheet_id = Sheet.Pay_sheet_id
+                                                     AND Ded.Deduction_type_id = Ded_ytd.Deduction_type_id
+      WHERE      (@P_Pay_Sheet_Id = Sheet.Pay_sheet_id
+                   OR COALESCE(@V_Pay_Sheet_Id_Reprint, 0) = Sheet.Pay_sheet_id)
                  AND (@P_Void_Status IS NULL
-                       OR @P_Void_Status = isnull(Ded.is_void_check, 0))
+                       OR @P_Void_Status = isnull(Ded.Is_void_check, 0))
 
       -- GARNISHMENT
       INSERT INTO #tworking
-                  (sort_order,
-                   pay_sheet_id,
-                   deduction_description,
-                   current_deduction_amount,
-                   ytd_deduction_amount,
-                   is_ytd)
+                  (Sort_order,
+                   Pay_sheet_id,
+                   Deduction_description,
+                   Current_deduction_amount,
+                   Ytd_deduction_amount,
+                   Is_ytd)
       SELECT          3 AS Sort_order,
-                      sheet.pay_sheet_id,
-                      garn_type.garnishment_type + isnull(concat(' - ', COALESCE( CASE WHEN eor_garn.case_identifier = '' THEN NULL ELSE eor_garn.case_identifier END, CASE WHEN
-                      eor_garn.order_identifier
+                      Sheet.Pay_sheet_id,
+                      Garn_type.Garnishment_type + isnull(concat(' - ', COALESCE( CASE WHEN Eor_garn.Case_identifier = '' THEN NULL ELSE Eor_garn.Case_identifier END, CASE WHEN
+                      Eor_garn.Order_identifier
                       =
                       '' THEN NULL ELSE
-                      eor_garn.order_identifier END, CASE WHEN eor_garn.identifier = '' THEN NULL ELSE eor_garn.identifier END )), '') AS Deduction_description,
-                      Ded.garnishment_amount AS Current_deduction_amount,
-                      Ded_ytd.garnishment_amount AS Ytd_deduction_amount,
+                      Eor_garn.Order_identifier END, CASE WHEN Eor_garn.Identifier = '' THEN NULL ELSE Eor_garn.Identifier END )), '') AS Deduction_description,
+                      Ded.Garnishment_amount AS Current_deduction_amount,
+                      Ded_ytd.Garnishment_amount AS Ytd_deduction_amount,
                       CASE
-                        WHEN isnull(Ded.garnishment_amount, 0) = 0 THEN
+                        WHEN isnull(Ded.Garnishment_amount, 0) = 0 THEN
                           1
                         ELSE
                           0
                       END AS Is_ytd
-      FROM            Capspay.Ps_Pay_Sheet sheet
-      INNER JOIN      Capspay.Pr_Invoice_Group sheet_ig ON sheet_ig.invoice_group_id = sheet.invoice_group_id
-                                                           AND sheet_ig.is_deleted = 0
-      LEFT JOIN       (SELECT     Ps.pay_sheet_id,
-                                  ded.eor_employee_garnishment_id,
+      FROM            Capspay.Ps_pay_sheet sheet
+      INNER JOIN      Capspay.Pr_invoice_group sheet_ig ON Sheet_ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                           AND Sheet_ig.Is_deleted = 0
+      LEFT JOIN       (SELECT     Ps.Pay_sheet_id,
+                                  Ded.Eor_employee_garnishment_id,
                                   -- 			ps.pay_year,
                                   -- 			ps.pay_period_d,			
-                                  Ig.finalized_date,
-                                  SUM(ded.amount) AS Garnishment_amount
-                       FROM       Capspay.Ps_Deduction ded
-                       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ded.pay_sheet_id
-                                                                AND sheet.is_deleted = 0
-                                                                AND ded.is_deleted = 0
-                       INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet_ig.invoice_group_id = sheet.invoice_group_id
-                                                                       AND sheet_ig.is_deleted = 0
-                       INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.eor_employee_id = sheet.eor_employee_id
+                                  Ig.Finalized_date,
+                                  SUM(Ded.Amount) AS Garnishment_amount
+                       FROM       Capspay.Ps_deduction ded
+                       INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Pay_sheet_id = Ded.Pay_sheet_id
+                                                                AND Sheet.Is_deleted = 0
+                                                                AND Ded.Is_deleted = 0
+                       INNER JOIN Capspay.Pr_invoice_group sheet_ig ON Sheet_ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                                       AND Sheet_ig.Is_deleted = 0
+                       INNER JOIN Capspay.Ps_pay_sheet ps ON Ps.Eor_employee_id = Sheet.Eor_employee_id
                                                              -- 			AND ps.pay_date >= sheet.pay_date  -- Need to deal with the year end checks that are cut at year end for the following calender year
-                                                             AND Ps.is_deleted = 0
-                       INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
-                                                                 AND Ig.is_deleted = 0
-                       WHERE      ded.eor_employee_garnishment_id IS NOT NULL
+                                                             AND Ps.Is_deleted = 0
+                       INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Ps.Invoice_group_id
+                                                                 AND Ig.Is_deleted = 0
+                       WHERE      Ded.Eor_employee_garnishment_id IS NOT NULL
                                   AND (isnull(@P_Pay_Sheet_Id, '') = ''
-                                        OR @P_Pay_Sheet_Id = Ps.pay_sheet_id)
-                                  AND ((Ps.pay_sheet_id <> sheet.pay_sheet_id
-                                        AND sheet_ig.is_finalized = 1
-                                        AND Ig.finalized_date >= sheet_ig.finalized_date
-                                        AND YEAR(Ig.finalized_date) = YEAR(sheet_ig.finalized_date)
-                                        AND Ps.pay_date >= sheet.pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
+                                        OR @P_Pay_Sheet_Id = Ps.Pay_sheet_id)
+                                  AND ((Ps.Pay_sheet_id <> Sheet.Pay_sheet_id
+                                        AND Sheet_ig.Is_finalized = 1
+                                        AND Ig.Finalized_date >= Sheet_ig.Finalized_date
+                                        AND YEAR(Ig.Finalized_date) = YEAR(Sheet_ig.Finalized_date)
+                                        AND Ps.Pay_date >= Sheet.Pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
                                        )
-                                        OR (Ps.pay_sheet_id = sheet.pay_sheet_id))
+                                        OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id))
                        GROUP      BY
-                        Ps.pay_sheet_id,
-                        ded.eor_employee_garnishment_id,
-                        Ig.finalized_date) ded_ytd ON Ded_ytd.pay_sheet_id = sheet.pay_sheet_id
-      INNER JOIN      Capspay.Eo_Eor_Employee_Garnishment eor_garn ON eor_garn.eor_employee_garnishment_id = Ded_ytd.eor_employee_garnishment_id
-      LEFT OUTER JOIN Capspay.Pr_Garnishment_Type garn_type ON garn_type.garnishment_type_id = eor_garn.garnishment_type_id
-                                                               AND garn_type.is_deleted = 0
-      LEFT JOIN       (SELECT          ded.pay_sheet_id,
-                                       isnull(tcha.is_void_check, 0) AS Is_void_check,
-                                       ded.eor_employee_garnishment_id,
-                                       SUM(ded.amount) AS Garnishment_amount
-                       FROM            Capspay.Ps_Deduction ded
-                       --INNER JOIN      Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = ded.pay_sheet_void_id
-                       INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ded.pay_sheet_id
-                                                                         AND tch.is_deleted = 0
-                       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
-                                                                                     AND tcha.is_deleted = 0
-                       WHERE           ded.is_deleted = 0
+                        Ps.Pay_sheet_id,
+                        Ded.Eor_employee_garnishment_id,
+                        Ig.Finalized_date) ded_ytd ON Ded_ytd.Pay_sheet_id = Sheet.Pay_sheet_id
+      INNER JOIN      Capspay.Eo_eor_employee_garnishment eor_garn ON Eor_garn.Eor_employee_garnishment_id = Ded_ytd.Eor_employee_garnishment_id
+      LEFT OUTER JOIN Capspay.Pr_garnishment_type garn_type ON Garn_type.Garnishment_type_id = Eor_garn.Garnishment_type_id
+                                                               AND Garn_type.Is_deleted = 0
+      LEFT JOIN       (SELECT          Ded.Pay_sheet_id,
+                                       Is_void_check AS Is_void_check,
+                                       Ded.Eor_employee_garnishment_id,
+                                       SUM(Ded.Amount) AS Garnishment_amount
+                       FROM            Capspay.Ps_deduction ded
+
+
+                       INNER JOIN      (SELECT DISTINCT Tch.Pay_sheet_id,isnull(Tcha.Is_void_check, 0) AS Is_void_check FROM Capspay.Tc_timecard_header tch
+                                                                         
+                       LEFT OUTER JOIN Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id = Tch.Timecard_header_id
+                                                                                     AND Tcha.Is_deleted = 0 AND Tch.Is_deleted = 0) AS A ON A.Pay_sheet_id = Ded.Pay_sheet_id
+                       WHERE           Ded.Is_deleted = 0
                                        AND (isnull(@P_Pay_Sheet_Id, '') = ''
-                                             OR @P_Pay_Sheet_Id = ded.pay_sheet_id)
-                                       AND CAST(ded.eor_employee_garnishment_id AS BIT) <> 0
+                                             OR @P_Pay_Sheet_Id = Ded.Pay_sheet_id)
+                                       AND CAST(Ded.Eor_employee_garnishment_id AS BIT) <> 0
                        GROUP           BY
-                        ded.pay_sheet_id,
-                        isnull(tcha.is_void_check, 0),
-                        ded.eor_employee_garnishment_id) ded ON Ded.pay_sheet_id = sheet.pay_sheet_id
-                                                                AND Ded.eor_employee_garnishment_id = Ded_ytd.eor_employee_garnishment_id
-      WHERE           (@P_Pay_Sheet_Id = sheet.pay_sheet_id)
+                        Ded.Pay_sheet_id,
+                        Is_void_check,
+                        Ded.Eor_employee_garnishment_id) ded ON Ded.Pay_sheet_id = Sheet.Pay_sheet_id
+                                                                AND Ded.Eor_employee_garnishment_id = Ded_ytd.Eor_employee_garnishment_id
+      WHERE           (@P_Pay_Sheet_Id = Sheet.Pay_sheet_id)
                       AND (@P_Void_Status IS NULL
-                            OR @P_Void_Status = isnull(Ded.is_void_check, 0))
+                            OR @P_Void_Status = isnull(Ded.Is_void_check, 0))
 
       -- TRUST FUND
       INSERT INTO #tworking
-                  (sort_order,
-                   pay_sheet_id,
-                   deduction_description,
-                   current_deduction_amount,
-                   ytd_deduction_amount,
-                   is_ytd)
+                  (Sort_order,
+                   Pay_sheet_id,
+                   Deduction_description,
+                   Current_deduction_amount,
+                   Ytd_deduction_amount,
+                   Is_ytd)
       SELECT     4 AS Sort_order,
-                 sheet.pay_sheet_id,
+                 Sheet.Pay_sheet_id,
                  concat('Trust Fund', isnull (concat(' - ', CASE
-                                                              WHEN COALESCE(Vendor2.vendor_name, Vendor.vendor_name) = '' THEN
+                                                              WHEN COALESCE(Vendor2.Vendor_name, Vendor.Vendor_name) = '' THEN
                                                                 NULL
                                                               ELSE
-                                                                COALESCE(Vendor2.vendor_name, Vendor.vendor_name)
+                                                                COALESCE(Vendor2.Vendor_name, Vendor.Vendor_name)
                                                             END), '')) AS Deduction_description,
-                 Ded.trust_fund_amount AS Current_deduction_amount,
-                 Ded_ytd.trust_fund_amount AS Ytd_deduction_amount,
+                 Ded.Trust_fund_amount AS Current_deduction_amount,
+                 Ded_ytd.Trust_fund_amount AS Ytd_deduction_amount,
                  CASE
-                   WHEN isnull(Ded.trust_fund_amount, 0) = 0 THEN
+                   WHEN isnull(Ded.Trust_fund_amount, 0) = 0 THEN
                      1
                    ELSE
                      0
                  END AS Is_ytd
-      FROM       Capspay.Ps_Pay_Sheet sheet
-      INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet_ig.invoice_group_id = sheet.invoice_group_id
-                                                      AND sheet_ig.is_deleted = 0
-      LEFT JOIN  (SELECT     Ps.pay_sheet_id,
-                             ded.eor_employee_minor_trust_fund_id,
+      FROM       Capspay.Ps_pay_sheet sheet
+      INNER JOIN Capspay.Pr_invoice_group sheet_ig ON Sheet_ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                      AND Sheet_ig.Is_deleted = 0
+      LEFT JOIN  (SELECT     Ps.Pay_sheet_id,
+                             Ded.Eor_employee_minor_trust_fund_id,
                              -- 			ps.pay_year,
                              -- 			ps.pay_period_d,			
-                             Ig.finalized_date,
-                             SUM(ded.amount) AS Trust_fund_amount
-                  FROM       Capspay.Ps_Deduction ded
-                  INNER JOIN Capspay.Ps_Pay_Sheet sheet ON sheet.pay_sheet_id = ded.pay_sheet_id
-                                                           AND sheet.is_deleted = 0
-                                                           AND ded.is_deleted = 0
-                  INNER JOIN Capspay.Pr_Invoice_Group sheet_ig ON sheet_ig.invoice_group_id = sheet.invoice_group_id
-                                                                  AND sheet_ig.is_deleted = 0
-                  INNER JOIN Capspay.Ps_Pay_Sheet ps ON Ps.eor_employee_id = sheet.eor_employee_id
+                             Ig.Finalized_date,
+                             SUM(Ded.Amount) AS Trust_fund_amount
+                  FROM       Capspay.Ps_deduction ded
+                  INNER JOIN Capspay.Ps_pay_sheet sheet ON Sheet.Pay_sheet_id = Ded.Pay_sheet_id
+                                                           AND Sheet.Is_deleted = 0
+                                                           AND Ded.Is_deleted = 0
+                  INNER JOIN Capspay.Pr_invoice_group sheet_ig ON Sheet_ig.Invoice_group_id = Sheet.Invoice_group_id
+                                                                  AND Sheet_ig.Is_deleted = 0
+                  INNER JOIN Capspay.Ps_pay_sheet ps ON Ps.Eor_employee_id = Sheet.Eor_employee_id
                                                         -- 			AND ps.pay_date >= sheet.pay_date  -- Need to deal with the year end checks that are cut at year end for the following calender year
-                                                        AND Ps.is_deleted = 0
-                  INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Ps.invoice_group_id
-                                                            AND Ig.is_deleted = 0
-                  WHERE      ded.eor_employee_minor_trust_fund_id IS NOT NULL
+                                                        AND Ps.Is_deleted = 0
+                  INNER JOIN Capspay.Pr_invoice_group ig ON Ig.Invoice_group_id = Ps.Invoice_group_id
+                                                            AND Ig.Is_deleted = 0
+                  WHERE      Ded.Eor_employee_minor_trust_fund_id IS NOT NULL
                              AND (isnull(@P_Pay_Sheet_Id, '') = ''
-                                   OR @P_Pay_Sheet_Id = Ps.pay_sheet_id)
-                             AND ((Ps.pay_sheet_id <> sheet.pay_sheet_id
-                                   AND sheet_ig.is_finalized = 1
-                                   AND Ig.finalized_date >= sheet_ig.finalized_date
-                                   AND YEAR(Ig.finalized_date) = YEAR(sheet_ig.finalized_date)
-                                   AND Ps.pay_date >= sheet.pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
+                                   OR @P_Pay_Sheet_Id = Ps.Pay_sheet_id)
+                             AND ((Ps.Pay_sheet_id <> Sheet.Pay_sheet_id
+                                   AND Sheet_ig.Is_finalized = 1
+                                   AND Ig.Finalized_date >= Sheet_ig.Finalized_date
+                                   AND YEAR(Ig.Finalized_date) = YEAR(Sheet_ig.Finalized_date)
+                                   AND Ps.Pay_date >= Sheet.Pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
                                   )
-                                   OR (Ps.pay_sheet_id = sheet.pay_sheet_id))
+                                   OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id))
                   GROUP      BY
-                   Ps.pay_sheet_id,
-                   ded.eor_employee_minor_trust_fund_id,
+                   Ps.Pay_sheet_id,
+                   Ded.Eor_employee_minor_trust_fund_id,
                    -- 			ps.pay_year,
                    -- 			ps.pay_period_d
-                   Ig.finalized_date) ded_ytd ON Ded_ytd.pay_sheet_id = sheet.pay_sheet_id
-      INNER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund eor_mtf ON eor_mtf.eor_employee_minor_trust_fund_id = Ded_ytd.eor_employee_minor_trust_fund_id
-      LEFT JOIN  Capspay.Pr_Vendor vendor ON eor_mtf.pr_vendor_id = Vendor.pr_vendor_id
-      LEFT JOIN  Capspay.Pr_Vendor vendor2 ON eor_mtf.pr_vendor2_id = Vendor2.pr_vendor_id
-      LEFT JOIN  (SELECT    ded.Pay_sheet_id,
-                            isnull(tcha.is_void_check, 0) AS Is_void_check,
-                            ded.Eor_employee_minor_trust_fund_id,
-                            SUM(ded.Amount) AS Trust_fund_amount
-                  FROM      Capspay.Ps_Deduction ded
+                   Ig.Finalized_date) ded_ytd ON Ded_ytd.Pay_sheet_id = Sheet.Pay_sheet_id
+      INNER JOIN Capspay.Eo_eor_employee_minor_trust_fund eor_mtf ON Eor_mtf.Eor_employee_minor_trust_fund_id = Ded_ytd.Eor_employee_minor_trust_fund_id
+      LEFT JOIN  Capspay.Pr_vendor vendor ON Eor_mtf.Pr_vendor_id = Vendor.Pr_vendor_id
+      LEFT JOIN  Capspay.Pr_vendor vendor2 ON Eor_mtf.Pr_vendor2_id = Vendor2.Pr_vendor_id
+
+      LEFT JOIN  (SELECT    Ded.Pay_sheet_id,
+                            isnull(Tcha.Is_void_check, 0) AS Is_void_check,
+                            Ded.Eor_employee_minor_trust_fund_id,
+                            SUM(Ded.Amount) AS Trust_fund_amount
+                  FROM      Capspay.Ps_deduction ded
 			   --LEFT OUTER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = ded.pay_sheet_void_id AND sheet.Is_Deleted=0
-			   LEFT OUTER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ded.Pay_Sheet_Id AND tch.Is_Deleted=0
-			   LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id=tch.Timecard_Header_Id AND tcha.Is_Deleted=0
-                  WHERE     ded.Is_deleted = 0
+			   LEFT OUTER JOIN Capspay.Tc_timecard_header tch ON Tch.Pay_sheet_id = Ded.Pay_sheet_id AND Tch.Is_deleted=0
+			   LEFT OUTER JOIN Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id=Tch.Timecard_header_id AND Tcha.Is_deleted=0
+                  WHERE     Ded.Is_deleted = 0
                             AND (isnull(@P_Pay_Sheet_Id, '') = ''
-                                  OR @P_Pay_Sheet_Id = ded.Pay_sheet_id)
-                            AND ded.Eor_employee_minor_trust_fund_id <> 0
+                                  OR @P_Pay_Sheet_Id = Ded.Pay_sheet_id)
+                            AND Ded.Eor_employee_minor_trust_fund_id <> 0
                   GROUP     BY
-                   ded.Pay_sheet_id,
-                   isnull(tcha.is_void_check, 0),
-                   ded.Eor_employee_minor_trust_fund_id) ded ON Ded.pay_sheet_id = sheet.pay_sheet_id
-                                                                AND Ded.eor_employee_minor_trust_fund_id = Ded_ytd.eor_employee_minor_trust_fund_id
-      WHERE      (@P_Pay_Sheet_Id = sheet.pay_sheet_id)
+                   Ded.Pay_sheet_id,
+                   isnull(Tcha.Is_void_check, 0),
+                   Ded.Eor_employee_minor_trust_fund_id) ded ON Ded.Pay_sheet_id = Sheet.Pay_sheet_id
+                                                                AND Ded.Eor_employee_minor_trust_fund_id = Ded_ytd.Eor_employee_minor_trust_fund_id
+      WHERE      (@P_Pay_Sheet_Id = Sheet.Pay_sheet_id)
                  AND (@P_Void_Status IS NULL
-                       OR @P_Void_Status = isnull(Ded.is_void_check, 0))
+                       OR @P_Void_Status = isnull(Ded.Is_void_check, 0))
 
       INSERT INTO #tresult
-                  (sort_order,
-                   pay_sheet_id,
-                   deduction_description,
-                   current_deduction_amount,
-                   ytd_deduction_amount,
-                   is_ytd)
-      SELECT sort_order,
-             pay_sheet_id,
-             deduction_description,
-             SUM(COALESCE(current_deduction_amount, 0)) Current_deduction_amount,
-             ytd_deduction_amount,
-             is_ytd
+                  (Sort_order,
+                   Pay_sheet_id,
+                   Deduction_description,
+                   Current_deduction_amount,
+                   Ytd_deduction_amount,
+                   Is_ytd)
+      SELECT Sort_order,
+             Pay_sheet_id,
+             Deduction_description,
+             SUM(COALESCE(Current_deduction_amount, 0)) Current_deduction_amount,
+             Ytd_deduction_amount,
+             Is_ytd
       FROM   #tworking
       WHERE  ((isnull(@P_Display_Deductions, 1) = 1)
                OR (isnull(@P_Display_Deductions, 1) = 0
-                   AND isnull(#tworking.current_deduction_amount, 0) <> 0))
-             AND (COALESCE(ytd_deduction_amount, 0) != 0
-                   OR COALESCE(current_deduction_amount, 0) < 0)
+                   AND isnull(#tworking.Current_deduction_amount, 0) <> 0))
+             AND (COALESCE(Ytd_deduction_amount, 0) != 0
+                   OR COALESCE(Current_deduction_amount, 0) < 0)
              AND (@P_Is_Separate_Expense_Check IS NULL
                    OR @P_Is_Separate_Expense_Check = 0)-- Don't print any deductions if it is a seperate expense check
       GROUP  BY
-        pay_sheet_id,
-        deduction_description,
-        ytd_deduction_amount,
-        is_ytd,
-        sort_order
+        Pay_sheet_id,
+        Deduction_description,
+        Ytd_deduction_amount,
+        Is_ytd,
+        Sort_order
 
       UPDATE #tresult
-      SET    is_ytd = 1
-      WHERE  (current_deduction_amount < 0
-               OR ytd_deduction_amount <= 0)
+      SET    Is_ytd = 1
+      WHERE  (Current_deduction_amount < 0
+               OR Ytd_deduction_amount <= 0)
 
       SET @V_Check_Page = (CASE
                              WHEN @P_Check_Page IS NULL
@@ -467,22 +473,22 @@ AS
 PRINT @V_Offset
 PRINT @V_Return_Rows
 
-      SELECT sort_order,
-             pay_sheet_id AS idpay_sheet,
-             deduction_description,
-             current_deduction_amount,
-             ytd_deduction_amount
+      SELECT Sort_order,
+             Pay_sheet_id AS Idpay_sheet,
+             Deduction_description,
+             Current_deduction_amount,
+             Ytd_deduction_amount
       FROM   #tresult
       ORDER  BY
         CASE
-          WHEN current_deduction_amount != 0 THEN
+          WHEN Current_deduction_amount != 0 THEN
             1
           ELSE
             0
         END DESC,
-        sort_order,
-        deduction_description,
-        is_ytd
+        Sort_order,
+        Deduction_description,
+        Is_ytd
       Offset  @V_Offset Rows
       FETCH Next @V_Return_Rows Rows Only
       ----------------------------------------------------------------------------------------------------
@@ -494,5 +500,4 @@ PRINT @V_Return_Rows
         DROP TABLE #tresult
   ----------------------------------------------------------------------------------------------------
   END
-
-GO
+Go 

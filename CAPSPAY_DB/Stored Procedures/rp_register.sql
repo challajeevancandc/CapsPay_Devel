@@ -1030,12 +1030,7 @@ BEGIN
                  pay_taxable_units,
                  pay_nontaxable_units)
     SELECT     #tmp_Iwr_Keys.pay_sheet_id,
-               CASE
-                 WHEN Tcha.Timecard_Header_Id IS NOT NULL THEN
-                   1
-                 ELSE
-                   0
-               END AS Is_negative,
+               ps_positive_negative.Is_negative AS Is_negative,
                'DED' AS Tx_type,
                concat(Garn_type.garnishment_type, isnull(concat(' - ', COALESCE(CASE
                                                                                   WHEN Eo_garn.case_identifier = '' THEN
@@ -1067,20 +1062,24 @@ BEGIN
     INNER JOIN Capspay.Ps_Deduction garn ON Ps.pay_sheet_id = Garn.pay_sheet_id
                                             AND Garn.is_deleted = 0
     INNER JOIN Capspay.Eo_Eor_Employee_Garnishment eo_garn ON Garn.eor_employee_garnishment_id = Eo_garn.eor_employee_garnishment_id
-    INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
-                                                 AND Tch.is_deleted = 0
-    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
-                                                             AND Tcha.is_deleted = 0
+    INNER JOIN (SELECT    DISTINCT
+                          pay_sheet_id,
+                          CASE
+                            WHEN Tcha.timecard_header_id IS NOT NULL THEN
+                              1
+                            ELSE
+                              0
+                          END AS Is_negative
+                FROM      Capspay.Tc_Timecard_Header tch
+                LEFT JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
+                                                                        AND Tcha.is_deleted = 0
+														  AND tch.Is_deleted = 0) AS ps_positive_negative ON ps_positive_negative.pay_sheet_id = Ps.pay_sheet_id
+                                                                                                                            
     LEFT JOIN  Capspay.Pr_Garnishment_Type garn_type ON Garn_type.garnishment_type_id = Eo_garn.garnishment_type_id
                                                         AND Garn_type.is_deleted = 0
     GROUP      BY
       #tmp_Iwr_Keys.pay_sheet_id,
-      CASE
-        WHEN Tcha.Timecard_Header_Id IS NOT NULL THEN
-          1
-        ELSE
-          0
-      END,
+      ps_positive_negative.Is_negative,
       concat(Garn_type.garnishment_type, isnull(concat(' - ', COALESCE(CASE
                                                                          WHEN Eo_garn.case_identifier = '' THEN
                                                                            NULL
@@ -1119,12 +1118,7 @@ BEGIN
                  pay_taxable_units,
                  pay_nontaxable_units)
     SELECT     #tmp_Iwr_Keys.pay_sheet_id,
-               CASE
-                 WHEN Tcha.Timecard_Header_Id IS NOT NULL THEN
-                   1
-                 ELSE
-                   0
-               END AS Is_negative,
+               ps_positive_negative.Is_negative AS Is_negative,
                'DED' AS Tx_type,
                concat('Trust Fund', isnull(concat(' - ', CASE
                                                            WHEN COALESCE(Vendor2.vendor_name, Vendor.vendor_name) = '' THEN
@@ -1146,20 +1140,23 @@ BEGIN
     INNER JOIN Capspay.Ps_Deduction trust ON Ps.pay_sheet_id = Trust.pay_sheet_id
                                              AND Trust.is_deleted = 0
     INNER JOIN Capspay.Eo_Eor_Employee_Minor_Trust_Fund eo_trust ON Trust.eor_employee_minor_trust_fund_id = Eo_trust.eor_employee_minor_trust_fund_id
-    INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
-                                                 AND Tch.is_deleted = 0
-    LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tch.timecard_header_id
-                                                             AND Tcha.is_deleted = 0
+    INNER JOIN (SELECT    DISTINCT
+                          pay_sheet_id,
+                          CASE
+                            WHEN Tcha.timecard_header_id IS NOT NULL THEN
+                              1
+                            ELSE
+                              0
+                          END AS Is_negative
+                FROM      Capspay.Tc_Timecard_Header tch
+                LEFT JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
+                                                                        AND Tcha.is_deleted = 0
+														  AND tch.Is_deleted = 0) AS ps_positive_negative ON ps_positive_negative.pay_sheet_id = Ps.pay_sheet_id
     LEFT JOIN  Capspay.Pr_Vendor vendor ON Eo_trust.pr_vendor_id = Vendor.pr_vendor_id
     LEFT JOIN  Capspay.Pr_Vendor vendor2 ON Eo_trust.pr_vendor2_id = Vendor2.pr_vendor_id
     GROUP      BY
       #tmp_Iwr_Keys.pay_sheet_id,
-      CASE
-        WHEN Tcha.Timecard_Header_Id IS NOT NULL THEN
-          1
-        ELSE
-          0
-      END,
+      ps_positive_negative.Is_negative,
       concat('Trust Fund', isnull(concat(' - ', CASE
                                                   WHEN COALESCE(Vendor2.vendor_name, Vendor.vendor_name) = '' THEN
                                                     NULL
