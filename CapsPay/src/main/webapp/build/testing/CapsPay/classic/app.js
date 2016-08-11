@@ -351519,19 +351519,6 @@ Ext.define('CapsPay.view.timecard.fringe.FringeErrorWindowModel', {
                     rootProperty: ''
                 }
             }
-        },
-        errorsListForBatch: {
-            model: 'CapsPay.model.timecard.FringeError',
-            autoLoad: false,
-            autoDestroy: true,
-            proxy: {
-                type: 'ajax',
-                url: 'timecardController/getErrorsListForBatch',
-                reader: {
-                    type: 'json',
-                    rootProperty: ''
-                }
-            }
         }
     }
 });
@@ -372856,5 +372843,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
