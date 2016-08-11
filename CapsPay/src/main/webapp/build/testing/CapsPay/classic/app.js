@@ -329234,6 +329234,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             eorEmployeeSearchStore.load(function(records, operation, success) {
                 if (success) {
                     Ext.MessageBox.hide();
+                    var selectedRecord = eorEmployeeSearchStore.getAt(0);
+                    var ssn = me.lookupReference('txtSSN').getValue();
+                    ssn = ssn.replace(/-/g, "");
                     if (eorEmployeeSearchStore.getCount() == 0) {
                         eorEmployeeSearchWindow.destroy();
                         //					Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
@@ -329251,9 +329254,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                             Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
                         }
                     } else if (eorEmployeeSearchStore.getCount() == 1) {
-                        var selectedRecord = eorEmployeeSearchStore.getAt(0);
-                        var ssn = me.lookupReference('txtSSN').getValue();
-                        ssn = ssn.replace(/-/g, "");
                         if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
                             eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
                             eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
@@ -329277,6 +329277,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
                             eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
                         } else if (params.searchType == "EmployeeId" || params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
                             eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+                        } else if (params.searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+                            eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+                            eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
                         } else {
                             eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
                             eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
@@ -348561,54 +348564,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         return;
     }
 });
-/*						Ext.Ajax.request({
-							url : '/var/tmp',
-							timeout: 360000,
-//							method : 'POST',
-							headers:{
-								"Accept":"application/json"
-							},
-							//jsonData:paramsObject,
-							method : 'GET',
-							params : paramsObject,
-							success : function(response) {
-								try {
-//									var result = Ext.decode(response.responseText);
-									var win = Ext.create('Ext.window.Window', {
-						                title: 'Reports',
-						                         animCollapse: false,
-						                items: [{
-						                    xtype: 'panel',
-						                    layout: 'fit',
-						                    id: 'reportPanel',
-						                    height: '100%',
-						                    width: '100%',
-						                    html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0" onload="return afterDocRendered(this);"/></iframe>',
-						                    listeners: {
-						                        afterrender: function (pnl) {
-						                            pnl.setLoading(pnl.up('window').myMask, true);
-						                        }
-						                    }
-						                }]
-						            });
-						            win.show();
-//						            PostToTarget(params, "pdfiframe", global_url + 'Report/RunReport'); 
-
-								} catch (ex) {
-									//Hide the progress bar upon success of operation
-									Ext.MessageBox.hide();
-									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
-								}
-							},
-							failure : function(response) {
-								if (response.responseText) {
-									Ext.Msg.alert('Error', response.responseText);
-								} else {
-									Ext.Msg.alert('Whoops', 'Something wrong happened!');
-								}
-							}
-						});*/
 
 /**
  * Main's reports - Submit reports view
@@ -372843,5 +372798,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 

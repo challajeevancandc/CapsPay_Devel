@@ -888,9 +888,11 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						}, true);
 		return store;
 	},
+	
 	buildDependencies : function() {
 
 	},
+	
 	onSubmitBtnClick : function() {
 		var me = this;
 		me.isSucess = false;
@@ -935,6 +937,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	    }, 30000);
 		me.sendAjaxRequest('submitReportController/submitReport', params);
 	},
+	
 	sendAjaxRequest : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.request({
@@ -978,6 +981,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 			}
 		});
 	},
+	
 	PostToTarget : function (data, target, url) {
 	    /// <summary>Posts the data to the url and the response in displayed in the Iframe with id or specified target.</summary>
 	    /// <param name="data" type="JSON Object">The data to post to the server. Should be in key value pairs</param>
@@ -1002,6 +1006,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 	        console.log(err);
 	    }
 	},
+	
 	sendAjaxRequestforDisplayReport : function(serviceUrl, paramsObject) {
 		var me = this;
 		window.open(serviceUrl+"?auditReportId="+paramsObject.auditReportId+"&userId="+paramsObject.userId,"_blank");
@@ -1020,53 +1025,5 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
         win.show();
         me.PostToTarget(paramsObject, "pdfiframe", serviceUrl); 
 		return;
-/*						Ext.Ajax.request({
-							url : '/var/tmp',
-							timeout: 360000,
-//							method : 'POST',
-							headers:{
-								"Accept":"application/json"
-							},
-							//jsonData:paramsObject,
-							method : 'GET',
-							params : paramsObject,
-							success : function(response) {
-								try {
-//									var result = Ext.decode(response.responseText);
-									var win = Ext.create('Ext.window.Window', {
-						                title: 'Reports',
-						                         animCollapse: false,
-						                items: [{
-						                    xtype: 'panel',
-						                    layout: 'fit',
-						                    id: 'reportPanel',
-						                    height: '100%',
-						                    width: '100%',
-						                    html: '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0" onload="return afterDocRendered(this);"/></iframe>',
-						                    listeners: {
-						                        afterrender: function (pnl) {
-						                            pnl.setLoading(pnl.up('window').myMask, true);
-						                        }
-						                    }
-						                }]
-						            });
-						            win.show();
-//						            PostToTarget(params, "pdfiframe", global_url + 'Report/RunReport'); 
-
-								} catch (ex) {
-									//Hide the progress bar upon success of operation
-									Ext.MessageBox.hide();
-									Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
-								}
-							},
-							failure : function(response) {
-								if (response.responseText) {
-									Ext.Msg.alert('Error', response.responseText);
-								} else {
-									Ext.Msg.alert('Whoops', 'Something wrong happened!');
-								}
-							}
-						});*/
 	}
 });
