@@ -1,0 +1,590 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report name" pageWidth="612" pageHeight="792" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="99248c03-5850-4c1e-9558-fb9b7d57a6f2">
+	<property name="ireport.zoom" value="1.3310000000000006"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="pCombo" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSSN_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pBank" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pWComp_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pWComp_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheck_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheck_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheckType" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheckDate_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pCheckDate_to" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pSortBy" class="java.lang.String"/>
+	<parameter name="pPrintParams" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="peor" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pUserId" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[exec capspay.rp_checks_oc $P{pCombo},$P{pSSN_from},$P{pSSN_to},$P{pBank},$P{pBank},$P{pWComp_from},$P{pWComp_to},$P{pCheck_from},$P{pCheck_to},$P{pCheckDate_from},$P{pCheckDate_to},$P{pCheckType},$P{pSortBy},$P{peor},$P{pUserId},$P{pPrintParams}]]>
+	</queryString>
+	<field name="xsortby" class="java.lang.String"/>
+	<field name="cbankno" class="java.lang.String"/>
+	<field name="cchkno" class="java.lang.String"/>
+	<field name="cempno" class="java.lang.String"/>
+	<field name="clname" class="java.lang.String"/>
+	<field name="cfname" class="java.lang.String"/>
+	<field name="cdeptno" class="java.lang.String"/>
+	<field name="cchktype" class="java.lang.String"/>
+	<field name="dcheckclear" class="java.sql.Date"/>
+	<field name="dcheck" class="java.util.Date"/>
+	<field name="nchkamt" class="java.lang.Float"/>
+	<field name="cdeptname" class="java.lang.String"/>
+	<field name="cbankname" class="java.lang.String"/>
+	<field name="cbankacc" class="java.lang.String"/>
+	<field name="cdescript" class="java.lang.String"/>
+	<field name="cdeptype" class="java.lang.String"/>
+	<field name="AM_cReportUser" class="java.lang.String"/>
+	<field name="AM_cCompany" class="java.lang.String"/>
+	<field name="AM_cTitle" class="java.lang.String"/>
+	<field name="paramStr" class="java.lang.String"/>
+	<field name="am_ndetail" class="java.lang.Integer"/>
+	<field name="am_sortno" class="java.lang.Integer"/>
+	<variable name="fmlBankNo" class="java.lang.String">
+		<variableExpression><![CDATA[$F{am_sortno}<=5
+? ""
+:$F{cbankno}]]></variableExpression>
+	</variable>
+	<variable name="xsorybyCount" class="java.lang.Integer" calculation="Count">
+		<variableExpression><![CDATA[$F{xsortby} != null ? 0 : 1]]></variableExpression>
+	</variable>
+	<variable name="cRptRecCount" class="java.lang.String">
+		<variableExpression><![CDATA["Report: "+$V{xsorybyCount}+" "+"Records"]]></variableExpression>
+	</variable>
+	<variable name="nRptTotal" class="java.lang.Float" calculation="Sum">
+		<variableExpression><![CDATA[$F{nchkamt}]]></variableExpression>
+	</variable>
+	<variable name="cFullName" class="java.lang.String">
+		<variableExpression><![CDATA[$F{clname}+","+$F{cfname}]]></variableExpression>
+	</variable>
+	<variable name="cBankKeyAndDesc" class="java.lang.String" resetType="Group" resetGroup="xSortField">
+		<variableExpression><![CDATA[$F{cbankno}+","+$F{cbankname}]]></variableExpression>
+	</variable>
+	<variable name="xSortField" class="java.lang.String"/>
+	<variable name="nGroupTotal" class="java.lang.Float" resetType="Group" resetGroup="xSortField" calculation="Sum">
+		<variableExpression><![CDATA[$F{nchkamt}]]></variableExpression>
+	</variable>
+	<variable name="nGrandTotal" class="java.lang.Integer">
+		<variableExpression><![CDATA[0]]></variableExpression>
+	</variable>
+	<variable name="nGrpctr" class="java.lang.Integer" resetType="Group" resetGroup="xSortField" calculation="Count">
+		<variableExpression><![CDATA[$F{xsortby}]]></variableExpression>
+	</variable>
+	<variable name="cGrpRecCount" class="java.lang.String">
+		<variableExpression><![CDATA[$V{xSortField}+": "+$V{nGrpctr}+" "+"Records"]]></variableExpression>
+	</variable>
+	<variable name="cTotalForGrp" class="java.lang.String" resetType="Group" resetGroup="xSortField">
+		<variableExpression><![CDATA["Total for"+" "+$V{xSortField}.trim()]]></variableExpression>
+	</variable>
+	<variable name="cBank/Dept" class="java.lang.String">
+		<variableExpression><![CDATA[$F{am_sortno}<5
+?"Bank #"
+:"Dept #"]]></variableExpression>
+	</variable>
+	<group name="xSortField">
+		<groupExpression><![CDATA[$V{xSortField}]]></groupExpression>
+		<groupHeader>
+			<band height="21">
+				<printWhenExpression><![CDATA[!($F{am_sortno}!=1 || $F{am_ndetail}!=1)]]></printWhenExpression>
+				<staticText>
+					<reportElement uuid="980bd693-be12-4c92-bbea-36bbbdc49c22" x="466" y="1" width="77" height="19"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Check Amount]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="32a42aac-2741-4672-b806-45191a880be6" x="180" y="1" width="54" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Chk Type]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="4629f8ce-c9c8-4d48-a767-c21b2671ee20" x="234" y="1" width="57" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Employee#]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="852c7dc3-7b04-4f5e-97b6-0f5f6d4c3498" x="54" y="1" width="56" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Chk Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="0f82269a-e45b-4d77-aeae-af8d24ed4111" x="7" y="1" width="42" height="19"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Check#]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="d1252b2c-c241-462e-a9a1-77b4765b5a21" x="110" y="1" width="70" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Paid Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="5c91548c-4207-4069-9431-48bdc3287555" x="384" y="1" width="82" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Worker Comp#]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="b48858a5-83c4-4185-ae09-da42357ab3d4" x="294" y="1" width="90" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Employee Name]]></text>
+				</staticText>
+			</band>
+			<band height="22">
+				<printWhenExpression><![CDATA[!($F{am_sortno}!=2&&$F{am_sortno}!=4&&$F{am_sortno}!=6 ||$F{am_ndetail}!=1)]]></printWhenExpression>
+				<staticText>
+					<reportElement uuid="327cf32d-3c92-4a6e-9350-e49f1006a503" x="6" y="1" width="58" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Employee#]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="5ef82152-7abe-457c-9a0f-aac6e4cd945c" x="69" y="2" width="83" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Employee Name]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="aee78a50-f181-463f-8021-7f89b12794a5" x="156" y="2" width="79" height="20"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{cBank/Dept}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="707b9585-e5cd-46f7-9ba9-cf0b6b654de8" x="244" y="1" width="42" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Check#]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="cd51f9ff-8e70-441d-9db1-aff50e466e70" x="415" y="1" width="46" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Chk Type]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="52c531d5-7382-4153-ab65-00abf7301ee8" x="351" y="1" width="52" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Paid Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="57b0fa94-7d41-423e-966a-cddb1a06b5af" x="290" y="1" width="61" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Chk Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="4ae82016-e110-43cf-807a-b77bf420cefa" x="468" y="2" width="72" height="19"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Check Amount]]></text>
+				</staticText>
+			</band>
+			<band height="22">
+				<printWhenExpression><![CDATA[!($F{am_sortno}!=3 &&$F{am_sortno}!=5 && $F{am_sortno}!=7 ||$F{am_ndetail}!=1)]]></printWhenExpression>
+				<staticText>
+					<reportElement uuid="b20dcb9c-6285-4c2c-be39-a998b87743f7" x="2" y="2" width="88" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Employee Name]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="504a88f7-1a63-4f12-a8ac-d1f53ccdbddf" x="291" y="1" width="61" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Chk Date]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="e367fda4-0ae2-4671-ad7f-5ac832b76215" x="352" y="1" width="52" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Paid Date]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="81a67129-4da7-4e9f-b684-9b30c7d2d609" x="157" y="2" width="79" height="20"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{cBank/Dept}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="0d21992d-b166-4fa0-aa1e-06b32d012b82" x="416" y="1" width="46" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Chk Type]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="a63e92e2-983e-4e3c-82c9-067aeaf2c5ee" x="468" y="2" width="72" height="19"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Check Amount]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="ffd92f31-0498-4acd-baa5-7a3a30dc9b6e" x="245" y="1" width="42" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Check#]]></text>
+				</staticText>
+				<staticText>
+					<reportElement uuid="90fb47bd-75f7-439a-86d6-f8210b64a9cc" x="94" y="2" width="58" height="20"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[Employee#]]></text>
+				</staticText>
+			</band>
+			<band height="23">
+				<printWhenExpression><![CDATA[!($F{am_sortno}>3||$F{am_ndetail}==0)]]></printWhenExpression>
+				<staticText>
+					<reportElement uuid="5da1cf38-2404-4ef2-8110-18bdf2716902" x="3" y="1" width="35" height="20"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Bank#:]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="cae99f98-d0b1-4d26-b677-7919d2a8fbd6" x="41" y="2" width="151" height="20"/>
+					<textElement/>
+					<textFieldExpression><![CDATA[$F{cbankno}+","+$F{cbankname}]]></textFieldExpression>
+				</textField>
+			</band>
+			<band height="21">
+				<printWhenExpression><![CDATA[!($F{am_sortno}<6 ||$F{am_ndetail}==0)]]></printWhenExpression>
+				<staticText>
+					<reportElement uuid="5c2f0151-596f-4ac1-952e-1da5c9539348" x="3" y="1" width="35" height="20"/>
+					<textElement>
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[Bank#:]]></text>
+				</staticText>
+				<textField>
+					<reportElement uuid="ce2f5dd1-d739-4e77-8cc7-1941fe5f1201" x="42" y="1" width="151" height="20"/>
+					<textElement/>
+					<textFieldExpression><![CDATA[$F{cbankno}+","+$F{cbankname}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="28">
+				<printWhenExpression><![CDATA[!($V{nGrandTotal}==1)]]></printWhenExpression>
+				<textField>
+					<reportElement uuid="57a8f7de-6ec2-40a5-bae4-f64f013424bb" x="456" y="5" width="84" height="20"/>
+					<textElement/>
+					<textFieldExpression><![CDATA[$V{nGroupTotal}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="b7534b55-028f-40c2-a601-3471f27c2422" x="340" y="5" width="100" height="20"/>
+					<textElement/>
+					<textFieldExpression><![CDATA[$V{cTotalForGrp}]]></textFieldExpression>
+				</textField>
+				<line>
+					<reportElement uuid="c04948e2-0e14-4d3e-a5e3-00d989230bac" x="443" y="2" width="91" height="1"/>
+					<graphicElement>
+						<pen lineWidth="0.25"/>
+					</graphicElement>
+				</line>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<pageHeader>
+		<band height="56" splitType="Stretch">
+			<textField>
+				<reportElement uuid="f0bdc2c6-4c29-4787-949b-58ebec82fa06" x="443" y="3" width="56" height="20"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA["Page "+$V{PAGE_NUMBER}+" of"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement uuid="2c1eab5a-46cc-4726-b3e8-b30b033d0eab" x="499" y="3" width="40" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="yyyy/MM/dd">
+				<reportElement uuid="5f748aec-e396-499e-a421-0e4b66ef6dd3" x="7" y="3" width="56" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<textField pattern="HH.mm">
+				<reportElement uuid="b6a428fd-8b7a-45a0-b82b-19ff2def5201" x="63" y="3" width="40" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="e76b81b6-8bf2-477f-878f-eed0c785f943" x="-42" y="-93" width="100" height="18"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{AM_cReportUser}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="006b5e2c-e911-4961-b5a9-9a9e4cc6e444" x="241" y="5" width="100" height="20"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AM_cCompany}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="586e5581-c65d-4031-97f8-0a54065355f7" x="177" y="25" width="237" height="20"/>
+				<textElement>
+					<font size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{AM_cTitle}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="8109acd6-4b16-4aab-ba05-754eaf4b609e" x="0" y="52" width="540" height="1"/>
+			</line>
+			<textField>
+				<reportElement uuid="8cc23fff-e1b9-40a3-ab63-e8c5f7658d6a" x="8" y="26" width="100" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{AM_cReportUser}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<printWhenExpression><![CDATA[!($F{am_sortno}!=1 || $F{am_ndetail}!=1)]]></printWhenExpression>
+			<textField pattern="dd/MM/yy" isBlankWhenNull="true">
+				<reportElement uuid="9b459c65-c996-4c05-aa9a-e93cdd03bd22" x="58" y="0" width="52" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{dcheck}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="febc93b9-c632-43cc-8d6a-e83998d23f46" x="199" y="1" width="26" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cchktype}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8c1c7653-6c86-4aa4-a538-ff3a7ad4b18e" x="235" y="1" width="42" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cempno}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="6134d54a-92d4-4b08-9c09-6dcb67fbcaf8" x="423" y="1" width="39" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cdeptno}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="201fdf5c-8e2e-43df-80f7-b80f520e4674" x="475" y="1" width="63" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nchkamt}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="0471413f-2a2f-4572-9fb1-d19d3a64d155" x="288" y="1" width="111" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$V{cFullName}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="ecd3dca0-f1b1-46c1-b1ba-c96196e910d3" x="1" y="1" width="57" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yy" isBlankWhenNull="true">
+				<reportElement uuid="bbac21ca-3bf4-49f3-83fa-394663930007" x="115" y="0" width="72" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{dcheckclear}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="26">
+			<printWhenExpression><![CDATA[!($F{am_sortno}!=2&&$F{am_sortno}!=4&&$F{am_sortno}!=6 ||$F{am_ndetail}!=1)]]></printWhenExpression>
+			<textField>
+				<reportElement uuid="3b993184-535b-44a7-81aa-b6f32bdb75f9" x="67" y="5" width="89" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$V{cFullName}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="8f2a2c1e-97bd-4d84-a28b-16f056061deb" x="158" y="5" width="77" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$V{fmlBankNo}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b4434e42-bb40-4a53-bd6f-d5f3a6a654e7" x="237" y="5" width="54" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yy">
+				<reportElement uuid="5175de74-fbd9-412f-b9a8-239b28c7c6eb" x="294" y="5" width="54" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{dcheck}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yy">
+				<reportElement uuid="3c60f282-59a9-4133-b1d3-496b3158d059" x="351" y="4" width="76" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{dcheckclear}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="d1d55bef-21b2-4997-98b6-c56904de2033" x="477" y="5" width="58" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nchkamt}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d2f1c350-4502-4f47-8e71-4ba99f2299c7" x="1" y="3" width="63" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cempno}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="28c694d2-95ea-4a74-8a8a-ab6df50d907f" x="429" y="5" width="36" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cchktype}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="21">
+			<printWhenExpression><![CDATA[!($F{am_sortno}!=3 &&$F{am_sortno}!=5 && $F{am_sortno}!=7 ||$F{am_ndetail}!=1)]]></printWhenExpression>
+			<textField>
+				<reportElement uuid="1d62e47f-9f63-4988-bbe1-6c860ce66299" x="0" y="0" width="82" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$V{cFullName}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="2cbb74f9-d29f-4df0-b36f-952351904663" x="88" y="1" width="57" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cempno}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="42149772-fa01-4cb9-920f-fb51209d74b6" x="160" y="1" width="74" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$V{fmlBankNo}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="d15976f2-8131-4580-8f1b-65ca126913c6" x="238" y="0" width="56" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cchkno}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yy">
+				<reportElement uuid="be41c31d-82d4-4caa-8784-c466c3bc153a" x="294" y="0" width="54" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{dcheck}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yy">
+				<reportElement uuid="0eb7469c-b6bc-476b-880e-d545ae09f1de" x="351" y="-1" width="76" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{dcheckclear}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="f2abfb90-e72f-4f7d-a0ac-749d21eed8c3" x="429" y="1" width="39" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{cchktype}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="ec8c24f8-6b8f-4be5-bbcf-d99de015fc69" x="478" y="0" width="57" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[$F{nchkamt}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="79" splitType="Stretch">
+			<textField>
+				<reportElement uuid="a82869a5-a9e1-4dec-af25-9d87cd93019c" x="458" y="7" width="82" height="20"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{nRptTotal}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement uuid="b8533617-5e39-4651-a4f3-161df00e65da" x="1" y="0" width="227" height="20"/>
+				<textElement>
+					<font isBold="false" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{cRptRecCount}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement uuid="58b9a2d4-54ac-4835-b9fe-b2a435a18d80" x="0" y="46" width="240" height="1"/>
+			</line>
+			<line>
+				<reportElement uuid="e3ee4a2a-407d-44b5-849b-c7b2d1ddf701" x="312" y="44" width="231" height="1"/>
+			</line>
+			<staticText>
+				<reportElement uuid="2609cf18-87bc-412c-84ec-939694f7d53f" x="241" y="37" width="71" height="22"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[C R I T E R I A]]></text>
+			</staticText>
+			<textField>
+				<reportElement uuid="18239f17-01ac-48c3-a0f6-b7d5391d69a7" x="-3" y="59" width="402" height="20"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{paramStr}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="f0c5f7d8-2548-45fc-b959-d787558ca69c" x="300" y="6" width="143" height="20"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total for this Report : ]]></text>
+			</staticText>
+			<line>
+				<reportElement uuid="add8dbfc-075b-4c54-84f2-66621628cdbd" x="441" y="31" width="94" height="1"/>
+				<graphicElement>
+					<pen lineWidth="3.0" lineStyle="Double"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement uuid="031eb22a-9564-4a57-b466-5be58b4b849e" x="441" y="3" width="95" height="1"/>
+				<graphicElement>
+					<pen lineWidth="1.25"/>
+				</graphicElement>
+			</line>
+		</band>
+	</summary>
+</jasperReport>
