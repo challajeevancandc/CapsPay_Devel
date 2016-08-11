@@ -37,7 +37,8 @@ AS
             ON #tmp_eor_tax_type (ps_eor_tax_id)
 
           UPDATE Capspay.Ps_Eor_Tax
-          SET    tax_type_id = zz.tax_type_id
+          SET    tax_type_id = zz.tax_type_id,
+				 Pay_Year_Month =  CONCAT(DATEPART(Yyyy, GETDATE()), format(DATEPART(Month, GETDATE()), '00'))
           FROM   Capspay.Ps_Eor_Tax tax
                  JOIN #tmp_eor_tax_type zz ON zz.ps_eor_tax_id = tax.ps_eor_tax_id
 
