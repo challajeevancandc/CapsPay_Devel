@@ -635,4 +635,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			throw e;
 		}
 	}
+
+	@Override
+	public List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception {
+		logger.info("TimecardServiceImpl -> getErrorsListForBatch");
+		try {
+			return this.timecardDao.getErrorsListForBatch(batchId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 }

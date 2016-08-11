@@ -62,4 +62,6 @@ public interface TimecardDao {
 	void updateTchOccupation(Integer occupationId, Integer updateUser, Long timecardHeaderId);
 	
 	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId);
+	
+	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId);
 }

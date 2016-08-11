@@ -50,4 +50,6 @@ public interface TimecardService {
 			throws Exception, ParseException, IllegalAccessException, InvocationTargetException;
 	
 	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception;
+	
+	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception;
 }

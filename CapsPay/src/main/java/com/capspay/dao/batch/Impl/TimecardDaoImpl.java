@@ -308,6 +308,12 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> getMessagesOrWarnings");
 		return sessionTemplate.selectList("timecardSqlMap.getMessagesOrWarnings", invoiceGroupId);
 	}
+	
+	@Override
+	public List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) {
+		logger.info("TimecardDaoImpl -> getErrorsListForBatch");
+		return sessionTemplate.selectList("timecardSqlMap.getErrorsListForBatch", batchId);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

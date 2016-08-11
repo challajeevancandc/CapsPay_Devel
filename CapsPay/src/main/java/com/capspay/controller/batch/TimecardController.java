@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.batch.ComputeBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
@@ -272,8 +273,11 @@ public class TimecardController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/timecardController/computeBatch", method = RequestMethod.POST, headers = "Accept=application/json")
-	public ResponseList<List<TimecardDto>> computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc) throws Exception {
+	public ComputeBatchDto computeBatch(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, Integer userId, Boolean onlyFlaggedTc) throws Exception {
 		logger.info("TimecardController -> computeBatch");
+		
+		ComputeBatchDto computeBatchDto = new ComputeBatchDto();
+		boolean isFringeError = false;
 		try {
 			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardService.getCrewTimecardDtoList(batchId, userId, onlyFlaggedTc);
 			
@@ -303,12 +307,14 @@ public class TimecardController extends ErrorHandlingController {
 					if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
 						if (!result) {
-							crewTimecardDto.setFringeStatus("fringeError");
+							isFringeError = true;
+							//crewTimecardDto.setFringeStatus("fringeError");
 						}
 					} else {
 						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
 						if (!result) {
-							crewTimecardDto.setFringeStatus("fringeError");
+							isFringeError = true;
+							//crewTimecardDto.setFringeStatus("fringeError");
 						}
 					}
 					
@@ -325,8 +331,12 @@ public class TimecardController extends ErrorHandlingController {
 		}
 		
 		timecardService.updateBatchStatus(batchId, userId, "Open");
-		
-		return getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize);
+		if (isFringeError) {
+			computeBatchDto.setBatchErrorStatus("Errored");
+		}
+		//computeBatchDto.setBatchErrorStatus("Errored");
+		computeBatchDto.setResponseList(getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize));
+		return computeBatchDto;
 	}
 	
 	@RequestMapping(value = "/timecardController/getMessagesOrWarnings", method = RequestMethod.GET)
@@ -334,6 +344,18 @@ public class TimecardController extends ErrorHandlingController {
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception {
 		logger.info("TimecardController -> getMessagesOrWarnings");
 		return timecardService.getMessagesOrWarnings(invoiceGroupId);
+	}
+	
+	@RequestMapping(value = "/timecardController/getErrorsListForBatch", method = RequestMethod.GET)
+	public @ResponseBody
+	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception {
+		logger.info("TimecardController -> getErrorsListForBatch");
+		
+		try {
+			return timecardService.getErrorsListForBatch(batchId);
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
 }

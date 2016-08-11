@@ -83,6 +83,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	OneDaySagHeaderDto saveOrUpdateOneDaySagTimecard(@RequestBody OneDaySagHeaderDto oneDaySagHeaderDto) throws Exception {
 		logger.info("OneDaySagTimecardController -> saveOrUpdateOneDaySagTimecard");
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		boolean isFringeError = false;
 		try {
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 			
@@ -94,12 +95,13 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
 						Boolean result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
 						if (!result) {
-							oneDaySagHeaderDto.setFringeStatus("fringeError");
+							isFringeError = true;
 						}
 					} else {
 						Boolean result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
 						if (!result) {
-							oneDaySagHeaderDto.setFringeStatus("fringeError");
+							
+							isFringeError = true;
 						}
 					}
 					
@@ -107,7 +109,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
-					
+					if (isFringeError) {
+						oneDaySagHeaderDto.setFringeStatus("fringeError");
+					}
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
 			}

@@ -197668,9 +197668,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
         } else {
             me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue());
         }
-        Helper.setProjectId(record.get('projectId'));
-        Helper.setContractType(record.get('contractType'));
-        Helper.setTrackingKeySetId(record.get('trackingKeySetId'));
+        Helper.setProjectId(me.lookupReference('headerProjectCombo').getSelectedRecord().get('projectId'));
+        Helper.setContractType(me.lookupReference('headerProjectCombo').getSelectedRecord().get('contractType'));
+        Helper.setTrackingKeySetId(me.lookupReference('headerProjectCombo').getSelectedRecord().get('trackingKeySetId'));
         me.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId(), Helper.getTrackingKeySetId());
         me.closeProjectTabs();
         Helper.setBatchId(null);
@@ -291428,6 +291428,126 @@ Ext.define('CapsPay.view.mainview.batch.timecards.ErrorWin', {
 });
 
 /**
+ * Main setup - Agent search view controller
+ * 
+ * @author svangara
+ */
+Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowController', {
+    extend: Ext.app.ViewController,
+    alias: 'controller.batch-timecards-batcherror-batcherror-viewctrl',
+    parentViewController: null
+});
+
+Ext.define('CapsPay.model.timecard.FringeError', {
+    extend: Ext.data.Model,
+    fields: [
+        {
+            name: 'messageId',
+            type: 'int'
+        },
+        {
+            name: 'batchId',
+            type: 'int'
+        },
+        {
+            name: 'timecardHeaderId',
+            type: 'int'
+        },
+        {
+            name: 'SSN',
+            type: 'string'
+        },
+        {
+            name: 'computeMessage',
+            type: 'string'
+        },
+        {
+            name: 'processType',
+            type: 'string'
+        },
+        {
+            name: 'severity',
+            type: 'float'
+        }
+    ]
+});
+
+/**
+ * Admin's setup - cost group details viewmodel
+ * 
+ * @author svangara
+ * 
+ */
+Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindowModel', {
+    extend: Ext.app.ViewModel,
+    alias: 'viewmodel.batch-timecards-batcherror-batcherror-viewmodel',
+    stores: {
+        /* store declaration */
+        batchErrorList: {
+            model: 'CapsPay.model.timecard.FringeError',
+            autoLoad: false,
+            autoDestroy: true,
+            proxy: {
+                type: 'ajax',
+                url: 'timecardController/getErrorsListForBatch',
+                reader: {
+                    type: 'json',
+                    rootProperty: ''
+                }
+            }
+        }
+    }
+});
+/* declaration end */
+
+/**
+ * Vendor Search window view
+ * 
+ * @author svangara
+ */
+Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', {
+    extend: Ext.window.Window,
+    controller: 'batch-timecards-batcherror-batcherror-viewctrl',
+    viewModel: {
+        type: 'batch-timecards-batcherror-batcherror-viewmodel'
+    },
+    xtype: 'batchErrorWindow',
+    gridReference: 'batchErrorGrid',
+    layout: 'border',
+    modal: true,
+    autoShow: true,
+    width: 600,
+    height: 300,
+    title: 'Batch Processing Errors',
+    layout: {
+        type: 'vbox',
+        align: 'stretch',
+        pack: 'start'
+    },
+    items: [
+        {
+            xtype: 'grid',
+            reference: 'batchErrorGrid',
+            modelName: 'CapsPay.model.timecard.FringeError',
+            flex: 1,
+            autoScroll: true,
+            //		 title : 'Fringe Errors',
+            columns: [
+                {
+                    text: 'Message',
+                    dataIndex: 'computeMessage',
+                    flex: 1,
+                    minWidth: 150
+                }
+            ],
+            bind: {
+                store: '{batchErrorList}'
+            }
+        }
+    ]
+});
+
+/**
  * Main->Eor-GtnMessage model
  * 
  * @author kshahu
@@ -291846,39 +291966,67 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
             params: paramsObject,
             success: function(response) {
                 try {
-                    //var result = Ext.decode(response.responseText);
+                    var result = Ext.decode(response.responseText);
                     if (me.myMask != null) {
                         me.myMask.hide();
                         me.myMask = null;
                     }
-                    Ext.Msg.show({
-                        title: 'Success',
-                        msg: 'The batch compute completed successfully.',
-                        buttons: Ext.Msg.OK,
-                        icon: null,
-                        fn: function(btn) {
-                            if (btn === 'ok') {
-                                var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-                                var currentBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
-                                if (headerBatchId == currentBatchId) {
-                                    if (timecardView != undefined) {
-                                        var timecardController = timecardView.getController();
-                                        timecardController.getTimecardList();
-                                        Ext.MessageBox.hide();
-                                        timecardController.setButtonsDisabled();
-                                    }
-                                }
-                                var batchesView = Ext.ComponentQuery.query('project-batches')[0];
-                                if (batchesView != undefined) {
-                                    var batchesController = batchesView.getController();
-                                    Ext.MessageBox.hide();
-                                    batchesController.refreshGrid();
-                                }
-                            } else {
-                                return;
+                    if (result.batchErrorStatus != undefined && result.batchErrorStatus == 'Errored') {
+                        // refresh TC screen
+                        var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+                        var currentBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+                        if (headerBatchId == currentBatchId) {
+                            if (timecardView != undefined) {
+                                var timecardController = timecardView.getController();
+                                timecardController.getTimecardList();
+                                Ext.MessageBox.hide();
+                                timecardController.setButtonsDisabled();
                             }
                         }
-                    });
+                        var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+                        if (batchesView != undefined) {
+                            var batchesController = batchesView.getController();
+                            Ext.MessageBox.hide();
+                            batchesController.refreshGrid();
+                        }
+                        // load Error message Window
+                        var batchErrorWindow = Ext.create('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow');
+                        var batchErrorViewController = batchErrorWindow.getController();
+                        var batchErrorStore = batchErrorViewController.getStore('batchErrorList');
+                        batchErrorStore.getProxy().setExtraParams({
+                            'batchId': headerBatchId
+                        });
+                        batchErrorStore.load();
+                    } else {
+                        Ext.Msg.show({
+                            title: 'Success',
+                            msg: 'The batch compute completed successfully.',
+                            buttons: Ext.Msg.OK,
+                            icon: null,
+                            fn: function(btn) {
+                                if (btn === 'ok') {
+                                    var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+                                    var currentBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+                                    if (headerBatchId == currentBatchId) {
+                                        if (timecardView != undefined) {
+                                            var timecardController = timecardView.getController();
+                                            timecardController.getTimecardList();
+                                            Ext.MessageBox.hide();
+                                            timecardController.setButtonsDisabled();
+                                        }
+                                    }
+                                    var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+                                    if (batchesView != undefined) {
+                                        var batchesController = batchesView.getController();
+                                        Ext.MessageBox.hide();
+                                        batchesController.refreshGrid();
+                                    }
+                                } else {
+                                    return;
+                                }
+                            }
+                        });
+                    }
                 } catch (ex) {
                     // Hide the progress bar upon
                     // success of operation
@@ -303125,7 +303273,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
             me.lookupReference('hireLocationNameCmb').setValue(Helper.getCurrentProjectData().hireLocationId);
             //me.lookupReference('amDepartmentCmb').setValue(Helper.getCurrentProjectData().departmentId);
             me.lookupReference('cbAllowPayBelowScale').setValue(Helper.getCurrentProjectData().isAllowPayBelowScale);
-            if (Helper.getCurrentProjectData().startOfProducersWeek != null || Helper.getCurrentProjectData().startOfProducersWeek != "") {
+            if (Helper.getCurrentProjectData().startOfProducersWeek != null) {
                 me.lookupReference('cbOnProducerWeek').setValue(true);
             } else {
                 me.lookupReference('cbOnProducerWeek').setValue(false);
@@ -350392,7 +350540,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
                             labelWidth: 80,
                             maxValue: 999999999,
                             maxLength: 14,
-                            readOnly: true,
+                            disabled: true,
                             name: 'amountCalculatedOn',
                             value: '0.00'
                         },
@@ -350407,7 +350555,7 @@ Ext.define('CapsPay.view.timecard.deduction.Deduction', {
                             labelWidth: 50,
                             value: '0.00',
                             maxLength: 13,
-                            readOnly: true,
+                            disabled: true,
                             reference: 'amountField',
                             name: 'amount'
                         }
@@ -351348,40 +351496,6 @@ Ext.define('CapsPay.view.timecard.fringe.FringeErrorWindowController', {
     parentViewController: null
 });
 
-Ext.define('CapsPay.model.timecard.FringeError', {
-    extend: Ext.data.Model,
-    fields: [
-        {
-            name: 'messageId',
-            type: 'int'
-        },
-        {
-            name: 'batchId',
-            type: 'int'
-        },
-        {
-            name: 'timecardHeaderId',
-            type: 'int'
-        },
-        {
-            name: 'SSN',
-            type: 'string'
-        },
-        {
-            name: 'computeMessage',
-            type: 'string'
-        },
-        {
-            name: 'processType',
-            type: 'string'
-        },
-        {
-            name: 'severity',
-            type: 'float'
-        }
-    ]
-});
-
 /**
  * Admin's setup - cost group details viewmodel
  * 
@@ -351400,6 +351514,19 @@ Ext.define('CapsPay.view.timecard.fringe.FringeErrorWindowModel', {
             proxy: {
                 type: 'ajax',
                 url: 'hourTimecardController/getFringeErrorsList',
+                reader: {
+                    type: 'json',
+                    rootProperty: ''
+                }
+            }
+        },
+        errorsListForBatch: {
+            model: 'CapsPay.model.timecard.FringeError',
+            autoLoad: false,
+            autoDestroy: true,
+            proxy: {
+                type: 'ajax',
+                url: 'timecardController/getErrorsListForBatch',
                 reader: {
                     type: 'json',
                     rootProperty: ''
@@ -352493,6 +352620,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
         me.modifiedRecords.push(hourcardGross);
         me.setDefaultValues(isUpdateClick, isSaveAsNewClick);
         me.lookupReference('workStartDateField').focus();
+        me.lookupReference('workStartDateField').selectText();
     },
     setColor: function(hourcardGross, i) {
         var isFringe = me.fringeRecord(hourcardGross);
@@ -353384,6 +353512,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
             }
             me.lookupReference('hourCardForm').reset();
         } else {
+            me.lookupReference('hourCardForm').reset();
             me.getStore('hourTimecardList').removeAll();
             me.keepHourcardGrossList = false;
             me.timecardHeaderId = null;
@@ -368401,6 +368530,16 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
                         me.errorList = errorList;
                         me.showErrors(errorList);
                     }
+                    if (responseObj.fringeStatus != undefined && responseObj.fringeStatus == 'fringeError') {
+                        Ext.MessageBox.hide();
+                        var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
+                        var fringeErrorViewController = fringeErrorWindow.getController();
+                        var fringeErrorStore = fringeErrorViewController.getStore('fringeErrorList');
+                        fringeErrorStore.getProxy().setExtraParams({
+                            'timecardHeaderId': responseObj.timecardHeaderId
+                        });
+                        fringeErrorStore.load();
+                    }
                     if (responseObj.isSuccess == 1) {
                         //set compute flag to auto refresh timecard screen
                         Helper.setComputeFlag(true);
@@ -370718,8 +370857,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
                 amountCalculatedOn = eorTaxListStore.getAt(i).data.amountCalculatedOn;
             }
         }
-        var netTotal = amountCalculatedOn - totalAmount;
-        me.lookupReference('eorTaxesNetTotal').setValue('US$' + Ext.util.Format.number(netTotal, '0.00'));
+        var netTotal = Ext.util.Format.number(amountCalculatedOn - totalAmount, '0.00');
+        if (netTotal < 0) {
+            Helper.showMessage('ERROR', 'This change would create a Negative Net Total which is not allowed!', null, Ext.MessageBox.ERROR);
+            return;
+        } else {
+            me.lookupReference('eorTaxesNetTotal').setValue('US$' + netTotal);
+        }
     },
     loadAdujustTaxesNoteList: function() {
         var me = this;
@@ -370782,6 +370926,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
                 icon: Ext.MessageBox.ERROR
             });
             return;
+        } else {
+            var totalAmount = null;
+            var amountCalculatedOn = null;
+            for (var i = 0; i < eorTaxListStore.getCount(); i++) {
+                if (eorTaxListStore.getAt(i).data.amount) {
+                    totalAmount += eorTaxListStore.getAt(i).data.amount;
+                }
+                if (eorTaxListStore.getAt(i).data.amountCalculatedOn != 0) {
+                    amountCalculatedOn = eorTaxListStore.getAt(i).data.amountCalculatedOn;
+                }
+            }
+            var netTotal = Ext.util.Format.number(amountCalculatedOn - totalAmount, '0.00');
+            if (netTotal < 0) {
+                Ext.MessageBox.show({
+                    title: 'Error',
+                    msg: 'No Taxes have been changed.',
+                    buttons: Ext.MessageBox.OK,
+                    animateTarget: btn != null ? btn.el : null,
+                    icon: Ext.MessageBox.ERROR
+                });
+                return;
+            }
         }
         var modifiedTaxes = [];
         var noOfModifiedTax = eorTaxListStore.getModifiedRecords();
@@ -372690,5 +372856,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
