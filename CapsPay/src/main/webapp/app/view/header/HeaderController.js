@@ -374,9 +374,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue());
 				}
             	
-            	Helper.setProjectId(record.get('projectId'));
-            	Helper.setContractType(record.get('contractType'));
-            	Helper.setTrackingKeySetId(record.get('trackingKeySetId'));
+            	Helper.setProjectId(me.lookupReference('headerProjectCombo').getSelectedRecord().get('projectId'));
+            	Helper.setContractType(me.lookupReference('headerProjectCombo').getSelectedRecord().get('contractType'));
+            	Helper.setTrackingKeySetId(me.lookupReference('headerProjectCombo').getSelectedRecord().get('trackingKeySetId'));
             	me.getTrackingKeyDetail(Helper.getClientId(),Helper.getProjectId(), Helper.getTrackingKeySetId());
             	me.closeProjectTabs();
             	
