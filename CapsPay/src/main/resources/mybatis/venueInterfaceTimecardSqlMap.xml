@@ -55,15 +55,15 @@
 		           hgso.description AS occupationDescription,
 		           t1.client_prod_job_num AS clientProductionJobNumberId,
 				   t1.updated_By AS updateUser
-		FROM       Capspay.Vi_Interface_Timecard t1
-		INNER JOIN Capspay.Ax_Union_Local ul ON ul.union_id = RTRIM(LTRIM(t1.union_code))
+		FROM       Capspay.Vi_Interface_Timecard t1 WITH (NOLOCK)
+		INNER JOIN Capspay.Ax_Union_Local ul WITH (NOLOCK) ON ul.union_id = RTRIM(LTRIM(t1.union_code))
 		                                        AND ul.is_deleted = 0
-		INNER JOIN Capspay.Hg_Union_Contract uc ON uc.contract_id = t1.contract_id
+		INNER JOIN Capspay.Hg_Union_Contract uc WITH (NOLOCK) ON uc.contract_id = t1.contract_id
 		                                           AND uc.union_local_id = ul.union_local_id
 		                                           AND uc.is_deleted = 0
-		INNER JOIN Capspay.Hg_Schedule s ON uc.union_contract_id = s.union_contract_id
+		INNER JOIN Capspay.Hg_Schedule s WITH (NOLOCK) ON uc.union_contract_id = s.union_contract_id
 		                                    AND s.is_deleted = 0
-		INNER JOIN Capspay.Hg_Schedule_Occupation hgso ON hgso.schedule_id = s.schedule_id
+		INNER JOIN Capspay.Hg_Schedule_Occupation hgso WITH (NOLOCK) ON hgso.schedule_id = s.schedule_id
 		                                                  AND hgso.is_deleted = 0
 		                                                  AND hgso.occ_code = t1.performance_type
 		                                                  AND hgso.is_active = 1
@@ -89,11 +89,11 @@
 	<select id="getScheduleOccupationCodeForClient" parameterType="java.lang.Integer" resultType="java.lang.String">
 		SELECT     DISTINCT
 		           hgso.occ_code
-		FROM       Capspay.Hg_Union_Contract uc
-		INNER JOIN Capspay.Hg_Schedule s ON uc.union_contract_id = s.union_contract_id
+		FROM       Capspay.Hg_Union_Contract uc WITH (NOLOCK)
+		INNER JOIN Capspay.Hg_Schedule s WITH (NOLOCK) ON uc.union_contract_id = s.union_contract_id
 		                                    AND uc.is_deleted = 0
 		                                    AND uc.contract_id = #{contractId}
-		INNER JOIN Capspay.Hg_Schedule_Occupation hgso ON hgso.schedule_id = s.schedule_id
+		INNER JOIN Capspay.Hg_Schedule_Occupation hgso WITH (NOLOCK) ON hgso.schedule_id = s.schedule_id
 		                                                  AND hgso.is_deleted = 0; 
 
  	</select>
@@ -106,7 +106,7 @@
 		SELECT t1.office_id AS officeId,
 		       concat(t1.office_abrev, ' - ', t1.process_center_name) AS processCenterName,
 		       t1.is_virtual_office AS isVirtualOffice
-		FROM   Capspay.Ax_Office t1
+		FROM   Capspay.Ax_Office t1 WITH (NOLOCK)
 		WHERE  is_deleted = 0
 		       AND t1.office_abrev = #{office} 
  	</select>
@@ -144,8 +144,8 @@
 		          t2.user_id AS updateUserid,
 		          t1.is_show_location AS isShowLocation,
 		          t1.is_sicktime_accrual AS isSickTimeAccrual
-		FROM      Capspay.Pr_Pay_Type t1
-		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
+		FROM      Capspay.Pr_Pay_Type t1 WITH (NOLOCK)
+		LEFT JOIN Capspay.Sys_Security_User t2 WITH (NOLOCK) ON t2.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0 
 				  AND t1.Pay_Type IN ${value}
  	</select>
@@ -183,11 +183,11 @@
 		           t1.tk10_name AS tk10Name,
 		           t1.is_tk10_allow AS tk10Allow,
 		           t1.is_tk10_req AS tk10Req
-		FROM       Capspay.Cl_Project clp
-		LEFT JOIN  Capspay.Su_Tracking_Key_Set t1 ON t1.tracking_key_set_id = clp.tracking_key_set_id
+		FROM       Capspay.Cl_Project clp WITH (NOLOCK)
+		LEFT JOIN  Capspay.Su_Tracking_Key_Set t1 WITH (NOLOCK) ON t1.tracking_key_set_id = clp.tracking_key_set_id
 		                                             AND t1.is_deleted = 0
-		INNER JOIN Capspay.Cl_Client cl ON cl.client_id = clp.client_id
-		LEFT JOIN  Capspay.Su_Tracking_Key_Set tkc ON cl.tracking_key_set_id = tkc.tracking_key_set_id
+		INNER JOIN Capspay.Cl_Client cl WITH (NOLOCK) ON cl.client_id = clp.client_id
+		LEFT JOIN  Capspay.Su_Tracking_Key_Set tkc WITH (NOLOCK) ON cl.tracking_key_set_id = tkc.tracking_key_set_id
 		                                              AND tkc.is_deleted = 0
 		WHERE      clp.project_id = #{projectId} 
 

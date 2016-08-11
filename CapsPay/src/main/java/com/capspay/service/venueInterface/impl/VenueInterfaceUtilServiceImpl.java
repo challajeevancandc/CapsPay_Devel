@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.venueInterface.VenueInterfaceBatchDao;
 import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
@@ -34,11 +33,10 @@ import com.capspay.dto.venueInterface.VenueInterfaceBatchDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceJobDto;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
-import com.capspay.model.projects.Batch;
+import com.capspay.service.projects.BatchService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
-import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.service.venueInterface.VenueInterfaceUtilService;
 import com.capspay.utils.DateUtil;
@@ -58,7 +56,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	VenueInterfaceTimecardDao venueInterfaceTimecardDao;
 	
 	@Autowired
-	BatchDao batchDao;
+	BatchService batchService;
 	
 	@Autowired
 	private VenueInterfaceEmployeeUtilService venueInterfaceEmployeeUtilService;
@@ -71,9 +69,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 	
 	@Autowired
 	HtgDeductionService htgDeductionService;
-	
-	@Autowired
-	private  TimecardIoService timecardIoService;
 	
 	@Autowired
 	ProjectLocationDao projectLocationDao;
@@ -132,7 +127,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 
 	}
 	
-	@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1800)
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void processVenueTimecards(VenueInterfaceJobDto job) throws Exception {
 		
 		List<Long> timecardIds = new ArrayList<Long>();
@@ -238,7 +233,6 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		// Default Office is LA
 		OfficeDto office = venueInterfaceTimecardDao.getOffceByAbrev("LA");
 		BatchDto batchDto = new BatchDto();
-		Batch batch = new Batch();
 		batchDto.setLocationId(batchLocation.getLocationId());
 		batchDto.setOfficeId(office.getOfficeId());
 		batchDto.setOfficeInvoiceId(office.getOfficeId());
@@ -253,27 +247,11 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		batchDto.setIsIgnorePremiumOT(0);
 		batchDto.setInvoiceId(null);
 		batchDto.setUpdateUser(job.getVenueBatch().getUpdateUser());
-		BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
-		BeanUtils.copyProperties(batch, batchDto);
-		batch.setInvoiceId(null);
-		batch.setUpdateUser(job.getVenueBatch().getUpdateUser());
-		batch.setCreateDatetime(DateUtil.getFullDate());
-		batch.setUpdateDatetime(DateUtil.getFullDate());
-		
-		if (batch.getProjectLocationId() == null || batch.getProjectLocationId() == 0) {
-			batch.setProjectLocationId(null);
-		}
-		
-		if (batch.getClientProductionJobNumberId() == null || batch.getClientProductionJobNumberId() == 0) {
-			batch.setClientProductionJobNumberId(null);
-		}
-		
-		if (batch.getProjectSpecialRuleId() == null || batch.getProjectSpecialRuleId() == 0) {
-			batch.setProjectSpecialRuleId(null);
-		}
-		
-		batch = batchDao.saveOrUpdateBatch(batch);
-		BeanUtils.copyProperties(batchDto, batch);
+		batchDto.setInvoiceId(null);
+		batchDto.setUpdateUser(job.getVenueBatch().getUpdateUser());
+		batchDto.setCreateDatetime(DateUtil.getFullDate());
+		batchDto.setUpdateDatetime(DateUtil.getFullDate());
+		batchDto = batchService.saveOrUpdateBatch(batchDto);
 		job.getVenueBatch().setBatchId(batchDto.getBatchId());
 		
 		TrackingKeySetDto trakingKeysDto = venueInterfaceTimecardDao.getTrackingKeySetByProject(job.getProjectRow().getProjectId());
