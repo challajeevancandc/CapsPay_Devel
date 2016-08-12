@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT, 
+ALTER PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT,
                                                              @P_Pay_Date         DATE,
                                                              @P_User_Id          INT
 AS
@@ -89,8 +89,8 @@ AS
 																OR mt_res_state.[state] = 'NY')) --Only apply MTF when CA Talent                                     
 														  OR COALESCE(mt_work_state.is_talent_only, mt_res_state.is_talent_only, 1) != 1)
           WHERE     DATEDIFF(Year, emp_m.birth_date, GETDATE()) < 18
-                                  AND (COALESCE(mt_work_state.[state], mt_res_state.[state], 'PA') != 'PA'
-                                        OR res_addr.[state] = 'PA') 
+		AND IIF(((mt_work_state.[state]='PA' AND mt_res_state.[state]='PA')
+		        OR (ISNULL(mt_work_state.[state],'')!='PA' AND ISNULL(mt_res_state.[state],'')!='PA')),1,0)=1
 
           INSERT INTO Capspay.Eo_Eor_Employee_Minor_Trust_Fund
                       (eor_employee_id,
@@ -286,8 +286,9 @@ AS
                                                                                   AND COALESCE(tcg.work_start_date, pb.work_start_date) >= CAST(paddr2.effective_date AS DATE)
                                                                            ORDER  BY
                                                                             paddr2.effective_date DESC)
-                                  AND (COALESCE(minor_work.[state], minor_resident.[state], 'PA') != 'PA'
-                                        OR perm_addr.[state] = 'PA') -- If work is in PA, must also reside in PA - Ticket --2265
+		-- If work is in PA, must also reside in PA - Ticket --2265
+		AND IIF(((minor_work.[state]='PA' AND minor_resident.[state]='PA')
+		        OR (ISNULL(minor_work.[state],'')!='PA' AND ISNULL(minor_resident.[state],'')!='PA')),1,0)=1
                   GROUP           BY
                    ps.pay_sheet_id,
                    emp_mtf.eor_employee_minor_trust_fund_id,
