@@ -297,6 +297,7 @@ public class TimecardController extends ErrorHandlingController {
 				
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					// No need to compute hour cards
+					crewTimecardDto.setIsCalcError(0);
 					if (!crewTimecardDto.getTimecardType().equals("HRC")) {
 						resultCrewTimecardDto = new CrewTimecardHeaderDto();
 						if (onlyFlaggedTc) {
