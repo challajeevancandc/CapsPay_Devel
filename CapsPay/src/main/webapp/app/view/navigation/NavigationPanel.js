@@ -96,6 +96,9 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 		listeners : {
 			itemclick : 'onMenuItemClick'
 		}
-	} ]
+	} ],
+	listeners:{
+		afterrender : 'onNavigationMenuRender'
+	}
 
 });

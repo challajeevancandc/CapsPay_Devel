@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
 		navigationMenuList : {
 			type : 'tree',
 			model : 'CapsPay.model.NavigationMenuList',
-			autoLoad : true,
+			autoLoad : false,
 			rootVisible : false,
 			defaultRootProperty : 'children',
 			root : {

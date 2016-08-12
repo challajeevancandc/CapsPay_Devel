@@ -215,5 +215,15 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 				this.openScreenAsTabItem("Timecards", "Timecards","timecards-icon", "batch-timecard", tabPanel);
 			}
 		}*/
+	},
+	
+	onNavigationMenuRender : function() {
+		var me = this;
+		if (!Helper.isClientUser()) {
+			me.getStore('navigationMenuList').load();
+		} else {
+			me.getStore('navigationMenuList').getProxy().setUrl(CapsPay.util.Helper.getServicePath()+'CapsPayExternalUserMenuList.json');
+			me.getStore('navigationMenuList').load();
+		}
 	}
 });
