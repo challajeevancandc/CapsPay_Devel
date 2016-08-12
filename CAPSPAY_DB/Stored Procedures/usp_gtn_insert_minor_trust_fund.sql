@@ -6,7 +6,7 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT,
+CREATE PROCEDURE [CapsPay].[usp_gtn_insert_minor_trust_fund] @P_Invoice_Group_Id BIGINT, 
                                                              @P_Pay_Date         DATE,
                                                              @P_User_Id          INT
 AS
@@ -111,15 +111,18 @@ AS
           SELECT    mt.eor_employee_id AS Eor_Employee_Id,
                     NULL AS Pr_Vendor_Id,
                     NULL AS Pr_Vendor2_Id,
-                    iif(is_match_res_state = 1
-                        AND is_match_work_state = 1, resident_state, work_state) AS State,
+                    iif(((is_match_res_state = 1
+                        AND is_match_work_state = 1) OR (is_match_res_state = 0
+                        AND is_match_work_state =1)) ,work_state,resident_state ) AS State,
                     birth_date AS Effective_Date,
                     mt.[expiry_date] AS [Expiry_Date],
                     NULL AS Account_Number,
-                    iif(is_match_res_state = 1
-                        AND is_match_work_state = 1, mt_res_state_percentage, mt_work_state_percentage) AS Withhold_Percent,
-                    iif(is_match_res_state = 1
-                        AND is_match_work_state = 1, mt_res_state_min_contract_amount, mt_work_state_min_contract_amount) AS Minimum_Contract,
+                    iif(((is_match_res_state = 1
+                        AND is_match_work_state = 1) OR (is_match_res_state = 0
+                        AND is_match_work_state =1)) , mt_work_state_percentage,mt_res_state_percentage ) AS Withhold_Percent,
+                    iif(((is_match_res_state = 1
+                        AND is_match_work_state = 1) OR (is_match_res_state = 0
+                        AND is_match_work_state =1)) , mt_work_state_min_contract_amount,mt_res_state_min_contract_amount) AS Minimum_Contract,
                     1 AS Is_Active,
                     0 AS Is_Deleted,
                     0 AS Update_Count,
@@ -155,7 +158,9 @@ AS
                            NULL AS Invoice_Sheet_Id,
                            'GTN-Eor' AS Message_Type,
                            'Created MTF for State - '
-                           + iif(is_match_res_state = 1 AND is_match_work_state = 1, resident_state, work_state)
+                           + iif(((is_match_res_state = 1
+                        AND is_match_work_state = 1) OR (is_match_res_state = 0
+                        AND is_match_work_state =1)) ,work_state,resident_state )
                            + ' for Employee - ' + cl_emp.ssn + ' - '
                            + cl_emp.last_name + ', ' + cl_emp.first_name
                            + ' in Batch ' + CONVERT(VARCHAR, pb.batch_id) AS [Message],
