@@ -127,15 +127,6 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public void insertProjectDefaults(Integer projectId, Integer updateUser) {
-		logger.info("ProjectDaoIpml -> insertProjectDefaults");
-		Map<String, Object> parameterMap = new HashMap<String, Object>();
-		parameterMap.put("updateUser", updateUser);
-		parameterMap.put("projectId", projectId);
-		sessionTemplate.insert("projectSqlMap.insertProjectDefaults", parameterMap);
-	}
-	
-	@Override
 	public String checkProjectInUse(Integer projectId) {
 		logger.info("ProjectDaoIpml -> checkProjectInUse");
 		String inUse = EMPTY_STRING;

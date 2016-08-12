@@ -22,7 +22,5 @@ public interface ProjectDao {
 	
 	String checkForDuplicateJobNumber(Integer clientId, String jobNumber, Integer projectId);
 	
-	void insertProjectDefaults(Integer projectId, Integer updateUser);
-	
 	String checkProjectInUse(Integer projectId);
 }

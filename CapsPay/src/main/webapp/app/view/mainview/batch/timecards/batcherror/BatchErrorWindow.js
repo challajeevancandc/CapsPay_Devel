@@ -43,5 +43,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 
 		}
 	}
 
-	]
+	],
+	buttons : [ {
+		text : 'Ok',
+		handler : function() {
+			var me = this;
+			me.up('window').destroy();
+		}
+	} ]
 });

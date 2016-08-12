@@ -26,10 +26,6 @@
 		        AND t1.project_id != #{projectId};
     </select>
     
-    <insert id="insertProjectDefaults"  parameterType="java.util.Map">
-    	exec capspay.usp_new_project_defaults #{projectId}, #{updateUser};
-    </insert>
-    
     <select id="checkProjectInUse" parameterType="java.lang.Integer" resultType="java.lang.String">
     	SELECT  MAX(t1.batch_id) AS inUse
 		FROM    capspay.tc_timecard_header t1 WITH ( NOLOCK )

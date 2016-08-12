@@ -207,7 +207,6 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					project = this.projectDao.saveOrUpdateProject(project);
 					if (projectDto.getIsExternalUser().equals(1)) {
 						if ((project.getProjectId() != null) && project.getProjectId() > 0) {
-							projectDao.insertProjectDefaults(project.getProjectId(), project.getUpdateUser());
 							SecurityUserDto securityUserDto = new SecurityUserDto();
 							String prefix = projectDto.getUserIdPrefix();
 							prefix = prefix.replace(".", ApplicationConstants.EMPTY_STRING);
