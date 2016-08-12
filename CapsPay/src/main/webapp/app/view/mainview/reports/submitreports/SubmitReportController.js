@@ -642,7 +642,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 										maxWidth : 100,
 										xtype : 'displayfield',
 										labelSeparator : '',
-										fieldLabel : record.get('parameterType')
+										fieldLabel : record.get('parameterPrompt')
 									},
 									{
 										columnWidth : 0.10,

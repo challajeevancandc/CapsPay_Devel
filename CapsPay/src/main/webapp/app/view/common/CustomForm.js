@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isClearBtn : true,
 	isSaveBtn : true,
 	isDeleteBtn : true,
+	isTurnOffPMLogon : false,
 	isRefreshBtn : true,
 	isDuplicateBtn : false,
 	isCopyBtn : false,
@@ -106,6 +107,16 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				disabled : true,
 				hidden : !isPermitable,
 				handler : 'onDeleteBtnClick'
+			});
+		}
+		if (me.isTurnOffPMLogon) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Turn Off PM Logon',
+//				iconCls : 'delete-icon',
+				disabled : true,
+				hidden : !isPermitable,
+				handler : 'onTurnOffPMLogonBtnClick'
 			});
 		}
 		if (me.isResetPassword) {
