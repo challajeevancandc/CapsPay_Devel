@@ -713,7 +713,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('txtSignatoryNumber').setValue(Helper.getCurrentProjectData().signatoryNumber);
 			me.lookupReference('cbIsCfwtExempt').setValue(Helper.getCurrentProjectData().isCFWTExempt);
 		}
-		
+		me.lookupReference('BatchTypeCmb').enable();
 		if ((Helper.getLoginData() != null)
 				&& (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
@@ -802,6 +802,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
 			
+			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
+				me.lookupReference('BatchTypeCmb').disable();
+			} else {
+				me.lookupReference('BatchTypeCmb').enable();
+			}
 //			if ((selectedRecord.get('batchStatus') != null) && Helper.isOpen(selectedRecord.get('batchStatus'))) {
 				if (selectedRecord.get('notes') > 0) {
 					me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
@@ -847,6 +852,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.resetFormFields(me.lookupReference('batchesForm'));
 		me.lookupReference('batchDefaultListGrid').getStore().removeAll();
 		me.lookupReference('shootDaysCmb').reset();
+		me.enableOrDisableButtons(false, true, true, true, true, true);
 		me.setShootDateField();
 		me.setFieldValues();
 		
@@ -860,6 +866,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	refreshGrid : function() {
 		var me = this;
 		me.reloadGrid(me.lookupReference('batchesGrid'), me.lookupReference('batchesForm'));
+		me.enableOrDisableButtons(false, true, true, true, true, true);
 		me.lookupReference('locationCmb').getStore().load();
 		me.lookupReference('processingOfficeCmb').getStore().load();
 		me.lookupReference('officeInvoiceCmb').getStore().load();
