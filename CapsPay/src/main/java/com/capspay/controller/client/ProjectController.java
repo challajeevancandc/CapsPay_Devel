@@ -75,13 +75,13 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/projectController/getProjectList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ProjectDto>> getProjectList(@RequestParam Integer clientId, @RequestParam Integer projectId, @RequestParam Integer page, 
+	ResponseList<List<ProjectDto>> getProjectList(@RequestParam Integer clientId, @RequestParam Integer projectId, @RequestParam Integer isExternalUser, @RequestParam Integer page, 
 			@RequestParam Integer startIndex, @RequestParam String sortColumn, @RequestParam String sortOrder, String filter) throws Exception {
 		logger.info("projectController -> getProjectList");
 		List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
 		Integer totalRecords = 0;
 		try {
-			projectDtoList = projectService.getProjectList(clientId, projectId, page, startIndex, sortColumn, sortOrder, filter);
+			projectDtoList = projectService.getProjectList(clientId, projectId, isExternalUser, page, startIndex, sortColumn, sortOrder, filter);
 			ProjectDto projectDto = projectDtoList.get(projectDtoList.size() - 1);
 			projectDtoList.remove(projectDtoList.size() - 1);
 			totalRecords = projectDto.getOffsetRecordCount();

@@ -82,10 +82,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public List<ProjectDto> getProjectList(Integer clientId, Integer projectId, Integer page, Integer startIndex, String sortColumn, String sortOrder, String filter) throws Exception {
+	public List<ProjectDto> getProjectList(Integer clientId, Integer projectId, Integer isExternalUser, Integer page, Integer startIndex, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("ProjectServiceImpl -> getProjectList");
 		try {
-			
+			List<ProjectDto> projectDto = new ArrayList<ProjectDto>();
 			if (StringUtils.isNotBlank(filter)) {
 				projectId = null;
 			}
@@ -103,8 +103,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			
 			StringBuilder filterParams = getFilterParams(filter);
-			
-			return projectDao.getProjectList(clientId, projectId, page, startIndex, sortParams.toString(), filterParams.toString());
+			if (isExternalUser == 0) {
+				projectDto = projectDao.getProjectList(clientId, projectId, page, startIndex, sortParams.toString(), filterParams.toString());
+			} else {
+				projectDto = projectDao.getExternalProjectList(clientId, projectId, page, startIndex, sortParams.toString(), filterParams.toString());
+			}
+			return projectDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

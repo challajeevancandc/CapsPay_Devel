@@ -86,6 +86,19 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
+	public List<ProjectDto> getExternalProjectList(Integer clientId, Integer projectId, Integer page, Integer startIndex, String sortParams, String filterParams) {
+		logger.info("ProjectDaoImpl -> getExternalProjectList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("startIndex", startIndex); //Offset
+		params.put("sortParams", sortParams);
+		params.put("filterParams", filterParams);
+		//params.put("page", page);
+		return sessionTemplate.selectList("projectSqlMap.getExternalProjectList", params);
+	}
+	
+	@Override
 	public Project saveOrUpdateProject(Project project) {
 		logger.info("ProjectDaoIpml -> saveOrUpdateProject");
 		project = entityManager.merge(project);
