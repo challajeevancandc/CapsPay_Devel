@@ -199804,13 +199804,22 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		treeNavStore.load();*/
         var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         tabPanel.removeAll();
-    }
-});
-/*if (isAdminApp === 0) {
+    },
+    /*if (isAdminApp === 0) {
 			if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue()) {
 				this.openScreenAsTabItem("Timecards", "Timecards","timecards-icon", "batch-timecard", tabPanel);
 			}
 		}*/
+    onNavigationMenuRender: function() {
+        var me = this;
+        if (!Helper.isClientUser()) {
+            me.getStore('navigationMenuList').load();
+        } else {
+            me.getStore('navigationMenuList').getProxy().setUrl(CapsPay.util.Helper.getServicePath() + 'CapsPayExternalUserMenuList.json');
+            me.getStore('navigationMenuList').load();
+        }
+    }
+});
 
 /**
  * This class is the view model for the Navigation view of the application.
@@ -199822,7 +199831,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
         navigationMenuList: {
             type: 'tree',
             model: 'CapsPay.model.NavigationMenuList',
-            autoLoad: true,
+            autoLoad: false,
             rootVisible: false,
             defaultRootProperty: 'children',
             root: {
@@ -199976,7 +199985,10 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
                 itemclick: 'onMenuItemClick'
             }
         }
-    ]
+    ],
+    listeners: {
+        afterrender: 'onNavigationMenuRender'
+    }
 });
 
 /**
@@ -372861,5 +372873,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\Caps\MyProjects\CapsPayRedesign\DEV\CapsPay\src\main\webapp\app.js
 
