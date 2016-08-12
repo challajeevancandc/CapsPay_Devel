@@ -68,7 +68,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		if(clientCmb.getValue()){
 			store.getProxy().setExtraParams({
 				'clientId' : clientCmb.getValue(),
-				'projectId' : projectCmb.getValue()
+				'projectId' : projectCmb.getValue(),
+				'isExternalUser' : Helper.isClientUser() ? 1 : 0
 			});
 			store.load();
 			
@@ -290,7 +291,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		store.getProxy().setExtraParams({
 			'clientId' : clientCmb.getValue(),
-			'projectId' : null
+			'projectId' : null,
+			'isExternalUser' : Helper.isClientUser() ? 1 : 0
 		});
 		
 		store.loadPage(1);

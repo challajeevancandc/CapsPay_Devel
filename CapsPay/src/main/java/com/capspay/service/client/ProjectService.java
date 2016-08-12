@@ -13,7 +13,7 @@ public interface ProjectService {
 	
 	List<ProjectHeaderComboDto> getCurrentProjectDetailByProjectId(final Integer projectId) throws Exception;
 	
-	List<ProjectDto> getProjectList(Integer clientId, Integer projectId, Integer page, Integer startIndex, String sortColumn, String sortOrder, String filter) throws Exception;
+	List<ProjectDto> getProjectList(Integer clientId, Integer projectId, Integer isExternalUser, Integer page, Integer startIndex, String sortColumn, String sortOrder, String filter) throws Exception;
 	
 	ProjectDto saveOrUpdateProject(ProjectDto projectDto) throws Exception;
 }

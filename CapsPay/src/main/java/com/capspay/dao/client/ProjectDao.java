@@ -16,6 +16,8 @@ public interface ProjectDao {
 	
 	List<ProjectDto> getProjectList(Integer clientId, Integer projectId, Integer page, Integer startIndex, String sortParams, String filterParams);
 	
+	List<ProjectDto> getExternalProjectList(Integer clientId, Integer projectId, Integer page, Integer startIndex, String sortParams, String filterParams);
+	
 	Project saveOrUpdateProject(Project project);
 	
 	String checkForDuplicateProjectName(Integer clientId, String projectName, Integer projectId);

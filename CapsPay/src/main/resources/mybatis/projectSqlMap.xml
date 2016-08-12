@@ -8,6 +8,10 @@
     	EXEC CapsPay.usp_get_project_list #{clientId}, #{projectId}, #{sortParams}, #{startIndex}, 100, #{filterParams};
     </select>
     
+    <select id="getExternalProjectList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ProjectDto">
+    	EXEC CapsPay.usp_get_project_list_external #{clientId}, #{projectId}, #{sortParams}, #{startIndex}, 100, #{filterParams};
+    </select>
+    
     <select id="checkForDuplicateProjectName" parameterType="java.util.Map" resultType="java.lang.String">
     	SELECT  MAX(t1.project_id) AS projectId
 		FROM    capspay.cl_project t1 WITH ( NOLOCK )
