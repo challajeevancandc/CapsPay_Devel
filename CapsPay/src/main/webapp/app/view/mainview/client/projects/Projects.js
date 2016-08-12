@@ -711,6 +711,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		flex : 2,
 		maxHeight : 500,
 		split : true,
+		isTurnOffPMLogon : true,
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,

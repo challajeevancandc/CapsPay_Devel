@@ -34,22 +34,33 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		
+		var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
 		if (Helper.isClientUser()) {
 			me.lookupReference('projectForm2').setVisible(false);
-		} else {
-			if (Helper.isCommercialClient()) {
-				me.lookupReference('isWaiveMPCb').hide();
-				me.lookupReference('hiddendisplay').show();
-			}
-		}
-		if (Helper.isClientUser()) {
+			
 			me.lookupReference('cmbGarnishmentWorkWeek').hide();
 			me.lookupReference('txtCreditTerms').hide();
 			me.lookupReference('creditTermsHiddenDsp').show();
+			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
+			if (deleteBtn != undefined) {
+				deleteBtn.hide();
+			}
+			if (turnOffPMLogonBtn != undefined) {
+				turnOffPMLogonBtn.show();
+				turnOffPMLogonBtn.disable();
+			}
 		} else {
 			me.lookupReference('cmbGarnishmentWorkWeek').show();
 			me.lookupReference('txtCreditTerms').show();
 			me.lookupReference('creditTermsHiddenDsp').hide();
+			
+			if (Helper.isCommercialClient()) {
+				me.lookupReference('isWaiveMPCb').hide();
+				me.lookupReference('hiddendisplay').show();
+			}
+			if (turnOffPMLogonBtn != undefined) {
+				turnOffPMLogonBtn.hide();
+			}
 		}
 		
 		me.clearFields();
@@ -594,9 +605,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
     },
     
-	
-    
-	
     setTrackingKeysBasedOnProjectSelect : function() {
     	var me = this;
     	var trackingKeyRecord =  me.lookupReference('trackingKeySetIdCmb').getSelectedRecord().data;
@@ -791,6 +799,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	    	}
     	}
     	me.setDefaultValue();
+    	
+    	if (Helper.isClientUser()) {
+			var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
+			if (turnOffPMLogonBtn != undefined) {
+				turnOffPMLogonBtn.show();
+				turnOffPMLogonBtn.disable();
+			}
+		}
     },
     
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -806,6 +822,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 			if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
 				me.setTrackingKeysBasedOnProjectSelect();
+			}
+			if (Helper.isClientUser()) {
+				var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
+				if (turnOffPMLogonBtn != undefined) {
+					turnOffPMLogonBtn.show();
+					turnOffPMLogonBtn.enable();
+				}
 			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
