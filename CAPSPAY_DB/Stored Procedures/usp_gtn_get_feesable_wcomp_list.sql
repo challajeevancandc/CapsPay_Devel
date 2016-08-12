@@ -136,6 +136,7 @@ AS
                                                           AND Ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.is_deleted = 0
+															AND tch.Project_Employee_Id = ivs.Project_Employee_Id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                         AND isnull(tcha.is_negative_adjustment, 0) = 0                                                                       
           INNER JOIN      Capspay.Pa_Batch pb ON Tch.batch_id = Pb.batch_id

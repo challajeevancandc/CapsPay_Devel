@@ -1,6 +1,5 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_taxable_gross_list] @P_Invoice_Group_Id BIGINT,
@@ -172,7 +171,7 @@ AS
                                                           AND ps.eor_employee_id = ivs.eor_employee_id
                                                           AND ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                            AND tch.is_deleted = 0
+                                                            AND tch.is_deleted = 0 AND tch.Project_Employee_Id = ivs.Project_Employee_Id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tch.timecard_header_id = tcha.timecard_header_id
                                                                        
                                                                         AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
@@ -339,3 +338,4 @@ AS
   END
 
 
+GO
