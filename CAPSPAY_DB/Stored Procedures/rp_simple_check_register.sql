@@ -149,8 +149,8 @@ AS
                  pp.ps_payment_id,
                  ps.pay_sheet_reprint_id,
                  CASE
-                   WHEN RTRIM(LTRIM(tchavoid.adjustment_type)) != 'REISSUE_CHECK' THEN
-                     isnull(iif(tchavoid.is_void_check > tchavoid.is_negative_adjustment, tchavoid.is_void_check, tchavoid.is_negative_adjustment), (
+                   WHEN RTRIM(LTRIM(tcha.adjustment_type)) != 'REISSUE_CHECK' THEN
+                     isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), (
                      CASE
                        WHEN tchavoid.Timecard_Header_Id IS NOT NULL THEN
                          1
@@ -177,6 +177,7 @@ AS
                                                    AND tch.is_deleted = 0
       LEFT JOIN  Capspay.Aa_Bank bank ON ig.bank_id = bank.bank_id
                                          AND bank.is_deleted = 0
+      LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
       -- 	for adjustments
       LEFT JOIN  Capspay.Tc_Timecard_Header tchvoid ON tch.timecard_header_adjusted_from_id = tchvoid.timecard_header_id
                                                        AND tchvoid.is_deleted = 0
@@ -525,7 +526,7 @@ AS
                                                    AND tch.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = payment.Timecard_Header_Void_Id
                                                                AND tcha.is_deleted = 0
-      WHERE      (tcha.Timecard_Header_Id IS NULL
+      WHERE      (ISNULL(tcha.Timecard_Header_Id,0)=0
                    OR payment.payment_status = 'V')
 
       SELECT pay_sheet_id,

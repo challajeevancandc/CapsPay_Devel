@@ -161,21 +161,22 @@ AS
               ps_payment_id,
               pay_sheet_reprint_id,
               is_negative)
-      SELECT     Ig.invoice_group_id,
+      SELECT     DISTINCT Ig.invoice_group_id,
                  Ps.pay_sheet_id,
                  Pp.ps_payment_id,
                  Ps.pay_sheet_reprint_id,
                  CASE
-                   WHEN RTRIM(LTRIM(Tcha.adjustment_type)) != 'REISSUE_CHECK' THEN
-                     isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), (CASE
-                                                                                                                                       WHEN Tcha.Timecard_Header_Id IS NOT NULL THEN
-                                                                                                                                         1
-                                                                                                                                       ELSE
-                                                                                                                                         0
-                                                                                                                                     END))
+                   WHEN RTRIM(LTRIM(tcha.adjustment_type)) != 'REISSUE_CHECK' THEN
+                     isnull(iif(tcha.is_void_check > tcha.is_negative_adjustment, tcha.is_void_check, tcha.is_negative_adjustment), (
+                     CASE
+                       WHEN tchavoid.Timecard_Header_Id IS NOT NULL THEN
+                         1
+                       ELSE
+                         0
+                     END))
                    ELSE
                      0
-                 END AS Is_negative
+                 END AS is_negative
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                            AND Inv.is_deleted = 0
@@ -196,16 +197,15 @@ AS
                                           AND Pp.is_deleted = 0
       INNER JOIN Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                    AND Tch.is_deleted = 0
-      --INNER JOIN CapsPay.Tc_Timecard_Header payCard ON tch.timecard_header_id = tch.timecard_header_id
-      --                                  AND tch.is_deleted = 0
       LEFT JOIN  Capspay.Aa_Bank bank ON Ig.bank_id = Bank.bank_id
                                          AND Bank.is_deleted = 0
+      LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
       -- 	for adjustments
-      LEFT JOIN  Capspay.Tc_Timecard_Header tchVoid ON Tchvoid.timecard_header_id = Tch.timecard_header_adjusted_from_id
-                                                       AND Tchvoid.is_deleted = 0
-      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.Timecard_Header_Id = Tchvoid.timecard_header_id
-                                                               AND Tcha.void_type = 'Void'
-                                                               AND Tcha.is_deleted = 0
+      LEFT JOIN  Capspay.Tc_Timecard_Header tchvoid ON tch.timecard_header_adjusted_from_id = tchvoid.timecard_header_id
+                                                       AND tchvoid.is_deleted = 0
+      LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tchavoid ON tchavoid.Timecard_Header_Id = tchvoid.timecard_header_id
+                                                                   AND tchavoid.is_deleted = 0
+                                                                   AND tchavoid.void_type = 'Void'
       WHERE      Ig.eor_id = @P_Eor_Id
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (Ig.invoice_group_id BETWEEN @P_Invoice_Group_Id_From AND @P_Invoice_Group_Id_To))
@@ -238,22 +238,6 @@ AS
                                 OR (@P_Invoice_Num_From IS NOT NULL
                                     AND @P_Invoice_Num_From = @P_Invoice_Num_To))))
                  AND Ig.is_deleted = 0
-      GROUP      BY
-        Ig.invoice_group_id,
-        Ps.pay_sheet_id,
-        Pp.ps_payment_id,
-        CASE
-          WHEN RTRIM(LTRIM(Tcha.adjustment_type)) != 'REISSUE_CHECK' THEN
-            isnull(iif(Tcha.is_void_check > Tcha.is_negative_adjustment, Tcha.is_void_check, Tcha.is_negative_adjustment), (CASE
-                                                                                                                              WHEN Tcha.Timecard_Header_Id IS NOT NULL THEN
-                                                                                                                                1
-                                                                                                                              ELSE
-                                                                                                                                0
-                                                                                                                            END))
-          ELSE
-            0
-        END,
-        Ps.pay_sheet_reprint_id
 
       --	look for re-issue detail (reissue from...)	
       UPDATE #tmpscrkeys
