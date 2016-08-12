@@ -845,5 +845,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		headerProjectCombo.setValue(projectId);
 		localStorage.setItem('projectId', projectId);
 		headerController.onProjectSelect();
+    },
+    
+    onTurnOffPMLogonBtnClick : function() {
+    	
     }
 });
