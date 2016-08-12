@@ -142,7 +142,7 @@ AS
                  @P_Pay_Date,
                  DATEPART(Yyyy, @P_Pay_Date) AS pay_year,
                  concat(DATEPART(Yyyy, @P_Pay_Date), format(DATEPART(Month, @P_Pay_Date), '00')) AS payYearMonth,
-                 MIN(tch.project_employee_id) AS projectEmployeeId,
+                 tch.project_employee_id AS projectEmployeeId,
                  COALESCE(tch.eor_employee_id, em.eor_employee_id) AS eorEmployeeId,
                  0,
                  0,
@@ -165,6 +165,7 @@ AS
                  AND em.eor_employee_id IS NOT NULL
       GROUP      BY
         inv.invoice_id,
+	   tch.project_employee_id,
         COALESCE(tch.eor_employee_id, em.eor_employee_id)
 
       -- Update TC_HEADER TABLE 
