@@ -302,21 +302,19 @@ public class TimecardController extends ErrorHandlingController {
 						if (onlyFlaggedTc) {
 							if (crewTimecardDto.getIsFlagged() == 1) {
 								timecardService.processCrewTimecard(userId, crewTimecardDto);
-								resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
-								/*if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
+								if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
 									resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
 								} else {
 									resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
-								}*/
+								}
 							}
 						} else {
 							timecardService.processCrewTimecard(userId, crewTimecardDto);
-							resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
-							/*if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
+							if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
 								resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
 							} else {
 								resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
-							}*/
+							}
 						}
 						
 						if (resultCrewTimecardDto.getMessageList() != null && !resultCrewTimecardDto.getMessageList().isEmpty()) {
