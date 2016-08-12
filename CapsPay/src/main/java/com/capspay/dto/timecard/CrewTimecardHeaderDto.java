@@ -17,7 +17,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private Long timecardHeaderAdjustedFromId;
 
-	private int isNegativeAdjustment;
+	private int isNegativeAdjustment = 0;
 
 	private String startOfWeek;
 
@@ -53,9 +53,9 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private BigDecimal hourlyPayRate = BigDecimal.ZERO;
 
-	private int isPayPremiumOt;
+	private int isPayPremiumOt = 0;
 
-	private int payPremiumOtType; // in service layer
+	private int payPremiumOtType = 0; // in service layer
 
 	private BigDecimal scaleRate = BigDecimal.ZERO; // not in use
 
@@ -65,19 +65,19 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private BigDecimal scaleOtRate = BigDecimal.ZERO;
 
-	private int guaranteeDays;
+	private int guaranteeDays = 0;
 
-	private int isAllowPartialWorkWeek;
+	private int isAllowPartialWorkWeek = 0;
 
-	private int isCfwtExempt;
+	private int isCfwtExempt = 0;
 
-	private int isCfwtExemptForBatch;
+	private int isCfwtExemptForBatch = 0;
 
-	private int isOvertimeExempt; // not in use
+	private int isOvertimeExempt = 0; // not in use
 
-	private int isSickTimeAccrual;
+	private int isSickTimeAccrual = 0;
 
-	private int isSickTimeAccrualForProject;
+	private int isSickTimeAccrualForProject = 0;
 
 	private Integer hireLocationId;
 
@@ -85,7 +85,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String sumToTotal;
 
-	private int dayOverride;
+	private int dayOverride = 0;
 
 	private String timecardType;
 
@@ -97,15 +97,15 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private Integer prevTimecardTypeId;
 
-	private int otRoundingMinutes; // not in use
+	private int otRoundingMinutes = 0; // not in use
 
 	private BigDecimal weeklyCap = BigDecimal.ZERO; // not use in Ui
 
 	private BigDecimal sumToTatal = BigDecimal.ZERO; // not use in Ui
 
-	private int isClientCalcTax; // not use in ui
+	private int isClientCalcTax = 0; // not use in ui
 
-	private int isPayProdFee; // not in ui but u are using in htg
+	private int isPayProdFee = 0; // not in ui but u are using in htg
 
 	// Default batch Information
 	private Long batchId;
@@ -120,59 +120,59 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String defaultWorkZone;
 
-	private int isAllowWalkingMeals;
+	private int isAllowWalkingMeals = 0;
 
-	private int isAllowPayBelowScale;
+	private int isAllowPayBelowScale = 0;
 
-	private int isGoldTimeSuppoted;
+	private int isGoldTimeSuppoted = 0;
 
-	private int isSundayIsDay7;
+	private int isSundayIsDay7 = 0;
 
-	private int isSuppressRegPay;
+	private int isSuppressRegPay = 0;
 
-	private int isTravelAtOTPremRate;
+	private int isTravelAtOTPremRate = 0;
 
-	private int isDefaultOnProd;
+	private int isDefaultOnProd = 0;
 
-	private int isWaiveMp;
+	private int isWaiveMp = 0;
 
-	private int isIgnorePremiumOT;
+	private int isIgnorePremiumOT = 0;
 
-	private int isAllowPremiumOT;
+	private int isAllowPremiumOT = 0;
 
 	private String contractType;
 
 	private String amDepartment;
 
-	private int isOnProducerWeek;
+	private int isOnProducerWeek = 0;
 
-	private int restrictTo8PerDay;
+	private int restrictTo8PerDay = 0;
 
 	private String startOfProducersWeek;
 
-	private int isOptionToWaiveMp;
+	private int isOptionToWaiveMp = 0;
 
-	private int isForceToZeroScale;
+	private int isForceToZeroScale = 0;
 
-	private int isForceNoFringeCalc;
+	private int isForceNoFringeCalc = 0;
 
-	private int isUnlockCommOccPayRates;
+	private int isUnlockCommOccPayRates = 0;
 
-	private int isUseCostcodeMapping;
+	private int isUseCostcodeMapping = 0;
 
 	private BigDecimal distantPayRate = BigDecimal.ZERO;
 
 	private BigDecimal distantHourlyPayRate = BigDecimal.ZERO;
 
-	private int distantGuaranteeDays;
+	private int distantGuaranteeDays = 0;
 
 	private BigDecimal distantGuaranteeHours = BigDecimal.ZERO;
 
 	private BigDecimal distantHourlyOtRate = BigDecimal.ZERO;
 
-	private int isForcePremOtBased10; // not in ui
+	private int isForcePremOtBased10 = 0; // not in ui
 
-	private int isRetainColumns;
+	private int isRetainColumns = 0;
 
 	// Tracking keys information
 
@@ -214,7 +214,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private Integer employeeId;
 
-	private int isCorp;
+	private int isCorp = 0;
 
 	private Integer contractId;
 
@@ -238,7 +238,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private BigDecimal payPremiumOTBasedOn = BigDecimal.ZERO;
 
-	private int isPayAtScaleRate; // not use in ui but you are using in htg
+	private int isPayAtScaleRate = 0; // not use in ui but you are using in htg
 
 	private BigDecimal hourlyOTRate = BigDecimal.ZERO; // not use in ui but
 														// column in table
@@ -262,15 +262,15 @@ public class CrewTimecardHeaderDto implements Serializable {
 	// buttons hide or show porperty in timecard day grid
 	private String venueMaintCostcodeValue;
 
-	private int isVenueHighTime;
+	private int isVenueHighTime = 0;
 
-	private int isVenueConstructTime;
+	private int isVenueConstructTime = 0;
 
-	private int isVenueRiggingTime;
+	private int isVenueRiggingTime = 0;
 
-	private int isRequiredHireLocation;
+	private int isRequiredHireLocation = 0;
 
-	private int isCpjnAvailable;
+	private int isCpjnAvailable = 0;
 
 	private int isWorkStatusFound = 0;
 
@@ -322,59 +322,59 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private int isDaySplitFound = 0;
 
-	private int isNonUnion;
+	private int isNonUnion = 0;
 
-	private int isContractUnionHoliday;
+	private int isContractUnionHoliday = 0;
 
-	private int isHideDriveTime;
+	private int isHideDriveTime = 0;
 
-	private int isCalcProdFee;
+	private int isCalcProdFee = 0;
 
-	private int isHalfDayAllowed;
+	private int isHalfDayAllowed = 0;
 
-	private int isNdbAllowed;
+	private int isNdbAllowed = 0;
 
-	private int isHideGuaranteedHours;
+	private int isHideGuaranteedHours = 0;
 
-	private int isVenueMaintCostcodeTime;
+	private int isVenueMaintCostcodeTime = 0;
 
-	private int isVenueLoadingTime;
+	private int isVenueLoadingTime = 0;
 
-	private int isVenueJobTitleDaySplit;
+	private int isVenueJobTitleDaySplit = 0;
 
-	private int isScaleOT;
+	private int isScaleOT = 0;
 
-	private int isFlagged;
+	private int isFlagged = 0;
 
-	private int isPay2ndMeal;
+	private int isPay2ndMeal = 0;
 
-	private int isPayWklyUnWorkedHrsAt1x;
+	private int isPayWklyUnWorkedHrsAt1x = 0;
 
-	private int isAutoApplyWrapGrace;
+	private int isAutoApplyWrapGrace = 0;
 
-	private int isSuppressDailyGuarForWkly;
+	private int isSuppressDailyGuarForWkly = 0;
 
-	private int isDisplayMpMsg;
+	private int isDisplayMpMsg = 0;
 
-	private int isSuppressMpWaivedMsg;
+	private int isSuppressMpWaivedMsg = 0;
 
-	private int isStayOnDay7UntilBreak;
+	private int isStayOnDay7UntilBreak = 0;
 
-	private int isOneIdleBreaksWeek;
+	private int isOneIdleBreaksWeek = 0;
 
-	private int priorPeriodWorkDays;
+	private int priorPeriodWorkDays = 0;
 
-	private int isOverrideConsecutiveDay;
+	private int isOverrideConsecutiveDay = 0;
 
-	private int isPayoutHoliday;
+	private int isPayoutHoliday = 0;
 
-	private int isPayoutVacation;
+	private int isPayoutVacation = 0;
 
-	private int isPayoutOtOnly;
+	private int isPayoutOtOnly = 0;
 
-	private int isPayoutStOnly;
+	private int isPayoutStOnly = 0;
 
-	private int isDeductionCalculated;
+	private int isDeductionCalculated = 0;
 
 	private BigDecimal prodFee = BigDecimal.ZERO; // not use in ui
 
@@ -390,29 +390,29 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	private String wCompcode; // not in use
 
-	private int isCalcFringes;
+	private int isCalcFringes = 0;
 
-	private int isSameBumpOnPremiumDay; // NOT IN USE
+	private int isSameBumpOnPremiumDay = 0; // NOT IN USE
 
-	private int isCalcError;
+	private int isCalcError = 0;
 
-	private int updateCount;
+	private int updateCount = 0;
 
-	private int deleted;
+	private int deleted = 0;
 
-	private int updateUser;
+	private int updateUser = 0;
 
-	private int projectEmployeeUpdateCount;
+	private int projectEmployeeUpdateCount = 0;
 
-	private int occUpdateCount;
+	private int occUpdateCount = 0;
 
 	private String projectName; // not use in ui
 
 	private String budgetType; // not use in ui
 
-	private int isPrevWkConsecDays;
+	private int isPrevWkConsecDays = 0;
 
-	private int textUpdateCount;
+	private int textUpdateCount = 0;
 
 	private String userId;
 
@@ -424,7 +424,7 @@ public class CrewTimecardHeaderDto implements Serializable {
 	
 	private String errorMessage;
 
-	private int isSucces;
+	private int isSucces = 0;
 
 	private String geocode;
 	
