@@ -194766,6 +194766,7 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
                         result.errorMessage = conn.responseText;
                     }
                     if (result.loginSuccess) {
+                        Helper.setLoginData(result);
                         // store user and header information in local storage
                         me.setLocalStorageValue(result);
                         //						Helper.setLoginUserId(result.securityUserId);
@@ -194844,35 +194845,44 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
         localStorage.setItem('userId', result.userId);
         localStorage.setItem('securityUserId', result.securityUserId);
         Helper.setLoginUserId(result.securityUserId);
-        if (localStorage.getItem('eorId')) {
-            localStorage.setItem('eorId', localStorage.getItem('eorId'));
-        } else {
-            localStorage.setItem('eorId', 0);
-        }
-        if (localStorage.getItem('clientId')) {
-            localStorage.setItem('clientId', localStorage.getItem('clientId'));
-        } else {
-            localStorage.setItem('clientId', 0);
-        }
-        if (localStorage.getItem('clientName')) {
-            localStorage.setItem('clientName', localStorage.getItem('clientName'));
-        } else {
-            localStorage.setItem('clientName', '');
-        }
-        if (localStorage.getItem('projectId')) {
-            localStorage.setItem('projectId', localStorage.getItem('projectId'));
-        } else {
-            localStorage.setItem('projectId', 0);
-        }
-        if (localStorage.getItem('batchId')) {
-            localStorage.setItem('batchId', localStorage.getItem('batchId'));
-        } else {
+        if (result.eorId != 0 || result.clientId != 0) {
+            localStorage.setItem('eorId', result.eorId);
+            localStorage.setItem('clientId', result.clientId);
+            localStorage.setItem('clientName', result.clientName);
+            localStorage.setItem('projectId', result.projectId);
             localStorage.setItem('batchId', 0);
-        }
-        if (localStorage.getItem('batchType')) {
-            localStorage.setItem('batchType', localStorage.getItem('batchType'));
-        } else {
             localStorage.setItem('batchType', '');
+        } else {
+            if (localStorage.getItem('eorId')) {
+                localStorage.setItem('eorId', localStorage.getItem('eorId'));
+            } else {
+                localStorage.setItem('eorId', 0);
+            }
+            if (localStorage.getItem('clientId')) {
+                localStorage.setItem('clientId', localStorage.getItem('clientId'));
+            } else {
+                localStorage.setItem('clientId', 0);
+            }
+            if (localStorage.getItem('clientName')) {
+                localStorage.setItem('clientName', localStorage.getItem('clientName'));
+            } else {
+                localStorage.setItem('clientName', '');
+            }
+            if (localStorage.getItem('projectId')) {
+                localStorage.setItem('projectId', localStorage.getItem('projectId'));
+            } else {
+                localStorage.setItem('projectId', 0);
+            }
+            if (localStorage.getItem('batchId')) {
+                localStorage.setItem('batchId', localStorage.getItem('batchId'));
+            } else {
+                localStorage.setItem('batchId', 0);
+            }
+            if (localStorage.getItem('batchType')) {
+                localStorage.setItem('batchType', localStorage.getItem('batchType'));
+            } else {
+                localStorage.setItem('batchType', '');
+            }
         }
     }
 });
@@ -202967,6 +202977,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
     isClearBtn: true,
     isSaveBtn: true,
     isDeleteBtn: true,
+    isTurnOffPMLogon: false,
     isRefreshBtn: true,
     isDuplicateBtn: false,
     isCopyBtn: false,
@@ -203049,6 +203060,16 @@ Ext.define('CapsPay.view.common.CustomForm', {
                 disabled: true,
                 hidden: !isPermitable,
                 handler: 'onDeleteBtnClick'
+            });
+        }
+        if (me.isTurnOffPMLogon) {
+            tbarItems.push({
+                xtype: 'button',
+                text: 'Turn Off PM Logon',
+                //				iconCls : 'delete-icon',
+                disabled: true,
+                hidden: !isPermitable,
+                handler: 'onTurnOffPMLogonBtnClick'
             });
         }
         if (me.isResetPassword) {
@@ -286982,22 +287003,31 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
         var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
         var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+        var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
         if (Helper.isClientUser()) {
             me.lookupReference('projectForm2').setVisible(false);
-        } else {
-            if (Helper.isCommercialClient()) {
-                me.lookupReference('isWaiveMPCb').hide();
-                me.lookupReference('hiddendisplay').show();
-            }
-        }
-        if (Helper.isClientUser()) {
             me.lookupReference('cmbGarnishmentWorkWeek').hide();
             me.lookupReference('txtCreditTerms').hide();
             me.lookupReference('creditTermsHiddenDsp').show();
+            var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
+            if (deleteBtn != undefined) {
+                deleteBtn.hide();
+            }
+            if (turnOffPMLogonBtn != undefined) {
+                turnOffPMLogonBtn.show();
+                turnOffPMLogonBtn.disable();
+            }
         } else {
             me.lookupReference('cmbGarnishmentWorkWeek').show();
             me.lookupReference('txtCreditTerms').show();
             me.lookupReference('creditTermsHiddenDsp').hide();
+            if (Helper.isCommercialClient()) {
+                me.lookupReference('isWaiveMPCb').hide();
+                me.lookupReference('hiddendisplay').show();
+            }
+            if (turnOffPMLogonBtn != undefined) {
+                turnOffPMLogonBtn.hide();
+            }
         }
         me.clearFields();
         if (clientCmb.getValue()) {
@@ -287650,6 +287680,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
             }
         }
         me.setDefaultValue();
+        if (Helper.isClientUser()) {
+            var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
+            if (turnOffPMLogonBtn != undefined) {
+                turnOffPMLogonBtn.show();
+                turnOffPMLogonBtn.disable();
+            }
+        }
     },
     onGridRecordSelect: function(view, selectedRecord, item, index, event) {
         if (selectedRecord != undefined) {
@@ -287664,6 +287701,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
             }
             if (Helper.getCurrentClientData().clientType != null && Helper.getCurrentClientData().clientType.toUpperCase() == 'VENUE') {
                 me.setTrackingKeysBasedOnProjectSelect();
+            }
+            if (Helper.isClientUser()) {
+                var turnOffPMLogonBtn = Ext.ComponentQuery.query('button[text="Turn Off PM Logon"]', me.getView())[0];
+                if (turnOffPMLogonBtn != undefined) {
+                    turnOffPMLogonBtn.show();
+                    turnOffPMLogonBtn.enable();
+                }
             }
             // calling this mixin function to enable the toolbar
             // buttons like save/delete/duplicate
@@ -289668,6 +289712,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
             flex: 2,
             maxHeight: 500,
             split: true,
+            isTurnOffPMLogon: true,
             collapsible: true,
             hideCollapseTool: true,
             header: false,
@@ -291542,6 +291587,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow', 
             ],
             bind: {
                 store: '{batchErrorList}'
+            }
+        }
+    ],
+    buttons: [
+        {
+            text: 'Ok',
+            handler: function() {
+                var me = this;
+                me.up('window').destroy();
             }
         }
     ]
@@ -294285,7 +294339,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
     },
     setButtonsForExternalUser: function() {
         var me = this;
-        if (!Helper.isClientUser()) {
+        if (Helper.isClientUser()) {
             me.lookupReference('tbComputeBatchBtn').show();
             me.lookupReference('tbPointZeroBtn').show();
             me.lookupReference('tbTCReportBtn').show();
@@ -308539,6 +308593,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             me.lookupReference('txtSignatoryNumber').setValue(Helper.getCurrentProjectData().signatoryNumber);
             me.lookupReference('cbIsCfwtExempt').setValue(Helper.getCurrentProjectData().isCFWTExempt);
         }
+        me.lookupReference('BatchTypeCmb').enable();
         if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
             me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
             me.lookupReference('officeInvoiceCmb').setValue(Helper.getLoginData().officeId);
@@ -308615,6 +308670,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
             me.currentForm = me.lookupReference('batchesForm');
             // load record in form
             me.currentForm.loadRecord(selectedRecord);
+            if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
+                me.lookupReference('BatchTypeCmb').disable();
+            } else {
+                me.lookupReference('BatchTypeCmb').enable();
+            }
             //			if ((selectedRecord.get('batchStatus') != null) && Helper.isOpen(selectedRecord.get('batchStatus'))) {
             if (selectedRecord.get('notes') > 0) {
                 me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
@@ -308658,6 +308718,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
         me.resetFormFields(me.lookupReference('batchesForm'));
         me.lookupReference('batchDefaultListGrid').getStore().removeAll();
         me.lookupReference('shootDaysCmb').reset();
+        me.enableOrDisableButtons(false, true, true, true, true, true);
         me.setShootDateField();
         me.setFieldValues();
     },
@@ -308668,6 +308729,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
     refreshGrid: function() {
         var me = this;
         me.reloadGrid(me.lookupReference('batchesGrid'), me.lookupReference('batchesForm'));
+        me.enableOrDisableButtons(false, true, true, true, true, true);
         me.lookupReference('locationCmb').getStore().load();
         me.lookupReference('processingOfficeCmb').getStore().load();
         me.lookupReference('officeInvoiceCmb').getStore().load();
@@ -341088,14 +341150,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
                         },
                         {
                             xtype: 'button',
-                            text: 'Batch Audit Entry',
+                            text: 'Batch Entry Audit',
                             //												iconCls : 'btnDisplayReports',
                             reference: 'btnBatchAuditEntryReport',
                             handler: 'onBatchEntryAuditReportBtnClick'
                         },
                         {
                             xtype: 'button',
-                            text: 'Client Batch Audit Entry',
+                            text: 'Client Batch Entry Audit',
                             reference: 'btnClientBatchAuditEntryReport',
                             //												iconCls : 'btnDisplayReports',
                             handler: 'onBatchEntryAuditReportBtnClick'
@@ -348185,7 +348247,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
                         maxWidth: 100,
                         xtype: 'displayfield',
                         labelSeparator: '',
-                        fieldLabel: record.get('parameterType')
+                        fieldLabel: record.get('parameterPrompt')
                     },
                     {
                         columnWidth: 0.1,
@@ -372798,5 +372860,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
+// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
 
