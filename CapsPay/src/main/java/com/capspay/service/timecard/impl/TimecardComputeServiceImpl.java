@@ -2382,7 +2382,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				// multiplier
 
 				if (additionalMultiplier.compareTo(BigDecimal.ZERO) > 0) {
-					additionalGross = invadedHours.multiply(rate).multiply(additionalMultiplier);
+					additionalGross = invadedHours.multiply(tcd.getTimecardGrossList().get(0).getCalcPayRate()).multiply(additionalMultiplier);
 				} else {
 					additionalGross = BigDecimal.ZERO;
 				}
