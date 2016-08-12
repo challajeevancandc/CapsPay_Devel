@@ -20,6 +20,7 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.client.ClientEmployeeDao;
 import com.capspay.dao.common.NoteDao;
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.projects.ProjectLocationDao;
@@ -41,6 +42,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.common.Note;
+import com.capspay.model.eor.TimecardMessage;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
@@ -85,6 +87,9 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	
 	@Autowired
 	ProjectLocationDao projectLocationDao;
+	
+	@Autowired
+	TimecardMessageDao timecardMsgeDao;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize) throws Exception {
@@ -191,7 +196,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				 * { timecardDto.setErrorMessage(
 				 * "Cannot submit batch - there are cards with zero gross ");
 				 * timecardDto.setUpdateCount(-1); } else {
-				 * this.timecardDao.submitBatch(batchId, updateUser); }
+				 * timecardDao.submitBatch(batchId, updateUser); }
 				 */
 			} else if (action.equalsIgnoreCase("reviewBatch")) {
 				timecardDao.reviewBatch(batchId, updateUser);
@@ -228,7 +233,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> deleteTimecards");
 		TimecardDto timecardDto = new TimecardDto();
 		Integer isDeleted = 0;
-		isDeleted = this.timecardDao.deleteTimecards(updateUser, timecardHeaderIds);
+		isDeleted = timecardDao.deleteTimecards(updateUser, timecardHeaderIds);
 		if (isDeleted != null && isDeleted == 1) {
 			timecardDto.setErrorMessage("deleted");
 		} else {
@@ -240,7 +245,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public List<OccupationcodeComboDto> getOccupationCodeList(Integer projectEmployeeId) throws Exception {
 		logger.info("TimecardServiceImpl -> getOccupationCodeList");
-		return this.timecardDao.getOccupationCodeList(projectEmployeeId);
+		return timecardDao.getOccupationCodeList(projectEmployeeId);
 	}
 
 	@Override
@@ -629,7 +634,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception {
 		logger.info("TimecardServiceImpl -> getMessagesOrWarnings");
 		try {
-			return this.timecardDao.getMessagesOrWarnings(invoiceGroupId);
+			return timecardDao.getMessagesOrWarnings(invoiceGroupId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -640,7 +645,23 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception {
 		logger.info("TimecardServiceImpl -> getErrorsListForBatch");
 		try {
-			return this.timecardDao.getErrorsListForBatch(batchId);
+			return timecardDao.getErrorsListForBatch(batchId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public TimeCardMessageDto insertHtgMessages(TimeCardMessageDto timecardMessageDto) throws Exception {
+		logger.info("TimecardServiceImpl -> getErrorsListForBatch");
+		TimecardMessage timecardMessage = new TimecardMessage();
+		try {
+			BeanUtils.copyProperties(timecardMessage, timecardMessageDto);
+			timecardMessage = timecardMsgeDao.insertTimecardMessageData(timecardMessage);
+			BeanUtils.copyProperties(timecardMessageDto, timecardMessage);
+			return timecardMessageDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
