@@ -7,12 +7,11 @@ SET Ansi_nulls ON;
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_get_project_list_external] (@P_Client_Id    INT,
-                                                            @P_Project_Id   INT,
-                                                            @P_Job_Number   VARCHAR(20),
-                                                            @P_Order_By     VARCHAR(100),
-                                                            @P_Page_Offset  SMALLINT,
-                                                            @P_Page_Limit   SMALLINT,
-                                                            @P_Filter_Param VARCHAR(200))
+                                                           @P_Project_Id   INT,
+                                                           @P_Order_By     VARCHAR(100),
+                                                           @P_Page_Offset  SMALLINT,
+                                                           @P_Page_Limit   SMALLINT,
+                                                           @P_Filter_Param VARCHAR(200))
 AS
   BEGIN
       SET Nocount ON;
@@ -249,8 +248,7 @@ AS
                       AND isnull(max_batch_work_date.batch_work_date, proj.updated_on) >= DATEADD(Month, -6, format(GETDATE(), 'yyyy-MM-dd'))
                       AND Proj.client_id = @P_Client_Id
                       AND (@P_Project_Id IS NULL
-                            OR Proj.project_id = @P_Project_Id
-                            OR proj.job_number = @P_Job_Number)
+                            OR Proj.project_id = @P_Project_Id)
                       AND proj.is_active = 1
       ORDER           BY
         Proj.proj_name,
