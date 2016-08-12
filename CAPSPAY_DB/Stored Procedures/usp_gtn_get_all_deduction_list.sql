@@ -95,7 +95,7 @@ AS
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND un_cont.is_deleted = 0
           WHERE           tch.is_deleted = 0
-                          AND tcha.is_negative_adjustment IS NULL
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND COALESCE(emp_ded.pay_cycle, emp.pay_frequency) != 'AP'
                           AND ((COALESCE(emp_ded.pay_cycle, emp.pay_frequency) = 'AP')
                                 OR tch.timecard_header_id IS NOT NULL)
@@ -164,7 +164,7 @@ AS
                                                                AND isnull(tcg.union_local_id, tch.union_local_id) = un_cont.union_local_id
                                                                AND un_cont.is_deleted = 0
           WHERE           tch.is_deleted = 0
-                          AND tcha.is_negative_adjustment IS NULL
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND (COALESCE(emp_ded.pay_cycle, emp.pay_frequency) = 'AP'
                                 OR emp_ded.calc_by = 'P')
           --AND ( ( COALESCE(emp_ded.pay_cycle, emp.PAY_FREQUENCY) = 'AP' )
@@ -230,7 +230,7 @@ AS
           INNER JOIN      Capspay.Ax_Union_Local unionLoc ON un_cont.union_local_id = unionLoc.union_local_id
                                                              AND unionLoc.is_deleted = 0
           WHERE           tch.is_deleted = 0
-                          AND tcha.is_negative_adjustment IS NULL
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
           GROUP           BY
             emp.eor_employee_id,
             tch.timecard_header_id,
@@ -489,7 +489,7 @@ AS
                                                                    AND one_Ded.is_deleted = 0
           WHERE           tch.is_deleted = 0
                           AND emp_ded.is_active = 1
-                          AND tcha.is_negative_adjustment IS NULL
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND one_Ded.eor_employee_deduction_id IS NULL
                           AND ((COALESCE(emp_ded.pay_cycle, emp.pay_frequency) = 'AP')
                                 OR tch.timecard_header_id IS NOT NULL)
@@ -726,7 +726,7 @@ AS
                                                                    AND one_Ded.is_deleted = 0
           WHERE           tch.is_deleted = 0
                           AND un_ded.is_active = 1
-                          AND tcha.is_negative_adjustment IS NULL
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND one_Ded.union_contract_deduction_id IS NULL
           -- 
           -- 
@@ -893,7 +893,7 @@ AS
                                                                    AND one_Ded.update_count != 0
                                                                    AND one_Ded.is_deleted = 0
           WHERE           tch.is_deleted = 0
-                          AND tcha.is_negative_adjustment IS NULL
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND one_Ded.batch_deduction_id IS NULL
           -- 
           -- 
@@ -1304,7 +1304,7 @@ AS
           LEFT OUTER JOIN Capspay.Pa_Batch_Deduction pb_ded ON pb_ded.batch_deduction_id = one_Ded.batch_deduction_id
                                                                AND pb_ded.is_deleted = 0
           WHERE           tch.is_deleted = 0
-                          AND tcha.is_negative_adjustment IS NULL
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND ((one_Ded.is_one_time_deduction = 1
                                 AND eor_ded.eor_employee_deduction_id IS NULL
                                 AND un_ded.union_contract_deduction_id IS NULL
