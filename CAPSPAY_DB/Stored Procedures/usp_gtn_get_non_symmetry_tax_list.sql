@@ -1,9 +1,7 @@
 SET Quoted_identifier ON
-
 Go
 
 SET Ansi_nulls ON
-
 Go
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_non_symmetry_tax_list] @P_Invoice_Group_Id BIGINT,
@@ -40,7 +38,7 @@ AS
                           tax.eor_id AS eorId,
                           cl.client_id AS clientId,
                           iif(tax.is_all_employee_types_except_corps = 1
-                              AND emp_type.employee_type != 'CORP', 1, 0) AS isAllEmployeeTypesExceptCorp,
+                              AND COALESCE(emp_type.employee_type, '') != 'CORP', 1, 0) AS isAllEmployeeTypesExceptCorp,
                           isnull(tax.employee_type_id, -1) AS employeeTypeId,
                           isnull(tax.wcomp_type_code, '') AS wcCode,
                           isnull(tax.exclude_wcomp_type_code, '') AS excludeWcCode,
