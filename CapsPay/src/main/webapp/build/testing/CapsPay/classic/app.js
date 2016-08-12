@@ -199704,6 +199704,29 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
                 // updating the url for routing
                 this.redirectTo(hash);
             }
+        } else if (record.get('parentId') == "root") {
+            // code to update hash in url for routing
+            var titleText = record.get('text');
+            var icon = record.get('iconCls');
+            var nodeText = record.get('text').replace(/ /g, '').replace('/', '');
+            var hash = '!' + (nodeText || 'home');
+            var itemSelector = '#' + nodeText;
+            if (Ext.ComponentQuery.query(itemSelector, tabPanel)[0] != undefined) {
+                // updating the url for routing
+                this.redirectTo(hash);
+            } else {
+                var xtypeOfView = record.get('xtype');
+                if (xtypeOfView != '' && xtypeOfView != undefined && record.get('isWin') == undefined) {
+                    // code to open the new tab in tabpanel
+                    // if not exist in tabpanel
+                    this.openScreenAsTabItem(nodeText, titleText, icon, xtypeOfView, tabPanel);
+                } else {
+                    //Show popup window instead of tab item if IsWin =true
+                    Ext.widget(xtypeOfView);
+                }
+                // updating the url for routing
+                this.redirectTo(hash);
+            }
         }
     },
     //		}
@@ -287045,7 +287068,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         if (clientCmb.getValue()) {
             store.getProxy().setExtraParams({
                 'clientId': clientCmb.getValue(),
-                'projectId': projectCmb.getValue()
+                'projectId': projectCmb.getValue(),
+                'isExternalUser': Helper.isClientUser() ? 1 : 0
             });
             store.load();
             billingStore.getProxy().setExtraParams({
@@ -287254,7 +287278,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
         store.getProxy().setExtraParams({
             'clientId': clientCmb.getValue(),
-            'projectId': null
+            'projectId': null,
+            'isExternalUser': Helper.isClientUser() ? 1 : 0
         });
         store.loadPage(1);
         me.allComboReload();
