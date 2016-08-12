@@ -1388,7 +1388,7 @@ AS
                  ---- Tc_timecard_billing.line_type
                  --END 
 				 'D' AS line_type,
-                 COALESCE(ded.Description, '') AS billing_description,
+                 IIF(LEN(RTRIM(LTRIM(ISNULL(ded.Description, ''))))=0, 'DEDUCTION', ded.Description)  AS billing_description,
                  COALESCE(ded.amount, 0) AS amount,
                  --(CASE
                  --   WHEN bfee.fee_type_id IS NOT NULL THEN
