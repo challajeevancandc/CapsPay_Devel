@@ -52,4 +52,6 @@ public interface TimecardService {
 	List<TimeCardMessageDto> getMessagesOrWarnings(Long invoiceGroupId) throws Exception;
 	
 	List<TimeCardMessageDto> getErrorsListForBatch(Long batchId) throws Exception;
+	
+	TimeCardMessageDto insertHtgMessages(TimeCardMessageDto timecardMessageDto) throws Exception;
 }

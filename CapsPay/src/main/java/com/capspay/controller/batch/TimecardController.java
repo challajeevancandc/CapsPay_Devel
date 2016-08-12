@@ -2,6 +2,7 @@ package com.capspay.controller.batch;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +26,7 @@ import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.combo.BatchComboDto;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.EorEmployeeDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -36,6 +38,7 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
+import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -65,6 +68,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	FringeService fringeService;
+	
+	@Autowired
+	OneDaySagTimecardService oneDaySagTimecardService;
 	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -277,7 +283,10 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> computeBatch");
 		
 		ComputeBatchDto computeBatchDto = new ComputeBatchDto();
-		boolean isFringeError = false;
+		CrewTimecardHeaderDto resultCrewTimecardDto;
+		List<TimeCardMessageDto> messageList = new ArrayList<TimeCardMessageDto>();
+		List<MessageDto> htgMessageList = new ArrayList<MessageDto>();
+		boolean isErrored = false;
 		try {
 			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardService.getCrewTimecardDtoList(batchId, userId, onlyFlaggedTc);
 			
@@ -289,32 +298,71 @@ public class TimecardController extends ErrorHandlingController {
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					// No need to compute hour cards
 					if (!crewTimecardDto.getTimecardType().equals("HRC")) {
+						resultCrewTimecardDto = new CrewTimecardHeaderDto();
 						if (onlyFlaggedTc) {
 							if (crewTimecardDto.getIsFlagged() == 1) {
 								timecardService.processCrewTimecard(userId, crewTimecardDto);
-								crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+								resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
+								/*if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
+									resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
+								} else {
+									resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+								}*/
 							}
 						} else {
 							timecardService.processCrewTimecard(userId, crewTimecardDto);
-							crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+							resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+							/*if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
+								resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
+							} else {
+								resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
+							}*/
+						}
+						
+						if (resultCrewTimecardDto.getMessageList() != null && !resultCrewTimecardDto.getMessageList().isEmpty()) {
+							// read HTG messages
+							htgMessageList = resultCrewTimecardDto.getMessageList();
+							TimeCardMessageDto htgDto;
+							isErrored = true;
+							for (MessageDto htgMessage : htgMessageList) {
+								htgDto = new TimeCardMessageDto();
+								htgDto.setBatchId(crewTimecardDto.getBatchId());
+								htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+								htgDto.setSSN(crewTimecardDto.getSsn());
+								htgDto.setCreatedOn(new Date());
+								htgDto.setProcessType("HTG");
+								if (htgMessage.getIsError() == 1) {
+									htgDto.setSeverity("E");
+								} else {
+									htgDto.setSeverity("W");
+								}
+								System.out.println(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
+								htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
+								htgDto.setDeleted(0);
+								htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+								messageList.add(htgDto);
+							}
 						}
 					}
 				}
-				
+				// save HTG messages
+				if (messageList != null && !messageList.isEmpty()) {
+					for (TimeCardMessageDto msg : messageList) {
+						timecardService.insertHtgMessages(msg);
+					}
+				}
 				
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
 					// Calculate fringes
 					if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
 						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
 						if (!result) {
-							isFringeError = true;
-							//crewTimecardDto.setFringeStatus("fringeError");
+							isErrored = true;
 						}
 					} else {
 						Boolean result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
 						if (!result) {
-							isFringeError = true;
-							//crewTimecardDto.setFringeStatus("fringeError");
+							isErrored = true;
 						}
 					}
 					
@@ -331,7 +379,7 @@ public class TimecardController extends ErrorHandlingController {
 		}
 		
 		timecardService.updateBatchStatus(batchId, userId, "Open");
-		if (isFringeError) {
+		if (isErrored) {
 			computeBatchDto.setBatchErrorStatus("Errored");
 		}
 		//computeBatchDto.setBatchErrorStatus("Errored");

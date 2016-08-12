@@ -196,9 +196,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		    	console.log('failure');
 		    }
 		});
-		
-		
-				
 	},
 
 	resetNetTotal : function(netTotal, recoupTotal, isAdjustmentBatch) {
