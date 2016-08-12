@@ -216,7 +216,7 @@ AS
           INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = eoremp.eor_employee_master_id
                                                                   AND emp_m.is_deleted = 0
           WHERE 	ig.invoice_group_id = @P_Invoice_Group_Id
-					AND tcha.Is_Negative_Adjustment IS NULL 
+					AND ISNULL(tcha.is_negative_adjustment,0) = 0 
                     AND ig.is_deleted = 0
                     AND tax.is_deleted = 0
                     AND ((pbFee.rate IS NOT NULL

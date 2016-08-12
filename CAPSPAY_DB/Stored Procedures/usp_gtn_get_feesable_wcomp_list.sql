@@ -193,7 +193,7 @@ AS
                                                        AND Un.union_local_id = Fee_type.union_local_id
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
-						  AND tcha.Is_Negative_Adjustment IS NULL 
+						  AND ISNULL(tcha.is_negative_adjustment,0) = 0 
                           AND Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND (Fee_type.union_local_id IS NULL
                                 OR Un.union_local_id = Fee_type.union_local_id)
@@ -516,6 +516,7 @@ AS
                                                        AND Un.union_local_id = Fee_type.union_local_id
           WHERE           Ig.invoice_group_id = @P_Invoice_Group_Id
                           AND Ig.is_deleted = 0
+						  AND ISNULL(tcha.is_negative_adjustment,0) = 0 
                           AND (Fee_type.union_local_id IS NULL
                                 OR Un.union_local_id = Fee_type.union_local_id)
                           AND (Fee_type.is_based_on_location = 0)

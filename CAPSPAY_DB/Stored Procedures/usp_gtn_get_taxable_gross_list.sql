@@ -212,7 +212,7 @@ AS
                                                                   AND emp_m.is_deleted = 0
           WHERE           Ig.is_sent_to_accounting = 0
                           AND Ig.is_deleted = 0
-					 AND (tcha.is_negative_adjustment IS NULL OR tcha.is_negative_adjustment = 0)
+					 AND ISNULL(tcha.is_negative_adjustment,0) = 0 
                           AND (COALESCE(emp_m.citizen_status, '') != 'N'
                                 OR COALESCE(Proj_loc.country, Loc.country) = 'US') -- Exclude any wages outside USA for Foreigners 
           GROUP           BY
