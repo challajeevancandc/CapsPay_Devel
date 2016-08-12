@@ -287723,7 +287723,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
         headerProjectCombo.setValue(projectId);
         localStorage.setItem('projectId', projectId);
         headerController.onProjectSelect();
-    }
+    },
+    onTurnOffPMLogonBtnClick: function() {}
 });
 
 /**
@@ -372860,5 +372861,5 @@ Ext.application({
 //-------------------------------------------------------------------------
 
 // @tag full-page
-// @require C:\CapsPay_New\trunk\CapsPay\src\main\webapp\app.js
+// @require C:\CAPS\MyProjects\CapsPay\src\main\webapp\app.js
 
