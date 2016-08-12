@@ -920,6 +920,42 @@ SET     File_name = 'customer_performance.jasper',
         Updated_On = GETDATE()
 WHERE   Report_Code = 'TJ_CUSTPERF';
 
+UPDATE  CapsPay.Rp_Report
+SET     File_name = 'customer_revenue.jasper',
+        Update_Count = Update_Count + 1,
+        Updated_On = GETDATE()
+WHERE   Report_Code = 'TJ_CUSTREV';
+
+
+UPDATE  CapsPay.Rp_Report
+SET     File_name = '401k_audit.jasper',
+        Update_Count = Update_Count + 1,
+        Updated_On = GETDATE()
+WHERE   Report_Code = 'TJ_401KAUD';
+
+
+UPDATE  CapsPay.Rp_Report
+SET     File_name = 'deduction_transactions.jasper',
+        Update_Count = Update_Count + 1,
+        Updated_On = GETDATE()
+WHERE   Report_Code = 'TJ_DEDUCTIONTRS';
+
+UPDATE  CapsPay.Rp_Report
+SET     File_name = 'cancelled_check.jasper',
+        Update_Count = Update_Count + 1,
+        Updated_On = GETDATE()
+WHERE   Report_Code = 'PP_CANCHECK';
+
+UPDATE  CapsPay.Rp_Report
+SET     File_name = 'production_employee.jasper',
+        Update_Count = Update_Count + 1,
+        Updated_On = GETDATE()
+WHERE   Report_Code = 'TJ_PRODBIRTH';
+
+UPDATE CapsPay.Rp_Report_Param SET Is_Deleted = 1 WHERE Report_Param_Id = 10731
+
+UPDATE CapsPay.Rp_Param SET Param_Type = 'LOOKUPRANGEV', Source_Sql = 'SELECT DISTINCT loc_state  AS sourceDisplayValue, loc_state  AS sourceReportValue FROM CapsPay.su_location WHERE Loc_State<>'' '' ORDER BY loc_state' WHERE Param_Id = 20
+
  ALTER TABLE CapsPay.Cl_Project ADD
  Garnishment_Work_Week TINYINT NOT NULL
  DEFAULT 0 ;
