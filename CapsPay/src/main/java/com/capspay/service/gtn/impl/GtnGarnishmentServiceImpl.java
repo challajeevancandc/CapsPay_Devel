@@ -76,25 +76,34 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									garnishmentAmount = garnishmentDto.getAmountDue();
 								}
 								
-								netAmount = netAmount.subtract(garnishmentAmount);
+								// Check for partial garnishment
+								if (netAmount.subtract(garnishmentAmount).compareTo(garnishmentDto.getFedMinWage()) < 0) {
+									// Reduce garnishment amount
+									garnishmentAmount = netAmount.subtract(garnishmentDto.getFedMinWage());
+								}
 								
-								GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
-								employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
-								employeeGarnishment.setAmountCalculatedOn(garnishmentDto.getNetAmount());
-								employeeGarnishment.setCalcBy("FLAT");
-								employeeGarnishment.setDeductionAmount(garnishmentAmount);
-								employeeGarnishment.setEorEmployeeMtfId(null);
-								employeeGarnishment.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
-								employeeGarnishment.setIsNotTaken(0);
-								employeeGarnishment.setDeductionDate(DateUtil.getCurrentDate());
-								employeeGarnishment.setUpdatedBy(updateUser);
-								employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
-								employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
-								employeeGarnishment.setWorkPeriod(garnishmentDto.getWorkPeriod());
-							
-								employeeGarnishments.add(employeeGarnishment);
+								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
+									
+									netAmount = netAmount.subtract(garnishmentAmount);
+									
+									GtnPsDeductionDto employeeGarnishment = new GtnPsDeductionDto();
+									employeeGarnishment.setPaySheetId(garnishmentDto.getPaySheetId());
+									employeeGarnishment.setAmountCalculatedOn(garnishmentDto.getNetAmount());
+									employeeGarnishment.setCalcBy("FLAT");
+									employeeGarnishment.setDeductionAmount(garnishmentAmount);
+									employeeGarnishment.setEorEmployeeMtfId(null);
+									employeeGarnishment.setEorEmployeeGarnishmentId(garnishmentDto.getEorEmployeeGarnishmentId());
+									employeeGarnishment.setIsNotTaken(0);
+									employeeGarnishment.setDeductionDate(DateUtil.getCurrentDate());
+									employeeGarnishment.setUpdatedBy(updateUser);
+									employeeGarnishment.setCreatedOn(DateUtil.getFullDate());
+									employeeGarnishment.setUpdatedOn(DateUtil.getFullDate());
+									employeeGarnishment.setWorkPeriod(garnishmentDto.getWorkPeriod());
+								
+									employeeGarnishments.add(employeeGarnishment);
+								}
 							}
-						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+						} else if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType()) || "SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
 							// It is calculated based on work period
 							
 							List<GtnGarnishmentWorkPeriod> garnishmentWorkPerildList = gtnCalculationService.getGarnishmentWorkPeriodList(invoiceGroupId, garnishmentDto.getEorEmployeeId(), garnishmentDto.getEorEmployeeGarnishmentId());
@@ -102,17 +111,36 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 							BigDecimal subNetAmount = netAmount.divide(new BigDecimal(garnishmentWorkPerildList.size()), RoundingMode.HALF_UP);
 							
 							BigDecimal decimalAmount = netAmount.subtract(subNetAmount.multiply(new BigDecimal(garnishmentWorkPerildList.size())));
+							BigDecimal garnishmentAmount = BigDecimal.ZERO;
 							
 							for (GtnGarnishmentWorkPeriod gtnGarnishmentWorkPeriod : garnishmentWorkPerildList) {
-								// get garnishment amount based on his net amount and period net amount
-								BigDecimal garnishmentAmount = subNetAmount.subtract(garnishmentDto.getAmountDue());
-								
-								// Already paid for this period. Take full amount.
-								if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
-									garnishmentAmount = subNetAmount;
+								if ("IRS_LEVY".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
+									// get garnishment amount based on his net amount and period net amount
+									garnishmentAmount = subNetAmount.subtract(garnishmentDto.getAmountDue());
+									
+									// Already paid for this period. Take full amount.
+									if (gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
+										garnishmentAmount = subNetAmount;
+									}
+									garnishmentAmount = garnishmentAmount.add(decimalAmount);
+									decimalAmount = BigDecimal.ZERO;
+								} else {
+									// Find garnishment amount for this period
+									garnishmentAmount = garnishmentDto.getDisposibleIncome()
+											.multiply(garnishmentDto.getCcpaMax()).divide(new BigDecimal(100), RoundingMode.HALF_UP)
+											.setScale(2, RoundingMode.HALF_UP);
+									
+									if (garnishmentAmount.compareTo(garnishmentDto.getPayPeriodAmount()) > 0) {
+										garnishmentAmount = garnishmentDto.getPayPeriodAmount();
+									}
+									
+									// Check for minimum fed wages. OR if already paid for this period - dont deduct garnishment
+									 if (netAmount.subtract(garnishmentAmount).compareTo(garnishmentDto.getFedMinWage()) < 0 || gtnGarnishmentWorkPeriod.getPeriodGarnishmentAmount().compareTo(BigDecimal.ZERO) > 0) {
+										 garnishmentAmount = BigDecimal.ZERO;
+									 }
 								}
-								garnishmentAmount = garnishmentAmount.add(decimalAmount);
-								decimalAmount = BigDecimal.ZERO;
+								
+
 								// Proceed only if it has garnishment amount
 								if (garnishmentAmount.compareTo(BigDecimal.ZERO) > 0) {
 									netAmount = netAmount.subtract(garnishmentAmount);
@@ -133,9 +161,8 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 									employeeGarnishments.add(employeeGarnishment);
 								}
 							}
-						} else if ("SUPPORT".equalsIgnoreCase(garnishmentDto.getGarnishmentType())) {
-							// It will be calculated based on work period 
-						}
+							
+						} 
 					
 						if (iterator.hasNext()) {
 							garnishmentDto = iterator.next();
