@@ -2853,7 +2853,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	
 	setButtonsForExternalUser : function() {
 		var me = this;
-		if (!Helper.isClientUser()) {
+		if (Helper.isClientUser()) {
 			me.lookupReference('tbComputeBatchBtn').show();
 			me.lookupReference('tbPointZeroBtn').show();
 			me.lookupReference('tbTCReportBtn').show();
