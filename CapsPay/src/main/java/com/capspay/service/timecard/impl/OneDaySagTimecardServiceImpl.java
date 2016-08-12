@@ -800,6 +800,11 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					grossDto.setContractUnionScheduleOccupationId(oneDaySagHeaderDto.getContractUnionScheduleOccupationId());
 					grossDto.setOccupationId(oneDaySagHeaderDto.getOccupationId());
 					grossDto.setWorkState(oneDaySagHeaderDto.getWorkState());
+					grossDto.setLocationId(oneDaySagHeaderDto.getLocationId());
+					
+					if (oneDaySagHeaderDto.getLocationId() == null || oneDaySagHeaderDto.getLocationId() == 0) {
+						grossDto.setLocationId(null);
+					}
 					
 					grossDto.setIsHoliday(oneDaySagHeaderDto.getIsHoliday() == 1 ? 1 : 0);
 					grossDto.setIsHideRate(grossDto.getIsHideRate() == null ? 0 : 1);
@@ -1189,6 +1194,43 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	}
 	
 	@Override
+	public CrewTimecardHeaderDto saveOrUpdateOneDaySagTc(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
+		logger.info("OneDaySagTimecardServiceImpl -> saveOrUpdateOneDaySagTc");
+		// For Computing Batch
+		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
+		
+		BeanUtils.copyProperties(crewTimecardDto.getTimecardDayList().get(0), oneDaySagHeaderDto);
+		
+		CrewTimecardDayDto timecardDay = crewTimecardDto.getTimecardDayList().get(0);
+		oneDaySagHeaderDto.setNegotiationRate(timecardDay.getPayRate());
+		oneDaySagHeaderDto.setStartOfWeek(timecardDay.getGridDate());
+		oneDaySagHeaderDto.setNdbStart(timecardDay.getNdbTimeOut());
+		oneDaySagHeaderDto.setNdbEnd(timecardDay.getNdbTimeIn());
+		
+		oneDaySagHeaderDto.setWorkStartingTime(timecardDay.getTimeIn());
+		oneDaySagHeaderDto.setWorkEndTime(timecardDay.getTimeOut());
+		
+		oneDaySagHeaderDto.setTravelStartBeforeWork(timecardDay.getTravelToLeave());
+		oneDaySagHeaderDto.setTravelFinishBeforeWork(timecardDay.getTravelToArrive());
+		
+		oneDaySagHeaderDto.setTravelStartAfterWork(timecardDay.getTravelFromLeave());
+		oneDaySagHeaderDto.setTravelFinishAfterWork(timecardDay.getTravelFromArrive());
+		
+		oneDaySagHeaderDto.setMeal1Start(timecardDay.getMeal1TimeOut());
+		oneDaySagHeaderDto.setMeal1Finish(timecardDay.getMeal1TimeIn());
+		
+		oneDaySagHeaderDto.setMeal2Start(timecardDay.getMeal2TimeOut());
+		oneDaySagHeaderDto.setMeal2Finish(timecardDay.getMeal2TimeIn());
+		
+		oneDaySagHeaderDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
+		
+		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
+		
+		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
+		return crewTimecardDto;
+	}
+	
+	@Override
 	public List<KeyValuePairDto> getPayDetails(Long timecardHeaderId) {
 		return oneDaySagTimecardDao.getPayDetails(timecardHeaderId);
 	}
@@ -1196,6 +1238,5 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	public void setOneDaySagTimecardDao(OneDaySagTimecardDao oneDaySagTimecardDao) {
 		this.oneDaySagTimecardDao = oneDaySagTimecardDao;
 	}
-
 
 }
