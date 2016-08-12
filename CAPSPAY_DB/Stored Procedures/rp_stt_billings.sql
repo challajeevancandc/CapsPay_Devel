@@ -1,3 +1,4 @@
+GO
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
@@ -963,7 +964,7 @@ AS
                  ---- Tc_timecard_billing.line_type
                  --END 
 				 'W' AS line_type,
-                 COALESCE(bwc.description, '') AS billing_description,
+                 IIF(LEN(RTRIM(LTRIM(ISNULL(bwc.description, ''))))=0, 'WC', bwc.description) AS billing_description,
                  COALESCE(bwc.amount, 0) AS amount,
                  --(CASE
                  --   WHEN bfee.fee_type_id IS NOT NULL THEN
