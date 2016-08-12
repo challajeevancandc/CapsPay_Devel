@@ -476,6 +476,7 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                             AND tch.is_deleted = 0
                                                             AND pb.batch_id = tch.batch_id
+															AND tch.Project_Employee_Id = ivs.Project_Employee_Id
           INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
           INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
                                                                   AND proj_loc.is_deleted = 0
@@ -550,7 +551,7 @@ AS
                                                          AND COALESCE(wcstate.is_employee_workers_comp, 0) = 0
           WHERE           ig.is_sent_to_accounting = 0
                           AND ig.is_deleted = 0
-						  AND tcha.Is_Negative_Adjustment IS NULL 
+						  AND COALESCE(tcha.Is_Negative_Adjustment, 0)  = 0
                           AND ig.invoice_group_id = @P_Invoice_Group_Id
                           AND wcstate.wc_state_id = (SELECT     TOP(1) wcstate2.wc_state_id
                                                      FROM       Capspay.Cf_Wc_State wcstate2
@@ -711,12 +712,14 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND pb.batch_id = tch.batch_id
                                                             AND tch.is_deleted = 0
+												AND tch.Project_Employee_Id = ivs.Project_Employee_Id
           INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
           INNER JOIN      Capspay.Su_Location loc ON tcg.location_id = loc.location_id
                                                      AND loc.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project_Location proj_loc ON tcg.project_location_id = proj_loc.project_location_id
                                                                   AND proj_loc.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id                                                               AND tcha.is_deleted = 0
+          LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id                                                               
+												    AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON pb.project_id = proj.project_id
                                                      AND proj.is_deleted = 0
           INNER JOIN      Capspay.Cl_Client cl ON proj.client_id = cl.client_id
@@ -784,7 +787,7 @@ AS
                                                          AND COALESCE(wcstate.is_employee_workers_comp, 0) = 1
           WHERE           ig.is_sent_to_accounting = 0
                           AND ig.is_deleted = 0
-						  AND tcha.Is_Negative_Adjustment IS NULL 
+						  AND COALESCE(tcha.Is_Negative_Adjustment, 0)  = 0
                           AND ig.invoice_group_id = @P_Invoice_Group_Id
                           AND wcstate.wc_state_id = (SELECT     TOP(1) wcstate2.wc_state_id
                                                      FROM       Capspay.Cf_Wc_State wcstate2

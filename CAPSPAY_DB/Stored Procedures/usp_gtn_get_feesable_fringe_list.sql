@@ -148,6 +148,7 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.batch_id = Pb.batch_id
                                                             AND Tch.is_deleted = 0
+															AND tch.Project_Employee_Id = ivs.Project_Employee_Id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                         AND Tcha.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project proj ON Pb.project_id = Proj.project_id
@@ -521,6 +522,7 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
                                                             AND Tch.batch_id = Pb.batch_id
                                                             AND Tch.is_deleted = 0
+															AND tch.Project_Employee_Id = ivs.Project_Employee_Id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tch.timecard_header_id = Tcha.timecard_header_id
                                                                         AND isnull(Tcha.is_negative_adjustment, 0) = 0
                                                                         AND (isnull(Tch.timecard_header_adjusted_from_id, 0) = 0
