@@ -25,7 +25,7 @@ AS
                                                     AND tch.is_deleted = 0
       LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted = 0
       WHERE      tcb.is_deleted = 0			   
-			  AND tcha.Timecard_Header_Id IS NULL
+			  AND ISNULL(tcha.Is_Negative_Adjustment,0) =0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_timecard_billing_id
@@ -45,7 +45,7 @@ AS
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
-			  AND tcha.Timecard_Header_Id IS NULL
+			  AND ISNULL(tcha.Is_Negative_Adjustment,0) =0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_eor_tax_ps_eor_tax_id
@@ -65,7 +65,7 @@ AS
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
-			  AND tcha.Timecard_Header_Id IS NULL
+			  AND ISNULL(tcha.Is_Negative_Adjustment,0) =0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_wc
@@ -85,7 +85,7 @@ AS
       WHERE      tax.is_deleted = 0
                  AND tch.is_deleted = 0
                  AND sheet.is_deleted = 0
-			  AND tcha.Timecard_Header_Id IS NULL
+			  AND ISNULL(tcha.Is_Negative_Adjustment,0) =0
                  AND sheet.invoice_group_id = @P_Invoice_Group_Id
 
       CREATE INDEX Ix_#tmp_timecard_billing_deduction

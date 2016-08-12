@@ -46,7 +46,7 @@ AS
                                                     OR un_ded.is_deleted = 1))
                                           OR (pb_ded.batch_deduction_id IS NOT NULL
                                               AND pb_ded.is_deleted = 1))))
-						AND tcha.is_negative_adjustment IS NULL
+						AND ISNULL(tcha.is_negative_adjustment,0) =0
 
           CREATE INDEX Ix_#tmp_timecard_deduction
             ON #tmp_timecard_deduction(timecard_deduction_id)
