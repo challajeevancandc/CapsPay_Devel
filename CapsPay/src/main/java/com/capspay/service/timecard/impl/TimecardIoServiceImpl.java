@@ -61,7 +61,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveTimecard(CrewTimecardHeaderDto crewTimecardDto, boolean isExempt, boolean isShowDailyRate) throws Exception {
 
-		logger.info("TimecardIoServiceImpl -> getCrewTimecardDayList");
+		logger.info("TimecardIoServiceImpl -> saveTimecard");
 		TimecardHeader timecardHeader = new TimecardHeader();
 		NoteDto noteDto = new NoteDto(); 
 		noteDto.setNote(crewTimecardDto.getNotes());
@@ -147,7 +147,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		
 		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
 		
-		BigDecimal hourlyRate =  crewTimecardDto.getGuaranteeHours().divide(new BigDecimal(crewTimecardDto.getGuaranteeDays()));
+		BigDecimal hourlyRate =  BigDecimal.ZERO;
+		
+		if (crewTimecardDto.getGuaranteeDays() != 0) {
+			hourlyRate =  crewTimecardDto.getGuaranteeHours().divide(new BigDecimal(crewTimecardDto.getGuaranteeDays()));
+		}
 		
 		if (timecardHeader.getTimecardHeaderId() == null || timecardHeader.getTimecardHeaderId() == 0) {
 			timecardHeader.setTimecardHeaderId(null);
@@ -344,7 +348,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (timecardDay.getContractUnionScheduleOccupationId() == null || timecardDay.getContractUnionScheduleOccupationId() == 0) {
 					timecardDay.setContractUnionScheduleOccupationId(null);
 				}
-				if (timecardDay.getDeleted() == 0) {
+				if (timecardDay.getDeleted() == 0 && crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK)) {
 					if (timecardDay.getTimeOut().subtract(timecardDay.getTimeIn()).compareTo(hourlyRate) <= 0) {
 						totalHours = totalHours.add(timecardDay.getTimeOut().subtract(timecardDay.getTimeIn().add(timecardDay.getMeal1TimeIn().subtract(timecardDay.getMeal1TimeOut()))));
 					} else {
@@ -603,7 +607,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 			}
 		}
-		if (totalHours.compareTo(BigDecimal.ZERO) <= 0) {
+		if (totalHours.compareTo(BigDecimal.ZERO) <= 0 && crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK)) {
 			totalHours = hourlyRate.multiply(new BigDecimal(numberOfTimeCards));
 			System.out.println("numberOfTimeCards "+hourlyRate.multiply(new BigDecimal(numberOfTimeCards)));
 		}
