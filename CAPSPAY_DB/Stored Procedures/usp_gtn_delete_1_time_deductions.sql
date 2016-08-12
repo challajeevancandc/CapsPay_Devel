@@ -11,8 +11,8 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
-      DECLARE @Swv_Error INT
-      DECLARE @Swv_Error_Msg NVARCHAR(4000)
+      DECLARE @V_Error INT
+      DECLARE @V_Error_Msg NVARCHAR(4000)
 
       BEGIN Try
           IF @P_Invoice_Group_Id = 0
@@ -54,7 +54,7 @@ AS
                                      OR un_ded.is_deleted = 1))
                            OR (pb_ded.batch_deduction_id IS NOT NULL
                                AND pb_ded.is_deleted = 1))
-					AND tcha.is_negative_adjustment IS NULL
+					AND ISNULL(tcha.Is_Negative_Adjustment,0) =0
 
           UPDATE Capspay.Tc_Timecard_Deduction
           SET    is_deleted = 1,
@@ -63,7 +63,7 @@ AS
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_timecard_deduction tcded ON tc_ded.timecard_deduction_id = tcded.timecard_deduction_id
 			  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id=tc_ded.Timecard_Header_Id AND tcha.Is_Deleted=0
-			  WHERE tcha.Is_Negative_Adjustment IS NULL
+			  WHERE ISNULL(tcha.Is_Negative_Adjustment,0) =0
 
           TRUNCATE TABLE #tmp_timecard_deduction
 
@@ -89,17 +89,17 @@ AS
           FROM   Capspay.Tc_Timecard_Deduction tc_ded
                  INNER JOIN #tmp_timecard_deduction tcded ON tcded.timecard_deduction_id = tc_ded.timecard_deduction_id
 			  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id=tc_ded.Timecard_Header_Id AND tcha.Is_Deleted=0
-			 WHERE tcha.Is_Negative_Adjustment IS NULL
+			 WHERE ISNULL(tcha.Is_Negative_Adjustment,0) =0
 
           IF OBJECT_ID('tempdb..#tmp_timecard_deduction') IS NOT NULL
             DROP TABLE #tmp_timecard_deduction
       END Try
 
       BEGIN Catch
-          SET @Swv_Error = error_number()
-          SET @Swv_Error_Msg = error_message()
+          SET @V_Error = error_number()
+          SET @V_Error_Msg = error_message()
 
-          RAISERROR('Error Code: %d. %s',16,1,@Swv_Error,@Swv_Error_Msg)
+          RAISERROR('Error Code: %d. %s',16,1,@V_Error,@V_Error_Msg)
       END Catch
   END
 
