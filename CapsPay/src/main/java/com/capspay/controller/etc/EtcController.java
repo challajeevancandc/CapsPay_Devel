@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.etc.EtcAddressVerficationDto;
+import com.capspay.dto.etc.EtcReportParameters;
+import com.capspay.dto.etc.EtcTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.service.projects.ProjectLocationService;
@@ -105,7 +107,7 @@ public class EtcController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/etcController/getInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody Map<String, String> getInvoice(String eorId, String invoiceGroupId) throws Exception {
+	public @ResponseBody Map<String, String> getInvoice(@RequestBody EtcReportParameters etcReportParams) throws Exception {
 		Map<String, String> parameters = new HashMap<String, String>();
 		
 		parameters.put("pOffice", null);
@@ -113,8 +115,8 @@ public class EtcController extends ErrorHandlingController {
 		parameters.put("pClient_to", null);
 		parameters.put("pProject_from", null);
 		parameters.put("pProject_to", null);
-		parameters.put("pInvoiceGroup_from", invoiceGroupId);
-		parameters.put("pInvoiceGroup_to", invoiceGroupId);
+		parameters.put("pInvoiceGroup_from", etcReportParams.getInvoiceGroupId());
+		parameters.put("pInvoiceGroup_to", etcReportParams.getInvoiceGroupId());
 		parameters.put("pInvoice_from", null);
 		parameters.put("pInvoice_to", null);
 		parameters.put("pBatch_from", null);
@@ -129,8 +131,8 @@ public class EtcController extends ErrorHandlingController {
 		parameters.put("pPrintParams", STR_FALSE);
 		parameters.put("pRptFmt", "PDF");
 		parameters.put("pUserId",STR_USER_ID);
-		parameters.put("peor", eorId);
-		parameters.put("idReport", REPORT_ID);
+		parameters.put("peor", etcReportParams.getEorId());
+		parameters.put("reportId", REPORT_ID);
 		parameters.put("userName", STR_USER_NAME); // hard coded user id. later we will create a system generated user to process it.
 		parameters.put("isCrystal", STR_ZERO);		
 		parameters.put("pdfOnly", STR_ZERO);
@@ -141,18 +143,18 @@ public class EtcController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/etcController/getEmpoyeeCheck", method = RequestMethod.GET, headers = "Accept=application/json")
-	public Map<String, String> getEmpoyeeCheck(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId) throws Exception {
+	public Map<String, String> getEmpoyeeCheck(@RequestBody EtcReportParameters etcReportParams) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
 
-		reportId = submitReportService.getCheckStubReportId(clientId);
+		reportId = submitReportService.getCheckStubReportId(Integer.parseInt(etcReportParams.getClientId()));
 		
 		Map<String, String> params = new HashMap<String, String>();
-		params.put("pCheckNumber_from", checkNumber.toString());
-		params.put("pCheckNumber_to", checkNumber.toString());
-		params.put("pUserId", userId + EMPTY_STRING);
-		params.put("peor", eorId + EMPTY_STRING);
-		params.put("pCheckStub", isCheckStub + EMPTY_STRING);
+		params.put("pCheckNumber_from", etcReportParams.getCheckNumber());
+		params.put("pCheckNumber_to", etcReportParams.getCheckNumber());
+		params.put("pUserId", etcReportParams.getUserId());
+		params.put("peor", etcReportParams.getEorId());
+		params.put("pCheckStub", etcReportParams.getIsCheckStub());
 		params.put("reportId", reportId + EMPTY_STRING);
 		params.put("exportDirectory", "/var/export_dir");
 		params.put("isCrystal", "0");
@@ -166,13 +168,150 @@ public class EtcController extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/etcController/getEmployeeEarningReport", method = RequestMethod.GET, headers = "Accept=application/json")
-	public Map<String, String> getEmployeeEarningReport(String reportParameters) throws Exception {
+	public @ResponseBody Map<String, String> getEmployeeEarningReport(@RequestBody EtcReportParameters etcReportParams) throws Exception {
+		Map<String, String> params = new HashMap<String, String>();
+		
+		params.put("pOffice", null);
+		
+		if (StringUtils.isNotBlank(etcReportParams.getClientIds())) {
+			params.put("pClient_Ids", etcReportParams.getClientIds());
+		} else {
+			params.put("pClient_Ids", null);
+		}
+		
+		if (StringUtils.isNotBlank(etcReportParams.getProjectIds())) {
+			params.put("pProject_Ids", etcReportParams.getProjectIds());
+		} else {
+			params.put("pProject_Ids", null);
+		}
+		
+		if (StringUtils.isNotBlank(etcReportParams.getJobFrom())) {
+			params.put("pJob_from", etcReportParams.getJobFrom());
+			params.put("pJob_to", etcReportParams.getJobFrom());
+		} else {
+			params.put("pJob_from", null);
+		}
+		if (StringUtils.isNotBlank(etcReportParams.getJobTo())) {
+			params.put("pJob_to", etcReportParams.getJobTo());
+		} else {
+			params.put("pJob_to", null);
+		}
+
+		
+		if (StringUtils.isNotBlank(etcReportParams.getInvoiceGroupId())) {
+			params.put("pInvoiceGroup_from", etcReportParams.getInvoiceGroupId());
+			params.put("pInvoiceGroup_to", etcReportParams.getInvoiceGroupId());
+		} else {
+			params.put("pInvoiceGroup_from", null);
+			params.put("pInvoiceGroup_to", null);
+		}
+		
+		if (StringUtils.isNotBlank(etcReportParams.getInvoiceNumberFrom())) {
+			params.put("pInvoice_from", etcReportParams.getInvoiceNumberFrom());
+			params.put("pInvoice_to", etcReportParams.getInvoiceNumberFrom());
+		} else {
+			params.put("pInvoice_from", null);
+		}
+		if (StringUtils.isNotBlank(etcReportParams.getInvoiceNumberTo())) {
+			params.put("pInvoice_to", etcReportParams.getInvoiceNumberFrom());
+		} else {
+			params.put("pInvoice_to", null);
+		} 
+		
+		
+		
+		params.put("pBatch_from", null);
+		params.put("pBatch_to", null);
+		
+		
+		if (StringUtils.isNotBlank(etcReportParams.getSsnFrom())) {
+			params.put("pSSN_from", etcReportParams.getSsnFrom());
+			params.put("pSSN_to", etcReportParams.getSsnFrom());
+		} else {
+			params.put("pSSN_from", null);
+		}
+		if (StringUtils.isNotBlank(etcReportParams.getSsnTo())) {
+			params.put("pSSN_to", etcReportParams.getSsnTo());
+		} else {
+			params.put("pSSN_to", null);
+		} 
+		
+		
+		if (StringUtils.isNotBlank(etcReportParams.getInvoiceDateFrom())) {
+			params.put("pInvoiceDate_from", etcReportParams.getInvoiceDateFrom());
+			params.put("pInvoiceDate_to", etcReportParams.getInvoiceDateFrom());
+		} else {
+			params.put("pInvoiceDate_from", null);
+		}
+		
+		if (StringUtils.isNotBlank(etcReportParams.getInvoiceDateTo())) {
+			params.put("pInvoiceDate_to", etcReportParams.getInvoiceDateTo());
+		} else {
+			params.put("pInvoiceDate_to", null);
+		} 
+		
+		if (StringUtils.isNotBlank(etcReportParams.getWorkDateFrom())) {
+			params.put("pWorkDate_from", etcReportParams.getWorkDateFrom());
+			params.put("pWorkDate_to", etcReportParams.getWorkDateTo());
+		} else {
+			params.put("pWorkDate_from", null);
+		}
+		if (StringUtils.isNotBlank(etcReportParams.getWorkDateTo())) {
+			params.put("pWorkDate_to", etcReportParams.getWorkDateTo());
+		} else {
+			params.put("pWorkDate_to", null);
+		} 
+		
+		
+		if (StringUtils.isNotBlank(etcReportParams.getCheckDateFrom())) {
+			params.put("pCheckDate_from", etcReportParams.getCheckDateFrom());
+			params.put("pCheckDate_to", etcReportParams.getCheckDateFrom());
+		} else {
+			params.put("pCheckDate_from", null);
+		}
+		if (StringUtils.isNotBlank(etcReportParams.getCheckDateTo())) {
+			params.put("pWorkDate_to", etcReportParams.getCheckDateTo());
+		} else {
+			params.put("pWorkDate_to", null);
+		} 
+		
+		
+		if (StringUtils.isNotBlank(etcReportParams.getAggregateBy())) {
+			params.put("pAggregateBy", etcReportParams.getAggregateBy());
+		} else {
+			params.put("pAggregateBy", "Invoice");  // Default - Invoice
+		} 
+		
+		
+		if (StringUtils.isNotBlank(etcReportParams.getOrderBy())) {
+			params.put("pOrderBy", etcReportParams.getOrderBy());
+		} else {
+			params.put("pOrderBy", "Employee Name");  // Default - Employee Name
+		} 
+		
+		
+		params.put("peor", etcReportParams.getEorId());
+		
+		params.put("pUserId",STR_USER_ID);
+		
+		params.put("idReport", CHECK_REGISTER_REPORT_ID);
+		params.put("userName", STR_USER_NAME); // hard coded user id. later we will create a system generated user to process it.
+		params.put("isCrystal", STR_ZERO);		
+		params.put("pdfOnly", STR_ZERO);
+		params.put("reportSubmitType", "USER_SUBMITTED");
+		params.put("userViewable", STR_ONE);
+		
+		return submitReportService.buildReport(params);
+	}
+	
+	@RequestMapping(value = "/etcController/displayTimeCardReport", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody Map<String, String> displayTimeCardReport(@RequestBody  EtcTimecardDto etcTimecardDto) throws Exception {
 		Map<String, String> parameters = new HashMap<String, String>();
 		return submitReportService.buildReport(parameters);
 	}
 	
-	@RequestMapping(value = "/etcController/displayTimeCardReport", method = RequestMethod.GET, headers = "Accept=application/json")
-	public Map<String, String> displayTimeCardReport() throws Exception {
+	@RequestMapping(value = "/etcController/displayPointZeroReport", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody Map<String, String> displayPointZeroReport(@RequestBody  EtcTimecardDto etcTimecardDto) throws Exception {
 		Map<String, String> parameters = new HashMap<String, String>();
 		return submitReportService.buildReport(parameters);
 	}
