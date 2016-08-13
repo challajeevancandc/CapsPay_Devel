@@ -125,14 +125,13 @@ CREATE TABLE dbo.Pr_Garnishment_Type
 
 INSERT INTO dbo.Pr_Garnishment_Type
 SELECT Replace(Garnishment_Type,'Other','OTHERS'),Replace(Garnishment_Type,'Other','OTHERS'),NULL,Gl_Acct,0,1,GETDATE(),1 FROM dbo.Drop_Pr_Garnishment_Type
-WHERE garnishment_type NOT IN ('CREDIT','OTHER_IRS','OTHER_STATE','CHILD_SUPPORT')
+WHERE garnishment_type NOT IN ('CREDIT','OTHER_IRS','OTHER_STATE','CHILD_SUPPORT','OSETGARN')
 UNION ALL
 SELECT 'SUPPORT','SUPPORT',NULL,NULL,0,1,GETDATE(),1
 GO
 
-ALTER TABLE dbo.eo_eor_employee_garnishment ADD Credit_Garnishment_Type_Id INT
+ALTER TABLE dbo.eo_eor_employee_garnishment ADD Credit_Garnishment_Type_Id TINYINT
 GO
-
 
  ----Hg_Contract_Type
 CREATE TABLE dbo.Hg_Contract_Type
@@ -349,8 +348,15 @@ GO
 Alter table dbo.Eo_Eor_Employee_Garnishment Add Garnishment_Type_Id TINYINT
 GO
 
-Update dbo.Eo_Eor_Employee_Garnishment Set Garnishment_Type_Id=psr.Garnishment_Type_Id From dbo.Eo_Eor_Employee_Garnishment As c Join dbo.Pr_Garnishment_Type psr ON psr.Garnishment_Type=c.Garnishment_Type
-GO
+UPDATE Dbo.Eo_Eor_Employee_Garnishment
+SET    garnishment_type_id = psr.garnishment_type_id
+FROM   Dbo.Eo_Eor_Employee_Garnishment AS c
+       JOIN Dbo.Pr_Garnishment_Type psr ON psr.garnishment_type = iif(c.garnishment_type IN ('CHILD_SUPPORT', 'SPOUSAL_SUPPORT'), 'SUPPORT',
+                                                                  iif(c.garnishment_type IN ('OSETGARN', 'OTHER','OTHER_IRS','OTHER_STATE'), 'OTHERS', c.garnishment_type))
+
+Go
+
+
 
 --sp_rename 'dbo.Eo_Eor_Employee_Garnishment.Garnishment_Type','Drop_Garnishment_Type','Column'
 --GO

@@ -5112,7 +5112,7 @@ Alter table Pr_Invoice Alter Column Updated_By int
 GO
 Alter table Pr_Invoice Alter Column Updated_On datetime
 GO
-Alter table Pr_Invoice_Group Alter Column Bank_Dd_Id int
+Alter table Pr_Invoice_Group Alter Column Bank_Dd_Id TINYINT
 GO
 Alter table Pr_Invoice_Group Alter Column Bank_Id tinyint
 GO
@@ -7507,3 +7507,14 @@ GO
 ALTER TABLE dbo.Tc_Timecard_Deduction ALTER COLUMN Batch_Deduction_Id SMALLINT
 GO
 ALTER TABLE Pr_Tax_Non_Symmetry ALTER COLUMN Eor_Id TINYINT
+GO
+Alter table Pr_Tax_Limits Alter Column Tax_Type_Id INT
+GO
+Alter table Pr_Tax_Limits Alter Column City_Tax_Type_Id INT
+GO
+Alter table Ps_Deduction Alter Column Is_Void BIT
+GO
+ALTER TABLE Ps_Deduction ADD CONSTRAINT DF_Ps_Deduction_Is_Void DEFAULT 0 FOR Is_Void
+GO
+UPDATE dbo.ps_deduction
+SET is_void=ISNULL(is_void,0)
