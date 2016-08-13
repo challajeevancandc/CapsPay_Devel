@@ -161,7 +161,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				store : '{projectLocation1ComboList}'
 			},
 			reference : 'cmbLocationId1',
-			name : 'locationId1'
+			name : 'locationId1',
+			listeners : {
+				select : 'onProjectLocation1Select'
+			}
     	}, {
     		xtype : 'customtextfield',
 			fieldLabel : 'Zip1 :',
@@ -200,7 +203,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				store : '{projectLocation2ComboList}'
 			},
 			reference : 'cmbLocationId2',
-			name : 'locationId2'
+			name : 'locationId2',
+			listeners : {
+				select : 'onProjectLocation2Select'
+			}
     	}, {
     		xtype : 'customtextfield',
 			fieldLabel : 'Zip2 :',
@@ -242,7 +248,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				store : '{projectLocation3ComboList}'
 			},
 			reference : 'cmbLocationId3',
-			name : 'locationId3'
+			name : 'locationId3',
+			listeners : {
+				select : 'onProjectLocation3Select'
+			}
     	}, {
     		xtype : 'customtextfield',
 			fieldLabel : 'Zip3 :',
@@ -281,7 +290,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				store : '{projectLocation4ComboList}'
 			},
 			reference : 'cmbLocationId4',
-			name : 'locationId4'
+			name : 'locationId4',
+			listeners : {
+				select : 'onProjectLocation4Select'
+			}
     	}, {
     		xtype : 'customtextfield',
 			fieldLabel : 'Zip4 :',

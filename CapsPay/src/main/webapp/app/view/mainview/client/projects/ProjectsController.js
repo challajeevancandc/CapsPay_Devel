@@ -128,6 +128,46 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		}
 	},
 	
+	onProjectLocation1Select : function(cmb, record, eOpts) {
+		var me = this;
+		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
+		if (me.lookupReference('cmbLocationId1').getRawValue().length > 0
+				&& (me.lookupReference('cmbLocationId1').getRawValue() == 'Georgia'
+					|| me.lookupReference('cmbLocationId1').getRawValue() == 'Louisiana')) {
+			Helper.showMessage('Warning',msg,null,Ext.MessageBox.ALERT);
+		}
+	},
+	
+	onProjectLocation2Select : function(cmb, record, eOpts) {
+		var me = this;
+		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
+		if (me.lookupReference('cmbLocationId2').getRawValue().length > 0
+				&& (me.lookupReference('cmbLocationId2').getRawValue() == 'Georgia'
+					|| me.lookupReference('cmbLocationId2').getRawValue() == 'Louisiana')) {
+			Helper.showMessage('Warning',msg,null,Ext.MessageBox.ALERT);
+		}
+	},
+	
+	onProjectLocation3Select : function(cmb, record, eOpts) {
+		var me = this;
+		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
+		if (me.lookupReference('cmbLocationId3').getRawValue().length > 0
+				&& (me.lookupReference('cmbLocationId3').getRawValue() == 'Georgia'
+					|| me.lookupReference('cmbLocationId3').getRawValue() == 'Louisiana')) {
+			Helper.showMessage('Warning',msg,null,Ext.MessageBox.ALERT);
+		}
+	},
+	
+	onProjectLocation4Select : function(cmb, record, eOpts) {
+		var me = this;
+		var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
+		if (me.lookupReference('cmbLocationId4').getRawValue().length > 0
+				&& (me.lookupReference('cmbLocationId4').getRawValue() == 'Georgia'
+					|| me.lookupReference('cmbLocationId4').getRawValue() == 'Louisiana')) {
+			Helper.showMessage('Warning',msg,null,Ext.MessageBox.ALERT);
+		}
+	},
+	
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('projectsForm');
@@ -296,7 +336,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		});
 		
 		store.loadPage(1);
-		
 		
 		me.allComboReload();
 		me.resetFormFields(me.lookupReference('projectsForm'));
