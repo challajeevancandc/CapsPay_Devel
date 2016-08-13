@@ -456,8 +456,8 @@ GO
 --GO
 sp_rename 'dbo.Pr_Tax_Payment.send_to_gl','Drop_Is_Send_To_Gl','Column'
 GO
-sp_rename 'dbo.Ps_Deduction.idPay_Card_Void','Drop_Pay_Card_Void_Id','Column'
-GO
+--sp_rename 'dbo.Ps_Deduction.idPay_Card_Void','Drop_Pay_Card_Void_Id','Column'
+--GO
 sp_rename 'dbo.Ps_Eor_Tax.calc_by','Drop_calc_by','Column'
 GO
 sp_rename 'dbo.Ps_Eor_Tax.ideor_employee_deduction','Drop_ideor_employee_deduction','Column'

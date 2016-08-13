@@ -724,9 +724,9 @@ Alter table CapsPay.Ps_Eor_Tax Alter Column Pay_Year_Month int NULL
 GO
 Alter table CapsPay.Eo_Eor_Employee_Garnishment_Credit Alter Column Eor_Employee_Garnishment_Id int NULL
 GO
-Alter table CapsPay.Cf_Fee_Type Alter Column Overhead_Type_Cc_Id int NULL
+Alter table CapsPay.Cf_Fee_Type Alter Column Overhead_Type_Cc_Id SMALLINT NULL
 GO
-Alter table CapsPay.Cf_Fee_Type Alter Column Overhead_Type_Uf_Id int NULL
+Alter table CapsPay.Cf_Fee_Type Alter Column Overhead_Type_Uf_Id SMALLINT NULL
 GO
 Alter table CapsPay.Cf_Fee_Type Alter Column Updated_By int NULL
 GO

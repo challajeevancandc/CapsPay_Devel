@@ -147,11 +147,32 @@ AND tch.idPay_Sheet IS NOT NULL
 AND tch.Eor_Employee_Id IS NULL
 GO
 
+ALTER TABLE dbo.Tc_Expense ADD Schedule_Occupation_Id INT NULL
+GO
+UPDATE dbo.Tc_Expense
+SET Schedule_Occupation_Id=pcg.idScheduleOccupation
+FROM dbo.Tc_Expense tce
+JOIN dbo.pc_pay_card_gross pcg ON pcg.idTimecard_expense=tce.idTimecard_Expense
 
+ALTER TABLE dbo.tc_other_pay ADD Schedule_Occupation_Id INT NULL
+GO
+UPDATE dbo.tc_other_pay
+SET Schedule_Occupation_Id=pcg.idScheduleOccupation
+FROM dbo.tc_other_pay tce
+JOIN dbo.pc_pay_card_gross pcg ON pcg.idTimecard_other_pay=tce.idTimecard_other_pay
 
---ALTER TABLE dbo.Tc_Expense ADD Schedule_Occupation_Id INT NULL
---GO
---UPDATE dbo.Tc_Expense
---SET Schedule_Occupation_Id=pcg.idScheduleOccupation
---FROM dbo.Tc_Expense tce
---JOIN dbo.pc_pay_card_gross pcg ON pcg.idTimecard_expense=tce.idTimecard_Expense
+ALTER TABLE dbo.Tc_Expense ADD Work_State VARCHAR(20) NULL
+GO
+
+UPDATE dbo.Tc_Expense
+SET Work_State=pcg.Work_State
+FROM dbo.Tc_Expense tce
+JOIN dbo.pc_pay_card_gross pcg ON pcg.idTimecard_expense=tce.idTimecard_Expense
+
+ALTER TABLE dbo.tc_other_pay ADD Work_State VARCHAR(20) NULL
+GO
+
+UPDATE dbo.tc_other_pay
+SET Work_State=pcg.Work_State
+FROM dbo.tc_other_pay tce
+JOIN dbo.pc_pay_card_gross pcg ON pcg.idTimecard_other_pay=tce.idTimecard_other_pay
