@@ -67,7 +67,9 @@
 		SELECT  DISTINCT
 		        ps.eor_employee_id AS eorEmployeeId,
 		        CONCAT(SUBSTRING(ps.ssn, 1, 3), '-', SUBSTRING(ps.ssn, 4, 2), '-',
-		               SUBSTRING(ps.ssn, 6, 4), ' ', UPPER(ps.last_name), ', ', UPPER(ps.first_name)) AS employeeDescription
+		               SUBSTRING(ps.ssn, 6, 4), ' ', UPPER(ps.last_name), ', ',
+		               UPPER(ps.first_name)) AS employeeDescription,
+		        ps.last_name AS lastName
 		FROM    Capspay.ps_eor_tax eor_tax
 		        LEFT JOIN Capspay.sys_security_user usr ON usr.security_user_id = eor_tax.updated_by
 		                                                   AND usr.is_deleted = 0
@@ -113,7 +115,7 @@
 		        AND ps.is_deleted = 0
 		        AND tax_type.is_deleted = 0
 		        AND ps.invoice_group_id = #{invoiceGroupId}
-		ORDER BY eorEmployeeId;
+		ORDER BY lastName;
     
     </select>
     
