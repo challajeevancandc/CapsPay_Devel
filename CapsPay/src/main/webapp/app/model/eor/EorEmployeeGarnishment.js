@@ -7,7 +7,7 @@
 Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 	extend : 'Ext.data.Model',
 	idProperty : 'eorEmployeeGarnishmentId',
-	fields : [ {
+	fields : [{
 		name : 'eorEmployeeGarnishmentId',
 		type : 'int'
 	}, {
@@ -178,6 +178,5 @@ Ext.define('CapsPay.model.eor.EorEmployeeGarnishment', {
 	}, {
 		name : 'outstandingCredit',
 		type : 'string'
-	}
-	]
+	}]
 });
