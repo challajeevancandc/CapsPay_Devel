@@ -1350,7 +1350,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						decimalPrecision : 4,
 						maxWidth : 260,
 						allowBlank : false,
-						name : 'ccpaMax'
+						name : 'maxPeriodPercent'
 					}, {
 						xtype : 'numberfield',
 						fieldLabel : 'Minimum Wage Multiplier',
