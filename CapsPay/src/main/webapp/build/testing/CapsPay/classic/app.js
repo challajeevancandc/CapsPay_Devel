@@ -287119,6 +287119,34 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
             costGroupStore.load();
         }
     },
+    onProjectLocation1Select: function(cmb, record, eOpts) {
+        var me = this;
+        var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
+        if (me.lookupReference('cmbLocationId1').getRawValue().length > 0 && (me.lookupReference('cmbLocationId1').getRawValue() == 'Georgia' || me.lookupReference('cmbLocationId1').getRawValue() == 'Louisiana')) {
+            Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
+        }
+    },
+    onProjectLocation2Select: function(cmb, record, eOpts) {
+        var me = this;
+        var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
+        if (me.lookupReference('cmbLocationId2').getRawValue().length > 0 && (me.lookupReference('cmbLocationId2').getRawValue() == 'Georgia' || me.lookupReference('cmbLocationId2').getRawValue() == 'Louisiana')) {
+            Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
+        }
+    },
+    onProjectLocation3Select: function(cmb, record, eOpts) {
+        var me = this;
+        var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
+        if (me.lookupReference('cmbLocationId3').getRawValue().length > 0 && (me.lookupReference('cmbLocationId3').getRawValue() == 'Georgia' || me.lookupReference('cmbLocationId3').getRawValue() == 'Louisiana')) {
+            Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
+        }
+    },
+    onProjectLocation4Select: function(cmb, record, eOpts) {
+        var me = this;
+        var msg = 'You have selected a state with additional requirements if you are filing for a film tax incentive. Please contact your Payroll Coordinator or our Tax Incentive for additional information.';
+        if (me.lookupReference('cmbLocationId4').getRawValue().length > 0 && (me.lookupReference('cmbLocationId4').getRawValue() == 'Georgia' || me.lookupReference('cmbLocationId4').getRawValue() == 'Louisiana')) {
+            Helper.showMessage('Warning', msg, null, Ext.MessageBox.ALERT);
+        }
+    },
     onSaveBtnClick: function(btn) {
         var me = this;
         me.currentForm = me.lookupReference('projectsForm');
@@ -287935,7 +287963,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                         store: '{projectLocation1ComboList}'
                     },
                     reference: 'cmbLocationId1',
-                    name: 'locationId1'
+                    name: 'locationId1',
+                    listeners: {
+                        select: 'onProjectLocation1Select'
+                    }
                 },
                 {
                     xtype: 'customtextfield',
@@ -287978,7 +288009,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                         store: '{projectLocation2ComboList}'
                     },
                     reference: 'cmbLocationId2',
-                    name: 'locationId2'
+                    name: 'locationId2',
+                    listeners: {
+                        select: 'onProjectLocation2Select'
+                    }
                 },
                 {
                     xtype: 'customtextfield',
@@ -288025,7 +288059,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                         store: '{projectLocation3ComboList}'
                     },
                     reference: 'cmbLocationId3',
-                    name: 'locationId3'
+                    name: 'locationId3',
+                    listeners: {
+                        select: 'onProjectLocation3Select'
+                    }
                 },
                 {
                     xtype: 'customtextfield',
@@ -288068,7 +288105,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
                         store: '{projectLocation4ComboList}'
                     },
                     reference: 'cmbLocationId4',
-                    name: 'locationId4'
+                    name: 'locationId4',
+                    listeners: {
+                        select: 'onProjectLocation4Select'
+                    }
                 },
                 {
                     xtype: 'customtextfield',
@@ -330022,12 +330062,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
     },
     loadEorEmployeeI9TabList: function() {
         var me = this;
-        var eorEmployeeDeductionStore = me.getStore('eorEmployeeI9ListTab');
+        var eorEmployeeI9Store = me.getStore('eorEmployeeI9ListTab');
         if (me.lookupReference('eorEmployeeId').getValue()) {
-            eorEmployeeDeductionStore.getProxy().setExtraParams({
+            eorEmployeeI9Store.getProxy().setExtraParams({
                 'eorEmployeeId': me.lookupReference('eorEmployeeId').getValue()
             });
-            eorEmployeeDeductionStore.load();
+            eorEmployeeI9Store.load();
         }
     },
     loadEorEmployeeClientTabList: function(selectedRecord, window) {
@@ -331577,6 +331617,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
             }
         }
     },
+    onEorDeductionCalculateOnSelect: function(cmb, record, eOpts) {
+        var me = this;
+        if (me.lookupReference('calculateOnCmb').getValue() == 'F') {
+            me.lookupReference('calculateByCmb').setValue('F');
+            me.lookupReference('calculateByCmb').setDisabled(true);
+        } else {
+            me.lookupReference('calculateByCmb').setDisabled(false);
+        }
+    },
     onAddUpdateEorEmployeeDeductionBtnClick: function(btn) {
         var me = this;
         me.currentForm = me.lookupReference('eorEmployeeDeductionForm');
@@ -331610,6 +331659,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
         var me = this;
         me.isBillableDeduction = false;
         me.lookupReference('eorEmployeeDeductionForm').reset();
+        me.lookupReference('calculateByCmb').enable();
         me.refreshClientList();
         me.hideTKFields();
     },
@@ -336009,7 +336059,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
                                             decimalPrecision: 4,
                                             maxWidth: 260,
                                             allowBlank: false,
-                                            name: 'ccpaMax'
+                                            name: 'maxPeriodPercent'
                                         },
                                         {
                                             xtype: 'numberfield',
@@ -337253,7 +337303,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
                                                 store: '{deductionCalcOnList}'
                                             },
                                             reference: 'calculateOnCmb',
-                                            name: 'calculateOn'
+                                            name: 'calculateOn',
+                                            listeners: {
+                                                change: 'onEorDeductionCalculateOnSelect'
+                                            }
                                         },
                                         {
                                             xtype: 'combo',
@@ -342290,10 +342343,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             //jsonData : formValues,
             success: function(response) {
                 try {
-                    if (isReloadGrid)  {
+                    if (isReloadGrid) {
                         viewController.reloadGrid(currentGrid, currentForm);
+                        me.getStore('invoiceOfficeComboList').insert(0, {
+                            'officeId': null,
+                            'processCenterName': '* - ALL OFFICES'
+                        });
+                        me.lookupReference('cmbInvoiceOffice').setValue(1);
                     }
-                    
                     if (message != '' && message != null) {
                         Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
                     }
