@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.2000000000000073"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="750"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -12,20 +12,10 @@
 		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pClient_to" class="java.lang.String">
-		<parameterDescription><![CDATA[Client Code]]></parameterDescription>
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pProject_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pProject_to" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pCPJob_from" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
-	<parameter name="pCPJob_to" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
@@ -36,23 +26,23 @@
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_from" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoice_from" class="java.lang.String">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoice_to" class="java.lang.String" isForPrompting="false">
+	<parameter name="pInvoice_to" class="java.lang.String">
 		<parameterDescription><![CDATA[]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_from" class="java.lang.String">
+	<parameter name="pBatch_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pBatch_to" class="java.lang.String">
+	<parameter name="pBatch_to" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pSSN_from" class="java.lang.String">
+	<parameter name="pSSN_from" class="java.lang.String" isForPrompting="false">
 		<parameterDescription><![CDATA[Employee Number]]></parameterDescription>
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -256,17 +246,17 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<variableExpression><![CDATA[(
     (
         $P{pClient_from} == null ? "" :
-        ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_from}.equals($P{pClient_to}) ? "" : " to <b>" + $P{pClient_to} + "</b>;   "))
+        ("Client: <b>" + $P{pClient_from} + "</b>   ")
     )
 +
     (
         $P{pProject_from} == null ? "" :
-        ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "" : " to <b>" + $P{pProject_to} + "</b>;   "))
+        ("Project: <b>" + $P{pProject_from} + "</b>   ")
     )
 +
     (
         $P{pCPJob_from} == null ? "" :
-        ("Job: <b>" + $P{pCPJob_from} + "</b>   " + ($P{pCPJob_to}.equals($P{pCPJob_from}) ? "" : " to <b>" + $P{pCPJob_to} + "</b>;   "))
+        ("Job: <b>" + $P{pCPJob_from} + "</b>   ")
      )
 +
     (
@@ -307,7 +297,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
     ($P{pRadioButton} == null ? "Display: <b>Contract Type</b>" :
         ($P{pRadioButton}.compareTo(new String("Contract")) == 0 ? "Display: <b>Contract Type</b>" : "Display: <b>Client Production/Job Number</b>;   "))
 )]]></variableExpression>
-		<initialValueExpression><![CDATA[(     (         $P{pClient_from} == null ? "" :         ("Client: <b>" + $P{pClient_from} + "</b>   " + ($P{pClient_from}.equals($P{pClient_to}) ? "" : " to <b>" + $P{pClient_to} + "</b>;   "))     ) +     (         $P{pProject_from} == null ? "" :         ("Project: <b>" + $P{pProject_from} + "</b>   " + ($P{pProject_from}.equals($P{pProject_to}) ? "" : " to <b>" + $P{pProject_to} + "</b>;   "))     ) +     (         $P{pCPJob_from} == null ? "" :         ("Job: <b>" + $P{pCPJob_from} + "</b>   " + ($P{pCPJob_to}.equals($P{pCPJob_from}) ? "" : " to <b>" + $P{pCPJob_to} + "</b>;   "))      ) +     (         $P{pInvoiceGroup_from} == null ? "" :         ("Invoice Group: <b>" + $P{pInvoiceGroup_from} + "</b>   " + ($P{pInvoiceGroup_to}.equals($P{pInvoiceGroup_from}) ? "" : " to <b>" + $P{pInvoiceGroup_to} + "</b>;   "))     ) +     (         $P{pInvoice_from} == null ? "" :         ("Invoice: <b>" + $P{pInvoice_from} + "</b>   " + ($P{pInvoice_to}.equals($P{pInvoice_from}) ? "" : " to <b>" + $P{pInvoice_to} + "</b>;   "))     ) +     (         $P{pBatch_from} == null ? "" :         ("Batch: <b>" + $P{pBatch_from} + "</b>   " + ($P{pBatch_to}.equals($P{pBatch_from}) ? "" : " to <b>" + $P{pBatch_to} + "</b>;   "))     ) +     (         $P{pSSN_from} == null ? "" :         ("Employee: <b>" + $P{pSSN_from} + "</b>   " + ($P{pSSN_to}.equals($P{pSSN_from}) ? "" : " to <b>" + $P{pSSN_to} + "</b>;   "))     ) +     ($P{pInvoiceDate_from} == null ? "" :         (             ("Invoice Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_to}) + "</b>;   ")          )) +     (         $P{pWorkState} == null ? "" :         ("Work State: <b>" + $P{pWorkState} + "</b>   ")     ) +     ($P{pAggregateBy} == null ? "" :         ("Aggregated By: <b>" + $P{pAggregateBy} + "</b>;   ")) +     ($P{pRadioButton} == null ? "Display: <b>Contract Type</b>" :         ($P{pRadioButton}.compareTo(new String("Contract")) == 0 ? "Display: <b>Contract Type</b>" : "Display: <b>Client Production/Job Number</b>;   ")) )]]></initialValueExpression>
+		<initialValueExpression><![CDATA[(     (         $P{pClient_from} == null ? "" :         ("Client: <b>" + $P{pClient_from} + "</b>   ")     ) +     (         $P{pProject_from} == null ? "" :         ("Project: <b>" + $P{pProject_from} + "</b>   ")     ) +     (         $P{pCPJob_from} == null ? "" :         ("Job: <b>" + $P{pCPJob_from} + "</b>   ")      ) +     (         $P{pInvoiceGroup_from} == null ? "" :         ("Invoice Group: <b>" + $P{pInvoiceGroup_from} + "</b>   " + ($P{pInvoiceGroup_to}.equals($P{pInvoiceGroup_from}) ? "" : " to <b>" + $P{pInvoiceGroup_to} + "</b>;   "))     ) +     (         $P{pInvoice_from} == null ? "" :         ("Invoice: <b>" + $P{pInvoice_from} + "</b>   " + ($P{pInvoice_to}.equals($P{pInvoice_from}) ? "" : " to <b>" + $P{pInvoice_to} + "</b>;   "))     ) +     (         $P{pBatch_from} == null ? "" :         ("Batch: <b>" + $P{pBatch_from} + "</b>   " + ($P{pBatch_to}.equals($P{pBatch_from}) ? "" : " to <b>" + $P{pBatch_to} + "</b>;   "))     ) +     (         $P{pSSN_from} == null ? "" :         ("Employee: <b>" + $P{pSSN_from} + "</b>   " + ($P{pSSN_to}.equals($P{pSSN_from}) ? "" : " to <b>" + $P{pSSN_to} + "</b>;   "))     ) +     ($P{pInvoiceDate_from} == null ? "" :         (             ("Invoice Date: <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_from}) + "</b>   ")             +             (" through <b>" + (new SimpleDateFormat("MM/dd/yyyy")).format($P{pInvoiceDate_to}) + "</b>;   ")          )) +     (         $P{pWorkState} == null ? "" :         ("Work State: <b>" + $P{pWorkState} + "</b>   ")     ) +     ($P{pAggregateBy} == null ? "" :         ("Aggregated By: <b>" + $P{pAggregateBy} + "</b>;   ")) +     ($P{pRadioButton} == null ? "Display: <b>Contract Type</b>" :         ($P{pRadioButton}.compareTo(new String("Contract")) == 0 ? "Display: <b>Contract Type</b>" : "Display: <b>Client Production/Job Number</b>;   ")) )]]></initialValueExpression>
 	</variable>
 	<variable name="report_footer_user_date" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA[(
@@ -372,7 +362,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		<initialValueExpression><![CDATA[$F{tx_type}.equals(1) ? $F{pay_units} : new java.math.BigDecimal(0)]]></initialValueExpression>
 	</variable>
 	<group name="aggregate_by" isStartNewPage="true" isReprintHeaderOnEachPage="true">
-		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0 || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
+		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
     $F{Proj_Name} + $F{batches}
     :
     $F{aggregate_by}]]></groupExpression>
@@ -413,10 +403,10 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 			</band>
 			<band height="13">
-				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 || $F{aggregate_by_header}.compareTo("CPJN") == 0? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 || $F{aggregate_by_header}.compareTo("CPJN") == 0? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 				<staticText>
 					<reportElement uuid="b90f4f16-f142-4658-b063-ddb563895728" key="staticText-37" mode="Opaque" x="546" y="0" width="50" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -433,7 +423,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</staticText>
 				<textField>
 					<reportElement uuid="f86fb8fb-63e7-4872-b451-bf30d21bc0b2" x="600" y="0" width="149" height="12">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -442,7 +432,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<staticText>
 					<reportElement uuid="b896027b-cab6-4285-a580-d3a7e6bd8c1e" key="staticText-37" mode="Opaque" x="387" y="0" width="50" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -459,7 +449,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</staticText>
 				<textField evaluationTime="Group" evaluationGroup="aggregate_by">
 					<reportElement uuid="abf1d85d-0196-4352-a305-d2df0b7dfab1" x="441" y="0" width="94" height="12">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -470,7 +460,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 					<reportElement uuid="1694497b-7961-413d-8726-0d9ed670102e" x="219" y="1" width="71" height="12">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -479,7 +469,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 				<staticText>
 					<reportElement uuid="75586506-bf60-4fd4-83a0-546f7d1e6c80" key="staticText-37" mode="Opaque" x="165" y="0" width="50" height="13" backcolor="#FFFF99">
-						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
+						<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ? new Boolean(true) : new Boolean(false)]]></printWhenExpression>
 					</reportElement>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
@@ -522,7 +512,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 			</band>
 			<band height="15">
-				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
+				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0  || $F{aggregate_by_header}.compareTo("Batch") == 0 ?
     ($F{invoice_num} == null || $F{invoice_num}.compareTo("") == 0) ? new Boolean(false) : new Boolean(true)
     :
     new Boolean(false)]]></printWhenExpression>
@@ -725,7 +715,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<subreport>
 					<reportElement uuid="2b9b668f-04f0-4c75-a9bc-4834cdce9911" isPrintRepeatedValues="false" x="43" y="5" width="709" height="18" isRemoveLineWhenBlank="true"/>
 					<subreportParameter name="pProject_from">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("Project") ? $F{Proj_Name} : $P{pProject_from}]]></subreportParameterExpression>
+						<subreportParameterExpression><![CDATA[$P{pProject_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pInvoice_to">
 						<subreportParameterExpression><![CDATA[(
@@ -735,14 +725,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
         $P{pInvoice_to}
 )]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pProject_to">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("Project") ? $F{Proj_Name} : $P{pProject_to}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="peor">
 						<subreportParameterExpression><![CDATA[$P{peor}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pCPJob_from">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ? $F{prod_job_num} : $P{pCPJob_from}]]></subreportParameterExpression>
+						<subreportParameterExpression><![CDATA[$P{pCPJob_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pSSN_to">
 						<subreportParameterExpression><![CDATA[$P{pSSN_to}]]></subreportParameterExpression>
@@ -755,7 +742,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pBatch_from">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Paycard") || $P{pAggregateBy}.equals("Batch")?
+    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch")?
         $F{batches}
         :
         $P{pBatch_from}
@@ -778,22 +765,16 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<subreportParameter name="pInvoiceGroup_from">
 						<subreportParameterExpression><![CDATA[$P{pInvoiceGroup_from}]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pClient_to">
-						<subreportParameterExpression><![CDATA[$P{pClient_to}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="SUBREPORT_DIR">
 						<subreportParameterExpression><![CDATA[$P{SUBREPORT_DIR}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pBatch_to">
 						<subreportParameterExpression><![CDATA[(
-    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Paycard") || $P{pAggregateBy}.equals("Batch") ?
+    $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Timecard") || $P{pAggregateBy}.equals("Batch") ?
         $F{batches}
         :
         $P{pBatch_to}
 )]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pCPJob_to">
-						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ? $F{prod_job_num} : $P{pCPJob_to}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pClient_from">
 						<subreportParameterExpression><![CDATA[$P{pClient_from}]]></subreportParameterExpression>
@@ -832,7 +813,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 		</groupFooter>
 	</group>
 	<group name="tx_employee">
-		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0 ?
+		<groupExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 ?
     $F{aggregate_by}
     :
     $F{SSN} + $F{fed_id}]]></groupExpression>
@@ -1041,7 +1022,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 			</band>
 			<band height="12">
-				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Paycard") == 0 ?
+				<printWhenExpression><![CDATA[$F{aggregate_by_header}.compareTo("Timecard") == 0 ?
     ($F{other_stateTaxFiling} == null || $F{other_stateTaxFiling}.equals("") ? new Boolean(false) : new Boolean(true))
     :
     new Boolean(false)]]></printWhenExpression>
