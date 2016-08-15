@@ -150,5 +150,7 @@ public interface GtnCalculationDao {
 	SubmitReportAudit saveSubmitReportAuditRow(SubmitReportAudit auditRow);
 
 	List<GtnGarnishmentWorkPeriod> getGarnishmentWorkPeriodList(Long invoiceGroupId, Integer eorEmployeeId, Integer eorEmployeeGarnishmentId);
+
+	void processVoidAdjustments(Long invoiceGroupId, Integer updateUser, String voidType, int isNetReturned);
 	
 }

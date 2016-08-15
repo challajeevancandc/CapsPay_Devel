@@ -3,7 +3,6 @@ package com.capspay.dto.timecard;
 import java.io.Serializable;
 import java.util.List;
 
-
 public class CrewTimecardDto implements Serializable {
 
 	private static final long serialVersionUID = 1L;

@@ -638,6 +638,13 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void processVoidAdjustments(final Long invoiceGroupId, final Integer updateUser, String voidType, int isNetReturned) {
+		logger.info("GtnServiceImpl -> processVoidAdjustments");
+		gtnCalculationDao.processVoidAdjustments(invoiceGroupId, updateUser, voidType, isNetReturned);
+	}
+	
+	@Override
 	public String getAdjustmentType(final Long invoiceGroupId) {
 		logger.info("GtnServiceImpl -> getAdjustmentType");
 		return gtnCalculationDao.getAdjustmentType(invoiceGroupId);
@@ -696,39 +703,5 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		
 		// UPDATE PS PAYMENT
 		gtnCalculationDao.updatePsPaymentForGarnishment(savedPsPayments);
-	}
-
-
-	private void loadYtd(AdjustmentDto adjustment, GtnGrossData eorTaxes, GtnGrossData billingTaxes, boolean eorTaxesYtdLoaded, boolean billingTaxesYtdLoaded) {
-		logger.info("GtnServiceImpl -> loadYtd");
-		if (adjustment.getRowType().equals("EORTAX")) {
-			
-			if (!eorTaxesYtdLoaded) {
-
-				eorTaxes.setEorId(adjustment.getEorId());
-				eorTaxes.setEorEmployeeId(adjustment.getEorEmployeeId());
-				gtnCalculationService.loadEorEmployeeYtdGross(eorTaxes, true);							
-				eorTaxesYtdLoaded = true;
-				
-			}
-			
-		}
-		else {
-
-			if (adjustment.getRowType().equals("BILLTAX")) {
-				
-				if (!billingTaxesYtdLoaded) {
-					
-					billingTaxes.setEorId(adjustment.getEorId());
-					billingTaxes.setEorEmployeeId(adjustment.getEorEmployeeId());
-
-					gtnCalculationService.loadEorEmployeeBillingYtdGross(billingTaxes, true);						
-					billingTaxesYtdLoaded = true;
-					
-				}
-				
-			}
-			
-		}
 	}
 }
