@@ -45,7 +45,8 @@ AS
                tk8_val                VARCHAR(20),
                tk9_val                VARCHAR(20),
                tk10_val               VARCHAR(20),
-               location_id            INT
+               location_id            INT,
+			project_employee_id INT
             )
 
           INSERT INTO #tmp_gross_lines
@@ -75,7 +76,8 @@ AS
                  tk8_val,
                  tk9_val,
                  tk10_val,
-                 location_id
+                 location_id,
+			  project_employee_id
           FROM   (--Gross
                  SELECT          Tch.timecard_header_id,
                                  Loc.location_id,
@@ -104,7 +106,8 @@ AS
                                  Tcg.actual_work_hours,
                                  Tcg.scale,
                                  Tcg.is_expense,
-                                 Tcg.geocode
+                                 Tcg.geocode,
+						   tcg.Project_Employee_Id
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                                 AND Tcd.is_deleted = 0
@@ -174,7 +177,8 @@ AS
                                  Tcg.actual_work_hours,
                                  Tcg.scale,
                                  Tcg.is_expense,
-                                 Tcg.geocode
+                                 Tcg.geocode,
+						   tcg.Project_Employee_Id
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                                   AND Tcg.is_deleted = 0
@@ -242,7 +246,8 @@ AS
                                  0 AS Actual_work_hours,
                                  scale AS Scale,
                                  Tce.is_expense AS Is_expense,
-                                 Loc.geocode
+                                 Loc.geocode,
+						   tch.Project_Employee_Id
                  FROM            Capspay.Tc_Timecard_Header Tch
                  INNER JOIN      Capspay.Tc_Expense Tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                            AND Tce.is_deleted = 0
@@ -311,7 +316,8 @@ AS
                                   0 AS Actual_work_hours,
                                   scale AS Scale,
                                   is_expense AS Is_expense,
-                                  Loc.geocode
+                                  Loc.geocode,
+						    tch.Project_Employee_Id
                   FROM            Capspay.Tc_Timecard_Header Tch
                   INNER JOIN      Capspay.Tc_Other_Pay Tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                               AND Tco.is_deleted = 0
@@ -472,12 +478,12 @@ AS
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
                                                           AND ivs.eor_employee_id = ps.eor_employee_id
-                                                          AND ivs.is_deleted = 0
+                                                          AND ivs.is_deleted = 0											   
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                             AND tch.is_deleted = 0
-                                                            AND pb.batch_id = tch.batch_id
-															AND tch.Project_Employee_Id = ivs.Project_Employee_Id
+                                                            AND pb.batch_id = tch.batch_id															
           INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+		AND tcg.Project_Employee_Id = ivs.Project_Employee_Id
           INNER JOIN      Capspay.Cl_Project_Location proj_loc ON proj_loc.project_location_id = tcg.project_location_id
                                                                   AND proj_loc.is_deleted = 0
           INNER JOIN      Capspay.Su_Location loc ON loc.location_id = proj_loc.location_id
@@ -711,9 +717,9 @@ AS
                                                           AND ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND pb.batch_id = tch.batch_id
-                                                            AND tch.is_deleted = 0
-												AND tch.Project_Employee_Id = ivs.Project_Employee_Id
+                                                            AND tch.is_deleted = 0												
           INNER JOIN      #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+		AND tcg.Project_Employee_Id = ivs.Project_Employee_Id
           INNER JOIN      Capspay.Su_Location loc ON tcg.location_id = loc.location_id
                                                      AND loc.is_deleted = 0
           INNER JOIN      Capspay.Cl_Project_Location proj_loc ON tcg.project_location_id = proj_loc.project_location_id
