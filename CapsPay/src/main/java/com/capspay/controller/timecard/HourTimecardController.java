@@ -78,6 +78,7 @@ public class HourTimecardController extends ErrorHandlingController {
 	public @ResponseBody
 	HourTimecardDto saveOrUpdateHourTimecard(@RequestBody HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HourTimecardController -> saveOrUpdateHourTimecard");
+		Boolean result = true;
 		try {
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
@@ -87,12 +88,12 @@ public class HourTimecardController extends ErrorHandlingController {
 				 Boolean calculateEmployeeFringes = hourTimecardDto.getIsEnableFringes() == 1 ? false : true;
 				//Calculating Fringes
 				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-					Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, false);
+					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, false);
 					if (!result) {
 						hourTimecardDto.setFringeStatus("fringeError");
 					}
 				} else {
-					Boolean result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true);
+					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true);
 					if (!result) {
 						hourTimecardDto.setFringeStatus("fringeError");
 					}
@@ -111,7 +112,15 @@ public class HourTimecardController extends ErrorHandlingController {
 	Boolean recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		logger.info("HourTimecardController -> recalculateFringes");
 		try {
-			return fringeService.calculateTimeCardFringes(timecardHeaderId, userId, true, calculateAccruals);
+			boolean result = true;
+			long tchId = 0L;
+			result = fringeService.calculateTimeCardFringes(timecardHeaderId, userId, true, calculateAccruals);
+			if (result) {
+				// update TCH  calc Error to 0
+				tchId = (long) timecardHeaderId;
+				fringeService.updateTimecardHeaderErrorFlag(tchId, false);
+			}
+			return result;
 		} catch (Exception e) {
 			throw e;
 		}
