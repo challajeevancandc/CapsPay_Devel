@@ -64,7 +64,6 @@ public class GtnServiceHelper {
 						if ("CA".equalsIgnoreCase(grossRow.getWorkCountry()) || "CAN".equalsIgnoreCase(grossRow.getWorkCountry())) {
 							gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
 						}
-						
 						return;
 					}
 				}

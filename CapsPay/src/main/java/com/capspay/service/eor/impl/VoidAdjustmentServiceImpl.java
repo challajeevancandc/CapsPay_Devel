@@ -96,7 +96,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes);
 		} else if ("WRONG_EMPLOYEE".equalsIgnoreCase(adjustmentType)) {
-			return "Success";
+			return "Success";			
 		} else if ("WAGE_MOVE".equalsIgnoreCase(adjustmentType)) {
 			return "Success";
 		}

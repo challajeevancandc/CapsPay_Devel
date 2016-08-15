@@ -157,7 +157,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
 				try {
 					gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);
-					gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
+					
+					if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
+						gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
+					}
 				} catch (Exception e) {
 					result.setStatus(ERRORED);
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
@@ -168,6 +171,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
 				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
 			} else {
+				if (batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
+					// Create offsetting deduction and recoup
+					gtnService.processVoidAdjustments(invoiceGroupId, updateUser, batchInfo.getVoidType(), batchInfo.getIsNetReturned());
+				}
 				result.setStatus(PROCESSED);
 			}
 		}

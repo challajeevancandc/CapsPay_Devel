@@ -556,6 +556,16 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	public void processVoidAdjustments(final Long invoiceGroupId, final Integer updateUser, String voidType, int isNetReturned) {
+		logger.info("GtnCalculationDaoImpl -> updatePsPaySheetForGarnishment");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		params.put("isNetReturned", isNetReturned);
+		params.put("voidType", voidType);
+		sessionTemplate.update("gtnCalculationSqlMap.processVoidAdjustments", params);
+	}
+	@Override
 	public SubmitReportAudit saveSubmitReportAuditRow(SubmitReportAudit auditRow) {
 		auditRow = entityManager.merge(auditRow);
 		entityManager.flush();

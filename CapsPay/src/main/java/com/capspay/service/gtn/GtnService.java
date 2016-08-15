@@ -86,4 +86,6 @@ public interface GtnService {
 
 	void processGarnishments(Long invoiceGroupId, List<GtnPsDeductionDto> employeeGarnishments) throws Exception;
 
+	void processVoidAdjustments(Long invoiceGroupId, Integer updateUser, String voidType, int isNetReturned);
+
 }

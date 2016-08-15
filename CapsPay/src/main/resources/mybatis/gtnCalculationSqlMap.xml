@@ -19,7 +19,9 @@
 		        cl.client_id AS clientId,
 		        cl.wc_group_id AS wcGroupId,
 		        cp.project_id AS projectId,
-		        tcha.Adjustment_Type AS adjustmentType
+		        tcha.Adjustment_Type AS adjustmentType,
+		        tcha.Void_Type AS voidType,
+		        tcha.Is_Net_Returned AS isNetReturned
 		FROM    Capspay.pa_batch pb WITH (NOLOCK) 
 		        INNER JOIN Capspay.cl_project cp  WITH (NOLOCK) ON cp.project_id = pb.project_id
 		        LEFT JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Batch_Id = pb.Batch_Id AND tch.is_deleted = 0
@@ -406,4 +408,8 @@
 	 <select id="getGarnishmentWorkPeriodList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnGarnishmentWorkPeriod">
 	 	EXEC [CapsPay].[usp_gtn_get_garnishment_work_period_list] #{invoiceGroupId}, #{eorEmployeeId}, #{eorEmployeeGarnishmentId}
 	 </select>
+	 
+	 <update id="processVoidAdjustments" parameterType="java.util.Map">
+	 	EXEC [CapsPay].[usp_gtn_process_void_adjustment] #{invoiceGroupId}, #{updateUser}, #{voidType}, #{isNetReturned}
+	 </update>
 </mapper>

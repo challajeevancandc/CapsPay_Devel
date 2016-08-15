@@ -39,6 +39,10 @@ public class GtnBatchInfoDto implements Serializable {
 	
 	private String adjustmentType;
 	
+	private String voidType;
+	
+	private int isNetReturned;
+	
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -149,6 +153,22 @@ public class GtnBatchInfoDto implements Serializable {
 
 	public void setAdjustmentType(String adjustmentType) {
 		this.adjustmentType = adjustmentType;
+	}
+
+	public String getVoidType() {
+		return voidType;
+	}
+
+	public void setVoidType(String voidType) {
+		this.voidType = voidType;
+	}
+
+	public int getIsNetReturned() {
+		return isNetReturned;
+	}
+
+	public void setIsNetReturned(int isNetReturned) {
+		this.isNetReturned = isNetReturned;
 	}
 
 }
