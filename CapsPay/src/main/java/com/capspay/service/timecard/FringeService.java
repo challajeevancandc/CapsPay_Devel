@@ -16,5 +16,7 @@ public interface FringeService {
 	List<TimeCardMessageDto> getTimecardMessagesList(Integer timecardHeaderId);
 	
 	Integer checkTimecardIsErrored(Long timecardHeaderId);
+	
+	public boolean updateTimecardHeaderErrorFlag(long timecardHeaderId, boolean error);
 
 }
