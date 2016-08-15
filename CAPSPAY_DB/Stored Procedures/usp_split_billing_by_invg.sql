@@ -108,7 +108,7 @@ AS
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4 ON ps.eor_employee_w4_fed_id = w4.eor_employee_w4_fed_id
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_address_id = ps.eor_employee_address_res_id
           WHERE           inv.invoice_group_id = @P_Invoice_Group_Id
-                          AND tcha.is_negative_adjustment IS NULL
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND inv.is_deleted = 0
 
           CREATE INDEX Ix_#tmp_work_billing1
@@ -293,7 +293,7 @@ AS
                 INNER JOIN      #tmp_work_multi_tc_emp dup ON dup.eor_employee_id = zz.eor_employee_id
                                                               AND dup.work_period_w = tch.work_period_w
                 LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                WHERE           tcha.is_negative_adjustment IS NULL
+                WHERE           isnull(tcha.is_negative_adjustment, 0) = 0
                                 AND tch.is_deleted = 0
 
                 IF OBJECT_ID('tempdb..#tmp_work_billing2') IS NOT NULL
@@ -824,7 +824,7 @@ AS
                                                                                           -- AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                           AND tcha.is_deleted = 0
                             WHERE           bill.is_deleted = 0
-                                            AND tcha.is_negative_adjustment IS NULL
+                                            AND isnull(tcha.is_negative_adjustment, 0) = 0
                             GROUP           BY
                              bill.eor_employee_id,
                              bill.work_period_w,
@@ -1018,7 +1018,7 @@ AS
                 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4 ON ps.eor_employee_w4_fed_id = w4.eor_employee_w4_fed_id
                 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr ON emp_addr.eor_employee_address_id = ps.eor_employee_address_res_id
                 WHERE           inv.invoice_group_id = @P_Invoice_Group_Id
-                                AND tcha.is_negative_adjustment IS NULL
+                                AND isnull(tcha.is_negative_adjustment, 0) = 0
                                 AND inv.is_deleted = 0
             END
 
@@ -2466,7 +2466,7 @@ AS
                                                                                     -- AND isnull(tcha.is_negative_adjustment, 0) = 0
                                                                                     AND tcha.is_deleted = 0
                       WHERE           bill.is_deleted = 0
-                                      AND tcha.is_negative_adjustment IS NULL
+                                      AND isnull(tcha.is_negative_adjustment, 0) = 0
                       GROUP           BY
                        bill.timecard_header_id,
                        bill.line_type,
@@ -3053,7 +3053,7 @@ AS
                                                     AND inv.is_deleted = 0
                                                     AND inv.invoice_group_id = @P_Invoice_Group_Id
           WHERE           bill.is_deleted = 0
-                          AND tcha.is_negative_adjustment IS NULL
+                          AND isnull(tcha.is_negative_adjustment, 0) = 0
           GROUP           BY
             bill.timecard_header_id,
             bill.timecard_day_id,

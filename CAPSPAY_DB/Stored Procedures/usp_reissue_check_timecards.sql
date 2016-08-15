@@ -1,4 +1,4 @@
-ALTER PROCEDURE Capspay.usp_reissue_check_timecards (@P_Reissue_Batch_Id      BIGINT,
+CREATE PROCEDURE Capspay.usp_reissue_check_timecards (@P_Reissue_Batch_Id      BIGINT,
                                                       @P_Original_Pay_Sheet_Id VARCHAR(Max),
                                                       @P_User_Id               INT,
                                                       @P_Batch_Notes           VARCHAR(255),

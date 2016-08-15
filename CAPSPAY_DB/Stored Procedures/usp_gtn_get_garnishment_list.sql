@@ -160,7 +160,7 @@ AS
           LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
 																		
-                                                                        AND tcha.is_negative_adjustment = 0
+                                                                        AND ISNULL(tcha.is_negative_adjustment,0) = 0
                                                                         AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR tcha.is_adjust_eor = 1)
                                                                         AND tch.is_deleted = 0
@@ -315,7 +315,7 @@ AS
 															AND Ps.eor_employee_id = tch.eor_employee_id	
           LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
-                                                                        AND tcha.is_negative_adjustment = 0
+                                                                        AND ISNULL(tcha.is_negative_adjustment,0) = 0
                                                                         AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR tcha.is_adjust_eor = 1)
                                                                         AND tch.is_deleted = 0
