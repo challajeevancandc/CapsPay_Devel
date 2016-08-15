@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -714,7 +716,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	            if (dow != null && ("1".equals(dow) || "7".equals(dow) || "H".equalsIgnoreCase(dow))) {
 					odpfringeDetails.setDayOfWeek(dow);
 				} else {
-					odpfringeDetails.setDayOfWeek("");
+					odpfringeDetails.setDayOfWeek(EMPTY_STRING);
 				}
 
 					odpfringeDetails.setMultiplier(tcg.getMultiplier());
@@ -1071,7 +1073,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			fringeDetails.setFringeQuantity(new BigDecimal("0.0000"));
 			fringeDetails.setFringeAmount(BigDecimal.ZERO);
 			fringeDetails.setFringeRate(new BigDecimal("0.000000"));
-			fringeDetails.setCalculatedBy("");
+			fringeDetails.setCalculatedBy(EMPTY_STRING);
 			return;
 
 		}
@@ -2064,6 +2066,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	}
 	
+	@Override
+	public Integer checkTimecardIsErrored(Long timecardHeaderId) {
+		return fringeDao.checkTimecardIsErrored(timecardHeaderId);
+	}
+	
 	public List<TimeCardMessageDto> getTimecardMessagesList(Integer timecardHeaderId) {
 		
 		return 	timecardMessageDao.getTimecardMessagesList(timecardHeaderId);
@@ -2084,6 +2091,5 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public void setFringeDao(FringeDao fringeDao) {
 		this.fringeDao = fringeDao;
 	}
-
 	
 }
