@@ -100,7 +100,8 @@ public class HtgServiceImpl implements HtgService
 	SimpleDateFormat sdfShort = new SimpleDateFormat("MM/dd");
 	
 	@Override
-	public void applyHtgRules(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws Exception {
+	public void applyHtgRules(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgMpRule mpRule, 
+			HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws Exception {
 		
 		BigDecimal totalHours = BigDecimal.ZERO;
 		BigDecimal meal1Hours = BigDecimal.ZERO;
@@ -555,7 +556,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setMultiplier(100);
 			tcg.setCalcPayRate(timecardDay.getHourlyPayRate());
 			tcg.setGross(timecardDay.getHourlyPayRate().multiply(timecardDay.getTravelHours()).setScale(2, RoundingMode.HALF_UP));
-			tcg.setPensionHours(BigDecimal.ZERO);
+			tcg.setPensionHours(timecardDay.getTravelHours());
 			tcg.setHourlyPayRate(timecardDay.getHourlyPayRate());
 			timecardDay.setTotalGross(timecardDay.getTotalGross().add(tcg.getGross()));
 			timecardDay.getTimecardGrossList().add(tcg);
