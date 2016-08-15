@@ -426,7 +426,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 							store : '{deductionCalcOnList}'
 						},
 						reference : 'calculateOnCmb',
-						name : 'calculateOn'
+						name : 'calculateOn',
+						listeners : {
+							change : 'onEorDeductionCalculateOnSelect'
+						}
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,

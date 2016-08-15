@@ -1242,12 +1242,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	loadEorEmployeeI9TabList : function() {
 		var me = this;
-		var eorEmployeeDeductionStore = me.getStore('eorEmployeeI9ListTab');
+		var eorEmployeeI9Store = me.getStore('eorEmployeeI9ListTab');
 		if (me.lookupReference('eorEmployeeId').getValue()) {
-			eorEmployeeDeductionStore.getProxy().setExtraParams({
+			eorEmployeeI9Store.getProxy().setExtraParams({
 				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
 			});
-			eorEmployeeDeductionStore.load();
+			eorEmployeeI9Store.load();
 		}
 	},
 	
@@ -2965,6 +2965,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		}
 	},
 	
+	onEorDeductionCalculateOnSelect : function(cmb, record, eOpts) {
+		var me = this;
+		if (me.lookupReference('calculateOnCmb').getValue() == 'F') {
+			me.lookupReference('calculateByCmb').setValue('F');
+			me.lookupReference('calculateByCmb').setDisabled(true);
+		} else {
+			me.lookupReference('calculateByCmb').setDisabled(false);
+		}
+	},
+	
 	onAddUpdateEorEmployeeDeductionBtnClick : function(btn) {
 		var me = this;
 		me.currentForm = me.lookupReference('eorEmployeeDeductionForm');
@@ -2998,9 +3008,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		var me = this;
 		me.isBillableDeduction = false;
 		me.lookupReference('eorEmployeeDeductionForm').reset();
+		me.lookupReference('calculateByCmb').enable();
 		me.refreshClientList();
 		me.hideTKFields();
-		
 	},
 	
 	onDeleteEorEmployeeDeductionBtnClick : function(btn) {
