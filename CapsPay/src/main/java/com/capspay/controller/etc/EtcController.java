@@ -142,7 +142,7 @@ public class EtcController extends ErrorHandlingController {
 		return submitReportService.buildReport(parameters);
 	}
 	
-	@RequestMapping(value = "/etcController/getEmpoyeeCheck", method = RequestMethod.GET, headers = "Accept=application/json")
+	@RequestMapping(value = "/etcController/getEmpoyeeCheck", method = RequestMethod.POST, headers = "Accept=application/json")
 	public Map<String, String> getEmpoyeeCheck(@RequestBody EtcReportParameters etcReportParams) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
@@ -167,7 +167,7 @@ public class EtcController extends ErrorHandlingController {
 		return this.submitReportService.buildReport(params);
 	}
 	
-	@RequestMapping(value = "/etcController/getEmployeeEarningReport", method = RequestMethod.GET, headers = "Accept=application/json")
+	@RequestMapping(value = "/etcController/getEmployeeEarningReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody Map<String, String> getEmployeeEarningReport(@RequestBody EtcReportParameters etcReportParams) throws Exception {
 		Map<String, String> params = new HashMap<String, String>();
 		
@@ -304,13 +304,13 @@ public class EtcController extends ErrorHandlingController {
 		return submitReportService.buildReport(params);
 	}
 	
-	@RequestMapping(value = "/etcController/displayTimeCardReport", method = RequestMethod.GET, headers = "Accept=application/json")
+	@RequestMapping(value = "/etcController/displayTimeCardReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody Map<String, String> displayTimeCardReport(@RequestBody  EtcTimecardDto etcTimecardDto) throws Exception {
 		Map<String, String> parameters = new HashMap<String, String>();
 		return submitReportService.buildReport(parameters);
 	}
 	
-	@RequestMapping(value = "/etcController/displayPointZeroReport", method = RequestMethod.GET, headers = "Accept=application/json")
+	@RequestMapping(value = "/etcController/displayPointZeroReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody Map<String, String> displayPointZeroReport(@RequestBody  EtcTimecardDto etcTimecardDto) throws Exception {
 		Map<String, String> parameters = new HashMap<String, String>();
 		return submitReportService.buildReport(parameters);
