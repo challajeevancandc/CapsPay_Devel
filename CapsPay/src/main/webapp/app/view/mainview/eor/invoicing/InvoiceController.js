@@ -747,16 +747,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController',
 			//jsonData : formValues,
 			success : function(response) {
 				try {
-					if(isReloadGrid)
+					if (isReloadGrid) {
 						viewController.reloadGrid(currentGrid,	currentForm);
-					if(message != '' && message != null){
+						me.getStore('invoiceOfficeComboList').insert(0,{'officeId' : null, 'processCenterName' : '* - ALL OFFICES'});
+						me.lookupReference('cmbInvoiceOffice').setValue(1);
+					}
+					if (message != '' && message != null) {
 						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
 					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 				}
 			},
 			failure : function(response) {
