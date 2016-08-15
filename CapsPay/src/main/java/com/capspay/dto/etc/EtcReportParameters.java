@@ -13,6 +13,8 @@ public class EtcReportParameters implements Serializable {
 
 	private String clientId;
 
+	private String ProjectId;
+
 	private String isCheckStub;
 
 	private String userId;
@@ -46,11 +48,11 @@ public class EtcReportParameters implements Serializable {
 	private String checkDateTo;
 
 	private String aggregateBy;
-	
+
 	private String invoiceNumberFrom;
-	
+
 	private String invoiceNumberTo;
-	
+
 	private String orderBy;
 
 	public String getEorId() {
@@ -83,6 +85,14 @@ public class EtcReportParameters implements Serializable {
 
 	public void setClientId(String clientId) {
 		this.clientId = clientId;
+	}
+
+	public String getProjectId() {
+		return ProjectId;
+	}
+
+	public void setProjectId(String projectId) {
+		ProjectId = projectId;
 	}
 
 	public String getIsCheckStub() {
