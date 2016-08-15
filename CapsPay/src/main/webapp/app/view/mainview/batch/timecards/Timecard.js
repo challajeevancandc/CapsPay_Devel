@@ -8,11 +8,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 	extend : 'Ext.container.Container',
 	xtype : 'batch-timecard',
 	title : 'Timecards',
-	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.batch.timecards.TimecardController',
-			'CapsPay.view.mainview.batch.timecards.TimecardModel',
-			'CapsPay.view.mainview.batch.timecards.TimecardForm',
-			'CapsPay.view.common.CustomGrid' ],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.batch.timecards.TimecardController', 'CapsPay.view.mainview.batch.timecards.TimecardModel', 'CapsPay.view.mainview.batch.timecards.TimecardForm', 'CapsPay.view.common.CustomGrid'],
 	controller : 'batch-timecard-viewctrl',
 	viewModel : {
 		type : 'batch-timecard-viewmodel'
@@ -26,39 +22,39 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
 		region : 'center',
 		xtype : 'customgrid',
 		enableGridFilter : true,
 		viewConfig : {
-            getRowClass :function(record, rowIndex, rowParams, store) {
-                  if (record.get('batchType') == 'Adjustment' || record.get('batchType') == "Reissue-Checks") {
-                         if (record.get('isChecksPrinted') === 1) {
-                                return 'bw-grid-adjustment-cp';
-                         } else {
-                                return 'bw-grid-adjustment';
-                         }
-                  } else {
-                         if (record.get('isChecksPrinted') === 1) {
-                                return 'bw-grid-cp';
-                         } else {
-                                if ((record.get('occupationCode') != null) && (record.get('occupationCode') == '***')) {
-                                       return 'bw-grid-adjustment-cp';
-                                } else {
-                                       return 'bw-grid-open';
-                                }
-                         }
-                  }
-            }
+			getRowClass : function(record, rowIndex, rowParams, store) {
+				if (record.get('batchType') == 'Adjustment' || record.get('batchType') == "Reissue-Checks") {
+					if (record.get('isChecksPrinted') === 1) {
+						return 'bw-grid-adjustment-cp';
+					} else {
+						return 'bw-grid-adjustment';
+					}
+				} else {
+					if (record.get('isChecksPrinted') === 1) {
+						return 'bw-grid-cp';
+					} else {
+						if ((record.get('occupationCode') != null) && (record.get('occupationCode') == '***')) {
+							return 'bw-grid-adjustment-cp';
+						} else {
+							return 'bw-grid-open';
+						}
+					}
+				}
+			}
 		},
 		titleText : ' ',
 		reference : 'timecardGrid',
 		selModel : {
 			mode : 'MULTI'
 		},
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
-			//enableOverflow : true,
+			// enableOverflow : true,
 			dock : 'top',
 			defaults : {
 				xtype : 'displayfield',
@@ -66,7 +62,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				labelAlign : 'top',
 				margin : '0 0 0 20'
 			},
-			items : [ {
+			items : [{
 				xtype : 'checkbox',
 				fieldLabel : 'Notes',
 				reference : 'cbNotes'
@@ -84,12 +80,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'dummy',
 				reference : 'saerchField',
 				labelStyle : 'visibility:hidden;',
-				items : [ {
+				items : [{
 					xtype : 'button',
 					text : 'Search',
 					reference : 'btnSearch',
 					handler : 'onSearchBtnClick'
-				} ]
+				}]
 			}, {
 				fieldLabel : 'Timecards',
 				reference : 'dspTimecards'
@@ -111,8 +107,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			}, {
 				fieldLabel : 'Created Date',
 				reference : 'dspCreatedDate'
-			},
-			{
+			}, {
 				fieldLabel : 'Batch Status',
 				hidden : true,
 				reference : 'hiddenBatchStatus'
@@ -122,17 +117,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		],
 		enablePaging : {
 			storeName : '{timecardList}',
-			buttons : [ {
+			buttons : [{
 				xtype : 'button',
 				text : 'New Timecard',
 				iconCls : 'addTimecard-icon',
 				handler : 'onNewTimecardBtnClick',
 				reference : 'newTimecardBtn'
 			},
-			/*{
-				xtype : 'tbseparator',
-				reference : 'newTimecardBtnSep'
-			},*/
+			/*
+			 * { xtype : 'tbseparator', reference : 'newTimecardBtnSep' },
+			 */
 			{
 				xtype : 'button',
 				text : 'New Hour Card',
@@ -140,12 +134,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				handler : 'onNewHourcardBtnClick',
 				reference : 'newHourcardBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'newHourcardBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'newHourcardBtnSep' },
+			 */
+
 			{
 				xtype : 'button',
 				text : 'Edit Timecard',
@@ -153,10 +146,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				handler : 'onEditTimecardBtnClick',
 				reference : 'editTimecardBtn'
 			},
-			/*{
-				xtype : 'tbseparator',
-				reference : 'editTimecardBtnSep'
-			}, */
+			/*
+			 * { xtype : 'tbseparator', reference : 'editTimecardBtnSep' },
+			 */
 			{
 				xtype : 'button',
 				text : 'Delete Timecard',
@@ -164,12 +156,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				handler : 'onDeleteTimecardBtnClick',
 				reference : 'deleteTimecardBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'deleteTimecardBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'deleteTimecardBtnSep' },
+			 */
+
 			{
 				xtype : 'button',
 				text : 'Notes',
@@ -177,45 +168,40 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				handler : 'onNotesBtnClick',
 				reference : 'notesBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'notesBtnSep'
-			},*/
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'notesBtnSep' },
+			 */
 			{
 				text : 'Refresh List',
 				handler : 'onRefreshBtnClick',
 				reference : 'refreshBtn'
-			},
-			{
+			}, {
 				xtype : 'button',
 				text : 'Move Cards',
 				handler : 'onMoveCardsBtnClick',
 				reference : 'moveCardsBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'moveCardsBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'moveCardsBtnSep' },
+			 */
+
 			{
 				xtype : 'button',
 				text : 'Change Location',
 				handler : 'onChangeLocationBtnClick',
 				reference : 'changeLocationBtn'
 			}
-			/*,
-			
-			{
-				xtype : 'tbseparator',
-				reference : 'changeLocationBtnSep'
-			}*/
-			
+			/*
+			 * ,
+			 *  { xtype : 'tbseparator', reference : 'changeLocationBtnSep' }
+			 */
+
 			]
 		},
-		
-		columns : [ {
+
+		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
@@ -259,14 +245,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			flex : 1,
 			dataIndex : 'lastName',
 			filterField : true
-			
+
 		}, {
 			text : 'First Name',
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'firstName',
 			filterField : true
-		} , {
+		}, {
 			text : 'SSN',
 			minWidth : 100,
 			flex : 1,
@@ -287,7 +273,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 100,
 			dataIndex : 'startOfWeek',
 			filterField : true
-		},{
+		}, {
 			text : 'Union',
 			minWidth : 100,
 			dataIndex : 'unions',
@@ -307,7 +293,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 150,
 			align : 'right',
 			dataIndex : 'totalGross',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			filterField : true
 		}, {
 			text : 'Estimated Gross',
@@ -315,7 +301,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			align : 'right',
 			dataIndex : 'estimatedGross',
 			reference : 'estimatedGrossColumn',
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer : Ext.util.Format.numberRenderer('0.00'),
 			filterField : true
 		}, {
 			text : 'Timecard Type',
@@ -342,13 +328,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		}, {
 			text : 'Adjusted From',
 			minWidth : 120,
-//			hidden : true,
+			// hidden : true,
 			reference : 'batchAdjustedFromColumn',
 			dataIndex : 'batchAdjustedFrom'
 		}, {
 			text : 'Adjusted To',
 			minWidth : 120,
-//			hidden : true,
+			// hidden : true,
 			reference : 'batchAdjustedToColumn',
 			dataIndex : 'batchAdjustedTo'
 		}, {
@@ -361,7 +347,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'voidType'
-		} ],
+		}],
 		bind : {
 			store : '{timecardList}'
 		},
@@ -369,8 +355,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		listeners : {
 			itemdblclick : 'openTimeCardDetail'
 		}
-	},
-	{
+	}, {
 		xtype : 'form',
 		region : 'south',
 		url : '',
@@ -380,176 +365,147 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		hideCollapseTool : true,
 		header : false,
 		maxHeight : 105,
-		dockedItems : [ {
+		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
 			reference : 'bottomToolbar',
-			//enableOverflow : true,
+			// enableOverflow : true,
 			defaults : {
 				xtype : 'button'
 			},
-			items : [ {
+			items : [{
 				text : 'Save',
 				handler : 'onSaveBtnClick',
 				iconCls : 'save-icon',
 				reference : 'tbSaveBtn'
 			},
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbSaveBtnSep'
-			},
-			*/
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbSaveBtnSep' },
+			 */
 			{
 				text : 'Clear',
 				handler : 'onClearBtnClick',
 				reference : 'tbClearBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbClearBtnSep'
-			}, */
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbClearBtnSep' },
+			 */
+
 			{
 				text : 'Employee',
 				handler : 'onEmployeeBtnClick',
 				reference : 'tbEmployeeBtn'
-			}, 
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbEmployeeBtnSep'
-			}, */
+			},
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbEmployeeBtnSep' },
+			 */
 			{
 				text : 'Eor-Emp',
 				handler : 'onEorEmployeeBtnClick',
 				reference : 'tbEorEmployeeBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbEorEmployeeBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbEorEmployeeBtnSep' },
+			 */
+
 			{
 				text : 'Match',
 				handler : 'onMatchBtnClick',
 				reference : 'tbMatchBtn'
 			},
 			/*
-			{
-				xtype : 'tbseparator',
-				reference : 'tbMatchBtnSep'
-			},*/
-			
+			 * { xtype : 'tbseparator', reference : 'tbMatchBtnSep' },
+			 */
+
 			{
 				text : 'Compute Batch',
 				handler : 'onComputeBatchBtnClick',
 				iconCls : 'compute-icon',
 				reference : 'tbComputeBatchBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbComputeBatchBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbComputeBatchBtnSep' },
+			 */
+
 			{
 				text : 'Compute ALL',
 				handler : 'onComputeAllBtnClick',
 				iconCls : 'compute-icon',
 				reference : 'tbComputeAllBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbComputeAllBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbComputeAllBtnSep' },
+			 */
+
 			{
 				text : 'Reject Batch',
 				hidden : true,
 				handler : 'onRejectBatchBtnClick',
 				reference : 'tbRejectBatchBtn'
-			}, 
-			
-			/*{
-				xtype : 'tbseparator',
-				hidden : true,
-				reference : 'tbRejectBatchBtnSep'
 			},
-			{
-				text : 'Calc Billing',
-				hidden : true,
-				handler : 'onCalcBillingBtnClick',
-				reference : 'tbCalcBillingBtn'
-			},
-			{
-				xtype : 'tbseparator',
-				hidden : true,
-				reference : 'tbCalcBillingSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', hidden : true, reference : 'tbRejectBatchBtnSep' }, { text : 'Calc Billing', hidden : true, handler : 'onCalcBillingBtnClick', reference : 'tbCalcBillingBtn' }, { xtype : 'tbseparator', hidden : true, reference : 'tbCalcBillingSep' },
+			 */
+
 			{
 				text : 'TC Rpt',
 				handler : 'onTCReportBtnClick',
 				iconCls : 'table-icon',
 				reference : 'tbTCReportBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbTCReportBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbTCReportBtnSep' },
+			 */
+
 			{
 				text : 'Audit Rpt',
 				handler : 'onAuditReportBtnClick',
 				reference : 'tbAuditReportBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbAuditReportBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbAuditReportBtnSep' },
+			 */
+
 			{
 				text : 'PointZero',
 				handler : 'onPointZeroBtnClick',
 				iconCls : 'pt-zero-icon',
 				reference : 'tbPointZeroBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbPointZeroBtnSep'
-			}, */
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbPointZeroBtnSep' },
+			 */
+
 			{
 				text : 'Pre-Invoice',
 				hidden : true,
 				handler : 'onPreInvoiceBtnClick',
 				reference : 'tbPreInvoiceBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				hidden : true,
-				reference : 'tbPreInvoiceBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', hidden : true, reference : 'tbPreInvoiceBtnSep' },
+			 */
+
 			{
 				text : 'Display Reports',
 				hidden : true,
 				handler : 'onDisplayReportBtnClick',
 				reference : 'tbDisplayReportBtn'
-			}, 
-			
-			/*{
-				xtype : 'tbseparator',
-				hidden : true,
-				reference : 'tbDisplayReportBtnSep'
-			}, */
-			
+			},
+
+			/*
+			 * { xtype : 'tbseparator', hidden : true, reference : 'tbDisplayReportBtnSep' },
+			 */
+
 			{
 				text : 'Approve Batch',
 				handler : 'onApproveBatchBtnClick',
@@ -557,25 +513,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				hidden : true,
 				reference : 'tbApproveBatchBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				reference : 'tbApproveBatchBtnSep'
-			},*/ 
-			
+
+			/*
+			 * { xtype : 'tbseparator', reference : 'tbApproveBatchBtnSep' },
+			 */
+
 			{
 				text : 'ReOpen Batch',
 				hidden : true,
 				handler : 'onReOpenBatchBtnClick',
 				reference : 'tbReOpenBatchBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				hidden : true,
-				reference : 'tbReOpenBatchBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', hidden : true, reference : 'tbReOpenBatchBtnSep' },
+			 */
+
 			{
 				text : 'Batch is Complete',
 				hidden : true,
@@ -583,13 +536,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				handler : 'onBatchCompleteBtnClick',
 				reference : 'tbBatchCompleteBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				hidden : true,
-				reference : 'tbBatchCompleteBtnSep'
-			}, */
-			
+
+			/*
+			 * { xtype : 'tbseparator', hidden : true, reference : 'tbBatchCompleteBtnSep' },
+			 */
+
 			{
 				text : 'Submit Batch to CAPS',
 				hidden : true,
@@ -597,13 +548,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				itemId : 'tbReceivedByCapsBtnItemId',
 				reference : 'tbReceivedByCapsBtn'
 			},
-			
-			/*{
-				xtype : 'tbseparator',
-				hidden : true,
-				reference : 'tbReceivedByCapsBtnSep'
-			},*/
-			
+
+			/*
+			 * { xtype : 'tbseparator', hidden : true, reference : 'tbReceivedByCapsBtnSep' },
+			 */
+
 			{
 				text : 'Review Batch',
 				hidden : true,
@@ -613,27 +562,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				text : 'Batch Entry Audit',
 				handler : 'onBatchEntryAuditBtnClick',
 				reference : 'batchEntryAuditBtn'
-			} ]
-		} ],
-		
+			}]
+		}],
+
 		items : [{
 			xtype : 'batch-timecardform',
 			reference : 'timecardForm'
 		}]
 	}
-	
-	/*{
-		xtype : 'batch-timecardform',
-		region : 'south',
-		url : '',
-		flex : 1,
-		split : true,
-		collapsible : true,
-		hideCollapseTool : true,
-		header : false,
-		maxHeight : 105,
-		reference : 'timecardForm'
-	}*/
+
+	/*
+	 * { xtype : 'batch-timecardform', region : 'south', url : '', flex : 1, split : true, collapsible : true, hideCollapseTool : true, header : false, maxHeight : 105, reference : 'timecardForm' }
+	 */
 	],
 	listeners : {
 		afterrender : 'afterTimecardsWindowRender',

@@ -5296,9 +5296,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 	},
 	onRecalcFringesBtnClick : function (btn) {
 		var me = this;
-		me.recalculateFringes();
+		me.checkRecalculateFringesIsErrored();
 	},
-	recalculateFringes : function() {
+	checkRecalculateFringesIsErrored : function() {
 		// write code here to recalculate fringes
 		var me = this;
 		try {
@@ -5312,7 +5312,41 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				'userId' : Helper.getLoginUserId(),
 				'calculateAccruals' : calculateAccruals
 			};
-			var storeObject = Helper.getStoreObject('crewTimecardController/recalculateFringes' , 'CapsPay.model.timecard.CrewTimecard', params, false);
+			
+			var paramsObject = {
+					'timecardHeaderId' : me.crewTimecardData.timecardHeaderId
+				};
+			
+			Ext.Ajax.request({
+				url : 'fringeController/checkTimecardIsErrored',
+				timeout: 360000, //120 seconds
+				method : 'GET',
+				params : paramsObject,
+				//jsonData : formValues,
+				success : function(response) {
+					try {
+						var result = Ext.decode(response.responseText);
+						if (result == 0) {
+							me.recalculateFringes('crewTimecardController/recalculateFringes', params);
+						} else {
+							Helper.showMessage("Error", "Timecard has errored before. Please compute it again.", null, Ext.MessageBox.ERROR);
+						}
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
+			});
+			/*var storeObject = Helper.getStoreObject('crewTimecardController/recalculateFringes' , 'CapsPay.model.timecard.CrewTimecard', params, false);
 			storeObject.load(function(records, operation, success) {
 				if (success) {
 					var crewTimecardDetail = Ext.decode(operation._response.responseText);
@@ -5327,13 +5361,42 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						// WRITE CODE HER TO SHOW THE FRINGE ERROR WINDOW
 					}
 				}
-			});
+			});*/
 		} catch (e) {
 		 Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 		 throw e;
 		}
 
 	},
+	recalculateFringes : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 360000, //120 seconds
+			method : 'GET',
+			params : paramsObject,
+			//jsonData : formValues,
+			success : function(response) {
+				try {
+					var result = Ext.decode(response.responseText);
+					
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	onDeductionsBtnClick : function (btn) {
 		var me = this;
 		var deductionView = null;
