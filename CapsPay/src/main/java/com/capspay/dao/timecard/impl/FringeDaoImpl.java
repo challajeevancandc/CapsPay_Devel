@@ -234,6 +234,11 @@ public class FringeDaoImpl implements FringeDao {
 		return result;
 	}
 	
+	@Override
+	public Integer checkTimecardIsErrored(Long timecardHeaderId) {
+		logger.info("FringeDaoImpl -> checkTimecardIsErrored");
+		return sessionTemplate.selectOne("fringeSqlMap.checkTimecardIsErrored", timecardHeaderId);
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

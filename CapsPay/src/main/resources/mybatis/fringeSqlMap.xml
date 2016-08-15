@@ -468,5 +468,12 @@
 		EXEC capspay.usp_htg_tc_employee_fringe_to_tc_gross_insert #{batchId}, #{timecardHeaderId}, #{updateUser}; 		
 	</select>
 	
+	<select id="checkTimecardIsErrored" parameterType="java.lang.Long" resultType="java.lang.Integer">
 	
+		SELECT  tch.Is_Calc_Error AS isErrored
+		FROM    CapsPay.Tc_Timecard_Header tch
+		WHERE   tch.Timecard_Header_Id = #{timecardHeaderId}
+		        AND tch.Is_Deleted = 0;	
+	
+	</select>
 </mapper>

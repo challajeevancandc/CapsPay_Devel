@@ -47,11 +47,14 @@ public class FringeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-
+	
+	@RequestMapping(value = "/fringeController/checkTimecardIsErrored", method = RequestMethod.GET, headers = "Accept=application/json")
+	public Integer checkTimecardIsErrored(Long timecardHeaderId) {
+		return fringeService.checkTimecardIsErrored(timecardHeaderId);
+	}
 	
 	public void setFringeService(FringeService fringeService) {
 		this.fringeService = fringeService;
 	}
-	
 	
 }

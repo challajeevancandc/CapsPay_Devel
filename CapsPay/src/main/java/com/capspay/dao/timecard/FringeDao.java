@@ -51,5 +51,7 @@ public interface FringeDao {
 	public Integer insertPayCardGrossForEmployeeFringe(TimecardFringeDto fringeRuleDetailDto);
 	
 	public Integer refreshTimecardHeader(TimecardHeaderDto timecardHeaderDto);
+	
+	public Integer checkTimecardIsErrored(Long timecardHeaderId);
 
 }

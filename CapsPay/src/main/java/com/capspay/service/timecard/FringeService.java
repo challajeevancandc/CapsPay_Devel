@@ -14,5 +14,7 @@ public interface FringeService {
 	boolean calculateTimeCardFringes(long idTimecardHeader, int idUser, boolean calcEmployeeFringes, boolean calcAccruals);
 	
 	List<TimeCardMessageDto> getTimecardMessagesList(Integer timecardHeaderId);
+	
+	Integer checkTimecardIsErrored(Long timecardHeaderId);
 
 }
