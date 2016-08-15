@@ -151,19 +151,20 @@ AS
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                                     AND inv.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
-                                                          AND ps.eor_employee_id = ivs.eor_employee_id
-                                                          AND ivs.is_deleted = 0
+          INNER JOIN      Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
+                                                 AND pb.is_deleted = 0													
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
+															AND tch.batch_id = pb.batch_id
+															AND Ps.eor_employee_id = tch.eor_employee_id														
           LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
+																		
                                                                         AND tcha.is_negative_adjustment = 0
                                                                         AND (isnull(tch.timecard_header_adjusted_from_id, 0) = 0
                                                                               OR tcha.is_adjust_eor = 1)
                                                                         AND tch.is_deleted = 0
-          INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
-                                                 AND pb.is_deleted = 0
+
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
           INNER JOIN      Capspay.Em_Employee cl_emp ON proj_emp.employee_id = cl_emp.employee_id
@@ -308,11 +309,9 @@ AS
                                                      AND ps.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
                                                     AND inv.is_deleted = 0
-          INNER JOIN      Capspay.Pr_Invoice_Sheet ivs ON inv.invoice_id = ivs.invoice_id
-                                                          AND ps.eor_employee_id = ivs.eor_employee_id
-                                                          AND ivs.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND tch.is_deleted = 0
+															AND Ps.eor_employee_id = tch.eor_employee_id	
           LEFT JOIN       Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
                                                                         AND tcha.is_negative_adjustment = 0
@@ -320,6 +319,7 @@ AS
                                                                               OR tcha.is_adjust_eor = 1)
                                                                         AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+												 AND inv.invoice_id = pb.invoice_id
                                                  AND pb.is_deleted = 0
           INNER JOIN      Capspay.Em_Project_Employee proj_emp ON tch.project_employee_id = proj_emp.project_employee_id
                                                                   AND proj_emp.is_deleted = 0
