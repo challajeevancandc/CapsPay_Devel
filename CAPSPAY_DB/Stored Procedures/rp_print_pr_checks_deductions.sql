@@ -385,20 +385,21 @@ AS
       LEFT JOIN  Capspay.Pr_vendor vendor2 ON Eor_mtf.Pr_vendor2_id = Vendor2.Pr_vendor_id
 
       LEFT JOIN  (SELECT    Ded.Pay_sheet_id,
-                            isnull(Tcha.Is_void_check, 0) AS Is_void_check,
+                            A.Is_void_check,
                             Ded.Eor_employee_minor_trust_fund_id,
                             SUM(Ded.Amount) AS Trust_fund_amount
-                  FROM      Capspay.Ps_deduction ded
-			   --LEFT OUTER JOIN CapsPay.Ps_Pay_Sheet sheet ON sheet.Pay_Sheet_Id = ded.pay_sheet_void_id AND sheet.Is_Deleted=0
-			   LEFT OUTER JOIN Capspay.Tc_timecard_header tch ON Tch.Pay_sheet_id = Ded.Pay_sheet_id AND Tch.Is_deleted=0
-			   LEFT OUTER JOIN Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id=Tch.Timecard_header_id AND Tcha.Is_deleted=0
+                       FROM            Capspay.Ps_deduction ded
+                       INNER JOIN      (SELECT DISTINCT Tch.Pay_sheet_id,isnull(Tcha.Is_void_check, 0) AS Is_void_check FROM Capspay.Tc_timecard_header tch
+                                                                         
+                       LEFT OUTER JOIN Capspay.Tc_timecard_header_adjustment tcha ON Tcha.Timecard_header_id = Tch.Timecard_header_id
+                                                                                     AND Tcha.Is_deleted = 0 AND Tch.Is_deleted = 0) AS A ON A.Pay_sheet_id = Ded.Pay_sheet_id
                   WHERE     Ded.Is_deleted = 0
                             AND (isnull(@P_Pay_Sheet_Id, '') = ''
                                   OR @P_Pay_Sheet_Id = Ded.Pay_sheet_id)
                             AND Ded.Eor_employee_minor_trust_fund_id <> 0
                   GROUP     BY
                    Ded.Pay_sheet_id,
-                   isnull(Tcha.Is_void_check, 0),
+                   A.Is_void_check,
                    Ded.Eor_employee_minor_trust_fund_id) ded ON Ded.Pay_sheet_id = Sheet.Pay_sheet_id
                                                                 AND Ded.Eor_employee_minor_trust_fund_id = Ded_ytd.Eor_employee_minor_trust_fund_id
       WHERE      (@P_Pay_Sheet_Id = Sheet.Pay_sheet_id)
