@@ -2964,7 +2964,7 @@ AS
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Tc_Timecard_Deduction t1 ON t1.timecard_header_id = tch.timecard_header_id
-                                                              AND (tcha.is_negative_adjustment = 0
+                                                              AND (ISNULL(tcha.is_negative_adjustment,0) = 0
                                                                     OR t1.note LIKE 'System Generated 1-Time Offsetting Deduction for previously Cashed amount%')
           INNER JOIN      Capspay.Pr_Deduction_Type pr ON t1.deduction_type_id = pr.deduction_type_id
                                                           AND pr.is_deleted = 0
