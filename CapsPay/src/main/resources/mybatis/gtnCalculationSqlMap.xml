@@ -32,7 +32,8 @@
 		WHERE   pb.is_deleted = 0
 		        AND cp.is_deleted = 0
 		        AND cl.is_deleted = 0
-		        AND pb.batch_id = #{batchId}; 
+		        AND pb.batch_id = #{batchId}
+		ORDER BY COALESCE(tcha.Is_Negative_Adjustment, 0) DESC; 
 		
 	</select>
 	
