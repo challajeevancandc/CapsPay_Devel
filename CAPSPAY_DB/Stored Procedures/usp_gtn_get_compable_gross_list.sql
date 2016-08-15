@@ -107,7 +107,7 @@ AS
                                  Tcg.scale,
                                  Tcg.is_expense,
                                  Tcg.geocode,
-						   tcg.Project_Employee_Id
+						   COALESCE(tcg.Project_Employee_Id,tch.Project_Employee_Id) AS Project_Employee_Id
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                                 AND Tcd.is_deleted = 0
@@ -178,7 +178,7 @@ AS
                                  Tcg.scale,
                                  Tcg.is_expense,
                                  Tcg.geocode,
-						   tcg.Project_Employee_Id
+						   COALESCE(tcg.Project_Employee_Id,tch.Project_Employee_Id) AS Project_Employee_Id
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                                   AND Tcg.is_deleted = 0
