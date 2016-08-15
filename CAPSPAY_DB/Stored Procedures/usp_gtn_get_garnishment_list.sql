@@ -190,6 +190,7 @@ AS
           LEFT OUTER JOIN Capspay.Hg_State_Min_Wage min_wage ON min_wage.state_code = 'FED'
                                                                 AND min_wage.is_deleted = 0
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
+						  AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND isnull(garn_type.garnishment_type, '') != 'IRS_LEVY'
                           AND isnull(garn_type.garnishment_type, '') != 'Support'
                           AND ig.is_deleted = 0
@@ -346,6 +347,7 @@ AS
           LEFT OUTER JOIN Capspay.Hg_State_Min_Wage min_wage ON min_wage.state_code = 'FED'
                                                                 AND min_wage.is_deleted = 0
           WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
+						  AND isnull(tcha.is_negative_adjustment, 0) = 0
                           AND isnull(garn_type.garnishment_type, '') IN ('IRS_LEVY', 'Support')
                           AND ig.is_deleted = 0
                           AND emp_garn.eor_employee_garnishment_id = (SELECT    TOP(1) emp_Garn2.eor_employee_garnishment_id

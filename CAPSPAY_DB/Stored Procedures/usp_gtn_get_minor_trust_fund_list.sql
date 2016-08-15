@@ -126,6 +126,7 @@ AS
                                                                                       AND emp_mtf.is_deleted = 0
                   WHERE           ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND ig.is_deleted = 0
+								  AND isnull(tcha.is_negative_adjustment, 0) = 0
                                   AND (minor_resident.[state] IS NOT NULL
                                         OR minor_work.[state] IS NOT NULL)
                                   AND DATEADD(Year, COALESCE(minor_work.cutoff_age, COALESCE(minor_resident.cutoff_age, 18)), emp_m.birth_date) >= @P_Pay_Date

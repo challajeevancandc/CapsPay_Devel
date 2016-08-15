@@ -280,7 +280,7 @@ AS
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
-						          AND ISNULL(tcha.is_negative_adjustment,0) =0
+						          AND ISNULL(tcha.is_negative_adjustment,0) = 0
                                   AND ((wc_fee.work_comp_type IS NOT NULL
                                         AND fee_type.is_exclude_wcomp = 0) ---- Ticket --2347 - Add Exclude WC Type
                                         OR (wc_fee.work_comp_type IS NULL
@@ -621,7 +621,7 @@ AS
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
-								  AND ISNULL(tcha.is_negative_adjustment,0) =0
+								  AND ISNULL(tcha.is_negative_adjustment,0) = 0
                                   AND ig.is_deleted = 0
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND pb_fee.fee_type_id IS NULL
@@ -931,7 +931,7 @@ AS
                   INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
-								  AND ISNULL(tcha.is_negative_adjustment,0) =0
+								  AND ISNULL(tcha.is_negative_adjustment,0) = 0
                                   AND ((wc_fee.work_comp_type IS NOT NULL
                                         AND fee_type.is_exclude_wcomp = 0) ---- Ticket --2347 - Add Exclude WC Type
                                         OR (wc_fee.work_comp_type IS NULL
@@ -1234,7 +1234,7 @@ AS
                                                                           AND emp_m.is_deleted = 0
                   WHERE           ig.is_sent_to_accounting = 0
                                   AND ig.is_deleted = 0
-								  AND ISNULL(tcha.is_negative_adjustment,0) =0
+								  AND ISNULL(tcha.is_negative_adjustment,0) = 0
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND (fee_type.union_local_id IS NULL
                                         OR tcg.union_local_id = fee_type.union_local_id)
