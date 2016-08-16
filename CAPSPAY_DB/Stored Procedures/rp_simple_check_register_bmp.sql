@@ -558,7 +558,7 @@ AS
                                                                
       GROUP      BY
         #tmpscrkeysps.pay_sheet_id,
-        Is_negative
+        IIF(deduction.Ps_Deduction_Adjustment_From_Id IS NOT NULL,1,0)
 
       --  Payments - by pay_sheet
       PRINT '12 - payments by pay sheet';
