@@ -451,7 +451,7 @@ AS
                              SUM(garn_cred.amount) AS amount
                       FROM   Capspay.Eo_Eor_Employee_Garnishment_Credit garn_cred
                       GROUP  BY
-                       garn_cred.eor_employee_garnishment_id) emp_garn_credit ON garn.eoremployeegarnishmentid = garn_cred.Eor_employee_garnishment_id
+                       garn_cred.eor_employee_garnishment_id) emp_garn_credit ON garn.eoremployeegarnishmentid = emp_garn_credit.Eor_employee_garnishment_id
           ORDER      BY
             garn.eoremployeeid,
             -- garn.garnishmenttype,

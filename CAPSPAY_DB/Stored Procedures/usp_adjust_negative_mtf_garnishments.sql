@@ -16,7 +16,7 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
-                 AND tcha.is_negative_adjustment = 1
+                 --AND tcha.is_negative_adjustment = 1
 
       --Refund MTF
       INSERT INTO Capspay.Ps_Deduction
@@ -41,7 +41,7 @@ AS
                  eor_employee_minor_trust_fund_id,
                  deduction_date,
                  -amount,
-                 -calc_by,
+                 calc_by,
                  -amount_calculated_on,
                  is_not_taken,
                  0 AS is_deleted,
@@ -81,7 +81,7 @@ AS
                  eor_employee_minor_trust_fund_id,
                  deduction_date,
                  -amount,
-                 -calc_by,
+                 calc_by,
                  -amount_calculated_on,
                  is_not_taken,
                  0 AS is_deleted,
@@ -112,7 +112,7 @@ AS
       SELECT     DISTINCT
                  pd.eor_employee_minor_trust_fund_id,
                  sheet.invoice_group_id AS Invoice_Group_Id,
-                 pd.timecard_deduction_id,
+                 NULL AS timecard_deduction_id,
                  pd.amount,
                  0 AS Is_Deleted,
                  0 AS Update_Count,
@@ -140,7 +140,7 @@ AS
       SELECT     DISTINCT
                  pd.eor_employee_garnishment_id,
                  sheet.invoice_group_id AS Invoice_Group_Id,
-                 pd.timecard_deduction_id,
+                 NULL AS timecard_deduction_id,
                  pd.amount,
                  0 AS Is_Deleted,
                  0 AS Update_Count,
