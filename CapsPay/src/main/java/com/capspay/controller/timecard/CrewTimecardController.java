@@ -19,12 +19,12 @@ import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.dto.timecard.RecalcFringeDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
-import com.capspay.utils.ApplicationConstants;
 
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
@@ -109,13 +109,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 						} else {
 							crewTimecardHeaderDto.setMessageList(messages);
 						}
-						
 					}
 					crewTimecardHeaderDto.setTotalList(crewTimecardService.getTotalWindowData(crewTimecardHeaderDto.getTimecardHeaderId()));
 				}
 				
-				if (crewTimecardHeaderDto != null && crewTimecardHeaderDto.getBatchStatus().equalsIgnoreCase(ApplicationConstants.STATUS_OPEN)) {
-					// Re-Calculate Deductions  
+				if (crewTimecardHeaderDto.getTimecardHeaderId() != null) {
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
@@ -132,10 +130,25 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		
 	@RequestMapping(value = "/crewTimecardController/recalculateFringes", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	Boolean recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
+	RecalcFringeDto recalculateFringes(Integer batchId, Integer timecardHeaderId, Integer userId , boolean calculateAccruals) throws Exception {
 		logger.info("CrewTimecardController -> recalculateFringes");
+		RecalcFringeDto recalcFringeDto = new RecalcFringeDto();
+		Long tchId = 0L;
+		Integer isErrored =  0;
+		tchId = Long.valueOf(timecardHeaderId.longValue());
 		try {
-			return fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals);
+			isErrored =  fringeService.checkTimecardIsErrored(tchId);
+			if (isErrored == 1) {
+				//recalcFringeDto.setFringeSuccess(false);
+				recalcFringeDto.setErrorMessage("Timecard has errored before. Please compute it again.");
+			} else {
+				recalcFringeDto.setFringeSuccess(fringeService.calculateTimeCardFringes(timecardHeaderId, userId, calculateAccruals, calculateAccruals));
+				
+				if (recalcFringeDto.isFringeSuccess()) {
+					recalcFringeDto.setTotalList(crewTimecardService.getTotalWindowData(tchId));
+				}
+			}
+			return recalcFringeDto;
 		} catch (Exception e) {
 			throw e;
 		}
