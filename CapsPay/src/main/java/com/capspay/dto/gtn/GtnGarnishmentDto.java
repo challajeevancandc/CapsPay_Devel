@@ -93,6 +93,8 @@ public class GtnGarnishmentDto implements Serializable {
 	
 	private BigDecimal periodNetAmount;
 	
+	private BigDecimal garnishmentCreditAmount = BigDecimal.ZERO;
+	
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
 	}
@@ -435,6 +437,14 @@ public class GtnGarnishmentDto implements Serializable {
 
 	public void setReceived668D(String received668d) {
 		received668D = received668d;
+	}
+
+	public BigDecimal getGarnishmentCreditAmount() {
+		return garnishmentCreditAmount;
+	}
+
+	public void setGarnishmentCreditAmount(BigDecimal garnishmentCreditAmount) {
+		this.garnishmentCreditAmount = garnishmentCreditAmount;
 	}
 
 }

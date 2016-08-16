@@ -7,6 +7,7 @@ import java.util.Map;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
+import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
@@ -85,6 +86,8 @@ public interface GtnService {
 	void updatePsEorTaxes(List<GtnPaymentTaxDto> modifiedTaxes);
 
 	void processGarnishments(Long invoiceGroupId, List<GtnPsDeductionDto> employeeGarnishments) throws Exception;
+	
+	void processGarnishmentCredits(Long invoiceGroupId, List<GtnGarnishmentCreditDto> employeeGarnishmentCredits) throws Exception;
 
 	void processVoidAdjustments(Long invoiceGroupId, Integer updateUser, String voidType, int isNetReturned);
 

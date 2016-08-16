@@ -23,12 +23,14 @@ import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
+import com.capspay.dto.gtn.GtnGarnishmentCreditDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.GtnPsPaymentDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.model.gtn.GarnishmentCredit;
 import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.gtn.Payment;
@@ -668,32 +670,47 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Override
 	public void processGarnishments(final Long invoiceGroupId, List<GtnPsDeductionDto> employeeGarnishments) throws Exception {
-
+		logger.info("GtnServiceImpl -> processGarnishments");
 		List<GtnPsPaymentDto> savedPsPayments = new ArrayList<GtnPsPaymentDto>();
-		for (GtnPsDeductionDto employeeGarnishment : employeeGarnishments) {
+		
+		Iterator<GtnPsDeductionDto> employeeGarnishmentIterator = employeeGarnishments.iterator();
+		
+		GtnPsDeductionDto employeeGarnishment = employeeGarnishmentIterator.next();
+		
+		Long prePaySheetId = -1L; 
+		while (employeeGarnishment != null) {
 			
+			prePaySheetId = employeeGarnishment.getPaySheetId();
 			// Load ps_payment tables
 			List<GtnPsPaymentDto> psPaymentDtoList = gtnCalculationDao.getGtnPaymentList(employeeGarnishment.getPaySheetId());
 			
-			// INSERT PS DEDUCTIONS
-			PsDeduction garnishmentDeduction = new PsDeduction();
-			BeanUtils.copyProperties(garnishmentDeduction, employeeGarnishment);
-			garnishmentDeduction.setPsDeductionId(null);
-			garnishmentDeduction.setEorEmployeeMtfId(null);
-			gtnCalculationDao.savePsDeduction(garnishmentDeduction);
-			
-			BigDecimal garnishmentAmount = employeeGarnishment.getDeductionAmount();
-			for (GtnPsPaymentDto gtnPsPaymentDto : psPaymentDtoList) {
-				savedPsPayments.add(gtnPsPaymentDto);
-				if (gtnPsPaymentDto.getAmount().compareTo(garnishmentAmount) >= 0) {
-					// Reduce full amount
-					gtnPsPaymentDto.setAmount(gtnPsPaymentDto.getAmount().subtract(garnishmentAmount));
-					garnishmentAmount = BigDecimal.ZERO;
-					break;
+			while (employeeGarnishment != null && !employeeGarnishment.getPaySheetId().equals(prePaySheetId)) {
+				// INSERT PS DEDUCTIONS
+				PsDeduction garnishmentDeduction = new PsDeduction();
+				BeanUtils.copyProperties(garnishmentDeduction, employeeGarnishment);
+				garnishmentDeduction.setPsDeductionId(null);
+				garnishmentDeduction.setEorEmployeeMtfId(null);
+				gtnCalculationDao.savePsDeduction(garnishmentDeduction);
+				
+				BigDecimal garnishmentAmount = employeeGarnishment.getDeductionAmount();
+				for (GtnPsPaymentDto gtnPsPaymentDto : psPaymentDtoList) {
+					savedPsPayments.add(gtnPsPaymentDto);
+					if (gtnPsPaymentDto.getAmount().compareTo(garnishmentAmount) >= 0) {
+						// Reduce full amount
+						gtnPsPaymentDto.setAmount(gtnPsPaymentDto.getAmount().subtract(garnishmentAmount));
+						garnishmentAmount = BigDecimal.ZERO;
+						break;
+					} else {
+						// reduce partial amount
+						garnishmentAmount = garnishmentAmount.subtract(gtnPsPaymentDto.getAmount());
+						gtnPsPaymentDto.setAmount(BigDecimal.ZERO);
+					}
+				}
+				
+				if (employeeGarnishmentIterator.hasNext()) {
+					employeeGarnishment = employeeGarnishmentIterator.next();
 				} else {
-					// reduce partial amount
-					garnishmentAmount = garnishmentAmount.subtract(gtnPsPaymentDto.getAmount());
-					gtnPsPaymentDto.setAmount(BigDecimal.ZERO);
+					employeeGarnishment = null;
 				}
 			}
 		}
@@ -703,5 +720,62 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		
 		// UPDATE PS PAYMENT
 		gtnCalculationDao.updatePsPaymentForGarnishment(savedPsPayments);
+	}
+
+
+	@Override
+	public void processGarnishmentCredits(Long invoiceGroupId, List<GtnGarnishmentCreditDto> employeeGarnishmentCredits)
+			throws Exception {
+
+		logger.info("GtnServiceImpl -> processGarnishmentCredits");
+		List<GtnPsPaymentDto> savedPsPayments = new ArrayList<GtnPsPaymentDto>();
+		
+		Iterator<GtnGarnishmentCreditDto> employeeGarnishmentIterator = employeeGarnishmentCredits.iterator();
+		
+		GtnGarnishmentCreditDto employeeGarnishmentCreditDto = employeeGarnishmentIterator.next();
+		
+		Long prePaySheetId = -1L; 
+		while (employeeGarnishmentCreditDto != null) {
+			
+			prePaySheetId = employeeGarnishmentCreditDto.getPaySheetId();
+			// Load ps_payment tables
+			List<GtnPsPaymentDto> psPaymentDtoList = gtnCalculationDao.getGtnPaymentList(employeeGarnishmentCreditDto.getPaySheetId());
+			
+			while (employeeGarnishmentCreditDto != null && !employeeGarnishmentCreditDto.getPaySheetId().equals(prePaySheetId)) {
+				// INSERT Garnishment credit
+				GarnishmentCredit garnishmentCredit = new GarnishmentCredit();
+				BeanUtils.copyProperties(garnishmentCredit, employeeGarnishmentCreditDto);
+				garnishmentCredit.setEorEmployeeGarnishmentCreditId(null);
+				gtnCalculationDao.saveGarnishmentCredit(garnishmentCredit);
+				
+				BigDecimal garnishmentCreditAmount = employeeGarnishmentCreditDto.getAmount().negate();
+				for (GtnPsPaymentDto gtnPsPaymentDto : psPaymentDtoList) {
+					savedPsPayments.add(gtnPsPaymentDto);
+					if (gtnPsPaymentDto.getAmount().compareTo(garnishmentCreditAmount) >= 0) {
+						// Reduce full amount
+						gtnPsPaymentDto.setAmount(gtnPsPaymentDto.getAmount().subtract(garnishmentCreditAmount));
+						garnishmentCreditAmount = BigDecimal.ZERO;
+						break;
+					} else {
+						// reduce partial amount
+						garnishmentCreditAmount = garnishmentCreditAmount.subtract(gtnPsPaymentDto.getAmount());
+						gtnPsPaymentDto.setAmount(BigDecimal.ZERO);
+					}
+				}
+				
+				if (employeeGarnishmentIterator.hasNext()) {
+					employeeGarnishmentCreditDto = employeeGarnishmentIterator.next();
+				} else {
+					employeeGarnishmentCreditDto = null;
+				}
+			}
+		}
+		
+		// Update PS PAYSHEET
+		gtnCalculationDao.updatePsPaySheetForGarnishmentCredits(employeeGarnishmentCredits);
+		
+		// UPDATE PS PAYMENT
+		gtnCalculationDao.updatePsPaymentForGarnishment(savedPsPayments);
+	
 	}
 }
