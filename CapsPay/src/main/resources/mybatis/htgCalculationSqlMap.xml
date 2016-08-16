@@ -811,7 +811,7 @@
 			]]>   
 			
 			AND otd.day_code = #{detailDayType}
-			AND (ota.Work_State = #{workState} OR ota.Work_State = '')
+			AND (ota.Work_State = #{workState} OR COALESCE(ota.Work_State, '') = '')
 		ORDER BY 
 			COALESCE(ota.schedule_occupation_id, -1) DESC,
 			COALESCE(ota.schedule_id, -1) DESC,
